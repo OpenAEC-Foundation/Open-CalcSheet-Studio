@@ -121,6 +121,19 @@ export const moduleCatalogus: TreeNode[] = [
       { kind: "item", id: "sheet-meerpaalspoer", label: "Poer op drie of vier palen (gewapend beton)", templateId: "meerpaalspoer", status: "controleren" },
     ],
   },
+  // Naslag en snelle rekenhulpen (templates/hulpmiddelen): tabellen en korte normformules als
+  // klein rekenblad. Geen status: een hulpmiddel toetst niets en geeft geen oordeel. Zie
+  // docs/hulpmiddelen.md.
+  {
+    kind: "category",
+    id: "cat-hulpmiddelen",
+    label: "Naslag en rekenhulpen",
+    defaultExpanded: true,
+    count: 1,
+    children: [
+      { kind: "item", id: "sheet-hm-staalprofielen", label: "Staalprofielen", templateId: "hm-staalprofielen" },
+    ],
+  },
 ];
 
 export const bibliotheek: TreeNode[] = [

@@ -17,6 +17,7 @@ import { celNaam, celVerwijzingTekst, leesCelVerwijzing, leesVerwijzing, verwijz
 import { parse } from './parser.js';
 import { includeMeldingTekst } from './include.js';
 import { plaatOplossing, plaatSamenvatting, plaatDoorbuiging, plaatSvg, type PlaatInvoer } from './plaat.js';
+import { catalogusProfiel, catalogusReeksen, profielGrootheid, profielOmtrek } from './profielCatalogus.js';
 import {
   liggerOplossing, liggerReacties, liggerOmhullende, liggerOmhullendeReacties, liggerExtremen,
   liggerInterpoleer, liggerNulpunt, liggerStatus, liggerDelen, liggerVelden, liggerSvgPunten, liggerSamen,
@@ -812,6 +813,36 @@ function plaatInvoer(geo: unknown, last: unknown): PlaatInvoer {
   const q = invoerTabel(last, (x) => plaatGetal(x, 'kN/m^2'));
   return { lx: v[0], ly: v[1], nbx: Math.round(v[2]), nby: Math.round(v[3]), t: v[4], E: v[5], nu: v[6], k: v[7], dKop: v[8], nEl: Math.round(v[9]), q };
 }
+
+math.import(
+  {
+    /**
+     * profiel(naam; grootheid) → één grootheid van een staalprofiel uit de catalogus, met
+     * zijn eenheid: `profiel("HEA 340"; "I_y")` is 276900000 mm⁴. De knikkromme
+     * (`knik_y`, `knik_z`), de soort en de reeks zijn tekst; `bestaat` is 1 of 0.
+     */
+    profiel: function (naam: unknown, grootheid: unknown) {
+      if (typeof naam !== 'string' || typeof grootheid !== 'string') throw new Error('profiel: schrijf profiel("HEA 340"; "I_y")');
+      const p = catalogusProfiel(naam);
+      // Staat het profiel in de catalogus? 1 of 0, zonder fout: zo kan een blad het eerst vragen.
+      if (grootheid.replace(/[^a-z]/gi, '').toLowerCase() === 'bestaat') return p ? 1 : 0;
+      if (!p) throw new Error(`profiel: er is geen profiel ${naam} (wel de reeksen ${catalogusReeksen().join(', ')}; bijvoorbeeld HEA 200, IPE 300 of RHS 200x100x8)`);
+      const g = profielGrootheid(p, grootheid);
+      if ('tekst' in g) return g.tekst;
+      return g.eenheid ? math.unit(g.waarde, g.eenheid) : g.waarde;
+    },
+    /**
+     * profiel_svg(naam; x0; y0; schaal) → de omtrek van het profiel als pad voor een SVG
+     * (`<path d="…" fill-rule="evenodd"/>`), met het midden op (x0, y0) en `schaal` px per mm.
+     */
+    profiel_svg: function (naam: unknown, x0: unknown, y0: unknown, schaal: unknown) {
+      const p = typeof naam === 'string' ? catalogusProfiel(naam) : null;
+      if (!p) return '';
+      return profielOmtrek(p, asNumber(x0), asNumber(y0), asNumber(schaal));
+    },
+  },
+  { override: true },
+);
 
 math.import(
   {

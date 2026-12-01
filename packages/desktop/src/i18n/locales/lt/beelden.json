@@ -459,6 +459,18 @@
       }
     }
   },
+  "profielKiezer": {
+    "zoek": "Ieškokite profilio, pavyzdžiui, HEA 2 arba 200x100",
+    "reeks": "Serija",
+    "alle": "Visos serijos",
+    "aantal_one": "{{count}} profilis",
+    "aantal_few": "{{count}} profiliai",
+    "aantal_many": "{{count}} profilio",
+    "aantal_other": "{{count}} profilių",
+    "geen": "Šios paieškos neatitinka joks profilis.",
+    "profiel": "Profilis",
+    "klik": "Spustelėkite eilutę, kad tas profilis būtų įrašytas į lapą."
+  },
   "vloerOpPalen": {
     "plattegrond": "Planas",
     "doorsnede": "Pjūvis ties poliu",

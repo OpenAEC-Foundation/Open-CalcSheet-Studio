@@ -572,6 +572,16 @@
       }
     }
   },
+  "profielKiezer": {
+    "zoek": "Zoek een profiel, bijvoorbeeld HEA 2 of 200x100",
+    "reeks": "Reeks",
+    "alle": "Alle reeksen",
+    "aantal_one": "{{count}} profiel",
+    "aantal_other": "{{count}} profielen",
+    "geen": "Geen profiel past bij deze zoektekst.",
+    "profiel": "Profiel",
+    "klik": "Klik op een rij om dat profiel in het blad te zetten."
+  },
   "vloerOpPalen": {
     "plattegrond": "Plattegrond",
     "doorsnede": "Doorsnede bij een paal",

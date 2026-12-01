@@ -119,6 +119,10 @@ echt; lijndikte, tekst en de maat van een symbool staan in px op papier en veran
 niet met de schaal. Op papier staat het vel op zijn eigen formaat, ook in het rapport.
 Controle: `scripts/check-tekenblad.mjs`.
 
+Naast de modules staat in de kiezer de groep *Naslag en rekenhulpen*: tabellen en korte
+normformules als klein rekenblad, zonder status en zonder oordeel. Zie
+[hulpmiddelen.md](hulpmiddelen.md).
+
 Een nieuwe module bestaat uit een rekenblad in `packages/desktop/src/templates`
 (geregistreerd in `index.ts`), een regel in de catalogus (`projectTree.ts`), zo
 nodig een parametrisch beeld (`*Designer.tsx`, gekoppeld in

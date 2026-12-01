@@ -52,7 +52,9 @@ rapportpaneel; `i18n/bundels.ts` vindt de map vanzelf, en in Node doet
 
 - De uitwerking van de modules (balklaag, ligger, tweepaalspoer, doorsnede, demoblad) heeft
   een Nederlandse bron en een Engelse vertaaltabel (`templates/*.en.ts`). In een andere
-  taal staat die uitwerking in het Engels.
+  taal staat die uitwerking in het Engels. De hulpmiddelen
+  ([hulpmiddelen.md](hulpmiddelen.md)) hebben ook een Litouwse tabel; een nieuwe taal voor de
+  uitwerking komt erbij in `EIGEN_TAAL` in `templates/vertalingen.ts`.
 - De formulebibliotheek, de voorbeelden van de Library en de modulekiezer hebben teksten
   in het Nederlands en het Engels; een andere taal krijgt het Engels.
 - De gewichtenbibliotheek in `library/gewichten/` heeft namen per taal in elke regel. Een

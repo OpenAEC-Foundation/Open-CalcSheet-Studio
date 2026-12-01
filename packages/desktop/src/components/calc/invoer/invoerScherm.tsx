@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import InvoerPaneel from "./InvoerPaneel";
 import VloerOpPalenBeeld from "./VloerOpPalenBeeld";
+import ProfielKiezerBeeld from "./ProfielKiezerBeeld";
 import { opentMetInvoer, schermSoort } from "./velden";
 
 /**
@@ -25,6 +26,7 @@ import { opentMetInvoer, schermSoort } from "./velden";
 export function invoerSchermVoor(ex: { templateId?: string; source: string }): { scherm: ReactElement; metBeeld: boolean; opent: boolean } | null {
   const soort = schermSoort(ex, false);
   if (soort === "vloer-op-palen") return { scherm: <InvoerPaneel Beeld={VloerOpPalenBeeld} />, metBeeld: true, opent: true };
+  if (soort === "staalprofielen") return { scherm: <InvoerPaneel Beeld={ProfielKiezerBeeld} />, metBeeld: true, opent: true };
   if (soort === "paneel") return { scherm: <InvoerPaneel />, metBeeld: false, opent: opentMetInvoer(ex) };
   return null;
 }

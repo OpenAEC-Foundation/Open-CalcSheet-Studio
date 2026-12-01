@@ -7,6 +7,7 @@ import { doorsnedeSpanningen } from "./doorsnede-spanningen";
 
 import voorgespannenHeipaal from "./voorgespannen-heipaal.cpd?raw";
 import vloerOpPalen from "./vloer-op-palen.cpd?raw";
+import { hulpmiddelen } from "./hulpmiddelen";
 
 export const templates: Record<string, string> = {
   "balklaag": balklaag,
@@ -17,4 +18,5 @@ export const templates: Record<string, string> = {
   "meerpaalspoer": meerpaalspoer,
   "doorsnede-spanningen": doorsnedeSpanningen,
   "rekentaal-demo": rekentaalDemo,
+  ...hulpmiddelen,
 };

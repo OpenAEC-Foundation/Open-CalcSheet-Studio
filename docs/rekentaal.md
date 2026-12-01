@@ -178,6 +178,9 @@ plaat van verschillende dikten, met veren, lijnsteunen en combinaties, rekent he
   uit een ander blad mag een procent hebben: `#1.F_1%50`. (In de scope staat het procent
   als de letter `ǂ`, zie `packages/core/src/naam.ts`; typ die niet zelf.)
 - `take`, `hlookup`, `hlookup_ge`, `hlookup_le`, `vlookup`, `get`, ook op matrices
+- `profiel("HEA 340"; "I_y")` voor een grootheid van een staalprofiel uit de profielcatalogus, met
+  zijn eenheid; `profiel_svg(naam; x; y; schaal)` voor de omtrek in een tekening. De reeksen en de
+  grootheden staan in [hulpmiddelen.md](hulpmiddelen.md#de-profielcatalogus)
 - `@select var "Label" … @end` voor een keuzelijst, bijvoorbeeld een materiaal
 - `@bron #4 p. 57 "NEN-EN 1995-1-1, 6.1.7"` voor een verwijzing naar een pagina in een eigen PDF
 

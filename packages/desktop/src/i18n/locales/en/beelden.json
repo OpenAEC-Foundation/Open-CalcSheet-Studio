@@ -572,6 +572,16 @@
       }
     }
   },
+  "profielKiezer": {
+    "zoek": "Search a section, for example HEA 2 or 200x100",
+    "reeks": "Series",
+    "alle": "All series",
+    "aantal_one": "{{count}} section",
+    "aantal_other": "{{count}} sections",
+    "geen": "No section matches this search.",
+    "profiel": "Section",
+    "klik": "Click a row to put that section in the sheet."
+  },
   "vloerOpPalen": {
     "plattegrond": "Plan",
     "doorsnede": "Section at a pile",

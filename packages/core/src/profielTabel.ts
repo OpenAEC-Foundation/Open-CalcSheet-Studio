@@ -7,6 +7,7 @@
  * Waarden: nominaal volgens de gangbare profieltabellen (EN 10365), met de afronding van
  * die tabellen.
  */
+import { catalogusProfiel, catalogusReeksen } from './profielCatalogus.js';
 
 /**
  * Eén regel van de tabel, in de eenheden en de kolomvolgorde van de
@@ -69,13 +70,25 @@ export interface StaafProfiel {
 /** Een naam zonder spaties en in hoofdletters: `hea200`, `HEA 200` en `HEA200` zijn één profiel. */
 const sleutel = (naam: string) => naam.replace(/\s+/g, '').toUpperCase();
 
-/** Het profiel bij een naam zoals `HEA200`, `IPE 300` of `heb300`; anders null. */
+/**
+ * Het profiel bij een naam zoals `HEA200`, `IPE 300` of `heb300`; anders null.
+ *
+ * Eerst de tabel hierboven: een blad dat al met HEA 200 rekent, houdt precies dezelfde
+ * getallen. Daarna de profielcatalogus (profielCatalogus.ts) met alle Europese reeksen:
+ * `HEA340`, `IPE 500`, `RHS 200x100x8`, `CHS 219.1x10`.
+ */
 export function staafProfiel(naam: string): StaafProfiel | null {
   const r = I_TABEL.find((x) => sleutel(x[1]) === sleutel(naam));
-  if (!r) return null;
-  const maal = (v: number, f: number) => Number((v * f).toPrecision(12));
-  return { naam: r[1], A: maal(r[7], 1e2), Iy: maal(r[8], 1e4), Iz: maal(r[13], 1e4), It: maal(r[17], 1e4) };
+  if (r) {
+    const maal = (v: number, f: number) => Number((v * f).toPrecision(12));
+    return { naam: r[1], A: maal(r[7], 1e2), Iy: maal(r[8], 1e4), Iz: maal(r[13], 1e4), It: maal(r[17], 1e4) };
+  }
+  const c = catalogusProfiel(naam);
+  return c ? { naam: c.naam, A: c.A, Iy: c.Iy, Iz: c.Iz, It: c.It } : null;
 }
+
+/** De reeksen waaruit een staafwerk een profiel bij naam kan nemen, voor een foutmelding. */
+export const STAAF_REEKSEN: readonly string[] = catalogusReeksen();
 
 /** De namen van alle profielen, zonder spatie (`HEA200`). */
 export const STAAF_PROFIELEN: readonly string[] = I_TABEL.map((r) => sleutel(r[1]));
