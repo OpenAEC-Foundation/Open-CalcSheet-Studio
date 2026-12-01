@@ -9,6 +9,10 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 - Naslag en rekenhulpen: in *Module toevoegen* staat een nieuwe groep met hulpmiddelen die je als klein rekenblad aan een project toevoegt. Het eerste is Staalprofielen: kies een profiel in een doorzoekbare tabel en het blad geeft de maten, de doorsnedegrootheden, de massa per meter, de knikkromme en de doorsnede op schaal. In het Nederlands, Engels en Litouws (docs/hulpmiddelen.md)
 - Profielcatalogus met de Europese reeksen: IPE, HEA, HEB, HEM, INP, UNP, UPE, kokers, buizen, hoekstaal, rondstaal en strip, uit Open FEM Studio. In een `@fem`-blok werkt nu ook `doorsnede HEA340`, `doorsnede RHS 200x100x8` of `staaf A; B; IPE500`; de profielen die er al waren, rekenen precies zoals voorheen. In een eigen blad geeft `profiel("HEA 340"; "I_y")` een grootheid met zijn eenheid
+
+## v2026.49.1 — 2026-12-01
+
+- Bedrijfsvloer op palen: de pons bij de binnen-, rand- en hoekpaal staat nu in het blad (NEN-EN 1992-1-1 6.4). ρ_l is de bovenwapening gemiddeld over de paalkop plus 3d aan weerszijden, en met deuvelrails toetst het blad ook de ponswapening. De bijleg boven de paal loopt minstens tot voorbij de controleomtrek. Met de controle fysisch niet-lineair staat er per zone de benodigde tegen de gekozen wapening, en de benutting telt met γ_s = 1,15. Op papier drie tot vier pagina's
 - De Litouwse vertaling is nagelezen en verbeterd: de vaktermen volgen de Litouwse uitgaven van de Eurocodes, knoppen en meldingen gebruiken overal dezelfde woorden, en de teksten over de normen per land zeggen hetzelfde als de Nederlandse en Engelse. De gekozen woorden staan in `docs/woordenlijst-lt.md`. Een Litouwse constructeur moet de vertaling nog nalopen
 
 ## v2026.49.0 — 2026-11-30

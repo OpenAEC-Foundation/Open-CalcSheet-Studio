@@ -44,7 +44,7 @@
     "tooltip": "MCP ir REST API adresu {{adres}} — nustatoma skiltyje Nustatymai › API ir DI asistentas",
     "tooltipBrowser": "MCP ir REST API serveris veikia tik darbalaukio programoje."
   },
-  "version": "Open CalcSheet Studio v2026.49.0",
+  "version": "Open CalcSheet Studio v2026.49.1",
   "section": "Poskyris {{number}}",
   "contentPlaceholder": "Turinys čia",
   "sendFeedback": "Siųsti atsiliepimą",
