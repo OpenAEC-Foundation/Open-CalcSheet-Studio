@@ -306,6 +306,10 @@ Op papier staat elke eis in een eigen blok, zodat de lijst over de vellen verdee
 toets staat het rekenblad met zijn nummer in het rapport (`plekVanBlad`). Andersom weet een
 rekenblad welke eisen het aantoont (`eisenBijBlad`): het vakje naast zijn oordeel.
 
+De tools staan in `mcp/tools/eisen.ts`: de velden heten daar Engels (`text`, `sheetId`,
+`result`, `comparison` met `passes`, `limit`), de oordelen `met`, `notMet`, `notChecked` en
+`open`. Elke wijziging loopt via `voegEisenToe` en `zetEisen`, na `leesEisenLijst`.
+
 ## Het invoerscherm van een rekenblad
 
 Een rekenblad heeft naast de uitwerking een scherm om in te vullen (de tabs *Code + Visueel* en

@@ -129,6 +129,9 @@ export interface McpOmgeving {
     voegToe(templateId: string, basisNaam: string, source: string): string;
     voegPdfToe(naam: string, pdf: McpPdf): string;
     zetPdf(id: string, pdf: McpPdf): void;
+    /** Voegt een eisenblad toe en selecteert het; geeft de nieuwe id. */
+    voegEisenToe(naam: string, eisen: EisenLijst): string;
+    zetEisen(id: string, eisen: EisenLijst): void;
     dupliceer(id: string): string | null;
     verplaats(id: string, richting: -1 | 1): void;
     hernoem(id: string, naam: string): void;
