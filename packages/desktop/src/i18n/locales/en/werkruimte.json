@@ -649,10 +649,10 @@
     "paneel": "Requirements",
     "rij": "Requirements list — checks the requirements against the calculation sheets",
     "intro": "List the requirements from the brief, the specification or the code here. For each one choose the calculation sheet and the result that prove it, and the limit that result has to meet. The list recalculates with the sheets.",
-    "telling": "{{voldoet}} of {{totaal}} met · {{voldoetNiet}} not met · {{open}} open",
+    "telling": "{{voldoet}} of {{totaal}} satisfied · {{voldoetNiet}} not satisfied · {{open}} open",
     "geheel": {
-      "voldoet": "All requirements met",
-      "voldoetNiet": "Not all requirements met",
+      "voldoet": "All requirements satisfied",
+      "voldoetNiet": "Not all requirements satisfied",
       "nietGetoetst": "Not everything checked yet",
       "open": "Not everything linked yet"
     },
@@ -679,8 +679,8 @@
     "bladWeg": "(sheet removed)",
     "bladVoldoet": "sheet passes",
     "oordeel": {
-      "voldoet": "Met",
-      "voldoetNiet": "Not met",
+      "voldoet": "Satisfied",
+      "voldoetNiet": "Not satisfied",
       "nietGetoetst": "Not checked",
       "open": "Open"
     },
