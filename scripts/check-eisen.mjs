@@ -14,7 +14,9 @@
  *   - de lijst gaat mee in het projectbestand (ocss::blad::eisen, soort eisen) en terug, en
  *     wat geen eis is valt bij het lezen weg;
  *   - een eisenblad is een los blad: geen rekentekst, geen invoer;
- *   - een rekenblad weet welke eisen het aantoont, uit alle eisenbladen van het project.
+ *   - een rekenblad weet welke eisen het aantoont, uit alle eisenbladen van het project;
+ *   - de tools requirements_* en requirement_* maken, lezen en wijzigen de lijst via de
+ *     store-acties, weigeren wat niet klopt en doen in de alleen-lezenstand niets.
  *
  * Draaien:  node scripts/check-eisen.mjs
  * Vereist een gebouwde core:  npm --prefix packages/core run build
@@ -27,6 +29,9 @@ import { bladUitkomst, eisenBijBlad, toetsLijst } from "../packages/desktop/src/
 import { bouwProjectBestand, leesProjectBestand, PROJECT_FORMAAT_VERSIE } from "../packages/desktop/src/store/projectBestand.ts";
 import { legeGegevens } from "../packages/desktop/src/store/projectGegevens.ts";
 import { bladSoort, geenPdfBlad } from "../packages/desktop/src/mcp/tools/hulp.ts";
+import { MCP_TOOLS } from "../packages/desktop/src/mcp/tools.ts";
+import { voerToolUit } from "../packages/desktop/src/mcp/uitvoeren.ts";
+import { maakApp, maakContext } from "./lib/mcpproef.mjs";
 
 let fouten = 0;
 const meld = (ok, wat, detail = "") => {
@@ -155,6 +160,67 @@ meld(terug.exemplaren.find((e) => e.id === "a")?.eisen === undefined, "een reken
 gelijk("en de lijst toetst na het openen hetzelfde", toetsLijst(terugBlad.eisen, terug.gegevens, terug.exemplaren).map((x) => x.oordeel).slice(0, 3), ["voldoet", "voldoetNiet", "voldoet"]);
 const zonder = leesProjectBestand(bouwProjectBestand({ versie: PROJECT_FORMAAT_VERSIE, naam: "Proef", gegevens, exemplaren: [{ ...eisenblad, eisen: undefined }] }, null), "proef");
 meld(isEisenBlad(zonder.exemplaren[0]) && zonder.exemplaren[0].eisen === undefined, "een eisenblad zonder lijst blijft een eisenblad");
+
+console.log("\nDe tools (MCP en REST)");
+{
+  const app = maakApp();
+  const ctx = () => maakContext(app.omgeving, { alleenLezen: false, gepauzeerd: false })();
+  const tool = (naam) => MCP_TOOLS.find((t) => t.name === naam);
+  const roep = (naam, args = {}) => voerToolUit(tool(naam), args, ctx());
+  const NAMEN = ["requirements_add", "requirements_get", "requirements_for_sheet", "requirement_add", "requirement_update", "requirement_remove", "requirements_set"];
+  meld(NAMEN.every((n) => tool(n)?.rest?.length >= 1), "de zeven tools bestaan, elk met een REST-route", NAMEN.filter((n) => !tool(n)).join());
+
+  const blad = await roep("sheet_add", { name: "Ligger", source: LIGGER });
+  const bladId = blad.data.id;
+  const nieuwe = await roep("requirements_add", { name: "Eisen PvE" });
+  const lijstId = nieuwe.data?.id;
+  meld(nieuwe.ok && nieuwe.data.name === "Eisen PvE" && nieuwe.data.requirements.length === 0 && nieuwe.data.verdict === null, "requirements_add: een lege lijst, zonder oordeel", JSON.stringify(nieuwe));
+  const soort = (await roep("sheets_list")).data.sheets.find((s) => s.id === lijstId)?.kind;
+  gelijk("sheets_list noemt het requirements", soort, "requirements");
+
+  const een = await roep("requirement_add", { id: lijstId, code: "E-001", text: "Moment onder de weerstand", source: "PvE 4.2", sheetId: bladId, result: "UC", comparison: "<=", limit: 1 });
+  meld(een.ok && een.data.requirementId === "e1" && een.data.requirements[0].verdict === "met" && Math.abs(een.data.requirements[0].value - 0.72) < 1e-9 && een.data.requirements[0].sheetName === "Ligger",
+    "requirement_add: gekoppeld aan de UC, voldoet, met de waarde", JSON.stringify(een.data));
+  const twee = await roep("requirement_add", { id: lijstId, code: "E-002", sheetId: bladId, result: "M_Ed", limit: "30" });
+  gelijk("een tweede eis die niet voldoet: de lijst voldoet niet", [twee.data.requirements[1].verdict, twee.data.verdict, twee.data.counts], ["notMet", "notMet", { total: 2, met: 1, notMet: 1, notChecked: 0, open: 0 }]);
+  const drie = await roep("requirement_add", { id: lijstId, code: "E-003" });
+  gelijk("een eis zonder blad staat open, met de reden", [drie.data.requirements[2].verdict, drie.data.requirements[2].reason], ["open", "noSheet"]);
+
+  const bij = await roep("requirement_update", { id: lijstId, requirementId: "e2", limit: "40", unit: "kNm" });
+  gelijk("requirement_update: een andere grens, de rest blijft", [bij.data.requirements[1].verdict, bij.data.requirements[1].limit, bij.data.requirements[1].unit, bij.data.requirements[1].code, bij.data.requirements[1].result], ["met", "40", "kNm", "E-002", "M_Ed"]);
+  const zelf = await roep("requirement_update", { id: lijstId, requirementId: "e3", sheetId: bladId, comparison: "passes" });
+  gelijk("comparison passes: het oordeel van het blad", [zelf.data.requirements[2].comparison, zelf.data.requirements[2].verdict, zelf.data.verdict], ["passes", "met", "met"]);
+
+  await roep("sheet_set_input", { id: bladId, values: { q: 12 } });
+  const zwaar = await roep("requirements_get", { id: lijstId });
+  gelijk("requirements_get rekent mee met het blad", zwaar.data.requirements.map((r) => r.verdict), ["notMet", "notMet", "notMet"]);
+  const voor = await roep("requirements_for_sheet", { id: bladId });
+  gelijk("requirements_for_sheet: de eisen van dat blad, met hun lijst", voor.data.requirements.map((r) => `${r.listName}:${r.code}:${r.verdict}`), ["Eisen PvE:E-001:notMet", "Eisen PvE:E-002:notMet", "Eisen PvE:E-003:notMet"]);
+
+  const fout1 = await roep("requirement_add", { id: lijstId, sheetId: "bestaat-niet" });
+  const fout2 = await roep("requirement_add", { id: lijstId, sheetId: lijstId });
+  const fout3 = await roep("requirement_update", { id: lijstId, requirementId: "e9", code: "x" });
+  const fout4 = await roep("requirements_get", { id: bladId });
+  const fout5 = await roep("requirement_add", { id: lijstId, comparison: "<" });
+  gelijk("fouten: onbekend blad, een blad dat niet rekent, onbekende eis, geen eisenblad, onbekende vergelijking",
+    [fout1, fout2, fout3, fout4, fout5].map((r) => (r.ok ? "ok" : r.code)), ["VALIDATION", "VALIDATION", "NOT_FOUND", "VALIDATION", "VALIDATION"]);
+  gelijk("na een fout is de lijst niet veranderd", (await roep("requirements_get", { id: lijstId })).data.requirements.length, 3);
+
+  const weg = await roep("requirement_remove", { id: lijstId, requirementId: "e1" });
+  gelijk("requirement_remove", weg.data.requirements.map((r) => r.id), ["e2", "e3"]);
+  const gezet = await roep("requirements_set", { id: lijstId, requirements: [
+    { code: "N-1", text: "Nieuw", sheetId: bladId, result: "M_Rd", comparison: ">=", limit: 40 },
+    { id: "e2", limit: "60" },
+    { id: "e2", code: "dubbel" },
+  ] });
+  gelijk("requirements_set: de volgorde van de aanroep; een bestaand id houdt zijn velden, een dubbel of nieuw krijgt een eigen id",
+    gezet.data.requirements.map((r) => [r.id, r.code, r.result, r.limit, r.verdict]),
+    [["e3", "N-1", "M_Rd", "40", "met"], ["e2", "E-002", "M_Ed", "60", "met"], ["e4", "dubbel", "", "", "open"]]);
+  const stappen = app.omgeving.stand().stappenTerug;
+  const lees = await voerToolUit(tool("requirement_add"), { id: lijstId, code: "X" }, maakContext(app.omgeving, { alleenLezen: true, gepauzeerd: false })());
+  meld(!lees.ok && app.omgeving.stand().stappenTerug === stappen, "alleen-lezen: geen wijziging", JSON.stringify(lees));
+  meld((await voerToolUit(tool("requirements_get"), { id: lijstId }, maakContext(app.omgeving, { alleenLezen: true, gepauzeerd: false })())).ok, "maar lezen mag");
+}
 
 console.log(fouten === 0 ? "\nAlles in orde" : `\n${fouten} fout(en)`);
 process.exit(fouten === 0 ? 0 : 1);
