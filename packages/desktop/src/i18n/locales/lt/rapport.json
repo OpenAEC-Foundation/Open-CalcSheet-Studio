@@ -415,6 +415,31 @@
     "afgekapt_many": "Spausdinama tik {{count}} popieriaus lapo; darbaknygė yra ilgesnė.",
     "afgekapt_other": "Spausdinama tik {{count}} pirmųjų popieriaus lapų; darbaknygė yra ilgesnė."
   },
+  "eisenBlad": {
+    "soort": "Reikalavimų sąrašas",
+    "leeg": "Šiame sąraše nėra reikalavimų.",
+    "bladVoldoet": "{{blad}} tenkina",
+    "geheel": {
+      "voldoet": "Visi reikalavimai tenkinami",
+      "voldoetNiet": "Ne visi reikalavimai tenkinami",
+      "nietGetoetst": "Dar ne viskas patikrinta",
+      "open": "Dar ne viskas susieta"
+    },
+    "telling": "{{voldoet}} iš {{totaal}} tenkina · {{voldoetNiet}} netenkina · {{open}} atviri",
+    "kolom": {
+      "code": "Nr.",
+      "eis": "Reikalavimas",
+      "toets": "Tikrinimas",
+      "waarde": "Reikšmė",
+      "oordeel": "Išvada"
+    },
+    "oordeel": {
+      "voldoet": "Tenkina",
+      "voldoetNiet": "Netenkina",
+      "nietGetoetst": "Nepatikrinta",
+      "open": "Atviras"
+    }
+  },
   "graafBlad": {
     "soort": "Grafo lapas",
     "ontbreekt": "Trūksta šio lapo grafo.",

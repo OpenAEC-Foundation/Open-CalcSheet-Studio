@@ -19,6 +19,7 @@ import type { IfcxVreemd } from "@ifc-calc/core";
 import type { TekenVel } from "../store/tekenBlad.ts";
 
 import type { Graaf } from "../graaf/model.ts";
+import type { EisenLijst } from "../store/eisenBlad.ts";
 import type { BureauProfiel } from "../rapport/model.ts";
 
 /** Het PDF-bestand van een PDF-blad (zie store/pdfBijlage.ts). */
@@ -41,6 +42,7 @@ export interface McpBlad {
   xlsx?: McpPdf;
   md?: { bestandsnaam: string; tekst: string };
   graaf?: Graaf;
+  eisen?: EisenLijst;
   tekenvel?: TekenVel;
   jupyter?: McpPdf & { metCode: boolean; automatisch?: boolean };
   marimo?: { bestandsnaam: string; code: string; metCode: boolean; uitvoer: string[] };

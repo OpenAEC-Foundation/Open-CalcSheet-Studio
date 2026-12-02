@@ -1,0 +1,150 @@
+/**
+ * Het eisenblad: store/eisenBlad.ts, rekenen/eisUitkomsten.ts en het projectbestand.
+ *
+ * Wat er moet gelden:
+ *   - een eis met een grens toetst de genoemde uitkomst van zijn rekenblad: kleiner of gelijk,
+ *     groter of gelijk, gelijk (binnen de afronding van een getypt getal);
+ *   - "UC" als uitkomst is de maatgevende unity check van het blad;
+ *   - "blad voldoet" neemt het oordeel van het blad over;
+ *   - een eis zonder blad, zonder uitkomst of zonder grens staat open, met de reden; een blad
+ *     dat weg is ook. Een blad dat niet rekent of de naam niet kent: niet getoetst;
+ *   - de lijst voldoet pas als elke eis voldoet, en voldoet niet zodra er één niet voldoet;
+ *   - de lijst rekent mee: een andere invoer in het rekenblad geeft een ander oordeel;
+ *   - een grens met een komma is een getal; tekst is dat niet;
+ *   - de lijst gaat mee in het projectbestand (ocss::blad::eisen, soort eisen) en terug, en
+ *     wat geen eis is valt bij het lezen weg;
+ *   - een eisenblad is een los blad: geen rekentekst, geen invoer.
+ *
+ * Draaien:  node scripts/check-eisen.mjs
+ * Vereist een gebouwde core:  npm --prefix packages/core run build
+ */
+import {
+  EISEN_BLAD, getalVan, isEisenBlad, leesEisenLijst, lijstOordeel, nieuweEis, telOordelen, toetsEis,
+} from "../packages/desktop/src/store/eisenBlad.ts";
+import { isLosBlad } from "../packages/desktop/src/store/spreadsheetBlad.ts";
+import { bladUitkomst, toetsLijst } from "../packages/desktop/src/rekenen/eisUitkomsten.ts";
+import { bouwProjectBestand, leesProjectBestand, PROJECT_FORMAAT_VERSIE } from "../packages/desktop/src/store/projectBestand.ts";
+import { legeGegevens } from "../packages/desktop/src/store/projectGegevens.ts";
+import { bladSoort, geenPdfBlad } from "../packages/desktop/src/mcp/tools/hulp.ts";
+
+let fouten = 0;
+const meld = (ok, wat, detail = "") => {
+  if (!ok) fouten++;
+  console.log(`  ${ok ? "OK  " : "FOUT"} ${wat}${ok || !detail ? "" : "  -> " + detail}`);
+};
+const gelijk = (wat, a, b) => meld(JSON.stringify(a) === JSON.stringify(b), wat, `${JSON.stringify(a)} in plaats van ${JSON.stringify(b)}`);
+
+const eis = (deel) => ({ id: "e1", code: "", tekst: "", bron: "", blad: "a", grootheid: "", vergelijking: "<=", grens: "", eenheid: "", ...deel });
+
+console.log("Getallen");
+gelijk("komma en punt", [getalVan("0,004"), getalVan("1.5"), getalVan(" 12 "), getalVan("1e-3"), getalVan("-2,5")], [0.004, 1.5, 12, 0.001, -2.5]);
+meld([getalVan(""), getalVan("L/250"), getalVan("1,2,3"), getalVan("12 mm")].every(Number.isNaN), "leeg, een formule of een getal met eenheid is geen grens");
+
+console.log("\nEén eis, met een uitkomst die vaststaat");
+const vast = { uc: 0.8, voldoet: true, getallen: { w: 12.5, R: 300, nul: 0 } };
+const van = (u) => (id) => (id === "a" ? u : undefined);
+gelijk("kleiner of gelijk: voldoet", toetsEis(eis({ grootheid: "w", grens: "20" }), van(vast)), { oordeel: "voldoet", waarde: 12.5 });
+gelijk("kleiner of gelijk: voldoet niet", toetsEis(eis({ grootheid: "w", grens: "10" }), van(vast)), { oordeel: "voldoetNiet", waarde: 12.5 });
+gelijk("precies op de grens voldoet", toetsEis(eis({ grootheid: "w", grens: "12,5" }), van(vast)).oordeel, "voldoet");
+gelijk("groter of gelijk: voldoet", toetsEis(eis({ grootheid: "R", vergelijking: ">=", grens: "250" }), van(vast)).oordeel, "voldoet");
+gelijk("groter of gelijk: voldoet niet", toetsEis(eis({ grootheid: "R", vergelijking: ">=", grens: "350" }), van(vast)).oordeel, "voldoetNiet");
+gelijk("gelijk: binnen de afronding", toetsEis(eis({ grootheid: "R", vergelijking: "=", grens: "300.0000001" }), van(vast)).oordeel, "voldoet");
+gelijk("gelijk: anders niet", toetsEis(eis({ grootheid: "R", vergelijking: "=", grens: "301" }), van(vast)).oordeel, "voldoetNiet");
+gelijk("een uitkomst van nul is een waarde", toetsEis(eis({ grootheid: "nul", grens: "0" }), van(vast)), { oordeel: "voldoet", waarde: 0 });
+gelijk("UC is de unity check van het blad", toetsEis(eis({ grootheid: "UC", grens: "1" }), van(vast)), { oordeel: "voldoet", waarde: 0.8 });
+gelijk("UC boven de grens", toetsEis(eis({ grootheid: "UC", grens: "0,75" }), van(vast)).oordeel, "voldoetNiet");
+gelijk("blad voldoet: het oordeel van het blad", toetsEis(eis({ vergelijking: "voldoet" }), van(vast)), { oordeel: "voldoet", waarde: 0.8 });
+gelijk("blad voldoet niet", toetsEis(eis({ vergelijking: "voldoet" }), van({ ...vast, uc: 1.2, voldoet: false })), { oordeel: "voldoetNiet", waarde: 1.2 });
+
+console.log("\nOpen en niet getoetst, met de reden");
+gelijk("geen blad", toetsEis(eis({ blad: "" }), van(vast)), { oordeel: "open", waarde: null, reden: "geenBlad" });
+gelijk("het blad is weg", toetsEis(eis({ blad: "weg", grootheid: "w", grens: "1" }), van(vast)), { oordeel: "open", waarde: null, reden: "bladWeg" });
+gelijk("geen uitkomst gekozen", toetsEis(eis({ grens: "1" }), van(vast)), { oordeel: "open", waarde: null, reden: "geenGrootheid" });
+gelijk("geen grens: de waarde staat er wel", toetsEis(eis({ grootheid: "w" }), van(vast)), { oordeel: "open", waarde: 12.5, reden: "geenGrens" });
+gelijk("een naam die het blad niet kent", toetsEis(eis({ grootheid: "x", grens: "1" }), van(vast)), { oordeel: "nietGetoetst", waarde: null, reden: "onbekend" });
+gelijk("het blad rekent niet", toetsEis(eis({ grootheid: "w", grens: "1" }), van({ uc: null, voldoet: null, getallen: {}, fout: "kapot" })), { oordeel: "nietGetoetst", waarde: null, reden: "rekenfout" });
+gelijk("een blad zonder oordeel", toetsEis(eis({ vergelijking: "voldoet" }), van({ uc: null, voldoet: null, getallen: {} })), { oordeel: "nietGetoetst", waarde: null, reden: "geenOordeel" });
+gelijk("een blad zonder UC", toetsEis(eis({ grootheid: "UC", grens: "1" }), van({ uc: null, voldoet: null, getallen: {} })).reden, "geenOordeel");
+gelijk("een blad dat zelf niet getoetst is", toetsEis(eis({ vergelijking: "voldoet" }), van({ ...vast, nietGetoetst: true })).reden, "bladNietGetoetst");
+
+console.log("\nDe lijst als geheel");
+const u = (oordeel) => ({ oordeel, waarde: null });
+gelijk("een lege lijst heeft geen oordeel", lijstOordeel([]), null);
+gelijk("alles voldoet", lijstOordeel([u("voldoet"), u("voldoet")]), "voldoet");
+gelijk("één voldoet niet", lijstOordeel([u("voldoet"), u("open"), u("voldoetNiet")]), "voldoetNiet");
+gelijk("één open: nog niet rond", lijstOordeel([u("voldoet"), u("open")]), "open");
+gelijk("één niet getoetst", lijstOordeel([u("voldoet"), u("open"), u("nietGetoetst")]), "nietGetoetst");
+gelijk("de telling", telOordelen([u("voldoet"), u("voldoet"), u("open"), u("voldoetNiet")]), { voldoet: 2, voldoetNiet: 1, nietGetoetst: 0, open: 1 });
+
+console.log("\nMet echte rekenbladen");
+/** Een ligger: doorbuiging en moment uit de overspanning, met een unity check. */
+const LIGGER = `"Ligger — proef
+L = ?{6}*m
+q = ?{8}*(kN/m)
+M_Ed = q*L^2/8
+M_Rd = 50*kN*m
+UC_max = M_Ed/M_Rd
+`;
+const ligger = { id: "a", ref: "1", naam: "Ligger", templateId: "leeg", source: LIGGER, waarden: {}, elementen: [] };
+const kapot = { id: "k", ref: "2", naam: "Kapot", templateId: "leeg", source: "x = onbekend_ding*3\n", waarden: {}, elementen: [] };
+const gegevens = legeGegevens();
+const ua = bladUitkomst(ligger, gegevens, [ligger, kapot]);
+meld(ua.fout === undefined && Math.abs((ua.uc ?? 0) - 0.72) < 1e-9 && ua.voldoet === true, "het rekenblad geeft zijn UC en oordeel", JSON.stringify({ uc: ua.uc, voldoet: ua.voldoet, fout: ua.fout }));
+const namen = Object.keys(ua.getallen);
+meld(namen.includes("M_Ed") && namen.includes("M_Rd"), "en zijn uitkomsten op naam", namen.join(","));
+meld(bladUitkomst(ligger, gegevens, [ligger, kapot]) === ua, "een blad dat niet veranderde rekent niet opnieuw");
+
+const mEd = ua.getallen.M_Ed;
+const lijst = {
+  eisen: [
+    eis({ id: "e1", code: "E-001", tekst: "Het moment blijft onder de weerstand", grootheid: "UC", grens: "1,0" }),
+    eis({ id: "e2", code: "E-002", grootheid: "M_Ed", grens: String(mEd * 0.9) }),
+    eis({ id: "e3", code: "E-003", vergelijking: "voldoet" }),
+    eis({ id: "e4", code: "E-004", blad: "k", grootheid: "x", grens: "1" }),
+    eis({ id: "e5", code: "E-005", blad: "" }),
+  ],
+};
+const uit = toetsLijst(lijst, gegevens, [ligger, kapot]);
+gelijk("per eis het oordeel", uit.map((x) => x.oordeel), ["voldoet", "voldoetNiet", "voldoet", "nietGetoetst", "open"]);
+gelijk("de lijst voldoet niet", lijstOordeel(uit), "voldoetNiet");
+const zwaarder = { ...ligger, waarden: { q: "12" } };
+const uit2 = toetsLijst(lijst, gegevens, [zwaarder, kapot]);
+gelijk("een zwaardere last: de UC-eis en het blad voldoen niet meer", [uit2[0].oordeel, uit2[2].oordeel], ["voldoetNiet", "voldoetNiet"]);
+meld(Math.abs(uit2[0].waarde - 1.08) < 1e-9, "met de nieuwe waarde", String(uit2[0].waarde));
+const eisenblad = { id: "eis", naam: "Eisen", templateId: EISEN_BLAD, source: "", waarden: {}, elementen: [], eisen: lijst };
+gelijk("een eis die naar een eisenblad wijst: geen oordeel", toetsLijst({ eisen: [eis({ blad: "eis", vergelijking: "voldoet" })] }, gegevens, [ligger, eisenblad])[0].reden, "geenOordeel");
+
+console.log("\nDe bladsoort");
+meld(isEisenBlad(eisenblad) && isLosBlad(eisenblad) && !isEisenBlad(ligger), "een eisenblad is een los blad");
+gelijk("de API noemt het requirements", bladSoort(eisenblad), "requirements");
+meld(geenPdfBlad(eisenblad) !== null && geenPdfBlad(ligger) === null, "het heeft geen rekentekst of invoer");
+const nieuw = nieuweEis(lijst);
+meld(nieuw.id === "e6" && nieuw.vergelijking === "<=" && nieuw.blad === "", "een nieuwe eis krijgt een vrij id", JSON.stringify(nieuw));
+
+console.log("\nLezen");
+gelijk("geen object: geen lijst", [leesEisenLijst(null), leesEisenLijst([]), leesEisenLijst({}), leesEisenLijst("x")], [undefined, undefined, undefined, undefined]);
+const gelezen = leesEisenLijst({ eisen: [
+  { id: "e1", code: "A", tekst: "t", bron: "b", blad: "a", grootheid: "w", vergelijking: ">=", grens: "1", eenheid: "mm" },
+  "geen eis", null,
+  { id: "e1", code: "B", vergelijking: "onzin", grens: 5 },
+  { id: "<script>", code: "C" },
+] });
+gelijk("wat geen eis is valt weg", gelezen.eisen.length, 3);
+gelijk("de eerste blijft zoals hij was", gelezen.eisen[0], { id: "e1", code: "A", tekst: "t", bron: "b", blad: "a", grootheid: "w", vergelijking: ">=", grens: "1", eenheid: "mm" });
+meld(new Set(gelezen.eisen.map((e) => e.id)).size === 3 && gelezen.eisen.every((e) => /^[A-Za-z0-9_-]+$/.test(e.id)), "een dubbel of vreemd id krijgt een nieuw", gelezen.eisen.map((e) => e.id).join(","));
+gelijk("een onbekende vergelijking wordt kleiner of gelijk; een grens die geen tekst is, is leeg", [gelezen.eisen[1].vergelijking, gelezen.eisen[1].grens], ["<=", ""]);
+
+console.log("\nIn het projectbestand");
+const bestand = bouwProjectBestand({ versie: PROJECT_FORMAAT_VERSIE, naam: "Proef", gegevens, exemplaren: [ligger, eisenblad] }, null);
+meld(bestand.includes('"ocss::blad::eisen"'), "het attribuut ocss::blad::eisen staat erin");
+meld(/"soort":\s*"eisen"/.test(bestand), "het blad heeft de soort eisen");
+const terug = leesProjectBestand(bestand, "proef");
+const terugBlad = terug.exemplaren.find((e) => e.templateId === EISEN_BLAD);
+gelijk("opslaan en openen geeft dezelfde lijst", terugBlad?.eisen, lijst);
+meld(terug.exemplaren.find((e) => e.id === "a")?.eisen === undefined, "een rekenblad krijgt geen lijst");
+gelijk("en de lijst toetst na het openen hetzelfde", toetsLijst(terugBlad.eisen, terug.gegevens, terug.exemplaren).map((x) => x.oordeel).slice(0, 3), ["voldoet", "voldoetNiet", "voldoet"]);
+const zonder = leesProjectBestand(bouwProjectBestand({ versie: PROJECT_FORMAAT_VERSIE, naam: "Proef", gegevens, exemplaren: [{ ...eisenblad, eisen: undefined }] }, null), "proef");
+meld(isEisenBlad(zonder.exemplaren[0]) && zonder.exemplaren[0].eisen === undefined, "een eisenblad zonder lijst blijft een eisenblad");
+
+console.log(fouten === 0 ? "\nAlles in orde" : `\n${fouten} fout(en)`);
+process.exit(fouten === 0 ? 0 : 1);

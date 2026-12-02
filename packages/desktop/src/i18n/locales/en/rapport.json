@@ -407,6 +407,31 @@
     "afgekapt_one": "Only the first {{count}} sheet of paper is printed; the workbook is longer.",
     "afgekapt_other": "Only the first {{count}} sheets of paper are printed; the workbook is longer."
   },
+  "eisenBlad": {
+    "soort": "Requirements list",
+    "leeg": "This list has no requirements.",
+    "bladVoldoet": "{{blad}} passes",
+    "geheel": {
+      "voldoet": "All requirements met",
+      "voldoetNiet": "Not all requirements met",
+      "nietGetoetst": "Not everything checked yet",
+      "open": "Not everything linked yet"
+    },
+    "telling": "{{voldoet}} of {{totaal}} met · {{voldoetNiet}} not met · {{open}} open",
+    "kolom": {
+      "code": "No.",
+      "eis": "Requirement",
+      "toets": "Check",
+      "waarde": "Value",
+      "oordeel": "Verdict"
+    },
+    "oordeel": {
+      "voldoet": "Met",
+      "voldoetNiet": "Not met",
+      "nietGetoetst": "Not checked",
+      "open": "Open"
+    }
+  },
   "graafBlad": {
     "soort": "Graph sheet",
     "ontbreekt": "The graph of this sheet is missing.",

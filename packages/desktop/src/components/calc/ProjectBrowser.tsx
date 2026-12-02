@@ -13,6 +13,7 @@ import { isCanvasBlad } from "../../store/canvasBlad";
 import { isTekenBlad } from "../../store/tekenBlad";
 import { isMarkdownBlad } from "../../store/markdownBlad";
 import { isGraafBlad } from "../../store/graafBlad";
+import { isEisenBlad } from "../../store/eisenBlad";
 import { isJupyterBlad } from "../../store/jupyterBlad";
 import { isMarimoBlad } from "../../store/marimoBlad";
 import Icoon from "../Icoon";
@@ -117,6 +118,7 @@ function ExemplaarRij({
   const markdown = isMarkdownBlad(ex);
   const canvas = isCanvasBlad(ex);
   const graaf = isGraafBlad(ex);
+  const eisen = isEisenBlad(ex);
   const tekenblad = isTekenBlad(ex);
   const jupyter = isJupyterBlad(ex);
   const marimo = isMarimoBlad(ex);
@@ -130,6 +132,8 @@ function ExemplaarRij({
     ? <Icoon id="report.workspace" uit="calculations" />
     : graaf
     ? <Icoon id="panel.model-tree" />
+    : eisen
+    ? <Icoon id="report.validate" uit="calculations" />
     : tekenblad
     ? <Icoon id="assistant.draw" uit="calculations" />
     : jupyter
@@ -147,6 +151,8 @@ function ExemplaarRij({
     ? `${ex.naam}\n${tw("canvas.rij")}\n${tw("browser.dubbelklik")}`
     : graaf
     ? `${ex.naam}\n${tw("graaf.rij")}\n${tw("browser.dubbelklik")}`
+    : eisen
+    ? `${ex.naam}\n${tw("eisen.rij")}\n${tw("browser.dubbelklik")}`
     : tekenblad
     ? `${ex.naam}\n${tw("tekenblad.rij")}\n${tw("browser.dubbelklik")}`
     : jupyter

@@ -89,6 +89,7 @@
       "spreadsheet": "Spreadsheet",
       "canvas": "Canvas",
       "graaf": "Graph sheet",
+      "eisen": "Requirements",
       "tekening": "Drawing",
       "tekeningUitleg": "A blank drawing on A4, A3 or A2, with views to scale",
       "jupyter": "Jupyter notebook",
@@ -640,6 +641,64 @@
     "eigenVoorbeeld": "25 kN/m^3*0.2 m",
     "maatLijnVoorbeeld": "3.6 m",
     "maatPuntVoorbeeld": "12 m^2"
+  },
+  "eisen": {
+    "toevoegenUitleg": "Add a list of requirements to the project as a sheet. Each requirement is tied to a result of a calculation sheet, and the list says per requirement whether the project meets it.",
+    "nieuweNaam": "Requirements",
+    "tab": "Requirements",
+    "paneel": "Requirements",
+    "rij": "Requirements list — checks the requirements against the calculation sheets",
+    "intro": "List the requirements from the brief, the specification or the code here. For each one choose the calculation sheet and the result that prove it, and the limit that result has to meet. The list recalculates with the sheets.",
+    "telling": "{{voldoet}} of {{totaal}} met · {{voldoetNiet}} not met · {{open}} open",
+    "geheel": {
+      "voldoet": "All requirements met",
+      "voldoetNiet": "Not all requirements met",
+      "nietGetoetst": "Not everything checked yet",
+      "open": "Not everything linked yet"
+    },
+    "kolom": {
+      "code": "No.",
+      "eis": "Requirement",
+      "bron": "Source",
+      "blad": "Calculation sheet",
+      "grootheid": "Result",
+      "vergelijking": "Comparison",
+      "grens": "Limit",
+      "eenheid": "Unit",
+      "waarde": "Value",
+      "oordeel": "Verdict",
+      "acties": "Actions"
+    },
+    "voorbeeld": {
+      "code": "R-001",
+      "eis": "The requirement in words",
+      "bron": "Source: document and clause",
+      "eenheid": "mm"
+    },
+    "geenBlad": "— choose a sheet —",
+    "bladWeg": "(sheet removed)",
+    "bladVoldoet": "sheet passes",
+    "oordeel": {
+      "voldoet": "Met",
+      "voldoetNiet": "Not met",
+      "nietGetoetst": "Not checked",
+      "open": "Open"
+    },
+    "reden": {
+      "geenBlad": "No calculation sheet chosen yet",
+      "bladWeg": "The calculation sheet no longer exists",
+      "rekenfout": "The calculation sheet does not calculate",
+      "geenGrootheid": "No result chosen yet",
+      "onbekend": "The calculation sheet has no result with this name",
+      "geenGrens": "The limit is not a number",
+      "geenOordeel": "The calculation sheet gives no verdict",
+      "bladNietGetoetst": "The calculation sheet itself is not checked"
+    },
+    "omhoog": "Move requirement up",
+    "omlaag": "Move requirement down",
+    "verwijder": "Remove requirement",
+    "leeg": "This list has no requirements yet.",
+    "erbij": "Add requirement"
   },
   "graaf": {
     "toevoegenUitleg": "Add a calculation as a graph of nodes and connections to the project, with a 3D preview in the background. It takes its place in the Calculations chapter of the report.",
