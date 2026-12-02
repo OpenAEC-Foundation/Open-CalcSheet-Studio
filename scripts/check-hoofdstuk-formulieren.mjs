@@ -193,9 +193,8 @@ console.log("\nHet formulier en het blad, met het echte rapport (jsdom)");
   gelijk("omzetten: het tekstvak van het formulier heeft de tekst van het rapport", vak?.textContent, tekst);
   const velden = [...scherm.plek.querySelectorAll("input[type=text]")].map((i) => i.value);
   meld(velden.includes("Voorbeeldhal") && velden.includes("Opdrachtgever Voorbeeld"), "en de projectgegevens die de tekst invult", JSON.stringify(velden));
-  const zet = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value").set;
   flushSync(() => {
-    zet.call(vak, "Een andere zin uit het formulier.");
+    vak.textContent = "Een andere zin uit het formulier.";
     vak.dispatchEvent(new window.Event("input", { bubbles: true }));
   });
   gelijk("invullen in het formulier: in het rapport", s().rapport.teksten.inleiding, "Een andere zin uit het formulier.");
