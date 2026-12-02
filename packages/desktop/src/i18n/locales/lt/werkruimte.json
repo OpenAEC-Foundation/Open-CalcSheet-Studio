@@ -1491,5 +1491,27 @@
     "rolHoofdstuk": "Skyrius",
     "rolParagraaf": "Poskyris",
     "rolBijlage": "A priedas"
+  },
+  "tekstblok": {
+    "balk": "Redaguoti tekstą ir lentelę",
+    "label": "Šio bloko tekstas",
+    "vet": "Paryškintas (Ctrl+B)",
+    "cursief": "Kursyvas (Ctrl+I)",
+    "onderstreept": "Pabrauktas (Ctrl+U)",
+    "laag": "Apatinis indeksas",
+    "hoog": "Viršutinis indeksas",
+    "tabelErbij": "Įterpti lentelę po žymekliu",
+    "tabelKnop": "+ Lentelė",
+    "rijErbij": "Eilutė po šia eilute (Tab paskutiniame langelyje daro tą patį)",
+    "rijErbijKnop": "+ Eilutė",
+    "rijWeg": "Pašalinti šią eilutę",
+    "rijWegKnop": "− Eilutė",
+    "kolomErbij": "Stulpelis į dešinę nuo šio stulpelio",
+    "kolomErbijKnop": "+ Stulpelis",
+    "kolomWeg": "Pašalinti šį stulpelį",
+    "kolomWegKnop": "− Stulpelis",
+    "alsTekst": "Redaguoti šio bloko html kaip skaičiavimo tekstą",
+    "alsTekstKnop": "Kaip tekstą",
+    "klaar": "Baigta"
   }
 }
