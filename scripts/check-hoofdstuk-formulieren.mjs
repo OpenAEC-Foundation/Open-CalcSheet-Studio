@@ -189,8 +189,8 @@ console.log("\nHet formulier en het blad, met het echte rapport (jsdom)");
 
   // Het formulier: omzetten vult het, en invullen staat meteen in het blad.
   const scherm = tekenInvoer(h1.bron);
-  const vak = scherm.plek.querySelector("textarea.rapport-tekstvak");
-  gelijk("omzetten: het tekstvak van het formulier heeft de tekst van het rapport", vak?.value, tekst);
+  const vak = scherm.plek.querySelector(".rapport-tekstveld .opmaak-tekst");
+  gelijk("omzetten: het tekstvak van het formulier heeft de tekst van het rapport", vak?.textContent, tekst);
   const velden = [...scherm.plek.querySelectorAll("input[type=text]")].map((i) => i.value);
   meld(velden.includes("Voorbeeldhal") && velden.includes("Opdrachtgever Voorbeeld"), "en de projectgegevens die de tekst invult", JSON.stringify(velden));
   const zet = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value").set;

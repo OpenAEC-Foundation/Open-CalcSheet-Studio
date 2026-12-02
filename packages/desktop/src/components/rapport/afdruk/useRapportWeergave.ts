@@ -68,6 +68,8 @@ export interface RapportWeergave {
   /** Als `n`, voor een getypte waarde in de eenheid `bron`: in het stelsel; zonder stelsel precies `n`. */
   ne: (s: string, bron: string) => string;
   rapport: Rapport;
+  /** De teksten niet zelf tonen maar hun plek (`data-tekst`): het canvas zet daar de editor in. */
+  bewerkTekst?: boolean;
   gegevens: ProjectGegevens;
   /** Het land en de generatie van het project, en of de Nederlandse tabellen gelden. */
   normkeuze: Normkeuze;

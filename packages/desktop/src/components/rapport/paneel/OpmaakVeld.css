@@ -1,0 +1,124 @@
+/* Een tekst van het rapport bewerken met de opmaak in beeld (OpmaakVeld.tsx). */
+
+.opmaak-veld {
+  display: block;
+  border: 1px solid var(--theme-border-subtle, rgba(217, 119, 6, 0.2));
+  border-radius: 4px;
+  background: var(--theme-bg-lighter, #fff);
+}
+
+.opmaak-veld:focus-within {
+  border-color: var(--theme-accent, #d97706);
+}
+
+.opmaak-balk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--theme-border-subtle, rgba(217, 119, 6, 0.2));
+}
+
+.opmaak-knop {
+  min-width: 24px;
+  height: 22px;
+  padding: 0 5px;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--theme-text, #1f2937);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.opmaak-knop:hover {
+  background: var(--theme-bg-hover, rgba(217, 119, 6, 0.08));
+}
+
+.opmaak-knop.aan {
+  color: var(--theme-accent, #d97706);
+  background: var(--theme-bg-hover, rgba(217, 119, 6, 0.12));
+  border-color: var(--theme-accent, #d97706);
+}
+
+.opmaak-knop sub,
+.opmaak-knop sup {
+  font-size: 70%;
+  line-height: 0;
+}
+
+/* Opmaak wissen: een doorgestreepte T. */
+.opmaak-wis {
+  text-decoration: line-through;
+}
+
+.opmaak-scheiding {
+  width: 1px;
+  height: 14px;
+  margin: 0 3px;
+  background: var(--theme-border-subtle, rgba(0, 0, 0, 0.15));
+}
+
+.opmaak-extra {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.opmaak-tekst {
+  position: relative;
+  min-height: 3.4em;
+  padding: 5px 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--theme-text, #1f2937);
+  overflow-wrap: break-word;
+  outline: none;
+}
+
+/* Een rij in het rapport is een regel: geen ruimte tussen alinea's, net als op papier. */
+.opmaak-tekst p,
+.opmaak-tekst h4,
+.opmaak-tekst ul,
+.opmaak-tekst ol,
+.opmaak-tekst li {
+  margin: 0;
+  font: inherit;
+  letter-spacing: normal;
+}
+
+.opmaak-tekst h4 {
+  font-weight: 700;
+}
+
+.opmaak-tekst ul,
+.opmaak-tekst ol {
+  padding-left: 1.6em;
+}
+
+/* Een punt staat in het rapport met een streepje. */
+.opmaak-tekst ul {
+  list-style-type: "- ";
+}
+
+.opmaak-tekst ol {
+  list-style-type: decimal;
+}
+
+.opmaak-tekst sub,
+.opmaak-tekst sup {
+  font-size: 70%;
+  line-height: 0;
+}
+
+.opmaak-tekst[data-leeg][data-placeholder]::before {
+  position: absolute;
+  inset: 5px 8px auto 8px;
+  color: var(--theme-text-faint, rgba(0, 0, 0, 0.35));
+  content: attr(data-placeholder);
+  pointer-events: none;
+}

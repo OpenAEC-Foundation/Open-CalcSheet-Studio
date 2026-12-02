@@ -7,8 +7,10 @@ import { variantenVan } from "../../../rapport/standaardteksten";
 import { andereTaalVan, metTekst } from "../../../rapport/taalwissel";
 import { useBureauStore } from "../../../store/bureauProfiel";
 import { useProjectStore } from "../../../store/projectStore";
+import { platteTekst } from "../../../rapport/opmaaktekst";
 import { uittreksel } from "./hulp";
-import { GroeiVeld, SubkopMelding, Vink } from "./velden";
+import OpmaakVeld from "./OpmaakVeld";
+import { SubkopMelding, Vink } from "./velden";
 
 const GEEN_EIGEN: readonly EigenVariant[] = [];
 
@@ -25,6 +27,9 @@ const GEEN_EIGEN: readonly EigenVariant[] = [];
  * Het label van een meegeleverde variant volgt de taal van de app, de tekst komt in de
  * taal van het rapport. Staat de tekst nog in een andere taal (na het wisselen van taal),
  * dan zegt het veld dat.
+ *
+ * Het veld toont de tekst met zijn opmaak (OpmaakVeld.tsx): vet, cursief, koppen en lijsten
+ * staan er zoals ze in het rapport komen.
  */
 export default function TekstVeld({ id, kop, hint, placeholder }: {
   /** Tekst-id uit de opzet, tevens de sleutel in rapport.teksten. */
@@ -39,6 +44,7 @@ export default function TekstVeld({ id, kop, hint, placeholder }: {
   const varianten = useProjectStore((s) => variantenVan(s.rapport, id));
   const tekst = useProjectStore((s) => s.rapport.teksten[id] ?? "");
   const andereTaal = useProjectStore((s) => andereTaalVan(s.rapport, id));
+  const subkoppen = useProjectStore((s) => s.rapport.opmaak.subkoppen);
   const zet = useProjectStore((s) => s.zetRapportVeld);
   const werkBij = useProjectStore((s) => s.werkRapportBij);
   const eigen = useBureauStore((s) => s.eigenTeksten[id] ?? GEEN_EIGEN);
@@ -96,11 +102,11 @@ export default function TekstVeld({ id, kop, hint, placeholder }: {
       type="button"
       role="menuitem"
       className="rapport-menu-item"
-      title={v.tekst}
+      title={platteTekst(v.tekst)}
       onClick={() => vervang(v.tekst, t("tekstveld.vervangVraag", { label: v.label }))}
     >
       <span className="rapport-menu-label">{v.label}</span>
-      <span className="rapport-menu-uittreksel">{uittreksel(v.tekst)}</span>
+      <span className="rapport-menu-uittreksel">{uittreksel(platteTekst(v.tekst))}</span>
     </button>
   );
 
@@ -172,7 +178,7 @@ export default function TekstVeld({ id, kop, hint, placeholder }: {
           )}
         </div>
       </div>
-      <GroeiVeld waarde={tekst} onChange={(v) => zet(`teksten.${id}`, v)} placeholder={placeholder} />
+      <OpmaakVeld waarde={tekst} onChange={(v) => zet(`teksten.${id}`, v)} subkoppen={subkoppen} placeholder={placeholder} />
       {variantNaam !== null && (
         <div className="rapport-bewaar">
           <input
@@ -209,7 +215,7 @@ export default function TekstVeld({ id, kop, hint, placeholder }: {
           })}
         </span>
       )}
-      <SubkopMelding tekst={tekst} />
+      <SubkopMelding tekst={tekst} zietVet />
       {hint && <span className="rapport-hint">{hint}</span>}
     </div>
   );
