@@ -6,7 +6,10 @@ import {
   lijstOordeel, nieuweEis, telOordelen, UC, VERGELIJKINGEN, type Eis, type EisenLijst, type EisOordeel, type EisUitkomst, type Vergelijking,
 } from "../../store/eisenBlad";
 import { isLosBlad } from "../../store/spreadsheetBlad";
-import { bladUitkomst, toetsLijst } from "../../rekenen/eisUitkomsten";
+import { bladUitkomst, eisenBijBlad, toetsLijst } from "../../rekenen/eisUitkomsten";
+import { inhoudVoorPaneel } from "../../rapport/opzet";
+import { plekVanBlad } from "../../rapport/plek";
+import { bladVoorOpzet } from "./bladSoorten";
 import { usePapier } from "./afdrukTaal";
 import type { Maten } from "./paginering";
 import "./EisenBladWeergave.css";
@@ -41,6 +44,19 @@ function useUitkomsten(lijst: EisenLijst): EisUitkomst[] {
   return useMemo(() => toetsLijst(lijst, gegevens, exemplaren), [lijst, gegevens, exemplaren]);
 }
 
+/**
+ * Het nummer van een blad in het rapport ("6.2", of "A.3" als het alleen in de bijlage staat);
+ * leeg als het er niet in staat.
+ */
+function useRapportNummer(): (bladId: string) => string {
+  const rapport = useProjectStore((s) => s.rapport);
+  const exemplaren = useProjectStore((s) => s.exemplaren);
+  return useMemo(() => {
+    const regels = inhoudVoorPaneel(rapport, exemplaren.filter((ex) => !ex.source?.includes("rpa-in-blad")).map(bladVoorOpzet));
+    return (bladId: string) => plekVanBlad(regels, bladId)[0]?.nummer ?? "";
+  }, [rapport, exemplaren]);
+}
+
 function Oordeel({ oordeel, tekst }: { oordeel: EisOordeel; tekst: string }) {
   return <span className={`eis-oordeel eis-${oordeel}`}>{tekst}</span>;
 }
@@ -55,6 +71,7 @@ export function EisenWeergave({ ex }: { ex: Exemplaar }) {
   const { t, i18n } = useTranslation("werkruimte");
   const lijst = ex.eisen ?? LEEG;
   const zetEisen = useProjectStore((s) => s.zetEisen);
+  const selecteer = useProjectStore((s) => s.selecteer);
   const exemplaren = useProjectStore((s) => s.exemplaren);
   const gegevens = useProjectStore((s) => s.gegevens);
   const bladen = useRekenbladen();
@@ -122,6 +139,9 @@ export function EisenWeergave({ ex }: { ex: Exemplaar }) {
                     {e.blad && !bladen.some((b) => b.id === e.blad) && <option value={e.blad}>{t("eisen.bladWeg")}</option>}
                     {bladen.map((b) => <option key={b.id} value={b.id}>{b.naam}</option>)}
                   </select>
+                  {bladen.some((b) => b.id === e.blad) && (
+                    <button type="button" className="eis-naar-blad" title={t("eisen.naarBlad")} onClick={() => selecteer(e.blad)}>{t("eisen.naarBlad")} ›</button>
+                  )}
                 </td>
                 <td>
                   {metGrens && (
@@ -181,7 +201,13 @@ export function EisenPapier({ ex }: { ex: Exemplaar; maten: Maten }) {
   const tel = telOordelen(uitkomsten);
   const geheel = lijstOordeel(uitkomsten);
   if (lijst.eisen.length === 0) return <p className="print-pdf-melding">{t("eisenBlad.leeg")}</p>;
-  const naamVan = (id: string) => exemplaren.find((b) => b.id === id)?.naam ?? "";
+  const nummerVan = useRapportNummer();
+  // Met het nummer uit het rapport ervoor, zodat de lezer het blad terugvindt: "6.2 Ligger".
+  const naamVan = (id: string) => {
+    const naam = exemplaren.find((b) => b.id === id)?.naam ?? "";
+    const nummer = naam ? nummerVan(id) : "";
+    return nummer ? `${nummer} ${naam}` : naam;
+  };
   const toets = (e: Eis): string => {
     const blad = naamVan(e.blad);
     if (!blad) return "—";
@@ -190,11 +216,11 @@ export function EisenPapier({ ex }: { ex: Exemplaar; maten: Maten }) {
   };
   return (
     <>
-      <p className="eisen-papier-stand">
+      <p className="eisen-papier-stand rpa-houd">
         {geheel && <b>{t(`eisenBlad.geheel.${geheel}`)}</b>}{" "}
         {t("eisenBlad.telling", { voldoet: tel.voldoet, voldoetNiet: tel.voldoetNiet, open: tel.open + tel.nietGetoetst, totaal: uitkomsten.length })}
       </p>
-      <div className="eisen-papier-rij eisen-papier-kop">
+      <div className="eisen-papier-rij eisen-papier-kop rpa-houd">
         <span>{t("eisenBlad.kolom.code")}</span>
         <span>{t("eisenBlad.kolom.eis")}</span>
         <span>{t("eisenBlad.kolom.toets")}</span>
@@ -214,5 +240,26 @@ export function EisenPapier({ ex }: { ex: Exemplaar; maten: Maten }) {
         </div>
       ))}
     </>
+  );
+}
+
+/**
+ * Bij een rekenblad: de eisen die het aantoont, als één vakje naast zijn oordeel. Het zegt
+ * hoeveel ervan voldoen; de uitleg noemt ze, en een klik opent de lijst.
+ */
+export function EisenBijBlad({ blad }: { blad: string }) {
+  const { t } = useTranslation("werkruimte");
+  const exemplaren = useProjectStore((s) => s.exemplaren);
+  const gegevens = useProjectStore((s) => s.gegevens);
+  const selecteer = useProjectStore((s) => s.selecteer);
+  const eisen = useMemo(() => eisenBijBlad(blad, gegevens, exemplaren), [blad, gegevens, exemplaren]);
+  if (eisen.length === 0) return null;
+  const uitkomsten = eisen.map((e) => e.uitkomst);
+  const geheel = lijstOordeel(uitkomsten) ?? "open";
+  const uitleg = eisen.map((e) => `${e.eis.code || "—"}: ${t(`eisen.oordeel.${e.uitkomst.oordeel}`)}${e.eis.tekst ? ` — ${e.eis.tekst}` : ""}`).join("\n");
+  return (
+    <button type="button" className={`eis-oordeel eis-${geheel} eisen-bij-blad`} title={uitleg} onClick={() => selecteer(eisen[0].lijstId)}>
+      {t("eisen.bijBlad", { voldoet: telOordelen(uitkomsten).voldoet, totaal: eisen.length })}
+    </button>
   );
 }

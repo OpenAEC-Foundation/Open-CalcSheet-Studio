@@ -212,3 +212,26 @@
 .print-opmaak .eisen-papier-rij.eis-rij-voldoetNiet > span:last-child {
   font-weight: 700;
 }
+
+/* ─── Van en naar het rekenblad ───────────────────────────────── */
+
+.eis-naar-blad {
+  margin-top: 3px;
+  padding: 0;
+  font-family: inherit;
+  font-size: 11px;
+  color: var(--theme-accent, #d97706);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.eis-naar-blad:hover {
+  text-decoration: underline;
+}
+
+.eisen-bij-blad {
+  font-family: inherit;
+  cursor: pointer;
+  border: 0;
+}

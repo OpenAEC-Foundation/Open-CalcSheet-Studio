@@ -153,7 +153,8 @@ export function toetsEis(eis: Eis, uitkomstVan: (bladId: string) => BladUitkomst
 
   const naam = eis.grootheid.trim();
   if (!naam) return { oordeel: "open", waarde: null, reden: "geenGrootheid" };
-  const waarde = naam === UC ? u.uc : (u.getallen[naam] ?? null);
+  // Een blad zonder maatgevende unity check kan zelf een uitkomst UC hebben: dan telt die.
+  const waarde = naam === UC ? (u.uc ?? u.getallen[UC] ?? null) : (u.getallen[naam] ?? null);
   if (waarde === null || !Number.isFinite(waarde)) return { oordeel: "nietGetoetst", waarde: null, reden: naam === UC ? "geenOordeel" : "onbekend" };
   const grens = getalVan(eis.grens);
   if (Number.isNaN(grens)) return { oordeel: "open", waarde, reden: "geenGrens" };

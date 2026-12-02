@@ -643,6 +643,8 @@
     "maatPuntVoorbeeld": "12 m^2"
   },
   "eisen": {
+    "naarBlad": "Naar het blad",
+    "bijBlad": "Eisen {{voldoet}}/{{totaal}}",
     "toevoegenUitleg": "Een lijst eisen als blad aan het project toevoegen. Elke eis hangt aan een uitkomst van een rekenblad, en de lijst zegt per eis of het project eraan voldoet.",
     "nieuweNaam": "Eisen",
     "tab": "Eisen",

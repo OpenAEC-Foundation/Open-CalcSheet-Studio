@@ -651,6 +651,8 @@
     "maatPuntVoorbeeld": "12 m^2"
   },
   "eisen": {
+    "naarBlad": "Atidaryti lapą",
+    "bijBlad": "Reikalavimai {{voldoet}}/{{totaal}}",
     "toevoegenUitleg": "Pridėti reikalavimų sąrašą į projektą kaip lapą. Kiekvienas reikalavimas susietas su skaičiavimo lapo rezultatu, o sąrašas rodo, ar projektas jį tenkina.",
     "nieuweNaam": "Reikalavimai",
     "tab": "Reikalavimai",

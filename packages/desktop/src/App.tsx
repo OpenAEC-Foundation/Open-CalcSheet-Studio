@@ -47,7 +47,7 @@ import { isMarkdownBlad } from "./store/markdownBlad";
 import { isCanvasBlad } from "./store/canvasBlad";
 import { GraafBladInfo, GraafBladWeergave } from "./components/graaf/GraafBladWeergave";
 import { isGraafBlad } from "./store/graafBlad";
-import { EisenBladInfo, EisenWeergave } from "./components/calc/EisenBladWeergave";
+import { EisenBijBlad, EisenBladInfo, EisenWeergave } from "./components/calc/EisenBladWeergave";
 import { isEisenBlad } from "./store/eisenBlad";
 import { TekenbladInfo, TekenbladWeergave } from "./components/calc/TekenbladWeergave";
 import { isTekenBlad } from "./store/tekenBlad";
@@ -337,7 +337,7 @@ export default function App() {
     <WerkPaneel titel={invoerScherm && !invoerScherm.metBeeld ? t("paneel.invoer") : t("paneel.visueel")} papier>{designerPane}</WerkPaneel>
   );
   const uitwerkingPaneel = (
-    <WerkPaneel titel={t("paneel.uitwerking")} info={actief ? <><RapportPlek blad={actief.id} /><UcInfo blad={actief.id} /></> : null} papier>
+    <WerkPaneel titel={t("paneel.uitwerking")} info={actief ? <><RapportPlek blad={actief.id} /><EisenBijBlad blad={actief.id} /><UcInfo blad={actief.id} /></> : null} papier>
       <Preview />
     </WerkPaneel>
   );
@@ -573,7 +573,7 @@ export default function App() {
             <>
               {tabBalk}
               <div style={{ flex: 1, minHeight: 0 }}>
-                <WerkPaneel titel={t("canvas.paneel")} info={<><RapportPlek blad={actief.id} /><UcInfo blad={actief.id} /></>}>
+                <WerkPaneel titel={t("canvas.paneel")} info={<><RapportPlek blad={actief.id} /><EisenBijBlad blad={actief.id} /><UcInfo blad={actief.id} /></>}>
                   <CanvasBladWeergave key={actief.id} ex={actief} />
                 </WerkPaneel>
               </div>
