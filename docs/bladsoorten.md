@@ -291,6 +291,19 @@ wat in het voorbeeld staat, komt op papier.
   laatste uitvoer, en is aangemeld met `MarimoPapier`. Een schuif staat op papier als zijn waarde. De
   Python-omgeving is die van de Jupyter-bladen: zie `docs/jupyter-blad.md`.
 
+## Eisen
+
+Een eisenblad (`templateId` `eisen`) is een lijst eisen, in een eigen veld (`eisen` op het
+blad, `ocss::blad::eisen` in het bestand). Elke eis hangt aan een rekenblad, op zijn id, en
+aan een uitkomst van dat blad: een naam uit de rekentekst, `UC` voor de maatgevende unity
+check, of het oordeel van het blad zelf. De oordelen staan niet in het bestand:
+`rekenen/eisUitkomsten.ts` rekent het blad door zoals de werkruimte dat doet, en
+`toetsEis` in `store/eisenBlad.ts` vergelijkt de waarde met de grens. Een eis die niet te
+toetsen is, zegt waarom (`EisReden`). De invoervelden van een blad zijn geen uitkomst: een
+eis op een invoerwaarde vraagt een regel in het blad die haar een naam geeft.
+
+Op papier staat elke eis in een eigen blok, zodat de lijst over de vellen verdeelt.
+
 ## Het invoerscherm van een rekenblad
 
 Een rekenblad heeft naast de uitwerking een scherm om in te vullen (de tabs *Code + Visueel* en
@@ -346,6 +359,7 @@ en de controle erbij. De opmaak gebruikt alleen de tokens van het ontwerp (`--oa
 ```
 node scripts/check-invoerpaneel.mjs   # het invoerscherm: de velden, typen, rustig rekenen, het scherm in jsdom
 node scripts/check-markdown.mjs       # opslaan en heropenen, html, opschoning, op papier
+node scripts/check-eisen.mjs          # de toets per eis, de redenen, meerekenen, opslaan en heropenen
 node scripts/check-gekoppelde-bestanden.mjs  # RTF-lezer, werkmapbereik, paden, bijwerken, melding, sjabloon
 node scripts/check-rtf-uitvoer.mjs    # RTF-rekenuitvoer: uitlijning, lijnen, pagina-einde, tekeningen, export
 node scripts/check-paginering.mjs     # de verdeling en de nummers bij de ankers

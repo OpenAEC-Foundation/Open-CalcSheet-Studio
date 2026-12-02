@@ -25,6 +25,7 @@ import {
   markdownIcon,
   canvasIcon,
   graafIcon,
+  eisenIcon,
   jupyterIcon,
   marimoIcon,
   vergelijkIcon,
@@ -40,6 +41,7 @@ import { voegLeegMarkdownToe } from "../calc/markdownBlad";
 import { kopieer as kopieerCellen, plakKlembord } from "../calc/spreadsheetKlembord";
 import { ongedaan as cellenOngedaan, opnieuw as cellenOpnieuw, uitvoeren } from "../calc/spreadsheetOpdrachten";
 import { voegLeegGrafbladToe } from "../graaf/grafbladToevoegen";
+import { voegLeegEisenbladToe } from "../calc/EisenBladWeergave";
 import { voegLeegJupyterToe } from "../calc/jupyterBlad";
 import { voegLeegMarimoToe } from "../calc/marimoBlad";
 import { rapportAlsPdf } from "../../tauri/rapportPdf";
@@ -204,6 +206,7 @@ export default function CalcTab({ onSettingsClick, onHelpClick, onWelkomClick }:
             onClick={() => useProjectStore.getState().voegCanvasToe(t("werkruimte:canvas.nieuweNaam"))}
           />
           <RibbonButton icon={graafIcon} label={t("calc.graaf")} size="large" onClick={voegLeegGrafbladToe} />
+          <RibbonButton icon={eisenIcon} label={t("calc.eisen")} size="large" onClick={() => voegLeegEisenbladToe(useProjectStore.getState().voegEisenToe)} />
           <RibbonButton
             icon={jupyterIcon}
             label={t("calc.jupyter")}

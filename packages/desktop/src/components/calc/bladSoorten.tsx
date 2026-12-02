@@ -6,6 +6,7 @@ import { PDF_BLAD } from "../../store/pdfBijlage";
 import { SPREADSHEET_BLAD } from "../../store/spreadsheetBlad";
 import { MARKDOWN_BLAD } from "../../store/markdownBlad";
 import { GRAAF_BLAD } from "../../store/graafBlad";
+import { EISEN_BLAD } from "../../store/eisenBlad";
 import { TEKEN_BLAD } from "../../store/tekenBlad";
 import { MARIMO_BLAD } from "../../store/marimoBlad";
 import type { Blad, BladPlek, Inhoudskop } from "../../rapport/opzet";
@@ -18,6 +19,7 @@ import { koppenVoorInhoud } from "./markdownRegels";
 import { GraafVellen } from "../graaf/GraafAfdruk";
 import { TekenbladAfdruk, TekenvelOpPapier } from "./TekenbladWeergave";
 import { MarimoPapier } from "./MarimoPapier";
+import { EisenPapier } from "./EisenBladWeergave";
 
 /*
  * De bladsoorten in de afdruk, op één plek.
@@ -105,6 +107,12 @@ const SOORTEN: readonly BladSoort[] = [
     templateId: GRAAF_BLAD,
     soortTekst: (taal) => papier(taal)("graafBlad.soort"),
     Afdruk: GraafVellen,
+  },
+  {
+    templateId: EISEN_BLAD,
+    soortTekst: (taal) => papier(taal)("eisenBlad.soort"),
+    Afdruk: EisenPapier,
+    plek: "hoofdstuk",
   },
   {
     templateId: TEKEN_BLAD,
