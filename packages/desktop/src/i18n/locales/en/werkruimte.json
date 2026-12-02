@@ -643,6 +643,7 @@
     "maatPuntVoorbeeld": "12 m^2"
   },
   "eisen": {
+    "eenheidUitleg": "The unit of the limit. The value from the sheet is converted to it; empty: the unit of the sheet",
     "naarBlad": "Open the sheet",
     "bijBlad": "Requirements {{voldoet}}/{{totaal}}",
     "toevoegenUitleg": "Add a list of requirements to the project as a sheet. Each requirement is tied to a result of a calculation sheet, and the list says per requirement whether the project meets it.",
@@ -674,8 +675,7 @@
     "voorbeeld": {
       "code": "R-001",
       "eis": "The requirement in words",
-      "bron": "Source: document and clause",
-      "eenheid": "mm"
+      "bron": "Source: document and clause"
     },
     "geenBlad": "— choose a sheet —",
     "bladWeg": "(sheet removed)",
@@ -694,6 +694,7 @@
       "onbekend": "The calculation sheet has no result with this name",
       "geenGrens": "The limit is not a number",
       "geenOordeel": "The calculation sheet gives no verdict",
+      "eenheid": "The unit does not fit the unit of the result",
       "bladNietGetoetst": "The calculation sheet itself is not checked"
     },
     "omhoog": "Move requirement up",

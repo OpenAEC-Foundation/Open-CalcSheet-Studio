@@ -651,6 +651,7 @@
     "maatPuntVoorbeeld": "12 m^2"
   },
   "eisen": {
+    "eenheidUitleg": "Ribos vienetas. Lapo reikšmė perskaičiuojama į jį; tuščia: lapo vienetas",
     "naarBlad": "Atidaryti lapą",
     "bijBlad": "Reikalavimai {{voldoet}}/{{totaal}}",
     "toevoegenUitleg": "Pridėti reikalavimų sąrašą į projektą kaip lapą. Kiekvienas reikalavimas susietas su skaičiavimo lapo rezultatu, o sąrašas rodo, ar projektas jį tenkina.",
@@ -682,8 +683,7 @@
     "voorbeeld": {
       "code": "R-001",
       "eis": "Reikalavimas žodžiais",
-      "bron": "Šaltinis: dokumentas ir punktas",
-      "eenheid": "mm"
+      "bron": "Šaltinis: dokumentas ir punktas"
     },
     "geenBlad": "— pasirinkite lapą —",
     "bladWeg": "(lapas pašalintas)",
@@ -702,6 +702,7 @@
       "onbekend": "Skaičiavimo lape nėra tokio rezultato",
       "geenGrens": "Riba nėra skaičius",
       "geenOordeel": "Skaičiavimo lapas neduoda išvados",
+      "eenheid": "Vienetas nesuderinamas su rezultato vienetu",
       "bladNietGetoetst": "Pats skaičiavimo lapas nepatikrintas"
     },
     "omhoog": "Reikalavimą aukštyn",

@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import i18next from "i18next";
+import { eenheidInBeeld } from "@ifc-calc/core";
 import { useProjectStore, type Exemplaar } from "../../store/projectStore";
 import {
   lijstOordeel, nieuweEis, telOordelen, UC, VERGELIJKINGEN, type Eis, type EisenLijst, type EisOordeel, type EisUitkomst, type Vergelijking,
@@ -24,6 +25,12 @@ function getalTekst(v: number | null, taal: string): string {
   if (v === null) return "—";
   if (!Number.isFinite(v)) return v > 0 ? "∞" : "−∞";
   return v.toLocaleString(taal, { maximumSignificantDigits: 4 });
+}
+
+/** De waarde met haar eenheid: "1.410 kN". */
+function waardeTekst(u: EisUitkomst, taal: string): string {
+  const getal = getalTekst(u.waarde, taal);
+  return u.waarde !== null && u.eenheid ? `${getal} ${eenheidInBeeld(u.eenheid)}` : getal;
 }
 
 /** Een nieuw eisenblad achteraan het project. */
@@ -88,6 +95,13 @@ export function EisenWeergave({ ex }: { ex: Exemplaar }) {
     const eisen = [...lijst.eisen];
     [eisen[i], eisen[j]] = [eisen[j], eisen[i]];
     zetEisen(ex.id, { eisen });
+  };
+
+  /** De eenheid waarin het blad deze uitkomst geeft: het voorbeeld in het vak Eenheid. */
+  const bladEenheid = (e: Eis): string => {
+    const blad = exemplaren.find((b) => b.id === e.blad);
+    const eenheid = blad ? bladUitkomst(blad, gegevens, exemplaren).eenheden?.[e.grootheid.trim()] : undefined;
+    return eenheid ? eenheidInBeeld(eenheid) : "";
   };
 
   /** De namen die het gekozen blad kent, voor de keuzelijst bij de grootheid. */
@@ -157,8 +171,8 @@ export function EisenWeergave({ ex }: { ex: Exemplaar }) {
                   </select>
                 </td>
                 <td className="eis-c-grens">{metGrens && <input type="text" inputMode="decimal" value={e.grens} aria-label={t("eisen.kolom.grens")} onChange={(ev) => wijzig(e.id, { grens: ev.target.value })} />}</td>
-                <td className="eis-c-eenheid">{metGrens && <input type="text" value={e.eenheid} placeholder={t("eisen.voorbeeld.eenheid")} aria-label={t("eisen.kolom.eenheid")} onChange={(ev) => wijzig(e.id, { eenheid: ev.target.value })} />}</td>
-                <td className="eis-c-waarde">{getalTekst(u.waarde, i18n.language)}</td>
+                <td className="eis-c-eenheid">{metGrens && <input type="text" value={e.eenheid} placeholder={bladEenheid(e)} title={t("eisen.eenheidUitleg")} aria-label={t("eisen.kolom.eenheid")} onChange={(ev) => wijzig(e.id, { eenheid: ev.target.value })} />}</td>
+                <td className="eis-c-waarde">{waardeTekst(u, i18n.language)}</td>
                 <td>
                   <Oordeel oordeel={u.oordeel} tekst={t(`eisen.oordeel.${u.oordeel}`)} />
                   {u.reden && <span className="eis-reden">{t(`eisen.reden.${u.reden}`)}</span>}
@@ -235,7 +249,7 @@ export function EisenPapier({ ex }: { ex: Exemplaar; maten: Maten }) {
             {e.bron && <small>{e.bron}</small>}
           </span>
           <span>{toets(e)}</span>
-          <span>{getalTekst(uitkomsten[i].waarde, i18n.language)}</span>
+          <span>{waardeTekst(uitkomsten[i], i18n.language)}</span>
           <span>{t(`eisenBlad.oordeel.${uitkomsten[i].oordeel}`)}</span>
         </div>
       ))}

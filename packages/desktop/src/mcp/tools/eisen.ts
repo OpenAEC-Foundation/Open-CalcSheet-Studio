@@ -31,6 +31,7 @@ const REDEN: Record<EisReden, string> = {
   geenGrens: "noLimit",
   geenOordeel: "noVerdict",
   bladNietGetoetst: "sheetNotChecked",
+  eenheid: "unitMismatch",
 };
 
 /** De velden van één eis zoals de API ze noemt. */
@@ -41,8 +42,8 @@ const eisVelden: Record<string, JsonSchema> = {
   sheetId: { type: "string", description: "Id of the calculation sheet that proves the requirement (from sheets_list). Empty: not linked yet." },
   result: { type: "string", description: "Name of the result in that sheet (a name from the calculation text, see the values of sheet_evaluate), or UC for the governing unity check. Not used with comparison passes." },
   comparison: { type: "string", enum: [...VERGELIJKING_API], description: "<=, >= or = against limit, or passes: the sheet's own verdict." },
-  limit: { type: ["string", "number"], description: "The limit as a number, in the unit the sheet calculates the result in. Not used with comparison passes." },
-  unit: { type: "string", description: "Unit of the limit, shown only; the value is not converted." },
+  limit: { type: ["string", "number"], description: "The limit as a number, in unit. Not used with comparison passes." },
+  unit: { type: "string", description: "Unit of the limit, e.g. kN, mm, kN m or N/mm^2. The value from the sheet is converted to it. Empty: the limit is in the unit the sheet gives the result in (valueUnit in requirements_get)." },
 };
 
 const requirementId: JsonSchema = { type: "string", minLength: 1, description: "Id of the requirement within its list (from requirements_get)." };
@@ -103,6 +104,7 @@ function eisJson(e: Eis, u: EisUitkomst, stand: McpProjectStand): Record<string,
     limit: e.grens,
     unit: e.eenheid,
     value: u.waarde === null ? null : jsonGetal(u.waarde),
+    valueUnit: u.waarde === null ? null : (u.eenheid ?? ""),
     verdict: OORDEEL[u.oordeel],
     ...(u.reden ? { reason: REDEN[u.reden] } : {}),
   };
@@ -150,7 +152,7 @@ export const EISENTOOLS: McpToolDef[] = [
     name: "requirements_get",
     kind: "read",
     description:
-      "Read a requirements sheet: every requirement with the sheet and result it is checked against, the current value from that sheet and the verdict " +
+      "Read a requirements sheet: every requirement with the sheet and result it is checked against, the current value from that sheet (in valueUnit) and the verdict " +
       "(met, notMet, notChecked, open; reason says why a requirement is open or not checked), plus the verdict and counts of the whole list. The verdicts follow the calculation sheets as they are now.",
     inputSchema: objectSchema({ id: idOptioneel }),
     annotations: LEZEN,

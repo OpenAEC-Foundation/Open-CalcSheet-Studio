@@ -12,9 +12,22 @@ import { isLosBlad } from "../store/spreadsheetBlad.ts";
 import { isEisenBlad, toetsEis, type BladUitkomst, type Eis, type EisenLijst, type EisUitkomst } from "../store/eisenBlad.ts";
 import { rekenBlad } from "../mcp/tools/hulp.ts";
 import type { McpBlad } from "../mcp/contracts.ts";
+import type { EvaluatedNode } from "@ifc-calc/core";
 import { toetsVersie } from "./toetsCache.ts";
 
 const LEEST_ANDER_BLAD = /#\d+\./;
+
+/** De eenheid van elke uitkomst op naam, zoals het blad hem geeft; de laatste telt, net als bij de getallen. */
+function leesEenheden(nodes: readonly EvaluatedNode[], uit: Record<string, string> = {}): Record<string, string> {
+  for (const n of nodes) {
+    if (n.type === "conditional-branch") leesEenheden(n.children, uit);
+    else if (n.type === "assignment" || n.type === "var-display") {
+      if (n.unit) uit[n.name] = n.unit;
+      else delete uit[n.name];
+    }
+  }
+  return uit;
+}
 
 const onthouden = new WeakMap<object, { alle: readonly unknown[]; gegevens: unknown; toetsV: number; uitkomst: BladUitkomst }>();
 
@@ -27,7 +40,7 @@ export function bladUitkomst(blad: McpBlad, gegevens: Record<string, string>, al
   if (vorig && vorig.gegevens === gegevens && vorig.toetsV === toetsV && (!andere || vorig.alle === alle)) return vorig.uitkomst;
   const r = rekenBlad(blad, gegevens, alle);
   const uitkomst: BladUitkomst = r.ok
-    ? { uc: r.d.resultaat.uc, voldoet: r.d.resultaat.voldoet, ...(r.d.resultaat.nietGetoetst ? { nietGetoetst: true } : {}), getallen: r.d.getallen }
+    ? { uc: r.d.resultaat.uc, voldoet: r.d.resultaat.voldoet, ...(r.d.resultaat.nietGetoetst ? { nietGetoetst: true } : {}), getallen: r.d.getallen, eenheden: leesEenheden(r.d.nodes) }
     : { uc: null, voldoet: null, getallen: {}, fout: r.fout };
   onthouden.set(blad, { alle, gegevens, toetsV, uitkomst });
   return uitkomst;
