@@ -643,6 +643,7 @@
     "maatPuntVoorbeeld": "12 m^2"
   },
   "eisen": {
+    "eenheidUitleg": "De eenheid van de grens. De waarde uit het blad wordt ernaar omgerekend; leeg: de eenheid van het blad",
     "naarBlad": "Naar het blad",
     "bijBlad": "Eisen {{voldoet}}/{{totaal}}",
     "toevoegenUitleg": "Een lijst eisen als blad aan het project toevoegen. Elke eis hangt aan een uitkomst van een rekenblad, en de lijst zegt per eis of het project eraan voldoet.",
@@ -674,8 +675,7 @@
     "voorbeeld": {
       "code": "E-001",
       "eis": "De eis in woorden",
-      "bron": "Bron: document en artikel",
-      "eenheid": "mm"
+      "bron": "Bron: document en artikel"
     },
     "geenBlad": "— kies een blad —",
     "bladWeg": "(blad verwijderd)",
@@ -694,6 +694,7 @@
       "onbekend": "Het rekenblad kent deze uitkomst niet",
       "geenGrens": "De grens is geen getal",
       "geenOordeel": "Het rekenblad geeft geen oordeel",
+      "eenheid": "De eenheid past niet bij die van de uitkomst",
       "bladNietGetoetst": "Het rekenblad is zelf niet getoetst"
     },
     "omhoog": "Eis omhoog",

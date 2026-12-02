@@ -15,6 +15,8 @@
  *     wat geen eis is valt bij het lezen weg;
  *   - een eisenblad is een los blad: geen rekentekst, geen invoer;
  *   - een rekenblad weet welke eisen het aantoont, uit alle eisenbladen van het project;
+ *   - de eenheid van een eis rekent mee: de waarde uit het blad wordt ernaar omgerekend, en een
+ *     eenheid die niet past geeft "niet getoetst";
  *   - de tools requirements_* en requirement_* maken, lezen en wijzigen de lijst via de
  *     store-acties, weigeren wat niet klopt en doen in de alleen-lezenstand niets.
  *
@@ -120,6 +122,35 @@ gelijk("een zwaardere last: de UC-eis en het blad voldoen niet meer", [uit2[0].o
 meld(Math.abs(uit2[0].waarde - 1.08) < 1e-9, "met de nieuwe waarde", String(uit2[0].waarde));
 const eisenblad = { id: "eis", naam: "Eisen", templateId: EISEN_BLAD, source: "", waarden: {}, elementen: [], eisen: lijst };
 gelijk("een eis die naar een eisenblad wijst: geen oordeel", toetsLijst({ eisen: [eis({ blad: "eis", vergelijking: "voldoet" })] }, gegevens, [ligger, eisenblad])[0].reden, "geenOordeel");
+
+console.log("\nEenheden");
+{
+  const met = { uc: null, voldoet: null, getallen: { N_Rd: 1410000, w: 15, M: 36, n: 4, sigma: 235 }, eenheden: { N_Rd: "N", w: "mm", M: "kN m", sigma: "N / mm^2" } };
+  gelijk("zonder eenheid bij de eis: de waarde in de eenheid van het blad", toetsEis(eis({ grootheid: "N_Rd", vergelijking: ">=", grens: "1000000" }), van(met)), { oordeel: "voldoet", waarde: 1410000, eenheid: "N" });
+  const inKn = toetsEis(eis({ grootheid: "N_Rd", vergelijking: ">=", grens: "1400", eenheid: "kN" }), van(met));
+  meld(inKn.oordeel === "voldoet" && Math.abs(inKn.waarde - 1410) < 1e-9 && inKn.eenheid === "kN", "N naar kN: 1 410 000 N is 1 410 kN, en voldoet aan 1 400 kN", JSON.stringify(inKn));
+  gelijk("zonder omrekenen zou dezelfde grens niet kloppen: 1 500 kN voldoet niet", toetsEis(eis({ grootheid: "N_Rd", vergelijking: ">=", grens: "1500", eenheid: "kN" }), van(met)).oordeel, "voldoetNiet");
+  const inM = toetsEis(eis({ grootheid: "w", grens: "0,02", eenheid: "m" }), van(met));
+  meld(inM.oordeel === "voldoet" && Math.abs(inM.waarde - 0.015) < 1e-12 && inM.eenheid === "m", "mm naar m", JSON.stringify(inM));
+  gelijk("dezelfde eenheid anders geschreven: kNm is kN m", toetsEis(eis({ grootheid: "M", grens: "40", eenheid: "kNm" }), van(met)), { oordeel: "voldoet", waarde: 36, eenheid: "kN m" });
+  const mpa = toetsEis(eis({ grootheid: "sigma", grens: "235", eenheid: "MPa" }), van(met));
+  meld(mpa.oordeel === "voldoet" && Math.abs(mpa.waarde - 235) < 1e-9 && mpa.eenheid === "MPa", "N/mm² naar MPa", JSON.stringify(mpa));
+  gelijk("N/mm² met een kwadraatteken geschreven", toetsEis(eis({ grootheid: "sigma", grens: "235", eenheid: "N/mm²" }), van(met)).oordeel, "voldoet");
+  gelijk("een eenheid die niet past: niet getoetst, met de waarde van het blad", toetsEis(eis({ grootheid: "w", grens: "20", eenheid: "kN" }), van(met)), { oordeel: "nietGetoetst", waarde: 15, eenheid: "mm", reden: "eenheid" });
+  gelijk("een eenheid die niet bestaat: ook niet getoetst", toetsEis(eis({ grootheid: "w", grens: "20", eenheid: "flurp" }), van(met)).reden, "eenheid");
+  gelijk("een kaal getal met een eenheid bij de eis: de eenheid staat erbij, er wordt niets omgerekend", toetsEis(eis({ grootheid: "n", grens: "5", eenheid: "st" }), van(met)), { oordeel: "voldoet", waarde: 4, eenheid: "st" });
+  gelijk("de UC heeft geen eenheid", toetsEis(eis({ grootheid: "UC", grens: "1" }), van({ ...vast, eenheden: { UC: "mm" } })), { oordeel: "voldoet", waarde: 0.8 });
+  gelijk("zonder grens staat de omgerekende waarde er al", toetsEis(eis({ grootheid: "N_Rd", eenheid: "kN" }), van(met)).eenheid, "kN");
+
+  const kolom = { id: "c", ref: "3", naam: "Kolom", templateId: "leeg", waarden: {}, elementen: [], source: "\"Kolom\nA = 6000*mm^2\nfy = 235*N/mm^2\nN_Rd = A*fy\nw = 5*mm + 0.01*m\n" };
+  const uk = bladUitkomst(kolom, gegevens, [kolom]);
+  gelijk("een echt blad geeft bij elke uitkomst zijn eenheid", [uk.eenheden.N_Rd, uk.eenheden.w, uk.getallen.N_Rd, uk.getallen.w], ["N", "mm", 1410000, 15]);
+  const echt = toetsLijst({ eisen: [
+    eis({ id: "e1", blad: "c", grootheid: "N_Rd", vergelijking: ">=", grens: "1400", eenheid: "kN" }),
+    eis({ id: "e2", blad: "c", grootheid: "w", grens: "0,01", eenheid: "m" }),
+  ] }, gegevens, [kolom]);
+  gelijk("en de lijst toetst in de eenheid van de eis", echt.map((x) => [x.oordeel, Math.round(x.waarde * 1e6) / 1e6, x.eenheid]), [["voldoet", 1410, "kN"], ["voldoetNiet", 0.015, "m"]]);
+}
 
 console.log("\nDe eisen bij een rekenblad");
 const tweede = { id: "eis2", naam: "Eisen bestek", templateId: EISEN_BLAD, source: "", waarden: {}, elementen: [], eisen: { eisen: [eis({ id: "e1", code: "B-01", grootheid: "M_Ed", grens: "10" }), eis({ id: "e2", code: "B-02", blad: "k", vergelijking: "voldoet" })] } };

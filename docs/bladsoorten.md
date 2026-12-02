@@ -302,6 +302,10 @@ check, of het oordeel van het blad zelf. De oordelen staan niet in het bestand:
 toetsen is, zegt waarom (`EisReden`). De invoervelden van een blad zijn geen uitkomst: een
 eis op een invoerwaarde vraagt een regel in het blad die haar een naam geeft.
 
+De eenheid van een eis rekent mee: het blad geeft elke uitkomst in zijn eigen eenheid
+(`eenheden` in `BladUitkomst`), en `toetsEis` rekent de waarde om naar de eenheid van de eis
+(`omrekenen` uit de kern) voor hij vergelijkt. Zonder eenheid bij de eis geldt die van het blad.
+
 Op papier staat elke eis in een eigen blok, zodat de lijst over de vellen verdeelt. Bij de
 toets staat het rekenblad met zijn nummer in het rapport (`plekVanBlad`). Andersom weet een
 rekenblad welke eisen het aantoont (`eisenBijBlad`): het vakje naast zijn oordeel.

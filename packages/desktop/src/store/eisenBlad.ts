@@ -10,6 +10,7 @@
  * Puur: projectBestand.ts gebruikt dit bestand, en de controlescripts laden dat rechtstreeks
  * in Node.
  */
+import { eenheidUitBeeld, omrekenen } from "@ifc-calc/core";
 
 /** `templateId` van een eisenblad. Geen module: er is geen sjabloon met deze naam. */
 export const EISEN_BLAD = "eisen";
@@ -40,7 +41,10 @@ export interface Eis {
   vergelijking: Vergelijking;
   /** De grens zoals getypt, met komma of punt; leeg bij "voldoet". */
   grens: string;
-  /** De eenheid van de grens, alleen om te tonen: de waarde komt in de eenheid van het blad. */
+  /**
+   * De eenheid van de grens. De waarde uit het blad wordt ernaar omgerekend (N naar kN, m naar
+   * mm); leeg: de grens staat in de eenheid waarin het blad de uitkomst geeft.
+   */
   eenheid: string;
 }
 
@@ -105,6 +109,8 @@ export interface BladUitkomst {
   /** Het blad zegt zelf dat het niet is getoetst. */
   nietGetoetst?: boolean;
   getallen: Readonly<Record<string, number>>;
+  /** De eenheid van elk getal, in de schrijfwijze van de rekenkern ("kN m"); ontbreekt bij een getal zonder. */
+  eenheden?: Readonly<Record<string, string>>;
   /** Het blad rekende niet door: de melding. */
   fout?: string;
 }
@@ -115,14 +121,17 @@ export type EisOordeel = "voldoet" | "voldoetNiet" | "nietGetoetst" | "open";
  * Waarom een eis nog open staat of niet getoetst is:
  * geenBlad (nog niet gekoppeld), bladWeg (het blad bestaat niet meer), rekenfout (het blad
  * rekent niet door), geenGrootheid (geen naam gekozen), onbekend (het blad kent die naam
- * niet), geenGrens (geen getal als grens), geenOordeel (het blad geeft geen oordeel of UC).
+ * niet), geenGrens (geen getal als grens), geenOordeel (het blad geeft geen oordeel of UC),
+ * eenheid (de eenheid van de eis past niet bij die van de uitkomst: mm tegen kN).
  */
-export type EisReden = "geenBlad" | "bladWeg" | "rekenfout" | "geenGrootheid" | "onbekend" | "geenGrens" | "geenOordeel" | "bladNietGetoetst";
+export type EisReden = "geenBlad" | "bladWeg" | "rekenfout" | "geenGrootheid" | "onbekend" | "geenGrens" | "geenOordeel" | "bladNietGetoetst" | "eenheid";
 
 export interface EisUitkomst {
   oordeel: EisOordeel;
-  /** De waarde uit het blad waar de eis aan is getoetst; null als die er niet is. */
+  /** De waarde uit het blad waar de eis aan is getoetst, in `eenheid`; null als die er niet is. */
   waarde: number | null;
+  /** De eenheid van `waarde`: die van de eis als die er een heeft, anders die van het blad. Ontbreekt bij een getal zonder. */
+  eenheid?: string;
   reden?: EisReden;
 }
 
@@ -154,14 +163,32 @@ export function toetsEis(eis: Eis, uitkomstVan: (bladId: string) => BladUitkomst
   const naam = eis.grootheid.trim();
   if (!naam) return { oordeel: "open", waarde: null, reden: "geenGrootheid" };
   // Een blad zonder maatgevende unity check kan zelf een uitkomst UC hebben: dan telt die.
-  const waarde = naam === UC ? (u.uc ?? u.getallen[UC] ?? null) : (u.getallen[naam] ?? null);
-  if (waarde === null || !Number.isFinite(waarde)) return { oordeel: "nietGetoetst", waarde: null, reden: naam === UC ? "geenOordeel" : "onbekend" };
+  const uitBlad = naam === UC ? (u.uc ?? u.getallen[UC] ?? null) : (u.getallen[naam] ?? null);
+  if (uitBlad === null || !Number.isFinite(uitBlad)) return { oordeel: "nietGetoetst", waarde: null, reden: naam === UC ? "geenOordeel" : "onbekend" };
+  // De waarde in de eenheid van de eis: het blad geeft 1410000 N, de eis vraagt kN.
+  const vanBlad = (naam === UC && u.uc !== null ? "" : u.eenheden?.[naam]) ?? "";
+  const vanEis = eenheidUitBeeld(eis.eenheid);
+  let waarde = uitBlad;
+  let eenheid = vanBlad;
+  if (vanEis && vanBlad && vanEis !== vanBlad) {
+    try {
+      waarde = omrekenen(uitBlad, vanBlad, vanEis);
+      eenheid = vanEis;
+    } catch {
+      return { oordeel: "nietGetoetst", waarde: uitBlad, eenheid: vanBlad, reden: "eenheid" };
+    }
+    if (!Number.isFinite(waarde)) return { oordeel: "nietGetoetst", waarde: uitBlad, eenheid: vanBlad, reden: "eenheid" };
+  } else if (vanEis && !vanBlad) {
+    // Het blad geeft een kaal getal: de eenheid van de eis staat er dan alleen bij.
+    eenheid = vanEis;
+  }
+  const met = eenheid ? { eenheid } : {};
   const grens = getalVan(eis.grens);
-  if (Number.isNaN(grens)) return { oordeel: "open", waarde, reden: "geenGrens" };
+  if (Number.isNaN(grens)) return { oordeel: "open", waarde, ...met, reden: "geenGrens" };
   const ok = eis.vergelijking === "<=" ? waarde <= grens || gelijk(waarde, grens)
     : eis.vergelijking === ">=" ? waarde >= grens || gelijk(waarde, grens)
     : gelijk(waarde, grens);
-  return { oordeel: ok ? "voldoet" : "voldoetNiet", waarde };
+  return { oordeel: ok ? "voldoet" : "voldoetNiet", waarde, ...met };
 }
 
 /** Hoeveel eisen per oordeel. */

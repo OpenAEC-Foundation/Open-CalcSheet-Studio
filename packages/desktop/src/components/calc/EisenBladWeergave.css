@@ -85,7 +85,7 @@
 .eis-k-tekst { width: 31%; }
 .eis-k-blad { width: 15%; }
 .eis-k-grootheid { width: 11%; }
-.eis-k-waarde { width: 8%; }
+.eis-k-waarde { width: 10%; }
 .eis-k-oordeel { width: 11%; }
 .eis-k-knoppen { width: 64px; }
 .eis-c-vergelijking { width: 62px; }
@@ -180,7 +180,7 @@
 /* Elke eis is een eigen blok: het afdrukvoorbeeld zet hem als geheel op een vel. */
 .print-opmaak .eisen-papier-rij {
   display: grid;
-  grid-template-columns: 14% 36% 27% 9% 14%;
+  grid-template-columns: 12% 34% 27% 13% 14%;
   padding: 1.2mm 0;
   font-size: 9pt;
   line-height: 1.35;

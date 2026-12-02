@@ -674,7 +674,7 @@
   },
   {
     "name": "calcsheet_requirements_get",
-    "description": "Read a requirements sheet: every requirement with the sheet and result it is checked against, the current value from that sheet and the verdict (met, notMet, notChecked, open; reason says why a requirement is open or not checked), plus the verdict and counts of the whole list. The verdicts follow the calculation sheets as they are now.",
+    "description": "Read a requirements sheet: every requirement with the sheet and result it is checked against, the current value from that sheet (in valueUnit) and the verdict (met, notMet, notChecked, open; reason says why a requirement is open or not checked), plus the verdict and counts of the whole list. The verdicts follow the calculation sheets as they are now.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -746,11 +746,11 @@
             "string",
             "number"
           ],
-          "description": "The limit as a number, in the unit the sheet calculates the result in. Not used with comparison passes."
+          "description": "The limit as a number, in unit. Not used with comparison passes."
         },
         "unit": {
           "type": "string",
-          "description": "Unit of the limit, shown only; the value is not converted."
+          "description": "Unit of the limit, e.g. kN, mm, kN m or N/mm^2. The value from the sheet is converted to it. Empty: the limit is in the unit the sheet gives the result in (valueUnit in requirements_get)."
         }
       },
       "required": [
@@ -811,11 +811,11 @@
             "string",
             "number"
           ],
-          "description": "The limit as a number, in the unit the sheet calculates the result in. Not used with comparison passes."
+          "description": "The limit as a number, in unit. Not used with comparison passes."
         },
         "unit": {
           "type": "string",
-          "description": "Unit of the limit, shown only; the value is not converted."
+          "description": "Unit of the limit, e.g. kN, mm, kN m or N/mm^2. The value from the sheet is converted to it. Empty: the limit is in the unit the sheet gives the result in (valueUnit in requirements_get)."
         }
       },
       "required": [
@@ -907,11 +907,11 @@
                   "string",
                   "number"
                 ],
-                "description": "The limit as a number, in the unit the sheet calculates the result in. Not used with comparison passes."
+                "description": "The limit as a number, in unit. Not used with comparison passes."
               },
               "unit": {
                 "type": "string",
-                "description": "Unit of the limit, shown only; the value is not converted."
+                "description": "Unit of the limit, e.g. kN, mm, kN m or N/mm^2. The value from the sheet is converted to it. Empty: the limit is in the unit the sheet gives the result in (valueUnit in requirements_get)."
               }
             },
             "additionalProperties": false
