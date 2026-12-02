@@ -643,6 +643,8 @@
     "maatPuntVoorbeeld": "12 m^2"
   },
   "eisen": {
+    "naarBlad": "Open the sheet",
+    "bijBlad": "Requirements {{voldoet}}/{{totaal}}",
     "toevoegenUitleg": "Add a list of requirements to the project as a sheet. Each requirement is tied to a result of a calculation sheet, and the list says per requirement whether the project meets it.",
     "nieuweNaam": "Requirements",
     "tab": "Requirements",

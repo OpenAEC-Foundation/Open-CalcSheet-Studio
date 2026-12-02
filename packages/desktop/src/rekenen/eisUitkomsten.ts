@@ -9,7 +9,7 @@
  * als een ander blad verandert.
  */
 import { isLosBlad } from "../store/spreadsheetBlad.ts";
-import { toetsEis, type BladUitkomst, type EisenLijst, type EisUitkomst } from "../store/eisenBlad.ts";
+import { isEisenBlad, toetsEis, type BladUitkomst, type Eis, type EisenLijst, type EisUitkomst } from "../store/eisenBlad.ts";
 import { rekenBlad } from "../mcp/tools/hulp.ts";
 import type { McpBlad } from "../mcp/contracts.ts";
 import { toetsVersie } from "./toetsCache.ts";
@@ -41,4 +41,25 @@ export function toetsLijst(lijst: EisenLijst, gegevens: Record<string, string>, 
     return blad ? bladUitkomst(blad, gegevens, alle) : undefined;
   };
   return lijst.eisen.map((e) => toetsEis(e, uitkomstVan));
+}
+
+/** Een eis die aan een rekenblad hangt, met de lijst waar hij in staat en zijn oordeel. */
+export interface EisBijBlad {
+  lijstId: string;
+  lijstNaam: string;
+  eis: Eis;
+  uitkomst: EisUitkomst;
+}
+
+/** De eisen uit alle eisenbladen van het project die dit rekenblad aantoont, in de volgorde van de lijsten. */
+export function eisenBijBlad(bladId: string, gegevens: Record<string, string>, alle: readonly (McpBlad & { eisen?: EisenLijst })[]): EisBijBlad[] {
+  const uit: EisBijBlad[] = [];
+  for (const lijst of alle) {
+    if (!isEisenBlad(lijst) || !lijst.eisen?.eisen.some((e) => e.blad === bladId)) continue;
+    const uitkomsten = toetsLijst(lijst.eisen, gegevens, alle);
+    lijst.eisen.eisen.forEach((eis, i) => {
+      if (eis.blad === bladId) uit.push({ lijstId: lijst.id, lijstNaam: lijst.naam, eis, uitkomst: uitkomsten[i] });
+    });
+  }
+  return uit;
 }

@@ -13,7 +13,8 @@
  *   - een grens met een komma is een getal; tekst is dat niet;
  *   - de lijst gaat mee in het projectbestand (ocss::blad::eisen, soort eisen) en terug, en
  *     wat geen eis is valt bij het lezen weg;
- *   - een eisenblad is een los blad: geen rekentekst, geen invoer.
+ *   - een eisenblad is een los blad: geen rekentekst, geen invoer;
+ *   - een rekenblad weet welke eisen het aantoont, uit alle eisenbladen van het project.
  *
  * Draaien:  node scripts/check-eisen.mjs
  * Vereist een gebouwde core:  npm --prefix packages/core run build
@@ -22,7 +23,7 @@ import {
   EISEN_BLAD, getalVan, isEisenBlad, leesEisenLijst, lijstOordeel, nieuweEis, telOordelen, toetsEis,
 } from "../packages/desktop/src/store/eisenBlad.ts";
 import { isLosBlad } from "../packages/desktop/src/store/spreadsheetBlad.ts";
-import { bladUitkomst, toetsLijst } from "../packages/desktop/src/rekenen/eisUitkomsten.ts";
+import { bladUitkomst, eisenBijBlad, toetsLijst } from "../packages/desktop/src/rekenen/eisUitkomsten.ts";
 import { bouwProjectBestand, leesProjectBestand, PROJECT_FORMAAT_VERSIE } from "../packages/desktop/src/store/projectBestand.ts";
 import { legeGegevens } from "../packages/desktop/src/store/projectGegevens.ts";
 import { bladSoort, geenPdfBlad } from "../packages/desktop/src/mcp/tools/hulp.ts";
@@ -64,6 +65,7 @@ gelijk("geen grens: de waarde staat er wel", toetsEis(eis({ grootheid: "w" }), v
 gelijk("een naam die het blad niet kent", toetsEis(eis({ grootheid: "x", grens: "1" }), van(vast)), { oordeel: "nietGetoetst", waarde: null, reden: "onbekend" });
 gelijk("het blad rekent niet", toetsEis(eis({ grootheid: "w", grens: "1" }), van({ uc: null, voldoet: null, getallen: {}, fout: "kapot" })), { oordeel: "nietGetoetst", waarde: null, reden: "rekenfout" });
 gelijk("een blad zonder oordeel", toetsEis(eis({ vergelijking: "voldoet" }), van({ uc: null, voldoet: null, getallen: {} })), { oordeel: "nietGetoetst", waarde: null, reden: "geenOordeel" });
+gelijk("een blad zonder maatgevende UC maar met een uitkomst UC: die telt", toetsEis(eis({ grootheid: "UC", grens: "1" }), van({ uc: null, voldoet: null, getallen: { UC: 0.4 } })), { oordeel: "voldoet", waarde: 0.4 });
 gelijk("een blad zonder UC", toetsEis(eis({ grootheid: "UC", grens: "1" }), van({ uc: null, voldoet: null, getallen: {} })).reden, "geenOordeel");
 gelijk("een blad dat zelf niet getoetst is", toetsEis(eis({ vergelijking: "voldoet" }), van({ ...vast, nietGetoetst: true })).reden, "bladNietGetoetst");
 
@@ -113,6 +115,14 @@ gelijk("een zwaardere last: de UC-eis en het blad voldoen niet meer", [uit2[0].o
 meld(Math.abs(uit2[0].waarde - 1.08) < 1e-9, "met de nieuwe waarde", String(uit2[0].waarde));
 const eisenblad = { id: "eis", naam: "Eisen", templateId: EISEN_BLAD, source: "", waarden: {}, elementen: [], eisen: lijst };
 gelijk("een eis die naar een eisenblad wijst: geen oordeel", toetsLijst({ eisen: [eis({ blad: "eis", vergelijking: "voldoet" })] }, gegevens, [ligger, eisenblad])[0].reden, "geenOordeel");
+
+console.log("\nDe eisen bij een rekenblad");
+const tweede = { id: "eis2", naam: "Eisen bestek", templateId: EISEN_BLAD, source: "", waarden: {}, elementen: [], eisen: { eisen: [eis({ id: "e1", code: "B-01", grootheid: "M_Ed", grens: "10" }), eis({ id: "e2", code: "B-02", blad: "k", vergelijking: "voldoet" })] } };
+const bij = eisenBijBlad("a", gegevens, [ligger, kapot, eisenblad, tweede]);
+gelijk("uit elke lijst de eisen van dit blad, in volgorde", bij.map((b) => `${b.lijstNaam}:${b.eis.code}:${b.uitkomst.oordeel}`),
+  ["Eisen:E-001:voldoet", "Eisen:E-002:voldoetNiet", "Eisen:E-003:voldoet", "Eisen bestek:B-01:voldoetNiet"]);
+gelijk("een blad zonder eisen", eisenBijBlad("niemand", gegevens, [ligger, kapot, eisenblad, tweede]), []);
+gelijk("het andere blad", eisenBijBlad("k", gegevens, [ligger, kapot, eisenblad, tweede]).map((b) => b.eis.code), ["E-004", "B-02"]);
 
 console.log("\nDe bladsoort");
 meld(isEisenBlad(eisenblad) && isLosBlad(eisenblad) && !isEisenBlad(ligger), "een eisenblad is een los blad");
