@@ -747,5 +747,21 @@
       },
       "constructeurs": "Engineers"
     }
+  },
+  "opmaak": {
+    "balk": "Text formatting",
+    "vet": "Bold (Ctrl+B)",
+    "cursief": "Italic (Ctrl+I)",
+    "onderstreept": "Underline (Ctrl+U)",
+    "laag": "Subscript: an index, as in f_ck",
+    "hoog": "Superscript: a power, as in m²",
+    "kop": "Heading: a bold line that does not stay alone at the bottom of a page",
+    "kopKnop": "Heading",
+    "punten": "Dashed list",
+    "nummers": "Numbered list",
+    "wis": "Clear the formatting of the selection",
+    "klaar": "Done",
+    "typHier": "Type the text here",
+    "geenTekst": "This block has no text of its own: fill it in on the form of the chapter."
   }
 }
