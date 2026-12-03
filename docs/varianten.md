@@ -126,6 +126,23 @@ de keuzes in de volgorde van het blad. Een waarde voldoet als:
 
 Elke gekozen waarde is dus echt doorgerekend. Voldoet er geen, dan verandert er niets.
 
+### Op een doel
+
+Met een **doel** zoekt optimaliseren niet de kleinste waarde, maar de waarde waarmee het
+blad voldoet en een uitkomst het laagst is: de kosten van een `@kosten`-blok, een gewicht,
+een hoeveelheid (`zoekLaagste`). Het doel is een uitkomst van het blad die een getal is.
+
+- Elke waarde in het bereik wordt doorgerekend: de goedkoopste hoeft niet de kleinste te
+  zijn. Een dunnere vloer vraagt minder beton en meer wapening.
+- Een **tweede veld** mag meezoeken, zoals de vloerdikte en de paalafstand samen. Dan
+  wordt elke combinatie doorgerekend (`rooster`), hoogstens 400 per variant.
+- Bij een gelijk doel wint de eerste combinatie, dus de kleinste waarden.
+- Het doel komt als uitkomst in de tabel te staan, als het er nog niet stond.
+- Voldoet er geen combinatie, of heeft het doel daar geen getal, dan verandert de
+  variant niet en staat er een melding.
+
+De zoekopdracht bewaart het doel en het tweede veld (`zoek.doel`, `zoek.tweede`).
+
 ## Controleren
 
 ```

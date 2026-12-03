@@ -19,7 +19,7 @@ import { leesGetallen, leesResultaat, metRefNamen, type Resultaat } from "../com
 import type { Invoerveld } from "../components/calc/bladVersie.ts";
 import { rekenEenhedenDoor } from "../components/calc/canvasRekenen.ts";
 import { heeftEenheden } from "../store/canvasBlad.ts";
-import { reeksWaarden, variantInvoer, type Variant, type Varianten, type Zoekopdracht } from "../store/varianten.ts";
+import { MAX_ROOSTER, reeksWaarden, variantInvoer, type Variant, type Varianten, type Zoekopdracht } from "../store/varianten.ts";
 import { HEEFT_FEM_BLOK, metToetsingen, toetsHashes, verzamelVerzoeken } from "./toetsCache.ts";
 import { scopeMetVerwijzingen, type VerwijsBlad } from "./verwijzingen.ts";
 
@@ -68,6 +68,11 @@ function leesKnopen(nodes: readonly EvaluatedNode[]): { actief: string[]; tekste
       if (fout === undefined && String(n.result).startsWith("Error")) fout = String(n.result);
       const getoond = n.inStelsel ?? n;
       teksten[n.name] = String(getoond.result);
+    }
+    // Een kostenblok: het totaal en de bedragen in euro, zoals de tabel van het blok ze toont.
+    if (n.type === "kosten" && n.status === "klaar" && n.totaal) {
+      teksten[n.totaal.scope] = `€ ${n.totaal.tekst}`;
+      for (const rij of n.rijen) teksten[rij.scope] = `€ ${rij.bedragTekst}`;
     }
   }
   return { actief: [...actief], teksten, ...(fout !== undefined ? { fout } : {}) };
@@ -168,6 +173,57 @@ export async function zoekKleinste(
     if (r && voldoetAan(r, grens)) return { waarde };
   }
   return { geen: true };
+}
+
+/**
+ * De combinaties die optimaliseren op een doel probeert: elke waarde van het eerste veld,
+ * en met een tweede veld elke waarde daarvan erbij. Het eerste veld loopt het langzaamst,
+ * beide van klein naar groot. Hoogstens `max` combinaties.
+ */
+export function rooster(
+  eerste: { veld: string; waarden: readonly string[] },
+  tweede?: { veld: string; waarden: readonly string[] },
+  max = MAX_ROOSTER,
+): Record<string, string>[] {
+  const uit: Record<string, string>[] = [];
+  for (const a of eerste.waarden) {
+    if (!tweede) uit.push({ [eerste.veld]: a });
+    else for (const b of tweede.waarden) uit.push({ [eerste.veld]: a, [tweede.veld]: b });
+  }
+  return uit.slice(0, max);
+}
+
+export type LaagsteUitkomst =
+  | { waarden: Record<string, string>; doel: number }
+  | { geen: true }
+  | { geenDoel: true }
+  | { afgebroken: true };
+
+/**
+ * De combinatie waarmee het blad voldoet en het doel het laagst is. Anders dan
+ * `zoekKleinste` rekent dit elke combinatie door: de goedkoopste hoeft niet de kleinste
+ * te zijn. Bij een gelijk doel wint de eerste, dus de kleinste waarden. `beoordeel` geeft
+ * het oordeel en de getallen van het blad; `null` (een fout) telt als niet voldoen. Niets
+ * voldoet: `geen`. Er voldoet wel iets, maar het doel is daar geen eindig getal: `geenDoel`.
+ */
+export async function zoekLaagste(
+  lijst: readonly Record<string, string>[],
+  beoordeel: (waarden: Record<string, string>) => Promise<{ resultaat: Resultaat; getallen: Record<string, number> } | null>,
+  grens: number,
+  doel: string,
+  afbreken: () => boolean = () => false,
+): Promise<LaagsteUitkomst> {
+  let beste: { waarden: Record<string, string>; doel: number } | null = null;
+  let voldeed = false;
+  for (const waarden of lijst) {
+    if (afbreken()) return { afgebroken: true };
+    const u = await beoordeel(waarden);
+    if (!u || !voldoetAan(u.resultaat, grens)) continue;
+    voldeed = true;
+    const d = u.getallen[doel];
+    if (typeof d === "number" && Number.isFinite(d) && (beste === null || d < beste.doel)) beste = { waarden, doel: d };
+  }
+  return beste ?? (voldeed ? { geenDoel: true } : { geen: true });
 }
 
 /** Twee invoerwaarden zijn gelijk als de tekst gelijk is, of als het hetzelfde getal is (3,0 en 3). */
