@@ -15,7 +15,7 @@ import {
 } from "@codemirror/autocomplete";
 import { tags as t } from "@lezer/highlight";
 import type { Extension } from "@codemirror/state";
-import { LAST_START_RE, lastNamen, leesLastKop } from "@ifc-calc/core";
+import { KOSTEN_START_RE, LAST_START_RE, lastNamen, leesKostenKop, leesLastKop } from "@ifc-calc/core";
 import i18next from "../../i18n/config";
 
 // ── Block folding ──────────────────────────────────────────────────────
@@ -31,6 +31,7 @@ const FOLD_RULES: FoldRule[] = [
   { open: /^\s*@fem\b/, close: /^\s*@end\b/ },
   { open: /^\s*@kern\b/, close: /^\s*@end\b/ },
   { open: /^\s*@last\b/, close: /^\s*@end\b/ },
+  { open: /^\s*@kosten\b/, close: /^\s*@end\b/ },
   { open: /^\s*@js\b/, close: /^\s*@end\s*$/ },
   { open: /^\s*@select\b/, close: /^\s*@end\b/ },
   { open: /^\s*#if\b/, close: /^\s*#end\s+if\b/ },
@@ -234,7 +235,7 @@ const parser: StreamParser<{ inPlot: boolean; inJs: boolean; inJsCommentaar: boo
     }
 
     // Block markers
-    if (stream.match(/^@(svg|3d|fem|last|end|select|gef|img|iframe|ifcx)\b/)) {
+    if (stream.match(/^@(svg|3d|fem|last|end|kosten|select|gef|img|iframe|ifcx)\b/)) {
       // For @img(), @iframe and @ifcx also consume the rest
       if (/^@(img|iframe|ifcx)$/.test(stream.current())) {
         stream.eatWhile(/[^\n]/);
@@ -383,6 +384,10 @@ const STATIC_COMPLETIONS: Aanvulling[] = [
     label: "@last", type: "namespace", sleutel: "lastBlok",
     apply: "@last q_L1 \"Ligger L1\" lijn\n  4.5 kN/m^2; 3.6 m; \"vloer\"\n  Q: 1.75 kN/m^2; 3.6 m; \"veranderlijk\"\n@end",
   },
+  {
+    label: "@kosten", type: "namespace", sleutel: "kostenBlok",
+    apply: "@kosten K \"Vloer\"\n  \"Beton\"; 0.25 m*1 m^2; m^3; 145\n  \"Wapening\"; 22.5; kg; 1.35\n@end",
+  },
   { label: "@iframe", type: "namespace", sleutel: "iframeBlok", apply: "@iframe https:// hoogte=120mm" },
   { label: "@js", type: "namespace", sleutel: "jsBlok", apply: "@js hoogte=80mm titel=\"\"\n\n@end" },
   { label: "@select", type: "namespace", sleutel: "keuzelijst", apply: '@select var "label"\n  optie = 1\n@end' },
@@ -456,6 +461,14 @@ function dynamicCompletions(source: string): Completion[] {
         seen.add(naam);
         out.push({ label: naam, type: "variable", detail: omschrijving("lastUitkomst") });
       }
+      continue;
+    }
+    // Een `@kosten`-blok maakt zijn totaal; de bedragen per post volgen het aantal regels.
+    if (KOSTEN_START_RE.test(line)) {
+      const kop = leesKostenKop(line);
+      if (kop.fouten.length || seen.has(kop.symbool)) continue;
+      seen.add(kop.symbool);
+      out.push({ label: kop.symbool, type: "variable", detail: omschrijving("kostenUitkomst") });
       continue;
     }
     if (!line || line.startsWith("'") || line.startsWith("//") || line.startsWith("#") || line.startsWith("@") || line.startsWith("$") || line.startsWith('"')) continue;

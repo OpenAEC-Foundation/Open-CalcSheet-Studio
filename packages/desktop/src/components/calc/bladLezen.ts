@@ -113,7 +113,8 @@ export function leesResultaat(nodes: EvaluatedNode[], naam: string): Resultaat {
  * De eenheid is die van het blad (`to mm`, `to kN`). Staat een naam er twee
  * keer, dan telt de laatste — net als in de uitwerking zelf. Het getal is
  * onafgerond (`waarde`): een beeld dat ermee verder rekent, komt dan op
- * dezelfde uitkomst als het blad en niet op een cijfer ernaast.
+ * dezelfde uitkomst als het blad en niet op een cijfer ernaast. Ook het totaal
+ * en de bedragen van een `@kosten`-blok staan erbij.
  */
 export function leesGetallen(nodes: EvaluatedNode[]): Record<string, number> {
   const uit: Record<string, number> = {};
@@ -121,6 +122,11 @@ export function leesGetallen(nodes: EvaluatedNode[]): Record<string, number> {
     if (n.type === "assignment" || n.type === "var-display") {
       const w = typeof n.waarde === "number" && Number.isFinite(n.waarde) ? n.waarde : getal(String(n.result));
       if (!Number.isNaN(w)) uit[n.name] = w;
+    }
+    // Een kostenblok: het totaal en het bedrag per post, in euro, onder hun naam in de rekenkern.
+    if (n.type === "kosten" && n.status === "klaar" && n.totaal) {
+      uit[n.totaal.scope] = n.totaal.waarde;
+      for (const rij of n.rijen) uit[rij.scope] = rij.bedrag;
     }
   }
   return uit;

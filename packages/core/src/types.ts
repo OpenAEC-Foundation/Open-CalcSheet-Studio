@@ -501,7 +501,47 @@ export type AstNode =
   | ToetsNode
   | FemNode
   | KernNode
-  | LastNode;
+  | LastNode
+  | KostenNode;
+
+/** De kostensoort van een post in een `@kosten`-blok. */
+export type KostenSoort = 'materiaal' | 'arbeid' | 'materieel' | 'onderaannemer' | 'stelpost';
+
+/** Een regel van een `@kosten`-blok (kostenBlok.ts): een post, zoals hij in het blad staat. */
+export interface KostenRegel {
+  omschrijving: string;
+  /** De hoeveelheid als uitdrukking: `h*1 m^2`, `m_s`, `4`. */
+  hoeveelheid: string;
+  /** De eenheid van de post: `m^3`, `kg`, `st`. */
+  eenheid: string;
+  /** De prijs per eenheid in euro, als uitdrukking. */
+  prijs: string;
+  soort: KostenSoort;
+}
+
+/**
+ * Een `@kosten`-blok als structuur, zonder de rekenkern: wat `leesKostenBlok` uit de tekst
+ * leest en `schrijfKostenBlok` weer als tekst schrijft (kostenBlok.ts).
+ */
+export interface KostenBlok {
+  /** De naam van het totaal, zoals hij in het blad staat: `K`, `K_vloer`. */
+  symbool: string;
+  /** De naam tussen aanhalingstekens in de kop; leeg als hij ontbreekt. */
+  naam: string;
+  regels: KostenRegel[];
+  /** Wat er niet klopt; regels tellen vanaf 1, lege regels en commentaar niet mee. */
+  fouten: string[];
+}
+
+/** Een `@kosten symbool "naam" … @end`-blok: posten met een hoeveelheid en een prijs (kostenBlok.ts). */
+export interface KostenNode extends KostenBlok {
+  type: 'kosten';
+  /** Per regel ook de hoeveelheid en de prijs als uitdrukkingen voor de rekenkern. */
+  regels: (KostenRegel & { expr: { hoeveelheid: string; prijs: string } })[];
+  hidden?: boolean;
+  /** Alleen op het scherm, niet op papier (`#pre`). */
+  scherm?: boolean;
+}
 
 export interface EvaluatedHeading {
   type: 'heading';
@@ -1277,4 +1317,47 @@ export type EvaluatedNode =
   | EvaluatedToets
   | EvaluatedFem
   | EvaluatedKern
-  | EvaluatedLast;
+  | EvaluatedLast
+  | EvaluatedKosten;
+
+/** Een doorgerekende post van een `@kosten`-blok. */
+export interface KostenRij {
+  omschrijving: string;
+  soort: KostenSoort;
+  /** De hoeveelheid in de eenheid van de post, onafgerond. */
+  hoeveelheid: number;
+  /** De hoeveelheid zoals hij in de tabel staat. */
+  hoeveelheidTekst: string;
+  eenheid: string;
+  /** De prijs per eenheid in euro. */
+  prijs: number;
+  prijsTekst: string;
+  /** Het bedrag in euro, op centen afgerond. */
+  bedrag: number;
+  bedragTekst: string;
+  /** De naam van het bedrag in de rekentaal (`K_1`) en in de scope. */
+  naam: string;
+  scope: string;
+}
+
+/** Een doorgerekend `@kosten`-blok. */
+export interface EvaluatedKosten {
+  type: 'kosten';
+  /** De naam van het totaal zoals hij in het blad staat; leeg bij een ongeldige kop. */
+  symbool: string;
+  naam: string;
+  /** `klaar`: de uitkomsten staan in de scope; `fout`: de reden staat in `melding` en er is geen uitkomst. */
+  status: 'klaar' | 'fout';
+  melding?: string;
+  rijen: KostenRij[];
+  /** Het totaal in euro: de naam in de rekentaal, de naam in de scope, het getal en de tekst. Alleen bij `klaar`. */
+  totaal?: { naam: string; scope: string; waarde: number; tekst: string };
+  /** Het totaal per kostensoort, in euro. Alleen bij `klaar`. */
+  perSoort?: Record<KostenSoort, number>;
+  /** `nl` of `en`: de vaste woorden. */
+  taal: string;
+  /** Achter `#hide`: rekent mee, staat niet op het blad. */
+  verborgen?: boolean;
+  /** Alleen op het scherm, niet op papier (`#pre`). */
+  scherm?: boolean;
+}

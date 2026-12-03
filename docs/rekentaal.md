@@ -345,6 +345,53 @@ q_Ed = 1.2*q_L1,G + 1.5*q_L1,Q
   schrijven het blok als structuur, zonder te rekenen. De controle:
   `scripts/check-last-blok.mjs`.
 
+## De kosten van wat het blad uitrekent: `@kosten`
+
+Een blad zet naast zijn toetsing de kosten: posten met een hoeveelheid uit het blad, een
+eenheid en een prijs. Verandert de vloerdikte, dan veranderen het beton, de wapening en
+het totaal mee.
+
+```text
+@kosten K "Vloer op palen, per m² vloer"
+  "Beton C30/37"; h*1 m^2; m^3; 145
+  "Wapening B500B"; m_s; kg; 1.35
+  "Vlechten"; m_s; kg; 0.45; arbeid
+  "Prefab paal"; 1 m^2/(L_x*L_y); st; 950
+@end
+K_vloer = K*A_vloer
+```
+
+- **De kop:** `@kosten symbool "naam"`. De naam mag weg.
+- **Een regel:** `"omschrijving"; hoeveelheid; eenheid; prijs`, met daarachter als het
+  geen materiaal is de kostensoort: `arbeid`, `materieel`, `onderaannemer` of `stelpost`.
+  De hoeveelheid en de prijs zijn uitdrukkingen uit het blad. Lege regels en regels met
+  `//` tellen niet; `#if` en `#for` werken in dit blok niet. Een waarde uit een ander blad
+  mag: `"Palen"; #2.n_palen; st; 950`.
+- **De hoeveelheid:** heeft ze een eenheid, dan rekent het blok haar om naar de eenheid
+  van de post (`0.25 m*1 m^2` is 0,25 m³). Een kaal getal geldt in de eenheid van de post.
+  Een eenheid die de rekenkern niet kent, zoals `st` of `post`, is een telling: daar hoort
+  een kaal getal bij.
+- **De prijs:** een getal, in euro per eenheid.
+- **De uitkomst:** `K` is het totaal en `K_1`, `K_2`, … het bedrag van elke post, in de
+  volgorde van het blok, als getallen in euro. Heeft het symbool een liggend streepje,
+  dan `K_v,1`. Het blad rekent ermee verder, en het totaal telt als uitkomst van het blad:
+  een variant kan het als uitkomst tonen.
+- **Rekenen:** het blok rekent met de rekenkern van Open Calc Studio. Elke regel is daar
+  een post: het bedrag is hoeveelheid maal prijs, half omhoog afgerond op centen, en het
+  totaal is de som van de afgeronde bedragen. Een begroting met dezelfde posten komt zo op
+  hetzelfde bedrag.
+- **Controle:** past een hoeveelheid niet bij de eenheid van de post, is een naam
+  onbekend of is de prijs geen getal, dan staat het blok als NIET GEREKEND met het
+  regelnummer en de reden, en bestaan de uitkomsten niet.
+- **Op het blad:** een tabel met per post de omschrijving, de hoeveelheid, de eenheid, de
+  prijs en het bedrag, en eronder het totaal. De tabel staat ook op papier.
+- **Nog niet:** opslagen en btw, prijzen uit een prijsbibliotheek, en een recept dat
+  meer bladen delen.
+- **Waar:** `packages/core/src/kostenBlok.ts`; `leesKostenBlok` en `schrijfKostenBlok`
+  lezen en schrijven het blok als structuur, zonder te rekenen. De rekenkern staat in
+  `packages/core/src/kostenkern/` (zie de LEESMIJ daar). De controle:
+  `scripts/check-kosten-blok.mjs`.
+
 ## Een plaatmodel: `@fem`
 
 Een blad bouwt een plaatmodel op en laat het door Open FEM Studio rekenen
