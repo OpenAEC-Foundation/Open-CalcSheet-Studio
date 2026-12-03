@@ -385,6 +385,19 @@ K_vloer = K*A_vloer
   regelnummer en de reden, en bestaan de uitkomsten niet.
 - **Op het blad:** een tabel met per post de omschrijving, de hoeveelheid, de eenheid, de
   prijs en het bedrag, en eronder het totaal. De tabel staat ook op papier.
+- **In de modules:** de tweepaalspoer, de poer op drie of vier palen en de vloer op palen
+  hebben een sectie Kosten met zo een blok. De hoeveelheden komen uit de invoer van het
+  blad, de prijzen zijn invoervelden (`P_bet`, `P_wap`, `P_bek`, `P_paal`) met een
+  beginwaarde, en `f_wap` is de toeslag op de wapening in procenten. De prijzen zijn
+  voorbeelden, geen prijslijst: vul de prijzen van het werk in. Het totaal `K` is het
+  doel bij optimaliseren ([varianten.md](varianten.md)): de goedkoopste afmeting die
+  voldoet. Wat elke module telt, staat in haar eigen document en op het scherm onder de
+  tabel. De controle: `scripts/check-kosten-onderdelen.mjs`.
+- **Een eigen post:** zet in de code van het blad een regel in het blok, bijvoorbeeld
+  `"Werkvloer"; l_poer*b_poer; m^2; 12`. Het blad rekent hem mee in `K`. Een blad uit een
+  module blijft van die module, met zijn beeld en zijn invoer; het heet dan aangepast, en
+  Bladen bijwerken slaat het standaard over, omdat bijwerken de eigen regel zou wegvagen.
+  Een knop die een post toevoegt zonder de code te openen, is er nog niet.
 - **Nog niet:** opslagen en btw, prijzen uit een prijsbibliotheek, en een recept dat
   meer bladen delen.
 - **Waar:** `packages/core/src/kostenBlok.ts`; `leesKostenBlok` en `schrijfKostenBlok`

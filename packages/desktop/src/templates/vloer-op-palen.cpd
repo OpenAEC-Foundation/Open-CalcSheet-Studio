@@ -1736,3 +1736,35 @@ UC_max', de grootste van de toetsen hierboven'
 '<span class="oordeel" style="color: red"><b>Eindoordeel: niet getoetst</b></span>: de berekening door Open FEM Studio ontbreekt of is niet af.
 #end if
 '<span class="alleen-scherm">De wapening volgt uit de lineaire krachtsverdeling; met de controle fysisch niet-lineair ook het draagvermogen en de wapening per zone van de gescheurde vloer (zie het rekenmodel). </span>Buiten dit blad: puntlasten (wielen, stellingpoten), dwarskracht buiten de pons, detaillering, vermoeiing, temperatuur, de paal zelf en de voegen.
+
+'<a id="vop-kosten"></a><span class="alleen-scherm"></span>
+# Kosten
+
+P_bet = ?{160}', beton, € per m³<span class="alleen-scherm">, geleverd en gestort</span><span class="kolom-4"></span>'
+P_wap = ?{1.8}', wapening, € per kg<span class="alleen-scherm">, geleverd en gevlochten</span><span class="kolom-4"></span>'
+P_paal = ?{950}', paal, € per stuk<span class="alleen-scherm">, geleverd en aangebracht</span><span class="kolom-4"></span>'
+f_wap = ?{10}', toeslag op de wapening, %<span class="alleen-scherm">, voor overlappingen, stoelen en snijverlies</span><span class="kolom-4"></span>'
+#if gerekend ≡ 1
+#hide
+'Per m² vloer, voor een binnenveld L_x bij L_y met één paal. Het beton: de vloer, plus wat de ponskop en de stroken
+'dikker zijn dan de vloer. Het staal: de netten in twee richtingen, de bijleg boven een half veld breed, de bijleg
+'onder in de stroken over de breedte van de strook.
+ρ_st = 7850 kg/m^3
+A_veld = L_x*L_y
+V_kop = if(kop ≡ 1; b_k^2*max(t_k - h; 0 mm); 0 m^3)
+V_str = b_s*max(t_s - h; 0 mm)*(st_x*L_x + st_y*L_y)
+t_bet = h + (V_kop + V_str)/A_veld
+V_bb = π*ø_bb^2/4/s_bb*(L_y/2*l_bx + L_x/2*l_by)
+V_bs = π*ø_bs^2/4/s_bs*b_s*(st_x*L_x + st_y*L_y)
+t_wap = 2*π*ø_o^2/4/s_o + 2*π*ø_b^2/4/s_b + (V_bb + V_bs)/A_veld
+#show
+m_wap = t_wap*(1 m^2)*ρ_st*(1 + f_wap/100) to kg', wapening per m² vloer<span class="alleen-scherm">: de staven maal hun doorsnede en 7850 kg/m³, met de toeslag</span><span class="kolom-2"></span>'
+@kosten K "Vloer op palen, per m² vloer"
+  "Beton"; t_bet*(1 m^2); m^3; P_bet
+  "Wapening"; m_wap; kg; P_wap
+  "Paal"; 1 m^2/A_veld; st; P_paal
+@end
+'<span class="alleen-scherm"><i>De begroting geldt voor een binnenveld met één paal en staat per m² vloer. Het beton is de vloer, plus wat een ponskop en de stroken dikker zijn; waar ze elkaar kruisen telt dat dubbel. De wapening is het net onder en het net boven in twee richtingen, de bijleg boven de paal en de bijleg onder in de stroken. Ponswapening, voegen en de vloerrand zitten er niet in. Het totaal K is als doel te kiezen bij Optimaliseren in Varianten: de goedkoopste vloer die voldoet.</i></span>
+#else
+'De begroting volgt zodra de vloer gerekend is: de lengte van de bijleg boven de palen komt uit de krachtsverdeling.
+#end if

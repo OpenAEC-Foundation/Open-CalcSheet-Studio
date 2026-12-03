@@ -75,6 +75,7 @@
     "koppen": {
       "geometrie": "Piles and column",
       "overig": "Side bars and hairpins",
+      "prijzen": "Prices for the estimate",
       "dwars": "Transverse stability"
     },
     "velden": {
@@ -95,6 +96,10 @@
       "haarspeldDiameter": "Hairpin diameter",
       "dwarsstaven": "Transverse bars per half strut",
       "dwarsstaafDiameter": "Transverse bar diameter",
+      "prijsBeton": "Concrete (€/m³)",
+      "prijsWapening": "Reinforcement (€/kg)",
+      "prijsBekisting": "Formwork (€/m²)",
+      "toeslagWapening": "Reinforcement allowance (%)",
       "dwars": "Transverse stability, H and M"
     },
     "keuzes": {

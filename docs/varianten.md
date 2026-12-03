@@ -143,6 +143,10 @@ een hoeveelheid (`zoekLaagste`). Het doel is een uitkomst van het blad die een g
 
 De zoekopdracht bewaart het doel en het tweede veld (`zoek.doel`, `zoek.tweede`).
 
+De tweepaalspoer, de poer op drie of vier palen en de vloer op palen hebben een begroting
+met het totaal `K`: kies die als doel om de goedkoopste afmeting te vinden die voldoet. De
+vloer op palen rekent met Open FEM Studio: elke combinatie vraagt daar een berekening.
+
 ## Controleren
 
 ```
