@@ -12,6 +12,8 @@
  *     oordeel, de getallen en welke velden meedoen;
  *   • optimaliseren: per variant de kleinste waarde die voldoet, en nooit een waarde
  *     die niet voldoet;
+ *   • optimaliseren op een doel: de combinatie van één of twee velden die voldoet en
+ *     een uitkomst het laagst maakt, met de kosten van een `@kosten`-blok;
  *   • toetsen: de vastgelegde antwoorden van FEM Studio voor de varianten blijven bij
  *     het opslaan in het bestand;
  *   • de tab: de velden met hun label en kop, en elke schermtekst van de tab in het
@@ -42,7 +44,7 @@ import { bouwProjectBestand, leesProjectBestand, PROJECT_FORMAAT_VERSIE } from "
 import { legeGegevens } from "../packages/desktop/src/store/projectGegevens.ts";
 import { readFileSync } from "node:fs";
 import { alsAntwoord, evaluate, parse } from "../packages/core/dist/index.js";
-import { kandidaten, oordeelVan, papierTabellen, rekenVariant, toetsDeel, variantToetsHashes, voldoetAan, zoekKleinste } from "../packages/desktop/src/rekenen/varianten.ts";
+import { kandidaten, oordeelVan, papierTabellen, rekenVariant, rooster, toetsDeel, variantToetsHashes, voldoetAan, zoekKleinste, zoekLaagste } from "../packages/desktop/src/rekenen/varianten.ts";
 import * as cache from "../packages/desktop/src/rekenen/toetsCache.ts";
 const { gebruikteToetsingen } = cache;
 import { bladenVoorIfc } from "../packages/desktop/src/store/projectIfcx.ts";
@@ -239,6 +241,71 @@ console.log("\nOptimaliseren");
   meld(!voldoetAan({ uc: 0.5, voldoet: false }, 1), "een blad dat afkeurt, voldoet nooit, ook niet met een lage UC");
   meld(!voldoetAan({ uc: 0.5, voldoet: null, nietGetoetst: true }, 1), "niet getoetst voldoet niet");
   meld(voldoetAan({ uc: null, voldoet: true }, 1) && !voldoetAan({ uc: null, voldoet: true }, 0.9), "zonder UC alleen bij een grens van 1 of hoger");
+}
+
+console.log("\nOptimaliseren op een doel");
+{
+  // Een vloer op palen per m² vloer, met een verzonnen toets: UC = (s/3,6 · 250/h)².
+  //   kosten: beton h · 1 m² · 145 per m³, palen (1/s²) · 950 per stuk, elk op centen.
+  //   s = 3,0: h ≥ 208,3 → h = 225: 32,63 + 105,56 = 138,19
+  //   s = 3,6: h ≥ 250   → h = 250: 36,25 +  73,30 = 109,55
+  //   s = 4,2: h ≥ 291,7 → h = 300: 43,50 +  53,85 =  97,35   (UC 0,945)
+  //   s = 4,8: h ≥ 333,3 → geen h tot 300 voldoet
+  //   met h = 300: s = 3,0 geeft 149,06, s = 3,6 geeft 116,80, s = 4,2 geeft 97,35.
+  const VLOER = [
+    '"Vloer',
+    "h = ?{250}*(mm)', dikte'",
+    "s = ?{3.6}*(m)', paalafstand'",
+    "UC_max = (s/(3.6 m)*(250 mm)/h)^2",
+    '@kosten K "Per m² vloer"',
+    '  "Beton"; h*1 m^2; m^3; 145',
+    '  "Paal"; 1 m^2/s^2; st; 950',
+    "@end",
+  ].join("\n");
+  const vloer = (waarden) => rekenVariant(VLOER, waarden, {}, "Vloer");
+  const beoordeel = async (waarden) => {
+    const u = vloer(waarden);
+    return u.fout ? null : { resultaat: u.resultaat, getallen: u.getallen };
+  };
+  const basis = vloer({});
+  meld(dichtbij(basis.getallen.K, 109.55) && basis.resultaat.voldoet === true, "het blad: 109,55 per m², voldoet", json([basis.getallen.K, basis.resultaat]));
+
+  meld(basis.teksten.K === "€ 109.55" && basis.teksten.K_1 === "€ 36.25", "het totaal en de bedragen staan als tekst klaar voor de tabel", json([basis.teksten.K, basis.teksten.K_1]));
+  const hs = ["200", "225", "250", "275", "300"];
+  const ss = ["3", "3.6", "4.2", "4.8"];
+  meld(json(rooster({ veld: "h", waarden: ["200", "225"] })) === json([{ h: "200" }, { h: "225" }]), "het rooster van één veld: zijn waarden");
+  const r = rooster({ veld: "h", waarden: hs }, { veld: "s", waarden: ss });
+  meld(r.length === 20 && json(r[0]) === json({ h: "200", s: "3" }) && json(r[1]) === json({ h: "200", s: "3.6" }) && json(r[19]) === json({ h: "300", s: "4.8" }),
+    "het rooster van twee velden: elke combinatie, het eerste veld het langzaamst");
+  meld(rooster({ veld: "h", waarden: hs }, { veld: "s", waarden: ss }, 7).length === 7, "hoogstens het maximum");
+
+  const opS = await zoekLaagste(rooster({ veld: "s", waarden: ss }), (w) => beoordeel({ h: "300", ...w }), 1, "K");
+  meld(opS.waarden?.s === "4.2" && dichtbij(opS.doel, 97.35), "één veld: de goedkoopste paalafstand die voldoet is de grootste, 4,2 m (97,35)", json(opS));
+  const samen = await zoekLaagste(r, beoordeel, 1, "K");
+  meld(json(samen.waarden) === json({ h: "300", s: "4.2" }) && dichtbij(samen.doel, 97.35), "twee velden: h = 300 en s = 4,2 m, 97,35 per m²", json(samen));
+  const klein = await zoekKleinste(hs, async (w) => vloer({ h: w }).resultaat, 1);
+  meld(klein.waarde === "250" && dichtbij(vloer({ h: "250" }).getallen.K, 109.55), "de kleinste dikte die voldoet (250) is niet de goedkoopste vloer: 109,55");
+  const streng = await zoekLaagste(r, beoordeel, 0.9, "K");
+  meld(json(streng.waarden) === json({ h: "275", s: "3.6" }) && dichtbij(streng.doel, 113.18), "met een grens van 0,90: h = 275 en s = 3,6 m (UC 0,826; 113,18)", json(streng));
+
+  let gerekend = 0;
+  await zoekLaagste(r, (w) => (gerekend++, beoordeel(w)), 1, "K");
+  meld(gerekend === 20, "elke combinatie wordt doorgerekend: er is geen eerste die wint", String(gerekend));
+  const gelijkDoel = await zoekLaagste([{ h: "250" }, { h: "275" }], async () => ({ resultaat: { uc: 0.5, voldoet: true }, getallen: { K: 10 } }), 1, "K");
+  meld(gelijkDoel.waarden?.h === "250", "bij een gelijk doel wint de eerste");
+  meld((await zoekLaagste(rooster({ veld: "h", waarden: ["200", "225"] }), beoordeel, 1, "K")).geen === true, "niets voldoet: geen waarde");
+  meld((await zoekLaagste(r, beoordeel, 1, "K_onbekend")).geenDoel === true, "er voldoet iets, maar het doel bestaat niet: een eigen uitkomst");
+  meld((await zoekLaagste(r, async () => null, 1, "K")).geen === true, "een blad dat niet doorrekent: geen waarde");
+  let gevraagd = 0;
+  const gestopt = await zoekLaagste(r, (w) => (gevraagd++, beoordeel(w)), 1, "K", () => gevraagd >= 3);
+  meld(gestopt.afgebroken === true && gevraagd === 3, "afbreken stopt het zoeken", json(gestopt));
+
+  const metDoel = leesVarianten({ velden: ["h", "s"], lijst: [], zoek: { veld: "h", van: "200", tot: "300", stap: "25", grens: 1, doel: "K", tweede: { veld: "s", van: "3", tot: "4,8", stap: "0,6" } } });
+  meld(metDoel?.zoek?.doel === "K" && json(metDoel.zoek.tweede) === json({ veld: "s", van: "3", tot: "4,8", stap: "0,6" }), "de zoekopdracht bewaart het doel en het tweede veld");
+  const zonderDoel = leesVarianten({ velden: ["h", "s"], lijst: [], zoek: { veld: "h", van: "200", tot: "300", grens: 1, tweede: { veld: "s", van: "3", tot: "4" } } });
+  meld(zonderDoel?.zoek?.doel === undefined && zonderDoel?.zoek?.tweede === undefined, "zonder doel is er geen tweede veld");
+  const dubbel = leesVarianten({ velden: ["h"], lijst: [], zoek: { veld: "h", van: "200", tot: "300", grens: 1, doel: "K", tweede: { veld: "h", van: "3", tot: "4" } } });
+  meld(dubbel?.zoek?.doel === "K" && dubbel.zoek.tweede === undefined, "het tweede veld is een ander veld dan het eerste");
 }
 
 console.log("\nToetsen");
