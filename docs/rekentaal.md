@@ -388,7 +388,11 @@ K_vloer = K*A_vloer
 - **In de modules:** de tweepaalspoer, de poer op drie of vier palen en de vloer op palen
   hebben een sectie Kosten met zo een blok. De hoeveelheden komen uit de invoer van het
   blad, de prijzen zijn invoervelden (`P_bet`, `P_wap`, `P_bek`, `P_paal`) met een
-  beginwaarde, en `f_wap` is de toeslag op de wapening in procenten. De prijzen zijn
+  beginwaarde, en `f_wap` is de toeslag op de wapening in procenten. Bij de vloer op palen
+  volgt de prijs van de paal uit de paalbelasting: het blad kiest de kleinste schacht van
+  een prefab betonpaal die de reactie van de binnenpaal draagt, en rekent de prijs per
+  meter bij die schacht maal de paallengte `L_paal`; storten en afwerken (`P_vl`) en heien
+  en koppensnellen (`P_hei`) zijn eigen posten. De prijzen zijn
   voorbeelden, geen prijslijst: vul de prijzen van het werk in. Het totaal `K` is het
   doel bij optimaliseren ([varianten.md](varianten.md)): de goedkoopste afmeting die
   voldoet. Wat elke module telt, staat in haar eigen document en op het scherm onder de

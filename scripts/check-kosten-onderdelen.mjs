@@ -149,36 +149,45 @@ console.log("\n3. Vloer op palen, per m² vloer: veld 3,6×3,6 m, dik 250, nette
     gerekend: "1", L_x: "3.6 m", L_y: "3.6 m", h: "250 mm", kop: "0", st_x: "0", st_y: "0",
     b_k: "1000 mm", t_k: "400 mm", b_s: "800 mm", t_s: "350 mm",
     "ø_o": "12 mm", s_o: "150 mm", "ø_b": "10 mm", s_b: "150 mm", "ø_bb": "12 mm", s_bb: "150 mm", "ø_bs": "16 mm", s_bs: "150 mm",
-    l_bx: "1.8 m", l_by: "1.8 m", ...extra,
+    l_bx: "1.8 m", l_by: "1.8 m", R_binnen: "900 kN", ...extra,
   }).map(([n, w]) => `${n} = ${w}`).join("\n") + "\n";
   const voor = VLOER.slice(0, begin);
-  const mist = ["gerekend", "L_x", "L_y", "h", "kop", "st_x", "st_y", "b_k", "t_k", "b_s", "t_s", "ø_o", "s_o", "ø_b", "s_b", "ø_bb", "s_bb", "ø_bs", "s_bs", "l_bx", "l_by"]
+  const mist = ["gerekend", "L_x", "L_y", "h", "kop", "st_x", "st_y", "b_k", "t_k", "b_s", "t_s", "ø_o", "s_o", "ø_b", "s_b", "ø_bb", "s_bb", "ø_bs", "s_bs", "l_bx", "l_by", "R_binnen"]
     .filter((n) => !new RegExp(`^\\s*${n} = `, "m").test(voor));
   meld(mist.length === 0, "elke naam die de sectie gebruikt, krijgt eerder in het blad een waarde", mist.join(", "));
 
   // Staal per m², als dikte: net onder 2·113,10/150 = 1,5080 mm; net boven 2·78,54/150 = 1,0472 mm;
   // bijleg boven 113,10/150·(1800·1800 + 1800·1800)/(3600·3600) = 0,3770 mm; samen 2,9322 mm.
-  // 2,9322e-3 m³·7850 = 23,017 kg; met 10 % 25,319 kg → 45,57.
-  // Beton 0,25 m³ → 40,00. Paal 1/12,96 = 0,07716 st → 73,30. Totaal 158,87.
+  // 2,9322e-3 m³·7850 = 23,017 kg; met 10 % 25,319 kg, à 1,65 → 41,78.
+  // Beton 0,25 m³ à 165 → 41,25. Storten en afwerken 1 m² → 11,00.
+  // Paal: 900 kN → schacht 290, 39 €/m · 18 m = 702 per paal; 1/12,96 = 0,07716 st → 54,17. Heien 185 → 14,27.
+  // Totaal 41,25 + 11,00 + 41,78 + 54,17 + 14,27 = 162,47.
   const vlak = doorreken(gegeven() + sectie);
   zonderFout(vlak, "de vlakke vloer");
-  toets(vlak, { m_wap: 25.319, K_1: 40, K_2: 45.57, K_3: 73.3, K: 158.87 });
+  toets(vlak, { m_wap: 25.319, b_p: 290, P_paal: 702, K_1: 41.25, K_2: 11, K_3: 41.78, K_4: 54.17, K_5: 14.27, K: 162.47 });
 
   // Met een ponskop 1000×1000 dik 400 en stroken 800 breed dik 350 in x en y, bijleg Ø16-150:
-  // kop 1·1·0,15 = 0,150 m³; stroken 0,8·0,1·(3,6 + 3,6) = 0,576 m³; beton 0,25 + 0,726/12,96 = 0,30602 m³ → 48,96.
-  // bijleg onder 201,06/150·800·7200/12,96e6 = 0,5957 mm; staal 3,5279 mm → 27,694 kg, met 10 % 30,463 kg → 54,83.
-  // Totaal 48,96 + 54,83 + 73,30 = 177,09.
+  // kop 1·1·0,15 = 0,150 m³; stroken 0,8·0,1·(3,6 + 3,6) = 0,576 m³; beton 0,25 + 0,726/12,96 = 0,30602 m³ → 50,49.
+  // bijleg onder 201,06/150·800·7200/12,96e6 = 0,5957 mm; staal 3,5279 mm → 27,694 kg, met 10 % 30,463 kg → 50,26.
+  // Totaal 50,49 + 11,00 + 50,26 + 54,17 + 14,27 = 180,19 (de posten afgerond op centen).
   const dik = doorreken(gegeven({ kop: "1", st_x: "1", st_y: "1" }) + sectie);
-  toets(dik, { m_wap: 30.463, K_1: 48.96, K_2: 54.83, K: 177.09 });
+  toets(dik, { m_wap: 30.463, K_1: 50.49, K_3: 50.26, K: 180.19 });
 
   // Een ponskop die dunner is dan de vloer voegt niets toe.
   const dun = doorreken(gegeven({ kop: "1", t_k: "200 mm" }) + sectie);
-  toets(dun, { K_1: 40, K: 158.87 });
+  toets(dun, { K_1: 41.25, K: 162.47 });
 
-  // Een groter veld is per m² goedkoper in palen: 4,2×4,2 m geeft 950/17,64 = 53,85.
-  // Bijleg 113,10/150·(2100·1800·2)/(4200·4200) = 0,3231 mm; staal 2,8783 mm → 24,854 kg → 44,74. Totaal 138,59.
-  const groot = doorreken(gegeven({ L_x: "4.2 m", L_y: "4.2 m" }) + sectie);
-  toets(groot, { K_2: 44.74, K_3: 53.85, K: 138.59 });
+  // Een groter veld vraagt minder palen, maar een zwaardere: 4,2×4,2 m met 1200 kN → schacht 320, 46·18 = 828 per paal;
+  // 1/17,64 = 0,05669 st → 46,94, heien 10,49.
+  // Bijleg 113,10/150·(2100·1800·2)/(4200·4200) = 0,3231 mm; staal 2,8783 mm → 24,854 kg → 41,01.
+  // Totaal 41,25 + 11,00 + 41,01 + 46,94 + 10,49 = 150,69.
+  const groot = doorreken(gegeven({ L_x: "4.2 m", L_y: "4.2 m", R_binnen: "1200 kN" }) + sectie);
+  toets(groot, { b_p: 320, P_paal: 828, K_3: 41.01, K_4: 46.94, K_5: 10.49, K: 150.69 });
+
+  // De schacht volgt de paalbelasting: op de grens nog de lichtere paal, erboven de zwaardere; boven 2500 kN een melding.
+  const schacht = (kN) => doorreken(gegeven({ R_binnen: `${kN} kN` }) + sectie);
+  meld(JSON.stringify([550, 551, 1000, 1951, 2400].map((kN) => schacht(kN).uit.b_p)) === "[220,250,290,450,450]", "de schacht bij 550, 551, 1000, 1951 en 2400 kN");
+  meld(schacht(2600).tekst.includes("groter dan een prefab paal van 450 mm draagt") && !schacht(2400).tekst.includes("groter dan een prefab paal"), "boven 2500 kN staat erbij dat de prefab paal het niet draagt");
 
   const zonder = doorreken(gegeven({ gerekend: "0" }) + sectie);
   meld(zonder.uit.K === undefined && zonder.tekst.includes("De begroting volgt zodra de vloer gerekend is"), "nog niet gerekend: geen begroting, wel de reden");
@@ -251,7 +260,7 @@ console.log("\n6. De begroting in het Engels");
   meld(m.tekst.includes("9. Costs") && m.tekst.includes("Cap on three or four piles — K") && m.tekst.includes("Reinforcement") && !m.tekst.includes("Bekisting"), "poer op drie of vier palen");
   toets(m, { K: 1049.34 });
   const v = bronVoorUitvoer(VLOER, "en").bron;
-  meld(v.includes('@kosten K "Slab on piles, per m² of slab"') && v.includes('"Concrete"; t_bet*(1 m^2); m^3; P_bet') && v.includes('"Pile"; 1 m^2/A_veld; st; P_paal'), "vloer op palen: de naam en de posten, het rekendeel ongemoeid");
+  meld(v.includes('@kosten K "Slab on piles, per m² of slab"') && v.includes('"Concrete"; t_bet*(1 m^2); m^3; P_bet') && v.includes('"Pile, supplied"; n_p; st; P_paal'), "vloer op palen: de naam en de posten, het rekendeel ongemoeid");
   meld(bronVoorUitvoer(TWEE, "nl").bron === TWEE, "in het Nederlands verandert er niets aan de bron");
 }
 
