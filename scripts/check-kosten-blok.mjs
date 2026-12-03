@@ -211,7 +211,7 @@ deel("De app", () => {
   }
   meld(lees("docs/rekentaal.md").includes("## De kosten van wat het blad uitrekent: `@kosten`") && lees("docs/CHANGELOG.md").includes("`@kosten`"), "de documentatie en de wijzigingen");
   for (const naam of ["calculator.ts", "priceRounding.ts", "costModel.ts"]) {
-    meld(lees(`packages/core/src/kostenkern/${naam}`).startsWith("/*\n * Overgenomen uit Open Calc Studio"), `kostenkern/${naam} noemt waar het vandaan komt`);
+    meld(lees(`packages/core/src/kostenkern/${naam}`).includes(" * Overgenomen uit Open Calc Studio (OpenAEC Foundation, LGPL-3.0-only), stand "), `kostenkern/${naam} noemt waar het vandaan komt`);
   }
 });
 
