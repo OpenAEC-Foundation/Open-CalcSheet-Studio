@@ -517,6 +517,12 @@ export interface KostenRegel {
   /** De prijs per eenheid in euro, als uitdrukking. */
   prijs: string;
   soort: KostenSoort;
+  /**
+   * De code van een artikel uit de prijslijst van het project (`artikel code; hoeveelheid`).
+   * De omschrijving, de eenheid, de prijs en de soort komen dan bij het rekenen uit de lijst
+   * en zijn hier leeg (prijslijst.ts).
+   */
+  artikel?: string;
 }
 
 /**
@@ -1338,6 +1344,8 @@ export interface KostenRij {
   /** De naam van het bedrag in de rekentaal (`K_1`) en in de scope. */
   naam: string;
   scope: string;
+  /** De code van het artikel uit de prijslijst, als de post daar vandaan komt. */
+  artikel?: string;
 }
 
 /** Een doorgerekend `@kosten`-blok. */

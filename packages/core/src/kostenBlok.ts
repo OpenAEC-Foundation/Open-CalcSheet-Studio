@@ -4,6 +4,7 @@ import { weergaveNaam } from './latex.js';
 import { verwijzingenInMelding } from './verwijzing.js';
 import { computeKostprijsBreakdown, getKostprijs, recalculateItems } from './kostenkern/calculator.js';
 import type { CostItem, ResourceType } from './kostenkern/costModel.js';
+import { zoekArtikel, type PrijsArtikel } from './prijslijst.js';
 import type { EvaluatedKosten, KostenBlok, KostenNode, KostenRegel, KostenRij, KostenSoort } from './types.js';
 
 /**
@@ -30,6 +31,11 @@ import type { EvaluatedKosten, KostenBlok, KostenNode, KostenRegel, KostenRij, K
  * die de rekenkern niet kent, zoals `st` of `post`, is een telling: daar hoort een kaal
  * getal bij. De prijs is een getal.
  *
+ * Een regel `artikel code; hoeveelheid` haalt de omschrijving, de eenheid, de prijs en de
+ * kostensoort uit de prijslijst van het project (prijslijst.ts). Staat het artikel er niet
+ * in, of heeft het daar geen prijs, dan is het blok een fout. Zo'n blok in een eigen
+ * bestand is een recept: een blad voegt het in met `#include`.
+ *
  * Het blok rekent met de rekenkern van Open Calc Studio (kostenkern/): elke regel is
  * daar een post, het bedrag is hoeveelheid maal prijs, half omhoog afgerond op centen,
  * en het totaal is de som van de afgeronde bedragen. Een blad en een begroting met
@@ -55,6 +61,8 @@ const OPDRACHT_RE = /^#[A-Za-z]+(?=\s|$)/;
 
 const VORM = '@kosten symbool "naam", bijvoorbeeld @kosten K "Vloer op palen"';
 const REGEL = '"omschrijving"; hoeveelheid; eenheid; prijs';
+const ARTIKEL_RE = /^artikel(?=[\s;]|$)/i;
+const ARTIKELREGEL = 'artikel code; hoeveelheid';
 const ZONDER_EIND = '@kosten-blok zonder @end';
 
 /** De kostensoorten zoals het blad ze schrijft, en wat de rekenkern ervan maakt. */
@@ -123,6 +131,14 @@ function splits(tekst: string): string[] {
 /** Eén regel: `"omschrijving"; hoeveelheid; eenheid; prijs[; soort]`. De regel blijft, ook met een fout. */
 function leesRegel(tekst: string, nr: number, fouten: string[]): KostenRegel {
   const meld = (wat: string) => fouten.push(`regel ${nr}: ${wat}`);
+  if (ARTIKEL_RE.test(tekst)) {
+    const [ruw = '', hoeveelheid = '', ...teveel] = splits(tekst.replace(ARTIKEL_RE, ''));
+    const artikel = (ruw.match(TEKST_RE)?.[1] ?? ruw).trim();
+    if (!artikel || artikel.includes('"')) meld(`de code van het artikel ontbreekt; schrijf ${ARTIKELREGEL}`);
+    else if (hoeveelheid === '') meld(`de hoeveelheid ontbreekt; schrijf ${ARTIKELREGEL}`);
+    else if (teveel.length) meld(`te veel delen; schrijf ${ARTIKELREGEL}: de eenheid en de prijs komen uit de prijslijst`);
+    return { omschrijving: '', hoeveelheid, eenheid: '', prijs: '', soort: 'materiaal', artikel };
+  }
   const delen = splits(tekst);
   const eerste = delen[0]?.match(TEKST_RE);
   const omschrijving = eerste ? eerste[1].trim() : '';
@@ -185,6 +201,7 @@ export function schrijfKostenBlok(blok: Pick<KostenBlok, 'symbool' | 'naam' | 'r
   const naam = alsTekst(blok.naam);
   const kop = ['@kosten', blok.symbool.replace(/[\s"]+/g, ''), naam ? `"${naam}"` : ''].filter(Boolean).join(' ');
   const regels = blok.regels.map((r) => {
+    if (r.artikel !== undefined) return `  artikel ${opEenRegel(r.artikel).replace(/[";]+/g, '')}; ${opEenRegel(r.hoeveelheid)}`;
     const delen = [`"${alsTekst(r.omschrijving)}"`, opEenRegel(r.hoeveelheid), opEenRegel(r.eenheid), opEenRegel(r.prijs)];
     if (r.soort !== 'materiaal') delen.push(r.soort);
     return `  ${delen.join('; ')}`;
@@ -208,7 +225,7 @@ const inScope = (naam: string) => naam.replace(/,/g, '_');
 export function leesKostenNode(kop: string, bron: readonly string[], normaliseer: (expr: string) => string): Omit<KostenNode, 'type'> {
   const k = leesKostenKop(kop);
   const fouten = [...k.fouten];
-  const regels = leesRegels(bron, fouten).map((r) => ({ ...r, expr: { hoeveelheid: normaliseer(r.hoeveelheid), prijs: normaliseer(r.prijs) } }));
+  const regels = leesRegels(bron, fouten).map((r) => ({ ...r, expr: { hoeveelheid: normaliseer(r.hoeveelheid), prijs: r.artikel !== undefined ? '' : normaliseer(r.prijs) } }));
   return { symbool: k.symbool, naam: k.naam, regels, fouten };
 }
 
@@ -218,7 +235,8 @@ export function leesKostenNode(kop: string, bron: readonly string[], normaliseer
 export interface KostenRekenaar {
   reken(expr: string): unknown;
   scope: Record<string, unknown>;
-  opties: { taal?: string };
+  /** `prijzen`: de prijslijst van het project, voor een regel `artikel code; hoeveelheid`. */
+  opties: { taal?: string; prijzen?: readonly PrijsArtikel[] };
   /** Een getal in de notatie van het blad: vier cijfers, of de decimalen van `#round`. */
   getal(n: number): string;
 }
@@ -299,19 +317,31 @@ export function bouwKosten(node: KostenNode, r: KostenRekenaar): EvaluatedKosten
 
   const fouten: string[] = [];
   const posten: CostItem[] = [];
-  node.regels.forEach((regel, i) => {
+  /** De regels zoals ze rekenen: een artikel met wat de prijslijst erover zegt. */
+  const gelezen: KostenRegel[] = [];
+  node.regels.forEach((bron, i) => {
     const meld = (wat: string) => fouten.push(`regel ${i + 1}: ${wat}`);
+    let regel: KostenRegel = bron;
     let ruw: unknown;
     let prijs: unknown;
+    if (bron.artikel !== undefined) {
+      const a = zoekArtikel(r.opties.prijzen, bron.artikel);
+      if (!a) return meld(`artikel ${bron.artikel} staat niet in de prijslijst van het project`);
+      if (a.prijs === null) return meld(`artikel ${bron.artikel} (${a.omschrijving}) heeft geen prijs in de prijslijst van het project`);
+      regel = { ...bron, omschrijving: a.omschrijving, eenheid: a.eenheid, prijs: String(a.prijs), soort: a.soort };
+      prijs = a.prijs;
+    }
     try {
-      ruw = r.reken(regel.expr.hoeveelheid);
+      ruw = r.reken(bron.expr.hoeveelheid);
     } catch (e) {
       return meld(rekenfout(e, regel.hoeveelheid));
     }
-    try {
-      prijs = r.reken(regel.expr.prijs);
-    } catch (e) {
-      return meld(rekenfout(e, regel.prijs));
+    if (bron.artikel === undefined) {
+      try {
+        prijs = r.reken(bron.expr.prijs);
+      } catch (e) {
+        return meld(rekenfout(e, regel.prijs));
+      }
     }
     if (typeof prijs !== 'number' || !Number.isFinite(prijs)) return meld(`de prijs ${regel.prijs} is geen getal; schrijf de prijs per ${regel.eenheid} in euro, zonder eenheid`);
     let hoeveelheid: number;
@@ -327,6 +357,7 @@ export function bouwKosten(node: KostenNode, r: KostenRekenaar): EvaluatedKosten
     else return meld(`${regel.hoeveelheid} geeft geen getal`);
     if (!Number.isFinite(hoeveelheid)) return meld(`${regel.hoeveelheid} geeft geen eindig getal`);
     posten.push(alsPost(i + 1, regel, hoeveelheid, prijs));
+    gelezen.push(regel);
   });
   if (fouten.length) return fout(fouten.slice(0, 5).join('; '));
 
@@ -339,7 +370,7 @@ export function bouwKosten(node: KostenNode, r: KostenRekenaar): EvaluatedKosten
   const totaal = getKostprijs(gerekend);
   const verdeling = computeKostprijsBreakdown(gerekend);
   const rijen: KostenRij[] = gerekend.map((post, i) => {
-    const regel = node.regels[i];
+    const regel = gelezen[i];
     r.scope[plek.posten[i]] = post.total;
     return {
       omschrijving: regel.omschrijving,
@@ -353,6 +384,7 @@ export function bouwKosten(node: KostenNode, r: KostenRekenaar): EvaluatedKosten
       bedragTekst: bedrag(post.total),
       naam: namen.posten[i],
       scope: plek.posten[i],
+      ...(regel.artikel !== undefined ? { artikel: regel.artikel } : {}),
     };
   });
   r.scope[plek.totaal] = totaal;
@@ -404,7 +436,8 @@ const waarde = (t: string) => `<span class="calc-waarde">${esc(t)}</span>`;
 /**
  * Het blok op het blad, ook op papier: een tabel met per post de omschrijving, de
  * hoeveelheid, de eenheid, de prijs en het bedrag, en onderaan het totaal. Een post die
- * geen materiaal is, noemt zijn kostensoort achter de omschrijving.
+ * geen materiaal is, noemt zijn kostensoort achter de omschrijving; een post uit de
+ * prijslijst noemt de code van zijn artikel.
  */
 export function renderKosten(node: EvaluatedKosten): string {
   if (node.verborgen) return '';
@@ -418,7 +451,8 @@ export function renderKosten(node: EvaluatedKosten): string {
   }
   const rijen = node.rijen.map((rij) => {
     const soort = rij.soort === 'materiaal' ? '' : ` <span class="calc-kosten-soort">${esc(w.soort[rij.soort])}</span>`;
-    return `<tr><td>${esc(rij.omschrijving)}${soort}</td><td class="getal">${waarde(rij.hoeveelheidTekst)}</td><td>${esc(eenheidInBeeld(eenheidUitBeeld(rij.eenheid)))}</td>`
+    const artikel = rij.artikel ? ` <span class="calc-kosten-artikel">${esc(rij.artikel)}</span>` : '';
+    return `<tr><td>${esc(rij.omschrijving)}${artikel}${soort}</td><td class="getal">${waarde(rij.hoeveelheidTekst)}</td><td>${esc(eenheidInBeeld(eenheidUitBeeld(rij.eenheid)))}</td>`
       + `<td class="getal">${waarde(rij.prijsTekst)}</td><td class="getal" title="${esc(rij.naam)}">${waarde(rij.bedragTekst)}</td></tr>`;
   });
   const som = `<tr class="som"><td colspan="3"></td><td class="getal">${esc(w.totaal)}</td><td class="getal" title="${esc(node.totaal.naam)}">${waarde(node.totaal.tekst)}</td></tr>`;
@@ -437,7 +471,7 @@ export const KOSTEN_CSS = `
 .calc-kosten-tabel th.getal, .calc-kosten-tabel td.getal { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 3.2em; }
 .calc-kosten var { font-family: KaTeX_Math, 'Times New Roman', serif; font-size: 1.08em; }
 .calc-kosten var sub { font-family: KaTeX_Main, 'Times New Roman', serif; font-style: normal; font-size: 0.72em; }
-.calc-kosten-soort { color: #6b7280; font-size: 0.9em; }
+.calc-kosten-soort, .calc-kosten-artikel { color: #6b7280; font-size: 0.9em; }
 /* Het totaal staat onder het raster, zonder lijnen. */
 .calc-kosten-tabel tr.som td { border: none; font-weight: 600; }
 .calc-kosten-fout .calc-kosten-melding { color: #dc2626; font-weight: 600; }

@@ -55,7 +55,27 @@ const detailOpleggingEn = detailOpleggingNl
   .replace("IPE-ligger", "IPE beam")
   .replace("detail oplegging, schematisch", "support detail, schematic");
 
-const INGEBOUWD = new Map<string, string>([["detail-oplegging.svg", detailOpleggingNl]]);
+/**
+ * Het recept voor de kosten van een vloer op palen, per m² vloer: `#include
+ * recept/vloer-op-palen.cpd`. Een recept is een rekentaalbestand met een `@kosten`-blok.
+ * De prijzen staan er niet in: elke regel verwijst naar een artikel in de prijslijst van
+ * het project, met de codes van de Nederlandse prijsbibliotheek van Open Calc Studio.
+ * Het blad geeft de namen die de hoeveelheden gebruiken; die staan in het blok.
+ */
+const receptVloerOpPalen = `@kosten K "Vloer op palen, per m² vloer"
+  // Het blad geeft: h (vloerdikte), L_x en L_y (paalafstanden), m_wap (wapening per m²
+  // vloer, in kg/m^2) en l_paal (paallengte). De prijzen staan in de prijslijst van het project.
+  artikel NL.BOUW.B.002; h*1 m^2
+  artikel NL.BOUW.B.003; m_wap*1 m^2
+  artikel NL.BOUW.B.010; l_paal*1 m^2/(L_x*L_y)
+  artikel NL.BOUW.OA.001; l_paal*1 m^2/(L_x*L_y)
+@end
+`;
+
+/** De recepten die de app meelevert, op de naam waarmee een blad ze invoegt. */
+export const RECEPTEN: ReadonlyMap<string, string> = new Map([["recept/vloer-op-palen.cpd", receptVloerOpPalen]]);
+
+const INGEBOUWD = new Map<string, string>([["detail-oplegging.svg", detailOpleggingNl], ...RECEPTEN]);
 
 /** De bestanden die in de app zijn ingebouwd. Die gaan voor een bestand op schijf. */
 export const ingebouwdeIncludes: ReadonlyMap<string, string> = INGEBOUWD;
