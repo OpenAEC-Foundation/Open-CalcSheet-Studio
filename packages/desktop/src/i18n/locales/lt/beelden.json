@@ -79,6 +79,7 @@
     "koppen": {
       "geometrie": "Poliai ir kolona",
       "overig": "Šoniniai strypai ir kilpos",
+      "prijzen": "Sąmatos kainos",
       "dwars": "Skersinis pastovumas"
     },
     "velden": {
@@ -99,6 +100,10 @@
       "haarspeldDiameter": "Kilpos skersmuo",
       "dwarsstaven": "Skersiniai strypai pusei spyrio",
       "dwarsstaafDiameter": "Skersinio strypo skersmuo",
+      "prijsBeton": "Betonas (€/m³)",
+      "prijsWapening": "Armatūra (€/kg)",
+      "prijsBekisting": "Klojiniai (€/m²)",
+      "toeslagWapening": "Armatūros priedas (%)",
       "dwars": "Skersinis pastovumas, H ir M"
     },
     "keuzes": {

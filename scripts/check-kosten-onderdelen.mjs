@@ -1,0 +1,268 @@
+/**
+ * Controle van de begroting in de modules: de tweepaalspoer, de poer op drie of vier
+ * palen en de vloer op palen hebben elk een blok `@kosten` met hoeveelheden uit hun
+ * eigen invoer. Het blok zelf (lezen, rekenen, weergave) staat in check-kosten-blok.mjs,
+ * het optimaliseren op een doel in check-varianten.mjs.
+ *
+ * Alle gevallen zijn fictief en met de hand uitgewerkt, in het commentaar bij het geval.
+ * Een verwachting alleen aanpassen met een handberekening die de nieuwe waarde aantoont.
+ *
+ *   1. Tweepaalspoer: beton, wapening per staafsoort, bekisting; ondergrond en staafvorm.
+ *   2. Poer op vier en op drie palen.
+ *   3. Vloer op palen, per m² vloer: zonder en met ponskop en stroken; nog niet gerekend.
+ *   4. Optimaliseren: het totaal is het doel, de goedkoopste poer die voldoet wint.
+ *   5. Een eigen post in het blok: het blad rekent hem mee en blijft bij zijn module.
+ *   6. Engels: de posten en de naam van de begroting.
+ *
+ * Draaien:  node scripts/check-kosten-onderdelen.mjs
+ * Vereist een gebouwde core:  npm --prefix packages/core run build
+ */
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { parse, evaluate, render } from "../packages/core/dist/index.js";
+import { laadTemplate } from "./lib/refcheck.mjs";
+
+const { leesResultaat, leesGetallen } = await import("../packages/desktop/src/components/calc/bladLezen.ts");
+const { bronVoorUitvoer } = await import("../packages/desktop/src/templates/vertalingen.ts");
+const { heeftEigenCode, isVerouderd, rekenversie } = await import("../packages/desktop/src/components/calc/bladVersie.ts");
+const { rekenVariant, rooster, zoekLaagste } = await import("../packages/desktop/src/rekenen/varianten.ts");
+
+const hier = dirname(fileURLToPath(import.meta.url));
+const SCOPE = { CC: 2, RC: 2, K_FI: 1, DesignLife: 50, rekenwijze: 1 };
+const TWEE = laadTemplate("tweepaalspoer.ts");
+const MEER = laadTemplate("meerpaalspoer.ts");
+const VLOER = readFileSync(join(hier, "../packages/desktop/src/templates/vloer-op-palen.cpd"), "utf8").replace(/\r\n/g, "\n");
+
+let fouten = 0;
+let getest = 0;
+const meld = (ok, wat, detail = "") => {
+  getest++;
+  if (!ok) fouten++;
+  console.log(`  ${ok ? "OK    " : "FOUT  "} ${wat}${ok || !detail ? "" : ` — ${detail}`}`);
+};
+const json = (x) => JSON.stringify(x);
+
+function doorreken(bron, waarden = {}) {
+  const nodes = evaluate(parse(bron), waarden, SCOPE);
+  const tekst = render(nodes).replace(/<annotation[\s\S]*?<\/annotation>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  return { uit: leesGetallen(nodes), tekst, r: leesResultaat(nodes, "x") };
+}
+/** Vergelijkt uitkomsten met de handberekening; bedragen op de cent, de rest op 0,05 %. */
+function toets(r, verwacht) {
+  for (const [naam, doel] of Object.entries(verwacht)) {
+    const ons = r.uit[naam];
+    const tol = /^K(_\d+)?$/.test(naam) ? 0.0051 : 5e-4 * Math.max(Math.abs(doel), 1e-9);
+    meld(ons !== undefined && Math.abs(ons - doel) <= tol, `${naam.padEnd(6)} blad ${String(ons === undefined ? "—" : Number(ons.toPrecision(7))).padStart(10)}   hand ${doel}`);
+  }
+}
+const zonderFout = (r, wat) => {
+  const signaal = ["Error", "Undefined symbol", "NaN", "NIET GEREKEND", "niet gedefinieerd"].find((s) => r.tekst.includes(s));
+  meld(!signaal, `${wat}: geen foutmelding`, signaal ? r.tekst.slice(Math.max(0, r.tekst.indexOf(signaal) - 80), r.tekst.indexOf(signaal) + 80) : "");
+};
+
+// ── 1. Tweepaalspoer ────────────────────────────────────────────────────────
+console.log("\n1. Tweepaalspoer 2100×580×900, 6Ø25 omgebogen, beugels Ø12-100 met 4 sneden");
+const RC1 = {
+  l_poer: "2100", b_poer: "580", h_poer: "900", a_hoh: "1400", e_p: "50", t_in: "50",
+  paalvorm: "1", p_x: "350", p_y: "350", kolomvorm: "1", c_x: "400", c_y: "400",
+  betonklasse: "30", betonstaal: "2", milieu: "2", ondergrond: "1", d_g: "16", c_o: "60", c_z: "40",
+  n_t: "6", d_t: "25", s_t: "70", lagen: "1", vorm_t: "2", l_op: "600", D_m: "125",
+  d_s: "12", s_s: "100", n_s: "4", n_z: "5", d_z: "12", n_b: "3", d_b: "12", n_hp: "2", d_hp: "12", n_dw: "3", d_dw: "16",
+  F_Ed: "1800", F_fr: "1200", dwars: "1",
+};
+{
+  // Prijzen: beton 160 per m³, wapening 1,80 per kg, bekisting 45 per m², toeslag 10 %.
+  // Beton: 2,1·0,58·0,9 = 1,0962 m³ → 175,39.
+  // Bekisting, op een werkvloer: 2·(2,1 + 0,58)·0,9 = 4,824 m² → 217,08.
+  // Wapening. Lengten: langs 2100 − 2·40 = 2020; dwars 580 − 80 = 500; hoog 900 − 60 − 40 = 800.
+  //   Ø25: 490,87 mm²; Ø12: 113,10 mm²; Ø16: 201,06 mm².
+  //   trekband     6·(2020 + 2·600)·490,87            =  9 483 668 mm³
+  //   beugels      n = ⌊(2100 − 80 − 12)/100⌋ + 1 = 21; 21·4·(500 + 800)·113,10 = 12 350 231
+  //   zij en boven (2·5 + 3)·113,10·2020              =  2 969 937
+  //   haarspelden  band (6 − 1)·70 + 25 = 375; 2·2·(2·800 + 375)·113,10 = 893 469
+  //   dwarsstaven  4·3·500·201,06                     =  1 206 372
+  //   samen 26 903 677 mm³ → 211,19 kg; met 10 % 232,31 kg → 418,16.
+  // Totaal 175,39 + 418,16 + 217,08 = 810,63.
+  const r = doorreken(TWEE, RC1);
+  zonderFout(r, "het voorbeeld");
+  toets(r, { m_wap: 232.31, K_1: 175.39, K_2: 418.16, K_3: 217.08, K: 810.63 });
+  meld(r.r.voldoet === true, "de poer voldoet, met de begroting eronder", json(r.r));
+  meld(r.tekst.includes("8. Kosten") && r.tekst.includes("Bekisting van de zijkanten"), "het blad heeft de sectie Kosten met de drie posten");
+
+  // Direct op en tegen de grond: geen bekisting. 175,39 + 418,16 = 593,55.
+  const grond = doorreken(TWEE, { ...RC1, ondergrond: "2" });
+  toets(grond, { K_3: 0, K: 593.55 });
+
+  // Rechte staven: de trekband 6·2020·490,87 = 5 949 376; samen 23 369 385 mm³ → 183,45 kg,
+  // met 10 % 201,79 kg → 363,23. Totaal 175,39 + 363,23 + 217,08 = 755,70.
+  const recht = doorreken(TWEE, { ...RC1, vorm_t: "1" });
+  toets(recht, { m_wap: 201.79, K_2: 363.23, K: 755.70 });
+
+  // Andere prijzen en geen toeslag: 1,0962·200 = 219,24; 211,19·2 = 422,39; 4,824·50 = 241,20.
+  const prijs = doorreken(TWEE, { ...RC1, P_bet: "200", P_wap: "2", P_bek: "50", f_wap: "0" });
+  toets(prijs, { m_wap: 211.19, K_1: 219.24, K_2: 422.39, K_3: 241.2, K: 882.83 });
+}
+
+// ── 2. Poer op drie of vier palen ───────────────────────────────────────────
+console.log("\n2. Poer op vier palen 1700×1700×900, en op drie palen (a = 1200, rand 400)");
+{
+  // Vier palen, de beginwaarden van het blad: 5Ø20 per band, opgebogen 500, net Ø12-150, 3 randbeugels Ø12.
+  // Beton: 1,7·1,7·0,9 = 2,601 m³ → 416,16. Bekisting: 4·1,7·0,9 = 6,12 m² → 275,40.
+  // Wapening: banden 2 in x en 2 in y, elk 1700 − 80 + 1000 = 2620: 5·10 480·314,16 = 16 461 945 mm³
+  //   net       2·2 890 000/150·113,10                = 4 358 005
+  //   randbeugels 3·(6800 − 8·40)·113,10              = 2 198 610
+  //   samen 23 018 560 mm³ → 180,70 kg; met 10 % 198,77 kg → 357,78.
+  // Totaal 416,16 + 357,78 + 275,40 = 1049,34.
+  const vier = doorreken(MEER, { horiz: "1" });
+  zonderFout(vier, "vier palen");
+  toets(vier, { m_wap: 198.77, K_1: 416.16, K_2: 357.78, K_3: 275.4, K: 1049.34 });
+  meld(vier.tekst.includes("9. Kosten"), "het blad heeft de sectie Kosten");
+
+  // Drie palen: de zijde van de grote driehoek L = 2√3·(1200/(2√3) + 400) = 2585,64 mm.
+  // Grondvlak: √3/4·L² − √3·400² = 2 894 923 − 277 128 = 2 617 795 mm². Beton 2,35602 m³ → 376,96.
+  // Omtrek: 3·L − 2√3·400 = 7756,92 − 1385,64 = 6371,28 mm. Bekisting 5,7342 m² → 258,04.
+  // Wapening: 3 banden van 1200 + 800 − 80 + 1000 = 2920: 5·8760·314,16 = 13 760 176 mm³
+  //   net       2·2 617 795/150·113,10                = 3 947 523
+  //   randbeugels 3·(6371,28 − 320)·113,10            = 2 053 165
+  //   samen 19 760 864 mm³ → 155,12 kg; met 10 % 170,64 kg → 307,14.
+  // Totaal 376,96 + 307,14 + 258,04 = 942,14.
+  const drie = doorreken(MEER, { n_p: "3", horiz: "1" });
+  zonderFout(drie, "drie palen");
+  toets(drie, { m_wap: 170.64, K_1: 376.96, K_2: 307.14, K_3: 258.04, K: 942.14 });
+
+  // Zonder net en zonder randbeugels, direct op de grond: alleen de banden.
+  // 16 461 945 mm³ → 129,23 kg; met 10 % 142,15 kg → 255,87. Totaal 416,16 + 255,87 = 672,03.
+  const kaal = doorreken(MEER, { horiz: "1", d_n: "0", n_z: "0", ondergrond: "2" });
+  toets(kaal, { m_wap: 142.15, K_2: 255.87, K_3: 0, K: 672.03 });
+}
+
+// ── 3. Vloer op palen ───────────────────────────────────────────────────────
+console.log("\n3. Vloer op palen, per m² vloer: veld 3,6×3,6 m, dik 250, netten Ø12-150 en Ø10-150, bijleg Ø12-150 over 1,8 m");
+{
+  // De vloer rekent met Open FEM Studio. Hier staat de sectie Kosten los, met de namen
+  // die zij uit het blad gebruikt als gegeven; dat die namen in het blad bestaan, staat eronder.
+  const begin = VLOER.indexOf("\n# Kosten\n");
+  meld(begin > 0 && VLOER.indexOf("# Samenvatting") < begin, "de sectie Kosten staat in het blad, na de samenvatting");
+  const sectie = VLOER.slice(begin);
+  const gegeven = (extra = {}) => Object.entries({
+    gerekend: "1", L_x: "3.6 m", L_y: "3.6 m", h: "250 mm", kop: "0", st_x: "0", st_y: "0",
+    b_k: "1000 mm", t_k: "400 mm", b_s: "800 mm", t_s: "350 mm",
+    "ø_o": "12 mm", s_o: "150 mm", "ø_b": "10 mm", s_b: "150 mm", "ø_bb": "12 mm", s_bb: "150 mm", "ø_bs": "16 mm", s_bs: "150 mm",
+    l_bx: "1.8 m", l_by: "1.8 m", R_binnen: "900 kN", ...extra,
+  }).map(([n, w]) => `${n} = ${w}`).join("\n") + "\n";
+  const voor = VLOER.slice(0, begin);
+  const mist = ["gerekend", "L_x", "L_y", "h", "kop", "st_x", "st_y", "b_k", "t_k", "b_s", "t_s", "ø_o", "s_o", "ø_b", "s_b", "ø_bb", "s_bb", "ø_bs", "s_bs", "l_bx", "l_by", "R_binnen"]
+    .filter((n) => !new RegExp(`^\\s*${n} = `, "m").test(voor));
+  meld(mist.length === 0, "elke naam die de sectie gebruikt, krijgt eerder in het blad een waarde", mist.join(", "));
+
+  // Staal per m², als dikte: net onder 2·113,10/150 = 1,5080 mm; net boven 2·78,54/150 = 1,0472 mm;
+  // bijleg boven 113,10/150·(1800·1800 + 1800·1800)/(3600·3600) = 0,3770 mm; samen 2,9322 mm.
+  // 2,9322e-3 m³·7850 = 23,017 kg; met 10 % 25,319 kg, à 1,65 → 41,78.
+  // Beton 0,25 m³ à 165 → 41,25. Storten en afwerken 1 m² → 11,00.
+  // Paal: 900 kN → schacht 290, 39 €/m · 18 m = 702 per paal; 1/12,96 = 0,07716 st → 54,17. Heien 185 → 14,27.
+  // Totaal 41,25 + 11,00 + 41,78 + 54,17 + 14,27 = 162,47.
+  const vlak = doorreken(gegeven() + sectie);
+  zonderFout(vlak, "de vlakke vloer");
+  toets(vlak, { m_wap: 25.319, b_p: 290, P_paal: 702, K_1: 41.25, K_2: 11, K_3: 41.78, K_4: 54.17, K_5: 14.27, K: 162.47 });
+
+  // Met een ponskop 1000×1000 dik 400 en stroken 800 breed dik 350 in x en y, bijleg Ø16-150:
+  // kop 1·1·0,15 = 0,150 m³; stroken 0,8·0,1·(3,6 + 3,6) = 0,576 m³; beton 0,25 + 0,726/12,96 = 0,30602 m³ → 50,49.
+  // bijleg onder 201,06/150·800·7200/12,96e6 = 0,5957 mm; staal 3,5279 mm → 27,694 kg, met 10 % 30,463 kg → 50,26.
+  // Totaal 50,49 + 11,00 + 50,26 + 54,17 + 14,27 = 180,19 (de posten afgerond op centen).
+  const dik = doorreken(gegeven({ kop: "1", st_x: "1", st_y: "1" }) + sectie);
+  toets(dik, { m_wap: 30.463, K_1: 50.49, K_3: 50.26, K: 180.19 });
+
+  // Een ponskop die dunner is dan de vloer voegt niets toe.
+  const dun = doorreken(gegeven({ kop: "1", t_k: "200 mm" }) + sectie);
+  toets(dun, { K_1: 41.25, K: 162.47 });
+
+  // Een groter veld vraagt minder palen, maar een zwaardere: 4,2×4,2 m met 1200 kN → schacht 320, 46·18 = 828 per paal;
+  // 1/17,64 = 0,05669 st → 46,94, heien 10,49.
+  // Bijleg 113,10/150·(2100·1800·2)/(4200·4200) = 0,3231 mm; staal 2,8783 mm → 24,854 kg → 41,01.
+  // Totaal 41,25 + 11,00 + 41,01 + 46,94 + 10,49 = 150,69.
+  const groot = doorreken(gegeven({ L_x: "4.2 m", L_y: "4.2 m", R_binnen: "1200 kN" }) + sectie);
+  toets(groot, { b_p: 320, P_paal: 828, K_3: 41.01, K_4: 46.94, K_5: 10.49, K: 150.69 });
+
+  // De schacht volgt de paalbelasting: op de grens nog de lichtere paal, erboven de zwaardere; boven 2500 kN een melding.
+  const schacht = (kN) => doorreken(gegeven({ R_binnen: `${kN} kN` }) + sectie);
+  meld(JSON.stringify([550, 551, 1000, 1951, 2400].map((kN) => schacht(kN).uit.b_p)) === "[220,250,290,450,450]", "de schacht bij 550, 551, 1000, 1951 en 2400 kN");
+  meld(schacht(2600).tekst.includes("groter dan een prefab paal van 450 mm draagt") && !schacht(2400).tekst.includes("groter dan een prefab paal"), "boven 2500 kN staat erbij dat de prefab paal het niet draagt");
+
+  const zonder = doorreken(gegeven({ gerekend: "0" }) + sectie);
+  meld(zonder.uit.K === undefined && zonder.tekst.includes("De begroting volgt zodra de vloer gerekend is"), "nog niet gerekend: geen begroting, wel de reden");
+  const heel = doorreken(VLOER);
+  meld(heel.uit.K === undefined && heel.tekst.includes("De begroting volgt zodra de vloer gerekend is") && heel.r.nietGetoetst === true,
+    "het hele blad zonder antwoord van het rekenmodel: niet getoetst en geen begroting", json(heel.r));
+}
+
+// ── 4. Optimaliseren ────────────────────────────────────────────────────────
+console.log("\n4. Optimaliseren op het totaal van de begroting");
+{
+  const beoordeel = async (waarden) => {
+    const u = rekenVariant(TWEE, { ...RC1, ...waarden }, SCOPE, "Tweepaalspoer");
+    return u.fout ? null : { resultaat: u.resultaat, getallen: u.getallen };
+  };
+  const hoogten = ["600", "700", "800", "900", "1000", "1100"];
+  const per = [];
+  for (const h of hoogten) {
+    const u = await beoordeel({ h_poer: h });
+    per.push({ h, voldoet: u?.resultaat.voldoet === true, K: u?.getallen.K });
+  }
+  console.log("     " + per.map((p) => `h = ${p.h}: ${p.voldoet ? "voldoet" : "voldoet niet"}, ${p.K ?? "—"}`).join("; "));
+  const goed = per.filter((p) => p.voldoet && Number.isFinite(p.K));
+  meld(goed.length >= 2 && goed.length < per.length, "een deel van de hoogten voldoet, een deel niet");
+  const goedkoopst = goed.reduce((a, b) => (b.K < a.K ? b : a));
+  const uit = await zoekLaagste(rooster({ veld: "h_poer", waarden: hoogten }), beoordeel, 1, "K");
+  meld(uit.waarden?.h_poer === goedkoopst.h && Math.abs(uit.doel - goedkoopst.K) < 0.005, `het doel K: de goedkoopste poer die voldoet is h = ${goedkoopst.h} (${goedkoopst.K})`, json(uit));
+  // Een hogere poer kost meer beton, bekisting en beugel: de goedkoopste die voldoet is hier de laagste die voldoet.
+  meld(goedkoopst.h === goed[0].h, "en dat is de laagste poer die voldoet");
+  meld(per.every((p) => p.voldoet || !goed.some((g) => g.h === p.h)) && !per.some((p) => !p.voldoet && p.h === uit.waarden?.h_poer), "een goedkopere poer die niet voldoet, wint niet");
+  // h = 900 uit de handberekening hierboven: 810,63.
+  meld(Math.abs(per.find((p) => p.h === "900").K - 810.63) < 0.005, "h = 900 is de poer uit de handberekening: 810,63");
+
+  // Twee velden: de hoogte en de staafdiameter van de trekband.
+  const twee = await zoekLaagste(rooster({ veld: "h_poer", waarden: ["800", "900", "1000"] }, { veld: "d_t", waarden: ["20", "25", "32"] }), beoordeel, 1, "K");
+  const alle = [];
+  for (const w of rooster({ veld: "h_poer", waarden: ["800", "900", "1000"] }, { veld: "d_t", waarden: ["20", "25", "32"] })) {
+    const u = await beoordeel(w);
+    if (u?.resultaat.voldoet === true) alle.push({ w, K: u.getallen.K });
+  }
+  const laagste = alle.reduce((a, b) => (b.K < a.K ? b : a), alle[0]);
+  meld(alle.length > 0 && json(twee.waarden) === json(laagste.w) && Math.abs(twee.doel - laagste.K) < 0.005, `twee velden: ${json(laagste?.w)} met ${laagste?.K}`, json(twee));
+}
+
+// ── 5. Een eigen post ───────────────────────────────────────────────────────
+console.log("\n5. Een eigen post in het blok");
+{
+  // Een werkvloer onder de poer, 12 per m²: 2,1·0,58 = 1,218 m² → 14,62. Totaal 810,63 + 14,62 = 825,25.
+  const regel = '          "Bekisting van de zijkanten"; A_bek; m^2; P_bek\n';
+  meld(TWEE.replace(/\r\n/g, "\n").split(regel).length === 2, "de laatste post van het blok staat één keer in het blad");
+  const eigen = TWEE.replace(/\r\n/g, "\n").replace(regel, regel + '          "Werkvloer"; l_poer*b_poer; m^2; 12\n');
+  const r = doorreken(eigen, RC1);
+  zonderFout(r, "het blad met de extra post");
+  toets(r, { K_3: 217.08, K_4: 14.62, K: 825.25 });
+  meld(r.r.voldoet === true, "het oordeel van het blad verandert er niet door");
+  const blad = { templateId: "tweepaalspoer", source: eigen, bronVersie: rekenversie(TWEE) };
+  meld(heeftEigenCode(blad) && !isVerouderd(blad, { tweepaalspoer: TWEE }), "het blad blijft van zijn module en heet aangepast: bijwerken slaat het standaard over");
+  meld(!heeftEigenCode({ templateId: "tweepaalspoer", source: TWEE, bronVersie: rekenversie(TWEE) }), "zonder eigen post is het blad niet aangepast");
+}
+
+// ── 6. Engels ───────────────────────────────────────────────────────────────
+console.log("\n6. De begroting in het Engels");
+{
+  const en = (bron, waarden) => doorreken(bronVoorUitvoer(bron, "en").bron, waarden);
+  const t = en(TWEE, RC1);
+  meld(t.tekst.includes("8. Costs") && t.tekst.includes("Two-pile cap — K") && t.tekst.includes("Concrete") && t.tekst.includes("Formwork to the sides") && !t.tekst.includes("Bekisting"),
+    "tweepaalspoer: de kop, de naam en de posten");
+  toets(t, { K: 810.63 });
+  const m = en(MEER, { horiz: "1" });
+  meld(m.tekst.includes("9. Costs") && m.tekst.includes("Cap on three or four piles — K") && m.tekst.includes("Reinforcement") && !m.tekst.includes("Bekisting"), "poer op drie of vier palen");
+  toets(m, { K: 1049.34 });
+  const v = bronVoorUitvoer(VLOER, "en").bron;
+  meld(v.includes('@kosten K "Slab on piles, per m² of slab"') && v.includes('"Concrete"; t_bet*(1 m^2); m^3; P_bet') && v.includes('"Pile, supplied"; n_p; st; P_paal'), "vloer op palen: de naam en de posten, het rekendeel ongemoeid");
+  meld(bronVoorUitvoer(TWEE, "nl").bron === TWEE, "in het Nederlands verandert er niets aan de bron");
+}
+
+console.log(`\nBegroting per onderdeel: ${getest} controles, ${fouten} fout(en).`);
+process.exit(fouten ? 1 : 0);
