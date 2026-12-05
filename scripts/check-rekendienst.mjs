@@ -313,6 +313,7 @@ try {
     ["rekentaal-demo", laadTemplate("rekentaal-demo.ts")],
     ["voorgespannen-heipaal", readFileSync(join(WORTEL, "packages/desktop/src/templates/voorgespannen-heipaal.cpd"), "utf8")],
     ["pons", readFileSync(join(WORTEL, "packages/desktop/src/templates/pons.cpd"), "utf8")],
+    ["staal-doorsnede", readFileSync(join(WORTEL, "packages/desktop/src/templates/staal-doorsnede.cpd"), "utf8")],
   ];
   for (const [naam, bron] of modules) {
     const zelf = rekenDoor(bron, {}, projectScope(legeGegevens()), "");

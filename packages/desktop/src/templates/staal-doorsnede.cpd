@@ -1,0 +1,469 @@
+"Staaldoorsnede op spanningen — NEN-EN 1993-1-1, 6.2
+// Staaldoorsnede op spanningen: een gewalst I- of H-profiel (HEA, HEB, HEM, IPE) getoetst volgens
+// NEN-EN 1993-1-1 6.2 onder N, V_y, V_z, M_y en M_z: de elastische spanningstoets (6.2.1(5)) op vier
+// punten en de toets naar de doorsnedeklasse (tabel 5.2; klasse 1 en 2 plastisch, 3 elastisch, 4 buiten
+// dit blad). De maten per profiel staan in de matrix profielen (EN 10365, uit de profiellijst van de
+// tekening, components/tekenen/staalprofielen.ts); de grootheden rekent het blad uit die maten, met de
+// formules van scripts/check-profielen.mjs. Teken: N trek positief, M_y trek onder positief.
+// Handberekening van het voorbeeld (HEB 400, N = -638 kN, M_y = 263 kNm) in scripts/check-staal-doorsnede.mjs.
+
+'<details class="alleen-scherm" style="margin:2px 0 8px"><summary style="cursor:pointer; color:#64748b; font-size:0.9em">Toelichting: wat dit blad toetst</summary><i>Een gewalst I- of H-profiel onder een normaalkracht, dwarskrachten en buigende momenten. De spanningstoets (6.2.1(5)) kijkt naar de vergelijkingsspanning op vier punten: de flensrand, het begin van het lijf onder de afronding, het zwaartepunt en het midden van de flens. De toets naar de doorsnedeklasse (tabel 5.2) rekent klasse 1 en 2 plastisch en klasse 3 elastisch. Stabiliteit (knik, kip) en de plaatselijke krachtsinleiding vallen buiten dit blad.</i></details><span class="alleen-scherm"></span>
+
+# 1. Profiel en staal
+
+@select reeks "Profielreeks"
+  HEA = 1
+  HEB = 2
+  HEM = 3
+  IPE = 4
+@end
+#if reeks ≡ 1
+@select p_hea "Profiel HEA"
+  HEA 100 = 1
+  HEA 120 = 2
+  HEA 140 = 3
+  HEA 160 = 4
+  HEA 180 = 5
+  HEA 200 = 6
+  HEA 220 = 7
+  HEA 240 = 8
+  HEA 260 = 9
+  HEA 280 = 10
+  HEA 300 = 11
+  HEA 320 = 12
+  HEA 340 = 13
+  HEA 360 = 14
+  HEA 400 = 15
+  HEA 450 = 16
+  HEA 500 = 17
+  HEA 550 = 18
+  HEA 600 = 19
+  HEA 650 = 20
+  HEA 700 = 21
+  HEA 800 = 22
+  HEA 900 = 23
+  HEA 1000 = 24
+@end
+#else
+#hide
+p_hea = 1
+#show
+#end if
+#if reeks ≡ 2
+@select p_heb "Profiel HEB"
+  HEB 100 = 25
+  HEB 120 = 26
+  HEB 140 = 27
+  HEB 160 = 28
+  HEB 180 = 29
+  HEB 200 = 30
+  HEB 220 = 31
+  HEB 240 = 32
+  HEB 260 = 33
+  HEB 280 = 34
+  HEB 300 = 35
+  HEB 320 = 36
+  HEB 340 = 37
+  HEB 360 = 38
+  HEB 400 = 39
+  HEB 450 = 40
+  HEB 500 = 41
+  HEB 550 = 42
+  HEB 600 = 43
+  HEB 650 = 44
+  HEB 700 = 45
+  HEB 800 = 46
+  HEB 900 = 47
+  HEB 1000 = 48
+@end
+#else
+#hide
+p_heb = 25
+#show
+#end if
+#if reeks ≡ 3
+@select p_hem "Profiel HEM"
+  HEM 100 = 49
+  HEM 120 = 50
+  HEM 140 = 51
+  HEM 160 = 52
+  HEM 180 = 53
+  HEM 200 = 54
+  HEM 220 = 55
+  HEM 240 = 56
+  HEM 260 = 57
+  HEM 280 = 58
+  HEM 300 = 59
+  HEM 320 = 60
+  HEM 340 = 61
+  HEM 360 = 62
+  HEM 400 = 63
+  HEM 450 = 64
+  HEM 500 = 65
+  HEM 550 = 66
+  HEM 600 = 67
+  HEM 650 = 68
+  HEM 700 = 69
+  HEM 800 = 70
+  HEM 900 = 71
+  HEM 1000 = 72
+@end
+#else
+#hide
+p_hem = 49
+#show
+#end if
+#if reeks ≡ 4
+@select p_ipe "Profiel IPE"
+  IPE 80 = 73
+  IPE 100 = 74
+  IPE 120 = 75
+  IPE 140 = 76
+  IPE 160 = 77
+  IPE 180 = 78
+  IPE 200 = 79
+  IPE 220 = 80
+  IPE 240 = 81
+  IPE 270 = 82
+  IPE 300 = 83
+  IPE 330 = 84
+  IPE 360 = 85
+  IPE 400 = 86
+  IPE 450 = 87
+  IPE 500 = 88
+  IPE 550 = 89
+  IPE 600 = 90
+@end
+#else
+#hide
+p_ipe = 73
+#show
+#end if
+@select staal "Staalsoort"
+  S235 = 235
+  S275 = 275
+  S355 = 355
+  S460 = 460
+@end
+#hide
+'De maten per profiel (EN 10365): nummer | h | b | t_w | t_f | r, in mm.
+profielen = [1; 2; 3; 4; 5; 6; 7; 8; 9; 10; 11; 12; 13; 14; 15; 16; 17; 18; 19; 20; 21; 22; 23; 24; 25; 26; 27; 28; 29; 30; 31; 32; 33; 34; 35; 36; 37; 38; 39; 40; 41; 42; 43; 44; 45; 46; 47; 48; 49; 50; 51; 52; 53; 54; 55; 56; 57; 58; 59; 60; 61; 62; 63; 64; 65; 66; 67; 68; 69; 70; 71; 72; 73; 74; 75; 76; 77; 78; 79; 80; 81; 82; 83; 84; 85; 86; 87; 88; 89; 90 |96; 114; 133; 152; 171; 190; 210; 230; 250; 270; 290; 310; 330; 350; 390; 440; 490; 540; 590; 640; 690; 790; 890; 990; 100; 120; 140; 160; 180; 200; 220; 240; 260; 280; 300; 320; 340; 360; 400; 450; 500; 550; 600; 650; 700; 800; 900; 1000; 120; 140; 160; 180; 200; 220; 240; 270; 290; 310; 340; 359; 377; 395; 432; 478; 524; 572; 620; 668; 716; 814; 910; 1008; 80; 100; 120; 140; 160; 180; 200; 220; 240; 270; 300; 330; 360; 400; 450; 500; 550; 600 |100; 120; 140; 160; 180; 200; 220; 240; 260; 280; 300; 300; 300; 300; 300; 300; 300; 300; 300; 300; 300; 300; 300; 300; 100; 120; 140; 160; 180; 200; 220; 240; 260; 280; 300; 300; 300; 300; 300; 300; 300; 300; 300; 300; 300; 300; 300; 300; 106; 126; 146; 166; 186; 206; 226; 248; 268; 288; 310; 309; 309; 308; 307; 307; 306; 306; 305; 305; 304; 303; 302; 302; 46; 55; 64; 73; 82; 91; 100; 110; 120; 135; 150; 160; 170; 180; 190; 200; 210; 220 |5; 5; 5.5; 6; 6; 6.5; 7; 7.5; 7.5; 8; 8.5; 9; 9.5; 10; 11; 11.5; 12; 12.5; 13; 13.5; 14.5; 15; 16; 16.5; 6; 6.5; 7; 8; 8.5; 9; 9.5; 10; 10; 10.5; 11; 11.5; 12; 12.5; 13.5; 14; 14.5; 15; 15.5; 16; 17; 17.5; 18.5; 19; 12; 12.5; 13; 14; 14.5; 15; 15.5; 18; 18; 18.5; 21; 21; 21; 21; 21; 21; 21; 21; 21; 21; 21; 21; 21; 21; 3.8; 4.1; 4.4; 4.7; 5; 5.3; 5.6; 5.9; 6.2; 6.6; 7.1; 7.5; 8; 8.6; 9.4; 10.2; 11.1; 12 |8; 8; 8.5; 9; 9.5; 10; 11; 12; 12.5; 13; 14; 15.5; 16.5; 17.5; 19; 21; 23; 24; 25; 26; 27; 28; 30; 31; 10; 11; 12; 13; 14; 15; 16; 17; 17.5; 18; 19; 20.5; 21.5; 22.5; 24; 26; 28; 29; 30; 31; 32; 33; 35; 36; 20; 21; 22; 23; 24; 25; 26; 32; 32.5; 33; 39; 40; 40; 40; 40; 40; 40; 40; 40; 40; 40; 40; 40; 40; 5.2; 5.7; 6.3; 6.9; 7.4; 8; 8.5; 9.2; 9.8; 10.2; 10.7; 11.5; 12.7; 13.5; 14.6; 16; 17.2; 19 |12; 12; 12; 15; 15; 18; 18; 21; 24; 24; 27; 27; 27; 27; 27; 27; 27; 27; 27; 27; 27; 30; 30; 30; 12; 12; 12; 15; 15; 18; 18; 21; 24; 24; 27; 27; 27; 27; 27; 27; 27; 27; 27; 27; 27; 30; 30; 30; 12; 12; 12; 15; 15; 18; 18; 21; 24; 24; 27; 27; 27; 27; 27; 27; 27; 27; 27; 27; 27; 30; 30; 30; 5; 7; 7; 7; 9; 9; 12; 12; 15; 15; 15; 18; 18; 21; 21; 21; 24; 24]
+profiel = if(reeks ≡ 1; p_hea; if(reeks ≡ 2; p_heb; if(reeks ≡ 3; p_hem; p_ipe)))
+h_n = hlookup(profielen; profiel; 1; 2)
+b_n = hlookup(profielen; profiel; 1; 3)
+w_n = hlookup(profielen; profiel; 1; 4)
+f_n = hlookup(profielen; profiel; 1; 5)
+r_n = hlookup(profielen; profiel; 1; 6)
+h = h_n*mm
+b = b_n*mm
+t_w = w_n*mm
+t_f = f_n*mm
+r = r_n*mm
+'Tabel 3.1: f_y bij een dikte tot 40 mm en van 40 tot 80 mm.
+t_max = max(t_f; t_w)
+f_y40 = staal
+f_y80 = if(staal ≡ 235; 215; if(staal ≡ 275; 255; if(staal ≡ 355; 335; 430)))
+f_y = if(t_max ≤ 40 mm; f_y40; f_y80)*N/mm^2
+γ_M0 = 1.0
+ε = sqrt(235/(f_y/(N/mm^2)))
+f_yd = f_y/γ_M0
+#show
+h', hoogte<span class="kolom-4"></span>'
+b', breedte<span class="kolom-4"></span>'
+t_w', lijfdikte<span class="kolom-4"></span>'
+t_f', flensdikte<span class="kolom-4"></span>'
+r', afrondingsstraal<span class="kolom-4"></span>'
+f_y', vloeigrens (tabel 3.1, dikte 'round(t_max/mm; 1)' mm)<span class="kolom-4"></span>'
+γ_M0', (6.1, nationale bijlage)<span class="kolom-4"></span>'
+ε', √(235/f<sub>y</sub>), tabel 5.2<span class="kolom-4"></span>'
+f_yd', f<sub>y</sub>/γ<sub>M0</sub><span class="kolom-4"></span>'
+#hide
+'Het doorsnedeprofiel op schaal: 1 mm is q_s px, y naar rechts, z omlaag, oorsprong in het midden.
+q_s = 230/max(h_n; b_n)
+q_x0 = 70
+q_y0 = 34
+q_X(y) = q_x0 + (b_n/2 + y)*q_s
+q_Y(z) = q_y0 + (h_n/2 + z)*q_s
+q_W = q_X(b_n/2) + 150
+q_H = q_Y(h_n/2) + 40
+#show
+'<svg class="dxf" viewbox="0 0 'q_W' 'q_H'" xmlns="http://www.w3.org/2000/svg" style="font-size:10px; width:100%; max-width:'q_W'px;">
+'  <text x="'q_X(0)'" y="12" text-anchor="middle" style="fill:#334155; font-weight:700">'take(profiel; ["HEA 100"; "HEA 120"; "HEA 140"; "HEA 160"; "HEA 180"; "HEA 200"; "HEA 220"; "HEA 240"; "HEA 260"; "HEA 280"; "HEA 300"; "HEA 320"; "HEA 340"; "HEA 360"; "HEA 400"; "HEA 450"; "HEA 500"; "HEA 550"; "HEA 600"; "HEA 650"; "HEA 700"; "HEA 800"; "HEA 900"; "HEA 1000"; "HEB 100"; "HEB 120"; "HEB 140"; "HEB 160"; "HEB 180"; "HEB 200"; "HEB 220"; "HEB 240"; "HEB 260"; "HEB 280"; "HEB 300"; "HEB 320"; "HEB 340"; "HEB 360"; "HEB 400"; "HEB 450"; "HEB 500"; "HEB 550"; "HEB 600"; "HEB 650"; "HEB 700"; "HEB 800"; "HEB 900"; "HEB 1000"; "HEM 100"; "HEM 120"; "HEM 140"; "HEM 160"; "HEM 180"; "HEM 200"; "HEM 220"; "HEM 240"; "HEM 260"; "HEM 280"; "HEM 300"; "HEM 320"; "HEM 340"; "HEM 360"; "HEM 400"; "HEM 450"; "HEM 500"; "HEM 550"; "HEM 600"; "HEM 650"; "HEM 700"; "HEM 800"; "HEM 900"; "HEM 1000"; "IPE 80"; "IPE 100"; "IPE 120"; "IPE 140"; "IPE 160"; "IPE 180"; "IPE 200"; "IPE 220"; "IPE 240"; "IPE 270"; "IPE 300"; "IPE 330"; "IPE 360"; "IPE 400"; "IPE 450"; "IPE 500"; "IPE 550"; "IPE 600"])' · S'staal'</text>
+'  <path d="M 'q_X(-b_n/2)' 'q_Y(-h_n/2)' L 'q_X(b_n/2)' 'q_Y(-h_n/2)' L 'q_X(b_n/2)' 'q_Y(-h_n/2 + f_n)' L 'q_X(w_n/2 + r_n)' 'q_Y(-h_n/2 + f_n)' Q 'q_X(w_n/2)' 'q_Y(-h_n/2 + f_n)' 'q_X(w_n/2)' 'q_Y(-h_n/2 + f_n + r_n)' L 'q_X(w_n/2)' 'q_Y(h_n/2 - f_n - r_n)' Q 'q_X(w_n/2)' 'q_Y(h_n/2 - f_n)' 'q_X(w_n/2 + r_n)' 'q_Y(h_n/2 - f_n)' L 'q_X(b_n/2)' 'q_Y(h_n/2 - f_n)' L 'q_X(b_n/2)' 'q_Y(h_n/2)' L 'q_X(-b_n/2)' 'q_Y(h_n/2)' L 'q_X(-b_n/2)' 'q_Y(h_n/2 - f_n)' L 'q_X(-w_n/2 - r_n)' 'q_Y(h_n/2 - f_n)' Q 'q_X(-w_n/2)' 'q_Y(h_n/2 - f_n)' 'q_X(-w_n/2)' 'q_Y(h_n/2 - f_n - r_n)' L 'q_X(-w_n/2)' 'q_Y(-h_n/2 + f_n + r_n)' Q 'q_X(-w_n/2)' 'q_Y(-h_n/2 + f_n)' 'q_X(-w_n/2 - r_n)' 'q_Y(-h_n/2 + f_n)' L 'q_X(-b_n/2)' 'q_Y(-h_n/2 + f_n)' Z" style="fill:#e2e8f0; stroke:#334155; stroke-width:1.3"/>
+'  <line x1="'q_X(0)'" y1="'q_Y(-h_n/2) - 6'" x2="'q_X(0)'" y2="'q_Y(h_n/2) + 6'" style="stroke:#94a3b8; stroke-width:0.6; stroke-dasharray:8 3 2 3"/>
+'  <line x1="'q_X(-b_n/2) - 6'" y1="'q_Y(0)'" x2="'q_X(b_n/2) + 6'" y2="'q_Y(0)'" style="stroke:#94a3b8; stroke-width:0.6; stroke-dasharray:8 3 2 3"/>
+'  <line x1="'q_X(-b_n/2) - 22'" y1="'q_Y(-h_n/2)'" x2="'q_X(-b_n/2) - 22'" y2="'q_Y(h_n/2)'" style="stroke:#1E40AF; stroke-width:0.8"/><line x1="'q_X(-b_n/2) - 26'" y1="'q_Y(-h_n/2)'" x2="'q_X(-b_n/2) - 14'" y2="'q_Y(-h_n/2)'" style="stroke:#1E40AF; stroke-width:0.8"/><line x1="'q_X(-b_n/2) - 26'" y1="'q_Y(h_n/2)'" x2="'q_X(-b_n/2) - 14'" y2="'q_Y(h_n/2)'" style="stroke:#1E40AF; stroke-width:0.8"/>
+'  <text x="'q_X(-b_n/2) - 26'" y="'q_Y(0) + 3'" text-anchor="end" style="fill:#1E40AF; font-weight:700">h = 'h_n'</text>
+'  <line x1="'q_X(-b_n/2)'" y1="'q_Y(h_n/2) + 16'" x2="'q_X(b_n/2)'" y2="'q_Y(h_n/2) + 16'" style="stroke:#1E40AF; stroke-width:0.8"/><line x1="'q_X(-b_n/2)'" y1="'q_Y(h_n/2) + 12'" x2="'q_X(-b_n/2)'" y2="'q_Y(h_n/2) + 20'" style="stroke:#1E40AF; stroke-width:0.8"/><line x1="'q_X(b_n/2)'" y1="'q_Y(h_n/2) + 12'" x2="'q_X(b_n/2)'" y2="'q_Y(h_n/2) + 20'" style="stroke:#1E40AF; stroke-width:0.8"/>
+'  <text x="'q_X(0)'" y="'q_Y(h_n/2) + 30'" text-anchor="middle" style="fill:#1E40AF; font-weight:700">b = 'b_n'</text>
+'  <line x1="'q_X(b_n/2) + 10'" y1="'q_Y(-h_n/2)'" x2="'q_X(b_n/2) + 10'" y2="'q_Y(-h_n/2 + f_n)'" style="stroke:#1E40AF; stroke-width:0.8"/><line x1="'q_X(b_n/2) + 6'" y1="'q_Y(-h_n/2)'" x2="'q_X(b_n/2) + 14'" y2="'q_Y(-h_n/2)'" style="stroke:#1E40AF; stroke-width:0.8"/><line x1="'q_X(b_n/2) + 6'" y1="'q_Y(-h_n/2 + f_n)'" x2="'q_X(b_n/2) + 14'" y2="'q_Y(-h_n/2 + f_n)'" style="stroke:#1E40AF; stroke-width:0.8"/>
+'  <text x="'q_X(b_n/2) + 18'" y="'q_Y(-h_n/2 + f_n/2) + 3'" style="fill:#1E40AF; font-weight:700">t<tspan dy="2.5" font-size="8">f</tspan><tspan dy="-2.5"> = 'f_n'</tspan></text>
+'  <line x1="'q_X(-w_n/2) - 16'" y1="'q_Y(h_n/4)'" x2="'q_X(-w_n/2)'" y2="'q_Y(h_n/4)'" style="stroke:#1E40AF; stroke-width:0.8"/><line x1="'q_X(w_n/2)'" y1="'q_Y(h_n/4)'" x2="'q_X(w_n/2) + 16'" y2="'q_Y(h_n/4)'" style="stroke:#1E40AF; stroke-width:0.8"/>
+'  <text x="'q_X(w_n/2) + 20'" y="'q_Y(h_n/4) + 3'" style="fill:#1E40AF; font-weight:700">t<tspan dy="2.5" font-size="8">w</tspan><tspan dy="-2.5"> = 'w_n'</tspan></text>
+'  <line x1="'q_X(w_n/2 + r_n*0.29)'" y1="'q_Y(-h_n/2 + f_n + r_n*0.29)'" x2="'q_X(w_n/2) + 34'" y2="'q_Y(-h_n/2 + f_n) + 30'" style="stroke:#1E40AF; stroke-width:0.8"/>
+'  <text x="'q_X(w_n/2) + 36'" y="'q_Y(-h_n/2 + f_n) + 34'" style="fill:#1E40AF; font-weight:700">r = 'r_n'</text>
+'  <text x="'q_X(b_n/2) + 18'" y="'q_Y(h_n/2) - 4'" style="fill:#64748b">maten in mm</text>
+'</svg>'
+
+# 2. Snedekrachten
+
+N_Ed = ?{-638}*(kN)', normaalkracht, trek positief<span class="kolom-3"></span>'
+M_yEd = ?{263}*(kN*m)', moment om de sterke as, trek onder positief<span class="kolom-3"></span>'
+V_zEd = ?{0}*(kN)', dwarskracht in het lijf<span class="kolom-3"></span>'
+M_zEd = ?{0}*(kN*m)', moment om de zwakke as<span class="kolom-3"></span>'
+V_yEd = ?{0}*(kN)', dwarskracht in de flenzen<span class="kolom-3"></span>'
+
+# 3. Grootheden
+
+#hide
+'Uit de maten, met de vier afrondingen: a is het vlak van één afronding, S_r zijn statisch moment
+'en J_r zijn traagheidsmoment, beide om de binnenkant van de flens; y_0 is de binnenkant van de flens
+'tot de y-as, x_0 het lijfvlak tot de z-as.
+a_r = (1 - π/4)*r_n^2
+S_r = (5/6 - π/4)*r_n^3
+J_r = (1 - 5*π/16)*r_n^4
+h_w = h_n - 2*f_n
+y_0 = h_n/2 - f_n
+x_0 = w_n/2
+A_n = 2*b_n*f_n + h_w*w_n + 4*a_r
+I_yn = 2*(b_n*f_n^3/12 + b_n*f_n*((h_n - f_n)/2)^2) + w_n*h_w^3/12 + 4*(y_0^2*a_r - 2*y_0*S_r + J_r)
+I_zn = 2*f_n*b_n^3/12 + h_w*w_n^3/12 + 4*(x_0^2*a_r + 2*x_0*S_r + J_r)
+W_pyn = 2*(b_n*f_n*(h_n - f_n)/2 + w_n*y_0^2/2 + 2*(y_0*a_r - S_r))
+W_pzn = 2*(f_n*b_n^2/4 + h_w*w_n^2/8 + 2*(x_0*a_r + S_r))
+'Het statisch moment om de y-as van het deel boven het begin van het lijf (onder de afronding).
+S_2n = b_n*f_n*(h_n - f_n)/2 + 2*(y_0*a_r - S_r) + w_n*r_n*(y_0 - r_n/2)
+A = A_n*mm^2 to cm^2
+I_y = I_yn*mm^4 to cm^4
+W_ely = I_yn/(h_n/2)*mm^3 to cm^3
+W_ply = W_pyn*mm^3 to cm^3
+I_z = I_zn*mm^4 to cm^4
+W_elz = I_zn/(b_n/2)*mm^3 to cm^3
+W_plz = W_pzn*mm^3 to cm^3
+A_vz = max(A_n - 2*b_n*f_n + (w_n + 2*r_n)*f_n; h_w*w_n)*mm^2 to cm^2
+#show
+A'<span class="kolom-4"></span>'
+I_y'<span class="kolom-4"></span>'
+W_ely'<span class="kolom-4"></span>'
+W_ply'<span class="kolom-4"></span>'
+I_z'<span class="kolom-4"></span>'
+W_elz'<span class="kolom-4"></span>'
+W_plz'<span class="kolom-4"></span>'
+A_vz', (6.2.6(3)a, η = 1,0)<span class="kolom-4"></span>'
+
+# 4. Spanningen (6.2.1(5))
+
+#hide
+'Krachten in N en Nmm.
+N_n = N_Ed/N
+My_n = abs(M_yEd)/(N*mm)
+Mz_n = abs(M_zEd)/(N*mm)
+Vz_n = abs(V_zEd)/N
+Vy_n = abs(V_yEd)/N
+σ_N = N_n/A_n
+'Het grootste van de twee tekens: N plus of min het deel uit de momenten.
+σ_m(m) = max(abs(σ_N + m); abs(σ_N - m))
+'1 flensrand, 2 begin van het lijf, 3 zwaartepunt, 4 midden van de flens boven het lijf.
+z_2 = y_0 - r_n
+σ_1n = σ_m(My_n/(I_yn/(h_n/2)) + Mz_n/(I_zn/(b_n/2)))
+τ_1n = 0
+σ_2n = σ_m(My_n*z_2/I_yn + Mz_n*x_0/I_zn)
+τ_2n = Vz_n*S_2n/(I_yn*w_n)
+σ_3n = σ_m(Mz_n*x_0/I_zn)
+τ_3n = Vz_n*(W_pyn/2)/(I_yn*w_n)
+σ_4n = σ_m(My_n*(h_n - f_n)/2/I_yn)
+τ_4n = Vy_n*b_n^2/(8*I_zn)
+vm(s; t) = sqrt(s^2 + 3*t^2)
+σ_v = [vm(σ_1n; τ_1n); vm(σ_2n; τ_2n); vm(σ_3n; τ_3n); vm(σ_4n; τ_4n)]
+f_ydn = f_yd/(N/mm^2)
+k_el = take(1; order(-σ_v))
+#show
+'<table style="border-collapse:collapse; font-size:0.92em; margin:4px 0 8px;">
+'<tr style="border-bottom:1.5px solid #374151;"><th style="text-align:left; padding:1px 8px;">Punt</th><th style="text-align:right; padding:1px 8px;">|σ<sub>x</sub>| [N/mm²]</th><th style="text-align:right; padding:1px 8px;">τ [N/mm²]</th><th style="text-align:right; padding:1px 8px;">σ<sub>v</sub> [N/mm²]</th><th style="text-align:right; padding:1px 8px;">σ<sub>v</sub>/f<sub>yd</sub></th></tr>
+'<tr style="border-bottom:1px solid #e5e7eb;"><td style="padding:1px 8px;">1 rand van de flens</td><td style="text-align:right; padding:1px 8px;">'round(σ_1n; 1)'</td><td style="text-align:right; padding:1px 8px;">'round(τ_1n; 1)'</td><td style="text-align:right; padding:1px 8px;">'round(take(1; σ_v); 1)'</td><td style="text-align:right; padding:1px 8px;">'round(take(1; σ_v)/f_ydn; 3)'</td></tr>
+'<tr style="border-bottom:1px solid #e5e7eb;"><td style="padding:1px 8px;">2 begin van het lijf</td><td style="text-align:right; padding:1px 8px;">'round(σ_2n; 1)'</td><td style="text-align:right; padding:1px 8px;">'round(τ_2n; 1)'</td><td style="text-align:right; padding:1px 8px;">'round(take(2; σ_v); 1)'</td><td style="text-align:right; padding:1px 8px;">'round(take(2; σ_v)/f_ydn; 3)'</td></tr>
+'<tr style="border-bottom:1px solid #e5e7eb;"><td style="padding:1px 8px;">3 zwaartepunt</td><td style="text-align:right; padding:1px 8px;">'round(σ_3n; 1)'</td><td style="text-align:right; padding:1px 8px;">'round(τ_3n; 1)'</td><td style="text-align:right; padding:1px 8px;">'round(take(3; σ_v); 1)'</td><td style="text-align:right; padding:1px 8px;">'round(take(3; σ_v)/f_ydn; 3)'</td></tr>
+'<tr style="border-bottom:1px solid #e5e7eb;"><td style="padding:1px 8px;">4 midden van de flens</td><td style="text-align:right; padding:1px 8px;">'round(σ_4n; 1)'</td><td style="text-align:right; padding:1px 8px;">'round(τ_4n; 1)'</td><td style="text-align:right; padding:1px 8px;">'round(take(4; σ_v); 1)'</td><td style="text-align:right; padding:1px 8px;">'round(take(4; σ_v)/f_ydn; 3)'</td></tr>
+'</table>
+#hide
+UC_el = max(σ_v)/f_ydn
+#show
+UC_el', vergelijkingsspanning tegen f<sub>y</sub>/γ<sub>M0</sub> (6.1), maatgevend in punt 'k_el'<span class="kolom-2"></span>'
+#hide
+'Het spanningsprofiel over de hoogte, in het midden van het lijf (y = 0): σ_x uit N en M_y (z omlaag, dus
+'M_y positief geeft trek onder), τ uit V_z (in de flens over de breedte b, in het lijf over t_w, met de
+'afrondingen bij het lijf) en de vergelijkingsspanning σ_v = √(σ_x² + 3τ²). M_z geeft in het midden van het
+'lijf geen spanning; de flensranden staan in de tabel. 1 mm is d_s px; 48 stukken over de hoogte.
+d_s = 220/h_n
+d_x0 = 30
+d_y0 = 34
+dX(y) = d_x0 + (b_n/2 + y)*d_s
+dY(z) = d_y0 + (h_n/2 + z)*d_s
+s_M = if(M_yEd < 0 kN*m; -1; 1)
+σ_z(z) = σ_N + s_M*My_n*z/I_yn
+S_z(z) = if(abs(z) ≥ y_0; b_n*(h_n^2/4 - z^2)/2; b_n*f_n*(h_n - f_n)/2 + 2*(y_0*a_r - S_r) + w_n*(y_0^2 - z^2)/2)
+τ_z(z) = Vz_n*S_z(z)/(I_yn*if(abs(z) ≥ y_0; b_n; w_n))
+σ_vz(z) = sqrt(σ_z(z)^2 + 3*τ_z(z)^2)
+z_k(k) = -h_n/2 + k*h_n/48
+σ_mx = max(abs(σ_z(-h_n/2)); abs(σ_z(h_n/2)); 1)
+τ_mx = max(τ_z(0); 1)
+v_mx = max(σ_vz(-h_n/2); σ_vz(h_n/2); σ_vz(0); σ_vz(-y_0 + 0.01); σ_vz(y_0 - 0.01); f_ydn)
+'Drie panelen naast de doorsnede: de as van σ_x in het midden (druk links, trek rechts), τ en σ_v vanaf links.
+a_1 = dX(b_n/2) + 90
+a_2 = a_1 + 100
+a_3 = a_2 + 70
+k_1 = 56/σ_mx
+k_2 = 60/τ_mx
+k_3 = 110/v_mx
+a_W = a_3 + 150
+#show
+'<svg class="dxf" viewbox="0 0 'a_W' 'dY(h_n/2) + 34'" xmlns="http://www.w3.org/2000/svg" style="font-size:10px; width:100%; max-width:'a_W'px;">
+'  <path d="M 'dX(-b_n/2)' 'dY(-h_n/2)' L 'dX(b_n/2)' 'dY(-h_n/2)' L 'dX(b_n/2)' 'dY(-h_n/2 + f_n)' L 'dX(x_0 + r_n)' 'dY(-h_n/2 + f_n)' Q 'dX(x_0)' 'dY(-h_n/2 + f_n)' 'dX(x_0)' 'dY(-h_n/2 + f_n + r_n)' L 'dX(x_0)' 'dY(h_n/2 - f_n - r_n)' Q 'dX(x_0)' 'dY(h_n/2 - f_n)' 'dX(x_0 + r_n)' 'dY(h_n/2 - f_n)' L 'dX(b_n/2)' 'dY(h_n/2 - f_n)' L 'dX(b_n/2)' 'dY(h_n/2)' L 'dX(-b_n/2)' 'dY(h_n/2)' L 'dX(-b_n/2)' 'dY(h_n/2 - f_n)' L 'dX(-x_0 - r_n)' 'dY(h_n/2 - f_n)' Q 'dX(-x_0)' 'dY(h_n/2 - f_n)' 'dX(-x_0)' 'dY(h_n/2 - f_n - r_n)' L 'dX(-x_0)' 'dY(-h_n/2 + f_n + r_n)' Q 'dX(-x_0)' 'dY(-h_n/2 + f_n)' 'dX(-x_0 - r_n)' 'dY(-h_n/2 + f_n)' L 'dX(-b_n/2)' 'dY(-h_n/2 + f_n)' Z" style="fill:#e2e8f0; stroke:#334155; stroke-width:1.2"/>
+'  <line x1="'dX(-b_n/2) - 8'" y1="'dY(0)'" x2="'dX(b_n/2) + 8'" y2="'dY(0)'" style="stroke:#94a3b8; stroke-width:0.6; stroke-dasharray:8 3 2 3"/>
+'  <line x1="'dX(0)'" y1="'dY(-h_n/2) - 8'" x2="'dX(0)'" y2="'dY(h_n/2) + 8'" style="stroke:#94a3b8; stroke-width:0.6; stroke-dasharray:8 3 2 3"/>
+'  <circle cx="'dX(b_n/2)'" cy="'dY(-h_n/2)'" r="6" style="fill:#fff; stroke:#b91c1c; stroke-width:1.1"/><text x="'dX(b_n/2)'" y="'dY(-h_n/2) + 3'" text-anchor="middle" style="fill:#b91c1c; font-size:8px; font-weight:700">1</text>
+'  <circle cx="'dX(x_0)'" cy="'dY(-z_2)'" r="6" style="fill:#fff; stroke:#b91c1c; stroke-width:1.1"/><text x="'dX(x_0)'" y="'dY(-z_2) + 3'" text-anchor="middle" style="fill:#b91c1c; font-size:8px; font-weight:700">2</text>
+'  <circle cx="'dX(0)'" cy="'dY(0)'" r="6" style="fill:#fff; stroke:#b91c1c; stroke-width:1.1"/><text x="'dX(0)'" y="'dY(0) + 3'" text-anchor="middle" style="fill:#b91c1c; font-size:8px; font-weight:700">3</text>
+'  <circle cx="'dX(0)'" cy="'dY(-h_n/2 + f_n/2)'" r="6" style="fill:#fff; stroke:#b91c1c; stroke-width:1.1"/><text x="'dX(0)'" y="'dY(-h_n/2 + f_n/2) + 3'" text-anchor="middle" style="fill:#b91c1c; font-size:8px; font-weight:700">4</text>
+'  <text x="'dX(0)'" y="'dY(h_n/2) + 28'" text-anchor="middle" style="fill:#334155; font-weight:700">'take(profiel; ["HEA 100"; "HEA 120"; "HEA 140"; "HEA 160"; "HEA 180"; "HEA 200"; "HEA 220"; "HEA 240"; "HEA 260"; "HEA 280"; "HEA 300"; "HEA 320"; "HEA 340"; "HEA 360"; "HEA 400"; "HEA 450"; "HEA 500"; "HEA 550"; "HEA 600"; "HEA 650"; "HEA 700"; "HEA 800"; "HEA 900"; "HEA 1000"; "HEB 100"; "HEB 120"; "HEB 140"; "HEB 160"; "HEB 180"; "HEB 200"; "HEB 220"; "HEB 240"; "HEB 260"; "HEB 280"; "HEB 300"; "HEB 320"; "HEB 340"; "HEB 360"; "HEB 400"; "HEB 450"; "HEB 500"; "HEB 550"; "HEB 600"; "HEB 650"; "HEB 700"; "HEB 800"; "HEB 900"; "HEB 1000"; "HEM 100"; "HEM 120"; "HEM 140"; "HEM 160"; "HEM 180"; "HEM 200"; "HEM 220"; "HEM 240"; "HEM 260"; "HEM 280"; "HEM 300"; "HEM 320"; "HEM 340"; "HEM 360"; "HEM 400"; "HEM 450"; "HEM 500"; "HEM 550"; "HEM 600"; "HEM 650"; "HEM 700"; "HEM 800"; "HEM 900"; "HEM 1000"; "IPE 80"; "IPE 100"; "IPE 120"; "IPE 140"; "IPE 160"; "IPE 180"; "IPE 200"; "IPE 220"; "IPE 240"; "IPE 270"; "IPE 300"; "IPE 330"; "IPE 360"; "IPE 400"; "IPE 450"; "IPE 500"; "IPE 550"; "IPE 600"])' · S'staal'</text>
+// σ_x: per stuk een vlakje tot de as, trek rood, druk blauw
+#for k = 0 : 47
+'  <path d="M 'a_1' 'dY(z_k(k))' L 'a_1 + σ_z(z_k(k))*k_1' 'dY(z_k(k))' L 'a_1 + σ_z(z_k(k + 1))*k_1' 'dY(z_k(k + 1))' L 'a_1' 'dY(z_k(k + 1))' Z" style="fill:'if(σ_z(z_k(k)) + σ_z(z_k(k + 1)) > 0; "#dc2626"; "#2563eb")'; fill-opacity:0.25; stroke:none"/><line x1="'a_1 + σ_z(z_k(k))*k_1'" y1="'dY(z_k(k))'" x2="'a_1 + σ_z(z_k(k + 1))*k_1'" y2="'dY(z_k(k + 1))'" style="stroke:'if(σ_z(z_k(k)) + σ_z(z_k(k + 1)) > 0; "#dc2626"; "#2563eb")'; stroke-width:1.3"/>
+#loop
+'  <line x1="'a_1'" y1="'dY(-h_n/2) - 4'" x2="'a_1'" y2="'dY(h_n/2) + 4'" style="stroke:#334155; stroke-width:1"/>
+'  <text x="'a_1'" y="'d_y0 - 18'" text-anchor="middle" style="fill:#334155; font-weight:700">σ<tspan dy="2.5" font-size="8">x</tspan></text>
+'  <text x="'a_1 - 4'" y="'d_y0 - 6'" text-anchor="end" style="fill:#2563eb">druk</text><text x="'a_1 + 4'" y="'d_y0 - 6'" style="fill:#dc2626">trek</text>
+'  <text x="'a_1 + σ_z(-h_n/2)*k_1 + if(σ_z(-h_n/2) < 0; -3; 3)'" y="'dY(-h_n/2) + 10'" text-anchor="'if(σ_z(-h_n/2) < 0; "end"; "start")'" style="fill:#334155">'round(σ_z(-h_n/2); 1)'</text>
+'  <text x="'a_1 + σ_z(h_n/2)*k_1 + if(σ_z(h_n/2) < 0; -3; 3)'" y="'dY(h_n/2) - 3'" text-anchor="'if(σ_z(h_n/2) < 0; "end"; "start")'" style="fill:#334155">'round(σ_z(h_n/2); 1)'</text>
+// τ uit V_z
+#for k = 0 : 47
+'  <line x1="'a_2 + τ_z(z_k(k))*k_2'" y1="'dY(z_k(k))'" x2="'a_2 + τ_z(z_k(k + 1))*k_2'" y2="'dY(z_k(k + 1))'" style="stroke:#b45309; stroke-width:1.3"/>
+#loop
+'  <line x1="'a_2'" y1="'dY(-h_n/2) - 4'" x2="'a_2'" y2="'dY(h_n/2) + 4'" style="stroke:#334155; stroke-width:1"/>
+'  <text x="'a_2 + 20'" y="'d_y0 - 18'" text-anchor="middle" style="fill:#334155; font-weight:700">τ</text>
+'  <text x="'a_2 + τ_z(0)*k_2 + 3'" y="'dY(0) + 3'" style="fill:#92400e">'round(τ_z(0); 1)'</text>
+// σ_v met de grens f_yd
+#for k = 0 : 47
+'  <line x1="'a_3 + σ_vz(z_k(k))*k_3'" y1="'dY(z_k(k))'" x2="'a_3 + σ_vz(z_k(k + 1))*k_3'" y2="'dY(z_k(k + 1))'" style="stroke:'if(max(σ_vz(z_k(k)); σ_vz(z_k(k + 1))) > f_ydn; "#b91c1c"; "#0f766e")'; stroke-width:1.5"/>
+#loop
+'  <line x1="'a_3'" y1="'dY(-h_n/2) - 4'" x2="'a_3'" y2="'dY(h_n/2) + 4'" style="stroke:#334155; stroke-width:1"/>
+'  <line x1="'a_3 + f_ydn*k_3'" y1="'dY(-h_n/2) - 4'" x2="'a_3 + f_ydn*k_3'" y2="'dY(h_n/2) + 4'" style="stroke:#b91c1c; stroke-width:0.9; stroke-dasharray:4 3"/>
+'  <text x="'a_3 + f_ydn*k_3'" y="'dY(h_n/2) + 16'" text-anchor="middle" style="fill:#b91c1c">f<tspan dy="2.5" font-size="8">yd</tspan><tspan dy="-2.5"> = 'round(f_ydn)'</tspan></text>
+'  <text x="'a_3 + 40'" y="'d_y0 - 18'" text-anchor="middle" style="fill:#334155; font-weight:700">σ<tspan dy="2.5" font-size="8">v</tspan></text>
+'  <text x="'a_3 + max(σ_v)*k_3 + 4'" y="'dY(if(k_el ≡ 1; -h_n/2; if(k_el ≡ 2; -z_2; if(k_el ≡ 3; 0; -h_n/2 + f_n/2)))) + 3'" style="fill:#0f766e; font-weight:700">'round(max(σ_v); 1)'</text>
+'  <text x="'a_W - 4'" y="'dY(h_n/2) + 30'" text-anchor="end" style="fill:#64748b">N/mm²</text>
+'</svg>'
+'<i class="ook-afdruk">Het spanningsprofiel over de hoogte in het midden van het lijf: σ<sub>x</sub> uit N en M<sub>y</sub> (rood trek, blauw druk), τ uit V<sub>z</sub> en de vergelijkingsspanning σ<sub>v</sub> tegen f<sub>yd</sub>. Het getal bij σ<sub>v</sub> is het grootste van de vier punten, ook met M<sub>z</sub> en V<sub>y</sub>.</i>
+
+# 5. Doorsnedeklasse (tabel 5.2)
+
+#hide
+'Flens: een uitstekend deel op druk. Lijf: een inwendig deel onder N en M_y; α is het deel van c
+'dat plastisch op druk staat, ψ de verhouding van de elastische randspanningen (druk positief).
+c_f = (b_n - w_n - 2*r_n)/2
+c_w = h_n - 2*f_n - 2*r_n
+ε_n = ε
+k_f = if(c_f/f_n ≤ 9*ε_n; 1; if(c_f/f_n ≤ 10*ε_n; 2; if(c_f/f_n ≤ 14*ε_n; 3; 4)))
+α_w = if(N_n < 0; min(1; 0.5 + abs(N_n)/(2*c_w*w_n*(f_y/(N/mm^2)))); max(0; 0.5 - N_n/(2*c_w*w_n*(f_y/(N/mm^2)))))
+σ_c1 = -σ_N + My_n*(c_w/2)/I_yn
+σ_c2 = -σ_N - My_n*(c_w/2)/I_yn
+ψ_w = if(σ_c1 > 0; σ_c2/σ_c1; 1)
+g_1 = if(α_w > 0.5; 396*ε_n/(13*α_w - 1); if(α_w > 0; 36*ε_n/α_w; 1e9))
+g_2 = if(α_w > 0.5; 456*ε_n/(13*α_w - 1); if(α_w > 0; 41.5*ε_n/α_w; 1e9))
+g_3 = if(ψ_w > -1; 42*ε_n/(0.67 + 0.33*ψ_w); 62*ε_n*(1 - ψ_w)*sqrt(-ψ_w))
+k_w = if(σ_c1 ≤ 0; 1; if(c_w/w_n ≤ g_1; 1; if(c_w/w_n ≤ g_2; 2; if(c_w/w_n ≤ g_3; 3; 4))))
+#show
+λ_f = c_f/f_n', flens, c/t, c = 'round(c_f; 1)' mm: klasse 'k_f' (grenzen 9ε, 10ε, 14ε = 'round(9*ε_n; 1)', 'round(10*ε_n; 1)', 'round(14*ε_n; 1)')<span class="kolom-2"></span>'
+λ_w = c_w/w_n', lijf, c/t, c = 'round(c_w; 1)' mm, α = 'round(α_w; 3)', ψ = 'round(ψ_w; 3)': klasse 'k_w' (grenzen 'round(g_1; 1)', 'round(g_2; 1)', 'round(g_3; 1)')<span class="kolom-2"></span>'
+klasse = max(k_f; k_w)', de doorsnedeklasse<span class="kolom-2"></span>'
+
+# 6. Toets naar de doorsnedeklasse (6.2)
+
+#hide
+f_ydn2 = f_ydn
+'Weerstanden in N en Nmm.
+N_pl = A_n*f_ydn2
+A_vzn = max(A_n - 2*b_n*f_n + (w_n + 2*r_n)*f_n; h_w*w_n)
+A_vyn = A_n - h_w*w_n
+V_plz = A_vzn*f_ydn2/sqrt(3)
+V_ply = A_vyn*f_ydn2/sqrt(3)
+'6.2.8: boven de helft van V_pl,Rd een kleinere vloeigrens in het afschuifvlak; om y in het lijf (6.30),
+'om z in de flenzen (die dragen vrijwel heel M_pl,z).
+ρ_z = if(Vz_n > 0.5*V_plz; (2*Vz_n/V_plz - 1)^2; 0)
+ρ_y = if(Vy_n > 0.5*V_ply; (2*Vy_n/V_ply - 1)^2; 0)
+M_ply = max(W_pyn - ρ_z*h_w^2*w_n/4; 0)*f_ydn2
+M_plz = W_pzn*(1 - ρ_y)*f_ydn2
+'6.2.9.1: N en M bij klasse 1 en 2.
+n_N = abs(N_n)/N_pl
+a_N = min((A_n - 2*b_n*f_n)/A_n; 0.5)
+M_Ny = if(abs(N_n) ≤ min(0.25*N_pl; 0.5*h_w*w_n*f_ydn2); M_ply; min(M_ply*max(1 - n_N; 0)/(1 - 0.5*a_N); M_ply))
+M_Nz = if(abs(N_n) ≤ h_w*w_n*f_ydn2; M_plz; if(n_N ≤ a_N; M_plz; M_plz*max(1 - ((n_N - a_N)/(1 - a_N))^2; 0)))
+β_N = max(5*n_N; 1)
+u_y = if(My_n > 0; My_n/max(M_Ny; 1e-9); 0)
+u_z = if(Mz_n > 0; Mz_n/max(M_Nz; 1e-9); 0)
+UC_NMn = if(n_N ≥ 1; n_N; if(Mz_n ≡ 0; u_y; if(My_n ≡ 0; u_z; u_y^2 + u_z^β_N)))
+#show
+#hide
+N_plRd = N_pl*N to kN
+V_plzRd = V_plz*N to kN
+V_plyRd = V_ply*N to kN
+M_plyRd = M_ply*N*mm to kN*m
+M_plzRd = M_plz*N*mm to kN*m
+M_NyRd = M_Ny*N*mm to kN*m
+M_NzRd = M_Nz*N*mm to kN*m
+UC_N = n_N
+UC_Vz = Vz_n/V_plz
+UC_Vy = Vy_n/V_ply
+UC_NM = UC_NMn
+#show
+N_plRd', (6.6)<span class="kolom-3"></span>'
+V_plzRd', (6.18)<span class="kolom-3"></span>'
+V_plyRd', (6.18), A<sub>v</sub> = A − h<sub>w</sub>t<sub>w</sub><span class="kolom-3"></span>'
+#if ρ_z > 0
+M_plyRd', (6.13), met ρ = 'round(ρ_z; 3)' uit V<sub>z</sub> (6.30)<span class="kolom-3"></span>'
+#else
+M_plyRd', (6.13)<span class="kolom-3"></span>'
+#end if
+M_plzRd', (6.13)<span class="kolom-3"></span>'
+M_NyRd', (6.36), n = 'round(n_N; 3)', a = 'round(a_N; 3)'<span class="kolom-3"></span>'
+M_NzRd', (6.37, 6.38)<span class="kolom-3"></span>'
+UC_N', N<sub>Ed</sub>/N<sub>pl,Rd</sub> (6.5, 6.9)<span class="kolom-3"></span>'
+UC_Vz', (6.17)<span class="kolom-3"></span>'
+UC_Vy', (6.17)<span class="kolom-3"></span>'
+UC_NM', N met M (6.31 of 6.41, α = 2, β = 'round(β_N; 2)')<span class="kolom-3"></span>'
+#if klasse ≤ 2
+'Klasse 'klasse': plastisch. Maatgevend 'round(max(UC_N; UC_Vz; UC_Vy; UC_NM); 3)'.
+#else if klasse ≡ 3
+'Klasse 3: elastisch (6.2.9.2): de spanningstoets hierboven is de toets, UC = 'round(UC_el; 3)'.
+#else
+'<b style="color:#b91c1c">Klasse 4:</b> de effectieve doorsnede (6.2.2.5, NEN-EN 1993-1-5) valt buiten dit blad. Hieronder staat de spanningstoets op de brutodoorsnede; die is niet aan de veilige kant.
+#end if
+
+# Samenvatting
+
+@select toets "Maatgevende toets"
+  spanningen, elastisch (6.2.1(5)) = 1
+  naar de doorsnedeklasse (6.2) = 2
+@end
+#hide
+UC_kl = if(klasse ≤ 2; max(UC_N; UC_Vz; UC_Vy; UC_NM); UC_el)
+UC_hoogst = if(toets ≡ 1; UC_el; UC_kl)
+ru(u) = ceil(u*100)/100
+#show
+'<table style="border-collapse:collapse; font-size:0.92em; margin:4px 0 8px;">
+'<tr style="border-bottom:2px solid #374151;"><th style="text-align:left; padding:2px 8px;">Toets</th><th style="text-align:left; padding:2px 8px;">Artikel</th><th style="text-align:right; padding:2px 8px;">UC</th></tr>
+'<tr style="border-bottom:1px solid #e5e7eb;"><td style="padding:2px 8px;">Spanningen (vergelijkingsspanning)</td><td style="padding:2px 8px;">6.2.1(5)</td><td style="text-align:right; padding:2px 8px; font-weight:700;">'round(UC_el; 3)'</td></tr>
+'<tr style="border-bottom:1px solid #e5e7eb;"><td style="padding:2px 8px;">Naar de doorsnedeklasse ('klasse')</td><td style="padding:2px 8px;">6.2.4 – 6.2.10</td><td style="text-align:right; padding:2px 8px; font-weight:700;">'round(UC_kl; 3)'</td></tr>
+'</table>
+#if klasse ≡ 4
+'<span style="color:#b91c1c">Klasse 4: niet getoetst. De uitkomst hieronder is die van de brutodoorsnede.</span>
+#end if
+#if UC_hoogst > 1
+    UC_max = ru(UC_hoogst)'<span class="alleen-scherm"></span>'
+    UC_max'<span class="alleen-afdruk"></span>'
+    '<span class="alleen-scherm"><b>Maatgevende UC = 'UC_max'</b></span><span class="oordeel" style="color: red"> > 1.0 → <b>Doorsnede voldoet niet</b></span>
+#else
+    UC_max = ru(UC_hoogst)'<span class="alleen-scherm"></span>'
+    UC_max'<span class="alleen-afdruk"></span>'
+    '<span class="alleen-scherm"><b>Maatgevende UC = 'UC_max'</b></span><span class="oordeel" style="color: green"> ≤ 1.0 → <b>Doorsnede voldoet</b></span>
+#end if
+'Buiten dit blad: knik en kip (6.3), plooi van het lijf door dwarskracht (h<sub>w</sub>/t<sub>w</sub> > 72ε/η, EN 1993-1-5), wringing en de plaatselijke krachtsinleiding.

@@ -170,8 +170,9 @@ export const moduleCatalogus: TreeNode[] = [
     id: "cat-staal",
     label: "Staal",
     defaultExpanded: true,
-    count: 5,
+    count: 6,
     children: [
+      { kind: "item", id: "sheet-staal-doorsnede", label: "Staaldoorsnede op spanningen (I- en H-profielen)", templateId: "staal-doorsnede", normen: ["NEN-EN 1993-1-1", NB], status: "controleren" },
       { kind: "item", id: "sheet-ligger-dwarskracht", label: "Liggeraansluiting op dwarskracht (kopplaat of hoekstalen)", templateId: "ligger-dwarskracht", normen: ["NEN-EN 1993-1-1", "NEN-EN 1993-1-8", NB], status: "controleren" },
       { kind: "item", id: "sheet-kolomvoetplaat", label: "Kolomvoetplaat (voetplaat met ankers)", templateId: "kolomvoetplaat", normen: ["NEN-EN 1992-1-1", "NEN-EN 1993-1-1", "NEN-EN 1993-1-8", NB], status: "controleren" },
       { kind: "item", id: "sheet-kopplaat-moment", label: "Kopplaatverbinding ligger-kolom (momentverbinding)", templateId: "kopplaat-moment", normen: ["NEN-EN 1993-1-1", "NEN-EN 1993-1-8", NB], status: "controleren" },
