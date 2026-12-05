@@ -766,19 +766,29 @@ m_k(c; q; p; k) = fem_waarde(vloer; c; q; X_pt(p) + if(r_m ≡ 1; k*a_m; 0 m); Y
 m_e(c; q; p) = 3*m_k(c; q; p; 1) - 3*m_k(c; q; p; 2) + m_k(c; q; p; 3)
 m_r(c; q; p) = if(abs(m_e(c; q; p)) > abs(m_0(c; q; p)); m_e(c; q; p); m_0(c; q; p))
 'Alle momenten één keer: per punt zes combinaties achter elkaar, zodat aanroep k = 6·(p − 1) + c bij punt p en combinatie c hoort.
+'Met de heftruck: per punt de zwaarste van volle belasting en de twee standen van de heftruck, voor de eerste
+'UGT-aanroep (1 vol, 2 heftruck in het veld, 3 heftruck bij de paal), naar |m_x| + |m_xy| en |m_y| + |m_xy|.
+s_m(c; p) = max(abs(m_0(c; "mx"; p)) + abs(m_0(c; "mxy"; p)); abs(m_0(c; "my"; p)) + abs(m_0(c; "mxy"; p)))
+HC_V = []
+#for p = 1 : n_pt
+h_s = if(heftruck ≥ 1; if(s_m("UGT_ht1"; p) > max(s_m("UGT_vol"; p); s_m("UGT_ht2"; p)); 2; if(s_m("UGT_ht2"; p) > s_m("UGT_vol"; p); 3; 1)); 1)
+HC_V = concat(HC_V; [h_s])
+#loop
+c_np(c; p) = if(c ≡ 1; take(take(p; HC_V); ["UGT_vol"; "UGT_ht1"; "UGT_ht2"]); c_n(c))
+N_cp(p) = if(c_g(p) ≡ 1; take(take(p; HC_V); ["vol"; "heftruck veld"; "heftruck paal"]); N_cp(p))
 MX_V = []
 MY_V = []
 MXY_V = []
 #for p = 1 : n_pt
 #for c = 1 : 6
 #if p ≡ 10
-MX_V = concat(MX_V; [m_r(c_n(c); "mx"; p)])
-MY_V = concat(MY_V; [m_r(c_n(c); "my"; p)])
-MXY_V = concat(MXY_V; [m_r(c_n(c); "mxy"; p)])
+MX_V = concat(MX_V; [m_r(c_np(c; p); "mx"; p)])
+MY_V = concat(MY_V; [m_r(c_np(c; p); "my"; p)])
+MXY_V = concat(MXY_V; [m_r(c_np(c; p); "mxy"; p)])
 #else
-MX_V = concat(MX_V; [m_0(c_n(c); "mx"; p)])
-MY_V = concat(MY_V; [m_0(c_n(c); "my"; p)])
-MXY_V = concat(MXY_V; [m_0(c_n(c); "mxy"; p)])
+MX_V = concat(MX_V; [m_0(c_np(c; p); "mx"; p)])
+MY_V = concat(MY_V; [m_0(c_np(c; p); "my"; p)])
+MXY_V = concat(MXY_V; [m_0(c_np(c; p); "mxy"; p)])
 #end if
 #loop
 #loop
@@ -877,10 +887,10 @@ g_pt(p; j) = if(j ≡ 1; take(p; G1_V); if(j ≡ 2; take(p; G2_V); if(j ≡ 3; t
 '<tr><th style="text-align:left; padding:1px 3px;">Punt</th><th style="text-align:right; padding:1px 3px; white-space:nowrap;">t</th><th style="text-align:left; padding:1px 3px;">comb.</th><th style="text-align:right; padding:1px 3px; white-space:nowrap;">m<sub>x</sub></th><th style="text-align:right; padding:1px 3px; white-space:nowrap;">m<sub>y</sub></th><th style="text-align:right; padding:1px 3px; white-space:nowrap;">m<sub>xy</sub></th><th colspan="4" style="text-align:center; padding:1px 3px;">A<sub>s</sub> nodig/aanwezig [mm²/m]</th><th style="text-align:right; padding:1px 3px; white-space:nowrap;">UC</th><th style="text-align:right; padding:1px 3px; white-space:nowrap;">UC</th></tr>
 '<tr style="border-bottom:1.5px solid #374151; color:#6b7280;"><td></td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">[mm]</td><td></td><td colspan="3" style="text-align:center; padding:0 3px;">[kNm/m]</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">onder x</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">onder y</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">boven x</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">boven y</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">staal</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">beton</td></tr>
 #for p = 1 : n_pt
-'<tr style="border-bottom:1px solid #e5e7eb;"><td style="text-align:left; padding:1px 3px;">'p' 'take(p; N_pt)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'t_pt(p)/mm''w_pt(p)'</td><td style="text-align:left; padding:1px 3px;">'take(c_g(p); N_c)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(mx_pt(p; c_g(p))/kN; 1)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(my_pt(p; c_g(p))/kN; 1)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(mxy_pt(p; c_g(p))/kN; 1)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(g_pt(p; 1))'/'round(A_3(p; 1)/mm^2)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(g_pt(p; 2))'/'round(A_3(p; 2)/mm^2)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(g_pt(p; 3))'/'round(A_3(p; 3)/mm^2)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(g_pt(p; 4))'/'round(A_3(p; 4)/mm^2)'</td><td style="text-align:right; padding:1px 3px; font-weight:700; color:'kleur(US_pt(p))'">'round(US_pt(p); 2)'</td><td style="text-align:right; padding:1px 3px; color:'kleur(UB_pt(p))'">'round(UB_pt(p); 2)'</td></tr>
+'<tr style="border-bottom:1px solid #e5e7eb;"><td style="text-align:left; padding:1px 3px;">'p' 'take(p; N_pt)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'t_pt(p)/mm''w_pt(p)'</td><td style="text-align:left; padding:1px 3px;">'N_cp(p)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(mx_pt(p; c_g(p))/kN; 1)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(my_pt(p; c_g(p))/kN; 1)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(mxy_pt(p; c_g(p))/kN; 1)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(g_pt(p; 1))'/'round(A_3(p; 1)/mm^2)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(g_pt(p; 2))'/'round(A_3(p; 2)/mm^2)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(g_pt(p; 3))'/'round(A_3(p; 3)/mm^2)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(g_pt(p; 4))'/'round(A_3(p; 4)/mm^2)'</td><td style="text-align:right; padding:1px 3px; font-weight:700; color:'kleur(US_pt(p))'">'round(US_pt(p); 2)'</td><td style="text-align:right; padding:1px 3px; color:'kleur(UB_pt(p))'">'round(UB_pt(p); 2)'</td></tr>
 #loop
 '</table>
-'<i class="ook-afdruk">Momenten van de maatgevende UGT-combinatie per punt (vol, schaakbord 1 of 2); A<sub>s</sub> nodig is het grootste over de drie. Buitenlagen van 2·a om het hart van de netten, arm z = t − a<sub>onder</sub> − a<sub>boven</sub>, per laag bijlage F met m<sub>xy</sub>; beton tegen f<sub>cd</sub> of, gescheurd, 0,6·ν′·f<sub>cd</sub>. Deeltoets: zonder dwarskracht, pons, verankering en detaillering.</i>
+'<i class="ook-afdruk">Momenten van de maatgevende UGT-combinatie per punt (vol, schaakbord 1 of 2; met een heftruck in plaats van vol de zwaarste van vol en de twee standen van de heftruck); A<sub>s</sub> nodig is het grootste over de drie. Buitenlagen van 2·a om het hart van de netten, arm z = t − a<sub>onder</sub> − a<sub>boven</sub>, per laag bijlage F met m<sub>xy</sub>; beton tegen f<sub>cd</sub> of, gescheurd, 0,6·ν′·f<sub>cd</sub>. Deeltoets: zonder dwarskracht, pons, verankering en detaillering.</i>
 #hide
 p_u = if(punt_uit ≡ 0; p_max; min(punt_uit; n_pt))
 k_u = 6*(p_u - 1) + c_g(p_u)
@@ -891,7 +901,7 @@ s_u = if(max(take(k_u; G_1); take(k_u; G_2)) ≥ max(take(k_u; G_3); take(k_u; G
 'nx + nxy²/|ny| (F.5 tot en met F.7); anders is er geen wapening nodig.
 n_F(nx; ny; nxy) = max(0 kN/m; if(max(-nx; -ny) ≤ abs(nxy); nx + abs(nxy); if(-ny > -nx; nx + nxy^2/(-ny); 0 kN/m)))
 #pre
-'<b>Punt 'p_u': 'take(p_u; N_pt)'</b>, op x = 'round(X_pt(p_u)/m; 3)' m en y = 'round(Y_pt(p_u)/m; 3)' m, dikte 't_pt(p_u)/mm' mm; de maatgevende UGT-combinatie is 'take(c_g(p_u); N_c)'.
+'<b>Punt 'p_u': 'take(p_u; N_pt)'</b>, op x = 'round(X_pt(p_u)/m; 3)' m en y = 'round(Y_pt(p_u)/m; 3)' m, dikte 't_pt(p_u)/mm' mm; de maatgevende UGT-combinatie is 'N_cp(p_u)'.
 m_xu = mx_pt(p_u; c_g(p_u))', m<sub>x</sub> uit het FEM-model (trek onder is positief)'
 m_yu = my_pt(p_u; c_g(p_u))', m<sub>y</sub>'
 m_xyu = mxy_pt(p_u; c_g(p_u))', m<sub>xy</sub>'

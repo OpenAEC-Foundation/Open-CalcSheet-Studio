@@ -247,7 +247,7 @@ export const vloerOpPalenEn: BladVertaling = {
     "A<sub>s</sub> nodig/aanwezig [mm²/m]": "A<sub>s</sub> required/present [mm²/m]",
     "staal": "steel",
     "beton": "concrete",
-    "Momenten van de maatgevende UGT-combinatie per punt (vol, schaakbord 1 of 2); A<sub>s</sub> nodig is het grootste over de drie. Buitenlagen van 2·a om het hart van de netten, arm z = t − a<sub>onder</sub> − a<sub>boven</sub>, per laag bijlage F met m<sub>xy</sub>; beton tegen f<sub>cd</sub> of, gescheurd, 0,6·ν′·f<sub>cd</sub>. Deeltoets: zonder dwarskracht, pons, verankering en detaillering": "Moments of the governing ULS combination per point (full, chessboard 1 or 2); A<sub>s</sub> required is the largest of the three. Outer layers of 2·a around the centre of the meshes, lever arm z = t − a<sub>below</sub> − a<sub>above</sub>, per layer annex F with m<sub>xy</sub>; concrete against f<sub>cd</sub> or, when cracked, 0.6·ν′·f<sub>cd</sub>. Partial check: without shear, punching, anchorage and detailing",
+    "Momenten van de maatgevende UGT-combinatie per punt (vol, schaakbord 1 of 2; met een heftruck in plaats van vol de zwaarste van vol en de twee standen van de heftruck); A<sub>s</sub> nodig is het grootste over de drie. Buitenlagen van 2·a om het hart van de netten, arm z = t − a<sub>onder</sub> − a<sub>boven</sub>, per laag bijlage F met m<sub>xy</sub>; beton tegen f<sub>cd</sub> of, gescheurd, 0,6·ν′·f<sub>cd</sub>. Deeltoets: zonder dwarskracht, pons, verankering en detaillering": "Moments of the governing ULS combination per point (full, chessboard 1 or 2; with a forklift, instead of full the heaviest of full and the two forklift positions); A<sub>s</sub> required is the largest of the three. Outer layers of 2·a around the centre of the meshes, lever arm z = t − a<sub>below</sub> − a<sub>above</sub>, per layer annex F with m<sub>xy</sub>; concrete against f<sub>cd</sub> or, when cracked, 0.6·ν′·f<sub>cd</sub>. Partial check: without shear, punching, anchorage and detailing",
     "op x": "at x",
     "m en y": "m and y",
     "m, dikte": "m, thickness",
@@ -463,6 +463,8 @@ export const vloerOpPalenEn: BladVertaling = {
     "Trajectoriën bij volle belasting en": "Trajectories under full load and",
     "met de heftruck in het veld": "with the forklift in the bay",
     "bij schaakbord 1": "under chessboard 1",
+    "heftruck veld": "forklift bay",
+    "heftruck paal": "forklift pile",
   },
   namen: {
     L_vloer: "L_floor",
