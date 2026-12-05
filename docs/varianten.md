@@ -143,9 +143,17 @@ een hoeveelheid (`zoekLaagste`). Het doel is een uitkomst van het blad die een g
 
 De zoekopdracht bewaart het doel en het tweede veld (`zoek.doel`, `zoek.tweede`).
 
-De tweepaalspoer, de poer op drie of vier palen en de vloer op palen hebben een begroting
-met het totaal `K`: kies die als doel om de goedkoopste afmeting te vinden die voldoet. De
-vloer op palen rekent met Open FEM Studio: elke combinatie vraagt daar een berekening.
+De tweepaalspoer, de poer op drie of vier palen, de vloer op palen en de balklaag hebben
+een begroting met het totaal `K`: kies die als doel om de goedkoopste afmeting te vinden die
+voldoet. De vloer op palen rekent met Open FEM Studio: elke combinatie vraagt daar een
+berekening.
+
+Bij de balklaag staat `K` per m² vloer, zodat een andere h.o.h. eerlijk te vergelijken is.
+Zoek met het profiel en de h.o.h. samen: een grotere h.o.h. vraagt minder balken per m²,
+maar eerder een hoger profiel. In het voorbeeld van `scripts/check-kosten-onderdelen.mjs`
+(dagmaat 5000 mm, 1,0 en 1,75 kN/m², beschot 18 mm, C24, zonder trillingstoets, de
+beginprijzen van het blad) voldoet 71×221 pas op h.o.h. 400 (62,87 €/m²), en is 71×271
+op h.o.h. 700 de goedkoopste die voldoet (47,18 €/m²).
 
 ### Voorbeeld: de paalafstand van de vloer op palen
 
