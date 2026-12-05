@@ -1943,7 +1943,11 @@ alles = bool(gerekend*ger_3*ger_w*if(fnl_aan ≡ 1; ger_fnl; 1) ≡ 1)
 '</table>
 #if alles ≡ 1
 #hide
-UC_ht = if(heftruck ≥ 1; max(UC_hm; UC_hp0; UC_hp1); 0)
+#if heftruck ≥ 1
+UC_ht = max(UC_hm; UC_hp0; UC_hp1)
+#else
+UC_ht = 0
+#end if
 UC_max = max(UC_pt; UC_bt; UC_w; UC_o; UC_b; UC_pk; UC_p0; UC_pons; UC_Amin; UC_krimp; UC_fnl; UC_σs; UC_zf; UC_ht; UC_Rcd; UC_sch)
 #show
 UC_max', de grootste van de toetsen hierboven'
@@ -2003,3 +2007,15 @@ n_1000 = 1000*n_p', palen per 1000 m² vloer<span class="kolom-2"></span>'
 #else
 'De begroting volgt zodra de vloer gerekend is: de lengte van de bijleg boven de palen komt uit de krachtsverdeling.
 #end if
+
+'<a id="vop-ifc"></a><span class="alleen-scherm"></span>
+#pre
+@select ifc_geometrie "Voeg geometrie toe aan IFC"
+  nee = 0
+  ja = 1
+@end
+#if ifc_geometrie ≡ 1
+'<i>De vloerplaat, de ponskoppen en stroken, de palen, de netten en de bijleg gaan als elementen in de IFC van het project, met de belastingen, de toetsen, de krachtsverdeling en de paalreacties als eigenschappen. Het beeld hieronder is dat IFC-stuk.</i>
+@ifcx vloer-op-palen ifc=ja hoogte=360
+#end if
+#post

@@ -441,7 +441,15 @@
       "trilling": "UC trilling",
       "flens": "UC plaat (flens)",
       "lijmnaad": "UC lijmnaad",
-      "flensbreedte": "UC flensbreedte"
+      "flensbreedte": "UC flensbreedte",
+      "diameterDwars": "Diameter dwars",
+      "hartOpHartDwars": "H.o.h. dwars",
+      "Belastingen": "Belastingen",
+      "Toetsen": "Toetsen",
+      "Krachtsverdeling": "Krachtsverdeling",
+      "Paalreacties": "Paalreacties",
+      "Wapening": "Wapening",
+      "Paal": "Paal"
     }
   }
 }

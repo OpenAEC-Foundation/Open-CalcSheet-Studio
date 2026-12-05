@@ -2309,7 +2309,8 @@ function evaluateNodes(nodes: AstNode[], scope: Scope, selectValues: SelectValue
         break;
 
       case 'ifcx':
-        if (node.hidden) break;
+        // Verborgen telt alleen het IFC-stuk: zonder `ifc=` is er dan niets te doen.
+        if (node.hidden && !node.ifc) break;
         result.push(bouwIfcxBlok(node, { reken: (expr) => reken(expr, scope), scope }));
         break;
 

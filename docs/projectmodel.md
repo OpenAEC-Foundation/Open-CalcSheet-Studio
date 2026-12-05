@@ -451,7 +451,9 @@ en niet geraden, en wat er nog voor nodig is.
 `Opslaan` schrijft het hele project als één IFCX-document, want dat is wat de
 rest van het OpenAEC-ecosysteem van dit programma verwacht. De tab IFC toont dat
 document en de STEP die eruit volgt, en exporteert ze. Details in
-[ifc-export.md](ifc-export.md).
+[ifc-export.md](ifc-export.md). Een blad met de keuze *Voeg geometrie toe aan IFC* (nu
+de bedrijfsvloer op palen) zet daar ook zijn elementen in, onder de bouwlaag, met de
+belastingen en de uitkomsten als eigenschappen.
 
 `PDF opslaan` (en de Print-knop, en Ctrl+P) bouwt het hele project op als één
 afdrukbaar document: een voorblad uit de projectgegevens, een inhoudsopgave,

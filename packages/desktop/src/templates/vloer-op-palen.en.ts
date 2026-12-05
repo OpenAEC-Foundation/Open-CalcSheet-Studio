@@ -506,6 +506,8 @@ export const vloerOpPalenEn: BladVertaling = {
     "de grootste rekenwaarde van de paalreactie": "the largest design value of the pile reaction",
     "zie de paalreactie": "see the pile reaction",
     "Paal, prefab beton (schacht)": "Pile, precast concrete (shaft)",
+    "Voeg geometrie toe aan IFC": "Add geometry to IFC",
+    "De vloerplaat, de ponskoppen en stroken, de palen, de netten en de bijleg gaan als elementen in de IFC van het project, met de belastingen, de toetsen, de krachtsverdeling en de paalreacties als eigenschappen. Het beeld hieronder is dat IFC-stuk": "The floor slab, the drop panels and strips, the piles, the meshes and the extra bars go into the IFC of the project as elements, with the loads, the checks, the force distribution and the pile reactions as properties. The view below is that IFC piece",
   },
   namen: {
     L_vloer: "L_floor",
@@ -530,5 +532,6 @@ export const vloerOpPalenEn: BladVertaling = {
     UC_fnl: "UC_pnl",
     R_fnl: "R_pnl",
     w_fnl: "w_pnl",
+    ifc_geometrie: "ifc_geometry",
   },
 };

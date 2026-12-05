@@ -53,6 +53,15 @@ export {
   ifcxBlokMesh, ifcxVoorBlad, BALKLAAG_IFCX_IMPORTS, BALKLAAG_IFCX_SCHEMAS, BALKLAAG_MAX_BALKEN,
   type BalklaagInvoer, type BalklaagDocumentOpties,
 } from './balklaagIfcx.js';
+export {
+  ifcxStukDocument, ifcxStukUitDocument, ifcGeometrieUitNodes, ifcxSet, maatUitScope, getalUitScope, lijstUitScope, ruimteNamen,
+  IFCX_SET, IFCX_SET_SCHEMA, type IfcxSetWaarde, type IfcxStukOpties,
+} from './ifcxStuk.js';
+export {
+  vloerOpPalenIfcxDocument, vloerOpPalenIfcxKnopen, vloerOpPalenInvoerUitScope, vloerPalen, staafPlaatsen,
+  VLOER_IFCX_IMPORTS, VLOER_IFCX_SCHEMAS, VLOER_MAX_STAVEN, type VloerOpPalenInvoer,
+} from './vloerOpPalenIfcx.js';
+export { IFCX_BRONNEN, type IfcxBron } from './ifcxBlok.js';
 export { parseGef, type GefData } from './gef-parser.js';
 export {
   liggerOplossing, liggerReacties, liggerOmhullende, liggerOmhullendeReacties, liggerExtremen,

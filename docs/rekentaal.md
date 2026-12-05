@@ -333,6 +333,12 @@ my_pi
 - **`@js hoogte=90mm titel="…" bibliotheek=three … @end`:** JavaScript met de waarden van het
   blad als `calc`, pas na bevestiging, afgeschermd en zonder netwerk. Een draaibaar model kan
   met `calc.wereld3d()`, een knop met `addEventListener` (geen `onclick=`)
+- **`@ifcx <bron> hoogte=340 papier=ja ifc=ja beeld=ja taal=en`:** het 3D-model van een
+  module als IFCX-document, gemaakt door een generator uit de waarden van het blad op die
+  plek (bronnen: `balklaag`, `vloer-op-palen`). Een draaibaar beeld, met de attributen bij
+  een klik. `ifc=ja` (of `{{…}}`) zet de elementen ook in de IFC van het project: *Voeg
+  geometrie toe aan IFC*. `beeld=nee` laat het beeld weg; in een `#hide`-stuk levert het blok
+  alleen het IFC-stuk. Zie [ifc-export.md](ifc-export.md)
 
 ## Een lijnlast of puntlast uit belastingen: `@last`
 

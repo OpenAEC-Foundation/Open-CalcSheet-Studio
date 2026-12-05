@@ -237,12 +237,16 @@ export interface IframeNode {
 /** Een `@ifcx`-regel: het 3D-beeld van een module, uit een IFCX-document (zie ifcxBlok.ts). */
 export interface IfcxBlokNode {
   type: 'ifcx';
-  /** De generator: `balklaag`. */
+  /** De generator: `balklaag`, `vloer-op-palen` (ifcxBlok.ts, IFCX_BRONNEN). */
   bron: string;
   hoogte?: string;
   papier?: string;
   /** De taal van de namen in het document (`nl`, `en`); standaard Nederlands. */
   taal?: string;
+  /** `ifc=…`: de elementen gaan ook in de IFC van het project (ifcxStuk.ts). */
+  ifc?: string;
+  /** `beeld=…`: het 3D-beeld in de uitwerking; standaard ja. */
+  beeld?: string;
   fouten: string[];
   hidden?: boolean;
   /** Alleen op het scherm, niet op papier (`#pre`). */
@@ -784,6 +788,10 @@ export interface EvaluatedIfcxBlok {
   hoogte: number;
   /** Ook op de uitdraai. */
   papier: boolean;
+  /** De elementen gaan ook in de IFC van het project (`ifc=ja`). */
+  ifc?: boolean;
+  /** Het 3D-beeld staat in de uitwerking; nee bij `beeld=nee` en in een `#hide`-stuk. */
+  beeld?: boolean;
   meldingen: string[];
   /** Alleen op het scherm, niet op papier (`#pre`). */
   scherm?: boolean;
