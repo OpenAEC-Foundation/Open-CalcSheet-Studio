@@ -113,6 +113,15 @@ export function maakApp({ sjablonen = { ligger: laadTemplate("ligger.ts") }, bur
         return id;
       },
       zetPdf: (id, pdf) => wijzig("zetPdf", () => opBlad(id, (e) => ({ ...e, pdf }))),
+      zetBeeld: (id, naam, beeld) =>
+        wijzig("zetBeeld", () =>
+          opBlad(id, (e) => {
+            const { [naam]: _oud, ...rest } = e.beelden ?? {};
+            const beelden = beeld ? { ...rest, [naam]: beeld } : rest;
+            const { beelden: _weg, ...zonder } = e;
+            return Object.keys(beelden).length ? { ...zonder, beelden } : zonder;
+          }),
+        ),
       dupliceer(id) {
         const bron = s.exemplaren.find((e) => e.id === id);
         if (!bron) return null;

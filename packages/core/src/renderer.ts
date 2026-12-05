@@ -6,8 +6,11 @@ import { renderIframe } from './iframeBlok.js';
 import { renderIfcxBlok } from './ifcxBlok.js';
 import { renderToets, TOETS_CSS } from './toetsBlok.js';
 import { renderFem, FEM_CSS } from './femBlok.js';
+import { renderFemBeeld, FEM_BEELD_CSS } from './femBeeldBlok.js';
+import { BLAD_BEELD_CSS } from './bladBeeld.js';
 import { renderKern, KERN_CSS } from './kernBlok.js';
 import { renderLast, LAST_CSS } from './lastBlok.js';
+import { renderKosten, KOSTEN_CSS } from './kostenBlok.js';
 import { renderJsBlok } from './jsBlok.js';
 
 // ─── KaTeX rendering ────────────────────────────────────────────────
@@ -404,11 +407,17 @@ function renderNode(node: EvaluatedNode): string {
     case 'fem':
       return renderFem(node);
 
+    case 'fembeeld':
+      return renderFemBeeld(node);
+
     case 'kern':
       return renderKern(node);
 
     case 'last':
       return renderLast(node);
+
+    case 'kosten':
+      return renderKosten(node);
 
     case 'js':
       return renderJsBlok(node);
@@ -856,8 +865,10 @@ export const defaultStyles = `
 
 /* @toets: een normtoets door Open FEM Studio (toetsBlok.ts). */${TOETS_CSS}
 /* @fem: een plaatmodel, gerekend door Open FEM Studio (femBlok.ts). */${FEM_CSS}
+/* @fembeeld en beeld(): de beelden van een blad (femBeeldBlok.ts, bladBeeld.ts). */${FEM_BEELD_CSS}${BLAD_BEELD_CSS}
 /* @kern: een rekentool van Open FEM Studio met geneste invoer (kernBlok.ts). */${KERN_CSS}
 /* @last: een lijnlast of puntlast uit belastingen (lastBlok.ts). */${LAST_CSS}
+/* @kosten: de kosten van wat het blad uitrekent (kostenBlok.ts). */${KOSTEN_CSS}
 /* @iframe: een kader met het adres. De app zet er een iframe in als de gebruiker
    het heeft bevestigd; de maat staat vast, geladen of niet. */
 .calc-iframe {

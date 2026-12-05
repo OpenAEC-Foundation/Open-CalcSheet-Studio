@@ -185,6 +185,7 @@ plaat van verschillende dikten, met veren, lijnsteunen en combinaties, rekent he
 - `@select var "Label" … @end` voor een keuzelijst, bijvoorbeeld een materiaal
 - `@bron #4 p. 57 "NEN-EN 1995-1-1, 6.1.7"` voor een verwijzing naar een pagina in een eigen PDF
 - `@aanzicht "Begane grond"` voor een bewaarde blik op het 3D-model van het project, als figuur op die plek
+- `beeld("vl_mxx")` voor een beeld uit de beelden van het blad, met zijn onderschrift; `@fembeeld` haalt beelden van een plaatmodel uit Open FEM Studio
 
 ## Een view uit het 3D-model: `@aanzicht`
 
@@ -216,6 +217,114 @@ plek in het blad, op het scherm en op papier:
 
 Zo haalt een rapport dat een rekenblad is zijn figuren uit het model: een toets van de
 regelgeving met de plattegrond erbij, of een berekening met het element in beeld.
+
+## De beelden van een blad: `beeld()`
+
+Een rekenblad heeft een eigen verzameling beelden op naam: een PNG, JPEG of SVG, met een
+onderschrift. Ze gaan mee in het projectbestand ([projectmodel.md](projectmodel.md),
+`ocss::blad::beelden`). Een beeld komt uit Open FEM Studio (`@fembeeld`, hieronder), van de
+API (`sheet_set_image`, [mcp.md](mcp.md)) of van de gebruiker. De regel `beeld` zet er een
+op het blad, op het scherm en op papier:
+
+```text
+beeld("vl_mxx")
+beeld("schets"; 120)
+```
+
+- **De naam** staat tussen aanhalingstekens: letters, cijfers en `_`, niet beginnend met een
+  cijfer, ten hoogste 64 tekens. `image("…")` doet hetzelfde.
+- **De breedte** op papier in mm (30 tot 180, ook `12 cm`); zonder: de breedte van de tekst.
+- **Onderschrift:** de titel van het beeld; bij een beeld van een `@fembeeld`-blok de titel
+  van nu, in de taal van het blad, met de versie van FEM Studio erachter.
+- **Ontbreekt het beeld**, dan staat er een nette melding ("Beeld "vl_mxx" ontbreekt."); het
+  blad rekent gewoon verder. Een fout in de regel zelf is ook een melding op die plek.
+- **Verouderd:** een beeld uit FEM Studio heeft de sleutel van het model en de view waaruit
+  het kwam. Is het model sindsdien veranderd, dan staat het beeld er met de melding dat het
+  verouderd is, ook op papier, tot de app het nieuwe beeld heeft.
+- **Waar:** `packages/core/src/bladBeeld.ts` (de figuur, het nalezen en het invullen); de app
+  vult de figuur na het opschonen van de uitwerking (`rekenen/femBeelden.ts`), net als de
+  bronvermelding van `@bron`. Controle: `scripts/check-blad-beelden.mjs`.
+
+## Beelden uit Open FEM Studio: `@fembeeld`
+
+Het blok `@fembeeld` vraagt beelden van een `@fem`-plaatmodel aan Open FEM Studio: de
+belastingen in 3D, de vervorming, de reacties, of een uitkomst van de plaat in kleur
+(`w`, `mxx`, `myy`, `mxy`, `vx`, `vy`). Per regel één beeld:
+
+```text
+@fembeeld vloer
+  vl_last_G: lasten; G
+  #if heftruck ≥ 1
+  vl_last_HT: lasten; HT1
+  #end if
+  vl_mxx_max: mxx; max:UGT_1|UGT_2
+  vl_vx: vx; concat("absmax:"; kc_U); boven
+  vl_w: vervorming; BGT; iso; "Vervorming BGT"
+@end
+beeld("vl_mxx_max"; 120)
+```
+
+`naam: wat; bron [; aanzicht] [; "titel"]`:
+
+- **naam**: de naam van het beeld in het blad. Namen gelden per blad: kies een voorvoegsel
+  per blok.
+- **wat**: `lasten`, `vervorming`, `reacties`, of `w`, `mxx`, `myy`, `mxy`, `vx`, `vy`
+  (`mx` en `my` mogen ook). Engels: `loads`, `deformation`, `reactions`.
+- **bron**: een belastinggeval of combinatie van het model, of een omhullende over
+  combinaties: `max:`, `min:` of `absmax:` met de namen, gescheiden door `|`. Zonder namen
+  na de dubbele punt: alle combinaties. Een omhullende hoort bij een uitkomst van de plaat,
+  niet bij lasten of vervorming. Ook een uitdrukking die zo'n tekst geeft, zoals
+  `concat("max:"; kc_U)`. Gebruik `|` en geen komma: een komma wordt in de rekentaal een
+  liggend streepje.
+- **aanzicht**: `iso`, `boven`, `voor` of `zij` (`top`, `front`, `side`). Zonder: `iso` bij
+  lasten, vervorming en reacties, `boven` bij een uitkomst van de plaat.
+- **titel**: het onderschrift, tussen aanhalingstekens. Zonder: een onderschrift in de taal
+  van het blad, zoals "Moment m_xx [kNm/m] — omhullende (max) over UGT_1, UGT_2, bovenaanzicht".
+- `#if … #else … #end if` kiest regels, net als in een `@fem`-blok; `// …` is commentaar.
+
+Het blok rekent niets. Het gebruikt het model zoals het `@fem`-blok erboven het gerekend
+heeft; is dat er (nog) niet, dan staat er dat de beelden op het model wachten, en tonen de
+figuren wat het blad al heeft. Elk beeld krijgt een **sleutel**: de hash van de gevallen van
+het model (met hun invoer), de factoren van de combinaties die het beeld gebruikt en de view.
+Een andere last of maas geeft voor elk beeld een andere sleutel; een andere factor alleen
+voor de beelden die die combinatie gebruiken.
+
+**Ophalen.** De desktop-app haalt de beelden die ontbreken of verouderd zijn op zodra het
+model gerekend is, in elke weergave van het blad (ook visueel + uitvoer en het
+afdrukvoorbeeld, dat zelf alleen leest), en vóór het afdrukken. Het actieve blad rekent
+daarvoor in de werkruimte door met dezelfde sleutel als de uitwerking: geen extra rekenwerk,
+en bij snel typen alleen de laatste stand. Eerst `gui_start_app` met `render_only: true`: een
+eigen, onzichtbare app van FEM Studio alleen voor beelden, naast de FEM Studio die de
+gebruiker misschien open heeft (een oudere server zonder dat veld: dan zonder). Dan één
+`gui_render_views` per blok met alleen die beelden. Het model gaat mee als de invoer van
+`solve_open_fem_3d` zonder lasten, met per geval de lasten (`cases`), de gebruikte
+combinaties en de views. Een vlaklast op een rechthoek (of op een plaat met een naam) en
+een puntlast rekent het model als knooplasten; voor een beeld met lasten gaan ze daarnaast
+mee als vlak en punt (`cases[].displayLoads`, omlaag positief), zodat het beeld vlakken en
+punten tekent in plaats van honderden pijltjes. Een vlaklast op alle platen en het eigen
+gewicht blijven een gewone vlaklast. Die vlakken en punten tellen mee in de sleutel van een
+lastbeeld. De beelden komen bij
+het blad, met bron `fem-studio`, de sleutel, de datum en de versie van FEM Studio. Wat deze
+sessie al ophaalde, komt na ongedaan maken uit de sessie terug. Gaat het mis, dan staat de
+melding op het scherm bij het beeld en vraagt de app het niet bij elke ronde opnieuw; de knop
+*Beelden opnieuw ophalen* onder het blok (in het afdrukvoorbeeld: in de balk bovenaan)
+probeert het weer. Draait de FEM Studio van de gebruiker al zonder stuurkanaal
+(`APP_DRAAIT_ZONDER_KANAAL`), dan zegt de melding wat te doen: het stuurkanaal aanzetten
+onder Instellingen › AI-assistent (MCP), of FEM Studio sluiten. Buiten de desktop-app (de
+browserversie, de controlescripts, de rekendienst) is er geen FEM Studio: dan staat er dat de
+beelden alleen in de desktop-app beschikbaar zijn.
+
+**Waarom apart.** `gui_render_views` werkt alleen in de draaiende app van FEM Studio. Een
+rekenblad (`@toets`, `@kern`, `@fem`) mag die app nooit aansturen: de FEM-brug weigert `gui_*`
+daar. De beelden gaan via een eigen opdracht (`fem_studio_beelden`) met een eigen, kleine
+lijst: `gui_status`, `gui_start_app` en `gui_render_views`. De tool en de argumenten komen
+niet uit de rekentekst maar van de app.
+
+**Waar:** `packages/core/src/femBeeldBlok.ts` (lezen, sleutels, argumenten, tonen); in de app
+`rekenen/femBeeldenOphalen.ts` (ophalen, zuiver) en `rekenen/femBeelden.ts` (de brug en de
+store); de brug in `src-tauri/fem-brug/src/lib.rs` (`BEELD_TOOLS`). Controle:
+`scripts/check-blad-beelden.mjs`, met een nagebootste FEM-brug en het schema van
+`gui_render_views` in `scripts/fixtures/fem/gui_render_views.schema.json`.
 
 ## Een normartikel in een eigen PDF: `@bron`
 
@@ -333,6 +442,12 @@ my_pi
 - **`@js hoogte=90mm titel="…" bibliotheek=three … @end`:** JavaScript met de waarden van het
   blad als `calc`, pas na bevestiging, afgeschermd en zonder netwerk. Een draaibaar model kan
   met `calc.wereld3d()`, een knop met `addEventListener` (geen `onclick=`)
+- **`@ifcx <bron> hoogte=340 papier=ja ifc=ja beeld=ja taal=en`:** het 3D-model van een
+  module als IFCX-document, gemaakt door een generator uit de waarden van het blad op die
+  plek (bronnen: `balklaag`, `vloer-op-palen`). Een draaibaar beeld, met de attributen bij
+  een klik. `ifc=ja` (of `{{…}}`) zet de elementen ook in de IFC van het project: *Voeg
+  geometrie toe aan IFC*. `beeld=nee` laat het beeld weg; in een `#hide`-stuk levert het blok
+  alleen het IFC-stuk. Zie [ifc-export.md](ifc-export.md)
 
 ## Een lijnlast of puntlast uit belastingen: `@last`
 
@@ -380,6 +495,140 @@ q_Ed = 1.2*q_L1,G + 1.5*q_L1,Q
 - **Waar:** `packages/core/src/lastBlok.ts`; `leesLastBlok` en `schrijfLastBlok` lezen en
   schrijven het blok als structuur, zonder te rekenen. De controle:
   `scripts/check-last-blok.mjs`.
+
+## De kosten van wat het blad uitrekent: `@kosten`
+
+Een blad zet naast zijn toetsing de kosten: posten met een hoeveelheid uit het blad, een
+eenheid en een prijs. Verandert de vloerdikte, dan veranderen het beton, de wapening en
+het totaal mee.
+
+```text
+@kosten K "Vloer op palen, per m² vloer"
+  "Beton C30/37"; h*1 m^2; m^3; 145
+  "Wapening B500B"; m_s; kg; 1.35
+  "Vlechten"; m_s; kg; 0.45; arbeid
+  "Prefab paal"; 1 m^2/(L_x*L_y); st; 950
+@end
+K_vloer = K*A_vloer
+```
+
+- **De kop:** `@kosten symbool "naam"`. De naam mag weg.
+- **Een regel:** `"omschrijving"; hoeveelheid; eenheid; prijs`, met daarachter als het
+  geen materiaal is de kostensoort: `arbeid`, `materieel`, `onderaannemer` of `stelpost`.
+  De hoeveelheid en de prijs zijn uitdrukkingen uit het blad. Lege regels en regels met
+  `//` tellen niet; `#if` en `#for` werken in dit blok niet. Een waarde uit een ander blad
+  mag: `"Palen"; #2.n_palen; st; 950`.
+- **De hoeveelheid:** heeft ze een eenheid, dan rekent het blok haar om naar de eenheid
+  van de post (`0.25 m*1 m^2` is 0,25 m³). Een kaal getal geldt in de eenheid van de post.
+  Een eenheid die de rekenkern niet kent, zoals `st` of `post`, is een telling: daar hoort
+  een kaal getal bij.
+- **De prijs:** een getal, in euro per eenheid.
+- **De uitkomst:** `K` is het totaal en `K_1`, `K_2`, … het bedrag van elke post, in de
+  volgorde van het blok, als getallen in euro. Heeft het symbool een liggend streepje,
+  dan `K_v,1`. Het blad rekent ermee verder, en het totaal telt als uitkomst van het blad:
+  een variant kan het als uitkomst tonen.
+- **Rekenen:** het blok rekent met de rekenkern van Open Calc Studio. Elke regel is daar
+  een post: het bedrag is hoeveelheid maal prijs, half omhoog afgerond op centen, en het
+  totaal is de som van de afgeronde bedragen. Een begroting met dezelfde posten komt zo op
+  hetzelfde bedrag.
+- **Controle:** past een hoeveelheid niet bij de eenheid van de post, is een naam
+  onbekend of is de prijs geen getal, dan staat het blok als NIET GEREKEND met het
+  regelnummer en de reden, en bestaan de uitkomsten niet.
+- **Op het blad:** een tabel met per post de omschrijving, de hoeveelheid, de eenheid, de
+  prijs en het bedrag, en eronder het totaal. De tabel staat ook op papier.
+- **In de modules:** de tweepaalspoer, de poer op drie of vier palen, de vloer op palen
+  en de balklaag hebben een sectie Kosten met zo een blok. De hoeveelheden komen uit de
+  invoer van het blad, de prijzen zijn invoervelden (`P_bet`, `P_wap`, `P_bek`, `P_paal`) met een
+  beginwaarde, en `f_wap` is de toeslag op de wapening in procenten. Bij de vloer op palen
+  volgt de prijs van de paal uit de paalbelasting: het blad kiest de kleinste schacht van
+  een prefab betonpaal die de reactie van de binnenpaal draagt, en rekent de prijs per
+  meter bij die schacht maal de paallengte `L_paal`; storten en afwerken (`P_vl`) en heien
+  en koppensnellen (`P_hei`) zijn eigen posten. De balklaag rekent per m² vloer: het
+  hout van de balken (b × h maal de lengte, gedeeld door h.o.h. maal de lengte van de
+  vloer) tegen een prijs per m³ die bij de sterkteklasse hoort (`P_C18` tot en met
+  `P_GL28h`), de vloerplaat (`P_pl` per m³), oplegging en bevestiging per steunpunt
+  (`P_opl`), het stellen per balk (`P_stel`) en het leggen van de plaat per m² (`P_leg`);
+  met de trillingstoets aan kent het blad de breedte van het vloerveld en staat het totaal
+  voor dat veld erbij (`K_vloer`). Een onderslag en een raveelbalk rekenen per ligger. De
+  prijzen zijn voorbeelden, geen prijslijst: vul de prijzen van het werk in. Het totaal
+  `K` is het doel bij optimaliseren ([varianten.md](varianten.md)): de goedkoopste
+  afmeting die voldoet. Wat elke module telt, staat in haar eigen document en op het
+  scherm onder de tabel. De controle: `scripts/check-kosten-onderdelen.mjs`.
+- **Een eigen post:** zet in de code van het blad een regel in het blok, bijvoorbeeld
+  `"Werkvloer"; l_poer*b_poer; m^2; 12`. Het blad rekent hem mee in `K`. Een blad uit een
+  module blijft van die module, met zijn beeld en zijn invoer; het heet dan aangepast, en
+  Bladen bijwerken slaat het standaard over, omdat bijwerken de eigen regel zou wegvagen.
+  Een knop die een post toevoegt zonder de code te openen, is er nog niet.
+- **Nog niet:** opslagen en btw, prijzen uit een prijsbibliotheek, en een recept dat
+  meer bladen delen.
+- **Waar:** `packages/core/src/kostenBlok.ts`; `leesKostenBlok` en `schrijfKostenBlok`
+  lezen en schrijven het blok als structuur, zonder te rekenen. De rekenkern staat in
+  `packages/core/src/kostenkern/` (zie de LEESMIJ daar). De controle:
+  `scripts/check-kosten-blok.mjs`.
+
+### Artikelen uit de prijslijst
+
+Een regel mag naar een artikel in de **prijslijst van het project** verwijzen in plaats
+van zelf een prijs te noemen:
+
+```
+@kosten K "Vloer op palen, per m² vloer"
+  artikel NL.BOUW.B.002; h*1 m^2
+  artikel NL.BOUW.B.003; m_wap*1 m^2
+  "Vlechten"; m_wap*1 m^2; kg; 0.45; arbeid
+@end
+```
+
+- **De regel:** `artikel code; hoeveelheid`. De omschrijving, de eenheid, de prijs en de
+  kostensoort komen uit de lijst. De hoeveelheid werkt zoals bij een gewone post: ze
+  wordt omgerekend naar de eenheid van het artikel. Artikelen en gewone posten mogen door
+  elkaar staan. De code mag ook het artikel-ID uit de bibliotheek zijn.
+- **De lijst:** staat in het scherm met de projectgegevens, onder **Prijslijst**, en wordt
+  met het project bewaard. Wie daar een prijs verandert, verandert hem in elk blad en in
+  elk recept dat het artikel gebruikt.
+- **Een prijsbibliotheek inlezen:** de knop leest een bibliotheek in het JSON-formaat van
+  Open Calc Studio (`resources` met `code`, `description`, `unit`, `resourceType` en
+  `defaultUnitPrice`). Een voorbeeld staat in `docs/voorbeelden/prijsbibliotheek.json`.
+  Een artikel met een code die er al staat, wordt bijgewerkt. Een bibliotheek in een
+  andere valuta dan de euro wordt geweigerd.
+- **Indicaties:** alleen `defaultUnitPrice` is een prijs. Een `referenceUnitPrice` is een
+  indicatie zonder bron en peildatum: hij staat als voorstel in de lijst en rekent pas
+  mee als de gebruiker hem overneemt of een eigen prijs invult. Een prijs die zo is
+  vastgesteld, blijft staan als een nieuwe versie van de bibliotheek alleen een indicatie
+  heeft.
+- **Controle:** staat een artikel niet in de lijst, of heeft het daar geen prijs, dan
+  staat het blok als NIET GEREKEND met het regelnummer en de code.
+- **Op het blad:** de tabel noemt de code van het artikel achter de omschrijving.
+- **Waar:** `packages/core/src/prijslijst.ts`; de lijst gaat als `EvalOpties.prijzen` naar
+  de rekenkern (`store/projectPrijzen.ts`, `evalOptiesVan`). De controle:
+  `scripts/check-kosten-recept.mjs`.
+
+### Recepten
+
+Een **recept** is een rekentaalbestand met een `@kosten`-blok, dat een blad invoegt met
+`#include`. Zo delen meer bladen dezelfde opbouw van de kosten:
+
+```
+h = ?{250}*(mm)
+L_x = 3.6 m
+L_y = 3.6 m
+m_wap = 22.5 kg/m^2
+l_paal = 18 m
+#include recept/vloer-op-palen.cpd
+K_vloer = K*120
+```
+
+- **De namen:** het recept rekent met de namen van het blad. Welke het nodig heeft, staat
+  als commentaar in het blok. Heet iets in het blad anders, zet er dan een regel voor,
+  zoals `m_wap = m_s`.
+- **Meegeleverd:** `recept/vloer-op-palen.cpd` geeft de kosten per m² vloer uit beton,
+  wapening, palen en heiwerk, met `h`, `L_x`, `L_y`, `m_wap` (kg/m²) en `l_paal`. De
+  artikelen hebben de codes van de Nederlandse prijsbibliotheek van Open Calc Studio; de
+  prijzen staan in de prijslijst van het project.
+- **Een eigen recept:** een `.cpd`-bestand naast het projectbestand, bijvoorbeeld
+  `recepten/poer.cpd`, werkt hetzelfde. Voor zo'n bestand gelden de regels van `#include`:
+  het project bewaart een kopie.
+- **Waar:** `packages/desktop/src/templates/rekentaal-includes.ts` (`RECEPTEN`).
 
 ## Een plaatmodel: `@fem`
 

@@ -206,7 +206,7 @@
   },
   {
     "name": "calcsheet_modules_list",
-    "description": "List the calculation modules and library sheets that can be added with sheet_add (templateId and name), including modules installed from the online module library. status: 'gereed' = checked against reference sheets, 'controleren' = verification present but not yet checked, 'raming' = quantity estimate only, 'concept' = input and drawing only. To start an empty sheet with your own calculation text, call sheet_add without templateId.",
+    "description": "List the calculation modules and library sheets that can be added with sheet_add (templateId and name), including modules installed from the online module library. status: 'gereed' = checked against reference sheets, 'controleren' = verification present but not yet checked, 'raming' = quantity estimate only, 'concept' = input and drawing only. standards: the standards the calculation text uses, one per entry (e.g. 'NEN-EN 1992-1-1'), with 'NB' when it uses the Dutch national annexes. To start an empty sheet with your own calculation text, call sheet_add without templateId.",
     "inputSchema": {
       "type": "object",
       "properties": {},
@@ -429,6 +429,107 @@
       },
       "required": [
         "id"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_sheet_set_image",
+    "description": "Put an image in the images of a sheet (PNG, JPEG or SVG, at most 8 MB, at most 64 images per sheet), under a name. The calculation text shows it with the line beeld(\"name\") or beeld(\"name\"; 120) (width in mm on paper), with the title as caption. Pass data (base64 or a data URL with base64) or path (an image file on this computer, desktop app only). An image with the same name is replaced. Images from Open FEM Studio come from a @fembeeld block in the sheet; an image set here under such a name is replaced when the app fetches that view again.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id (from project_get or sheets_list)."
+        },
+        "sheetId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Alias of id."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name of the image (at most 64 characters): letters, digits and _, not starting with a digit (like a name in the calculation text)."
+        },
+        "data": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The image as base64, or a data URL with base64 (data:image/png;base64,…)."
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path of an image file on this computer (desktop app only)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Caption under the image."
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_sheet_get_images",
+    "description": "List the images of a sheet: name, title, type, size in bytes, source (fem-studio, api or user), the key of the model view it was made from, date and FEM Studio version. Without the image data, unless includeData=true (then data is a data URL with base64). name limits the list to one image.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id (from project_get or sheets_list)."
+        },
+        "sheetId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Alias of id."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Only this image."
+        },
+        "includeData": {
+          "type": "boolean",
+          "description": "Also return the image itself as a data URL. Default false."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_sheet_remove_image",
+    "description": "Remove an image from the images of a sheet. A beeld(\"name\") line in the text then shows that the image is missing; a @fembeeld block fetches its own images again.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id (from project_get or sheets_list)."
+        },
+        "sheetId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Alias of id."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name of the image."
+        }
+      },
+      "required": [
+        "name"
       ],
       "additionalProperties": false
     },

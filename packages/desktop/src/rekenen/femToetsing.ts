@@ -53,6 +53,8 @@ import { projectScope } from "../store/projectGegevens";
 import { rekenDoor } from "../mcp/rekenen";
 import { rekentaalIncludes, rekentaalIncludeStaat, rekentaalImageUrls } from "../templates/rekentaal-includes";
 import { variantInvoer } from "../store/varianten";
+import { verzamelFemBeelden } from "./femBeeldenOphalen";
+import { vraagFemBeelden } from "./femBeelden";
 
 interface FemNu {
   versie?: string;
@@ -202,6 +204,8 @@ export async function werkToetsingenBij(ids: readonly string[] | null, maxMs = 1
     const { exemplaren, gegevens } = useProjectStore.getState();
     const scope = projectScope(gegevens);
     const verzoeken: ToetsVerzoek[] = [];
+    // De beelden die een @fembeeld-blok mist, zodra zijn model gerekend is (femBeelden.ts).
+    const beelden: Promise<void>[] = [];
     for (const ex of exemplaren) {
       if ((ids && !ids.includes(ex.id)) || !HEEFT_FEM_BLOK.test(ex.source)) continue;
       // Het blad zelf, en zijn varianten als die op papier komen (docs/varianten.md).
@@ -218,16 +222,22 @@ export async function werkToetsingenBij(ids: readonly string[] | null, maxMs = 1
           const { nodes } = rekenDoor(ex.source, waarden, metRefs, ex.naam, "vragen");
           legToetsingenVast(ex.id, toetsHashes(nodes));
           verzoeken.push(...verzamelVerzoeken(nodes));
+          if (waarden === ex.waarden) beelden.push(vraagFemBeelden(ex.id, verzamelFemBeelden(nodes)));
         } catch {
           // Een blad dat niet doorrekent, heeft geen verzoeken; de afdruk toont de fout.
         }
       }
     }
     const rest = tot - Date.now();
-    if (!verzoeken.length || rest <= 0) return;
+    if (rest <= 0) return;
+    if (!verzoeken.length) {
+      // Alles is gerekend: alleen nog op de beelden wachten, en dan afdrukken.
+      if (beelden.length) await wachtHoogstens(Promise.all(beelden), rest);
+      return;
+    }
     let klok: ReturnType<typeof setTimeout> | undefined;
     const opTijd = await Promise.race([
-      vraagToetsingen(verzoeken).then(() => true),
+      Promise.all([vraagToetsingen(verzoeken), ...beelden]).then(() => true),
       new Promise<boolean>((klaar) => {
         klok = setTimeout(() => klaar(false), rest);
       }),
@@ -235,6 +245,13 @@ export async function werkToetsingenBij(ids: readonly string[] | null, maxMs = 1
     clearTimeout(klok);
     if (!opTijd) return;
   }
+}
+
+/** Wacht op `p`, ten hoogste `ms`. */
+async function wachtHoogstens(p: Promise<unknown>, ms: number): Promise<void> {
+  let klok: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([p, new Promise<void>((klaar) => { klok = setTimeout(klaar, ms); })]);
+  clearTimeout(klok);
 }
 
 /** De versie van de antwoorden: verandert bij elk nieuw antwoord en elke wijziging in de vastgelegde. */

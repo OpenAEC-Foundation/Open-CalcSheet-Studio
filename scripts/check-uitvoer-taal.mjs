@@ -29,6 +29,8 @@ const { meerpaalspoerEn } = await import("../packages/desktop/src/templates/meer
 const { doorsnedeSpanningenEn } = await import("../packages/desktop/src/templates/doorsnede-spanningen.en.ts");
 const { voorgespannenHeipaalEn } = await import("../packages/desktop/src/templates/voorgespannen-heipaal.en.ts");
 const { vloerOpPalenEn } = await import("../packages/desktop/src/templates/vloer-op-palen.en.ts");
+const { ponsEn } = await import("../packages/desktop/src/templates/pons.en.ts");
+const { staalDoorsnedeEn } = await import("../packages/desktop/src/templates/staal-doorsnede.en.ts");
 const { liggerDwarskrachtEn } = await import("../packages/desktop/src/templates/ligger-dwarskracht.en.ts");
 const { kolomvoetplaatEn } = await import("../packages/desktop/src/templates/kolomvoetplaat.en.ts");
 const { kopplaatMomentEn } = await import("../packages/desktop/src/templates/kopplaat-moment.en.ts");
@@ -55,6 +57,8 @@ const MODULES = [
   { naam: "doorsnede", bron: blad("doorsnede-spanningen.ts", '"Spanningen in een doorsnede —'), v: doorsnedeSpanningenEn },
   { naam: "voorgespannen paal", bron: readFileSync("packages/desktop/src/templates/voorgespannen-heipaal.cpd", "utf8").replace(/\r\n/g, "\n"), v: voorgespannenHeipaalEn },
   { naam: "vloer op palen", bron: readFileSync("packages/desktop/src/templates/vloer-op-palen.cpd", "utf8").replace(/\r\n/g, "\n"), v: vloerOpPalenEn },
+  { naam: "pons", bron: readFileSync("packages/desktop/src/templates/pons.cpd", "utf8").replace(/\r\n/g, "\n"), v: ponsEn },
+  { naam: "staaldoorsnede", bron: readFileSync("packages/desktop/src/templates/staal-doorsnede.cpd", "utf8").replace(/\r\n/g, "\n"), v: staalDoorsnedeEn },
   { naam: "dwarskracht", bron: blad("ligger-dwarskracht.ts", '"Liggeraansluiting op dwarskracht —'), v: liggerDwarskrachtEn },
   { naam: "voetplaat", bron: blad("kolomvoetplaat.ts", '"Kolomvoetplaat —'), v: kolomvoetplaatEn },
   { naam: "kopplaat", bron: blad("kopplaat-moment.ts", '"Kopplaatverbinding ligger-kolom —'), v: kopplaatMomentEn },
@@ -244,6 +248,43 @@ const LIGGER_GEVALLEN = [
   }
   meld(vloer.size === 0, `vloer op palen: ${VLOER_GEVALLEN.length} gevallen, geen Nederlandse woorden`,
     [...vloer].map(([r, g]) => `${r}   (${g})`).join("\n         "));
+
+  // Pons: rond en rechthoekig, binnen, aan een rand en in een hoek; zonder, met en te veel ponswapening.
+  const PONS_GEVALLEN = [
+    {}, { V_Ed: "200" }, { V_Ed: "1500" }, { ligging: "2" }, { ligging: "3" }, { q_Ed: "20" }, { "ø_sw": "4" },
+    { vorm: "2" }, { vorm: "2", ligging: "2", V_Ed: "300" }, { vorm: "2", ligging: "3", V_Ed: "200" },
+  ];
+  const pons = new Map();
+  const vpo = bronVoorUitvoer(MODULES.find((m) => m.naam === "pons").bron, "en");
+  for (const invoer of PONS_GEVALLEN) {
+    const html = render(evaluate(parse(vpo.bron), invoer, PROJECT, { taal: "en" }), { namen: vpo.namen });
+    for (const r of zoekNederlands(html)) if (!pons.has(r)) pons.set(r, JSON.stringify(invoer));
+  }
+  meld(pons.size === 0, `pons: ${PONS_GEVALLEN.length} gevallen, geen Nederlandse woorden`,
+    [...pons].map(([r, g]) => `${r}   (${g})`).join("\n         "));
+  const rPons = leesResultaat(evaluate(parse(vpo.bron), {}, PROJECT, { taal: "en" }), "x");
+  meld(rPons.voldoet === true && rPons.uc !== null && /Punching shear/.test(rPons.titel), "pons: de slotregel en de kop in het Engels", JSON.stringify(rPons));
+  const rPonsNiet = leesResultaat(evaluate(parse(vpo.bron), { ligging: "3" }, PROJECT, { taal: "en" }), "x");
+  meld(rPonsNiet.voldoet === false, "pons: 'voldoet niet' in het Engels", JSON.stringify(rPonsNiet));
+
+  // Staaldoorsnede: HEB 400 (klasse 1), met dwarskracht en zwakke-asmoment, klasse 3 en 4, te zwaar, en de toets naar de klasse.
+  const SD_GEVALLEN = [
+    {}, { reeks: "2", p_heb: "39" }, { reeks: "2", p_heb: "39", V_zEd: "900", M_zEd: "40", V_yEd: "60" },
+    { reeks: "4", p_ipe: "90", staal: "460", N_Ed: "-3000", M_yEd: "0" }, { reeks: "4", p_ipe: "86", staal: "355", N_Ed: "-900", M_yEd: "60" },
+    { reeks: "2", p_heb: "39", toets: "2", M_yEd: "900" }, { reeks: "3", p_hem: "67", N_Ed: "500" },
+  ];
+  const staalNl = new Map();
+  const vst = bronVoorUitvoer(MODULES.find((m) => m.naam === "staaldoorsnede").bron, "en");
+  for (const invoer of SD_GEVALLEN) {
+    const html = render(evaluate(parse(vst.bron), invoer, PROJECT, { taal: "en" }), { namen: vst.namen });
+    for (const r of zoekNederlands(html)) if (!staalNl.has(r)) staalNl.set(r, JSON.stringify(invoer));
+  }
+  meld(staalNl.size === 0, `staaldoorsnede: ${SD_GEVALLEN.length} gevallen, geen Nederlandse woorden`,
+    [...staalNl].map(([r, g]) => `${r}   (${g})`).join("\n         "));
+  const rStaal = leesResultaat(evaluate(parse(vst.bron), { reeks: "2", p_heb: "39" }, PROJECT, { taal: "en" }), "x");
+  meld(rStaal.voldoet === true && rStaal.uc === 0.53 && /Steel cross-section/.test(rStaal.titel), "staaldoorsnede: de slotregel en de kop in het Engels", JSON.stringify(rStaal));
+  const rStaalNiet = leesResultaat(evaluate(parse(vst.bron), { reeks: "2", p_heb: "39", M_yEd: "900" }, PROJECT, { taal: "en" }), "x");
+  meld(rStaalNiet.voldoet === false, "staaldoorsnede: 'voldoet niet' in het Engels", JSON.stringify(rStaalNiet));
 
   // De tweepaalspoer in al zijn takken: voldoet, voldoet niet, niet getoetst, ongeldig, buiten het blad.
   const POER = {

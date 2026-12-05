@@ -75,6 +75,7 @@
     "koppen": {
       "geometrie": "Palen en kolom",
       "overig": "Zijstaven en haarspelden",
+      "prijzen": "Prijzen voor de begroting",
       "dwars": "Dwarsstabiliteit"
     },
     "velden": {
@@ -95,6 +96,10 @@
       "haarspeldDiameter": "Diameter haarspeld",
       "dwarsstaven": "Dwarsstaven per helft diagonaal",
       "dwarsstaafDiameter": "Diameter dwarsstaaf",
+      "prijsBeton": "Beton (€/m³)",
+      "prijsWapening": "Wapening (€/kg)",
+      "prijsBekisting": "Bekisting (€/m²)",
+      "toeslagWapening": "Toeslag wapening (%)",
       "dwars": "Dwarsstabiliteit, H en M"
     },
     "keuzes": {
@@ -594,6 +599,8 @@
     "alleen": "Alleen: {{naam}}",
     "zoom": "Zoom",
     "afdrukken": "PDF / afdrukken…",
+    "femBeeldenOphalen": "Beelden opnieuw ophalen",
+    "femBeeldenOphalenUitleg": "Haalt de beelden uit Open FEM Studio van dit blad opnieuw op",
     "sluiten": "Sluiten",
     "paginaVan": "Pagina {{nummer}} van {{totaal}}",
     "voldoet": "voldoet",
@@ -635,7 +642,25 @@
       "uitleg": "{{naam}} met andere invoer; niet genoemde invoer is gelijk aan het blad hierboven.",
       "blad": "Blad",
       "uc": "Maatgevende UC",
-      "oordeel": "Oordeel"
+      "oordeel": "Oordeel",
+      "samenvatting": "Samenvatting",
+      "grafiekTitel": "{{doel}} tegen de maatgevende UC",
+      "legendaVoldoet": "voldoet",
+      "legendaVoldoetNiet": "voldoet niet",
+      "legendaVariant": "blad of variant",
+      "optimum": "optimum",
+      "grens": "UC = {{grens}}",
+      "genetisch_one": "{{variant}}: genetisch algoritme, {{count}} berekening, {{generaties}} generaties na de beginpopulatie, startwaarde {{zaad}}.",
+      "genetisch_other": "{{variant}}: genetisch algoritme, {{count}} berekeningen, {{generaties}} generaties na de beginpopulatie, startwaarde {{zaad}}.",
+      "rooster_one": "{{variant}}: elke combinatie doorgerekend, {{count}} berekening.",
+      "rooster_other": "{{variant}}: elke combinatie doorgerekend, {{count}} berekeningen.",
+      "gevonden": "Gevonden: {{waarden}}; {{doel}} = {{waarde}} bij UC {{uc}}.",
+      "geenOptimum": "Geen combinatie voldeed.",
+      "afgebroken": "De zoektocht is afgebroken; dit is de beste tot dan.",
+      "grafiekUitleg": "Elk rondje is een doorgerekende combinatie, elk vierkantje het blad of een variant; gevuld voldoet, open voldoet niet. Links van de streeplijn blijft de maatgevende UC binnen de grens. De ring is het optimum: de laagste {{doel}} die voldoet.",
+      "verloopTitel": "Beste {{doel}} per generatie ({{variant}})",
+      "generatie": "Generatie",
+      "besteDoel": "Beste {{doel}}"
     },
     "normenKop": "Normen en nationale bijlagen",
     "normenNiet": "De edities van de normen en de nationale bijlagen zijn niet vastgelegd in de projectgegevens.",

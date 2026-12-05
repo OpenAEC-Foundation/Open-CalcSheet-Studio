@@ -218,6 +218,7 @@ pub fn run() {
             fem_studio::fem_studio_licentie,
             fem_studio::fem_studio_tools,
             fem_studio::fem_studio_aanroep,
+            fem_studio::fem_studio_beelden,
         ])
         .build(context)
         .expect("error while building tauri application")

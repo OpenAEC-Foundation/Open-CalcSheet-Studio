@@ -11,6 +11,7 @@ import { useAfdrukTaal } from "./afdrukTaal";
 import { useTranslation } from "react-i18next";
 import { useProjectStore } from "../../store/projectStore";
 import { bladenUitSleutel, bladNamenSleutel, bronnenInvullen, bronTeksten } from "./bronnen";
+import { useBladBeeldenInvullen } from "../../rekenen/femBeelden";
 
 /**
  * De uitwerking van een blad op papier. Een 3D-blok (`@3d`, `@ifcx`) wordt hier een
@@ -31,15 +32,20 @@ export function UitwerkingHtml({ html, bladId }: { html: string; bladId?: string
   // elk nieuw object opnieuw neer, en dan was de afbeelding weer weg.
   // Op papier in een taal met een komma staan de getallen met een komma; de rekentaal en
   // het scherm houden de punt.
-  const komma = taalMetKomma(useAfdrukTaal());
+  const taal = useAfdrukTaal();
+  const komma = taalMetKomma(taal);
   // Een verwijzing met `@bron` krijgt op papier de bron erbij: het PDF-blad of het bestand en de pagina (bronnen.ts).
   const { t } = useTranslation("beelden");
   const bladNamen = useProjectStore((s) => bladNamenSleutel(s.exemplaren));
   // Een blad met de plek voor de inhoudsopgave (het Voorblad): die wordt gemaakt uit de bladen.
   const metOpgave = useInhoudsopgave(html);
-  const inhoud = useMemo(() => {
+  const schoon = useMemo(() => {
     const schoon = bronnenInvullen(schoonUitwerking(metOpgave), bronTeksten(t), bladenUitSleutel(bladNamen));
-    return { __html: komma ? metDecimaalKomma(schoon) : schoon };
+    return komma ? metDecimaalKomma(schoon) : schoon;
   }, [metOpgave, komma, t, bladNamen]);
+  // De beelden van het blad in `beeld(…)` en `@fembeeld` (rekenen/femBeelden.ts); na de komma's:
+  // een data-URL blijft zoals hij is.
+  const metBeelden = useBladBeeldenInvullen(schoon, bladId, taal);
+  const inhoud = useMemo(() => ({ __html: metBeelden }), [metBeelden]);
   return <div ref={ref} className="ifc-calc" dangerouslySetInnerHTML={inhoud} />;
 }

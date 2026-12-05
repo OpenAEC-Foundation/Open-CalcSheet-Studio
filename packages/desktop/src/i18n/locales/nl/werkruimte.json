@@ -136,7 +136,8 @@
       "rapport-h5": "H5 Belastingen",
       "rapport-h6": "H6 Berekeningen",
       "rapport-voorblad": "Voorblad",
-      "vloer-op-palen": "Bedrijfsvloer op palen (FEM)"
+      "vloer-op-palen": "Bedrijfsvloer op palen (FEM)",
+      "pons": "Pons (plaat op kolom of paal)"
     }
   },
   "kiezer": {
@@ -171,6 +172,13 @@
     "publicatie": {
       "gepubliceerd": "Gepubliceerd — nagekeken en vrijgegeven",
       "onuitgegeven": "Nog niet gepubliceerd — nog niet nagekeken"
+    },
+    "normen": {
+      "kop": "Normen",
+      "alle": "Alle normen",
+      "filter": "Toon alleen de modules volgens {{norm}}",
+      "wis": "Toon weer alle modules",
+      "uitleg": "Normen die deze module gebruikt"
     },
     "nenOverzicht": "NEN-overzicht ↗",
     "normUitleg": "Rekenuitwerkingen en bronverwijzingen; controleer de geldende editie en nationale bijlage.",
@@ -426,6 +434,45 @@
       "erpLeeg": "Het veld {{veld}} van dit project in ERPNext is leeg of bestaat niet. De huidige locatie blijft staan.",
       "erpNietGevonden": "De locatie uit ERPNext is niet gevonden. De huidige locatie blijft staan.",
       "erpMislukt": "Overnemen uit ERPNext is mislukt: {{fout}}. De huidige locatie blijft staan."
+    },
+    "prijslijst": {
+      "kop": "Prijslijst",
+      "uitleg": "De artikelen waar een @kosten-blok naar verwijst, bijvoorbeeld {{voorbeeld}}. De omschrijving, de eenheid en de prijs komen dan uit deze lijst, in elk blad en in elk recept. Prijzen in euro per eenheid.",
+      "inlezen": "Prijsbibliotheek inlezen…",
+      "erbij": "Artikel erbij",
+      "alleIndicaties_one": "Indicatie overnemen bij {{count}} artikel",
+      "alleIndicaties_other": "Indicaties overnemen bij {{count}} artikelen",
+      "zoek": "Zoeken op code of omschrijving",
+      "code": "Code",
+      "omschrijving": "Omschrijving",
+      "eenheid": "Eenheid",
+      "prijs": "Prijs [€]",
+      "soort": "Soort",
+      "indicatie": "Overnemen",
+      "indicatieUitleg": "De bibliotheek geeft voor dit artikel alleen een indicatie, zonder bron en peildatum. Neem hem over als prijs, of vul een eigen prijs in.",
+      "dubbel": "De code {{code}} staat er twee keer; de bovenste geldt.",
+      "meer": "{{getoond}} van {{totaal}} artikelen in beeld. Zoek om de rest te vinden.",
+      "kiesTitel": "Prijsbibliotheek inlezen",
+      "kiesFilter": "Prijsbibliotheek",
+      "ingelezen": "{{naam}}: {{nieuw}} nieuw, {{bijgewerkt}} bijgewerkt.",
+      "overgeslagen_one": "{{count}} artikel is overgeslagen.",
+      "overgeslagen_other": "{{count}} artikelen zijn overgeslagen.",
+      "zonderPrijs_one": "{{count}} artikel heeft nog geen prijs.",
+      "zonderPrijs_other": "{{count}} artikelen hebben nog geen prijs.",
+      "soorten": {
+        "materiaal": "Materiaal",
+        "arbeid": "Arbeid",
+        "materieel": "Materieel",
+        "onderaannemer": "Onderaannemer",
+        "stelpost": "Stelpost"
+      },
+      "fout": {
+        "lezen": "Het bestand is niet te lezen.",
+        "geenJson": "Dit is geen prijsbibliotheek: het bestand is geen JSON.",
+        "geenBibliotheek": "Dit is geen prijsbibliotheek: de lijst \"resources\" ontbreekt.",
+        "valuta": "De prijzen in dit bestand staan in {{valuta}}. Een kostenblok rekent in euro.",
+        "leeg": "In dit bestand staat geen artikel met een code, een omschrijving en een eenheid."
+      }
     },
     "normen": {
       "kop": "Normen en nationale bijlagen",
@@ -1341,6 +1388,12 @@
   "toets": {
     "geenDesktop": "Open FEM Studio werkt alleen in de desktop-app"
   },
+  "femBeeld": {
+    "zonderKanaal": "Open FEM Studio draait al zonder stuurkanaal. Zet in Open FEM Studio onder Instellingen › AI-assistent (MCP) het stuurkanaal aan, of sluit Open FEM Studio, en kies daarna Beelden opnieuw ophalen.",
+    "geenDesktop": "Beelden uit Open FEM Studio zijn alleen in de desktop-app beschikbaar.",
+    "geenBeeld": "Open FEM Studio gaf geen beeld {{naam}}: {{reden}}",
+    "geenModel": "De uitkomsten van het model {{model}} zijn niet vastgelegd; reken het model eerst."
+  },
   "varianten": {
     "tab": "Varianten",
     "tabAantal": "Varianten ({{count}})",
@@ -1415,7 +1468,50 @@
     "kandidaten_one": "{{count}} waarde te proberen per variant",
     "kandidaten_other": "{{count}} waarden te proberen per variant",
     "geenWaarde": "{{variant}}: geen waarde van {{van}} tot {{tot}} voldoet.",
-    "terug": "← Terug naar de tabel"
+    "nvt": "Dit veld doet in deze variant niet mee: een keuze in het blad zet het uit.",
+    "nvtVoorwaarde": "Dit veld doet alleen mee als {{veld}} = {{waarde}}. Zet die keuze in deze variant, of typ de waarde opnieuw: dan zet de tabel hem erbij.",
+    "optimaliseerUitlegDoel": "Zoek per variant de waarden waarmee het blad voldoet en het doel het laagst is. Elke combinatie wordt volledig doorgerekend; voldoet er geen, dan blijft de variant zoals hij is.",
+    "doel": "Doel",
+    "doelKleinste": "Kleinste waarde van het veld",
+    "doelLaagste": "Laagste {{naam}}",
+    "tweedeVeld": "En ook",
+    "geenTweede": "Geen tweede veld",
+    "zoektNr": "{{variant}} zoeken… {{nr}} van {{totaal}}",
+    "combinaties_one": "{{count}} combinatie te proberen per variant",
+    "combinaties_other": "{{count}} combinaties te proberen per variant",
+    "roosterAfgekapt": "Hoogstens {{max}} tegelijk; het bereik geeft er {{aantal}}. Kies een grotere stap.",
+    "geenDoel": "{{variant}}: er voldoet een waarde, maar {{doel}} heeft daar geen getal.",
+    "geenCombinatie": "{{variant}}: geen combinatie in het bereik voldoet.",
+    "terug": "← Terug naar de tabel",
+    "samenvatting": "Met samenvatting en grafiek",
+    "methode": "Methode",
+    "methodeRooster": "Rooster: elke combinatie van één of twee velden",
+    "methodeGenetisch": "Genetisch algoritme: veel velden tegelijk",
+    "ga": {
+      "uitleg": "Zoek per variant de combinatie waarmee het blad voldoet en het doel het laagst is. Het genetisch algoritme rekent een deel van alle combinaties door: het begint willekeurig en combineert en wijzigt daarna de beste. Een combinatie die niet voldoet, wint nooit van een die wel voldoet, en elke combinatie rekent hoogstens één keer.",
+      "velden": "Velden die meezoeken",
+      "kiesDoel": "Kies een doel: het algoritme zoekt de laagste waarde ervan.",
+      "kiesVeld": "Zet minstens één veld met twee of meer waarden aan.",
+      "waarden_one": "{{count}} waarde",
+      "waarden_other": "{{count}} waarden",
+      "teVeel": "meer dan {{max}} waarden: kies een grotere stap",
+      "populatie": "Populatie",
+      "generaties": "Generaties",
+      "mutatie": "Mutatie (0–1)",
+      "kruising": "Kruising (0–1)",
+      "elite": "Elitisme",
+      "zaad": "Startwaarde",
+      "maxBerekeningen": "Hoogstens berekeningen",
+      "instellingenUitleg": "Populatie: combinaties per generatie. Mutatie: de kans dat een veld van een kind verandert. Kruising: de kans dat een kind van twee ouders komt. Elitisme: zoveel beste combinaties gaan ongewijzigd door. Dezelfde startwaarde geeft dezelfde zoektocht. Hoogstens {{max}} berekeningen per variant.",
+      "fem": "Dit blad rekent met Open FEM Studio: elke berekening kan enkele seconden duren. Houd het aantal berekeningen klein.",
+      "ruimte": "Zoekruimte: {{ruimte}} combinaties; hoogstens {{max}} berekeningen per variant.",
+      "stand": "{{variant}}: generatie {{generatie}} van {{generaties}}, {{berekeningen}} van {{max}} berekeningen",
+      "standBeste": "beste {{doel}} = {{waarde}} (UC {{uc}})",
+      "standGeen": "nog geen combinatie die voldoet",
+      "gevonden": "{{variant}}: {{doel}} = {{waarde}} bij UC {{uc}}, na {{berekeningen}} berekeningen in {{generaties}} generaties.",
+      "afgebroken": "Afgebroken bij {{variant}} na {{berekeningen}} berekeningen; de beste combinatie tot dan staat in de variant.",
+      "afbreken": "Afbreken"
+    }
   },
   "document": {
     "opslaanTitel": "Rapport opslaan als document",

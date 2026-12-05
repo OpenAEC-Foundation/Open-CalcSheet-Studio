@@ -144,6 +144,7 @@ bestand. De opbouw staat in [ifc-export.md](ifc-export.md).
 | Werkmap | `ocss::blad::xlsx` | bron |
 | Markdown-tekst, met de afbeeldingen die naast het bestand stonden | `ocss::blad::markdown` | bron |
 | Antwoorden van Open FEM Studio op `@toets`-blokken, met verzoek, datum en herkomst | `ocss::blad::toetsing` | bron |
+| Beelden van het blad op naam: PNG, JPEG of SVG als data-URL met base64, titel, bron (`fem-studio`, `api` of `gebruiker`), sleutel, datum en de versie van FEM Studio ([rekentaal.md](rekentaal.md#de-beelden-van-een-blad-beeld)) | `ocss::blad::beelden` | bron |
 | Varianten: andere invoer naast die van het blad ([varianten.md](varianten.md)) | `ocss::blad::varianten` | bron |
 | Toetsregistratie (vier ogen): controleur, datum, uitkomst, opmerkingen, vrijgave met sha256 | `ocss::blad::controle` | bron |
 | Bestanden op schijf die het blad met `#include` invoegt: sleutel, pad en een kopie van de laatst gelezen tekst ([rekentaal.md](rekentaal.md#include-van-een-bestand-op-schijf)) | `ocss::blad::includes` | bron |
@@ -451,7 +452,9 @@ en niet geraden, en wat er nog voor nodig is.
 `Opslaan` schrijft het hele project als één IFCX-document, want dat is wat de
 rest van het OpenAEC-ecosysteem van dit programma verwacht. De tab IFC toont dat
 document en de STEP die eruit volgt, en exporteert ze. Details in
-[ifc-export.md](ifc-export.md).
+[ifc-export.md](ifc-export.md). Een blad met de keuze *Voeg geometrie toe aan IFC* (nu
+de bedrijfsvloer op palen) zet daar ook zijn elementen in, onder de bouwlaag, met de
+belastingen en de uitkomsten als eigenschappen.
 
 `PDF opslaan` (en de Print-knop, en Ctrl+P) bouwt het hele project op als één
 afdrukbaar document: een voorblad uit de projectgegevens, een inhoudsopgave,

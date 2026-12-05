@@ -30,7 +30,8 @@ tab **Varianten** (`components/calc/varianten/`).
     hun plaats;
   - *Optimaliseren…*;
   - *＋ Invoerveld* en *＋ Uitkomst*;
-  - het vinkje *In de afdruk en het rapport*;
+  - het vinkje *In de afdruk en het rapport*, en als dat aan staat *Met samenvatting en
+    grafiek*;
   - *Alle varianten weghalen*.
 - **Het menu van een variant:**
   - *Uitwerking bekijken*, alleen lezen, met het parametrische beeld;
@@ -61,6 +62,29 @@ hoogstens acht varianten; meer varianten krijgen een tweede tabel eronder. Elke 
 een eigen blok voor de verdeling over vellen: `print-varianten` is een wikkel in
 `paginering.ts`.
 
+### Samenvatting met grafiek
+
+Met het tweede vinkje *Met samenvatting en grafiek* (`Varianten.samenvatting`) komt onder
+de tabellen hoe het optimum gevonden is:
+
+- per variant met een zoektocht een regel: de methode, het aantal berekeningen, bij het
+  genetisch algoritme de generaties en de startwaarde, en wat gevonden is, met het doel
+  en de UC;
+- de grafiek **doel tegen de maatgevende UC**: elke doorgerekende combinatie als rondje,
+  het blad en elke variant als vierkantje met zijn naam. Gevuld voldoet, open voldoet
+  niet. De streeplijn is de grens van de UC; links ervan is licht getint. De ring is het
+  optimum: de laagste waarde van het doel die voldoet. Een UC boven drie keer de grens
+  staat op de rand;
+- bij het genetisch algoritme de grafiek **beste doel per generatie**: per generatie het
+  laagste doel dat tot dan voldoet, als trap.
+
+Het doel is dat van de laatste zoekopdracht; zonder zoekopdracht de eerste uitkomst in de
+tabel met een getal. Zonder doel is er geen samenvatting. De grafieken zijn inline SVG
+zonder bibliotheek (`grafiek.ts`), zwart en grijs met één accent; de vorm zegt wat de
+kleur zegt, zodat ze ook zwart-wit leesbaar zijn. De teksten volgen de taal van de app.
+Ze komen uit de bewaarde zoektochten: op papier rekent er niets opnieuw. Elke figuur is
+een eigen blok voor de verdeling over vellen.
+
 De afdruk rekent de varianten direct uit, met de vastgelegde antwoorden van FEM Studio.
 Op papier wordt niets gevraagd. Vóór het afdrukken toetst `werkToetsingenBij` ook de
 `@toets`-blokken van de varianten van een blad waarbij het vinkje aan staat.
@@ -75,9 +99,17 @@ van zijn blad.
 |---|---|
 | `velden` | de invoervelden die variëren, in de volgorde van de tabel |
 | `uitkomsten` | extra uitkomsten in de tabel, namen uit de uitwerking (`w_fin`) |
-| `lijst` | de varianten: `id`, `naam` (V1, V2, …), `waarden` en `gezocht` |
+| `lijst` | de varianten: `id`, `naam` (V1, V2, …), `waarden`, `gezocht` en `zoektocht` |
 | `opPapier` | de tabel in de afdruk en het rapport |
-| `zoek` | de laatste optimalisatie, voor de dialoog |
+| `samenvatting` | op papier ook de samenvatting met grafiek |
+| `zoek` | de laatste optimalisatie, voor de dialoog: ook de methode en de instellingen van het genetisch algoritme |
+
+De **zoektocht** van een variant is hoe optimaliseren op een doel hem vond: elke
+doorgerekende combinatie met haar UC, doel en oordeel, de index van het optimum en bij het
+genetisch algoritme het verloop per generatie en de startwaarde. Hoogstens
+`MAX_BEREKENINGEN` combinaties. Typt iemand zelf een andere waarde in de variant, of haalt
+hij een veld van de zoektocht uit de tabel, dan vervalt de zoektocht: hij hoort dan niet
+meer bij de variant.
 
 Een variant bewaart alleen zijn **eigen** waarden. Zijn invoer is die van het blad, met
 daaroverheen de eigen waarden van de velden in `velden` (`variantInvoer`). Een lege
@@ -126,11 +158,132 @@ de keuzes in de volgorde van het blad. Een waarde voldoet als:
 
 Elke gekozen waarde is dus echt doorgerekend. Voldoet er geen, dan verandert er niets.
 
+### Op een doel
+
+Met een **doel** zoekt optimaliseren niet de kleinste waarde, maar de waarde waarmee het
+blad voldoet en een uitkomst het laagst is: de kosten van een `@kosten`-blok, een gewicht,
+een hoeveelheid (`zoekLaagste`). Het doel is een uitkomst van het blad die een getal is.
+
+- Elke waarde in het bereik wordt doorgerekend: de goedkoopste hoeft niet de kleinste te
+  zijn. Een dunnere vloer vraagt minder beton en meer wapening.
+- Een **tweede veld** mag meezoeken, zoals de vloerdikte en de paalafstand samen. Dan
+  wordt elke combinatie doorgerekend (`rooster`), hoogstens 400 per variant.
+- Bij een gelijk doel wint de eerste combinatie, dus de kleinste waarden.
+- Het doel komt als uitkomst in de tabel te staan, als het er nog niet stond.
+- Voldoet er geen combinatie, of heeft het doel daar geen getal, dan verandert de
+  variant niet en staat er een melding.
+
+De zoekopdracht bewaart het doel en het tweede veld (`zoek.doel`, `zoek.tweede`). Elke
+doorgerekende combinatie komt in de zoektocht van de variant, voor de grafiek op papier.
+
+### Met het genetisch algoritme
+
+Bovenaan het venster staat de **methode**: *Rooster* is het zoeken hierboven, met één of
+twee velden. *Genetisch algoritme* zoekt met veel velden tegelijk, zoals bij de vloer op
+palen de paalafstanden, de vloerdikte, de wapening (diameters en h.o.h.) en de paalkop.
+Elke combinatie doorrekenen gaat dan niet meer: vijf velden met tien waarden zijn 100 000
+combinaties. Het algoritme (`rekenen/genetisch.ts`, `zoekGenetisch`) rekent er een deel
+van door en zoekt de laagste waarde van het **doel**, zoals het totaal `K` van een
+`@kosten`-blok, waarbij het blad voldoet. Een doel is hier verplicht.
+
+- **Velden.** Elk veld uit de tabel staat in het venster met een vinkje. Een getal krijgt
+  van–tot–stap (hoogstens 200 waarden), een keuzelijst een vinkje per keuze. Een veld dat
+  niet meezoekt, houdt de waarde van de variant.
+- **Instellingen.**
+  - *Populatie*: zoveel combinaties per generatie (standaard 20);
+  - *Generaties*: zoveel generaties na de beginpopulatie (15);
+  - *Mutatie*: de kans dat een veld van een kind verandert (0,15). Een getal schuift een
+    of twee stappen, een keuzelijst kiest een andere keuze;
+  - *Kruising*: de kans dat een kind per veld de waarde van de ene of de andere ouder
+    krijgt (0,8); anders is het een kopie van één ouder. Elke ouder is de beste van drie
+    willekeurige combinaties uit de generatie;
+  - *Elitisme*: zoveel beste combinaties gaan ongewijzigd door (2);
+  - *Startwaarde*: de toevalsgenerator begint hiermee. Dezelfde startwaarde, dezelfde
+    velden en hetzelfde blad geven dezelfde zoektocht, berekening voor berekening;
+  - *Hoogstens berekeningen* per variant (200, hoogstens 1000);
+  - de grens van de maatgevende UC en voor welke varianten.
+- **Straf.** Een combinatie die niet voldoet, wint nooit van een die wel voldoet, hoe
+  laag haar doel ook is (`vergelijk`). Onderling wint bij voldoen het laagste doel, en bij
+  niet voldoen de kleinste UC: zo zoekt het algoritme in een generatie zonder voldoende
+  combinatie naar de grens toe. Een blad dat niet doorrekent of een regel met een fout
+  heeft, telt als het slechtst.
+- **Niet dubbel.** Elke combinatie rekent hoogstens één keer: wat al gerekend is, komt uit
+  de bewaarde uitkomsten en telt niet mee. Een kind dat er al is, muteert eerst harder.
+  Is de hele zoekruimte gerekend, dan stopt het zoeken.
+- **Voortgang en afbreken.** Het venster toont de zoekruimte en het hoogste aantal
+  berekeningen vooraf, en tijdens het zoeken de generatie, het aantal berekeningen met een
+  balk en het beste tot dan. *Afbreken* stopt vóór de volgende berekening; de beste
+  combinatie tot dan komt in de variant.
+- **Het resultaat.** De waarden van de beste combinatie komen als eigen waarden met het
+  teken ⚙ in de variant, het doel komt als uitkomst in de tabel, en de zoektocht wordt
+  bewaard voor de samenvatting op papier. Er staat een melding met het doel, de UC en het
+  aantal berekeningen.
+
+Bladen met `@fem`, `@kern` of `@toets` rekenen via Open FEM Studio. Elke combinatie gaat
+daar door dezelfde rij als het rooster (`rekenEenmalig`): de worker rekent, de verzoeken
+gaan naar FEM Studio, en na het antwoord rekent het blad opnieuw. Eén berekening kan dan
+seconden duren; het venster zegt dat, en het aantal berekeningen is begrensd. Houd bij
+zo'n blad de populatie en het aantal berekeningen klein, en de bereiken ruim van stap.
+
+Een genetisch algoritme vindt niet gegarandeerd het optimum. Op het proefblad van
+`check-varianten.mjs` (drie velden, 1482 combinaties) vindt het met 300 berekeningen het
+optimum, en met tien startwaarden steeds een combinatie binnen 1 % ervan. Wil je zeker
+zijn, zoek dan daarna met het rooster rond de gevonden waarden, of reken met een andere
+startwaarde nog eens.
+
+De tweepaalspoer, de poer op drie of vier palen, de vloer op palen en de balklaag hebben
+een begroting met het totaal `K`: kies die als doel om de goedkoopste afmeting te vinden die
+voldoet. De vloer op palen rekent met Open FEM Studio: elke combinatie vraagt daar een
+berekening.
+
+Bij de balklaag staat `K` per m² vloer, zodat een andere h.o.h. eerlijk te vergelijken is.
+Zoek met het profiel en de h.o.h. samen: een grotere h.o.h. vraagt minder balken per m²,
+maar eerder een hoger profiel. In het voorbeeld van `scripts/check-kosten-onderdelen.mjs`
+(dagmaat 5000 mm, 1,0 en 1,75 kN/m², beschot 18 mm, C24, zonder trillingstoets, de
+beginprijzen van het blad) voldoet 71×221 pas op h.o.h. 400 (62,87 €/m²), en is 71×271
+op h.o.h. 700 de goedkoopste die voldoet (47,18 €/m²).
+
+### Voorbeeld: de paalafstand van de vloer op palen
+
+Bij de vloer op palen is de paalafstand een echte afweging. Een groter raster vraagt
+minder palen per m², maar elke paal draagt meer en krijgt een zwaardere schacht, en de
+vloer zelf moet meer overspannen. De begroting van de module volgt dat: de paalprijs hangt
+af van de paalbelasting en de paallengte.
+
+Met de beginwaarden van de module (vloer 250 mm, 20 kN/m², paal 18 m, vierkant raster):
+
+| raster | UC | voldoet | paal | schacht | palen | wapening | totaal |
+|---|---|---|---|---|---|---|---|
+| 2,7 m | 0,74 | ja | 308 kN | 220 | 89,58 | 46,35 | 188,18 €/m² |
+| 3,0 m | 0,89 | ja | 384 kN | 220 | 72,56 | 45,36 | 170,17 €/m² |
+| 3,3 m | 1,07 | nee | 471 kN | 220 | 59,97 | 44,54 | 156,76 €/m² |
+| 3,6 m | 1,29 | nee | 568 kN | 250 | 57,33 | 43,87 | 153,45 €/m² |
+| 4,2 m | 1,80 | nee | 791 kN | 290 | 50,29 | 42,80 | 145,34 €/m² |
+| 4,8 m | 2,40 | nee | 1052 kN | 320 | 43,97 | 42,22 | 138,44 €/m² |
+
+Palen is de paal geleverd plus heien en koppensnellen. Optimaliseren kiest 3,0 m: de
+goedkoopste afstand waarbij het blad voldoet. Groter is goedkoper maar voldoet niet; bij
+4,2 m is te zien dat een groter raster niet altijd goedkoper is, omdat de paal daar een
+schacht zwaarder wordt. Met de vloerdikte als tweede veld weegt de zoeker ook af of een
+dikkere vloer op een groter raster het wint van een dunne vloer op een klein raster.
+
+De proef die deze tabel maakt, met de echte server van Open FEM Studio:
+
+```
+node scripts/proef-vloer-optimaliseren.mjs [--snel]
+```
+
+Ze rekent elke combinatie door zoals Optimaliseren dat doet, toont de posten naast elkaar
+en controleert dat de zoeker dezelfde combinatie kiest als de tabel. Het is geen controle
+voor CI: zonder Open FEM Studio stopt ze.
+
 ## Controleren
 
 ```
 node scripts/check-varianten.mjs
 ```
 
-Het model, opslaan en openen, doorrekenen met een handberekening, optimaliseren en het
-bewaren van de antwoorden van FEM Studio.
+Het model, opslaan en openen, doorrekenen met een handberekening, optimaliseren, het
+genetisch algoritme op een blad met een bekende oplossing (het optimum, herhaalbaar,
+niets dubbel, niet voldoen wint nooit), het bewaren van de antwoorden van FEM Studio en
+de samenvatting op papier: een welgevormde SVG met de varianten en het optimum.

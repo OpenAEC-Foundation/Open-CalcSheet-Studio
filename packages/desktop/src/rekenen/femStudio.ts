@@ -106,3 +106,20 @@ export async function femStudioAanroep(tool: string, argumenten: Record<string, 
     throw new FemFout(melding, fout?.gestructureerd);
   }
 }
+
+/**
+ * Eén aanroep voor de beelden van een `@fembeeld`-blok (rekenen/femBeelden.ts): alleen
+ * `gui_status`, `gui_start_app` en `gui_render_views`, via een eigen opdracht van de
+ * FEM-brug (`fem_studio_beelden`). `femStudioAanroep` blijft `gui_*` weigeren: een
+ * rekenblad stuurt de app van FEM Studio nooit aan.
+ */
+export async function femStudioBeelden(tool: string, argumenten: Record<string, unknown>): Promise<unknown> {
+  if (!inDesktop()) throw new FemFout("no desktop app", undefined, "geenDesktop");
+  try {
+    return await roep<unknown>("fem_studio_beelden", { tool, argumenten });
+  } catch (e) {
+    const fout = e as { melding?: unknown; gestructureerd?: unknown } | null;
+    const melding = typeof fout?.melding === "string" ? fout.melding : String(e);
+    throw new FemFout(melding, fout?.gestructureerd);
+  }
+}

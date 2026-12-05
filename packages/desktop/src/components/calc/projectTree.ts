@@ -55,11 +55,52 @@ export type TreeNode =
        * werkruimte.json onder `kiezer.publicatie`.
        */
       gepubliceerd?: boolean;
+      /**
+       * De normen die de rekentekst van de module gebruikt, als labels in het scherm
+       * "Module toevoegen" en in modules_list. Eén norm per label (`NEN-EN 1992-1-1`), en
+       * `NB` als de module met de Nederlandse nationale bijlagen rekent. Volgorde: zoals
+       * `NORM_VOLGORDE` hieronder.
+       */
+      normen?: readonly string[];
       /** Uit de online modulebibliotheek (store/moduleBibliotheek.ts): naam per taal, beeld en versie. */
       namen?: { nl: string; en: string };
       beeldUrl?: string | null;
       versie?: string;
     };
+
+/** De nationale bijlage als eigen label. */
+export const NB = "NB";
+
+/**
+ * De volgorde van de normlabels: de grondslag, de belastingen, dan de materialen naar
+ * nummer, en de nationale bijlage achteraan. Een norm die hier niet staat, komt
+ * alfabetisch na de bekende.
+ */
+const NORM_VOLGORDE = [
+  "NEN-EN 1990", "NEN-EN 1991-1-1", "NEN-EN 1992-1-1", "NEN-EN 1992-3", "NEN-EN 1993-1-1",
+  "NEN-EN 1993-1-8", "NEN-EN 1995-1-1", "NEN-EN 1997-1",
+];
+
+/**
+ * De normen van een module als losse labels. De online bibliotheek schrijft de nationale
+ * bijlage achter de norm (`NEN-EN 1992-1-1 + NB`); dat worden twee labels, en `NB` één keer.
+ */
+export function normLabels(normen: readonly string[] | undefined): string[] {
+  const uit = new Set<string>();
+  let nb = false;
+  for (const n of normen ?? []) {
+    for (const deel of n.split("+").map((d) => d.trim()).filter(Boolean)) {
+      if (deel === NB) nb = true;
+      else uit.add(deel);
+    }
+  }
+  const plek = (n: string) => {
+    const i = NORM_VOLGORDE.indexOf(n);
+    return i < 0 ? NORM_VOLGORDE.length : i;
+  };
+  const lijst = [...uit].sort((a, b) => plek(a) - plek(b) || a.localeCompare(b));
+  return nb ? [...lijst, NB] : lijst;
+}
 
 /**
  * Calc-sheets binnen het huidige project, gegroepeerd per materiaal. Binnen een
@@ -93,7 +134,7 @@ export const moduleCatalogus: TreeNode[] = [
     defaultExpanded: true,
     count: 2,
     children: [
-      { kind: "item", id: "sheet-ligger", label: "Ligger (hout of staal)", templateId: "ligger", status: "controleren" },
+      { kind: "item", id: "sheet-ligger", label: "Ligger (hout of staal)", templateId: "ligger", normen: ["NEN-EN 1990", "NEN-EN 1993-1-1", "NEN-EN 1995-1-1", NB], status: "controleren" },
       { kind: "item", id: "sheet-doorsnede", label: "Spanningen in een doorsnede", templateId: "doorsnede-spanningen", status: "controleren" },
     ],
   },
@@ -104,7 +145,7 @@ export const moduleCatalogus: TreeNode[] = [
     defaultExpanded: true,
     count: 1,
     children: [
-      { kind: "item", id: "sheet-balklaag", label: "Balklaag (houten vloerbalken)", templateId: "balklaag", status: "gereed", gepubliceerd: true },
+      { kind: "item", id: "sheet-balklaag", label: "Balklaag (houten vloerbalken)", templateId: "balklaag", normen: ["NEN-EN 1990", "NEN-EN 1991-1-1", "NEN-EN 1995-1-1", NB], status: "gereed", gepubliceerd: true },
     ],
   },
   {
@@ -112,13 +153,14 @@ export const moduleCatalogus: TreeNode[] = [
     id: "cat-beton",
     label: "Beton",
     defaultExpanded: true,
-    count: 3,
+    count: 5,
     children: [
-      { kind: "item", id: "sheet-voorgespannen-heipaal", label: "Voorgespannen prefab betonpaal", templateId: "voorgespannen-heipaal", status: "concept" },
+      { kind: "item", id: "sheet-voorgespannen-heipaal", label: "Voorgespannen prefab betonpaal", templateId: "voorgespannen-heipaal", normen: ["NEN-EN 1992-1-1"], status: "concept" },
       // Gerekend door Open FEM Studio (@fem): de kern die de app meelevert.
-      { kind: "item", id: "sheet-vloer-op-palen", label: "Bedrijfsvloer op palen (FEM)", templateId: "vloer-op-palen", status: "controleren" },
-      { kind: "item", id: "sheet-tweepaalspoer", label: "Tweepaalspoer (gewapend beton)", templateId: "tweepaalspoer", status: "controleren" },
-      { kind: "item", id: "sheet-meerpaalspoer", label: "Poer op drie of vier palen (gewapend beton)", templateId: "meerpaalspoer", status: "controleren" },
+      { kind: "item", id: "sheet-vloer-op-palen", label: "Bedrijfsvloer op palen (FEM)", templateId: "vloer-op-palen", normen: ["NEN-EN 1990", "NEN-EN 1991-1-1", "NEN-EN 1992-1-1", "NEN-EN 1992-3", NB], status: "controleren" },
+      { kind: "item", id: "sheet-pons", label: "Pons (plaat op kolom of paal)", templateId: "pons", normen: ["NEN-EN 1992-1-1", NB], status: "controleren" },
+      { kind: "item", id: "sheet-tweepaalspoer", label: "Tweepaalspoer (gewapend beton)", templateId: "tweepaalspoer", normen: ["NEN-EN 1990", "NEN-EN 1992-1-1", NB], status: "controleren" },
+      { kind: "item", id: "sheet-meerpaalspoer", label: "Poer op drie of vier palen (gewapend beton)", templateId: "meerpaalspoer", normen: ["NEN-EN 1990", "NEN-EN 1992-1-1", NB], status: "controleren" },
     ],
   },
   // Staalverbindingen volgens NEN-EN 1993-1-8; de vergelijking met gepubliceerde
@@ -128,13 +170,14 @@ export const moduleCatalogus: TreeNode[] = [
     id: "cat-staal",
     label: "Staal",
     defaultExpanded: true,
-    count: 5,
+    count: 6,
     children: [
-      { kind: "item", id: "sheet-ligger-dwarskracht", label: "Liggeraansluiting op dwarskracht (kopplaat of hoekstalen)", templateId: "ligger-dwarskracht", status: "controleren" },
-      { kind: "item", id: "sheet-kolomvoetplaat", label: "Kolomvoetplaat (voetplaat met ankers)", templateId: "kolomvoetplaat", status: "controleren" },
-      { kind: "item", id: "sheet-kopplaat-moment", label: "Kopplaatverbinding ligger-kolom (momentverbinding)", templateId: "kopplaat-moment", status: "controleren" },
-      { kind: "item", id: "sheet-trekstaaf-bouten", label: "Geboute trekverbinding (trekstaaf aan schetsplaat)", templateId: "trekstaaf-bouten", status: "controleren" },
-      { kind: "item", id: "sheet-hoeklassen", label: "Hoeklassen (gelaste verbinding)", templateId: "hoeklassen", status: "controleren" },
+      { kind: "item", id: "sheet-staal-doorsnede", label: "Staaldoorsnede op spanningen (I- en H-profielen)", templateId: "staal-doorsnede", normen: ["NEN-EN 1993-1-1", NB], status: "controleren" },
+      { kind: "item", id: "sheet-ligger-dwarskracht", label: "Liggeraansluiting op dwarskracht (kopplaat of hoekstalen)", templateId: "ligger-dwarskracht", normen: ["NEN-EN 1993-1-1", "NEN-EN 1993-1-8", NB], status: "controleren" },
+      { kind: "item", id: "sheet-kolomvoetplaat", label: "Kolomvoetplaat (voetplaat met ankers)", templateId: "kolomvoetplaat", normen: ["NEN-EN 1992-1-1", "NEN-EN 1993-1-1", "NEN-EN 1993-1-8", NB], status: "controleren" },
+      { kind: "item", id: "sheet-kopplaat-moment", label: "Kopplaatverbinding ligger-kolom (momentverbinding)", templateId: "kopplaat-moment", normen: ["NEN-EN 1993-1-1", "NEN-EN 1993-1-8", NB], status: "controleren" },
+      { kind: "item", id: "sheet-trekstaaf-bouten", label: "Geboute trekverbinding (trekstaaf aan schetsplaat)", templateId: "trekstaaf-bouten", normen: ["NEN-EN 1993-1-1", "NEN-EN 1993-1-8", NB], status: "controleren" },
+      { kind: "item", id: "sheet-hoeklassen", label: "Hoeklassen (gelaste verbinding)", templateId: "hoeklassen", normen: ["NEN-EN 1993-1-1", "NEN-EN 1993-1-8", NB], status: "controleren" },
     ],
   },
 ];
@@ -161,6 +204,8 @@ export interface ModuleInfo {
   categorie: string;
   /** De naam in beide talen, bij een module uit de online bibliotheek. */
   namen?: { nl: string; en: string };
+  /** De normen als labels (`normLabels`). */
+  normen?: readonly string[];
 }
 
 function verzamel(nodes: TreeNode[], categorie: string, uit: Record<string, ModuleInfo>) {
@@ -172,6 +217,7 @@ function verzamel(nodes: TreeNode[], categorie: string, uit: Record<string, Modu
           label: node.label,
           status: node.status,
           categorie,
+          ...(node.normen ? { normen: normLabels(node.normen) } : {}),
         };
       }
     } else {

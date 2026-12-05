@@ -10,12 +10,16 @@ import { bouwToets } from './toetsBlok.js';
 import { bouwFem } from './femBlok.js';
 import { bouwKern } from './kernBlok.js';
 import { bouwLast } from './lastBlok.js';
-import { FemModel, femWaarde, femStrook, femSvg, femGrootheid, FEM_EENHEID } from './femResultaat.js';
+import { bouwKosten } from './kostenBlok.js';
+import type { PrijsArtikel } from './prijslijst.js';
+import { FemModel, femWaarde, femStrook, femSvg, femTrajectSvg, femLijnSvg, femGrootheid, FEM_EENHEID } from './femResultaat.js';
 import { FemStaafModel, femStaafEenheid, femStaafGrootheid, femStaafKnoop, femStaafKrachten, femStaafSvg, femStaafWaarde } from './femStaafResultaat.js';
 import { bouwJsBlok } from './jsBlok.js';
 import { celNaam, celVerwijzingTekst, leesCelVerwijzing, leesVerwijzing, verwijzingNaam, verwijzingenInMelding, type CelFout, type CelVerwijzing } from './verwijzing.js';
 import { parse } from './parser.js';
 import { includeMeldingTekst } from './include.js';
+import { beeldRegelHtml } from './bladBeeld.js';
+import { bouwFemBeeld } from './femBeeldBlok.js';
 import { plaatOplossing, plaatSamenvatting, plaatDoorbuiging, plaatSvg, type PlaatInvoer } from './plaat.js';
 import {
   liggerOplossing, liggerReacties, liggerOmhullende, liggerOmhullendeReacties, liggerExtremen,
@@ -895,6 +899,24 @@ math.import(
       return femSvg(femModelUit(model, 'fem_svg'), femTekst(set, 'fem_svg', 'het geval'), femTekst(grootheid, 'fem_svg', 'de grootheid'), b, huidigeTaal);
     },
     /**
+     * fem_traject(model; "UGT" [; breedte]) → de trajectoriën van de hoofdmomenten van een plaatmodel als <svg>:
+     * per vak een kruisje in de richting van m₁ en m₂, de lengte naar de grootte, blauw trek onder en rood trek boven.
+     */
+    /**
+     * fem_lijn(model; "UGT"; "mx"; x₁; y₁; x₂; y₂ [; grenzen [; breedte]]) → de verdeling langs een lijn als <svg>,
+     * met de stroken tussen de grenzen (afstanden vanaf het begin, een vector) en per strook het gemiddelde.
+     */
+    fem_lijn: function (model: unknown, set: unknown, grootheid: unknown, x1: unknown, y1: unknown, x2: unknown, y2: unknown, grenzen?: unknown, breedte?: unknown) {
+      const b = Math.min(1600, Math.max(240, breedte === undefined ? 640 : Math.round(liggerGetal(breedte))));
+      const lijst = grenzen === undefined ? [] : (math.flatten(math.matrix(grenzen as never)).toArray() as unknown[]).map((g) => femMeter(g));
+      return femLijnSvg(femModelUit(model, 'fem_lijn'), femTekst(set, 'fem_lijn', 'het geval'), femTekst(grootheid, 'fem_lijn', 'de grootheid'),
+        femMeter(x1), femMeter(y1), femMeter(x2), femMeter(y2), lijst, b, huidigeTaal);
+    },
+    fem_traject: function (model: unknown, set: unknown, breedte?: unknown) {
+      const b = Math.min(1600, Math.max(240, breedte === undefined ? 640 : Math.round(liggerGetal(breedte))));
+      return femTrajectSvg(femModelUit(model, 'fem_traject'), femTekst(set, 'fem_traject', 'het geval'), b, huidigeTaal);
+    },
+    /**
      * fem_staaf(model; "UGT"; "spoor"; "M"; x) → de waarde op de afstand x van het begin van een staaf: N en V in kN,
      * M in kNm, de doorbuiging "w" en de verplaatsing "ux", "uz" in mm. "max" of "min" als geval: de omhullende.
      */
@@ -1605,6 +1627,12 @@ export interface EvalOpties {
    * een `@last`-blok gebruikt hem als omschrijving van een regel (lastBlok.ts).
    */
   project?: { bron: string; waarden?: Record<string, string>; namen?: Record<string, string> };
+  /**
+   * De prijslijst van het project: de artikelen waar een regel `artikel code; hoeveelheid`
+   * in een `@kosten`-blok naar verwijst (prijslijst.ts). Gegevens, geen functie: de opties
+   * gaan ook naar de rekenworker.
+   */
+  prijzen?: PrijsArtikel[];
 }
 
 /**
@@ -1863,6 +1891,11 @@ function evaluateNodes(nodes: AstNode[], scope: Scope, selectValues: SelectValue
 
       case 'text':
         if (node.hidden) break;
+        if (node.beeld) {
+          // Een regel `beeld("naam")` (bladBeeld.ts): de figuur met de melding in de taal van de uitvoer.
+          result.push({ type: 'text', text: beeldRegelHtml(node.beeld, huidigeTaalCode), html: true });
+          break;
+        }
         if (node.includeMelding) {
           // Een melding bij een `#include` (include.ts), in de taal van de uitvoer.
           result.push({ type: 'text', text: includeMeldingTekst(node.includeMelding, huidigeTaalCode), includeMelding: node.includeMelding });
@@ -2229,6 +2262,11 @@ function evaluateNodes(nodes: AstNode[], scope: Scope, selectValues: SelectValue
         break;
       }
 
+      case 'fembeeld':
+        // Ook verborgen: de sleutels van de beelden gelden ook voor `beeld("naam")` elders.
+        result.push(bouwFemBeeld(node, { reken: (expr) => reken(expr, scope), scope, opties: stand.opties }));
+        break;
+
       case 'kern': {
         // Net als @toets en @fem: ook verborgen rekent het blok, en de teller van `per`
         // of een #for staat even in de scope en daarna weer zoals hij was.
@@ -2272,8 +2310,19 @@ function evaluateNodes(nodes: AstNode[], scope: Scope, selectValues: SelectValue
         break;
       }
 
+      case 'kosten':
+        // Het blok rekent zelf, ook verborgen: zijn uitkomsten gelden voor wat eronder staat.
+        result.push(bouwKosten(node, {
+          reken: (expr) => reken(expr, scope),
+          scope,
+          opties: stand.opties,
+          getal: (n) => formatGetal(n, opmaakVan(stand)),
+        }));
+        break;
+
       case 'ifcx':
-        if (node.hidden) break;
+        // Verborgen telt alleen het IFC-stuk: zonder `ifc=` is er dan niets te doen.
+        if (node.hidden && !node.ifc) break;
         result.push(bouwIfcxBlok(node, { reken: (expr) => reken(expr, scope), scope }));
         break;
 

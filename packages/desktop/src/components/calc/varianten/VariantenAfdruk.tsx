@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useProjectStore, type Exemplaar } from "../../../store/projectStore";
 import { projectScope } from "../../../store/projectGegevens";
 import { evalOptiesVan } from "../../../store/projectEenheden";
-import { variantInvoer } from "../../../store/varianten";
+import { variantInvoer, type Variant, type Zoektocht } from "../../../store/varianten";
 import { oordeelVan, papierTabellen, rekenVariant, type VariantUitkomst } from "../../../rekenen/varianten";
 import { metToetsingen } from "../../../rekenen/toetsCache";
 import { verwezenBladen } from "../../../rekenen/verwijzingen";
@@ -11,8 +11,9 @@ import { useToetsVersie } from "../../../rekenen/femToetsing";
 import { ucTekst } from "../bladLezen";
 import { leesBlad } from "../bladResultaat";
 import { bronVoorUitvoer } from "../../../templates/vertalingen";
-import { variantVelden } from "./velden";
+import { variantVelden, type VariantVeld } from "./velden";
 import { bladTekst } from "./VariantenTabel";
+import { doelVan, getalTekst, grafiekGegevens, spreidingSvg, verloopSvg } from "./grafiek";
 import "./VariantenAfdruk.css";
 
 /** Zoveel varianten naast de kolom Blad passen leesbaar op A4 staand. */
@@ -27,6 +28,11 @@ const PER_TABEL = 8;
  *
  * Rekent direct, zoals de afdruk elk blad direct rekent, met de vastgelegde antwoorden
  * van FEM Studio: op papier wordt niets gevraagd.
+ *
+ * Met `samenvatting` volgt onder de tabellen hoe het optimum gevonden is: per zoektocht
+ * een regel, de grafiek kosten tegen UC en bij het genetisch algoritme het verloop per
+ * generatie (grafiek.ts). Die komen uit de bewaarde zoektochten: op papier rekent er
+ * niets opnieuw.
  */
 export default function VariantenAfdruk({ ex }: { ex: Exemplaar }) {
   const { t, i18n } = useTranslation("beelden");
@@ -129,6 +135,92 @@ export default function VariantenAfdruk({ ex }: { ex: Exemplaar }) {
           </tbody>
         </table>
       ))}
+      {vs.samenvatting && <Samenvatting ex={ex} uitkomsten={uitkomsten} velden={velden} toon={toon} />}
     </div>
+  );
+}
+
+/** Een gevonden combinatie in woorden: "h = 375 mm, Betonklasse = C20/25". */
+function waardenTekst(velden: readonly VariantVeld[], waarden: Record<string, string>): string {
+  return Object.entries(waarden).map(([naam, w]) => {
+    const v = velden.find((x) => x.naam === naam);
+    if (!v) return `${naam} = ${w}`;
+    if (v.soort === "keuze") return `${v.label || v.toonNaam} = ${v.keuzes.find((k) => k.value === w)?.text ?? w}`;
+    return `${v.toonNaam} = ${w}${v.eenheid ? ` ${v.eenheid}` : ""}`;
+  }).join(", ");
+}
+
+/**
+ * De samenvatting onder de tabellen: per zoektocht hoe hij zocht en wat hij vond, de
+ * grafiek kosten tegen UC met het blad, de varianten en elke doorgerekende combinatie, en
+ * bij het genetisch algoritme het verloop. Elk deel is een eigen blok voor de verdeling
+ * over vellen. Zonder doel met een getal: niets.
+ */
+function Samenvatting({ ex, uitkomsten, velden, toon }: {
+  ex: Exemplaar;
+  uitkomsten: Map<string, VariantUitkomst | null>;
+  velden: VariantVeld[];
+  toon: (naam: string) => string;
+}) {
+  const { t, i18n } = useTranslation("beelden");
+  const taal = i18n.language;
+  const vs = ex.varianten!;
+  const blad = uitkomsten.get("");
+  const doel = doelVan(vs, blad);
+  if (!doel) return null;
+  const g = grafiekGegevens(vs, uitkomsten, doel, t("afdruk.varianten.blad"));
+  const euro = blad?.teksten[doel]?.startsWith("€");
+  const doelNaam = toon(doel);
+  const yAs = euro ? `${doelNaam} [€]` : doelNaam;
+  const uc = (x: number | null) => (x === null ? "—" : ucTekst(x, taal));
+  const spreiding = spreidingSvg(g, {
+    titel: t("afdruk.varianten.grafiekTitel", { doel: doelNaam }),
+    xAs: t("afdruk.varianten.uc"),
+    yAs,
+    voldoet: t("afdruk.varianten.legendaVoldoet"),
+    voldoetNiet: t("afdruk.varianten.legendaVoldoetNiet"),
+    variant: t("afdruk.varianten.legendaVariant"),
+    optimum: t("afdruk.varianten.optimum"),
+    grens: t("afdruk.varianten.grens", { grens: ucTekst(g.grens, taal) }),
+  }, taal);
+  const zoektochten = vs.lijst.filter((v): v is Variant & { zoektocht: Zoektocht } => v.zoektocht?.doel === doel);
+  const regel = (v: Variant & { zoektocht: Zoektocht }) => {
+    const z = v.zoektocht;
+    const delen = [
+      z.methode === "genetisch"
+        ? t("afdruk.varianten.genetisch", { variant: v.naam, count: z.punten.length, generaties: Math.max(0, (z.generaties?.length ?? 1) - 1), zaad: z.zaad ?? 1 })
+        : t("afdruk.varianten.rooster", { variant: v.naam, count: z.punten.length }),
+    ];
+    const p = z.optimum !== undefined ? z.punten[z.optimum] : undefined;
+    delen.push(p && p.doel !== null
+      ? t("afdruk.varianten.gevonden", { waarden: waardenTekst(velden, p.waarden), doel: doelNaam, waarde: getalTekst(p.doel, taal, 2), uc: uc(p.uc) })
+      : t("afdruk.varianten.geenOptimum"));
+    if (z.afgebroken) delen.push(t("afdruk.varianten.afgebroken"));
+    return delen.join(" ");
+  };
+  return (
+    <>
+      <h4 className="print-varianten-kop2">{t("afdruk.varianten.samenvatting")}</h4>
+      {zoektochten.map((v) => <p key={v.id} className="print-varianten-regel">{regel(v)}</p>)}
+      {spreiding && (
+        <figure className="print-varianten-figuur">
+          <div dangerouslySetInnerHTML={{ __html: spreiding }} />
+          <figcaption>{t("afdruk.varianten.grafiekUitleg", { doel: doelNaam })}</figcaption>
+        </figure>
+      )}
+      {zoektochten.filter((v) => v.zoektocht.methode === "genetisch" && v.zoektocht.generaties?.length).map((v) => {
+        const svg = verloopSvg(v.zoektocht.generaties!, {
+          titel: t("afdruk.varianten.verloopTitel", { doel: doelNaam, variant: v.naam }),
+          xAs: t("afdruk.varianten.generatie"),
+          yAs: t("afdruk.varianten.besteDoel", { doel: yAs }),
+        }, taal);
+        return svg ? (
+          <figure key={v.id} className="print-varianten-figuur">
+            <div dangerouslySetInnerHTML={{ __html: svg }} />
+            <figcaption>{t("afdruk.varianten.verloopTitel", { doel: doelNaam, variant: v.naam })}</figcaption>
+          </figure>
+        ) : null;
+      })}
+    </>
   );
 }

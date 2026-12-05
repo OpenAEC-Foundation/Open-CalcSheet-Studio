@@ -327,6 +327,8 @@
     "femBlok": "plaatmodel, gerekend door Open FEM Studio",
     "femStaven": "staafwerk (ligger, portaal, kap), gerekend door Open FEM Studio",
     "femLigger": "ligger op steunpunten in een paar regels, met M, V en de doorbuiging; gerekend door Open FEM Studio",
+    "femBeeld": "beelden van een @fem-plaatmodel uit Open FEM Studio: per regel naam: wat; geval, combinatie of omhullende",
+    "beeld": "een beeld van het blad met zijn onderschrift: beeld(\"naam\") of beeld(\"naam\"; breedte in mm)",
     "fem": {
       "knoop": "knoop met een naam: knoop A: x; z",
       "staaf": "staaf tussen twee knopen, zonder naam s1, s2, …",
@@ -347,6 +349,8 @@
     "kernBlok": "rekentool van Open FEM Studio met geneste invoer; de uitkomst komt terug als getallen",
     "lastBlok": "lijnlast of puntlast: belastingen maal een breedte, oppervlak of lengte, opgeteld als blijvend (G) en veranderlijk (Q)",
     "lastUitkomst": "uitkomst van een lastblok",
+    "kostenBlok": "kosten: posten met een hoeveelheid uit het blad, een eenheid en een prijs, opgeteld tot een totaal in euro",
+    "kostenUitkomst": "totaal van een kostenblok, in euro",
     "iframeBlok": "externe pagina",
     "jsBlok": "JavaScript",
     "keuzelijst": "keuzelijst",
@@ -439,7 +443,15 @@
       "trilling": "UC trilling",
       "flens": "UC plaat (flens)",
       "lijmnaad": "UC lijmnaad",
-      "flensbreedte": "UC flensbreedte"
+      "flensbreedte": "UC flensbreedte",
+      "diameterDwars": "Diameter dwars",
+      "hartOpHartDwars": "H.o.h. dwars",
+      "Belastingen": "Belastingen",
+      "Toetsen": "Toetsen",
+      "Krachtsverdeling": "Krachtsverdeling",
+      "Paalreacties": "Paalreacties",
+      "Wapening": "Wapening",
+      "Paal": "Paal"
     }
   }
 }

@@ -271,6 +271,67 @@
   .mk-tegels { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* De normen van een module als labels, in de vorm van de chips in het hulppaneel
+   (.help-chip). Op een tegel een klik om op die norm te filteren; boven de lijst de
+   filter zelf. */
+.mk-norm-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  width: 100%;
+}
+
+.mk-norm-label {
+  padding: 0 6px;
+  border: 1px solid var(--theme-border-subtle);
+  border-radius: 999px;
+  background: var(--theme-accent-soft);
+  color: var(--theme-text-secondary);
+  font: inherit;
+  font-size: 10px;
+  line-height: 15px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.1s, border-color 0.1s;
+}
+
+.mk-norm-label:hover {
+  background: var(--theme-hover);
+  border-color: var(--theme-accent);
+}
+
+.mk-norm-label.actief,
+.mk-norm-label.actief:hover {
+  border-color: var(--theme-accent);
+  background: var(--theme-accent);
+  color: var(--theme-accent-text);
+  font-weight: 600;
+}
+
+.mk-norm-label.vast,
+.mk-norm-label.vast:hover {
+  border-color: var(--theme-border-subtle);
+  background: var(--theme-accent-soft);
+  cursor: default;
+}
+
+button.mk-norm-label:focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 1px;
+}
+
+.mk-norm-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 2px 0 4px;
+}
+
+.mk-norm-filter .mk-norm-label {
+  font-size: var(--oa-size-label);
+  line-height: 18px;
+}
+
 .mk-status {
   font-size: 10.5px;
   color: var(--theme-text-secondary);

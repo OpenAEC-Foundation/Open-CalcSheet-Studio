@@ -31,7 +31,7 @@ function foutcodes(t: McpToolDef): string[] {
   if (t.kind === "mutate" || t.kind === "file") codes.push("423");
   if (/^(project_new|project_open)$/.test(t.name)) codes.push("409");
   if (/evaluate|ifc/.test(t.name)) codes.push("422");
-  if (/^(project_open|project_save|project_save_as|recent_files|export_|library_|sheet_add_pdf|sheet_set_pdf|view_)/.test(t.name)) codes.push("501");
+  if (/^(project_open|project_save|project_save_as|recent_files|export_|library_|sheet_add_pdf|sheet_set_pdf|sheet_set_image|view_)/.test(t.name)) codes.push("501");
   return [...new Set(codes)].sort();
 }
 

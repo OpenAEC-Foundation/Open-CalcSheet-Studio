@@ -104,6 +104,12 @@ export default function VariantenPaneel({ ex }: { ex: Exemplaar }) {
           <input type="checkbox" checked={!!vs.opPapier} onChange={(e) => zet({ ...vs, opPapier: e.target.checked || undefined })} />
           {t("varianten.opPapier")}
         </label>
+        {vs.opPapier && (
+          <label className="var-vink">
+            <input type="checkbox" checked={!!vs.samenvatting} onChange={(e) => zet({ ...vs, samenvatting: e.target.checked || undefined })} />
+            {t("varianten.samenvatting")}
+          </label>
+        )}
         <span className="var-stand">{stand}</span>
       </div>
       <VariantenTabel
@@ -151,6 +157,8 @@ export default function VariantenPaneel({ ex }: { ex: Exemplaar }) {
           ex={ex}
           vs={vs}
           velden={velden}
+          uitkomsten={Object.keys(uitkomsten.blad.uitkomst?.getallen ?? {})}
+          toon={toon}
           onSluit={() => setDialoog(null)}
           onKlaar={(n, m) => {
             zet(n);

@@ -500,7 +500,27 @@ function kopplaatMoment() {
   return b.svg();
 }
 
+/** Staaldoorsnede op spanningen: een stuk H-profiel met de snede en het spanningsverloop ernaast. */
+function staalDoorsnede() {
+  const b = beeld();
+  const [L, x0, h, tf, tw, bf] = [-120, -20, 140, 20, 14, 124];
+  const [yv, xm] = [80, x0 + bf / 2];
+  b.schaduw(x0, L, bf, yv - L, 46);
+  b.blok(x0, L, 0, bf, yv - L, tf, LEI);
+  b.blok(xm - tw / 2, L, tf, tw, yv - L, h - 2 * tf, LEI);
+  b.blok(x0, L, h - tf, bf, yv - L, tf, LICHT);
+  // De snede: lichter, met de vier punten als kleine turkooise stippen.
+  const vorm = [[x0, 0], [x0 + bf, 0], [x0 + bf, tf], [xm + tw / 2, tf], [xm + tw / 2, h - tf], [x0 + bf, h - tf], [x0 + bf, h], [x0, h], [x0, h - tf], [xm - tw / 2, h - tf], [xm - tw / 2, tf], [x0, tf]];
+  b.vlak(vorm.map(([x, z]) => [x, yv, z]), PAPIER, LIJN, 1.2);
+  // Het spanningsverloop naast de snede: druk over de hele hoogte, groter boven (N met M).
+  const xa = x0 - 52;
+  b.vlak([[xa, yv, 0], [xa, yv, h], [xa - 66, yv, h], [xa - 18, yv, 0]], LEI.boven, LEI.rechts, 1.2);
+  b.lijn([[xa, yv, -8], [xa, yv, h + 8]], LIJN, 1.8);
+  return b.svg();
+}
+
 const BEELDEN = {
+  "staal-doorsnede": staalDoorsnede,
   "kopplaat-moment": kopplaatMoment,
   kolomvoetplaat,
   "ligger-dwarskracht": liggerDwarskracht,

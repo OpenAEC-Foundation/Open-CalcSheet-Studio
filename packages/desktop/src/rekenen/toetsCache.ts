@@ -105,6 +105,15 @@ export function zetVastgelegd(lijsten: readonly (Toetsingen | undefined)[]): voi
   if (veranderd) meld();
 }
 
+/**
+ * Het bewaarde verzoek bij een antwoord (bij een `@fem`-blok het rekenmodel van een geval),
+ * uit deze sessie of vastgelegd: daaruit maakt een `@fembeeld`-blok het model voor de
+ * beelden (rekenen/femBeelden.ts).
+ */
+export function vastgelegdVerzoek(hash: string): Record<string, unknown> | undefined {
+  return (sessieVast.get(hash) ?? vastgelegd.get(hash))?.verzoek;
+}
+
 /** Een ander project: de antwoorden van deze sessie gelden daar niet vanzelf. */
 export function wisSessie(): void {
   if (!sessie.size && !opnieuw.size) return;
