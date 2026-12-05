@@ -136,7 +136,8 @@
       "rapport-h5": "H5 Loads",
       "rapport-h6": "H6 Calculations",
       "rapport-voorblad": "Cover page",
-      "vloer-op-palen": "Pile-supported industrial floor (FEM)"
+      "vloer-op-palen": "Pile-supported industrial floor (FEM)",
+      "pons": "Punching shear (slab on column or pile)"
     }
   },
   "kiezer": {
@@ -171,6 +172,13 @@
     "publicatie": {
       "gepubliceerd": "Published — reviewed and released",
       "onuitgegeven": "Not published yet — not reviewed yet"
+    },
+    "normen": {
+      "kop": "Standards",
+      "alle": "All standards",
+      "filter": "Show only the modules to {{norm}}",
+      "wis": "Show all modules again",
+      "uitleg": "Standards this module uses"
     },
     "nenOverzicht": "NEN overview ↗",
     "normUitleg": "Worked calculations and source references; check the applicable edition and national annex.",

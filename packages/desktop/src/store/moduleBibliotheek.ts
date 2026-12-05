@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { getSetting, setSetting } from "../store";
 import { templates } from "../templates";
-import { modulesPerTemplate, type ModuleStatus } from "../components/calc/projectTree";
+import { modulesPerTemplate, normLabels, type ModuleStatus } from "../components/calc/projectTree";
 import i18next from "i18next";
 import { IN_WERKPLEK, nietInWerkplek } from "../werkplek/werkplek";
 
@@ -77,6 +77,7 @@ function registreer(m: GeinstalleerdeModule) {
     namen: m.naam,
     status: m.status,
     categorie: modulesPerTemplate[m.id]?.categorie ?? m.categorie,
+    normen: normLabels(m.normen),
   };
 }
 

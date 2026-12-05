@@ -136,7 +136,8 @@
       "rapport-h5": "H5 Belastingen",
       "rapport-h6": "H6 Berekeningen",
       "rapport-voorblad": "Voorblad",
-      "vloer-op-palen": "Bedrijfsvloer op palen (FEM)"
+      "vloer-op-palen": "Bedrijfsvloer op palen (FEM)",
+      "pons": "Pons (plaat op kolom of paal)"
     }
   },
   "kiezer": {
@@ -171,6 +172,13 @@
     "publicatie": {
       "gepubliceerd": "Gepubliceerd — nagekeken en vrijgegeven",
       "onuitgegeven": "Nog niet gepubliceerd — nog niet nagekeken"
+    },
+    "normen": {
+      "kop": "Normen",
+      "alle": "Alle normen",
+      "filter": "Toon alleen de modules volgens {{norm}}",
+      "wis": "Toon weer alle modules",
+      "uitleg": "Normen die deze module gebruikt"
     },
     "nenOverzicht": "NEN-overzicht ↗",
     "normUitleg": "Rekenuitwerkingen en bronverwijzingen; controleer de geldende editie en nationale bijlage.",

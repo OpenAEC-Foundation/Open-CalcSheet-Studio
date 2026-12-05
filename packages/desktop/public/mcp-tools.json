@@ -206,7 +206,7 @@
   },
   {
     "name": "calcsheet_modules_list",
-    "description": "List the calculation modules and library sheets that can be added with sheet_add (templateId and name), including modules installed from the online module library. status: 'gereed' = checked against reference sheets, 'controleren' = verification present but not yet checked, 'raming' = quantity estimate only, 'concept' = input and drawing only. To start an empty sheet with your own calculation text, call sheet_add without templateId.",
+    "description": "List the calculation modules and library sheets that can be added with sheet_add (templateId and name), including modules installed from the online module library. status: 'gereed' = checked against reference sheets, 'controleren' = verification present but not yet checked, 'raming' = quantity estimate only, 'concept' = input and drawing only. standards: the standards the calculation text uses, one per entry (e.g. 'NEN-EN 1992-1-1'), with 'NB' when it uses the Dutch national annexes. To start an empty sheet with your own calculation text, call sheet_add without templateId.",
     "inputSchema": {
       "type": "object",
       "properties": {},

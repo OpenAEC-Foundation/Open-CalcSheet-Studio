@@ -136,7 +136,8 @@
       "rapport-h5": "H5 Apkrovos",
       "rapport-h6": "H6 Skaičiavimai",
       "rapport-voorblad": "Titulinis lapas",
-      "vloer-op-palen": "Pramoninės grindys ant polių (BEM)"
+      "vloer-op-palen": "Pramoninės grindys ant polių (BEM)",
+      "pons": "Prasispaudimas (plokštė ant kolonos arba polio)"
     }
   },
   "kiezer": {
@@ -171,6 +172,13 @@
     "publicatie": {
       "gepubliceerd": "Paskelbta – patikrinta ir išleista",
       "onuitgegeven": "Dar nepaskelbta – dar nepatikrinta"
+    },
+    "normen": {
+      "kop": "Standartai",
+      "alle": "Visi standartai",
+      "filter": "Rodyti tik modulius pagal {{norm}}",
+      "wis": "Vėl rodyti visus modulius",
+      "uitleg": "Standartai, kuriuos naudoja šis modulis"
     },
     "nenOverzicht": "NEN apžvalga ↗",
     "normUitleg": "Išsamūs skaičiavimai ir šaltinių nuorodos; patikrinkite galiojantį leidimą ir nacionalinį priedą.",

@@ -5,7 +5,7 @@
 import type { JsonSchema, McpBlad, McpContext, McpToolDef } from "../contracts.ts";
 import { BLAD_BEELD_MAX_AANTAL, BLAD_BEELD_NAAM, beeldInfo, maakBeeldData } from "@ifc-calc/core";
 import { projectScope } from "../../store/projectGegevens.ts";
-import { bibliotheek, moduleCatalogus, modulesPerTemplate, type TreeNode } from "../../components/calc/projectTree.ts";
+import { bibliotheek, moduleCatalogus, modulesPerTemplate, normLabels, type TreeNode } from "../../components/calc/projectTree.ts";
 import { isPdfBlad, base64Bytes, bladnaamVoor } from "../../store/pdfBijlage.ts";
 import { isLosBlad, isSpreadsheetBlad } from "../../store/spreadsheetBlad.ts";
 import { isMarkdownBlad } from "../../store/markdownBlad.ts";
@@ -58,6 +58,7 @@ export const BLADTOOLS: McpToolDef[] = [
     description:
       "List the calculation modules and library sheets that can be added with sheet_add (templateId and name), including modules installed from the online module library. " +
       "status: 'gereed' = checked against reference sheets, 'controleren' = verification present but not yet checked, 'raming' = quantity estimate only, 'concept' = input and drawing only. " +
+      "standards: the standards the calculation text uses, one per entry (e.g. 'NEN-EN 1992-1-1'), with 'NB' when it uses the Dutch national annexes. " +
       "To start an empty sheet with your own calculation text, call sheet_add without templateId.",
     inputSchema: objectSchema({}),
     annotations: LEZEN,
@@ -78,6 +79,8 @@ export const BLADTOOLS: McpToolDef[] = [
               kind: soort,
               ...(n.status ? { status: n.status } : {}),
               published: n.gepubliceerd === true,
+              // Een module uit de online bibliotheek brengt haar eigen normen mee (moduleBibliotheek.ts).
+              standards: normLabels(modulesPerTemplate[n.templateId]?.normen ?? n.normen),
               fromLibrary: n.templateId in geinstalleerd,
               available: ctx.omgeving.sjabloon(n.templateId) !== undefined,
             });
@@ -98,6 +101,7 @@ export const BLADTOOLS: McpToolDef[] = [
           kind: "module",
           ...(info.status ? { status: info.status } : {}),
           published: geinstalleerd[id]?.gepubliceerd === true,
+          standards: normLabels(info.normen),
           fromLibrary: id in geinstalleerd,
           available: ctx.omgeving.sjabloon(id) !== undefined,
         });
