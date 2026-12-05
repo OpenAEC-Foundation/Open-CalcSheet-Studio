@@ -124,7 +124,7 @@ export class FemModel {
 
   /**
    * De set met deze naam; werpt met de namen die er wel zijn. Een omhullende is ook een set:
-   * `max:UGT_1,UGT_2` (per knoop en grootheid de grootste), `min:…` (de kleinste) of
+   * `max:UGT_1|UGT_2` (per knoop en grootheid de grootste; een komma mag ook), `min:…` (de kleinste) of
    * `absmax:…` (de grootste in absolute waarde, met haar teken). Zonder namen na de dubbele
    * punt: alle combinaties. De reacties volgen dezelfde regel.
    */
@@ -139,7 +139,8 @@ export class FemModel {
     const m = /^(max|min|absmax):(.*)$/.exec(naam.trim());
     if (!m) return undefined;
     const soort = m[1] as 'max' | 'min' | 'absmax';
-    const namen = m[2].split(',').map((n) => n.trim()).filter(Boolean);
+    // Een komma wordt in de rekentaal een liggend streepje (V_b,0 is V_b_0); daarom ook | als scheiding.
+    const namen = m[2].split(/[,|]/).map((n) => n.trim()).filter(Boolean);
     const lijst = namen.length ? namen : [...this.sets.values()].filter((x) => x.soort === 'combinatie').map((x) => x.naam);
     const sets = lijst.map((n) => {
       const x = this.sets.get(n);
@@ -499,7 +500,7 @@ export function femSvg(model: FemModel, set: string, grootheid: string, breedte 
 export function femTrajectSvg(model: FemModel, set: string, breedte = 640, taal = 'nl'): string {
   const s = model.set(set);
   const m = model.m;
-  const k = kader(m, breedte, 26, 40);
+  const k = kader(m, breedte, 26, 46);
   const n = m.pl.length;
   // Ongeveer 26 kruisjes over de grootste breedte.
   const x0 = Math.min(...m.x), x1 = Math.max(...m.x), y0 = Math.min(...m.y), y1 = Math.max(...m.y);
@@ -539,10 +540,12 @@ export function femTrajectSvg(model: FemModel, set: string, breedte = 640, taal 
   };
   const kruisjes = punten.map((p) => lijn(p, p.t, p.m1) + lijn(p, p.t + Math.PI / 2, p.m2)).join('');
   const t = TRAJECT_TEKST[taal.split('-')[0]] ?? TRAJECT_TEKST.en;
-  const ly = k.hoogte - 22;
+  // De legenda: de twee kleuren op één regel, de schaal eronder (ook in een smal beeld leesbaar).
+  const ly = k.hoogte - 26;
+  const x2 = Math.max(150, k.breedte * 0.45);
   const legenda = `<line x1="20" y1="${f1(ly)}" x2="44" y2="${f1(ly)}" stroke="#1d4ed8" stroke-width="2"/><text x="50" y="${f1(ly + 4)}" font-size="10" fill="#334155">${t.onder}</text>`
-    + `<line x1="180" y1="${f1(ly)}" x2="204" y2="${f1(ly)}" stroke="#b91c1c" stroke-width="2"/><text x="210" y="${f1(ly + 4)}" font-size="10" fill="#334155">${t.boven}</text>`
-    + `<text x="${f1(k.breedte - 16)}" y="${f1(ly + 4)}" text-anchor="end" font-size="10" fill="#334155">${t.langste} ${getalTekst(grootste, taal)} kNm/m</text>`;
+    + `<line x1="${f1(x2)}" y1="${f1(ly)}" x2="${f1(x2 + 24)}" y2="${f1(ly)}" stroke="#b91c1c" stroke-width="2"/><text x="${f1(x2 + 30)}" y="${f1(ly + 4)}" font-size="10" fill="#334155">${t.boven}</text>`
+    + `<text x="20" y="${f1(ly + 18)}" font-size="10" fill="#334155">${t.langste} ${getalTekst(grootste, taal)} kNm/m</text>`;
   const titel = `<text x="${f1(k.breedte / 2)}" y="16" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e293b">${esc(model.naam)} · ${esc(s.naam)} · ${t.titel}</text>`;
   return `<svg class="calc-fem-beeld" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${k.breedte} ${f1(k.hoogte)}" width="100%" style="max-width:${k.breedte}px" font-family="sans-serif" role="img" aria-label="${esc(model.naam)} ${esc(s.naam)} ${t.titel}">`
     + titel + plaatRanden(m, k) + steunen(m, k) + kruisjes + legenda + '</svg>';

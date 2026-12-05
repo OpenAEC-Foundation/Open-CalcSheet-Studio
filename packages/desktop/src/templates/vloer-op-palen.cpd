@@ -546,43 +546,43 @@ G_n = ["EG"; "AFW"; "Q1"; "Q2"; "HT1"; "HT2"]
 G_t = ["eigen gewicht"; "afwerking (per 1 kN/m²)"; "veranderlijk, schaakbord 1 (per 1 kN/m²)"; "veranderlijk, schaakbord 2 (per 1 kN/m²)"; "heftruck in het veld"; "heftruck bij de paal"]
 n_g = if(heftruck ≥ 1; 6; 4)
 'De omhullende over alle UGT-combinaties (met de heftruck als die er is).
-c_U = if(heftruck ≥ 1; "UGT_vol,UGT_sb1,UGT_sb2,UGT_ht1,UGT_ht2"; "UGT_vol,UGT_sb1,UGT_sb2")
+kc_U = if(heftruck ≥ 1; "UGT_vol|UGT_sb1|UGT_sb2|UGT_ht1|UGT_ht2"; "UGT_vol|UGT_sb1|UGT_sb2")
 #show
 '<i class="ook-afdruk">Per belastinggeval de momenten m<sub>x</sub>, m<sub>y</sub> en m<sub>xy</sub> (kNm/m, positief is trek onder), de dwarskrachten v<sub>x</sub> en v<sub>y</sub> (kN/m) en de trajectoriën van de hoofdmomenten. Karakteristiek en zonder factoren; afwerking en veranderlijke belasting per 1 kN/m², zoals in het model (de combinaties schalen ze). Daarna de omhullende over de UGT-combinaties: per punt de grootste en de kleinste waarde, en voor m<sub>xy</sub>, v<sub>x</sub> en v<sub>y</sub> de grootste in absolute waarde.</i>
 #for i = 1 : n_g
 #hide
-g_i = take(i; G_n)
-u_1 = fem_svg(vloer; g_i; "mx"; k_P)
-u_2 = fem_svg(vloer; g_i; "my"; k_P)
-u_3 = fem_svg(vloer; g_i; "mxy"; k_P)
-u_4 = fem_traject(vloer; g_i; k_P)
-u_5 = fem_svg(vloer; g_i; "vx"; k_P)
-u_6 = fem_svg(vloer; g_i; "vy"; k_P)
+kg_n = take(i; G_n)
+kg_1 = fem_svg(vloer; kg_n; "mx"; k_P)
+kg_2 = fem_svg(vloer; kg_n; "my"; k_P)
+kg_3 = fem_svg(vloer; kg_n; "mxy"; k_P)
+kg_4 = fem_traject(vloer; kg_n; k_P)
+kg_5 = fem_svg(vloer; kg_n; "vx"; k_P)
+kg_6 = fem_svg(vloer; kg_n; "vy"; k_P)
 #show
-'<p class="ook-afdruk" style="margin:10px 0 2px; font-weight:700; break-after:avoid;">Belastinggeval 'g_i': 'take(i; G_t)'</p>
-'<svg class="dxf" viewbox="0 0 'k_P*2 + 20' 'k_Q'" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:'k_P*2 + 20'px;"><svg x="0" y="0" width="'k_P'" height="'k_Q'">'u_1'</svg><svg x="'k_P + 20'" y="0" width="'k_P'" height="'k_Q'">'u_2'</svg></svg>'
-'<svg class="dxf" viewbox="0 0 'k_P*2 + 20' 'k_Q'" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:'k_P*2 + 20'px;"><svg x="0" y="0" width="'k_P'" height="'k_Q'">'u_3'</svg><svg x="'k_P + 20'" y="0" width="'k_P'" height="'k_Q'">'u_4'</svg></svg>'
-'<svg class="dxf" viewbox="0 0 'k_P*2 + 20' 'k_Q'" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:'k_P*2 + 20'px;"><svg x="0" y="0" width="'k_P'" height="'k_Q'">'u_5'</svg><svg x="'k_P + 20'" y="0" width="'k_P'" height="'k_Q'">'u_6'</svg></svg>'
+'<p class="ook-afdruk" style="margin:10px 0 2px; font-weight:700; break-after:avoid;">Belastinggeval 'kg_n': 'take(i; G_t)'</p>
+'<svg class="dxf" viewbox="0 0 'k_P*2 + 20' 'k_Q'" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:'k_P*2 + 20'px;"><svg x="0" y="0" width="'k_P'" height="'k_Q'">'kg_1'</svg><svg x="'k_P + 20'" y="0" width="'k_P'" height="'k_Q'">'kg_2'</svg></svg>'
+'<svg class="dxf" viewbox="0 0 'k_P*2 + 20' 'k_Q'" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:'k_P*2 + 20'px;"><svg x="0" y="0" width="'k_P'" height="'k_Q'">'kg_3'</svg><svg x="'k_P + 20'" y="0" width="'k_P'" height="'k_Q'">'kg_4'</svg></svg>'
+'<svg class="dxf" viewbox="0 0 'k_P*2 + 20' 'k_Q'" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:'k_P*2 + 20'px;"><svg x="0" y="0" width="'k_P'" height="'k_Q'">'kg_5'</svg><svg x="'k_P + 20'" y="0" width="'k_P'" height="'k_Q'">'kg_6'</svg></svg>'
 #loop
 #hide
-o_1 = fem_svg(vloer; concat("max:"; c_U); "mx"; k_P)
-o_2 = fem_svg(vloer; concat("min:"; c_U); "mx"; k_P)
-o_3 = fem_svg(vloer; concat("max:"; c_U); "my"; k_P)
-o_4 = fem_svg(vloer; concat("min:"; c_U); "my"; k_P)
-o_5 = fem_svg(vloer; concat("absmax:"; c_U); "mxy"; k_P)
-o_6 = fem_svg(vloer; concat("max:"; c_U); "w"; k_P)
-o_7 = fem_svg(vloer; concat("absmax:"; c_U); "vx"; k_P)
-o_8 = fem_svg(vloer; concat("absmax:"; c_U); "vy"; k_P)
-o_9 = fem_traject(vloer; "UGT_vol"; k_P)
-o_10 = fem_traject(vloer; if(heftruck ≥ 1; "UGT_ht1"; "UGT_sb1"); k_P)
+ko_1 = fem_svg(vloer; concat("max:"; kc_U); "mx"; k_P)
+ko_2 = fem_svg(vloer; concat("min:"; kc_U); "mx"; k_P)
+ko_3 = fem_svg(vloer; concat("max:"; kc_U); "my"; k_P)
+ko_4 = fem_svg(vloer; concat("min:"; kc_U); "my"; k_P)
+ko_5 = fem_svg(vloer; concat("absmax:"; kc_U); "mxy"; k_P)
+ko_6 = fem_svg(vloer; concat("max:"; kc_U); "w"; k_P)
+ko_7 = fem_svg(vloer; concat("absmax:"; kc_U); "vx"; k_P)
+ko_8 = fem_svg(vloer; concat("absmax:"; kc_U); "vy"; k_P)
+ko_9 = fem_traject(vloer; "UGT_vol"; k_P)
+ko_10 = fem_traject(vloer; if(heftruck ≥ 1; "UGT_ht1"; "UGT_sb1"); k_P)
 #show
 '<p class="ook-afdruk" style="margin:10px 0 2px; font-weight:700; break-after:avoid;">Omhullende over de UGT-combinaties</p>
-'<svg class="dxf" viewbox="0 0 'k_P*2 + 20' 'k_Q'" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:'k_P*2 + 20'px;"><svg x="0" y="0" width="'k_P'" height="'k_Q'">'o_1'</svg><svg x="'k_P + 20'" y="0" width="'k_P'" height="'k_Q'">'o_2'</svg></svg>'
-'<svg class="dxf" viewbox="0 0 'k_P*2 + 20' 'k_Q'" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:'k_P*2 + 20'px;"><svg x="0" y="0" width="'k_P'" height="'k_Q'">'o_3'</svg><svg x="'k_P + 20'" y="0" width="'k_P'" height="'k_Q'">'o_4'</svg></svg>'
-'<svg class="dxf" viewbox="0 0 'k_P*2 + 20' 'k_Q'" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:'k_P*2 + 20'px;"><svg x="0" y="0" width="'k_P'" height="'k_Q'">'o_5'</svg><svg x="'k_P + 20'" y="0" width="'k_P'" height="'k_Q'">'o_6'</svg></svg>'
-'<svg class="dxf" viewbox="0 0 'k_P*2 + 20' 'k_Q'" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:'k_P*2 + 20'px;"><svg x="0" y="0" width="'k_P'" height="'k_Q'">'o_7'</svg><svg x="'k_P + 20'" y="0" width="'k_P'" height="'k_Q'">'o_8'</svg></svg>'
+'<svg class="dxf" viewbox="0 0 'k_P*2 + 20' 'k_Q'" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:'k_P*2 + 20'px;"><svg x="0" y="0" width="'k_P'" height="'k_Q'">'ko_1'</svg><svg x="'k_P + 20'" y="0" width="'k_P'" height="'k_Q'">'ko_2'</svg></svg>'
+'<svg class="dxf" viewbox="0 0 'k_P*2 + 20' 'k_Q'" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:'k_P*2 + 20'px;"><svg x="0" y="0" width="'k_P'" height="'k_Q'">'ko_3'</svg><svg x="'k_P + 20'" y="0" width="'k_P'" height="'k_Q'">'ko_4'</svg></svg>'
+'<svg class="dxf" viewbox="0 0 'k_P*2 + 20' 'k_Q'" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:'k_P*2 + 20'px;"><svg x="0" y="0" width="'k_P'" height="'k_Q'">'ko_5'</svg><svg x="'k_P + 20'" y="0" width="'k_P'" height="'k_Q'">'ko_6'</svg></svg>'
+'<svg class="dxf" viewbox="0 0 'k_P*2 + 20' 'k_Q'" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:'k_P*2 + 20'px;"><svg x="0" y="0" width="'k_P'" height="'k_Q'">'ko_7'</svg><svg x="'k_P + 20'" y="0" width="'k_P'" height="'k_Q'">'ko_8'</svg></svg>'
 '<p class="ook-afdruk" style="margin:10px 0 2px; font-weight:700; break-after:avoid;">Trajectoriën bij volle belasting en 'if(heftruck ≥ 1; "met de heftruck in het veld"; "bij schaakbord 1")' (UGT)</p>
-'<svg class="dxf" viewbox="0 0 'k_P*2 + 20' 'k_Q'" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:'k_P*2 + 20'px;"><svg x="0" y="0" width="'k_P'" height="'k_Q'">'o_9'</svg><svg x="'k_P + 20'" y="0" width="'k_P'" height="'k_Q'">'o_10'</svg></svg>'
+'<svg class="dxf" viewbox="0 0 'k_P*2 + 20' 'k_Q'" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:'k_P*2 + 20'px;"><svg x="0" y="0" width="'k_P'" height="'k_Q'">'ko_9'</svg><svg x="'k_P + 20'" y="0" width="'k_P'" height="'k_Q'">'ko_10'</svg></svg>'
 #end if
 #end if
 
