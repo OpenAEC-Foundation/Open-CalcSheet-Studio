@@ -1,12 +1,13 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Modal from "../../Modal";
-import { MAX_ROOSTER, variantInvoer, zetGevonden, type Varianten, type Zoekbereik, type Zoekopdracht } from "../../../store/varianten";
-import { kandidaten, rooster, zoekKleinste, zoekLaagste } from "../../../rekenen/varianten";
+import { MAX_ROOSTER, variantInvoer, zetGevonden, zetZoektocht, type Varianten, type ZoekPunt, type Zoekbereik, type Zoekopdracht } from "../../../store/varianten";
+import { kandidaten, rooster, voldoetAan, zoekKleinste, zoekLaagste } from "../../../rekenen/varianten";
 import { rekenEenmalig } from "../../../rekenen/variantRekenen";
 import type { Exemplaar } from "../../../store/projectStore";
 import type { VariantVeld } from "./velden";
 import { ucTekst } from "../bladLezen";
+import GenetischDialoog from "./GenetischDialoog";
 
 const getal = (t: string) => Number(t.trim().replace(",", "."));
 
@@ -49,9 +50,12 @@ function BereikRegels({ veld, bereik, zet, dicht }: {
 /**
  * Optimaliseren: per variant de kleinste waarde van één veld waarmee het blad voldoet,
  * of met een doel de waarden waarmee het blad voldoet en die uitkomst het laagst is
- * (de kosten, het gewicht). Met een doel mag een tweede veld meezoeken. Alle gevonden
- * waarden komen in één stap in de tabel, ook na afbreken. Een variant zonder waarde die
- * voldoet, verandert niet en krijgt een melding.
+ * (de kosten, het gewicht). Met een doel mag een tweede veld meezoeken; elke combinatie
+ * komt met zijn uitkomst in de zoektocht van de variant, voor de grafiek op papier. Alle
+ * gevonden waarden komen in één stap in de tabel, ook na afbreken. Een variant zonder
+ * waarde die voldoet, verandert niet en krijgt een melding.
+ *
+ * Met de methode *Genetisch* zoeken veel velden tegelijk mee (GenetischDialoog.tsx).
  */
 export default function OptimaliseerDialoog({ ex, vs, velden, uitkomsten, toon, onKlaar, onSluit }: {
   ex: Exemplaar;
@@ -77,6 +81,7 @@ export default function OptimaliseerDialoog({ ex, vs, velden, uitkomsten, toon, 
   const [grens, setGrens] = useState(ucTekst(vorig?.grens ?? 1, i18n.language));
   const [voor, setVoor] = useState("alle");
   const [voortgang, setVoortgang] = useState<string | null>(null);
+  const [methode, setMethode] = useState<"rooster" | "genetisch">(vs.zoek?.methode === "genetisch" ? "genetisch" : "rooster");
   const afbreken = useRef(false);
 
   const veld = vindVeld(eerste.veld);
@@ -99,7 +104,8 @@ export default function OptimaliseerDialoog({ ex, vs, velden, uitkomsten, toon, 
   const start = async () => {
     if (!veld) return;
     afbreken.current = false;
-    let nieuw: Varianten = { ...vs, zoek };
+    // De instellingen van het genetisch algoritme blijven bewaard voor de volgende keer.
+    let nieuw: Varianten = { ...vs, zoek: { ...zoek, ...(vs.zoek?.genetisch ? { genetisch: vs.zoek.genetisch } : {}) } };
     // Het doel staat na het zoeken in de tabel: zo is te zien waarop gekozen is.
     if (doel && !nieuw.uitkomsten.includes(doel)) nieuw = { ...nieuw, uitkomsten: [...nieuw.uitkomsten, doel] };
     const meldingen: string[] = [];
@@ -120,18 +126,29 @@ export default function OptimaliseerDialoog({ ex, vs, velden, uitkomsten, toon, 
           grensGetal,
           () => afbreken.current,
         );
-        if ("waarde" in uit) nieuw = zetGevonden(nieuw, v.id, veld.naam, uit.waarde);
+        // Zonder doel is er geen grafiek: een oude zoektocht hoort niet meer bij de variant.
+        if ("waarde" in uit) nieuw = zetZoektocht(zetGevonden(nieuw, v.id, veld.naam, uit.waarde), v.id, undefined);
         else if ("geen" in uit) meldingen.push(t("varianten.geenWaarde", { variant: v.naam, van: tekst(veld, lijst[0]), tot: tekst(veld, lijst[lijst.length - 1]) }));
         continue;
       }
       let nr = 0;
+      // Elke doorgerekende combinatie, voor de grafiek op papier.
+      const punten: ZoekPunt[] = [];
       const uit = await zoekLaagste(
         combinaties,
         async (waarden) => {
           nr += 1;
           setVoortgang(t("varianten.zoektNr", { variant: v.naam, nr, totaal: combinaties.length }));
           const u = await rekenEenmalig(ex.id, { ...basis, ...waarden });
-          return u && !u.fout ? { resultaat: u.resultaat, getallen: u.getallen } : null;
+          const goed = u && !u.fout ? u : null;
+          const d = goed?.getallen[doel];
+          punten.push({
+            waarden,
+            uc: goed?.resultaat.uc ?? null,
+            doel: typeof d === "number" && Number.isFinite(d) ? d : null,
+            voldoet: !!goed && voldoetAan(goed.resultaat, grensGetal),
+          });
+          return goed ? { resultaat: goed.resultaat, getallen: goed.getallen } : null;
         },
         grensGetal,
         doel,
@@ -139,12 +156,35 @@ export default function OptimaliseerDialoog({ ex, vs, velden, uitkomsten, toon, 
       );
       if ("waarden" in uit) {
         for (const [naam, w] of Object.entries(uit.waarden)) nieuw = zetGevonden(nieuw, v.id, naam, w);
+        // Bij een gelijk doel wint de eerste combinatie, net als in zoekLaagste.
+        const optimum = punten.findIndex((p) => p.voldoet && p.doel === uit.doel);
+        nieuw = zetZoektocht(nieuw, v.id, {
+          methode: "rooster",
+          doel,
+          grens: grensGetal,
+          velden: Object.keys(combinaties[0] ?? {}),
+          punten,
+          ...(optimum >= 0 ? { optimum } : {}),
+        });
       } else if ("geenDoel" in uit) meldingen.push(t("varianten.geenDoel", { variant: v.naam, doel: toon(doel) }));
       else if ("geen" in uit) meldingen.push(t("varianten.geenCombinatie", { variant: v.naam }));
     }
     setVoortgang(null);
     onKlaar(nieuw, meldingen);
   };
+
+  const methodeKeuze = (
+    <label className="var-regel">
+      <span>{t("varianten.methode")}</span>
+      <select data-methode value={methode} disabled={bezig} onChange={(e) => setMethode(e.target.value === "genetisch" ? "genetisch" : "rooster")}>
+        <option value="rooster">{t("varianten.methodeRooster")}</option>
+        <option value="genetisch">{t("varianten.methodeGenetisch")}</option>
+      </select>
+    </label>
+  );
+  if (methode === "genetisch") {
+    return <GenetischDialoog ex={ex} vs={vs} velden={velden} uitkomsten={uitkomsten} toon={toon} methodeKeuze={methodeKeuze} onKlaar={onKlaar} onSluit={onSluit} />;
+  }
 
   const veldKeuzes = (zonder?: string) => velden.filter((v) => v.naam !== zonder).map((v) => <option key={v.naam} value={v.naam}>{v.toonNaam}{v.label ? ` — ${v.label}` : ""}</option>);
   const stand = bezig
@@ -167,6 +207,7 @@ export default function OptimaliseerDialoog({ ex, vs, velden, uitkomsten, toon, 
       }
     >
       <div className="var-dialoog">
+        {methodeKeuze}
         <p className="var-uitleg">{t(doel ? "varianten.optimaliseerUitlegDoel" : "varianten.optimaliseerUitleg")}</p>
         <label className="var-regel">
           <span>{t("varianten.doel")}</span>

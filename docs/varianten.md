@@ -30,7 +30,8 @@ tab **Varianten** (`components/calc/varianten/`).
     hun plaats;
   - *Optimaliseren…*;
   - *＋ Invoerveld* en *＋ Uitkomst*;
-  - het vinkje *In de afdruk en het rapport*;
+  - het vinkje *In de afdruk en het rapport*, en als dat aan staat *Met samenvatting en
+    grafiek*;
   - *Alle varianten weghalen*.
 - **Het menu van een variant:**
   - *Uitwerking bekijken*, alleen lezen, met het parametrische beeld;
@@ -61,6 +62,29 @@ hoogstens acht varianten; meer varianten krijgen een tweede tabel eronder. Elke 
 een eigen blok voor de verdeling over vellen: `print-varianten` is een wikkel in
 `paginering.ts`.
 
+### Samenvatting met grafiek
+
+Met het tweede vinkje *Met samenvatting en grafiek* (`Varianten.samenvatting`) komt onder
+de tabellen hoe het optimum gevonden is:
+
+- per variant met een zoektocht een regel: de methode, het aantal berekeningen, bij het
+  genetisch algoritme de generaties en de startwaarde, en wat gevonden is, met het doel
+  en de UC;
+- de grafiek **doel tegen de maatgevende UC**: elke doorgerekende combinatie als rondje,
+  het blad en elke variant als vierkantje met zijn naam. Gevuld voldoet, open voldoet
+  niet. De streeplijn is de grens van de UC; links ervan is licht getint. De ring is het
+  optimum: de laagste waarde van het doel die voldoet. Een UC boven drie keer de grens
+  staat op de rand;
+- bij het genetisch algoritme de grafiek **beste doel per generatie**: per generatie het
+  laagste doel dat tot dan voldoet, als trap.
+
+Het doel is dat van de laatste zoekopdracht; zonder zoekopdracht de eerste uitkomst in de
+tabel met een getal. Zonder doel is er geen samenvatting. De grafieken zijn inline SVG
+zonder bibliotheek (`grafiek.ts`), zwart en grijs met één accent; de vorm zegt wat de
+kleur zegt, zodat ze ook zwart-wit leesbaar zijn. De teksten volgen de taal van de app.
+Ze komen uit de bewaarde zoektochten: op papier rekent er niets opnieuw. Elke figuur is
+een eigen blok voor de verdeling over vellen.
+
 De afdruk rekent de varianten direct uit, met de vastgelegde antwoorden van FEM Studio.
 Op papier wordt niets gevraagd. Vóór het afdrukken toetst `werkToetsingenBij` ook de
 `@toets`-blokken van de varianten van een blad waarbij het vinkje aan staat.
@@ -75,9 +99,17 @@ van zijn blad.
 |---|---|
 | `velden` | de invoervelden die variëren, in de volgorde van de tabel |
 | `uitkomsten` | extra uitkomsten in de tabel, namen uit de uitwerking (`w_fin`) |
-| `lijst` | de varianten: `id`, `naam` (V1, V2, …), `waarden` en `gezocht` |
+| `lijst` | de varianten: `id`, `naam` (V1, V2, …), `waarden`, `gezocht` en `zoektocht` |
 | `opPapier` | de tabel in de afdruk en het rapport |
-| `zoek` | de laatste optimalisatie, voor de dialoog |
+| `samenvatting` | op papier ook de samenvatting met grafiek |
+| `zoek` | de laatste optimalisatie, voor de dialoog: ook de methode en de instellingen van het genetisch algoritme |
+
+De **zoektocht** van een variant is hoe optimaliseren op een doel hem vond: elke
+doorgerekende combinatie met haar UC, doel en oordeel, de index van het optimum en bij het
+genetisch algoritme het verloop per generatie en de startwaarde. Hoogstens
+`MAX_BEREKENINGEN` combinaties. Typt iemand zelf een andere waarde in de variant, of haalt
+hij een veld van de zoektocht uit de tabel, dan vervalt de zoektocht: hij hoort dan niet
+meer bij de variant.
 
 Een variant bewaart alleen zijn **eigen** waarden. Zijn invoer is die van het blad, met
 daaroverheen de eigen waarden van de velden in `velden` (`variantInvoer`). Een lege
@@ -141,7 +173,63 @@ een hoeveelheid (`zoekLaagste`). Het doel is een uitkomst van het blad die een g
 - Voldoet er geen combinatie, of heeft het doel daar geen getal, dan verandert de
   variant niet en staat er een melding.
 
-De zoekopdracht bewaart het doel en het tweede veld (`zoek.doel`, `zoek.tweede`).
+De zoekopdracht bewaart het doel en het tweede veld (`zoek.doel`, `zoek.tweede`). Elke
+doorgerekende combinatie komt in de zoektocht van de variant, voor de grafiek op papier.
+
+### Met het genetisch algoritme
+
+Bovenaan het venster staat de **methode**: *Rooster* is het zoeken hierboven, met één of
+twee velden. *Genetisch algoritme* zoekt met veel velden tegelijk, zoals bij de vloer op
+palen de paalafstanden, de vloerdikte, de wapening (diameters en h.o.h.) en de paalkop.
+Elke combinatie doorrekenen gaat dan niet meer: vijf velden met tien waarden zijn 100 000
+combinaties. Het algoritme (`rekenen/genetisch.ts`, `zoekGenetisch`) rekent er een deel
+van door en zoekt de laagste waarde van het **doel**, zoals het totaal `K` van een
+`@kosten`-blok, waarbij het blad voldoet. Een doel is hier verplicht.
+
+- **Velden.** Elk veld uit de tabel staat in het venster met een vinkje. Een getal krijgt
+  van–tot–stap (hoogstens 200 waarden), een keuzelijst een vinkje per keuze. Een veld dat
+  niet meezoekt, houdt de waarde van de variant.
+- **Instellingen.**
+  - *Populatie*: zoveel combinaties per generatie (standaard 20);
+  - *Generaties*: zoveel generaties na de beginpopulatie (15);
+  - *Mutatie*: de kans dat een veld van een kind verandert (0,15). Een getal schuift een
+    of twee stappen, een keuzelijst kiest een andere keuze;
+  - *Kruising*: de kans dat een kind per veld de waarde van de ene of de andere ouder
+    krijgt (0,8); anders is het een kopie van één ouder. Elke ouder is de beste van drie
+    willekeurige combinaties uit de generatie;
+  - *Elitisme*: zoveel beste combinaties gaan ongewijzigd door (2);
+  - *Startwaarde*: de toevalsgenerator begint hiermee. Dezelfde startwaarde, dezelfde
+    velden en hetzelfde blad geven dezelfde zoektocht, berekening voor berekening;
+  - *Hoogstens berekeningen* per variant (200, hoogstens 1000);
+  - de grens van de maatgevende UC en voor welke varianten.
+- **Straf.** Een combinatie die niet voldoet, wint nooit van een die wel voldoet, hoe
+  laag haar doel ook is (`vergelijk`). Onderling wint bij voldoen het laagste doel, en bij
+  niet voldoen de kleinste UC: zo zoekt het algoritme in een generatie zonder voldoende
+  combinatie naar de grens toe. Een blad dat niet doorrekent of een regel met een fout
+  heeft, telt als het slechtst.
+- **Niet dubbel.** Elke combinatie rekent hoogstens één keer: wat al gerekend is, komt uit
+  de bewaarde uitkomsten en telt niet mee. Een kind dat er al is, muteert eerst harder.
+  Is de hele zoekruimte gerekend, dan stopt het zoeken.
+- **Voortgang en afbreken.** Het venster toont de zoekruimte en het hoogste aantal
+  berekeningen vooraf, en tijdens het zoeken de generatie, het aantal berekeningen met een
+  balk en het beste tot dan. *Afbreken* stopt vóór de volgende berekening; de beste
+  combinatie tot dan komt in de variant.
+- **Het resultaat.** De waarden van de beste combinatie komen als eigen waarden met het
+  teken ⚙ in de variant, het doel komt als uitkomst in de tabel, en de zoektocht wordt
+  bewaard voor de samenvatting op papier. Er staat een melding met het doel, de UC en het
+  aantal berekeningen.
+
+Bladen met `@fem`, `@kern` of `@toets` rekenen via Open FEM Studio. Elke combinatie gaat
+daar door dezelfde rij als het rooster (`rekenEenmalig`): de worker rekent, de verzoeken
+gaan naar FEM Studio, en na het antwoord rekent het blad opnieuw. Eén berekening kan dan
+seconden duren; het venster zegt dat, en het aantal berekeningen is begrensd. Houd bij
+zo'n blad de populatie en het aantal berekeningen klein, en de bereiken ruim van stap.
+
+Een genetisch algoritme vindt niet gegarandeerd het optimum. Op het proefblad van
+`check-varianten.mjs` (drie velden, 1482 combinaties) vindt het met 300 berekeningen het
+optimum, en met tien startwaarden steeds een combinatie binnen 1 % ervan. Wil je zeker
+zijn, zoek dan daarna met het rooster rond de gevonden waarden, of reken met een andere
+startwaarde nog eens.
 
 De tweepaalspoer, de poer op drie of vier palen, de vloer op palen en de balklaag hebben
 een begroting met het totaal `K`: kies die als doel om de goedkoopste afmeting te vinden die
@@ -195,5 +283,7 @@ voor CI: zonder Open FEM Studio stopt ze.
 node scripts/check-varianten.mjs
 ```
 
-Het model, opslaan en openen, doorrekenen met een handberekening, optimaliseren en het
-bewaren van de antwoorden van FEM Studio.
+Het model, opslaan en openen, doorrekenen met een handberekening, optimaliseren, het
+genetisch algoritme op een blad met een bekende oplossing (het optimum, herhaalbaar,
+niets dubbel, niet voldoen wint nooit), het bewaren van de antwoorden van FEM Studio en
+de samenvatting op papier: een welgevormde SVG met de varianten en het optimum.

@@ -24,6 +24,44 @@ export interface Variant {
   waarden: Record<string, string>;
   /** De velden die optimaliseren heeft ingevuld (blauw ⚙), tot iemand ze zelf wijzigt. */
   gezocht?: string[];
+  /**
+   * Hoe optimaliseren op een doel deze variant vond: elke doorgerekende combinatie, voor
+   * de samenvatting met grafiek op papier. Vervalt zodra iemand de variant zelf wijzigt.
+   */
+  zoektocht?: Zoektocht;
+}
+
+/** Eén doorgerekende combinatie van een zoektocht. */
+export interface ZoekPunt {
+  /** De waarden van de velden die meezochten. */
+  waarden: Record<string, string>;
+  /** De maatgevende UC; `null` als het blad er geen gaf of niet doorrekende. */
+  uc: number | null;
+  /** Het doel, zoals de kosten `K`; `null` zonder getal. */
+  doel: number | null;
+  voldoet: boolean;
+  /** Bij het genetisch algoritme: de generatie waarin de combinatie voor het eerst kwam (0 is de beginpopulatie). */
+  generatie?: number;
+}
+
+/** Het verloop van optimaliseren op een doel, voor de samenvatting op papier. */
+export interface Zoektocht {
+  methode: "rooster" | "genetisch";
+  /** De uitkomst die zo laag mogelijk moest: een naam uit de uitwerking. */
+  doel: string;
+  grens: number;
+  /** De velden die meezochten, in de volgorde van de zoekopdracht. */
+  velden: string[];
+  /** Elke doorgerekende combinatie, in de volgorde van rekenen; hoogstens `MAX_BEREKENINGEN`. */
+  punten: ZoekPunt[];
+  /** De index in `punten` van de gekozen combinatie. */
+  optimum?: number;
+  /** Alleen bij het genetisch algoritme: per generatie het beste doel dat voldoet tot dan, en het aantal berekeningen tot dan. */
+  generaties?: { beste: number | null; berekeningen: number }[];
+  /** De startwaarde van de toevalsgenerator: met dezelfde waarde komt dezelfde zoektocht. */
+  zaad?: number;
+  /** Afgebroken voordat de zoektocht klaar was. */
+  afgebroken?: boolean;
 }
 
 /** De laatste optimalisatie: de dialoog stelt de volgende keer dezelfde waarden voor. */
@@ -42,6 +80,10 @@ export interface Zoekopdracht {
   doel?: string;
   /** Een tweede veld dat meezoekt; alleen bij een doel. */
   tweede?: Zoekbereik;
+  /** De methode: het rooster (elke combinatie van één of twee velden) of het genetisch algoritme. */
+  methode?: "rooster" | "genetisch";
+  /** De laatste instellingen van het genetisch algoritme, ook als nu het rooster gekozen is. */
+  genetisch?: GenetischeZoek;
 }
 
 /** Het bereik van een veld dat meezoekt: zoals `veld`, `van`, `tot` en `stap` van de zoekopdracht. */
@@ -50,6 +92,31 @@ export interface Zoekbereik {
   van: string;
   tot: string;
   stap?: string;
+  /** Bij een keuzelijst: de gekozen keuzes, in plaats van van–tot. */
+  keuzes?: string[];
+}
+
+/**
+ * Het genetisch algoritme (rekenen/genetisch.ts): veel velden tegelijk, elk met een
+ * bereik of een lijst keuzes, en een begrensd aantal berekeningen.
+ */
+export interface GenetischeZoek {
+  /** De velden die meezoeken, elk met zijn bereik. */
+  velden: Zoekbereik[];
+  /** Zoveel combinaties per generatie. */
+  populatie: number;
+  /** Zoveel generaties na de beginpopulatie. */
+  generaties: number;
+  /** De kans dat een veld van een kind een andere waarde krijgt, 0 tot 1. */
+  mutatie: number;
+  /** De kans dat een kind van twee ouders komt in plaats van een kopie van één, 0 tot 1. */
+  kruising: number;
+  /** Zoveel beste combinaties gaan ongewijzigd naar de volgende generatie. */
+  elite: number;
+  /** De startwaarde van de toevalsgenerator: dezelfde waarde geeft dezelfde zoektocht. */
+  zaad: number;
+  /** Hoogstens zoveel berekeningen per variant; een combinatie die al gerekend is, telt niet nog eens. */
+  maxBerekeningen: number;
 }
 
 export interface Varianten {
@@ -60,6 +127,8 @@ export interface Varianten {
   lijst: Variant[];
   /** De tabel in de afdruk en het rapport. */
   opPapier?: boolean;
+  /** Op papier ook een samenvatting met grafiek: de kosten tegen de UC en hoe het optimum gevonden is. */
+  samenvatting?: boolean;
   zoek?: Zoekopdracht;
 }
 
@@ -67,6 +136,21 @@ export interface Varianten {
 export const MAX_REEKS = 50;
 /** Zoveel combinaties van twee velden probeert optimaliseren hoogstens per variant. */
 export const MAX_ROOSTER = 400;
+/** Zoveel berekeningen doet het genetisch algoritme hoogstens per variant. */
+export const MAX_BEREKENINGEN = 1000;
+/** Zoveel waarden heeft een veld hoogstens in het genetisch algoritme. */
+export const MAX_GEN_WAARDEN = 200;
+
+/** De instellingen waarmee het genetisch algoritme begint. */
+export const GENETISCH_STANDAARD: Omit<GenetischeZoek, "velden"> = {
+  populatie: 20,
+  generaties: 15,
+  mutatie: 0.15,
+  kruising: 0.8,
+  elite: 2,
+  zaad: 1,
+  maxBerekeningen: 200,
+};
 
 let teller = 0;
 function nieuwId(): string {
@@ -102,7 +186,10 @@ export function variantInvoer(
   return uit;
 }
 
-/** Een variant met één veld anders; `gezocht` alleen als het veld door optimaliseren komt. */
+/**
+ * Een variant met één veld anders; `gezocht` alleen als het veld door optimaliseren komt.
+ * Een eigen wijziging laat de zoektocht vervallen: die hoort dan niet meer bij de variant.
+ */
 function metWaarde(v: Variant, veld: string, waarde: string, gezocht: boolean): Variant {
   const waarden = { ...v.waarden };
   if (waarde.trim() === "") delete waarden[veld];
@@ -111,6 +198,8 @@ function metWaarde(v: Variant, veld: string, waarde: string, gezocht: boolean): 
   if (gezocht && waarde.trim() !== "") tekens.push(veld);
   const uit: Variant = { id: v.id, naam: v.naam, waarden };
   if (tekens.length) uit.gezocht = tekens;
+  const zelfde = (v.waarden[veld] ?? "") === waarde;
+  if (v.zoektocht && (gezocht || zelfde)) uit.zoektocht = v.zoektocht;
   return uit;
 }
 
@@ -124,16 +213,33 @@ export function zetGevonden(vs: Varianten, variantId: string, veld: string, waar
   return { ...vs, lijst: vs.lijst.map((v) => (v.id === variantId ? metWaarde(v, veld, waarde, true) : v)) };
 }
 
-/** Andere velden laten variëren. Van een veld dat wegvalt, vervallen de eigen waarden. */
+/** De zoektocht die een variant vond, voor de samenvatting op papier; `undefined` haalt hem weg. */
+export function zetZoektocht(vs: Varianten, variantId: string, zoektocht: Zoektocht | undefined): Varianten {
+  return {
+    ...vs,
+    lijst: vs.lijst.map((v) => {
+      if (v.id !== variantId) return v;
+      const { zoektocht: _oud, ...rest } = v;
+      return zoektocht ? { ...rest, zoektocht } : rest;
+    }),
+  };
+}
+
+/**
+ * Andere velden laten variëren. Van een veld dat wegvalt, vervallen de eigen waarden, en
+ * een zoektocht waarin dat veld meezocht.
+ */
 export function zetVelden(vs: Varianten, velden: string[]): Varianten {
   const blijft = new Set(velden);
   const lijst = vs.lijst.map((v) => {
-    const weg = Object.keys(v.waarden).some((n) => !blijft.has(n)) || (v.gezocht ?? []).some((n) => !blijft.has(n));
+    const weg = Object.keys(v.waarden).some((n) => !blijft.has(n)) || (v.gezocht ?? []).some((n) => !blijft.has(n))
+      || (v.zoektocht?.velden ?? []).some((n) => !blijft.has(n));
     if (!weg) return v;
     const waarden = Object.fromEntries(Object.entries(v.waarden).filter(([n]) => blijft.has(n)));
     const gezocht = (v.gezocht ?? []).filter((n) => blijft.has(n));
     const uit: Variant = { id: v.id, naam: v.naam, waarden };
     if (gezocht.length) uit.gezocht = gezocht;
+    if (v.zoektocht && v.zoektocht.velden.every((n) => blijft.has(n))) uit.zoektocht = v.zoektocht;
     return uit;
   });
   return { ...vs, velden: [...velden], lijst };
@@ -194,6 +300,38 @@ export function reeksWaarden(van: number, tot: number, stap: number, max = MAX_R
 const isTekst = (x: unknown): x is string => typeof x === "string";
 const isObject = (x: unknown): x is Record<string, unknown> => !!x && typeof x === "object" && !Array.isArray(x);
 
+const isGetal = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x);
+/** Een geheel getal binnen de grenzen, of de standaard. */
+const geheel = (x: unknown, min: number, max: number, standaard: number) => (isGetal(x) ? Math.min(max, Math.max(min, Math.round(x))) : standaard);
+/** Een kans van 0 tot 1, of de standaard. */
+const kans = (x: unknown, standaard: number) => (isGetal(x) ? Math.min(1, Math.max(0, x)) : standaard);
+
+function leesBereik(x: unknown): Zoekbereik | undefined {
+  if (!isObject(x) || !isTekst(x.veld) || !isTekst(x.van) || !isTekst(x.tot)) return undefined;
+  const uit: Zoekbereik = { veld: x.veld, van: x.van, tot: x.tot, ...(isTekst(x.stap) ? { stap: x.stap } : {}) };
+  if (Array.isArray(x.keuzes)) uit.keuzes = x.keuzes.filter(isTekst);
+  return uit;
+}
+
+/** De instellingen van het genetisch algoritme, binnen hun grenzen; zonder velden: niets. */
+export function leesGenetisch(x: unknown): GenetischeZoek | undefined {
+  if (!isObject(x) || !Array.isArray(x.velden)) return undefined;
+  const velden: Zoekbereik[] = [];
+  for (const b of x.velden.map(leesBereik)) if (b && !velden.some((v) => v.veld === b.veld)) velden.push(b);
+  const s = GENETISCH_STANDAARD;
+  const populatie = geheel(x.populatie, 4, 200, s.populatie);
+  return {
+    velden,
+    populatie,
+    generaties: geheel(x.generaties, 1, 200, s.generaties),
+    mutatie: kans(x.mutatie, s.mutatie),
+    kruising: kans(x.kruising, s.kruising),
+    elite: geheel(x.elite, 0, populatie - 1, s.elite),
+    zaad: geheel(x.zaad, 0, 2 ** 31 - 1, s.zaad),
+    maxBerekeningen: geheel(x.maxBerekeningen, 1, MAX_BEREKENINGEN, s.maxBerekeningen),
+  };
+}
+
 function leesZoek(x: unknown): Zoekopdracht | undefined {
   if (!isObject(x) || !isTekst(x.veld) || !isTekst(x.van) || !isTekst(x.tot)) return undefined;
   const grens = typeof x.grens === "number" && Number.isFinite(x.grens) && x.grens > 0 ? x.grens : 1;
@@ -205,6 +343,39 @@ function leesZoek(x: unknown): Zoekopdracht | undefined {
       uit.tweede = { veld: t.veld, van: t.van, tot: t.tot, ...(isTekst(t.stap) ? { stap: t.stap } : {}) };
     }
   }
+  const genetisch = leesGenetisch(x.genetisch);
+  if (genetisch) uit.genetisch = genetisch;
+  if (x.methode === "genetisch" && genetisch) uit.methode = "genetisch";
+  return uit;
+}
+
+const getalOfNull = (x: unknown) => (isGetal(x) ? x : null);
+
+/** Een zoektocht van buiten de app: alleen bruikbare punten, hoogstens `MAX_BEREKENINGEN`. */
+export function leesZoektocht(x: unknown): Zoektocht | undefined {
+  if (!isObject(x) || !isTekst(x.doel) || !Array.isArray(x.punten)) return undefined;
+  const velden = Array.isArray(x.velden) ? x.velden.filter(isTekst) : [];
+  const punten: ZoekPunt[] = [];
+  for (const p of x.punten.slice(0, MAX_BEREKENINGEN)) {
+    if (!isObject(p) || !isObject(p.waarden)) continue;
+    const waarden = Object.fromEntries(Object.entries(p.waarden).filter((e): e is [string, string] => isTekst(e[1])));
+    const punt: ZoekPunt = { waarden, uc: getalOfNull(p.uc), doel: getalOfNull(p.doel), voldoet: p.voldoet === true };
+    if (isGetal(p.generatie)) punt.generatie = p.generatie;
+    punten.push(punt);
+  }
+  const uit: Zoektocht = {
+    methode: x.methode === "genetisch" ? "genetisch" : "rooster",
+    doel: x.doel,
+    grens: isGetal(x.grens) && x.grens > 0 ? x.grens : 1,
+    velden,
+    punten,
+  };
+  if (isGetal(x.optimum) && x.optimum >= 0 && x.optimum < punten.length) uit.optimum = x.optimum;
+  if (Array.isArray(x.generaties)) {
+    uit.generaties = x.generaties.filter(isObject).map((g) => ({ beste: getalOfNull(g.beste), berekeningen: isGetal(g.berekeningen) ? g.berekeningen : 0 }));
+  }
+  if (isGetal(x.zaad)) uit.zaad = x.zaad;
+  if (x.afgebroken === true) uit.afgebroken = true;
   return uit;
 }
 
@@ -230,11 +401,14 @@ export function leesVarianten(x: unknown): Varianten | undefined {
     const v: Variant = { id, naam, waarden };
     const gezocht = Array.isArray(r.gezocht) ? r.gezocht.filter(isTekst) : [];
     if (gezocht.length) v.gezocht = gezocht;
+    const zoektocht = leesZoektocht(r.zoektocht);
+    if (zoektocht) v.zoektocht = zoektocht;
     lijst.push(v);
   }
   if (velden.length === 0 && lijst.length === 0) return undefined;
   const uit: Varianten = { velden, uitkomsten, lijst };
   if (x.opPapier === true) uit.opPapier = true;
+  if (x.samenvatting === true) uit.samenvatting = true;
   const zoek = leesZoek(x.zoek);
   if (zoek) uit.zoek = zoek;
   return uit;
