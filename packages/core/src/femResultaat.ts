@@ -52,6 +52,12 @@ export class FemModel {
   /** Per knoop: per plaat uit het blok de plek van het paar. */
   private readonly paar = new Map<number, Map<number, number>>();
   readonly steunknopen: number[];
+  /**
+   * Wat een `@fembeeld`-blok nodig heeft om beelden van dit model te vragen
+   * (femBeeldBlok.ts): de gevallen met de hash van hun invoer, en de factoren van de
+   * combinaties in de volgorde van de gevallen. Zet femBlok.ts als het model gerekend is.
+   */
+  beeldBron?: { gevallen: string[]; hashes: string[]; combinaties: { naam: string; factoren: number[] }[] };
   /** Per veer en per lijnsteun: [plek in de steunknopen, deel van de reactie]. */
   readonly verenDeel: [number, number][][];
   readonly lijnenDeel: [number, number][][];

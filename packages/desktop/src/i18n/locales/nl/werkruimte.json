@@ -1380,6 +1380,11 @@
   "toets": {
     "geenDesktop": "Open FEM Studio werkt alleen in de desktop-app"
   },
+  "femBeeld": {
+    "geenDesktop": "Beelden uit Open FEM Studio zijn alleen in de desktop-app beschikbaar.",
+    "geenBeeld": "Open FEM Studio gaf geen beeld {{naam}}: {{reden}}",
+    "geenModel": "De uitkomsten van het model {{model}} zijn niet vastgelegd; reken het model eerst."
+  },
   "varianten": {
     "tab": "Varianten",
     "tabAantal": "Varianten ({{count}})",

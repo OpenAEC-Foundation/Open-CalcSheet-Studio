@@ -18,6 +18,8 @@ import { bouwJsBlok } from './jsBlok.js';
 import { celNaam, celVerwijzingTekst, leesCelVerwijzing, leesVerwijzing, verwijzingNaam, verwijzingenInMelding, type CelFout, type CelVerwijzing } from './verwijzing.js';
 import { parse } from './parser.js';
 import { includeMeldingTekst } from './include.js';
+import { beeldRegelHtml } from './bladBeeld.js';
+import { bouwFemBeeld } from './femBeeldBlok.js';
 import { plaatOplossing, plaatSamenvatting, plaatDoorbuiging, plaatSvg, type PlaatInvoer } from './plaat.js';
 import {
   liggerOplossing, liggerReacties, liggerOmhullende, liggerOmhullendeReacties, liggerExtremen,
@@ -1889,6 +1891,11 @@ function evaluateNodes(nodes: AstNode[], scope: Scope, selectValues: SelectValue
 
       case 'text':
         if (node.hidden) break;
+        if (node.beeld) {
+          // Een regel `beeld("naam")` (bladBeeld.ts): de figuur met de melding in de taal van de uitvoer.
+          result.push({ type: 'text', text: beeldRegelHtml(node.beeld, huidigeTaalCode), html: true });
+          break;
+        }
         if (node.includeMelding) {
           // Een melding bij een `#include` (include.ts), in de taal van de uitvoer.
           result.push({ type: 'text', text: includeMeldingTekst(node.includeMelding, huidigeTaalCode), includeMelding: node.includeMelding });
@@ -2254,6 +2261,11 @@ function evaluateNodes(nodes: AstNode[], scope: Scope, selectValues: SelectValue
         }));
         break;
       }
+
+      case 'fembeeld':
+        // Ook verborgen: de sleutels van de beelden gelden ook voor `beeld("naam")` elders.
+        result.push(bouwFemBeeld(node, { reken: (expr) => reken(expr, scope), scope, opties: stand.opties }));
+        break;
 
       case 'kern': {
         // Net als @toets en @fem: ook verborgen rekent het blok, en de teller van `per`

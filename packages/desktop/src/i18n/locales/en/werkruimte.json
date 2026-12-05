@@ -1380,6 +1380,11 @@
   "toets": {
     "geenDesktop": "Open FEM Studio only works in the desktop app"
   },
+  "femBeeld": {
+    "geenDesktop": "Images from Open FEM Studio are only available in the desktop app.",
+    "geenBeeld": "Open FEM Studio returned no image {{naam}}: {{reden}}",
+    "geenModel": "The results of the model {{model}} have not been stored; calculate the model first."
+  },
   "varianten": {
     "tab": "Variants",
     "tabAantal": "Variants ({{count}})",

@@ -144,6 +144,7 @@ bestand. De opbouw staat in [ifc-export.md](ifc-export.md).
 | Werkmap | `ocss::blad::xlsx` | bron |
 | Markdown-tekst, met de afbeeldingen die naast het bestand stonden | `ocss::blad::markdown` | bron |
 | Antwoorden van Open FEM Studio op `@toets`-blokken, met verzoek, datum en herkomst | `ocss::blad::toetsing` | bron |
+| Beelden van het blad op naam: PNG, JPEG of SVG als data-URL met base64, titel, bron (`fem-studio`, `api` of `gebruiker`), sleutel, datum en de versie van FEM Studio ([rekentaal.md](rekentaal.md#de-beelden-van-een-blad-beeld)) | `ocss::blad::beelden` | bron |
 | Varianten: andere invoer naast die van het blad ([varianten.md](varianten.md)) | `ocss::blad::varianten` | bron |
 | Toetsregistratie (vier ogen): controleur, datum, uitkomst, opmerkingen, vrijgave met sha256 | `ocss::blad::controle` | bron |
 | Bestanden op schijf die het blad met `#include` invoegt: sleutel, pad en een kopie van de laatst gelezen tekst ([rekentaal.md](rekentaal.md#include-van-een-bestand-op-schijf)) | `ocss::blad::includes` | bron |

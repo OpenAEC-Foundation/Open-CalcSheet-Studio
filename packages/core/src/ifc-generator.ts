@@ -12,6 +12,7 @@
  * boom op.
  */
 import type { EvaluatedNode, VastgelegdeToets } from './types.js';
+import type { BladBeeld } from './bladBeeld.js';
 import { bouwProjectIfcx } from './ifcx/document.js';
 import { bouwProjectStep } from './ifcx/step.js';
 import type { IfcxBestand, IfcxKnoop } from './ifcx/typen.js';
@@ -105,6 +106,8 @@ export interface IfcCalcSheet {
   energie?: Record<string, unknown>;
   /** De antwoorden van Open FEM Studio op de @toets-blokken, per hash van de invoer. */
   toetsingen?: Record<string, VastgelegdeToets>;
+  /** De beelden van het blad op naam (bladBeeld.ts): uit Open FEM Studio, van de API of van de gebruiker. */
+  beelden?: Record<string, BladBeeld>;
   /** Varianten van het blad: andere invoer naast het blad, met per variant alleen de eigen waarden. */
   varianten?: VariantenGegevens;
   /** De toetsregistratie (vier ogen) van het blad: controleur, datum, uitkomst, vrijgave met hash. */

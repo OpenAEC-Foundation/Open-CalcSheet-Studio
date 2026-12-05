@@ -109,6 +109,9 @@ de alleen-lezenstand.
 | `PUT /sheets/{id}/source` | `sheet_set_source` | wijzigen | **id**, **source** |
 | `PATCH /sheets/{id}/inputs` | `sheet_set_input` | wijzigen | **id**, name, value, values |
 | `PUT /sheets/{id}/pdf` | `sheet_set_pdf` | wijzigen | **id**, path, base64, fileName, force |
+| `PUT /sheets/{id}/images/{name}` | `sheet_set_image` | wijzigen | **id**, **name**, data, path, title |
+| `GET /sheets/{id}/images` | `sheet_get_images` | lezen | **id**, name, includeData |
+| `DELETE /sheets/{id}/images/{name}` | `sheet_remove_image` | wijzigen | **id**, **name** |
 | `PATCH /sheets/{id}` | `sheet_rename` | wijzigen | **id**, **name** |
 | `POST /sheets/{id}/duplicate` | `sheet_duplicate` | wijzigen | **id**, name |
 | `POST /sheets/{id}/move` | `sheet_move` | wijzigen | **id**, **direction**, steps |

@@ -586,6 +586,40 @@ ko_10 = fem_traject(vloer; if(heftruck ≥ 1; "UGT_ht1"; "UGT_sb1"); k_P)
 #end if
 #end if
 
+'<a id="vop-fembeelden"></a><span class="alleen-scherm"></span>
+@select fembeelden "Beelden uit Open FEM Studio"
+  niet tonen = 0
+  tonen = 1
+@end
+#if fembeelden ≡ 1
+#if gerekend ≡ 1
+# Beelden uit Open FEM Studio
+'<i class="ook-afdruk">Open FEM Studio tekent deze beelden uit hetzelfde model: de belastingen per belastinggeval in 3D (karakteristiek; afwerking en veranderlijke belasting per 1 kN/m²), de momenten m<sub>xx</sub>, m<sub>yy</sub> en m<sub>xy</sub> en de dwarskrachten v<sub>x</sub> en v<sub>y</sub> als omhullende over de UGT-combinaties (bovenaanzicht), en de vervorming onder de karakteristieke combinatie (BGT). Ze horen bij dit blad en gaan mee in het projectbestand; verandert het model, dan haalt de app ze opnieuw op.</i>
+#hide
+// De UGT-combinaties van de omhullende, met | ertussen: een komma wordt in de rekentaal een liggend streepje.
+fb_U = if(heftruck ≥ 1; "UGT_vol|UGT_sb1|UGT_sb2|UGT_ht1|UGT_ht2"; "UGT_vol|UGT_sb1|UGT_sb2")
+#show
+@fembeeld vloer
+  fb_last_EG: lasten; EG
+  fb_last_AFW: lasten; AFW
+  fb_last_Q1: lasten; Q1
+  fb_last_Q2: lasten; Q2
+  #if heftruck ≥ 1
+  fb_last_HT1: lasten; HT1
+  fb_last_HT2: lasten; HT2
+  #end if
+  fb_mxx_max: mxx; concat("max:"; fb_U)
+  fb_mxx_min: mxx; concat("min:"; fb_U)
+  fb_myy_max: myy; concat("max:"; fb_U)
+  fb_myy_min: myy; concat("min:"; fb_U)
+  fb_mxy: mxy; concat("absmax:"; fb_U)
+  fb_vx: vx; concat("absmax:"; fb_U)
+  fb_vy: vy; concat("absmax:"; fb_U)
+  fb_w_BGT: vervorming; BGT
+@end
+#end if
+#end if
+
 '<a id="vop-wapening"></a><span class="alleen-scherm"></span>
 # Wapening
 

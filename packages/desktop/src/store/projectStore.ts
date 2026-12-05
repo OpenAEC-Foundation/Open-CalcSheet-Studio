@@ -8,8 +8,10 @@ import {
   type ElementRef,
   type IfcxVreemd,
   type VastgelegdeToets,
+  type BladBeeld,
 } from "@ifc-calc/core";
 import { wisSessie, zetVastgelegd } from "../rekenen/toetsCache";
+import { wisBeeldSessie } from "../rekenen/femBeeldenOphalen";
 import { ruweEigenEenheden } from "./projectEenheden";
 import { projectTekstVan } from "./projectBlad";
 import { globaleSleutel } from "../rekenen/globalen";
@@ -183,6 +185,12 @@ export interface Exemplaar {
    * de invoer gelijk blijft. Ontbreekt bij een blad zonder toetsblok.
    */
   toetsingen?: Record<string, VastgelegdeToets>;
+  /**
+   * De beelden van dit blad op naam (core: bladBeeld.ts): uit Open FEM Studio (`@fembeeld`,
+   * rekenen/femBeelden.ts), van de API (`sheet_set_image`) of van de gebruiker. `beeld("naam")`
+   * zet er een op het blad. Ontbreekt bij een blad zonder beelden.
+   */
+  beelden?: Record<string, BladBeeld>;
   /**
    * Varianten van dit blad: dezelfde tekst met andere invoer, naast elkaar doorgerekend
    * (store/varianten.ts). Ontbreekt bij een blad zonder varianten.
@@ -417,6 +425,17 @@ interface ProjectState {
    * en na ongedaan maken legt de werkruimte ze opnieuw vast.
    */
   zetToetsingen: (id: string, bij: Record<string, VastgelegdeToets>) => void;
+  /**
+   * Eén beeld van een blad zetten of (met `undefined`) weghalen: de API en de gebruiker.
+   * Eén stap ongedaan maken.
+   */
+  zetBladBeeld: (id: string, naam: string, beeld: BladBeeld | undefined) => void;
+  /**
+   * Beelden uit Open FEM Studio bij een blad (rekenen/femBeelden.ts), naast of in plaats van
+   * wat er al was. Net als `zetToetsingen` geen stap in de geschiedenis: het is geen
+   * bewerking, en na ongedaan maken legt de werkruimte ze opnieuw vast.
+   */
+  zetFemBeelden: (id: string, bij: Record<string, BladBeeld>) => void;
 
   /**
    * De varianten van een blad (store/varianten.ts); `undefined` haalt ze weg. Eén stap
@@ -1180,6 +1199,32 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
       dirty: true,
     })),
 
+  zetBladBeeld: (id, naam, beeld) =>
+    set((s) => {
+      const ex = s.exemplaren.find((e) => e.id === id);
+      if (!ex || (!beeld && !ex.beelden?.[naam])) return s;
+      return {
+        ...metGeschiedenis(s, null),
+        exemplaren: s.exemplaren.map((e) => {
+          if (e.id !== id) return e;
+          const { [naam]: _oud, ...rest } = e.beelden ?? {};
+          const beelden = beeld ? { ...rest, [naam]: beeld } : rest;
+          const { beelden: _weg, ...zonder } = e;
+          return Object.keys(beelden).length ? { ...zonder, beelden } : zonder;
+        }),
+        dirty: true,
+      };
+    }),
+
+  zetFemBeelden: (id, bij) =>
+    set((s) => {
+      if (!Object.keys(bij).length || !s.exemplaren.some((e) => e.id === id)) return s;
+      return {
+        exemplaren: s.exemplaren.map((e) => (e.id === id ? { ...e, beelden: { ...e.beelden, ...bij } } : e)),
+        dirty: true,
+      };
+    }),
+
   zetVarianten: (id, varianten, sleutel) =>
     set((s) => {
       const ex = s.exemplaren.find((e) => e.id === id);
@@ -1459,6 +1504,7 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
 
   nieuwProject: () => {
     wisSessie();
+    wisBeeldSessie();
     // Het eenhedenstelsel uit Instellingen, tab Units; daarna hoort het bij het project.
     const gegevens = { ...nieuweGegevens(), eenheden: stelselVoorNieuw };
     set({
@@ -1485,6 +1531,7 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
   laadProject: (p) => {
     // Een antwoord uit een ander project mag een vastgelegd antwoord niet vanzelf vervangen.
     wisSessie();
+    wisBeeldSessie();
     // Zonder veld `land`: een oud project, dus Nederland (legeGegevens).
     const gegevens = { ...legeGegevens(), ...(p.gegevens ?? {}) };
     set({

@@ -452,6 +452,9 @@ export const vloerOpPalenEn: BladVertaling = {
     "Krachtsverdeling op papier": "Force distribution on paper",
     "uitgebreid: per belastinggeval, de omhullende en de trajectoriën": "extended: per load case, the envelope and the trajectories",
     "Krachtsverdeling per belastinggeval en omhullende": "Force distribution per load case and envelope",
+    "Beelden uit Open FEM Studio": "Images from Open FEM Studio",
+    "tonen": "show",
+    "Open FEM Studio tekent deze beelden uit hetzelfde model: de belastingen per belastinggeval in 3D (karakteristiek; afwerking en veranderlijke belasting per 1 kN/m²), de momenten m<sub>xx</sub>, m<sub>yy</sub> en m<sub>xy</sub> en de dwarskrachten v<sub>x</sub> en v<sub>y</sub> als omhullende over de UGT-combinaties (bovenaanzicht), en de vervorming onder de karakteristieke combinatie (BGT). Ze horen bij dit blad en gaan mee in het projectbestand; verandert het model, dan haalt de app ze opnieuw op": "Open FEM Studio draws these images from the same model: the loads per load case in 3D (characteristic; finishes and variable load per 1 kN/m²), the moments m<sub>xx</sub>, m<sub>yy</sub> and m<sub>xy</sub> and the shear forces v<sub>x</sub> and v<sub>y</sub> as the envelope over the ULS combinations (top view), and the deformation under the characteristic combination (SLS). They belong to this sheet and go into the project file; when the model changes, the app fetches them again",
     "eigen gewicht": "self-weight",
     "veranderlijk, schaakbord 1 (per 1 kN/m²)": "variable, chessboard 1 (per 1 kN/m²)",
     "veranderlijk, schaakbord 2 (per 1 kN/m²)": "variable, chessboard 2 (per 1 kN/m²)",
@@ -533,5 +536,6 @@ export const vloerOpPalenEn: BladVertaling = {
     R_fnl: "R_pnl",
     w_fnl: "w_pnl",
     ifc_geometrie: "ifc_geometry",
+    fembeelden: "fem_images",
   },
 };

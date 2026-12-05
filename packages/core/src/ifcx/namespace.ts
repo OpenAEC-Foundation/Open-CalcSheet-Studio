@@ -51,6 +51,7 @@ export const ATTR = {
   varianten: 'ocss::blad::varianten',
   controle: 'ocss::blad::controle',
   includes: 'ocss::blad::includes',
+  beelden: 'ocss::blad::beelden',
   // De bladsoorten van de extensie Requirements (docs/requirements.md).
   plan: 'ocss::blad::plan',
   oppervlakte: 'ocss::blad::oppervlakte',
@@ -376,6 +377,22 @@ export const OCSS_SCHEMAS: Record<string, IfcxSchema> = {
       tekst: TEKST,
       gelezenOp: TEKST,
       hash: TEKST,
+    })),
+  },
+  // De beelden van het blad (bladBeeld.ts): per naam een PNG, JPEG of SVG als data-URL met
+  // base64, waar het vandaan kwam, en bij een beeld uit Open FEM Studio de sleutel van het
+  // model en de view (femBeeldBlok.ts) en de versie van FEM Studio.
+  [ATTR.beelden]: {
+    value: lijst(object({
+      naam: TEKST,
+      data: TEKST,
+      bron: keuze('fem-studio', 'api', 'gebruiker'),
+      datum: TEKST,
+      titel: opt(TEKST),
+      sleutel: opt(TEKST),
+      versie: opt(TEKST),
+      breedtePx: opt(GEHEEL),
+      hoogtePx: opt(GEHEEL),
     })),
   },
   // ── Extensie Requirements (docs/requirements.md) ─────────────────────────────

@@ -10,6 +10,8 @@ import { voegIncludesIn, type IncludeMelding, type IncludeStaat } from './includ
 import { IFRAME_RE, leesIframe } from './iframeBlok.js';
 import { BRON_RE, bronHtml, leesBron } from './bronBlok.js';
 import { AANZICHT_RE, aanzichtHtml, leesAanzicht } from './aanzichtBlok.js';
+import { BEELD_RE, leesBeeldRegel } from './bladBeeld.js';
+import { FEM_BEELD_START_RE, leesFemBeeldBlok } from './femBeeldBlok.js';
 import { IFCX_RE, leesIfcxBlok } from './ifcxBlok.js';
 import { TOETS_START_RE, leesToetsBlok } from './toetsBlok.js';
 import { FEM_START_RE, leesFemBlok } from './femBlok.js';
@@ -1319,6 +1321,22 @@ function parseLines(
       continue;
     }
 
+    // Beelden van een FEM-model (`@fembeeld naam … @end`), gemaakt door FEM Studio (femBeeldBlok.ts).
+    const femBeeldMatch = trimmed.match(FEM_BEELD_START_RE);
+    if (femBeeldMatch) {
+      const blokRegels: string[] = [];
+      i++;
+      while (i < end && !BLOCK_END_RE.test(lines[i].trim())) {
+        blokRegels.push(lines[i]);
+        i++;
+      }
+      const blok = leesFemBeeldBlok(femBeeldMatch[1], blokRegels, normaliseer3d);
+      if (i >= end) blok.fouten.push('@fembeeld-blok zonder @end');
+      nodes.push(markHidden({ type: 'fembeeld', ...blok }, state));
+      if (i < end) i++;
+      continue;
+    }
+
     // FEM-blok (`@fem naam … @end`): een plaatmodel of staafwerk dat FEM Studio doorrekent (femBlok.ts).
     const femMatch = trimmed.match(FEM_START_RE);
     if (femMatch) {
@@ -1440,6 +1458,14 @@ function parseLines(
     const aanzichtMatch = trimmed.match(AANZICHT_RE);
     if (aanzichtMatch) {
       nodes.push(markHidden({ type: 'text', text: aanzichtHtml(leesAanzicht(aanzichtMatch[1] ?? '')), html: true }, state));
+      i++;
+      continue;
+    }
+
+    // beeld("vl_mxx"; 120) (bladBeeld.ts): een figuur die de app vult met het beeld van het blad.
+    const beeldMatch = trimmed.match(BEELD_RE);
+    if (beeldMatch) {
+      nodes.push(markHidden({ type: 'text', text: '', html: true, beeld: leesBeeldRegel(beeldMatch[1], beeldMatch[2]) }, state));
       i++;
       continue;
     }

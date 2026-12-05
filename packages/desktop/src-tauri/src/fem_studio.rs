@@ -132,6 +132,24 @@ pub async fn fem_studio_tools(app: AppHandle) -> Result<Value, String> {
     .map_err(|e| e.to_string())?
 }
 
+/// De beelden van een `@fembeeld`-blok: alleen `gui_status`, `gui_start_app` en
+/// `gui_render_views` (`BEELD_TOOLS` in de FEM-brug). Een aparte opdracht naast
+/// `fem_studio_aanroep`, die `gui_*` voor rekenbladen blijft weigeren: alleen de app roept
+/// deze aan (`rekenen/femBeelden.ts`), met een tool uit die kleine lijst. Een fout is
+/// `{melding, gestructureerd?}`.
+#[tauri::command]
+pub async fn fem_studio_beelden(app: AppHandle, tool: String, argumenten: Value) -> Result<Value, Value> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let proces = app
+            .state::<FemStudio>()
+            .proces_via(|| vind_server(&app))
+            .map_err(|m| json!({ "melding": m }))?;
+        proces.beeld_tool(&tool, argumenten)
+    })
+    .await
+    .map_err(|e| json!({ "melding": e.to_string() }))?
+}
+
 /// Eén toets of opzoeking (`tools/call`); alleen de reken- en opzoektools mogen.
 /// Een fout is `{melding, gestructureerd?}`.
 #[tauri::command]

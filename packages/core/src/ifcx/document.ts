@@ -31,6 +31,7 @@
 import type { ControleGegevens, ElementRef, GraafGegevens, IfcCalcSheet, IfcGenerationOptions, VariantenGegevens } from '../ifc-generator.js';
 import type { VastgelegdeToets } from '../types.js';
 import { leesVastgelegdeToetsingen } from '../toetsBlok.js';
+import { bladBeeldenVoorBestand, leesBladBeelden, type BladBeeld } from '../bladBeeld.js';
 import type { IfcxBestand, IfcxKnoop, IfcxSchema } from './typen.js';
 import { afgeleideProjectId, isUuid, leesProjectId, padVanElement, uuidVan } from './identiteit.js';
 import { ATTR, IFCX_VERSIE, OCSS_SCHEMAS, beschrijfWaarde, ifcKlasse, importsVoor, isGeimporteerd } from './namespace.js';
@@ -155,6 +156,8 @@ export interface IfcxGelezenBlad {
   controle?: ControleGegevens;
   /** `#include`-bestanden met hun bewaarde kopie; de app leest ze na (store/includes.ts). */
   includes?: unknown[];
+  /** De beelden van het blad, nagelezen (bladBeeld.ts). */
+  beelden?: Record<string, BladBeeld>;
   /** Requirements: het document van een plan-, oppervlakte-, PvE-, oplever-, quickscan-, Bbl- of energieblad. */
   plan?: Record<string, unknown>;
   oppervlakte?: Record<string, unknown>;
@@ -456,6 +459,8 @@ export function bouwProjectIfcx(invoer: IfcxProjectInvoer, opties: IfcGeneration
     if (blad.varianten) attributes[ATTR.varianten] = variantenAttribuut(blad.varianten);
     if (blad.controle && blad.controle.registraties.length > 0) attributes[ATTR.controle] = blad.controle;
     if (blad.includes && blad.includes.length > 0) attributes[ATTR.includes] = blad.includes;
+    const beelden = bladBeeldenVoorBestand(blad.beelden);
+    if (beelden) attributes[ATTR.beelden] = beelden;
     for (const veld of REQUIREMENTS_VELDEN) {
       const document = blad[veld];
       if (document) attributes[ATTR[veld]] = document;
@@ -846,6 +851,8 @@ export function leesProjectIfcx(doc: IfcxBestand): IfcxGelezenProject {
     const controle = a[ATTR.controle] as { registraties?: unknown } | undefined;
     if (controle && typeof controle === 'object' && Array.isArray(controle.registraties)) blad.controle = controle as ControleGegevens;
     if (Array.isArray(a[ATTR.includes])) blad.includes = a[ATTR.includes] as unknown[];
+    const beelden = leesBladBeelden(a[ATTR.beelden]);
+    if (beelden) blad.beelden = beelden;
     for (const veld of REQUIREMENTS_VELDEN) {
       const document = a[ATTR[veld]];
       if (document && typeof document === 'object' && !Array.isArray(document)) blad[veld] = document as Record<string, unknown>;

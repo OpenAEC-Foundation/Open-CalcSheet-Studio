@@ -46,6 +46,13 @@ export {
 export { iframeAdres, IFRAME_MIN_MM, IFRAME_MAX_MM, IFRAME_STANDAARD_MM } from './iframeBlok.js';
 export { BRON_RE, leesBron, bronHtml, bronPlek, type BronVerwijzing } from './bronBlok.js';
 export { AANZICHT_RE, AANZICHT_BREEDTE, leesAanzicht, aanzichtHtml, type AanzichtRegel } from './aanzichtBlok.js';
+export {
+  BEELD_RE, BEELD_BREEDTE, BLAD_BEELD_BRONNEN, BLAD_BEELD_MAX_AANTAL, BLAD_BEELD_MAX_BYTES, BLAD_BEELD_MIMES, BLAD_BEELD_NAAM,
+  base64Grootte, beeldInfo, beeldPlekHtml, beeldRegelHtml, beeldSoort, bladBeeldenVoorBestand, leesBeeldRegel, leesBladBeelden,
+  maakBeeldData, vulBladBeelden,
+  type BeeldMelding, type BladBeeld, type BladBeeldBron, type BladBeeldMime, type VulOpties,
+} from './bladBeeld.js';
+export { FEM_BEELD_START_RE, FEM_BEELD_TOOL, FEM_BEELD_TOOLS, FEM_BEELD_PX, leesFemBeeldBlok, bouwFemBeeld, renderFemBeeld, femBeeldArgumenten } from './femBeeldBlok.js';
 export { jsHost, JS_BIBLIOTHEKEN } from './jsBlok.js';
 export { leesIfcx, ifcxNaarScene, type IfcxElement, type IfcxGelezen } from './ifcxLezen.js';
 export {

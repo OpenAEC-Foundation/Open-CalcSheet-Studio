@@ -14,7 +14,7 @@
  */
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import i18next from "i18next";
-import { setAngleMode, type AngleMode, type EvalOpties, type IncludeStaat, type ToetsVerzoek } from "@ifc-calc/core";
+import { setAngleMode, type AngleMode, type EvalOpties, type EvaluatedFemBeeld, type IncludeStaat, type ToetsVerzoek } from "@ifc-calc/core";
 import { useProjectStore } from "../store/projectStore";
 import { evalOptiesVan } from "../store/projectEenheden";
 import { projectTekstVan } from "../store/projectBlad";
@@ -26,6 +26,7 @@ import { verwezenBladen, type VerwijsBlad } from "./verwijzingen";
 import { globaleSleutel } from "./globalen";
 import { metToetsingen } from "./toetsCache";
 import { kenFemStudio, legToetsingenVast, useToetsVersie, vraagToetsingen } from "./femToetsing";
+import { vraagFemBeelden } from "./femBeelden";
 
 export interface RekenVerzoek {
   sleutel: string;
@@ -57,6 +58,8 @@ export interface RekenAntwoord {
   verzoeken?: ToetsVerzoek[];
   /** De hashes van alle @toets-blokken, met of zonder antwoord. */
   toetsen?: string[];
+  /** De `@fembeeld`-blokken met een gerekend model (core: femBeeldBlok.ts); de app haalt hun beelden op. */
+  femBeelden?: EvaluatedFemBeeld[];
   /** De invoervelden die het blad nu toont, per kop (components/calc/invoer/velden.ts). */
   invoer?: BladInvoer;
   uitkomst: BladUitkomst | null;
@@ -90,7 +93,7 @@ function deWorker(): Worker {
   if (!worker) {
     worker = new Worker(new URL("./rekenWorker.ts", import.meta.url), { type: "module" });
     worker.onmessage = (e: MessageEvent<RekenAntwoord>) => {
-      const { sleutel, html, eenheden, uitkomst, verzoeken, toetsen, invoer } = e.data;
+      const { sleutel, html, eenheden, uitkomst, verzoeken, toetsen, invoer, femBeelden } = e.data;
       const blad = bezig?.blad;
       if (verzoeken?.length) void vraagToetsingen(verzoeken);
       uitkomsten.set(sleutel, { html, eenheden, uitkomst, invoer });
@@ -105,6 +108,8 @@ function deWorker(): Worker {
         kenFemStudio();
         if (blad) legToetsingenVast(blad, toetsen);
       }
+      // De beelden die een @fembeeld-blok mist, nu het model gerekend is (femBeelden.ts).
+      if (blad && femBeelden?.length) void vraagFemBeelden(blad, femBeelden);
     };
   }
   return worker;

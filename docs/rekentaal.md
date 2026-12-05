@@ -185,6 +185,7 @@ plaat van verschillende dikten, met veren, lijnsteunen en combinaties, rekent he
 - `@select var "Label" … @end` voor een keuzelijst, bijvoorbeeld een materiaal
 - `@bron #4 p. 57 "NEN-EN 1995-1-1, 6.1.7"` voor een verwijzing naar een pagina in een eigen PDF
 - `@aanzicht "Begane grond"` voor een bewaarde blik op het 3D-model van het project, als figuur op die plek
+- `beeld("vl_mxx")` voor een beeld uit de beelden van het blad, met zijn onderschrift; `@fembeeld` haalt beelden van een plaatmodel uit Open FEM Studio
 
 ## Een view uit het 3D-model: `@aanzicht`
 
@@ -216,6 +217,101 @@ plek in het blad, op het scherm en op papier:
 
 Zo haalt een rapport dat een rekenblad is zijn figuren uit het model: een toets van de
 regelgeving met de plattegrond erbij, of een berekening met het element in beeld.
+
+## De beelden van een blad: `beeld()`
+
+Een rekenblad heeft een eigen verzameling beelden op naam: een PNG, JPEG of SVG, met een
+onderschrift. Ze gaan mee in het projectbestand ([projectmodel.md](projectmodel.md),
+`ocss::blad::beelden`). Een beeld komt uit Open FEM Studio (`@fembeeld`, hieronder), van de
+API (`sheet_set_image`, [mcp.md](mcp.md)) of van de gebruiker. De regel `beeld` zet er een
+op het blad, op het scherm en op papier:
+
+```text
+beeld("vl_mxx")
+beeld("schets"; 120)
+```
+
+- **De naam** staat tussen aanhalingstekens: letters, cijfers en `_`, niet beginnend met een
+  cijfer, ten hoogste 64 tekens. `image("…")` doet hetzelfde.
+- **De breedte** op papier in mm (30 tot 180, ook `12 cm`); zonder: de breedte van de tekst.
+- **Onderschrift:** de titel van het beeld; bij een beeld van een `@fembeeld`-blok de titel
+  van nu, in de taal van het blad, met de versie van FEM Studio erachter.
+- **Ontbreekt het beeld**, dan staat er een nette melding ("Beeld "vl_mxx" ontbreekt."); het
+  blad rekent gewoon verder. Een fout in de regel zelf is ook een melding op die plek.
+- **Verouderd:** een beeld uit FEM Studio heeft de sleutel van het model en de view waaruit
+  het kwam. Is het model sindsdien veranderd, dan staat het beeld er met de melding dat het
+  verouderd is, ook op papier, tot de app het nieuwe beeld heeft.
+- **Waar:** `packages/core/src/bladBeeld.ts` (de figuur, het nalezen en het invullen); de app
+  vult de figuur na het opschonen van de uitwerking (`rekenen/femBeelden.ts`), net als de
+  bronvermelding van `@bron`. Controle: `scripts/check-blad-beelden.mjs`.
+
+## Beelden uit Open FEM Studio: `@fembeeld`
+
+Het blok `@fembeeld` vraagt beelden van een `@fem`-plaatmodel aan Open FEM Studio: de
+belastingen in 3D, de vervorming, de reacties, of een uitkomst van de plaat in kleur
+(`w`, `mxx`, `myy`, `mxy`, `vx`, `vy`). Per regel één beeld:
+
+```text
+@fembeeld vloer
+  vl_last_G: lasten; G
+  #if heftruck ≥ 1
+  vl_last_HT: lasten; HT1
+  #end if
+  vl_mxx_max: mxx; max:UGT_1|UGT_2
+  vl_vx: vx; concat("absmax:"; kc_U); boven
+  vl_w: vervorming; BGT; iso; "Vervorming BGT"
+@end
+beeld("vl_mxx_max"; 120)
+```
+
+`naam: wat; bron [; aanzicht] [; "titel"]`:
+
+- **naam**: de naam van het beeld in het blad. Namen gelden per blad: kies een voorvoegsel
+  per blok.
+- **wat**: `lasten`, `vervorming`, `reacties`, of `w`, `mxx`, `myy`, `mxy`, `vx`, `vy`
+  (`mx` en `my` mogen ook). Engels: `loads`, `deformation`, `reactions`.
+- **bron**: een belastinggeval of combinatie van het model, of een omhullende over
+  combinaties: `max:`, `min:` of `absmax:` met de namen, gescheiden door `|`. Zonder namen
+  na de dubbele punt: alle combinaties. Een omhullende hoort bij een uitkomst van de plaat,
+  niet bij lasten of vervorming. Ook een uitdrukking die zo'n tekst geeft, zoals
+  `concat("max:"; kc_U)`. Gebruik `|` en geen komma: een komma wordt in de rekentaal een
+  liggend streepje.
+- **aanzicht**: `iso`, `boven`, `voor` of `zij` (`top`, `front`, `side`). Zonder: `iso` bij
+  lasten, vervorming en reacties, `boven` bij een uitkomst van de plaat.
+- **titel**: het onderschrift, tussen aanhalingstekens. Zonder: een onderschrift in de taal
+  van het blad, zoals "Moment m_xx [kNm/m] — omhullende (max) over UGT_1, UGT_2, bovenaanzicht".
+- `#if … #else … #end if` kiest regels, net als in een `@fem`-blok; `// …` is commentaar.
+
+Het blok rekent niets. Het gebruikt het model zoals het `@fem`-blok erboven het gerekend
+heeft; is dat er (nog) niet, dan staat er dat de beelden op het model wachten, en tonen de
+figuren wat het blad al heeft. Elk beeld krijgt een **sleutel**: de hash van de gevallen van
+het model (met hun invoer), de factoren van de combinaties die het beeld gebruikt en de view.
+Een andere last of maas geeft voor elk beeld een andere sleutel; een andere factor alleen
+voor de beelden die die combinatie gebruiken.
+
+**Ophalen.** In de werkruimte haalt de desktop-app de beelden die ontbreken of verouderd zijn
+op zodra het model gerekend is, en vóór het afdrukken: eerst `gui_start_app` (start de app van
+FEM Studio met stuurkanaal als hij nog niet draait), dan één `gui_render_views` per blok met
+alleen die beelden. Het model gaat mee als de invoer van `solve_open_fem_3d` zonder lasten,
+met per geval de lasten (`cases`), de gebruikte combinaties en de views. De beelden komen bij
+het blad, met bron `fem-studio`, de sleutel, de datum en de versie van FEM Studio. Wat deze
+sessie al ophaalde, komt na ongedaan maken uit de sessie terug. Gaat het mis, dan staat de
+melding op het scherm bij het beeld en vraagt de app het niet bij elke ronde opnieuw; de knop
+*Beelden opnieuw ophalen* onder het blok probeert het weer. Buiten de desktop-app (de
+browserversie, de controlescripts, de rekendienst) is er geen FEM Studio: dan staat er dat de
+beelden alleen in de desktop-app beschikbaar zijn.
+
+**Waarom apart.** `gui_render_views` werkt alleen in de draaiende app van FEM Studio. Een
+rekenblad (`@toets`, `@kern`, `@fem`) mag die app nooit aansturen: de FEM-brug weigert `gui_*`
+daar. De beelden gaan via een eigen opdracht (`fem_studio_beelden`) met een eigen, kleine
+lijst: `gui_status`, `gui_start_app` en `gui_render_views`. De tool en de argumenten komen
+niet uit de rekentekst maar van de app.
+
+**Waar:** `packages/core/src/femBeeldBlok.ts` (lezen, sleutels, argumenten, tonen); in de app
+`rekenen/femBeeldenOphalen.ts` (ophalen, zuiver) en `rekenen/femBeelden.ts` (de brug en de
+store); de brug in `src-tauri/fem-brug/src/lib.rs` (`BEELD_TOOLS`). Controle:
+`scripts/check-blad-beelden.mjs`, met een nagebootste FEM-brug en het schema van
+`gui_render_views` in `scripts/fixtures/fem/gui_render_views.schema.json`.
 
 ## Een normartikel in een eigen PDF: `@bron`
 

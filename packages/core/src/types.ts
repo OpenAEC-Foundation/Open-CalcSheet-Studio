@@ -37,6 +37,8 @@ export interface TextNode {
   inline?: boolean;
   /** Een melding bij een `#include` (include.ts); de rekenkern zet de tekst in de taal van de uitvoer. */
   includeMelding?: IncludeMelding;
+  /** Een regel `beeld("naam" [; breedte])` (bladBeeld.ts); de rekenkern zet de figuur in de taal van de uitvoer. */
+  beeld?: { naam: string; breedte: number | null; fout?: string };
 }
 
 export interface AssignmentNode {
@@ -401,6 +403,38 @@ export interface FemNode {
   scherm?: boolean;
 }
 
+/** Wat een regel van een `@fembeeld`-blok toont (femBeeldBlok.ts). */
+export type FemBeeldWat = 'lasten' | 'vervorming' | 'reacties' | 'w' | 'mxx' | 'myy' | 'mxy' | 'vx' | 'vy';
+/** Het aanzicht van een beeld uit FEM Studio. */
+export type FemBeeldAanzicht = 'iso' | 'top' | 'front' | 'side';
+
+/** Een regel van een `@fembeeld`-blok: `naam: wat; bron; aanzicht; "titel"`. */
+export interface FemBeeldRegel {
+  regel: number;
+  naam: string;
+  wat: FemBeeldWat;
+  /** Het geval, de combinatie of de omhullende (`max:UGT_1|UGT_2`), of een uitdrukking die er een als tekst geeft. */
+  bron?: string;
+  aanzicht?: FemBeeldAanzicht;
+  titel?: string;
+  /** De voorwaarden van de `#if`-takken waarin de regel staat: alle waar, dan telt hij. */
+  als?: string[];
+}
+
+/**
+ * Een `@fembeeld model … @end`-blok: de beelden die Open FEM Studio van een `@fem`-model
+ * maakt, voor de beelden van het blad (femBeeldBlok.ts, bladBeeld.ts).
+ */
+export interface FemBeeldNode {
+  type: 'fembeeld';
+  /** De naam van het `@fem`-model. */
+  model: string;
+  regels: FemBeeldRegel[];
+  fouten: string[];
+  hidden?: boolean;
+  scherm?: boolean;
+}
+
 /** Een deel van een pad in een `@kern`-blok: `samples[k]` is de naam `samples` met de index `k` (vanaf 1). */
 export interface KernPadDeel {
   naam: string;
@@ -504,6 +538,7 @@ export type AstNode =
   | EenheidDefNode
   | ToetsNode
   | FemNode
+  | FemBeeldNode
   | KernNode
   | LastNode
   | KostenNode;
@@ -1225,6 +1260,43 @@ export interface EvaluatedFem {
   scherm?: boolean;
 }
 
+/** Eén beeld van een doorgerekend `@fembeeld`-blok. */
+export interface FemBeeldView {
+  naam: string;
+  /** Het onderschrift, in de taal van het blad. */
+  titel: string;
+  /** De hash van het model, de gebruikte combinaties en de view: bij een ander model een ander beeld. */
+  sleutel?: string;
+  /** De view zoals `gui_render_views` hem krijgt (zonder titel: het onderschrift maakt CalcSheet). */
+  view?: Record<string, unknown>;
+  /** Wat er niet klopt aan de regel. */
+  fout?: string;
+}
+
+/** Een doorgerekend `@fembeeld`-blok. */
+export interface EvaluatedFemBeeld {
+  type: 'fembeeld';
+  model: string;
+  /** `nl` of `en`: de vaste woorden. */
+  taal: string;
+  /**
+   * `klaar`: het model is gerekend en elk beeld heeft zijn sleutel; `geen-model`: het
+   * `@fem`-model is er (nog) niet, de bewaarde beelden staan er zonder sleutel; `fout`: in
+   * het blok, met de reden in `melding`.
+   */
+  status: 'klaar' | 'geen-model' | 'fout';
+  melding?: string;
+  beelden: FemBeeldView[];
+  /** De gevallen van het model met de hash van hun invoer: daarmee zoekt de app de rekenmodellen op. */
+  gevallen?: { naam: string; hash: string }[];
+  /** De combinaties die de beelden gebruiken, met hun factoren (geen nullen). */
+  combinaties?: { name: string; factors: Record<string, number> }[];
+  /** Alleen in de modus `vragen`: de app haalt ontbrekende en verouderde beelden op. */
+  vragen?: boolean;
+  verborgen?: boolean;
+  scherm?: boolean;
+}
+
 /** Een doorgerekend `@kern`-blok. */
 export interface EvaluatedKern {
   type: 'kern';
@@ -1330,6 +1402,7 @@ export type EvaluatedNode =
   | EvaluatedGefUpload
   | EvaluatedToets
   | EvaluatedFem
+  | EvaluatedFemBeeld
   | EvaluatedKern
   | EvaluatedLast
   | EvaluatedKosten;

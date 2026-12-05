@@ -29,6 +29,7 @@ const FOLD_RULES: FoldRule[] = [
   { open: /^\s*@svg\b/, close: /^\s*@end\b/ },
   { open: /^\s*@3d\b/, close: /^\s*@end\b/ },
   { open: /^\s*@fem\b/, close: /^\s*@end\b/ },
+  { open: /^\s*@fembeeld\b/, close: /^\s*@end\b/ },
   { open: /^\s*@kern\b/, close: /^\s*@end\b/ },
   { open: /^\s*@last\b/, close: /^\s*@end\b/ },
   { open: /^\s*@kosten\b/, close: /^\s*@end\b/ },
@@ -372,6 +373,11 @@ const STATIC_COMPLETIONS: Aanvulling[] = [
   },
   { label: "@fem ligger", type: "namespace", sleutel: "femLigger", taal: "nl", apply: FEM_LIGGER.nl },
   { label: "@fem girder", type: "namespace", sleutel: "femLigger", taal: "en", apply: FEM_LIGGER.en },
+  {
+    label: "@fembeeld", type: "namespace", sleutel: "femBeeld",
+    apply: "@fembeeld vloer\n  vl_lasten: lasten; G\n  vl_mxx: mxx; max:UGT\n  vl_w: vervorming; UGT\n@end",
+  },
+  { label: "beeld(", type: "function", sleutel: "beeld", apply: "beeld(\"naam\")" },
   ...FEM_WOORDEN.flatMap(([nl, en]) => [
     { label: nl, type: "keyword" as const, sleutel: `fem.${nl}`, taal: "nl" as const },
     { label: en, type: "keyword" as const, sleutel: `fem.${nl}`, taal: "en" as const },

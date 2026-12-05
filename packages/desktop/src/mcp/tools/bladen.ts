@@ -3,6 +3,7 @@
  * volgorde, PDF-bladen, formules invoegen en losse teksten doorrekenen.
  */
 import type { JsonSchema, McpBlad, McpContext, McpToolDef } from "../contracts.ts";
+import { BLAD_BEELD_MAX_AANTAL, BLAD_BEELD_NAAM, beeldInfo, maakBeeldData } from "@ifc-calc/core";
 import { projectScope } from "../../store/projectGegevens.ts";
 import { bibliotheek, moduleCatalogus, modulesPerTemplate, type TreeNode } from "../../components/calc/projectTree.ts";
 import { isPdfBlad, base64Bytes, bladnaamVoor } from "../../store/pdfBijlage.ts";
@@ -22,6 +23,10 @@ import {
   kiesKeuze, korteNaam, objectSchema, ok, pdfUit, rekenBlad, resultaatJson, ruimUitkomstenOp, tekstOfGetal,
   veldenVan, vergeetBlad, zoekBlad,
 } from "./hulp.ts";
+
+/** `sheetId` mag ook, voor de beeldtools: dan is dat de id. */
+const metId = (args: Record<string, unknown>) =>
+  typeof args.id !== "string" && typeof args.sheetId === "string" ? { ...args, id: args.sheetId } : args;
 
 /** Een blad in een lijst: id, naam, soort, en de UC als die bekend is. */
 function bladRegel(b: McpBlad, actief: string, module: string | null, r: ReturnType<typeof bekendeUitkomst>, error?: string): Record<string, unknown> {
@@ -384,6 +389,119 @@ export const BLADTOOLS: McpToolDef[] = [
       if ("fout" in gelezen) return gelezen.fout;
       ctx.omgeving.acties.zetPdf(gevonden.blad.id, gelezen.pdf);
       return ok({ id: gevonden.blad.id, name: gevonden.blad.naam, fileName: gelezen.pdf.bestandsnaam, bytes: base64Bytes(gelezen.pdf.data) });
+    },
+  },
+
+  {
+    name: "sheet_set_image",
+    kind: "mutate",
+    description:
+      "Put an image in the images of a sheet (PNG, JPEG or SVG, at most 8 MB, at most 64 images per sheet), under a name. " +
+      "The calculation text shows it with the line beeld(\"name\") or beeld(\"name\"; 120) (width in mm on paper), with the title as caption. " +
+      "Pass data (base64 or a data URL with base64) or path (an image file on this computer, desktop app only). An image with the same name is replaced. " +
+      "Images from Open FEM Studio come from a @fembeeld block in the sheet; an image set here under such a name is replaced when the app fetches that view again.",
+    inputSchema: objectSchema({
+      id: idVerplicht,
+      sheetId: { type: "string", minLength: 1, description: "Alias of id." },
+      name: { type: "string", minLength: 1, description: "Name of the image (at most 64 characters): letters, digits and _, not starting with a digit (like a name in the calculation text)." },
+      data: { type: "string", minLength: 1, description: "The image as base64, or a data URL with base64 (data:image/png;base64,…)." },
+      path: { type: "string", minLength: 1, description: "Path of an image file on this computer (desktop app only)." },
+      title: { type: "string", description: "Caption under the image." },
+    }, ["name"]),
+    annotations: WIJZIGEN,
+    rest: [{ method: "PUT", path: "/sheets/{id}/images/{name}" }],
+    handler: async (args, ctx) => {
+      const gevonden = bladUit(metId(args), ctx, false);
+      if ("fout" in gevonden) return gevonden.fout;
+      const naam = String(args.name ?? "").trim();
+      if (!BLAD_BEELD_NAAM.test(naam)) return fout("VALIDATION", `"${naam}" is not a valid image name: letters, digits and _, not starting with a digit, at most 64 characters.`);
+      const pad = typeof args.path === "string" ? args.path : null;
+      const data = typeof args.data === "string" ? args.data : null;
+      if ((pad === null) === (data === null)) return fout("VALIDATION", "Pass either data or path.");
+      let invoer: string;
+      if (pad !== null) {
+        if (!ctx.omgeving.bestanden.beschikbaar()) return fout("NOT_AVAILABLE", "Reading a file by path only works in the desktop app; pass data instead.");
+        invoer = await ctx.omgeving.bestanden.leesBase64(pad);
+      } else invoer = data!;
+      const gemaakt = maakBeeldData(invoer);
+      if ("fout" in gemaakt) return fout("VALIDATION", gemaakt.fout);
+      const al = gevonden.blad.beelden ?? {};
+      if (!al[naam] && Object.keys(al).length >= BLAD_BEELD_MAX_AANTAL) {
+        return fout("VALIDATION", `Sheet "${gevonden.blad.naam}" already has ${BLAD_BEELD_MAX_AANTAL} images; remove one first (sheet_remove_image).`);
+      }
+      const titel = typeof args.title === "string" && args.title.trim() ? args.title.trim() : undefined;
+      ctx.omgeving.acties.zetBeeld(gevonden.blad.id, naam, {
+        data: gemaakt.data,
+        bron: "api",
+        datum: new Date().toISOString(),
+        ...(titel ? { titel } : {}),
+      });
+      return ok({ id: gevonden.blad.id, name: naam, title: titel ?? null, mime: gemaakt.mime, bytes: gemaakt.bytes, replaced: !!al[naam] });
+    },
+  },
+
+  {
+    name: "sheet_get_images",
+    kind: "read",
+    description:
+      "List the images of a sheet: name, title, type, size in bytes, source (fem-studio, api or user), the key of the model view it was made from, date and FEM Studio version. " +
+      "Without the image data, unless includeData=true (then data is a data URL with base64). name limits the list to one image.",
+    inputSchema: objectSchema({
+      id: idVerplicht,
+      sheetId: { type: "string", minLength: 1, description: "Alias of id." },
+      name: { type: "string", minLength: 1, description: "Only this image." },
+      includeData: { type: "boolean", description: "Also return the image itself as a data URL. Default false." },
+    }),
+    annotations: LEZEN,
+    rest: [{ method: "GET", path: "/sheets/{id}/images" }],
+    handler: (args, ctx) => {
+      const gevonden = bladUit(metId(args), ctx, false);
+      if ("fout" in gevonden) return gevonden.fout;
+      const beelden = gevonden.blad.beelden ?? {};
+      const naam = typeof args.name === "string" ? args.name : null;
+      if (naam !== null && !beelden[naam]) return fout("NOT_FOUND", `Sheet "${gevonden.blad.naam}" has no image "${naam}" (images: ${Object.keys(beelden).join(", ") || "none"}).`);
+      const metData = args.includeData === true;
+      const images = Object.keys(beelden).sort().filter((n) => naam === null || n === naam).map((n) => {
+        const b = beelden[n];
+        const info = beeldInfo(b.data);
+        return {
+          name: n,
+          title: b.titel ?? null,
+          mime: info.mime,
+          bytes: info.bytes,
+          source: b.bron === "gebruiker" ? "user" : b.bron,
+          key: b.sleutel ?? null,
+          date: b.datum || null,
+          femVersion: b.versie ?? null,
+          widthPx: b.breedtePx ?? null,
+          heightPx: b.hoogtePx ?? null,
+          ...(metData ? { data: b.data } : {}),
+        };
+      });
+      return ok({ id: gevonden.blad.id, name: gevonden.blad.naam, images });
+    },
+  },
+
+  {
+    name: "sheet_remove_image",
+    kind: "mutate",
+    description: "Remove an image from the images of a sheet. A beeld(\"name\") line in the text then shows that the image is missing; a @fembeeld block fetches its own images again.",
+    inputSchema: objectSchema({
+      id: idVerplicht,
+      sheetId: { type: "string", minLength: 1, description: "Alias of id." },
+      name: { type: "string", minLength: 1, description: "Name of the image." },
+    }, ["name"]),
+    annotations: WEG,
+    rest: [{ method: "DELETE", path: "/sheets/{id}/images/{name}" }],
+    handler: (args, ctx) => {
+      const gevonden = bladUit(metId(args), ctx, false);
+      if ("fout" in gevonden) return gevonden.fout;
+      const naam = String(args.name ?? "");
+      if (!gevonden.blad.beelden?.[naam]) {
+        return fout("NOT_FOUND", `Sheet "${gevonden.blad.naam}" has no image "${naam}" (images: ${Object.keys(gevonden.blad.beelden ?? {}).join(", ") || "none"}).`);
+      }
+      ctx.omgeving.acties.zetBeeld(gevonden.blad.id, naam, null);
+      return ok({ id: gevonden.blad.id, name: naam, removed: true });
     },
   },
 

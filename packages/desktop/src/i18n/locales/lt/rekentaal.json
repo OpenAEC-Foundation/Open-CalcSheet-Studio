@@ -354,6 +354,8 @@
     "variabele": "kintamasis",
     "femStaven": "strypinė sistema (sija, rėmas, stogas), skaičiuoja Open FEM Studio",
     "femLigger": "sija ant atramų keliomis eilutėmis, su M, V ir įlinkiu; skaičiuoja Open FEM Studio",
+    "femBeeld": "@fem plokštės modelio vaizdai iš Open FEM Studio: kiekvienoje eilutėje pavadinimas: kas; atvejis, derinys arba gaubtinė",
+    "beeld": "lapo vaizdas su paaiškinimu: beeld(\"pavadinimas\") arba beeld(\"pavadinimas\"; plotis mm)",
     "fem": {
       "knoop": "mazgas su pavadinimu: node A: x; z",
       "staaf": "strypas tarp dviejų mazgų; be pavadinimo – s1, s2, …",

@@ -1396,6 +1396,11 @@
   "toets": {
     "geenDesktop": "Open FEM Studio veikia tik darbalaukio programoje"
   },
+  "femBeeld": {
+    "geenDesktop": "Open FEM Studio vaizdai prieinami tik darbalaukio programoje.",
+    "geenBeeld": "Open FEM Studio negrąžino vaizdo {{naam}}: {{reden}}",
+    "geenModel": "Modelio {{model}} rezultatai neišsaugoti; pirmiausia apskaičiuokite modelį."
+  },
   "varianten": {
     "tab": "Variantai",
     "tabAantal": "Variantai ({{count}})",

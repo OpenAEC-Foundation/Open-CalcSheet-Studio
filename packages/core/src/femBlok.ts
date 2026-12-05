@@ -105,7 +105,7 @@ export const FEM_ENGELS: Readonly<Record<string, string>> = {
 };
 
 /** Splitst op `;` buiten haakjes en aanhalingstekens. */
-function splitsArgumenten(tekst: string): string[] {
+export function splitsArgumenten(tekst: string): string[] {
   const uit: string[] = [];
   let diepte = 0;
   let tekenreeks = false;
@@ -689,6 +689,7 @@ export function bouwFem(node: FemNode, r: FemRekenaar): EvaluatedFem {
   } catch (e) {
     return { ...metModel, status: 'fout', melding: melding(e), ...herkomst };
   }
+  femModel.beeldBron = { gevallen: invoer.gevallen.map((g) => g.naam), hashes, combinaties };
   const uitersten = [...femModel.sets.values()].map((s) => femModel.uitersten(s));
   zetVariabelen(node.naam, femModel, uitersten, r.scope);
   const verouderd = vragen ? goed.map((a) => verouderdVan(a, r.opties.fem)).find((v) => v) : undefined;

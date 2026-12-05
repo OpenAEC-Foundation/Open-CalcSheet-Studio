@@ -327,6 +327,8 @@
     "femBlok": "plaatmodel, gerekend door Open FEM Studio",
     "femStaven": "staafwerk (ligger, portaal, kap), gerekend door Open FEM Studio",
     "femLigger": "ligger op steunpunten in een paar regels, met M, V en de doorbuiging; gerekend door Open FEM Studio",
+    "femBeeld": "beelden van een @fem-plaatmodel uit Open FEM Studio: per regel naam: wat; geval, combinatie of omhullende",
+    "beeld": "een beeld van het blad met zijn onderschrift: beeld(\"naam\") of beeld(\"naam\"; breedte in mm)",
     "fem": {
       "knoop": "knoop met een naam: knoop A: x; z",
       "staaf": "staaf tussen twee knopen, zonder naam s1, s2, …",
