@@ -1397,6 +1397,7 @@
     "geenDesktop": "Open FEM Studio veikia tik darbalaukio programoje"
   },
   "femBeeld": {
+    "zonderKanaal": "Open FEM Studio jau veikia be valdymo kanalo. Įjunkite kanalą Open FEM Studio programoje: Nustatymai › DI asistentas (MCP), arba uždarykite Open FEM Studio, tada pasirinkite „Vaizdus gauti iš naujo“.",
     "geenDesktop": "Open FEM Studio vaizdai prieinami tik darbalaukio programoje.",
     "geenBeeld": "Open FEM Studio negrąžino vaizdo {{naam}}: {{reden}}",
     "geenModel": "Modelio {{model}} rezultatai neišsaugoti; pirmiausia apskaičiuokite modelį."

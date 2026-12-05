@@ -599,6 +599,8 @@
     "alleen": "Only: {{naam}}",
     "zoom": "Zoom",
     "afdrukken": "PDF / print…",
+    "femBeeldenOphalen": "Fetch images again",
+    "femBeeldenOphalenUitleg": "Fetches the images from Open FEM Studio for this sheet again",
     "sluiten": "Close",
     "paginaVan": "Page {{nummer}} of {{totaal}}",
     "voldoet": "OK",

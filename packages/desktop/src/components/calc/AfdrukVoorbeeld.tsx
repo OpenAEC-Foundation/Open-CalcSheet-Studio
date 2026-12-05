@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
+import { haalBeeldenOpnieuw, useHeeftFemBeelden } from "../../rekenen/femBeelden";
 import { useTranslation } from "react-i18next";
 import { vulKopVoet } from "../../rapport/kopVoet";
 import { HUISSTIJL_BRONNEN } from "../../rapport/model";
@@ -117,6 +118,8 @@ export default function AfdrukVoorbeeld({ ingebed }: {
   ingebed?: AfdrukSoort;
 } = {}) {
   const { t } = useTranslation("beelden");
+  const actiefBlad = useProjectStore((s) => s.activeId);
+  const metFemBeelden = useHeeftFemBeelden(actiefBlad);
   const uitdraai = useUitdraai();
   const { alleBladen, onderdeel, datum } = uitdraai;
   const gekozenSoort = usePrintStore((s) => s.soort);
@@ -637,6 +640,13 @@ export default function AfdrukVoorbeeld({ ingebed }: {
             ))}
           </select>
         </span>
+        {/* In het afdrukvoorbeeld staat de knop onder een @fembeeld-blok niet (die is alleen voor
+            het scherm): hier dezelfde vraag voor het blad dat openstaat (rekenen/femBeelden.ts). */}
+        {metFemBeelden && actiefBlad && (
+          <button type="button" title={t("afdruk.femBeeldenOphalenUitleg")} onClick={() => haalBeeldenOpnieuw(actiefBlad)}>
+            {t("afdruk.femBeeldenOphalen")}
+          </button>
+        )}
         <button className="av-primair" onClick={() => (ingebed ? afdrukken(null, ingebed) : markeerBlad ? afdrukken(null, "rapport") : afdrukken())}>{t("afdruk.afdrukken")}</button>
         {!ingebed && <button onClick={sluitVoorbeeld}>{t("afdruk.sluiten")}</button>}
       </div>

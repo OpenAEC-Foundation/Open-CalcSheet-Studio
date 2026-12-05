@@ -599,6 +599,8 @@
     "alleen": "Alleen: {{naam}}",
     "zoom": "Zoom",
     "afdrukken": "PDF / afdrukken…",
+    "femBeeldenOphalen": "Beelden opnieuw ophalen",
+    "femBeeldenOphalenUitleg": "Haalt de beelden uit Open FEM Studio van dit blad opnieuw op",
     "sluiten": "Sluiten",
     "paginaVan": "Pagina {{nummer}} van {{totaal}}",
     "voldoet": "voldoet",

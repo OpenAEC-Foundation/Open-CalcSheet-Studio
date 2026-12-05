@@ -289,15 +289,28 @@ het model (met hun invoer), de factoren van de combinaties die het beeld gebruik
 Een andere last of maas geeft voor elk beeld een andere sleutel; een andere factor alleen
 voor de beelden die die combinatie gebruiken.
 
-**Ophalen.** In de werkruimte haalt de desktop-app de beelden die ontbreken of verouderd zijn
-op zodra het model gerekend is, en vóór het afdrukken: eerst `gui_start_app` (start de app van
-FEM Studio met stuurkanaal als hij nog niet draait), dan één `gui_render_views` per blok met
-alleen die beelden. Het model gaat mee als de invoer van `solve_open_fem_3d` zonder lasten,
-met per geval de lasten (`cases`), de gebruikte combinaties en de views. De beelden komen bij
+**Ophalen.** De desktop-app haalt de beelden die ontbreken of verouderd zijn op zodra het
+model gerekend is, in elke weergave van het blad (ook visueel + uitvoer en het
+afdrukvoorbeeld, dat zelf alleen leest), en vóór het afdrukken. Het actieve blad rekent
+daarvoor in de werkruimte door met dezelfde sleutel als de uitwerking: geen extra rekenwerk,
+en bij snel typen alleen de laatste stand. Eerst `gui_start_app` met `render_only: true`: een
+eigen, onzichtbare app van FEM Studio alleen voor beelden, naast de FEM Studio die de
+gebruiker misschien open heeft (een oudere server zonder dat veld: dan zonder). Dan één
+`gui_render_views` per blok met alleen die beelden. Het model gaat mee als de invoer van
+`solve_open_fem_3d` zonder lasten, met per geval de lasten (`cases`), de gebruikte
+combinaties en de views. Een vlaklast op een rechthoek (of op een plaat met een naam) en
+een puntlast rekent het model als knooplasten; voor een beeld met lasten gaan ze daarnaast
+mee als vlak en punt (`cases[].displayLoads`, omlaag positief), zodat het beeld vlakken en
+punten tekent in plaats van honderden pijltjes. Een vlaklast op alle platen en het eigen
+gewicht blijven een gewone vlaklast. Die vlakken en punten tellen mee in de sleutel van een
+lastbeeld. De beelden komen bij
 het blad, met bron `fem-studio`, de sleutel, de datum en de versie van FEM Studio. Wat deze
 sessie al ophaalde, komt na ongedaan maken uit de sessie terug. Gaat het mis, dan staat de
 melding op het scherm bij het beeld en vraagt de app het niet bij elke ronde opnieuw; de knop
-*Beelden opnieuw ophalen* onder het blok probeert het weer. Buiten de desktop-app (de
+*Beelden opnieuw ophalen* onder het blok (in het afdrukvoorbeeld: in de balk bovenaan)
+probeert het weer. Draait de FEM Studio van de gebruiker al zonder stuurkanaal
+(`APP_DRAAIT_ZONDER_KANAAL`), dan zegt de melding wat te doen: het stuurkanaal aanzetten
+onder Instellingen › AI-assistent (MCP), of FEM Studio sluiten. Buiten de desktop-app (de
 browserversie, de controlescripts, de rekendienst) is er geen FEM Studio: dan staat er dat de
 beelden alleen in de desktop-app beschikbaar zijn.
 

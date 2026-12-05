@@ -1,4 +1,4 @@
-import { femParen, femSteunknopen } from './femNet.js';
+import { femParen, femSteunknopen, type FemWeergaveLast } from './femNet.js';
 import type { FemRekenmodel, FemUitersten, FemUitkomstCompact, Punt3D } from './types.js';
 
 /**
@@ -57,7 +57,13 @@ export class FemModel {
    * (femBeeldBlok.ts): de gevallen met de hash van hun invoer, en de factoren van de
    * combinaties in de volgorde van de gevallen. Zet femBlok.ts als het model gerekend is.
    */
-  beeldBron?: { gevallen: string[]; hashes: string[]; combinaties: { naam: string; factoren: number[] }[] };
+  beeldBron?: {
+    gevallen: string[];
+    hashes: string[];
+    combinaties: { naam: string; factoren: number[] }[];
+    /** Per geval de lasten zoals een beeld ze tekent (femNet.ts, femWeergaveLasten). */
+    weergave?: FemWeergaveLast[][];
+  };
   /** Per veer en per lijnsteun: [plek in de steunknopen, deel van de reactie]. */
   readonly verenDeel: [number, number][][];
   readonly lijnenDeel: [number, number][][];

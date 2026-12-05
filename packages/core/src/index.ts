@@ -52,6 +52,7 @@ export {
   maakBeeldData, vulBladBeelden,
   type BeeldMelding, type BladBeeld, type BladBeeldBron, type BladBeeldMime, type VulOpties,
 } from './bladBeeld.js';
+export { femWeergaveLasten, type FemWeergaveLast } from './femNet.js';
 export { FEM_BEELD_START_RE, FEM_BEELD_TOOL, FEM_BEELD_TOOLS, FEM_BEELD_PX, leesFemBeeldBlok, bouwFemBeeld, renderFemBeeld, femBeeldArgumenten } from './femBeeldBlok.js';
 export { jsHost, JS_BIBLIOTHEKEN } from './jsBlok.js';
 export { leesIfcx, ifcxNaarScene, type IfcxElement, type IfcxGelezen } from './ifcxLezen.js';

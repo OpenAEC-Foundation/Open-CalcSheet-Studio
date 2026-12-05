@@ -1,5 +1,5 @@
 import { math } from './eenheden.js';
-import { femArgumenten, femBewaar as femPlaatBewaar, femRekenmodel, femSomLast, maakFemNet, type FemGeval, type FemInvoer, type FemLast } from './femNet.js';
+import { femArgumenten, femBewaar as femPlaatBewaar, femRekenmodel, femSomLast, femWeergaveLasten, maakFemNet, type FemGeval, type FemInvoer, type FemLast } from './femNet.js';
 import { FemModel, femGrootheid, femModelSvg, femSvg } from './femResultaat.js';
 import { FEM_STAAF_GERESERVEERD, bouwFemStaven, isFemStaafwerk, renderFemStaven, wisFemStaven } from './femStaafBlok.js';
 import { FEM_STAVEN_TOOL, femStaafArgumenten, femStaafBewaar } from './femStaven.js';
@@ -689,7 +689,7 @@ export function bouwFem(node: FemNode, r: FemRekenaar): EvaluatedFem {
   } catch (e) {
     return { ...metModel, status: 'fout', melding: melding(e), ...herkomst };
   }
-  femModel.beeldBron = { gevallen: invoer.gevallen.map((g) => g.naam), hashes, combinaties };
+  femModel.beeldBron = { gevallen: invoer.gevallen.map((g) => g.naam), hashes, combinaties, weergave: invoer.gevallen.map(femWeergaveLasten) };
   const uitersten = [...femModel.sets.values()].map((s) => femModel.uitersten(s));
   zetVariabelen(node.naam, femModel, uitersten, r.scope);
   const verouderd = vragen ? goed.map((a) => verouderdVan(a, r.opties.fem)).find((v) => v) : undefined;

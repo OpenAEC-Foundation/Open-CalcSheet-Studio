@@ -1381,6 +1381,7 @@
     "geenDesktop": "Open FEM Studio only works in the desktop app"
   },
   "femBeeld": {
+    "zonderKanaal": "Open FEM Studio is already running without its control channel. Switch the channel on in Open FEM Studio under Settings › AI assistant (MCP), or close Open FEM Studio, then choose Fetch images again.",
     "geenDesktop": "Images from Open FEM Studio are only available in the desktop app.",
     "geenBeeld": "Open FEM Studio returned no image {{naam}}: {{reden}}",
     "geenModel": "The results of the model {{model}} have not been stored; calculate the model first."

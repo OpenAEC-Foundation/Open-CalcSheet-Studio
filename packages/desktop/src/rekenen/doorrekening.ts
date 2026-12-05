@@ -67,6 +67,8 @@ export interface RekenAntwoord {
 
 export interface Doorrekening {
   html: string;
+  /** De `@fembeeld`-blokken met een gerekend model; femBeelden.ts haalt hun beelden op. */
+  femBeelden?: EvaluatedFemBeeld[];
   eenheden?: CanvasUitwerking[];
   /** Ontbreekt als het blad niet doorrekende. */
   invoer?: BladInvoer;
@@ -96,7 +98,7 @@ function deWorker(): Worker {
       const { sleutel, html, eenheden, uitkomst, verzoeken, toetsen, invoer, femBeelden } = e.data;
       const blad = bezig?.blad;
       if (verzoeken?.length) void vraagToetsingen(verzoeken);
-      uitkomsten.set(sleutel, { html, eenheden, uitkomst, invoer });
+      uitkomsten.set(sleutel, { html, eenheden, uitkomst, invoer, ...(femBeelden?.length ? { femBeelden } : {}) });
       while (uitkomsten.size > BEWAARD) uitkomsten.delete(uitkomsten.keys().next().value!);
       bezig = null;
       const volgende = wachtend;

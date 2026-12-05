@@ -16,10 +16,14 @@
  *      argumenten van `gui_render_views` (het model zonder lasten, de lasten per geval,
  *      alleen de gebruikte combinaties, in het schema van `solve_open_fem_3d`), en
  *      verouderd na een wijziging van het model;
- *   4. ophalen met een nagebootste FEM-brug: eerst `gui_start_app`, dan alleen wat
+ *      de lasten zoals een beeld ze tekent (`displayLoads`: vlakken en punten in plaats
+ *      van knooplasten);
+ *   4. ophalen met een nagebootste FEM-brug: eerst `gui_start_app { render_only: true }`
+ *      (bij een oudere server zonder), dan alleen wat
  *      ontbreekt of verouderd is, de herkomst (bron, sleutel, versie), niets opnieuw zolang
  *      het beeld klopt, uit de sessie na ongedaan maken, een fout als melding zonder
- *      steeds opnieuw te vragen, de knop, buiten de desktop "niet beschikbaar";
+ *      steeds opnieuw te vragen, de knop, buiten de desktop "niet beschikbaar", en wat de
+ *      gebruiker kan doen als FEM Studio al zonder stuurkanaal draait;
  *   5. de drie tools van de API (sheet_set_image, sheet_get_images, sheet_remove_image):
  *      data, data-URL en pad, mime en grens, de naam, de lijst met en zonder bytes,
  *      ongedaan maken, niet opgeslagen, en de REST-routes;
@@ -254,6 +258,21 @@ const blokVan = (bron, records, opties = {}) =>
   meld(JSON.stringify(arg.cases.map((c) => [c.name, c.surfaceLoads.length, c.nodalLoads.length])) === '[["G",1,0],["Q",0,1]]', "cases: per geval zijn lasten", JSON.stringify(arg.cases.map((c) => [c.name, c.surfaceLoads.length, c.nodalLoads.length])));
   meld(JSON.stringify(arg.views.map((v) => v.name)) === '["pl_last","pl_m"]', "views: alleen de gevraagde");
   meld(JSON.stringify(arg.combinations.map((c) => c.name)) === '["U","U2"]', "combinations: alleen wat de gevraagde views gebruiken");
+  // De lasten zoals een beeld ze tekent: een vlaklast op een hele plaat blijft een vlaklast,
+  // een vlaklast op een rechthoek en een puntlast worden een vlak en een punt.
+  meld(arg.cases[0].displayLoads === undefined, "displayLoads: een vlaklast op de hele plaat blijft een gewone surfaceLoad");
+  meld(JSON.stringify(arg.cases[1].displayLoads) === '[{"kind":"point","x_m":1,"y_m":1,"fz_kn":5,"label":"5 kN"}]', "displayLoads: de puntlast als punt, omlaag positief", JSON.stringify(arg.cases[1].displayLoads));
+  meld(femBeeldArgumenten(blok, modellen, ["pl_m"]).cases.every((c) => !("displayLoads" in c)), "displayLoads alleen als een view de lasten toont");
+  const RECHT = MODEL("10 kN/m^2", "1.5", "").replace("    puntlast 5 kN; 1 m; 1 m", "    vlaklast 3 kN/m^2; 0.5 m; 0; 1 m; 2 m\n    puntlast 4 kN; 2 m; 2 m");
+  const blokR = blokVan(RECHT + "\n" + BLOK, nepAntwoorden(RECHT));
+  const argR = femBeeldArgumenten(blokR, blokR.gevallen.map((g) => nepAntwoorden(RECHT)[g.hash].verzoek), ["pl_lastQ"]);
+  const lastvlak = argR.cases[1].displayLoads;
+  meld(lastvlak?.length === 2 && lastvlak[0].kind === "area" && JSON.stringify(lastvlak[0].polygon_m) === "[[0.5,0],[1.5,0],[1.5,2],[0.5,2]]" && lastvlak[0].qz_kn_per_m2 === 3 && lastvlak[0].label === "3 kN/m²", "displayLoads: een vlaklast op een rechthoek als vlak met zijn hoekpunten", JSON.stringify(lastvlak));
+  meld(argR.cases[1].nodalLoads.length > 2, "rekenen blijft op de knooplasten", String(argR.cases[1].nodalLoads.length));
+  const alleenLast = (b, n) => b.beelden.find((x) => x.naam === n).sleutel;
+  const RECHT2 = RECHT.replace("vlaklast 3 kN/m^2; 0.5 m", "vlaklast 3 kN/m^2; 0.6 m");
+  const blokR2 = blokVan(RECHT2 + "\n" + BLOK, nepAntwoorden(RECHT2));
+  meld(alleenLast(blokR, "pl_lastQ") !== alleenLast(blokR2, "pl_lastQ"), "een ander lastvlak: een andere sleutel voor het lastbeeld");
   const schemaPad = join(hier, "fixtures/fem/solve_open_fem_3d.schema.json");
   if (existsSync(schemaPad)) {
     const schema = JSON.parse(readFileSync(schemaPad, "utf8"));
@@ -287,7 +306,7 @@ console.log("\n4. Ophalen bij FEM Studio (nagebootst)");
   const records = nepAntwoorden(MODEL());
   const blok = blokVan(MODEL() + "\n" + BLOK, records);
   const modelVan = (h) => records[h]?.verzoek;
-  const teksten = { geenDesktop: "niet beschikbaar buiten de desktop", geenBeeld: (n, r) => `geen beeld ${n}: ${r}`, geenModel: (m) => `geen model ${m}` };
+  const teksten = { geenDesktop: "niet beschikbaar buiten de desktop", geenBeeld: (n, r) => `geen beeld ${n}: ${r}`, geenModel: (m) => `geen model ${m}`, zonderKanaal: "zet het stuurkanaal aan" };
   const aanroepen = [];
   let antwoord = (tool, args) => (tool === "gui_start_app" ? { status: "draait" } : {
     versie: 1,
@@ -300,10 +319,14 @@ console.log("\n4. Ophalen bij FEM Studio (nagebootst)");
   const femVersie = async () => "2026.49.3";
   await ophalen.haalFemBeelden({ blokken: ophalen.verzamelFemBeelden([blok]), huidige: blad, modelVan, brug, leg, teksten, femVersie });
   meld(aanroepen[0]?.tool === "gui_start_app" && aanroepen[1]?.tool === "gui_render_views" && aanroepen.length === 2, "eerst gui_start_app, dan één gui_render_views voor het blok", aanroepen.map((a) => a.tool).join());
+  meld(aanroepen[0]?.args.render_only === true, "gui_start_app met render_only: een eigen app naast die van de gebruiker");
+  meld(aanroepen[1]?.args.cases[1].displayLoads?.[0]?.kind === "point", "het lastbeeld krijgt de puntlast als punt (displayLoads)");
   meld(aanroepen[1]?.args.views.length === 5 && aanroepen[1].args.cases.length === 2 && Array.isArray(aanroepen[1].args.combinations), "alle vijf beelden in één aanroep, met de gevallen en de combinaties");
   const renderSchema = join(hier, "fixtures/fem/gui_render_views.schema.json");
   if (existsSync(renderSchema)) {
-    const fouten = valideer(JSON.parse(readFileSync(renderSchema, "utf8")), aanroepen[1]?.args ?? {});
+    // Zonder displayLoads: dat veld komt in een nieuwere FEM Studio; deze fixture is van daarvoor.
+    const zonderWeergave = { ...aanroepen[1]?.args, cases: aanroepen[1]?.args.cases.map(({ displayLoads: _d, ...c }) => c) };
+    const fouten = valideer(JSON.parse(readFileSync(renderSchema, "utf8")), zonderWeergave);
     meld(fouten.length === 0, "de argumenten passen in het schema van gui_render_views (scripts/fixtures/fem/gui_render_views.schema.json)", fouten.slice(0, 4).join("; "));
   }
   const b = blad.pl_m;
@@ -354,6 +377,29 @@ console.log("\n4. Ophalen bij FEM Studio (nagebootst)");
   const geen = { roep: async () => { const e = new Error("no desktop app"); e.code = "geenDesktop"; throw e; } };
   await ophalen.haalFemBeelden({ blokken: [blok], huidige: {}, modelVan, brug: geen, leg: () => {}, teksten });
   meld(ophalen.beeldMeldingen()[sl[0]]?.tekst === "niet beschikbaar buiten de desktop", "buiten de desktop: netjes niet beschikbaar");
+
+  // Een oudere server kent render_only niet: dan zonder.
+  ophalen.wisBeeldSessie();
+  const oud = [];
+  const oudeBrug = {
+    roep: async (tool, args) => {
+      oud.push([tool, JSON.stringify(args).slice(0, 40)]);
+      if (tool === "gui_start_app" && args.render_only !== undefined) throw new Error("Invalid params: additional property render_only is not allowed");
+      if (tool === "gui_start_app") return {};
+      return { versie: 1, images: args.views.map((v) => ({ name: v.name, base64: PNG })), meldingen: [] };
+    },
+  };
+  const metOud = {};
+  await ophalen.haalFemBeelden({ blokken: [blok], huidige: {}, modelVan, brug: oudeBrug, leg: (bij) => Object.assign(metOud, bij), teksten });
+  meld(oud.length === 3 && oud[0][1].includes("render_only") && oud[1][1] === "{}" && Object.keys(metOud).length === 5, "een oudere server weigert render_only: opnieuw zonder, en de beelden komen", JSON.stringify(oud));
+
+  // FEM Studio van de gebruiker draait zonder stuurkanaal.
+  ophalen.wisBeeldSessie();
+  const kanaal = { roep: async (tool) => { if (tool === "gui_start_app") { const e = new Error("De app draait al"); e.gestructureerd = { error_code: "APP_DRAAIT_ZONDER_KANAAL" }; throw e; } return {}; } };
+  await ophalen.haalFemBeelden({ blokken: [blok], huidige: {}, modelVan, brug: kanaal, leg: () => {}, teksten });
+  meld(ophalen.beeldMeldingen()[sl[0]]?.tekst === "zet het stuurkanaal aan", "APP_DRAAIT_ZONDER_KANAAL: een melding met wat de gebruiker kan doen");
+  const i18n = (taal) => JSON.parse(readFileSync(join(hier, `../packages/desktop/src/i18n/locales/${taal}/werkruimte.json`), "utf8")).femBeeld?.zonderKanaal ?? "";
+  meld(["nl", "en", "lt"].every((t) => i18n(t).length > 40) && /stuurkanaal/.test(i18n("nl")) && /control channel/.test(i18n("en")), "die melding in het Nederlands, Engels en Litouws");
   ophalen.wisBeeldSessie();
   await ophalen.haalFemBeelden({ blokken: [blok], huidige: {}, modelVan: () => undefined, brug, leg: () => {}, teksten });
   meld(ophalen.beeldMeldingen()[sl[0]]?.tekst === "geen model pl", "zonder vastgelegd rekenmodel: een melding, geen aanroep");
@@ -495,6 +541,9 @@ console.log("\n7. De vloer op palen");
     meld(htmlEn.includes("Images from Open FEM Studio") && !htmlEn.includes("Beelden uit Open FEM Studio"), "de kop en de toelichting in het Engels");
     const modellen = nl.gevallen.map((g) => fixture.toetsingen[g.hash]?.verzoek);
     const arg = femBeeldArgumenten(nl, modellen);
+    const q1 = arg.cases.find((c) => c.name === "Q1");
+    meld(q1?.displayLoads?.length > 0 && q1.displayLoads.every((d) => d.kind === "area" && d.polygon_m.length === 4 && d.qz_kn_per_m2 === 1), "schaakbord Q1: de velden als lastvlakken van 1 kN/m², geen losse knooplasten", `${q1?.displayLoads?.length} vlakken`);
+    meld(!arg.cases.find((c) => c.name === "EG").displayLoads, "eigen gewicht: geen lastvlakken, een gewone vlaklast");
     meld(arg.cases.map((c) => c.name).join() === "EG,AFW,Q1,Q2,HT1,HT2" && arg.views.length === 12, "gui_render_views krijgt de zes gevallen van het blad en de twaalf views", arg.cases.map((c) => c.name).join());
     meld(arg.combinations.map((c) => c.name).join() === "UGT_vol,UGT_sb1,UGT_sb2,BGT", "en de combinaties die de views gebruiken", arg.combinations.map((c) => c.name).join());
     const heftruck = vlak(evaluate(parse(VLOER, PARSE), { ...waarden, heftruck: "1" }, SCOPE, { toetsModus: "vragen", toetsingen }));

@@ -269,10 +269,14 @@ export function bouwFemBeeld(node: FemBeeldNode, r: FemBeeldRekenaar): Evaluated
       // Een combinatie met alleen factoren 0 (een geval dat er nu niet is) heeft niets te tekenen.
       for (const c of eigen) if (!Object.keys(factoren.get(c) ?? {}).length) throw new Error(`de combinatie ${c} is nu overal 0`);
       for (const c of eigen) gebruikt.add(c);
+      // Een beeld met lasten tekent de lasten van de gevallen als vlakken en punten: die
+      // horen in de sleutel, zodat een ouder beeld met losse knooplasten verouderd is.
+      const metLasten = (view.show as Record<string, unknown>).loads === true;
       const sleutel = toetsHash(FEM_BEELD_TOOL, {
         gevallen: bron.gevallen.map((n, i) => [n, bron.hashes[i]]),
         combinaties: eigen.map((c) => [c, factoren.get(c)]),
         view,
+        ...(metLasten ? { displayLoads: bron.gevallen.map((n, i) => [n, bron.weergave?.[i] ?? []]) } : {}),
       });
       return { naam: g.naam, titel: g.titel ?? titelVan(g, k, taal), sleutel, view };
     } catch (e) {
@@ -283,7 +287,11 @@ export function bouwFemBeeld(node: FemBeeldNode, r: FemBeeldRekenaar): Evaluated
     ...basis,
     status: 'klaar',
     beelden,
-    gevallen: bron.gevallen.map((naam, i) => ({ naam, hash: bron.hashes[i] })),
+    gevallen: bron.gevallen.map((naam, i) => ({
+      naam,
+      hash: bron.hashes[i],
+      ...(bron.weergave?.[i]?.length ? { displayLoads: bron.weergave[i] as unknown as Record<string, unknown>[] } : {}),
+    })),
     combinaties: combinatieNamen.filter((c) => gebruikt.has(c)).map((c) => ({ name: c, factors: factoren.get(c)! })),
     ...(r.opties.toetsModus === 'vragen' ? { vragen: true } : {}),
   };
@@ -302,10 +310,14 @@ export function femBeeldArgumenten(node: EvaluatedFemBeeld, modellen: readonly F
   const views = node.beelden.filter((b) => b.view && b.sleutel && (!namen || namen.includes(b.naam)));
   const perGeval = modellen.map((m) => femArgumenten(m));
   const { surfaceLoads: _s, nodalLoads: _n, ...request } = perGeval[0];
+  // Een beeld met lasten tekent de vlakken en punten (`displayLoads`) in plaats van de
+  // knooplasten waarin een vlaklast op een rechthoek en een puntlast gerekend worden.
+  const metLasten = views.some((v) => (v.view!.show as Record<string, unknown> | undefined)?.loads === true);
   const cases = perGeval.map((a, i) => ({
     name: gevallen[i].naam,
     surfaceLoads: (a.surfaceLoads as unknown[] | undefined) ?? [],
     nodalLoads: (a.nodalLoads as unknown[] | undefined) ?? [],
+    ...(metLasten && gevallen[i].displayLoads?.length ? { displayLoads: gevallen[i].displayLoads } : {}),
   }));
   const nodig = new Set<string>();
   for (const v of views) {

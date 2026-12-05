@@ -1381,6 +1381,7 @@
     "geenDesktop": "Open FEM Studio werkt alleen in de desktop-app"
   },
   "femBeeld": {
+    "zonderKanaal": "Open FEM Studio draait al zonder stuurkanaal. Zet in Open FEM Studio onder Instellingen › AI-assistent (MCP) het stuurkanaal aan, of sluit Open FEM Studio, en kies daarna Beelden opnieuw ophalen.",
     "geenDesktop": "Beelden uit Open FEM Studio zijn alleen in de desktop-app beschikbaar.",
     "geenBeeld": "Open FEM Studio gaf geen beeld {{naam}}: {{reden}}",
     "geenModel": "De uitkomsten van het model {{model}} zijn niet vastgelegd; reken het model eerst."

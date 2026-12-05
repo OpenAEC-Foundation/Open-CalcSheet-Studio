@@ -8,8 +8,10 @@
  * `vragen`) geeft per beeld een sleutel, de hash van het model, de combinaties en de view.
  * Heeft het blad onder die naam geen beeld met die sleutel, dan ontbreekt het of is het
  * verouderd, en gaat het mee in één aanroep van `gui_render_views` per blok. Eerst
- * `gui_start_app`: die tool werkt alleen in de draaiende app van FEM Studio, en start die
- * met stuurkanaal als hij nog niet draait.
+ * `gui_start_app { render_only: true }`: `gui_render_views` werkt alleen in een draaiende
+ * app van FEM Studio, en `render_only` start daarvoor een eigen, onzichtbare app naast
+ * de FEM Studio die de gebruiker misschien open heeft. Kent een oudere server dat veld
+ * niet, dan zonder (`startApp`).
  *
  * Een beeld dat deze sessie al ophaalde, komt uit de sessie terug (na ongedaan maken, of
  * bij een ander blad met hetzelfde model). Een fout blijft per sleutel staan tot de knop
@@ -31,6 +33,8 @@ export interface BeeldTeksten {
   geenBeeld: (naam: string, reden: string) => string;
   /** De rekenmodellen van het `@fem`-blok zijn niet (meer) vastgelegd. */
   geenModel: (model: string) => string;
+  /** FEM Studio draait al zonder stuurkanaal (APP_DRAAIT_ZONDER_KANAAL): wat de gebruiker kan doen. */
+  zonderKanaal: string;
 }
 
 export interface BeeldOpdracht {
@@ -84,6 +88,7 @@ export function beeldMeldingen(): Record<string, BeeldMelding> {
 
 /** Een ander project: wat deze sessie ophaalde, geldt daar niet vanzelf. */
 export function wisBeeldSessie(): void {
+  appGestart = null;
   if (!meldingen.size && !sessie.size) return;
   meldingen.clear();
   sessie.clear();
@@ -123,9 +128,34 @@ export function vergeetMeldingen(sleutels: readonly string[]): void {
 const isObject = (x: unknown): x is Record<string, unknown> => !!x && typeof x === "object" && !Array.isArray(x);
 const geheel = (x: unknown) => (typeof x === "number" && Number.isInteger(x) && x > 0 ? x : undefined);
 
+/** De melding en de gestructureerde fout van FEM Studio samen, om een code in te zoeken. */
+function foutInhoud(e: unknown): string {
+  const melding = e instanceof Error ? e.message : String(e);
+  const extra = isObject(e) && e.gestructureerd !== undefined ? JSON.stringify(e.gestructureerd) : "";
+  return `${melding} ${extra}`;
+}
+
 function foutTekst(e: unknown, t: BeeldTeksten): string {
   if (isObject(e) && e.code === "geenDesktop") return t.geenDesktop;
+  if (/APP_DRAAIT_ZONDER_KANAAL/.test(foutInhoud(e))) return t.zonderKanaal;
   return e instanceof Error ? e.message : String(e);
+}
+
+/**
+ * Weigert de server het veld `render_only` (een oudere FEM Studio): een fout in de
+ * argumenten die het veld noemt, of die zegt dat er een onbekend veld is.
+ */
+const kentRenderOnlyNiet = (e: unknown) =>
+  /render_only|additional ?propert|unknown (field|argument|propert)|unexpected (field|argument|propert)|unrecognized/i.test(foutInhoud(e));
+
+/** Start de app voor de beelden: eerst als eigen onzichtbare app, bij een oudere server zonder. */
+async function startApp(brug: BeeldBrug): Promise<unknown> {
+  try {
+    return await brug.roep("gui_start_app", { render_only: true });
+  } catch (e) {
+    if (!kentRenderOnlyNiet(e)) throw e;
+    return brug.roep("gui_start_app", {});
+  }
 }
 
 /**
@@ -161,7 +191,7 @@ export async function haalFemBeelden(o: BeeldOpdracht): Promise<void> {
     taken.push((async () => {
       try {
         const argumenten = femBeeldArgumenten(blok, modellen as FemRekenmodel[], vragen.map((b) => b.naam));
-        appGestart ??= o.brug.roep("gui_start_app", {}).catch((e) => {
+        appGestart ??= startApp(o.brug).catch((e) => {
           appGestart = null;
           throw e;
         });
@@ -195,6 +225,8 @@ export async function haalFemBeelden(o: BeeldOpdracht): Promise<void> {
         }
         if (Object.keys(bij).length) o.leg(bij);
       } catch (e) {
+        // De volgende keer de app opnieuw starten: misschien is hij intussen gesloten.
+        appGestart = null;
         const tekst = foutTekst(e, o.teksten);
         for (const b of vragen) meldingen.set(b.sleutel!, { soort: "fout", tekst });
       } finally {

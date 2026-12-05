@@ -1287,8 +1287,12 @@ export interface EvaluatedFemBeeld {
   status: 'klaar' | 'geen-model' | 'fout';
   melding?: string;
   beelden: FemBeeldView[];
-  /** De gevallen van het model met de hash van hun invoer: daarmee zoekt de app de rekenmodellen op. */
-  gevallen?: { naam: string; hash: string }[];
+  /**
+   * De gevallen van het model met de hash van hun invoer: daarmee zoekt de app de
+   * rekenmodellen op. `displayLoads`: de lasten zoals een beeld ze tekent (vlakken en
+   * punten in plaats van knooplasten; femNet.ts, femWeergaveLasten).
+   */
+  gevallen?: { naam: string; hash: string; displayLoads?: Record<string, unknown>[] }[];
   /** De combinaties die de beelden gebruiken, met hun factoren (geen nullen). */
   combinaties?: { name: string; factors: Record<string, number> }[];
   /** Alleen in de modus `vragen`: de app haalt ontbrekende en verouderde beelden op. */

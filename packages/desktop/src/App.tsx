@@ -23,6 +23,7 @@ import RapportPlek from "./components/calc/RapportPlek";
 import { klaargezetteKoppen, vellenNaarPdf, wachtOpDrukbeelden, wachtOpVellen, zetDrukvellenKlaar } from "./components/rapport/afdruk/drukvellen";
 import { maakRapportDocument } from "./tauri/rapportDocument";
 import { schrijfRapportPdf } from "./tauri/rapportPdf";
+import { useFemBeeldenWacht } from "./rekenen/femBeelden";
 import AfdrukVoorbeeld from "./components/calc/AfdrukVoorbeeld";
 import ModuleKiezer from "./components/calc/ModuleKiezer";
 import BladBijwerken from "./components/calc/BladBijwerken";
@@ -93,6 +94,12 @@ function WerkPaneel({ titel, info, papier, children }: { titel: string; info?: R
 }
 
 /** De maatgevende UC van het blad, rechts in de kop van de uitwerking. */
+/** Houdt de beelden van `@fembeeld`-blokken van het actieve blad bij, in elke weergave (rekenen/femBeelden.ts). */
+function FemBeeldenWacht() {
+  useFemBeeldenWacht();
+  return null;
+}
+
 function UcInfo({ blad }: { blad: string }) {
   const { t, i18n } = useTranslation("werkruimte");
   const r = useBladResultaat(blad);
@@ -664,6 +671,7 @@ export default function App() {
       <StatusBar />
       <SpreadsheetHouder />
       <GekoppeldeBestanden />
+      <FemBeeldenWacht />
       {/* De SuperCloud heeft een eigen feedbackknop; in de werkplek geen eigen dialoog. */}
       {!IN_WERKPLEK && <FeedbackDialog open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />}
       <JupyterHouder />
