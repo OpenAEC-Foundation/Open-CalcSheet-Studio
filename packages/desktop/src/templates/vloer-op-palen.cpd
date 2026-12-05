@@ -1307,7 +1307,7 @@ buis {{r_pw(jj)*cos(k*2*π/n_rr)}} {{r_pw(jj)*sin(k*2*π/n_rr)}} {{-c_nom - 0.6*
 #hide
 'Doorsnede A–A door de binnenpaal, in x, een veld breed: 1 m is ds_s px; u langs x vanuit de paal, z omhoog vanaf de bovenkant.
 ds_s = 600/(L_x/(1 m))
-ds_x0 = 56
+ds_x0 = 66
 ds_y0 = 40
 DS_X(u) = ds_x0 + (u + L_x/2)/(1 m)*ds_s
 DS_Y(z) = ds_y0 - z/(1 m)*ds_s
@@ -1322,13 +1322,18 @@ ds_ea = if(min(ds_e1; ds_e2) > 0 m; min(ds_e1; ds_e2); ds_eb)
 ds_tb = t_loc(ds_eb; 0 m)
 ds_ta = t_loc(ds_ea; 0 m)
 ds_zp = -t_p - 0.45 m
+ds_ym = DS_Y(-ds_t0/2)
 ds_H = DS_Y(ds_zp) + 46
 ds_Lx = DS_X(L_x/2) + 18
 ds_W = ds_Lx + 210
 #show
 '<svg class="dxf" viewbox="0 0 'ds_W' 'ds_H'" xmlns="http://www.w3.org/2000/svg" style="font-size:10px; width:100%; max-width:'ds_W'px;">
 '  <text x="8" y="12" style="fill:#64748b">Doorsnede A–A door de binnenpaal (x-richting), een veld breed</text>
-'  <path d="M 'DS_X(-L_x/2)' 'DS_Y(0 m)' L 'DS_X(L_x/2)' 'DS_Y(0 m)' L 'DS_X(L_x/2)' 'DS_Y(-ds_t0)' L 'DS_X(ds_eb)' 'DS_Y(-ds_t0)' L 'DS_X(ds_eb)' 'DS_Y(-ds_tb)' L 'DS_X(ds_ea)' 'DS_Y(-ds_tb)' L 'DS_X(ds_ea)' 'DS_Y(-ds_ta)' L 'DS_X(-ds_ea)' 'DS_Y(-ds_ta)' L 'DS_X(-ds_ea)' 'DS_Y(-ds_tb)' L 'DS_X(-ds_eb)' 'DS_Y(-ds_tb)' L 'DS_X(-ds_eb)' 'DS_Y(-ds_t0)' L 'DS_X(-L_x/2)' 'DS_Y(-ds_t0)' Z" style="fill:#e2e8f0; stroke:#334155; stroke-width:1.2"/>
+'  <path d="M 'DS_X(-L_x/2)' 'DS_Y(0 m)' L 'DS_X(L_x/2)' 'DS_Y(0 m)' L 'DS_X(L_x/2)' 'DS_Y(-ds_t0)' L 'DS_X(ds_eb)' 'DS_Y(-ds_t0)' L 'DS_X(ds_eb)' 'DS_Y(-ds_tb)' L 'DS_X(ds_ea)' 'DS_Y(-ds_tb)' L 'DS_X(ds_ea)' 'DS_Y(-ds_ta)' L 'DS_X(-ds_ea)' 'DS_Y(-ds_ta)' L 'DS_X(-ds_ea)' 'DS_Y(-ds_tb)' L 'DS_X(-ds_eb)' 'DS_Y(-ds_tb)' L 'DS_X(-ds_eb)' 'DS_Y(-ds_t0)' L 'DS_X(-L_x/2)' 'DS_Y(-ds_t0)' Z" style="fill:#e2e8f0; stroke:none"/>
+'  <line x1="'DS_X(-L_x/2)'" y1="'DS_Y(0 m)'" x2="'DS_X(L_x/2)'" y2="'DS_Y(0 m)'" style="stroke:#334155; stroke-width:1.2"/>
+'  <path d="M 'DS_X(L_x/2)' 'DS_Y(-ds_t0)' L 'DS_X(ds_eb)' 'DS_Y(-ds_t0)' L 'DS_X(ds_eb)' 'DS_Y(-ds_tb)' L 'DS_X(ds_ea)' 'DS_Y(-ds_tb)' L 'DS_X(ds_ea)' 'DS_Y(-ds_ta)' L 'DS_X(-ds_ea)' 'DS_Y(-ds_ta)' L 'DS_X(-ds_ea)' 'DS_Y(-ds_tb)' L 'DS_X(-ds_eb)' 'DS_Y(-ds_tb)' L 'DS_X(-ds_eb)' 'DS_Y(-ds_t0)' L 'DS_X(-L_x/2)' 'DS_Y(-ds_t0)'" style="fill:none; stroke:#334155; stroke-width:1.2; stroke-linejoin:round"/>
+'  <path d="M 'DS_X(-L_x/2)' 'DS_Y(0 m) - 10' L 'DS_X(-L_x/2)' 'ds_ym - 9' L 'DS_X(-L_x/2) + 8' 'ds_ym - 4' L 'DS_X(-L_x/2) - 8' 'ds_ym + 4' L 'DS_X(-L_x/2)' 'ds_ym + 9' L 'DS_X(-L_x/2)' 'DS_Y(-ds_t0) + 10'" style="fill:none; stroke:#334155; stroke-width:0.9; stroke-linejoin:round"/>
+'  <path d="M 'DS_X(L_x/2)' 'DS_Y(0 m) - 10' L 'DS_X(L_x/2)' 'ds_ym - 9' L 'DS_X(L_x/2) + 8' 'ds_ym - 4' L 'DS_X(L_x/2) - 8' 'ds_ym + 4' L 'DS_X(L_x/2)' 'ds_ym + 9' L 'DS_X(L_x/2)' 'DS_Y(-ds_t0) + 10'" style="fill:none; stroke:#334155; stroke-width:0.9; stroke-linejoin:round"/>
 '  <rect x="'DS_X(-d_kop/2)'" y="'DS_Y(-t_p)'" width="'d_kop/(1 m)*ds_s'" height="'(-t_p - ds_zp)/(1 m)*ds_s'" style="fill:#cbd5e1; stroke:none"/>
 '  <line x1="'DS_X(-d_kop/2)'" y1="'DS_Y(-t_p)'" x2="'DS_X(-d_kop/2)'" y2="'DS_Y(ds_zp)'" style="stroke:#334155; stroke-width:1.2"/>
 '  <line x1="'DS_X(d_kop/2)'" y1="'DS_Y(-t_p)'" x2="'DS_X(d_kop/2)'" y2="'DS_Y(ds_zp)'" style="stroke:#334155; stroke-width:1.2"/>
@@ -1336,12 +1341,12 @@ ds_W = ds_Lx + 210
 '  <text x="'DS_X(d_kop/2) + 6'" y="'DS_Y(ds_zp) + 16'" style="fill:#334155">'p_naam', paalkop Ø'round(d_kop/mm)'</text>
 '  <line x1="'DS_X(0 m)'" y1="'ds_y0 - 22'" x2="'DS_X(0 m)'" y2="'DS_Y(ds_zp) + 8'" style="stroke:#94a3b8; stroke-width:0.6; stroke-dasharray:8 3 2 3"/>
 // net onder: de x-staven in de snede, de y-staven erop als stip
-'  <line x1="'DS_X(-L_x/2 + c_nom)'" y1="'DS_Y(z_o1)'" x2="'DS_X(L_x/2 - c_nom)'" y2="'DS_Y(z_o1)'" style="stroke:#2563eb; stroke-width:'DS_w(ø_o)'"/>
+'  <line x1="'DS_X(-L_x/2)'" y1="'DS_Y(z_o1)'" x2="'DS_X(L_x/2)'" y2="'DS_Y(z_o1)'" style="stroke:#2563eb; stroke-width:'DS_w(ø_o)'"/>
 #for k = -n_oy : n_oy
 '  <circle cx="'DS_X(k*s_o)'" cy="'DS_Y(z_o2)'" r="'DS_r(ø_o)'" style="fill:#2563eb"/>
 #loop
 // net boven, en de bijleg boven over de kolomstrook
-'  <line x1="'DS_X(-L_x/2 + c_nom)'" y1="'DS_Y(z_b1)'" x2="'DS_X(L_x/2 - c_nom)'" y2="'DS_Y(z_b1)'" style="stroke:#dc2626; stroke-width:'DS_w(ø_b)'"/>
+'  <line x1="'DS_X(-L_x/2)'" y1="'DS_Y(z_b1)'" x2="'DS_X(L_x/2)'" y2="'DS_Y(z_b1)'" style="stroke:#dc2626; stroke-width:'DS_w(ø_b)'"/>
 #for k = -n_by : n_by
 '  <circle cx="'DS_X(k*s_b)'" cy="'DS_Y(z_b2)'" r="'DS_r(ø_b)'" style="fill:#dc2626"/>
 #loop
@@ -1357,7 +1362,7 @@ ds_W = ds_Lx + 210
 #loop
 #end if
 #if st_x ≡ 1
-'  <line x1="'DS_X(-L_x/2 + c_nom)'" y1="'DS_Y(z_s)'" x2="'DS_X(L_x/2 - c_nom)'" y2="'DS_Y(z_s)'" style="stroke:#7c3aed; stroke-width:'DS_w(ø_bs)'"/>
+'  <line x1="'DS_X(-L_x/2)'" y1="'DS_Y(z_s)'" x2="'DS_X(L_x/2)'" y2="'DS_Y(z_s)'" style="stroke:#7c3aed; stroke-width:'DS_w(ø_bs)'"/>
 #end if
 #if st_y ≡ 1
 #for k = -n_sx : n_sx
@@ -1375,8 +1380,8 @@ ds_W = ds_Lx + 210
 // maten: de lengte van de bijleg boven, de dikte, en de ponskop
 '  <line x1="'DS_X(-l_bx/2)'" y1="'ds_y0 - 12'" x2="'DS_X(l_bx/2)'" y2="'ds_y0 - 12'" style="stroke:#d97706; stroke-width:0.8"/><line x1="'DS_X(-l_bx/2)'" y1="'ds_y0 - 16'" x2="'DS_X(-l_bx/2)'" y2="'ds_y0 - 8'" style="stroke:#d97706; stroke-width:0.8"/><line x1="'DS_X(l_bx/2)'" y1="'ds_y0 - 16'" x2="'DS_X(l_bx/2)'" y2="'ds_y0 - 8'" style="stroke:#d97706; stroke-width:0.8"/>
 '  <text x="'DS_X(l_bx/4)'" y="'ds_y0 - 15'" text-anchor="middle" style="fill:#92400e">bijleg l = 'round(l_bx/mm)' mm</text>
-'  <line x1="'ds_x0 - 14'" y1="'DS_Y(0 m)'" x2="'ds_x0 - 14'" y2="'DS_Y(-ds_t0)'" style="stroke:#1E40AF; stroke-width:0.8"/><line x1="'ds_x0 - 18'" y1="'DS_Y(0 m)'" x2="'ds_x0 - 10'" y2="'DS_Y(0 m)'" style="stroke:#1E40AF; stroke-width:0.8"/><line x1="'ds_x0 - 18'" y1="'DS_Y(-ds_t0)'" x2="'ds_x0 - 10'" y2="'DS_Y(-ds_t0)'" style="stroke:#1E40AF; stroke-width:0.8"/>
-'  <text x="'ds_x0 - 18'" y="'DS_Y(-ds_t0/2) + 3'" text-anchor="end" style="fill:#1E40AF; font-weight:700">'round(ds_t0/mm)'</text>
+'  <line x1="'ds_x0 - 24'" y1="'DS_Y(0 m)'" x2="'ds_x0 - 24'" y2="'DS_Y(-ds_t0)'" style="stroke:#1E40AF; stroke-width:0.8"/><line x1="'ds_x0 - 28'" y1="'DS_Y(0 m)'" x2="'ds_x0 - 20'" y2="'DS_Y(0 m)'" style="stroke:#1E40AF; stroke-width:0.8"/><line x1="'ds_x0 - 28'" y1="'DS_Y(-ds_t0)'" x2="'ds_x0 - 20'" y2="'DS_Y(-ds_t0)'" style="stroke:#1E40AF; stroke-width:0.8"/>
+'  <text x="'ds_x0 - 28'" y="'DS_Y(-ds_t0/2) + 3'" text-anchor="end" style="fill:#1E40AF; font-weight:700">'round(ds_t0/mm)'</text>
 #if t_p > ds_t0
 '  <line x1="'DS_X(-L_x/2 + 0.12 m)'" y1="'DS_Y(-t_p)'" x2="'DS_X(-ds_ea) - 4'" y2="'DS_Y(-t_p)'" style="stroke:#94a3b8; stroke-width:0.6; stroke-dasharray:3 2"/>
 '  <line x1="'DS_X(-L_x/2 + 0.12 m)'" y1="'DS_Y(0 m)'" x2="'DS_X(-L_x/2 + 0.12 m)'" y2="'DS_Y(-t_p)'" style="stroke:#1E40AF; stroke-width:0.8"/>
@@ -1386,7 +1391,6 @@ ds_W = ds_Lx + 210
 '  <line x1="'DS_X(-b_k/2)'" y1="'DS_Y(-t_kd) + 14'" x2="'DS_X(b_k/2)'" y2="'DS_Y(-t_kd) + 14'" style="stroke:#1E40AF; stroke-width:0.8"/><line x1="'DS_X(-b_k/2)'" y1="'DS_Y(-t_kd) + 10'" x2="'DS_X(-b_k/2)'" y2="'DS_Y(-t_kd) + 18'" style="stroke:#1E40AF; stroke-width:0.8"/><line x1="'DS_X(b_k/2)'" y1="'DS_Y(-t_kd) + 10'" x2="'DS_X(b_k/2)'" y2="'DS_Y(-t_kd) + 18'" style="stroke:#1E40AF; stroke-width:0.8"/>
 '  <text x="'DS_X(-b_k/2) - 4'" y="'DS_Y(-t_kd) + 17'" text-anchor="end" style="fill:#1E40AF; font-weight:700">ponskop 'round(b_k/mm)'</text>
 #end if
-'  <text x="'DS_X(-L_x/2) + 2'" y="'DS_Y(-c_nom) + 3'" style="fill:#475569; font-size:8px">c = 'round(c_nom/mm)'</text>
 // legenda
 '  <rect x="'ds_Lx'" y="'ds_y0 - 6'" width="10" height="4" style="fill:#dc2626"/><text x="'ds_Lx + 14'" y="'ds_y0'" style="fill:#334155">net boven Ø'ø_b/mm'-'s_b/mm'</text>
 '  <rect x="'ds_Lx'" y="'ds_y0 + 8'" width="10" height="4" style="fill:#d97706"/><text x="'ds_Lx + 14'" y="'ds_y0 + 14'" style="fill:#334155">bijleg boven Ø'ø_bb/mm'-'s_bb/mm'</text>
@@ -1402,6 +1406,7 @@ ds_W = ds_Lx + 210
 #end if
 '  <circle cx="'ds_Lx + 5'" cy="'ds_y0 + 96'" r="2.2" style="fill:#475569"/><text x="'ds_Lx + 14'" y="'ds_y0 + 100'" style="fill:#64748b">staaf dwars op de snede</text>
 '  <rect x="'ds_Lx'" y="'ds_y0 + 108'" width="10" height="2" style="fill:#475569"/><text x="'ds_Lx + 14'" y="'ds_y0 + 112'" style="fill:#64748b">staaf in de snede</text>
+'  <text x="'ds_Lx'" y="'ds_y0 + 128'" style="fill:#64748b">dekking 'round(c_nom/mm)' mm</text>
 '</svg>'
 '<i class="ook-afdruk">Doorsnede A–A door de binnenpaal in x, op schaal; de staven dwars op de snede zijn stippen. De bijleg boven ligt tussen de staven van het net.</i>
 #else
