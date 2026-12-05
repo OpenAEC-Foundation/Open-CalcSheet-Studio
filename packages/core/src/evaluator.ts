@@ -10,7 +10,7 @@ import { bouwToets } from './toetsBlok.js';
 import { bouwFem } from './femBlok.js';
 import { bouwKern } from './kernBlok.js';
 import { bouwLast } from './lastBlok.js';
-import { FemModel, femWaarde, femStrook, femSvg, femGrootheid, FEM_EENHEID } from './femResultaat.js';
+import { FemModel, femWaarde, femStrook, femSvg, femTrajectSvg, femGrootheid, FEM_EENHEID } from './femResultaat.js';
 import { FemStaafModel, femStaafEenheid, femStaafGrootheid, femStaafKnoop, femStaafKrachten, femStaafSvg, femStaafWaarde } from './femStaafResultaat.js';
 import { bouwJsBlok } from './jsBlok.js';
 import { celNaam, celVerwijzingTekst, leesCelVerwijzing, leesVerwijzing, verwijzingNaam, verwijzingenInMelding, type CelFout, type CelVerwijzing } from './verwijzing.js';
@@ -893,6 +893,14 @@ math.import(
       const b = Math.min(1600, Math.max(240, breedte === undefined ? 640 : Math.round(liggerGetal(breedte))));
       if (model instanceof FemStaafModel) return femStaafSvg(model, femTekst(set, 'fem_svg', 'het geval'), femTekst(grootheid, 'fem_svg', 'de grootheid'), b, huidigeTaal);
       return femSvg(femModelUit(model, 'fem_svg'), femTekst(set, 'fem_svg', 'het geval'), femTekst(grootheid, 'fem_svg', 'de grootheid'), b, huidigeTaal);
+    },
+    /**
+     * fem_traject(model; "UGT" [; breedte]) → de trajectoriën van de hoofdmomenten van een plaatmodel als <svg>:
+     * per vak een kruisje in de richting van m₁ en m₂, de lengte naar de grootte, blauw trek onder en rood trek boven.
+     */
+    fem_traject: function (model: unknown, set: unknown, breedte?: unknown) {
+      const b = Math.min(1600, Math.max(240, breedte === undefined ? 640 : Math.round(liggerGetal(breedte))));
+      return femTrajectSvg(femModelUit(model, 'fem_traject'), femTekst(set, 'fem_traject', 'het geval'), b, huidigeTaal);
     },
     /**
      * fem_staaf(model; "UGT"; "spoor"; "M"; x) → de waarde op de afstand x van het begin van een staaf: N en V in kN,

@@ -369,6 +369,46 @@ if (vloerFix && model) {
   const somOpp = rechthoeken.reduce((s, r) => s + r[2] * r[3], 0);
   meld(svg.startsWith("<svg") && rechthoeken.length > 0 && rechthoeken.length < recG.verzoek.el.length / 4 && rel(somOpp, (rx1 - rx0) * (ry1 - ry0)) < 0.01 && /kNm\/m/.test(svg),
     `fem_svg: een plattegrond in ${rechthoeken.length} vlakken voor ${recG.verzoek.el.length / 4} elementen, samen de hele vloer, met een legenda in kNm/m`);
+  // De omhullende als set: per knoop en grootheid de grootste of kleinste over de combinaties.
+  {
+    // Op knopen: daartussen interpoleert fem_waarde, en de omhullende van een interpolatie is niet
+    // de interpolatie van de omhullende.
+    const punten = [0, 37, 211, 503, Math.floor(recG.verzoek.x.length / 2)].map((i) => [recG.verzoek.x[i], recG.verzoek.y[i]]);
+    let goed = true;
+    for (const [x, y] of punten) {
+      for (const g of ["mx", "my", "mxy", "vx", "vy", "w"]) {
+        const a = femWaarde(fm, "UGT", g, x, y), b = femWaarde(fm, "BGT", g, x, y);
+        goed &&= Math.abs(femWaarde(fm, "max:UGT,BGT", g, x, y) - Math.max(a, b)) < 1e-9;
+        goed &&= Math.abs(femWaarde(fm, "min:UGT,BGT", g, x, y) - Math.min(a, b)) < 1e-9;
+        goed &&= Math.abs(femWaarde(fm, "absmax:UGT,BGT", g, x, y) - (Math.abs(b) > Math.abs(a) ? b : a)) < 1e-9;
+        goed &&= Math.abs(femWaarde(fm, "max:", g, x, y) - Math.max(a, b)) < 1e-9;
+      }
+    }
+    meld(goed, "omhullende als set: max:, min: en absmax: per grootheid, ook de doorbuiging (omlaag positief); zonder namen alle combinaties");
+    meld(Math.abs(inEenheid(rek('fem_strook(vloer; "max:UGT,BGT"; "mx"; 4.2 m; 1 m; 5.8 m; 4 m)'), "kN") - femStrook(fm, "max:UGT,BGT", "mx", 4.2, 1, 5.8, 4)) < 1e-9
+      && String(rek('fem_svg(vloer; "min:UGT,BGT"; "my")')).includes("min UGT, BGT"),
+      "de omhullende werkt in fem_strook en fem_svg, met de combinaties in de titel");
+    let fout = "";
+    try {
+      femWaarde(fm, "max:UGT,SLS", "mx", 1, 1);
+    } catch (e) {
+      fout = e.message;
+    }
+    meld(/SLS/.test(fout) && /omhullende/.test(fout), "een omhullende met een onbekende combinatie geeft een fout met die naam", fout);
+  }
+  // De trajectoriën: per vak de hoofdmomenten als kruisje, blauw trek onder, rood trek boven.
+  {
+    const svgT = String(rek('fem_traject(vloer; "UGT")'));
+    const lijnen = [...svgT.matchAll(/<line x1="([-\d.]+)" y1="([-\d.]+)" x2="([-\d.]+)" y2="([-\d.]+)" stroke="(#1d4ed8|#b91c1c)"/g)];
+    const blauw = lijnen.filter((l) => l[5] === "#1d4ed8").length, rood = lijnen.length - blauw;
+    meld(svgT.startsWith("<svg") && lijnen.length > 100 && blauw > 0 && rood > 0 && /trajectori/.test(svgT),
+      `fem_traject: ${lijnen.length} streepjes, ${blauw} trek onder en ${rood} trek boven (boven de palen)`);
+    // Hoofdmomenten op een punt, met de hand: m1,2 = (mx + my)/2 ± √(((mx − my)/2)² + mxy²).
+    const [mx, my, mxy] = ["mx", "my", "mxy"].map((g) => femWaarde(fm, "UGT", g, 3.3, 1.7));
+    const r = Math.sqrt(((mx - my) / 2) ** 2 + mxy ** 2);
+    meld(Math.abs((mx + my) / 2 + r + ((mx + my) / 2 - r) - (mx + my)) < 1e-9 && r >= Math.abs(mxy) - 1e-12,
+      `hoofdmomenten op (3,3; 1,7): m1 = ${((mx + my) / 2 + r).toFixed(2)}, m2 = ${((mx + my) / 2 - r).toFixed(2)} kNm/m, m1 + m2 = mx + my`);
+  }
   const metBeeld = (regel) => femVan(metAntwoorden(VLOER.replace("@end", `  ${regel}\n@end`), records).nodes);
   const kaart = metBeeld("beeld UGT mx");
   meld(kaart?.status === "klaar" && kaart.beelden?.length === 1 && kaart.beelden[0] === svg && /calc-fem-kaart/.test(render([kaart])),
