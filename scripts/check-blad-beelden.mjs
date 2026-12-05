@@ -261,13 +261,13 @@ const blokVan = (bron, records, opties = {}) =>
   // De lasten zoals een beeld ze tekent: een vlaklast op een hele plaat blijft een vlaklast,
   // een vlaklast op een rechthoek en een puntlast worden een vlak en een punt.
   meld(arg.cases[0].displayLoads === undefined, "displayLoads: een vlaklast op de hele plaat blijft een gewone surfaceLoad");
-  meld(JSON.stringify(arg.cases[1].displayLoads) === '[{"kind":"point","x_m":1,"y_m":1,"fz_kn":5,"label":"5 kN"}]', "displayLoads: de puntlast als punt, omlaag positief", JSON.stringify(arg.cases[1].displayLoads));
+  meld(JSON.stringify(arg.cases[1].displayLoads) === '[{"kind":"point","x_m":1,"y_m":1,"fz_kn":5}]', "displayLoads: de puntlast als punt, omlaag positief", JSON.stringify(arg.cases[1].displayLoads));
   meld(femBeeldArgumenten(blok, modellen, ["pl_m"]).cases.every((c) => !("displayLoads" in c)), "displayLoads alleen als een view de lasten toont");
   const RECHT = MODEL("10 kN/m^2", "1.5", "").replace("    puntlast 5 kN; 1 m; 1 m", "    vlaklast 3 kN/m^2; 0.5 m; 0; 1 m; 2 m\n    puntlast 4 kN; 2 m; 2 m");
   const blokR = blokVan(RECHT + "\n" + BLOK, nepAntwoorden(RECHT));
   const argR = femBeeldArgumenten(blokR, blokR.gevallen.map((g) => nepAntwoorden(RECHT)[g.hash].verzoek), ["pl_lastQ"]);
   const lastvlak = argR.cases[1].displayLoads;
-  meld(lastvlak?.length === 2 && lastvlak[0].kind === "area" && JSON.stringify(lastvlak[0].polygon_m) === "[[0.5,0],[1.5,0],[1.5,2],[0.5,2]]" && lastvlak[0].qz_kn_per_m2 === 3 && lastvlak[0].label === "3 kN/m²", "displayLoads: een vlaklast op een rechthoek als vlak met zijn hoekpunten", JSON.stringify(lastvlak));
+  meld(lastvlak?.length === 2 && lastvlak[0].kind === "area" && JSON.stringify(lastvlak[0].polygon_m) === "[[0.5,0],[1.5,0],[1.5,2],[0.5,2]]" && lastvlak[0].qz_kn_per_m2 === 3 && lastvlak[0].label === undefined, "displayLoads: een vlaklast op een rechthoek als vlak met zijn hoekpunten", JSON.stringify(lastvlak));
   meld(argR.cases[1].nodalLoads.length > 2, "rekenen blijft op de knooplasten", String(argR.cases[1].nodalLoads.length));
   const alleenLast = (b, n) => b.beelden.find((x) => x.naam === n).sleutel;
   const RECHT2 = RECHT.replace("vlaklast 3 kN/m^2; 0.5 m", "vlaklast 3 kN/m^2; 0.6 m");

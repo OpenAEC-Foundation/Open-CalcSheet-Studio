@@ -62,7 +62,6 @@ export type FemWeergaveLast =
   | { kind: 'area'; polygon_m: [number, number][]; qz_kn_per_m2: number; label?: string }
   | { kind: 'point'; x_m: number; y_m: number; fz_kn: number; label?: string };
 
-const lastTekst = (v: number) => String(Number(v.toPrecision(6)));
 
 /**
  * De lasten van een geval zoals een beeld ze toont. Een vlaklast op een rechthoek (of op
@@ -75,9 +74,9 @@ export function femWeergaveLasten(g: FemGeval): FemWeergaveLast[] {
   for (const l of g.lasten) {
     if (l.soort === 'vlak' && l.rechthoek && l.q !== 0) {
       const [x0, y0, x1, y1] = l.rechthoek.map((v) => Number(v.toPrecision(12)));
-      uit.push({ kind: 'area', polygon_m: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], qz_kn_per_m2: Number(l.q.toPrecision(12)), label: `${lastTekst(l.q)} kN/m²` });
+      uit.push({ kind: 'area', polygon_m: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], qz_kn_per_m2: Number(l.q.toPrecision(12)) });
     } else if (l.soort === 'punt' && l.F !== 0) {
-      uit.push({ kind: 'point', x_m: Number(l.x.toPrecision(12)), y_m: Number(l.y.toPrecision(12)), fz_kn: Number(l.F.toPrecision(12)), label: `${lastTekst(l.F)} kN` });
+      uit.push({ kind: 'point', x_m: Number(l.x.toPrecision(12)), y_m: Number(l.y.toPrecision(12)), fz_kn: Number(l.F.toPrecision(12)) });
     }
   }
   return uit;
