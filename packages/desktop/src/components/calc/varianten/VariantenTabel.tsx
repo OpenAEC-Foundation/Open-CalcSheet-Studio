@@ -80,7 +80,14 @@ export default function VariantenTabel({ ex, vs, velden, uitkomsten, toon, gekoz
       return;
     }
     setConcept({ cel, tekst });
-    zet(zetCel(vs, v.id, veld.naam, r.waarde), cel);
+    let nieuw = zetCel(vs, v.id, veld.naam, r.waarde);
+    // Een veld dat alleen onder een keuze meedoet: die keuze erbij, als de variant er nog geen heeft.
+    const vw = veld.voorwaarde;
+    if (r.waarde && vw && !v.waarden[vw.veld] && ex.waarden[vw.veld] !== vw.waarde) {
+      if (!nieuw.velden.includes(vw.veld)) nieuw = zetVelden(nieuw, [...nieuw.velden, vw.veld]);
+      nieuw = zetCel(nieuw, v.id, vw.veld, vw.waarde);
+    }
+    zet(nieuw, cel);
   };
   const plak = (tekst: string, rij: number, kolom: number) =>
     zet(plakBlok(vs, tekst, rij, kolom, (naam, w) => {
@@ -208,7 +215,9 @@ export default function VariantenTabel({ ex, vs, velden, uitkomsten, toon, gekoz
                 ].filter(Boolean).join(" ");
                 const plaats = doetMee ? bladTekst(veld, ex.waarden) : "—";
                 return (
-                  <td key={v.id} className={klassen} title={concept?.cel === cel ? concept.fout : undefined}>
+                  <td key={v.id} className={klassen}
+                    title={concept?.cel === cel ? concept.fout : doetMee ? undefined
+                      : veld.voorwaarde ? t("varianten.nvtVoorwaarde", { veld: veld.voorwaarde.veld, waarde: veld.voorwaarde.waarde }) : t("varianten.nvt")}>
                     {veld.soort === "keuze" ? (
                       <select
                         data-rij={rij}

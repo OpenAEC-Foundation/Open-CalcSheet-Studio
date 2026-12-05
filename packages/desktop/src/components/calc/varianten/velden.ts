@@ -13,6 +13,17 @@ export interface VariantVeld extends Invoerveld {
   label: string;
   /** De kop waaronder het veld in het blad staat; leeg vóór de eerste kop. */
   kop: string;
+  /**
+   * Een veld dat alleen meedoet onder een keuze (`#if profiel ≡ 28`): die keuze. Vult een
+   * variant het veld in, dan zet de tabel de keuze erbij, anders telt de waarde niet mee.
+   */
+  voorwaarde?: { veld: string; waarde: string };
+}
+
+/** `naam ≡ waarde` of `naam == waarde` als voorwaarde van een tak; anders null. */
+function leesVoorwaarde(conditie: string): { veld: string; waarde: string } | null {
+  const m = /^\s*([\p{L}_][\p{L}\p{N}_]*)\s*(?:≡|==)\s*(-?\d+(?:\.\d+)?|"[^"]*")\s*$/u.exec(conditie);
+  return m ? { veld: m[1], waarde: m[2].replace(/^"|"$/g, "") } : null;
 }
 
 const zonderHtml = (t: string) => t.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
@@ -27,14 +38,22 @@ const naastVeld = (t: string) => zonderHtml(t).replace(/^[,;:–—-]\s*/, "");
  * uitkraging", "veld 1"), dan staan die labels er allemaal, één keer.
  */
 export function variantVelden(ast: AstNode[], namen: Readonly<Record<string, string>> = {}): VariantVeld[] {
-  const extra = new Map<string, { labels: string[]; kop: string }>();
+  const extra = new Map<string, { labels: string[]; kop: string; voorwaarde?: { veld: string; waarde: string } | null }>();
   let kop = "";
+  // De voorwaarde van de tak waar we nu in staan: alleen de eerste tak van een #if, met naam ≡ waarde.
+  let voorwaarde: { veld: string; waarde: string } | null = null;
   const loop = (lijst: AstNode[]) => {
     lijst.forEach((n, i) => {
       if (n.type === "heading") kop = zonderHtml(n.text);
       else if (n.type === "conditional") {
-        for (const tak of n.branches) loop(tak.body);
+        const buiten = voorwaarde;
+        n.branches.forEach((tak, j) => {
+          voorwaarde = j === 0 ? leesVoorwaarde(tak.condition) ?? buiten : null;
+          loop(tak.body);
+        });
+        voorwaarde = null;
         loop(n.elseBody);
+        voorwaarde = buiten;
       } else if (n.type === "repeat") loop(n.body);
       else if (n.type === "input-prompt" || n.type === "select") {
         const volgende = lijst[i + 1];
@@ -46,14 +65,22 @@ export function variantVelden(ast: AstNode[], namen: Readonly<Record<string, str
               : "";
         const al = extra.get(n.name) ?? { labels: [], kop };
         if (label && label !== n.name && !al.labels.includes(label)) al.labels.push(label);
+        // Staat het veld onder meer voorwaarden, of ook zonder, dan heeft het er geen.
+        al.voorwaarde = al.voorwaarde === undefined
+          ? voorwaarde
+          : al.voorwaarde && voorwaarde && al.voorwaarde.veld === voorwaarde.veld && al.voorwaarde.waarde === voorwaarde.waarde ? voorwaarde : null;
         extra.set(n.name, al);
       }
     });
   };
   loop(ast);
-  return invoervelden(ast).map((v) => {
+  const alle = invoervelden(ast);
+  const namenVanVelden = new Set(alle.map((v) => v.naam));
+  return alle.map((v) => {
     const e = extra.get(v.naam);
-    return { ...v, toonNaam: namen[v.naam] ?? v.naam, label: e?.labels.join(" / ") ?? "", kop: e?.kop ?? "" };
+    // Alleen een keuze die zelf invoer is: een uitkomst (`gerekend`) kan een variant niet zetten.
+    const voorwaarde = e?.voorwaarde && e.voorwaarde.veld !== v.naam && namenVanVelden.has(e.voorwaarde.veld) ? e.voorwaarde : undefined;
+    return { ...v, toonNaam: namen[v.naam] ?? v.naam, label: e?.labels.join(" / ") ?? "", kop: e?.kop ?? "", ...(voorwaarde ? { voorwaarde } : {}) };
   });
 }
 

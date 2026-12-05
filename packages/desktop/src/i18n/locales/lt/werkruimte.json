@@ -1429,7 +1429,9 @@
     "kandidaten_many": "{{count}} bandomos reikšmės kiekvienam variantui",
     "kandidaten_other": "{{count}} bandomų reikšmių kiekvienam variantui",
     "geenWaarde": "{{variant}}: nė viena reikšmė nuo {{van}} iki {{tot}} netenkina.",
-    "terug": "← Atgal į lentelę"
+    "terug": "← Atgal į lentelę",
+    "nvt": "Šis laukas šiame variante nedalyvauja: lapo pasirinkimas jį išjungia.",
+    "nvtVoorwaarde": "Šis laukas dalyvauja tik kai {{veld}} = {{waarde}}. Nustatykite šį pasirinkimą variante arba įveskite reikšmę iš naujo: lentelė jį pridės."
   },
   "document": {
     "opslaanTitel": "Išsaugoti ataskaitą kaip dokumentą",

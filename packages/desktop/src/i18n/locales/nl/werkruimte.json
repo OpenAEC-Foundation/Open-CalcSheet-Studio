@@ -1415,7 +1415,9 @@
     "kandidaten_one": "{{count}} waarde te proberen per variant",
     "kandidaten_other": "{{count}} waarden te proberen per variant",
     "geenWaarde": "{{variant}}: geen waarde van {{van}} tot {{tot}} voldoet.",
-    "terug": "← Terug naar de tabel"
+    "terug": "← Terug naar de tabel",
+    "nvt": "Dit veld doet in deze variant niet mee: een keuze in het blad zet het uit.",
+    "nvtVoorwaarde": "Dit veld doet alleen mee als {{veld}} = {{waarde}}. Zet die keuze in deze variant, of typ de waarde opnieuw: dan zet de tabel hem erbij."
   },
   "document": {
     "opslaanTitel": "Rapport opslaan als document",

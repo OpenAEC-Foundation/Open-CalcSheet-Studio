@@ -1415,7 +1415,9 @@
     "kandidaten_one": "{{count}} value to try per variant",
     "kandidaten_other": "{{count}} values to try per variant",
     "geenWaarde": "{{variant}}: no value from {{van}} to {{tot}} is OK.",
-    "terug": "← Back to the table"
+    "terug": "← Back to the table",
+    "nvt": "This field does not take part in this variant: a choice in the sheet switches it off.",
+    "nvtVoorwaarde": "This field only takes part when {{veld}} = {{waarde}}. Set that choice in this variant, or type the value again: the table then adds it."
   },
   "document": {
     "opslaanTitel": "Save report as document",
