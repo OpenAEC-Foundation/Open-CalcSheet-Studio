@@ -337,12 +337,15 @@ export const OCSS_SCHEMAS: Record<string, IfcxSchema> = {
       velden: lijst(TEKST),
       uitkomsten: lijst(TEKST),
       opPapier: opt(JANEE),
+      samenvatting: opt(JANEE),
       zoek: opt(VRIJ),
       lijst: lijst(object({
         id: TEKST,
         naam: TEKST,
         invoer: lijst(PAAR),
         gezocht: opt(lijst(TEKST)),
+        // Hoe optimaliseren de variant vond: de doorgerekende combinaties, voor de grafiek op papier.
+        zoektocht: opt(VRIJ),
       })),
     }),
   },

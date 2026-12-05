@@ -19,7 +19,7 @@ import { leesGetallen, leesResultaat, metRefNamen, type Resultaat } from "../com
 import type { Invoerveld } from "../components/calc/bladVersie.ts";
 import { rekenEenhedenDoor } from "../components/calc/canvasRekenen.ts";
 import { heeftEenheden } from "../store/canvasBlad.ts";
-import { MAX_ROOSTER, reeksWaarden, variantInvoer, type Variant, type Varianten, type Zoekopdracht } from "../store/varianten.ts";
+import { MAX_ROOSTER, reeksWaarden, variantInvoer, type Variant, type Varianten, type Zoekbereik } from "../store/varianten.ts";
 import { HEEFT_FEM_BLOK, metToetsingen, toetsHashes, verzamelVerzoeken } from "./toetsCache.ts";
 import { scopeMetVerwijzingen, type VerwijsBlad } from "./verwijzingen.ts";
 
@@ -139,18 +139,28 @@ const getal = (t: string | undefined) => (t === undefined ? NaN : Number(t.trim(
 
 /**
  * De waarden die optimaliseren probeert, van klein naar groot. Bij een getal de reeks
- * van–tot–stap in de eenheid van het veld; bij een keuzelijst de keuzes van `van`
- * tot en met `tot` in de volgorde van het blad. Geen bruikbaar bereik: niets.
+ * van–tot–stap in de eenheid van het veld, hoogstens `max` waarden; bij een keuzelijst de
+ * keuzes van `van` tot en met `tot` in de volgorde van het blad, of met `keuzes` precies
+ * die keuzes, ook in de volgorde van het blad. Geen bruikbaar bereik: niets.
  */
-export function kandidaten(veld: Invoerveld, zoek: Pick<Zoekopdracht, "van" | "tot" | "stap">): string[] {
+export function kandidaten(veld: Invoerveld, zoek: Pick<Zoekbereik, "van" | "tot" | "stap" | "keuzes">, max?: number): string[] {
   if (veld.soort === "keuze") {
+    if (zoek.keuzes) return veld.keuzes.filter((k) => zoek.keuzes!.includes(k.value)).map((k) => k.value);
     const i = veld.keuzes.findIndex((k) => k.value === zoek.van);
     const j = veld.keuzes.findIndex((k) => k.value === zoek.tot);
     if (i < 0 || j < 0) return [];
     return veld.keuzes.slice(Math.min(i, j), Math.max(i, j) + 1).map((k) => k.value);
   }
   const [van, tot] = [getal(zoek.van), getal(zoek.tot)];
-  return reeksWaarden(Math.min(van, tot), Math.max(van, tot), getal(zoek.stap)).map(String);
+  return reeksWaarden(Math.min(van, tot), Math.max(van, tot), getal(zoek.stap), max).map(String);
+}
+
+/** Het aantal waarden van een getal van–tot–stap, ook boven het maximum van `kandidaten`. */
+export function aantalKandidaten(veld: Invoerveld, zoek: Pick<Zoekbereik, "van" | "tot" | "stap" | "keuzes">): number {
+  if (veld.soort === "keuze") return kandidaten(veld, zoek).length;
+  const [van, tot, stap] = [getal(zoek.van), getal(zoek.tot), getal(zoek.stap)];
+  if (![van, tot, stap].every(Number.isFinite) || stap <= 0) return 0;
+  return Math.floor(Math.abs(tot - van) / stap + 1e-9) + 1;
 }
 
 export type ZoekUitkomst = { waarde: string } | { geen: true } | { afgebroken: true };

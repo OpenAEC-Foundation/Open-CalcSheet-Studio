@@ -124,8 +124,11 @@ export interface VariantenGegevens {
   velden: string[];
   uitkomsten: string[];
   opPapier?: boolean;
+  /** Op papier ook de samenvatting met grafiek. */
+  samenvatting?: boolean;
   zoek?: unknown;
-  lijst: { id: string; naam: string; waarden: Record<string, string>; gezocht?: string[] }[];
+  /** `zoektocht`: hoe optimaliseren de variant vond, voor de grafiek op papier; de app leest hem na. */
+  lijst: { id: string; naam: string; waarden: Record<string, string>; gezocht?: string[]; zoektocht?: unknown }[];
 }
 
 /**
