@@ -551,6 +551,77 @@ export function femTrajectSvg(model: FemModel, set: string, breedte = 640, taal 
     + titel + plaatRanden(m, k) + steunen(m, k) + kruisjes + legenda + '</svg>';
 }
 
+/**
+ * De verdeling van een grootheid langs een lijn, als <svg>: de waarde over de lengte van de lijn
+ * (200 punten, `femWaarde`), met optioneel de grenzen van stroken (afstanden vanaf het begin) en
+ * per strook het gemiddelde als gestippelde lijn met zijn getal. Zo is te zien hoe het moment
+ * over de breedte van een kolom- en middenstrook verloopt, en met welk gemiddelde de wapening
+ * per strook getoetst wordt. Een punt naast de plaat telt niet mee.
+ */
+export function femLijnSvg(model: FemModel, set: string, grootheid: string, x1: number, y1: number, x2: number, y2: number,
+  grenzen: readonly number[] = [], breedte = 640, taal = 'nl'): string {
+  const s = model.set(set);
+  const g = femGrootheid(grootheid);
+  const lengte = Math.hypot(x2 - x1, y2 - y1);
+  const n = 200;
+  const punten: { a: number; v: number }[] = [];
+  for (let i = 0; i <= n; i++) {
+    const a = (lengte * i) / n;
+    try {
+      const v = femWaarde(model, set, g, x1 + ((x2 - x1) * i) / n, y1 + ((y2 - y1) * i) / n);
+      if (Number.isFinite(v)) punten.push({ a, v });
+    } catch {
+      // Naast de plaat: geen punt.
+    }
+  }
+  const randen = [0, ...[...grenzen].filter((a) => a > 0 && a < lengte).sort((p, q) => p - q), lengte];
+  const stroken = randen.slice(0, -1).map((a0, i) => {
+    const a1 = randen[i + 1];
+    // Exact over het stuk lijn, zoals het blad de strook toetst (femStrook), niet uit de punten.
+    const u0 = a0 / lengte, u1 = a1 / lengte;
+    let gem = NaN;
+    try {
+      gem = femStrook(model, set, g, x1 + (x2 - x1) * u0, y1 + (y2 - y1) * u0, x1 + (x2 - x1) * u1, y1 + (y2 - y1) * u1);
+    } catch {
+      // Het stuk ligt naast de plaat.
+    }
+    return { a0, a1, gem };
+  });
+  const vmin = Math.min(0, ...punten.map((p) => p.v)), vmax = Math.max(0, ...punten.map((p) => p.v));
+  const links = 46, rechts = 14, boven = 26, hoogte = 190, onder = 28;
+  const px = (a: number) => links + (a / Math.max(lengte, 1e-9)) * (breedte - links - rechts);
+  // Positief (trek onder) omlaag, zoals een momentenlijn aan de trekzijde.
+  const span = Math.max(vmax - vmin, 1e-9);
+  const py = (v: number) => boven + ((v - vmin) / span) * (hoogte - boven - onder);
+  const lijn = punten.map((p, i) => `${i ? 'L' : 'M'}${f1(px(p.a))},${f1(py(p.v))}`).join('');
+  const vlak = punten.length ? `${lijn}L${f1(px(punten[punten.length - 1].a))},${f1(py(0))}L${f1(px(punten[0].a))},${f1(py(0))}Z` : '';
+  const kleur = vmax > -vmin ? '#1d4ed8' : '#b91c1c';
+  const eenheid = FEM_EENHEID[g];
+  const strookSvg = stroken.map((st, i) => {
+    const x0 = px(st.a0), xb = px(st.a1);
+    const achter = i % 2 === 0 ? '' : `<rect x="${f1(x0)}" y="${boven}" width="${f1(xb - x0)}" height="${f1(hoogte - boven - onder)}" fill="#f1f5f9"/>`;
+    if (!Number.isFinite(st.gem)) return achter;
+    const y = py(st.gem);
+    return achter + `<line x1="${f1(x0)}" y1="${f1(y)}" x2="${f1(xb)}" y2="${f1(y)}" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="4 2"/>`
+      + `<text x="${f1((x0 + xb) / 2)}" y="${f1(y - 4)}" text-anchor="middle" font-size="10" font-weight="600" fill="#0f172a" stroke="#fff" stroke-width="3" paint-order="stroke">${getalTekst(st.gem, taal)}</text>`;
+  }).join('');
+  const grensSvg = randen.slice(1, -1).map((a) => `<line x1="${f1(px(a))}" y1="${boven}" x2="${f1(px(a))}" y2="${f1(hoogte - onder)}" stroke="#94a3b8" stroke-width="0.8"/>`).join('');
+  const as = `<line x1="${links}" y1="${f1(py(0))}" x2="${f1(breedte - rechts)}" y2="${f1(py(0))}" stroke="#334155" stroke-width="0.8"/>`;
+  const schaal = [vmin, vmax].filter((v) => Math.abs(v) > 1e-9).map((v) => `<text x="${links - 4}" y="${f1(py(v) + 3)}" text-anchor="end" font-size="9.5" fill="#334155">${getalTekst(v, taal)}</text>`).join('');
+  const t = LIJN_TEKST[taal.split('-')[0]] ?? LIJN_TEKST.en;
+  const voet = `<text x="${links}" y="${f1(hoogte - 8)}" font-size="9.5" fill="#334155">0</text><text x="${f1(breedte - rechts)}" y="${f1(hoogte - 8)}" text-anchor="end" font-size="9.5" fill="#334155">${getalTekst(lengte, taal)} m</text>`
+    + `<text x="${f1(breedte / 2)}" y="${f1(hoogte - 8)}" text-anchor="middle" font-size="9.5" fill="#334155">${t.uitleg}</text>`;
+  const titel = `<text x="${f1(breedte / 2)}" y="16" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e293b">${esc(model.naam)} · ${esc(s.naam)} · ${TITEL[g]} [${esc(eenheid)}] ${t.langs} (${getalTekst(x1, taal)}; ${getalTekst(y1, taal)}) – (${getalTekst(x2, taal)}; ${getalTekst(y2, taal)}) m</text>`;
+  return `<svg class="calc-fem-beeld" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${breedte} ${hoogte}" width="100%" style="max-width:${breedte}px" font-family="sans-serif" role="img" aria-label="${esc(model.naam)} ${esc(s.naam)} ${g}">`
+    + titel + strookSvg + grensSvg + `<path d="${vlak}" fill="${kleur}" fill-opacity="0.14" stroke="none"/><path d="${lijn}" fill="none" stroke="${kleur}" stroke-width="1.6"/>` + as + schaal + voet + '</svg>';
+}
+
+const LIJN_TEKST: Record<string, { langs: string; uitleg: string }> = {
+  nl: { langs: 'langs', uitleg: 'gestippeld: het gemiddelde per strook' },
+  en: { langs: 'along', uitleg: 'dashed: the average per strip' },
+  lt: { langs: 'išilgai', uitleg: 'brūkšninė: vidurkis juostoje' },
+};
+
 const TRAJECT_TEKST: Record<string, { titel: string; onder: string; boven: string; langste: string }> = {
   nl: { titel: 'trajectoriën van de hoofdmomenten', onder: 'trek onder', boven: 'trek boven', langste: 'langste streep' },
   en: { titel: 'principal moment trajectories', onder: 'tension at bottom', boven: 'tension at top', langste: 'longest line' },

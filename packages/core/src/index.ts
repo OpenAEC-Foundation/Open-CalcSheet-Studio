@@ -26,7 +26,7 @@ export {
   type FemInvoer, type FemNet, type FemPlaat, type FemVeer, type FemLijn, type FemLast, type FemGeval,
 } from './femNet.js';
 export {
-  FemModel, femWaarde, femStrook, femSvg, femTrajectSvg, femModelSvg, femVlak3D, femKleurschaal, femGrootheid, FEM_GROOTHEDEN, FEM_EENHEID,
+  FemModel, femWaarde, femStrook, femSvg, femTrajectSvg, femLijnSvg, femModelSvg, femVlak3D, femKleurschaal, femGrootheid, FEM_GROOTHEDEN, FEM_EENHEID,
   type FemGrootheid, type FemSet,
 } from './femResultaat.js';
 export {

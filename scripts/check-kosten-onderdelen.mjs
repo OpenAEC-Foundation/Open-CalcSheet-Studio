@@ -149,10 +149,10 @@ console.log("\n3. Vloer op palen, per m² vloer: veld 3,6×3,6 m, dik 250, nette
     gerekend: "1", L_x: "3.6 m", L_y: "3.6 m", h: "250 mm", kop: "0", st_x: "0", st_y: "0",
     b_k: "1000 mm", t_k: "400 mm", b_s: "800 mm", t_s: "350 mm",
     "ø_o": "12 mm", s_o: "150 mm", "ø_b": "10 mm", s_b: "150 mm", "ø_bb": "12 mm", s_bb: "150 mm", "ø_bs": "16 mm", s_bs: "150 mm",
-    l_bx: "1.8 m", l_by: "1.8 m", R_binnen: "900 kN", ...extra,
+    l_bx: "1.8 m", l_by: "1.8 m", R_paal: "900 kN", b_p: "290", ...extra,
   }).map(([n, w]) => `${n} = ${w}`).join("\n") + "\n";
   const voor = VLOER.slice(0, begin);
-  const mist = ["gerekend", "L_x", "L_y", "h", "kop", "st_x", "st_y", "b_k", "t_k", "b_s", "t_s", "ø_o", "s_o", "ø_b", "s_b", "ø_bb", "s_bb", "ø_bs", "s_bs", "l_bx", "l_by", "R_binnen"]
+  const mist = ["gerekend", "L_x", "L_y", "h", "kop", "st_x", "st_y", "b_k", "t_k", "b_s", "t_s", "ø_o", "s_o", "ø_b", "s_b", "ø_bb", "s_bb", "ø_bs", "s_bs", "l_bx", "l_by", "R_paal", "b_p"]
     .filter((n) => !new RegExp(`^\\s*${n} = `, "m").test(voor));
   meld(mist.length === 0, "elke naam die de sectie gebruikt, krijgt eerder in het blad een waarde", mist.join(", "));
 
@@ -160,7 +160,7 @@ console.log("\n3. Vloer op palen, per m² vloer: veld 3,6×3,6 m, dik 250, nette
   // bijleg boven 113,10/150·(1800·1800 + 1800·1800)/(3600·3600) = 0,3770 mm; samen 2,9322 mm.
   // 2,9322e-3 m³·7850 = 23,017 kg; met 10 % 25,319 kg, à 1,65 → 41,78.
   // Beton 0,25 m³ à 165 → 41,25. Storten en afwerken 1 m² → 11,00.
-  // Paal: 900 kN → schacht 290, 39 €/m · 18 m = 702 per paal; 1/12,96 = 0,07716 st → 54,17. Heien 185 → 14,27.
+  // Paal: 900 kN → schacht 290 (gekozen bij de paalreactie), 39 €/m · 18 m = 702 per paal; 1/12,96 = 0,07716 st → 54,17. Heien 185 → 14,27.
   // Totaal 41,25 + 11,00 + 41,78 + 54,17 + 14,27 = 162,47.
   const vlak = doorreken(gegeven() + sectie);
   zonderFout(vlak, "de vlakke vloer");
@@ -181,11 +181,17 @@ console.log("\n3. Vloer op palen, per m² vloer: veld 3,6×3,6 m, dik 250, nette
   // 1/17,64 = 0,05669 st → 46,94, heien 10,49.
   // Bijleg 113,10/150·(2100·1800·2)/(4200·4200) = 0,3231 mm; staal 2,8783 mm → 24,854 kg → 41,01.
   // Totaal 41,25 + 11,00 + 41,01 + 46,94 + 10,49 = 150,69.
-  const groot = doorreken(gegeven({ L_x: "4.2 m", L_y: "4.2 m", R_binnen: "1200 kN" }) + sectie);
+  const groot = doorreken(gegeven({ L_x: "4.2 m", L_y: "4.2 m", R_paal: "1200 kN", b_p: "320" }) + sectie);
   toets(groot, { b_p: 320, P_paal: 828, K_3: 41.01, K_4: 46.94, K_5: 10.49, K: 150.69 });
 
   // De schacht volgt de paalbelasting: op de grens nog de lichtere paal, erboven de zwaardere; boven 2500 kN een melding.
-  const schacht = (kN) => doorreken(gegeven({ R_binnen: `${kN} kN` }) + sectie);
+  // De keuze staat bij de paalreactie (R_sch, b_auto en b_p): die regels uit het blad, met een paalreactie.
+  const keuze = [/^R_sch\(b\) = .*$/m, /^b_auto = .*$/m, /^b_p = if\(paal ≡ 0; b_auto; paal\).*$/m].map((re) => (VLOER.match(re) ?? [""])[0].replace(/'.*$/, "")).join("\n");
+  const schacht = (kN) => {
+    const r = doorreken(`R_paal = ${kN} kN\npaal = 0\n${keuze}\n`);
+    const k = doorreken(gegeven({ R_paal: `${kN} kN`, b_p: String(r.uit.b_p) }) + sectie);
+    return { uit: { b_p: r.uit.b_p }, tekst: k.tekst };
+  };
   meld(JSON.stringify([550, 551, 1000, 1951, 2400].map((kN) => schacht(kN).uit.b_p)) === "[220,250,290,450,450]", "de schacht bij 550, 551, 1000, 1951 en 2400 kN");
   meld(schacht(2600).tekst.includes("groter dan een prefab paal van 450 mm draagt") && !schacht(2400).tekst.includes("groter dan een prefab paal"), "boven 2500 kN staat erbij dat de prefab paal het niet draagt");
 

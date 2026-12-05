@@ -396,6 +396,14 @@ if (vloerFix && model) {
     }
     meld(/SLS/.test(fout) && /omhullende/.test(fout), "een omhullende met een onbekende combinatie geeft een fout met die naam", fout);
   }
+  // De verdeling langs een lijn: per strook het gemiddelde, gelijk aan fem_strook over dat stuk lijn.
+  {
+    const svgL = String(rek('fem_lijn(vloer; "UGT"; "mx"; 5 m; 0 m; 5 m; 10 m; [2.5 m; 5 m; 7.5 m])'));
+    const getallen = [...svgL.matchAll(/stroke-dasharray="4 2"\/><text[^>]*>([-\d.,]+)<\/text>/g)].map((m) => Number(m[1].replace(",", ".")));
+    const echt = [[0, 2.5], [2.5, 5], [5, 7.5], [7.5, 10]].map(([a, b]) => femStrook(fm, "UGT", "mx", 5, a, 5, b));
+    meld(svgL.startsWith("<svg") && getallen.length === 4 && getallen.every((g, i) => Math.abs(g - echt[i]) <= 0.02 * Math.max(1, Math.abs(echt[i])) + 0.05),
+      `fem_lijn: vier stroken met hun gemiddelde (${getallen.join(" / ")}), gelijk aan fem_strook (${echt.map((e) => e.toFixed(2)).join(" / ")})`);
+  }
   // De trajectoriën: per vak de hoofdmomenten als kruisje, blauw trek onder, rood trek boven.
   {
     const svgT = String(rek('fem_traject(vloer; "UGT")'));

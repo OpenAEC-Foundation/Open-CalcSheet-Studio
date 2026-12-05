@@ -12,7 +12,7 @@ import { bouwKern } from './kernBlok.js';
 import { bouwLast } from './lastBlok.js';
 import { bouwKosten } from './kostenBlok.js';
 import type { PrijsArtikel } from './prijslijst.js';
-import { FemModel, femWaarde, femStrook, femSvg, femTrajectSvg, femGrootheid, FEM_EENHEID } from './femResultaat.js';
+import { FemModel, femWaarde, femStrook, femSvg, femTrajectSvg, femLijnSvg, femGrootheid, FEM_EENHEID } from './femResultaat.js';
 import { FemStaafModel, femStaafEenheid, femStaafGrootheid, femStaafKnoop, femStaafKrachten, femStaafSvg, femStaafWaarde } from './femStaafResultaat.js';
 import { bouwJsBlok } from './jsBlok.js';
 import { celNaam, celVerwijzingTekst, leesCelVerwijzing, leesVerwijzing, verwijzingNaam, verwijzingenInMelding, type CelFout, type CelVerwijzing } from './verwijzing.js';
@@ -900,6 +900,16 @@ math.import(
      * fem_traject(model; "UGT" [; breedte]) → de trajectoriën van de hoofdmomenten van een plaatmodel als <svg>:
      * per vak een kruisje in de richting van m₁ en m₂, de lengte naar de grootte, blauw trek onder en rood trek boven.
      */
+    /**
+     * fem_lijn(model; "UGT"; "mx"; x₁; y₁; x₂; y₂ [; grenzen [; breedte]]) → de verdeling langs een lijn als <svg>,
+     * met de stroken tussen de grenzen (afstanden vanaf het begin, een vector) en per strook het gemiddelde.
+     */
+    fem_lijn: function (model: unknown, set: unknown, grootheid: unknown, x1: unknown, y1: unknown, x2: unknown, y2: unknown, grenzen?: unknown, breedte?: unknown) {
+      const b = Math.min(1600, Math.max(240, breedte === undefined ? 640 : Math.round(liggerGetal(breedte))));
+      const lijst = grenzen === undefined ? [] : (math.flatten(math.matrix(grenzen as never)).toArray() as unknown[]).map((g) => femMeter(g));
+      return femLijnSvg(femModelUit(model, 'fem_lijn'), femTekst(set, 'fem_lijn', 'het geval'), femTekst(grootheid, 'fem_lijn', 'de grootheid'),
+        femMeter(x1), femMeter(y1), femMeter(x2), femMeter(y2), lijst, b, huidigeTaal);
+    },
     fem_traject: function (model: unknown, set: unknown, breedte?: unknown) {
       const b = Math.min(1600, Math.max(240, breedte === undefined ? 640 : Math.round(liggerGetal(breedte))));
       return femTrajectSvg(femModelUit(model, 'fem_traject'), femTekst(set, 'fem_traject', 'het geval'), b, huidigeTaal);
