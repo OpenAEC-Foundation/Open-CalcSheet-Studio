@@ -192,6 +192,7 @@ export const kopplaatMomentEn: BladVertaling = {
     "f<sub>u</sub>/β<sub>w</sub> van het zwakste deel, ligger of kopplaat, 4.5.3.2(6)": "f<sub>u</sub>/β<sub>w</sub> of the weaker part, beam or end plate, 4.5.3.2(6)",
     "Ongeldig: de kopplaat is ten minste zo breed als de liggerflens, de dikte en de lassen moeten een maat hebben, en de treksterkte is niet kleiner dan de vloeigrens": "Invalid: the end plate is at least as wide as the beam flange, the thickness and the welds must have a size, and the tensile strength is not less than the yield strength",
     "Ongeldig: het gat is ruimer dan een normaal gat (2 mm tot en met M24, 3 mm daarboven). Te ruime gaten en sleufgaten vallen buiten dit blad": "Invalid: the hole is larger than a normal hole (2 mm clearance up to M24, 3 mm above that). Oversized and slotted holes are outside this sheet",
+    "De verbinding in 3D met de ingevoerde maten. De plaats van de boutrijen bij de drukflens is niet ingevoerd en is aangenomen. Draai het beeld met de muis": "The connection in 3D with the dimensions as entered. The position of the bolt rows at the compression flange is not entered and is assumed. Rotate the view with the mouse",
   },
   namen: {
     UC_afst: "UC_dist",

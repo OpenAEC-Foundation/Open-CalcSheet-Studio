@@ -28,17 +28,17 @@ export const hoeklassen = `"Hoeklassen — gelaste verbinding volgens EN 1993-1-
 
 @svg
 <svg class="alleen-scherm" viewBox="0 0 470 200" style="width:100%; max-width:560px; font-family:sans-serif; font-size:11px;">
-  <rect x="20" y="150" width="200" height="16" style="fill:#94a3b8"/>
-  <rect x="112" y="40" width="16" height="110" style="fill:#cbd5e1"/>
-  <path d="M112 150h-22l22-22zM128 150h22l-22-22z" style="fill:#5eaaa0"/>
+  <rect x="20" y="150" width="200" height="16" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
+  <rect x="112" y="40" width="16" height="110" style="fill:#cbd5e1; stroke:#64748b; stroke-width:0.6"/>
+  <path d="M112 150h-22l22-22zM128 150h22l-22-22z" style="fill:#5eaaa0; stroke:#2f7f73; stroke-width:0.6"/>
   <path d="M112 150l-11-11" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
   <text x="92" y="134" text-anchor="end" style="fill:#b45309">a</text>
   <path d="M120 34v-24m-4 7 4-7 4 7" style="stroke:#0f766e; stroke-width:2; fill:none"/>
   <text x="127" y="20" style="fill:#0f766e">N<tspan dy="3" font-size="8">Ed</tspan></text>
   <path d="M136 70h30m-7-4 7 4-7 4" style="stroke:#0f766e; stroke-width:2; fill:none"/>
   <text x="170" y="74" style="fill:#0f766e">V<tspan dy="3" font-size="8">dw</tspan></text>
-  <rect x="270" y="150" width="190" height="16" style="fill:#94a3b8"/>
-  <rect x="290" y="40" width="150" height="110" style="fill:#cbd5e1"/>
+  <rect x="270" y="150" width="190" height="16" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
+  <rect x="290" y="40" width="150" height="110" style="fill:#cbd5e1; stroke:#64748b; stroke-width:0.6"/>
   <path d="M290 150h150" style="stroke:#5eaaa0; stroke-width:5"/>
   <path d="M290 180H440M290 177v6M440 177v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
   <text x="365" y="192" text-anchor="middle" style="fill:#b45309">l<tspan dy="3" font-size="8">las</tspan></text>
@@ -124,6 +124,24 @@ invoer_ok = ok_las*ok_lengte
 #show
 
 #if invoer_ok ≡ 1
+    #pre
+    @3d
+    eenheid mm
+    camera iso
+    hoogte 300
+    raster uit
+    assen uit
+    // de platen: de dikte is niet ingevoerd en volgt de las
+    doos {{-20 mm}} {{-50 mm - 4*a}} {{-2*a - 4 mm}} {{l_las + 40 mm}} {{100 mm + 8*a}} {{2*a + 4 mm}} staal
+    doos {{-20 mm}} {{-a - 2 mm}} 0 {{l_las + 40 mm}} {{2*a + 4 mm}} {{70 mm + 8*a}} staal
+    // de las als kwartronde rups met been a·√2, langs x; de enkele las ligt aan de voorkant
+    buis 0 {{-a - 2 mm}} 0 {{l_las}} {{-a - 2 mm}} 0 {{2.83*a}} #0f766e
+    #if n_las ≡ 2
+    buis 0 {{a + 2 mm}} 0 {{l_las}} {{a + 2 mm}} 0 {{2.83*a}} #0f766e
+    #end if
+    @end
+    '<i>De las in 3D: een staande plaat op een onderplaat, met de ingevoerde keeldoorsnede en laslengte. De dikte van de platen is niet ingevoerd en is getekend naar de las. Draai het beeld met de muis.</i>
+    #show
     # 2. Krachten per las
 
     #hide

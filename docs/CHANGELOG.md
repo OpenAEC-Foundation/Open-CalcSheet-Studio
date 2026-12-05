@@ -7,6 +7,7 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Staalverbindingen: elk van de vijf bladen toont na de invoer de verbinding in 3D, met de ingevoerde maten en draaibaar met de muis. De kopplaat, de schetsplaat en de voetplaat zijn groenblauw, de bouten donker en de lassen donkergroen. De maatschets bovenaan is netter getekend, met contouren om de delen en zeskantige bouten. Beide staan alleen op het scherm; de afdruk blijft gelijk.
 - Bedrijfsvloer op palen: het laststelsel van een heftruck (NEN-EN 1991-1-1, 6.3.2.3). Kies de klasse FL 1 tot en met FL 6 en lucht- of massieve banden; de aslast en asbreedte komen uit tabel 6.5 en 6.6, met de dynamische factor φ. Het plaatmodel rekent twee standen: de as midden in een binnenveld en een wiel pal naast een binnenpaal, met de opslag op de rest van de vloer. De heftruck telt mee in de momenten per zone, de paalreacties en de pons bij de paal, en het blad toetst het veldmoment en de pons onder het wiel. Het contactvlak per wiel is invoer; horizontale krachten van de heftruck vallen buiten het blad.
 - De bibliotheek bevat een tweetalig voorbeeld voor de vrije afstand tussen wapeningsstaven in één laag.
 - SVG-tekeningen in de uitwerking houden op papier hun opgegeven maat binnen de bladspiegel.
