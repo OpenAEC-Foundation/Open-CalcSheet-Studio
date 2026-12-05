@@ -347,7 +347,7 @@ console.log("\n7. Het balklaagblad");
   meld(!blok(uit.nodes) && !/calc-ifcx/.test(uit.html), "uit te zetten: toon_3d = 0");
   const druk = reken({ druk_3d: "1" });
   meld(!/Error evaluating/.test(druk.html), "ook met druk_3d = 1 zonder fout");
-  meld(druk.html.includes('<h1>10. Model in 3D<span class="alleen-afdruk"></span></h1>'), "met een kop op papier");
+  meld(druk.html.includes('<h1>11. Model in 3D<span class="alleen-afdruk"></span></h1>'), "met een kop op papier");
   meld(/<div class="calc-ifcx" data-ifcx=/.test(druk.html), "op papier met druk_3d = 1: zonder alleen-scherm");
 
   const anders = blok(reken({ profiel: "14", hoh: "400" }).nodes).document;

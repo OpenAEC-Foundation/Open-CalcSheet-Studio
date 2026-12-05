@@ -1,7 +1,7 @@
 /**
  * Controle van de begroting in de modules: de tweepaalspoer, de poer op drie of vier
- * palen en de vloer op palen hebben elk een blok `@kosten` met hoeveelheden uit hun
- * eigen invoer. Het blok zelf (lezen, rekenen, weergave) staat in check-kosten-blok.mjs,
+ * palen, de vloer op palen en de balklaag hebben elk een blok `@kosten` met hoeveelheden
+ * uit hun eigen invoer. Het blok zelf (lezen, rekenen, weergave) staat in check-kosten-blok.mjs,
  * het optimaliseren op een doel in check-varianten.mjs.
  *
  * Alle gevallen zijn fictief en met de hand uitgewerkt, in het commentaar bij het geval.
@@ -13,6 +13,8 @@
  *   4. Optimaliseren: het totaal is het doel, de goedkoopste poer die voldoet wint.
  *   5. Een eigen post in het blok: het blad rekent hem mee en blijft bij zijn module.
  *   6. Engels: de posten en de naam van de begroting.
+ *   7. Balklaag, per m² vloer: hout, plaat, oplegging en arbeid; een andere h.o.h., andere
+ *      schema's, een ligger per stuk, en optimaliseren op profiel en h.o.h. samen.
  *
  * Draaien:  node scripts/check-kosten-onderdelen.mjs
  * Vereist een gebouwde core:  npm --prefix packages/core run build
@@ -32,6 +34,7 @@ const hier = dirname(fileURLToPath(import.meta.url));
 const SCOPE = { CC: 2, RC: 2, K_FI: 1, DesignLife: 50, rekenwijze: 1 };
 const TWEE = laadTemplate("tweepaalspoer.ts");
 const MEER = laadTemplate("meerpaalspoer.ts");
+const BALK = laadTemplate("balklaag.ts");
 const VLOER = readFileSync(join(hier, "../packages/desktop/src/templates/vloer-op-palen.cpd"), "utf8").replace(/\r\n/g, "\n");
 
 let fouten = 0;
@@ -268,6 +271,117 @@ console.log("\n6. De begroting in het Engels");
   const v = bronVoorUitvoer(VLOER, "en").bron;
   meld(v.includes('@kosten K "Slab on piles, per m² of slab"') && v.includes('"Concrete"; t_bet*(1 m^2); m^3; P_bet') && v.includes('"Pile, supplied"; n_p; st; P_paal'), "vloer op palen: de naam en de posten, het rekendeel ongemoeid");
   meld(bronVoorUitvoer(TWEE, "nl").bron === TWEE, "in het Nederlands verandert er niets aan de bron");
+}
+
+// ── 7. Balklaag ─────────────────────────────────────────────────────────────
+console.log("\n7. Balklaag, per m² vloer: 71×221 C24, dagmaat 5000, oplegging 50, h.o.h. 600, beschot 18");
+const BALK_BASIS = {
+  profiel: "12", sterkteklasse: "2", klimaat: "1", duurklasse: "2", schema: "1", ligger: "1", doorsnede: "1",
+  L_d: "5000", a_opl: "50", hoh: "600", t_vloer: "18", E_beschot: "7000", b_vloer: "5",
+  a_over: "0", L_veld2: "0", a_steun: "0", b_sparing: "0", l_staart: "0", l_sparing: "0", b_ond: "0", b_zelf: "0", h_zelf: "0",
+  G_k: "1.0", Q_k: "1.75", F_k: "2", g_bl: "0", belastingcat: "2",
+  "ψ_0_zelf": "0", "ψ_2_zelf": "0", controleer: "1", grensfactor: "0.004", grens_bij: "0.003",
+  controleer_trilling: "1", "ζ": "0.01", a_tril: "1", b_tril: "120", n_w: "2", klasse_w: "0", L_w: "0", b_w: "0", h_w: "0",
+};
+{
+  // Prijzen, de beginwaarden: hout C24 625 per m³, plaat 600 per m³, oplegging 7 per steunpunt,
+  // stellen 25 per balk, plaat leggen 8 per m².
+  // L_tot = L_d + a_opl = 5050 mm (hart op hart van de opleggingen); een balk is 5050 + 2·25 = 5100 mm.
+  // Balken per m²: 1/(0,6·5,05) = 1/3,03 = 0,330033.
+  // Hout: 0,071·0,221·5,1 = 0,0800241 m³ per balk, maal 0,330033 = 0,0264106 m³ → 16,51.
+  // Plaat: 0,018 m³ → 10,80. Oplegging: 2·0,330033 = 0,660066 st → 4,62.
+  // Stellen: 0,330033 st → 8,25. Leggen: 1 m² → 8,00. Totaal 16,51 + 10,80 + 4,62 + 8,25 + 8,00 = 48,18.
+  // Vloerveld 5 m breed (§7): 5·5,05 = 25,25 m², 48,18·25,25 = 1216,545.
+  const r = doorreken(BALK, BALK_BASIS);
+  zonderFout(r, "het voorbeeld");
+  toets(r, { l_balk: 5100, n_b: 0.330033, K_1: 16.51, K_2: 10.8, K_3: 4.62, K_4: 8.25, K_5: 8, K: 48.18, A_vloer: 25.25, K_vloer: 1216.545 });
+  meld(r.tekst.includes("10. Kosten") && r.tekst.includes("Balklaag, per m² vloer") && r.tekst.includes("Balken stellen en bevestigen"),
+    "het blad heeft de sectie Kosten met de posten per m² vloer");
+  const i3d = r.tekst.indexOf("11. Model in 3D");
+  meld(i3d > r.tekst.indexOf("10. Kosten") && r.tekst.indexOf("9. Samenvatting") < r.tekst.indexOf("10. Kosten"), "de Kosten staan na de samenvatting en voor het 3D-beeld");
+
+  // Een andere h.o.h. Het hout, de opleggingen en het stellen gaan met 1/h.o.h.; de plaat en het leggen niet.
+  // h.o.h. 400: 1/(0,4·5,05) = 0,495050 balk per m². Hout 0,0800241·0,495050 = 0,0396159 m³ → 24,76;
+  //   oplegging 0,990099 st → 6,93; stellen → 12,38. Totaal 24,76 + 10,80 + 6,93 + 12,38 + 8,00 = 62,87.
+  // h.o.h. 800: 0,247525 balk per m². Hout 0,0198079 m³ → 12,38; oplegging 0,495050 st → 3,47;
+  //   stellen → 6,19. Totaal 12,38 + 10,80 + 3,47 + 6,19 + 8,00 = 40,84.
+  const k400 = doorreken(BALK, { ...BALK_BASIS, hoh: "400" });
+  const k800 = doorreken(BALK, { ...BALK_BASIS, hoh: "800" });
+  toets(k400, { K_1: 24.76, K_2: 10.8, K_3: 6.93, K_4: 12.38, K: 62.87 });
+  toets(k800, { K_1: 12.38, K_2: 10.8, K_3: 3.47, K_4: 6.19, K: 40.84 });
+  meld(k400.uit.K > r.uit.K && r.uit.K > k800.uit.K, "een kleinere h.o.h. kost meer per m², een grotere minder");
+
+  // Een ander profiel op dezelfde h.o.h.: 71×271 (keuze 14). Hout 0,071·0,271·5,1·0,330033 = 0,0323858 m³ → 20,24.
+  // Totaal 20,24 + 10,80 + 4,62 + 8,25 + 8,00 = 51,91.
+  toets(doorreken(BALK, { ...BALK_BASIS, profiel: "14" }), { K_1: 20.24, K: 51.91 });
+
+  // De prijs hoort bij de sterkteklasse: GL24h, 900 per m³. 0,0264106·900 = 23,77; totaal 55,44.
+  toets(doorreken(BALK, { ...BALK_BASIS, sterkteklasse: "4" }), { K_1: 23.77, K: 55.44 });
+  // Een eigen prijs voor C24: 700 per m³. 0,0264106·700 = 18,49; totaal 18,49 + 10,80 + 4,62 + 8,25 + 8,00 = 50,16.
+  toets(doorreken(BALK, { ...BALK_BASIS, P_C24: "700" }), { K_1: 18.49, K: 50.16 });
+
+  // Een overstek van 900: L_tot = 5050 + 900 = 5950; één einde op een oplegging: 5950 + 25 = 5975.
+  // 1/(0,6·5,95) = 0,280112. Hout 0,071·0,221·5,975·0,280112 = 0,0262615 m³ → 16,41; oplegging 2 per balk,
+  // 0,560224 st → 3,92; stellen → 7,00. Totaal 16,41 + 10,80 + 3,92 + 7,00 + 8,00 = 46,13.
+  toets(doorreken(BALK, { ...BALK_BASIS, schema: "2", a_over: "900" }), { l_balk: 5975, K_1: 16.41, K_3: 3.92, K_4: 7, K: 46.13 });
+  // Twee velden, veld 2 = 3000: L_tot = 8050, een balk 8100, drie steunpunten. 1/(0,6·8,05) = 0,207039.
+  // Hout 0,071·0,221·8,1·0,207039 = 0,0263141 m³ → 16,45; oplegging 0,621118 st → 4,35; stellen → 5,18.
+  // Totaal 16,45 + 10,80 + 4,35 + 5,18 + 8,00 = 44,78.
+  toets(doorreken(BALK, { ...BALK_BASIS, schema: "3", L_veld2: "3000", a_steun: "90" }), { l_balk: 8100, K_1: 16.45, K_3: 4.35, K_4: 5.18, K: 44.78 });
+
+  // Zonder trillingstoets kent het blad de breedte van het vloerveld niet: wel K per m², geen totaal voor de vloer.
+  const zonderTril = doorreken(BALK, { ...BALK_BASIS, controleer_trilling: "0" });
+  meld(Math.abs(zonderTril.uit.K - 48.18) < 0.005 && zonderTril.uit.K_vloer === undefined, "zonder trillingstoets: K per m², geen totaal voor het vloerveld");
+
+  // Een onderslag: per ligger. Hout 0,0800241 m³ → 50,02 (50,015 half omhoog); 2 opleggingen → 14,00; stellen 25,00.
+  // Totaal 89,02.
+  const ond = doorreken(BALK, { ...BALK_BASIS, ligger: "2", b_ond: "2.5" });
+  toets(ond, { K_1: 50.02, K_2: 14, K_3: 25, K: 89.02 });
+  meld(ond.tekst.includes("Ligger, per stuk") && !ond.tekst.includes("Vloerplaat leggen"), "een onderslag: de begroting per ligger, zonder de vloer");
+  // Een raveelbalk langs een sparing van 2400: L_tot = 2400 + 50 = 2450, de ligger 2500.
+  // Hout 0,071·0,221·2,5 = 0,0392275 m³ → 24,52; totaal 24,52 + 14,00 + 25,00 = 63,52.
+  toets(doorreken(BALK, { ...BALK_BASIS, schema: "4", b_sparing: "2400", l_staart: "1800" }), { l_balk: 2500, K_1: 24.52, K: 63.52 });
+
+  const leeg = doorreken(BALK, { ...BALK_BASIS, hoh: "0" });
+  meld(leeg.uit.K === undefined && leeg.tekst.includes("De begroting volgt zodra"), "zonder h.o.h. geen begroting, wel de reden");
+}
+
+console.log("\n   Optimaliseren op profiel en h.o.h. samen, zonder trillingstoets");
+{
+  const basis = { ...BALK_BASIS, controleer_trilling: "0" };
+  const beoordeel = async (waarden) => {
+    const u = rekenVariant(BALK, { ...basis, ...waarden }, SCOPE, "Balklaag");
+    return u.fout ? null : { resultaat: u.resultaat, getallen: u.getallen };
+  };
+  const profielen = ["10", "11", "12", "13", "14"];
+  const afstanden = ["400", "500", "600", "700", "800"];
+  const alle = [];
+  for (const w of rooster({ veld: "profiel", waarden: profielen }, { veld: "hoh", waarden: afstanden })) {
+    const u = await beoordeel(w);
+    alle.push({ w, voldoet: u?.resultaat.voldoet === true, K: u?.getallen.K });
+  }
+  const goed = alle.filter((a) => a.voldoet && Number.isFinite(a.K));
+  meld(goed.length > 0 && goed.length < alle.length, `${goed.length} van ${alle.length} combinaties voldoen`);
+  // Per profiel daalt K met de h.o.h.; per h.o.h. stijgt K met de hoogte van de balk.
+  const K = (p, h) => alle.find((a) => a.w.profiel === p && a.w.hoh === h).K;
+  meld(profielen.every((p) => afstanden.every((h, i) => i === 0 || K(p, h) < K(p, afstanden[i - 1]))), "bij elk profiel: een grotere h.o.h. is goedkoper per m²");
+  meld(afstanden.every((h) => profielen.every((p, i) => i === 0 || K(p, h) > K(profielen[i - 1], h))), "bij elke h.o.h.: een hogere balk is duurder per m²");
+  const laagste = goed.reduce((a, b) => (b.K < a.K ? b : a));
+  const uit = await zoekLaagste(rooster({ veld: "profiel", waarden: profielen }, { veld: "hoh", waarden: afstanden }), beoordeel, 1, "K");
+  meld(json(uit.waarden) === json(laagste.w) && Math.abs(uit.doel - laagste.K) < 0.005, `het doel K: de goedkoopste balklaag die voldoet is ${json(laagste.w)} met ${laagste.K}`, json(uit));
+  // De goedkoopste is hier niet het kleinste profiel dat voldoet: 71×221 voldoet pas op h.o.h. 400 (62,87),
+  // 71×271 op h.o.h. 700 is goedkoper. Hout 0,071·0,271·5,1/(0,7·5,05) = 0,0277592 m³ → 17,35;
+  // oplegging 2/(0,7·5,05) = 0,565771 st → 3,96; stellen 0,282885 st → 7,07. Totaal 17,35 + 10,80 + 3,96 + 7,07 + 8,00 = 47,18.
+  meld(json(laagste.w) === json({ profiel: "14", hoh: "700" }) && Math.abs(laagste.K - 47.18) < 0.005, "en dat is 71×271 op h.o.h. 700: 47,18, met de hand nagerekend");
+  meld(!alle.some((a) => !a.voldoet && a.w.profiel === uit.waarden?.profiel && a.w.hoh === uit.waarden?.hoh), "een goedkopere balklaag die niet voldoet, wint niet");
+}
+
+console.log("\n   De begroting van de balklaag in het Engels");
+{
+  const t = doorreken(bronVoorUitvoer(BALK, "en").bron, BALK_BASIS);
+  meld(t.tekst.includes("10. Costs") && t.tekst.includes("Joist floor, per m² of floor — K") && t.tekst.includes("Timber for the joists") && !t.tekst.includes("Hout van de balken"),
+    "de kop, de naam en de posten");
+  toets(t, { K: 48.18 });
 }
 
 console.log(`\nBegroting per onderdeel: ${getest} controles, ${fouten} fout(en).`);
