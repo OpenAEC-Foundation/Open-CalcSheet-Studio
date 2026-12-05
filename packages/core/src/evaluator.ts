@@ -10,6 +10,7 @@ import { bouwToets } from './toetsBlok.js';
 import { bouwFem } from './femBlok.js';
 import { bouwKern } from './kernBlok.js';
 import { bouwLast } from './lastBlok.js';
+import { bouwKosten } from './kostenBlok.js';
 import { FemModel, femWaarde, femStrook, femSvg, femTrajectSvg, femGrootheid, FEM_EENHEID } from './femResultaat.js';
 import { FemStaafModel, femStaafEenheid, femStaafGrootheid, femStaafKnoop, femStaafKrachten, femStaafSvg, femStaafWaarde } from './femStaafResultaat.js';
 import { bouwJsBlok } from './jsBlok.js';
@@ -2279,6 +2280,16 @@ function evaluateNodes(nodes: AstNode[], scope: Scope, selectValues: SelectValue
         }));
         break;
       }
+
+      case 'kosten':
+        // Het blok rekent zelf, ook verborgen: zijn uitkomsten gelden voor wat eronder staat.
+        result.push(bouwKosten(node, {
+          reken: (expr) => reken(expr, scope),
+          scope,
+          opties: stand.opties,
+          getal: (n) => formatGetal(n, opmaakVan(stand)),
+        }));
+        break;
 
       case 'ifcx':
         if (node.hidden) break;

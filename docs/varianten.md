@@ -126,6 +126,61 @@ de keuzes in de volgorde van het blad. Een waarde voldoet als:
 
 Elke gekozen waarde is dus echt doorgerekend. Voldoet er geen, dan verandert er niets.
 
+### Op een doel
+
+Met een **doel** zoekt optimaliseren niet de kleinste waarde, maar de waarde waarmee het
+blad voldoet en een uitkomst het laagst is: de kosten van een `@kosten`-blok, een gewicht,
+een hoeveelheid (`zoekLaagste`). Het doel is een uitkomst van het blad die een getal is.
+
+- Elke waarde in het bereik wordt doorgerekend: de goedkoopste hoeft niet de kleinste te
+  zijn. Een dunnere vloer vraagt minder beton en meer wapening.
+- Een **tweede veld** mag meezoeken, zoals de vloerdikte en de paalafstand samen. Dan
+  wordt elke combinatie doorgerekend (`rooster`), hoogstens 400 per variant.
+- Bij een gelijk doel wint de eerste combinatie, dus de kleinste waarden.
+- Het doel komt als uitkomst in de tabel te staan, als het er nog niet stond.
+- Voldoet er geen combinatie, of heeft het doel daar geen getal, dan verandert de
+  variant niet en staat er een melding.
+
+De zoekopdracht bewaart het doel en het tweede veld (`zoek.doel`, `zoek.tweede`).
+
+De tweepaalspoer, de poer op drie of vier palen en de vloer op palen hebben een begroting
+met het totaal `K`: kies die als doel om de goedkoopste afmeting te vinden die voldoet. De
+vloer op palen rekent met Open FEM Studio: elke combinatie vraagt daar een berekening.
+
+### Voorbeeld: de paalafstand van de vloer op palen
+
+Bij de vloer op palen is de paalafstand een echte afweging. Een groter raster vraagt
+minder palen per m², maar elke paal draagt meer en krijgt een zwaardere schacht, en de
+vloer zelf moet meer overspannen. De begroting van de module volgt dat: de paalprijs hangt
+af van de paalbelasting en de paallengte.
+
+Met de beginwaarden van de module (vloer 250 mm, 20 kN/m², paal 18 m, vierkant raster):
+
+| raster | UC | voldoet | paal | schacht | palen | wapening | totaal |
+|---|---|---|---|---|---|---|---|
+| 2,7 m | 0,74 | ja | 308 kN | 220 | 89,58 | 46,35 | 188,18 €/m² |
+| 3,0 m | 0,89 | ja | 384 kN | 220 | 72,56 | 45,36 | 170,17 €/m² |
+| 3,3 m | 1,07 | nee | 471 kN | 220 | 59,97 | 44,54 | 156,76 €/m² |
+| 3,6 m | 1,29 | nee | 568 kN | 250 | 57,33 | 43,87 | 153,45 €/m² |
+| 4,2 m | 1,80 | nee | 791 kN | 290 | 50,29 | 42,80 | 145,34 €/m² |
+| 4,8 m | 2,40 | nee | 1052 kN | 320 | 43,97 | 42,22 | 138,44 €/m² |
+
+Palen is de paal geleverd plus heien en koppensnellen. Optimaliseren kiest 3,0 m: de
+goedkoopste afstand waarbij het blad voldoet. Groter is goedkoper maar voldoet niet; bij
+4,2 m is te zien dat een groter raster niet altijd goedkoper is, omdat de paal daar een
+schacht zwaarder wordt. Met de vloerdikte als tweede veld weegt de zoeker ook af of een
+dikkere vloer op een groter raster het wint van een dunne vloer op een klein raster.
+
+De proef die deze tabel maakt, met de echte server van Open FEM Studio:
+
+```
+node scripts/proef-vloer-optimaliseren.mjs [--snel]
+```
+
+Ze rekent elke combinatie door zoals Optimaliseren dat doet, toont de posten naast elkaar
+en controleert dat de zoeker dezelfde combinatie kiest als de tabel. Het is geen controle
+voor CI: zonder Open FEM Studio stopt ze.
+
 ## Controleren
 
 ```

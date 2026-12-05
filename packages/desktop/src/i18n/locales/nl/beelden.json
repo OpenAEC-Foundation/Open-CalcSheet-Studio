@@ -75,6 +75,7 @@
     "koppen": {
       "geometrie": "Palen en kolom",
       "overig": "Zijstaven en haarspelden",
+      "prijzen": "Prijzen voor de begroting",
       "dwars": "Dwarsstabiliteit"
     },
     "velden": {
@@ -95,6 +96,10 @@
       "haarspeldDiameter": "Diameter haarspeld",
       "dwarsstaven": "Dwarsstaven per helft diagonaal",
       "dwarsstaafDiameter": "Diameter dwarsstaaf",
+      "prijsBeton": "Beton (€/m³)",
+      "prijsWapening": "Wapening (€/kg)",
+      "prijsBekisting": "Bekisting (€/m²)",
+      "toeslagWapening": "Toeslag wapening (%)",
       "dwars": "Dwarsstabiliteit, H en M"
     },
     "keuzes": {

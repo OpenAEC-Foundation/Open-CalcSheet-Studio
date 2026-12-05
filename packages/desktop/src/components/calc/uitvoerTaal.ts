@@ -4,8 +4,8 @@
  * De rekentekst blijft de bron: de rekenversie, "Bijwerken", opgeslagen bestanden en
  * de sleutels van de invoer kennen alleen die tekst. Pas bij het doorrekenen voor de
  * weergave vervangt een vertaaltabel per module de teksten in de bron: prozaregels,
- * toelichtingen achter een formule, koppen, keuzelijsten en de tekenreeksen in een
- * expressie. Alleen wat precies overeenkomt: tekst die de gebruiker zelf schreef,
+ * toelichtingen achter een formule, koppen, keuzelijsten, de naam en de omschrijvingen
+ * van een `@kosten`-blok en de tekenreeksen in een expressie. Alleen wat precies overeenkomt: tekst die de gebruiker zelf schreef,
  * blijft staan zoals die is, en de code blijft onaangeroerd.
  *
  * Een tabel werkt op stukjes tekst, niet op hele regels. Een regel wordt eerst
@@ -201,7 +201,7 @@ function inCommentaar(regel: string, bezoek: Bezoek): string {
  */
 export function doorloop(bron: string, bezoek: Bezoek, opIfcx?: (regel: string) => string, alles = false): string {
   const stand = { inTag: false };
-  let blok: "" | "select" | "svg" | "overslaan" = "";
+  let blok: "" | "select" | "svg" | "kosten" | "overslaan" = "";
   let verborgen = false;
   return bron
     .split("\n")
@@ -223,6 +223,14 @@ export function doorloop(bron: string, bezoek: Bezoek, opIfcx?: (regel: string) 
         }
         return loopTekst(regel, stand, (s) => bezoek(s, verborgen));
       }
+      if (blok === "kosten") {
+        if (/^@end\b/.test(t)) {
+          blok = "";
+          return regel;
+        }
+        // Een post: alleen de omschrijving is tekst, de rest is rekendeel.
+        return regel.replace(/^(\s*)"([^"]*)"/, (_m, voor: string, tekst: string) => `${voor}"${bezoek(tekst, verborgen)}"`);
+      }
       if (blok === "overslaan") {
         if (/^@end\b/.test(t)) blok = "";
         return alles ? inCommentaar(regel, bezoek) : regel;
@@ -231,6 +239,10 @@ export function doorloop(bron: string, bezoek: Bezoek, opIfcx?: (regel: string) 
       if (/^@select\b/.test(t)) {
         blok = "select";
         return regel.replace(/"([^"]*)"\s*$/, (_m, label: string) => `"${bezoek(label, verborgen)}"`);
+      }
+      if (/^@kosten\b/i.test(t)) {
+        blok = "kosten";
+        return regel.replace(/"([^"]*)"\s*$/, (_m, naam: string) => `"${bezoek(naam, verborgen)}"`);
       }
       if (/^@svg\s*$/.test(t)) {
         blok = "svg";

@@ -351,3 +351,28 @@ onderlegger gebruikt.
 met een poer op vier en een op drie palen, met de handberekening in de kop: de overgenomen
 invoer, het doorrekenen, de palen teruggezet op het plan met hun ids, de revisies na een
 wijziging van de wapening en van het plan, het projectbestand en de STEP, en wat niet past.
+
+## 11. Begroting
+
+Sectie 8 van het blad is een begroting van de poer, met het blok `@kosten`
+([rekentaal.md](rekentaal.md)). De prijzen staan bij de invoer onder Prijzen.
+
+| post | hoeveelheid |
+|---|---|
+| Beton | l · b · h |
+| Wapening | de staven hieronder, maal 7850 kg/m³ en de toeslag `f_wap` |
+| Bekisting van de zijkanten | 2 · (l + b) · h bij een poer op een werkvloer, anders 0 |
+
+De wapening, met l − 2·c_z langs, b − 2·c_z dwars en h − c_o − c_z in de hoogte:
+
+- de trekband: n_t staven over de lengte, met twee opgebogen benen l_op;
+- de beugels: ⌊(l − 2·c_z − d_s)/s_s⌋ + 1 stuks, zoals in de tekening, elk een gesloten
+  omloop per twee sneden;
+- de zijstaven (2 · n_z) en de bovenstaven (n_b) over de lengte;
+- de haarspelden: 2 · n_hp, twee benen in de hoogte en de breedte van de trekband;
+- de dwarsstaven: 4 · n_dw over de breedte.
+
+Haken, overlappingen en snijverlies zitten in de toeslag, niet in de lengten. Grondwerk,
+een werkvloer en de palen staan er niet in: die voeg je toe als eigen post. Het totaal `K`
+is het doel bij optimaliseren; `scripts/check-kosten-onderdelen.mjs` rekent een poer met de
+hand na en zoekt de goedkoopste hoogte die voldoet.

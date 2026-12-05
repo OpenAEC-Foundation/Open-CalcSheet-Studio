@@ -328,6 +328,8 @@
     "kernBlok": "Open FEM Studio skaičiavimo įrankis su įdėtine įvestimi; rezultatas grąžinamas skaičiais",
     "lastBlok": "linijinė arba sutelktoji apkrova: apkrovos, padaugintos iš pločio, ploto arba ilgio, sumuojamos kaip nuolatinė (G) ir kintamoji (Q)",
     "lastUitkomst": "apkrovų bloko rezultatas",
+    "kostenBlok": "išlaidos: pozicijos su kiekiu iš lapo, vienetu ir kaina, susumuotos į bendrą sumą eurais",
+    "kostenUitkomst": "išlaidų bloko suma eurais",
     "iframeBlok": "išorinis puslapis",
     "jsBlok": "JavaScript",
     "keuzelijst": "išskleidžiamojo sąrašo blokas",

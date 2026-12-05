@@ -1415,9 +1415,21 @@
     "kandidaten_one": "{{count}} value to try per variant",
     "kandidaten_other": "{{count}} values to try per variant",
     "geenWaarde": "{{variant}}: no value from {{van}} to {{tot}} is OK.",
-    "terug": "← Back to the table",
     "nvt": "This field does not take part in this variant: a choice in the sheet switches it off.",
-    "nvtVoorwaarde": "This field only takes part when {{veld}} = {{waarde}}. Set that choice in this variant, or type the value again: the table then adds it."
+    "nvtVoorwaarde": "This field only takes part when {{veld}} = {{waarde}}. Set that choice in this variant, or type the value again: the table then adds it.",
+    "optimaliseerUitlegDoel": "For each variant, find the values that make the sheet pass at the lowest objective. Every combination is fully calculated; if none passes, the variant stays as it is.",
+    "doel": "Objective",
+    "doelKleinste": "Smallest value of the field",
+    "doelLaagste": "Lowest {{naam}}",
+    "tweedeVeld": "And also",
+    "geenTweede": "No second field",
+    "zoektNr": "Searching {{variant}}… {{nr}} of {{totaal}}",
+    "combinaties_one": "{{count}} combination to try per variant",
+    "combinaties_other": "{{count}} combinations to try per variant",
+    "roosterAfgekapt": "At most {{max}} at a time; the range gives {{aantal}}. Choose a larger step.",
+    "geenDoel": "{{variant}}: a value passes, but {{doel}} has no number there.",
+    "geenCombinatie": "{{variant}}: no combination in the range passes.",
+    "terug": "← Back to the table"
   },
   "document": {
     "opslaanTitel": "Save report as document",

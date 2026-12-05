@@ -151,6 +151,8 @@ export default function VariantenPaneel({ ex }: { ex: Exemplaar }) {
           ex={ex}
           vs={vs}
           velden={velden}
+          uitkomsten={Object.keys(uitkomsten.blad.uitkomst?.getallen ?? {})}
+          toon={toon}
           onSluit={() => setDialoog(null)}
           onKlaar={(n, m) => {
             zet(n);

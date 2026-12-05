@@ -15,6 +15,7 @@ import { TOETS_START_RE, leesToetsBlok } from './toetsBlok.js';
 import { FEM_START_RE, leesFemBlok } from './femBlok.js';
 import { KERN_START_RE, leesKernBlok } from './kernBlok.js';
 import { LAST_START_RE, leesLastNode } from './lastBlok.js';
+import { KOSTEN_START_RE, leesKostenNode } from './kostenBlok.js';
 import { JS_PLEK_RE, haalJsBlokkenUit, leesJsBlok, type JsCode } from './jsBlok.js';
 
 /**
@@ -76,6 +77,7 @@ import { JS_PLEK_RE, haalJsBlokkenUit, leesJsBlok, type JsCode } from './jsBlok.
  *                       `@fem naam … @end` — plaatmodel of staafwerk, gerekend door Open FEM Studio; zie femBlok.ts en femStaafBlok.ts
  *                       `@kern naam = tool … @end` — rekentool van Open FEM Studio met geneste invoer; zie kernBlok.ts
  *                       `@last symbool "naam" lijn … @end` — lijnlast of puntlast uit belastingen; zie lastBlok.ts
+ *                       `@kosten symbool "naam" … @end` — de kosten van wat het blad uitrekent; zie kostenBlok.ts
  *                       `@js … @end` — JavaScript, letterlijk en afgeschermd; zie jsBlok.ts
  *
  *   Statement separator: `,'` (single comma + single-quote) splits one line into
@@ -276,7 +278,8 @@ function alleenInCode(source: string, fn: (code: string) => string, inLastBlok?:
         else inLastBlok?.(regel);
         return regel;
       }
-      if (LAST_START_RE.test(t)) {
+      // Een `@kosten`-blok net zo: de omschrijvingen blijven letterlijk (kostenBlok.ts).
+      if (LAST_START_RE.test(t) || KOSTEN_START_RE.test(t)) {
         inLast = true;
         return regel;
       }
@@ -342,7 +345,7 @@ function alleenInCode(source: string, fn: (code: string) => string, inLastBlok?:
  * preceding word char.
  */
 function stripDollarSuffix(source: string): string {
-  if (!/^\s*@(?:3d\s*$|fem\b|kern\b|last\b|iframe\b|ifcx\b|js\u0003)/im.test(source)) return source.replace(/([\p{L}\p{N}_])\$/gu, '$1');
+  if (!/^\s*@(?:3d\s*$|fem\b|kern\b|last\b|kosten\b|iframe\b|ifcx\b|js\u0003)/im.test(source)) return source.replace(/([\p{L}\p{N}_])\$/gu, '$1');
   // De teksten in een `@3d`-blok blijven letterlijk (zie alleenInCode).
   let in3d = false;
   return source
@@ -353,7 +356,7 @@ function stripDollarSuffix(source: string): string {
         if (/^@end\b/.test(t)) in3d = false;
         return regel;
       }
-      if (DRIE_D_START_RE.test(t) || FEM_START_RE.test(t) || KERN_START_RE.test(t) || LAST_START_RE.test(t)) in3d = true;
+      if (DRIE_D_START_RE.test(t) || FEM_START_RE.test(t) || KERN_START_RE.test(t) || LAST_START_RE.test(t) || KOSTEN_START_RE.test(t)) in3d = true;
       // Een dollarteken in een adres is geen achtervoegsel van een naam.
       if (IFRAME_RE.test(t) || IFCX_RE.test(t) || JS_PLEK_RE.test(t) || BRON_RE.test(t)) return regel;
       return regel.replace(/([\p{L}\p{N}_])\$/gu, '$1');
@@ -1359,6 +1362,21 @@ function parseLines(
       const blok = leesLastNode(trimmed, blokRegels, normaliseer3d);
       if (i >= end) blok.fouten.push('@last-blok zonder @end');
       nodes.push(markHidden({ type: 'last', ...blok }, state));
+      if (i < end) i++;
+      continue;
+    }
+
+    // Kostenblok (`@kosten symbool "naam" … @end`): posten met een hoeveelheid en een prijs (kostenBlok.ts).
+    if (KOSTEN_START_RE.test(trimmed)) {
+      const blokRegels: string[] = [];
+      i++;
+      while (i < end && !BLOCK_END_RE.test(lines[i].trim())) {
+        blokRegels.push(lines[i]);
+        i++;
+      }
+      const blok = leesKostenNode(trimmed, blokRegels, normaliseer3d);
+      if (i >= end) blok.fouten.push('@kosten-blok zonder @end');
+      nodes.push(markHidden({ type: 'kosten', ...blok }, state));
       if (i < end) i++;
       continue;
     }

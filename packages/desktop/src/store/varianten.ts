@@ -35,6 +35,21 @@ export interface Zoekopdracht {
   stap?: string;
   /** De hoogste maatgevende UC die nog telt als voldoet; standaard 1. */
   grens: number;
+  /**
+   * De uitkomst die zo laag mogelijk moet zijn, zoals het totaal van een `@kosten`-blok.
+   * Zonder doel zoekt optimaliseren de kleinste waarde van het veld die voldoet.
+   */
+  doel?: string;
+  /** Een tweede veld dat meezoekt; alleen bij een doel. */
+  tweede?: Zoekbereik;
+}
+
+/** Het bereik van een veld dat meezoekt: zoals `veld`, `van`, `tot` en `stap` van de zoekopdracht. */
+export interface Zoekbereik {
+  veld: string;
+  van: string;
+  tot: string;
+  stap?: string;
 }
 
 export interface Varianten {
@@ -50,6 +65,8 @@ export interface Varianten {
 
 /** Zoveel varianten maakt een reeks hoogstens in één keer. */
 export const MAX_REEKS = 50;
+/** Zoveel combinaties van twee velden probeert optimaliseren hoogstens per variant. */
+export const MAX_ROOSTER = 400;
 
 let teller = 0;
 function nieuwId(): string {
@@ -180,7 +197,15 @@ const isObject = (x: unknown): x is Record<string, unknown> => !!x && typeof x =
 function leesZoek(x: unknown): Zoekopdracht | undefined {
   if (!isObject(x) || !isTekst(x.veld) || !isTekst(x.van) || !isTekst(x.tot)) return undefined;
   const grens = typeof x.grens === "number" && Number.isFinite(x.grens) && x.grens > 0 ? x.grens : 1;
-  return { veld: x.veld, van: x.van, tot: x.tot, ...(isTekst(x.stap) ? { stap: x.stap } : {}), grens };
+  const uit: Zoekopdracht = { veld: x.veld, van: x.van, tot: x.tot, ...(isTekst(x.stap) ? { stap: x.stap } : {}), grens };
+  if (isTekst(x.doel) && x.doel.trim()) {
+    uit.doel = x.doel;
+    const t = x.tweede;
+    if (isObject(t) && isTekst(t.veld) && t.veld !== x.veld && isTekst(t.van) && isTekst(t.tot)) {
+      uit.tweede = { veld: t.veld, van: t.van, tot: t.tot, ...(isTekst(t.stap) ? { stap: t.stap } : {}) };
+    }
+  }
+  return uit;
 }
 
 /**

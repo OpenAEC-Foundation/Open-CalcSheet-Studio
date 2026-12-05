@@ -30,6 +30,7 @@ const DEFAULTS: Record<string, number> = {
   betonklasse: 30, betonstaal: 2, milieu: 2, ondergrond: 1, d_g: 16, c_o: 75, c_z: 40,
   n_t: 5, d_t: 20, s_t: 80, vorm_t: 2, l_op: 500, D_m: 200, d_n: 12, s_n: 150, n_z: 3, d_z: 12,
   N_Ed: 2000, M_Edx: 0, M_Edy: 0, N_fr: 1450, M_frx: 0, M_fry: 0, horiz: 0,
+  P_bet: 160, P_wap: 1.8, P_bek: 45, f_wap: 10,
 };
 
 export default function MeerpaalspoerDesigner() {
