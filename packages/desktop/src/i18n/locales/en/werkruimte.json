@@ -427,6 +427,45 @@
       "erpNietGevonden": "The location from ERPNext could not be found. The current location stays in place.",
       "erpMislukt": "Taking over from ERPNext failed: {{fout}}. The current location stays in place."
     },
+    "prijslijst": {
+      "kop": "Price list",
+      "uitleg": "The articles a @kosten block refers to, for example {{voorbeeld}}. The description, the unit and the price then come from this list, in every sheet and every recipe. Prices in euro per unit.",
+      "inlezen": "Import price library…",
+      "erbij": "Add article",
+      "alleIndicaties_one": "Accept the indication for {{count}} article",
+      "alleIndicaties_other": "Accept the indications for {{count}} articles",
+      "zoek": "Search by code or description",
+      "code": "Code",
+      "omschrijving": "Description",
+      "eenheid": "Unit",
+      "prijs": "Price [€]",
+      "soort": "Type",
+      "indicatie": "Accept",
+      "indicatieUitleg": "The library only gives an indication for this article, without a source and a reference date. Accept it as the price, or enter your own.",
+      "dubbel": "The code {{code}} is listed twice; the upper one applies.",
+      "meer": "{{getoond}} of {{totaal}} articles shown. Search to find the rest.",
+      "kiesTitel": "Import price library",
+      "kiesFilter": "Price library",
+      "ingelezen": "{{naam}}: {{nieuw}} new, {{bijgewerkt}} updated.",
+      "overgeslagen_one": "{{count}} article was skipped.",
+      "overgeslagen_other": "{{count}} articles were skipped.",
+      "zonderPrijs_one": "{{count}} article has no price yet.",
+      "zonderPrijs_other": "{{count}} articles have no price yet.",
+      "soorten": {
+        "materiaal": "Material",
+        "arbeid": "Labour",
+        "materieel": "Equipment",
+        "onderaannemer": "Subcontractor",
+        "stelpost": "Provisional sum"
+      },
+      "fout": {
+        "lezen": "The file cannot be read.",
+        "geenJson": "This is not a price library: the file is not JSON.",
+        "geenBibliotheek": "This is not a price library: the list \"resources\" is missing.",
+        "valuta": "The prices in this file are in {{valuta}}. A cost block calculates in euro.",
+        "leeg": "This file has no article that has a code, a description and a unit."
+      }
+    },
     "normen": {
       "kop": "Standards and national annexes",
       "uitleg": "Record which edition of each standard and which national annex apply to this project. They appear on the cover page and in the heading of every sheet that cites the standard. The app fills in no edition itself.",

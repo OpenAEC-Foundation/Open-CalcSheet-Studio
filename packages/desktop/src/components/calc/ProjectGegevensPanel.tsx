@@ -12,6 +12,7 @@ import NormenOverzicht from "./NormenOverzicht";
 import WindAreaMap from "./WindAreaMap";
 import LocatieKiezer from "./LocatieKiezer";
 import EenhedenEditor from "./EenhedenEditor";
+import PrijslijstEditor from "./PrijslijstEditor";
 import NormenEditor from "./NormenEditor";
 import { CanvasVlak } from "./CanvasBladWeergave";
 import "./ProjectGegevensPanel.css";
@@ -291,6 +292,11 @@ export default function ProjectGegevensPanel() {
           <EenhedenEditor />
         </section>
       </div>
+
+      <section className="pg-vak">
+        <h2>{t("gegevens.prijslijst.kop")}</h2>
+        <PrijslijstEditor />
+      </section>
 
       <p className="pg-voet">
         <Trans

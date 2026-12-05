@@ -427,6 +427,45 @@
       "erpNietGevonden": "De locatie uit ERPNext is niet gevonden. De huidige locatie blijft staan.",
       "erpMislukt": "Overnemen uit ERPNext is mislukt: {{fout}}. De huidige locatie blijft staan."
     },
+    "prijslijst": {
+      "kop": "Prijslijst",
+      "uitleg": "De artikelen waar een @kosten-blok naar verwijst, bijvoorbeeld {{voorbeeld}}. De omschrijving, de eenheid en de prijs komen dan uit deze lijst, in elk blad en in elk recept. Prijzen in euro per eenheid.",
+      "inlezen": "Prijsbibliotheek inlezen…",
+      "erbij": "Artikel erbij",
+      "alleIndicaties_one": "Indicatie overnemen bij {{count}} artikel",
+      "alleIndicaties_other": "Indicaties overnemen bij {{count}} artikelen",
+      "zoek": "Zoeken op code of omschrijving",
+      "code": "Code",
+      "omschrijving": "Omschrijving",
+      "eenheid": "Eenheid",
+      "prijs": "Prijs [€]",
+      "soort": "Soort",
+      "indicatie": "Overnemen",
+      "indicatieUitleg": "De bibliotheek geeft voor dit artikel alleen een indicatie, zonder bron en peildatum. Neem hem over als prijs, of vul een eigen prijs in.",
+      "dubbel": "De code {{code}} staat er twee keer; de bovenste geldt.",
+      "meer": "{{getoond}} van {{totaal}} artikelen in beeld. Zoek om de rest te vinden.",
+      "kiesTitel": "Prijsbibliotheek inlezen",
+      "kiesFilter": "Prijsbibliotheek",
+      "ingelezen": "{{naam}}: {{nieuw}} nieuw, {{bijgewerkt}} bijgewerkt.",
+      "overgeslagen_one": "{{count}} artikel is overgeslagen.",
+      "overgeslagen_other": "{{count}} artikelen zijn overgeslagen.",
+      "zonderPrijs_one": "{{count}} artikel heeft nog geen prijs.",
+      "zonderPrijs_other": "{{count}} artikelen hebben nog geen prijs.",
+      "soorten": {
+        "materiaal": "Materiaal",
+        "arbeid": "Arbeid",
+        "materieel": "Materieel",
+        "onderaannemer": "Onderaannemer",
+        "stelpost": "Stelpost"
+      },
+      "fout": {
+        "lezen": "Het bestand is niet te lezen.",
+        "geenJson": "Dit is geen prijsbibliotheek: het bestand is geen JSON.",
+        "geenBibliotheek": "Dit is geen prijsbibliotheek: de lijst \"resources\" ontbreekt.",
+        "valuta": "De prijzen in dit bestand staan in {{valuta}}. Een kostenblok rekent in euro.",
+        "leeg": "In dit bestand staat geen artikel met een code, een omschrijving en een eenheid."
+      }
+    },
     "normen": {
       "kop": "Normen en nationale bijlagen",
       "uitleg": "Leg vast welke editie van elke norm en welke nationale bijlage in dit project gelden. Ze staan op het voorblad en in de kop van elk blad dat de norm noemt. De app vult zelf geen editie in.",

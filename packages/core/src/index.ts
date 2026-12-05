@@ -20,6 +20,7 @@ export { FEM_START_RE, FEM_TOOL, FEM_ENGELS, leesFemBlok, bouwFem, renderFem, fe
 export { KERN_START_RE, leesKernBlok, bouwKern, renderKern, naarKernSchema, kernAanroepen, kernVerzoekBewaard, type KernRekenaar } from './kernBlok.js';
 export { LAST_START_RE, leesLastKop, leesLastBlok, schrijfLastBlok, lastNamen, bouwLast, renderLast, type LastKop, type LastRekenaar } from './lastBlok.js';
 export { KOSTEN_START_RE, KOSTENSOORTEN, leesKostenKop, leesKostenBlok, schrijfKostenBlok, kostenNamen, bouwKosten, renderKosten, type KostenKop, type KostenRekenaar } from './kostenBlok.js';
+export { eenheidUitBibliotheek, leesPrijsbibliotheek, leesPrijslijst, voegPrijzenSamen, zoekArtikel, type BibliotheekFout, type BibliotheekUitslag, type PrijsArtikel } from './prijslijst.js';
 export {
   maakFemNet, femRekenmodel, femArgumenten, femBewaar as femPlaatBewaar, femParen, femSteunknopen, femSomLast, FEM_MAX_KNOPEN,
   type FemInvoer, type FemNet, type FemPlaat, type FemVeer, type FemLijn, type FemLast, type FemGeval,

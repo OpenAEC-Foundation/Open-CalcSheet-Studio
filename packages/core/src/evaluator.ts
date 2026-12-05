@@ -11,6 +11,7 @@ import { bouwFem } from './femBlok.js';
 import { bouwKern } from './kernBlok.js';
 import { bouwLast } from './lastBlok.js';
 import { bouwKosten } from './kostenBlok.js';
+import type { PrijsArtikel } from './prijslijst.js';
 import { FemModel, femWaarde, femStrook, femSvg, femTrajectSvg, femGrootheid, FEM_EENHEID } from './femResultaat.js';
 import { FemStaafModel, femStaafEenheid, femStaafGrootheid, femStaafKnoop, femStaafKrachten, femStaafSvg, femStaafWaarde } from './femStaafResultaat.js';
 import { bouwJsBlok } from './jsBlok.js';
@@ -1614,6 +1615,12 @@ export interface EvalOpties {
    * een `@last`-blok gebruikt hem als omschrijving van een regel (lastBlok.ts).
    */
   project?: { bron: string; waarden?: Record<string, string>; namen?: Record<string, string> };
+  /**
+   * De prijslijst van het project: de artikelen waar een regel `artikel code; hoeveelheid`
+   * in een `@kosten`-blok naar verwijst (prijslijst.ts). Gegevens, geen functie: de opties
+   * gaan ook naar de rekenworker.
+   */
+  prijzen?: PrijsArtikel[];
 }
 
 /**

@@ -445,6 +445,70 @@ K_vloer = K*A_vloer
   `packages/core/src/kostenkern/` (zie de LEESMIJ daar). De controle:
   `scripts/check-kosten-blok.mjs`.
 
+### Artikelen uit de prijslijst
+
+Een regel mag naar een artikel in de **prijslijst van het project** verwijzen in plaats
+van zelf een prijs te noemen:
+
+```
+@kosten K "Vloer op palen, per m² vloer"
+  artikel NL.BOUW.B.002; h*1 m^2
+  artikel NL.BOUW.B.003; m_wap*1 m^2
+  "Vlechten"; m_wap*1 m^2; kg; 0.45; arbeid
+@end
+```
+
+- **De regel:** `artikel code; hoeveelheid`. De omschrijving, de eenheid, de prijs en de
+  kostensoort komen uit de lijst. De hoeveelheid werkt zoals bij een gewone post: ze
+  wordt omgerekend naar de eenheid van het artikel. Artikelen en gewone posten mogen door
+  elkaar staan. De code mag ook het artikel-ID uit de bibliotheek zijn.
+- **De lijst:** staat in het scherm met de projectgegevens, onder **Prijslijst**, en wordt
+  met het project bewaard. Wie daar een prijs verandert, verandert hem in elk blad en in
+  elk recept dat het artikel gebruikt.
+- **Een prijsbibliotheek inlezen:** de knop leest een bibliotheek in het JSON-formaat van
+  Open Calc Studio (`resources` met `code`, `description`, `unit`, `resourceType` en
+  `defaultUnitPrice`). Een voorbeeld staat in `docs/voorbeelden/prijsbibliotheek.json`.
+  Een artikel met een code die er al staat, wordt bijgewerkt. Een bibliotheek in een
+  andere valuta dan de euro wordt geweigerd.
+- **Indicaties:** alleen `defaultUnitPrice` is een prijs. Een `referenceUnitPrice` is een
+  indicatie zonder bron en peildatum: hij staat als voorstel in de lijst en rekent pas
+  mee als de gebruiker hem overneemt of een eigen prijs invult. Een prijs die zo is
+  vastgesteld, blijft staan als een nieuwe versie van de bibliotheek alleen een indicatie
+  heeft.
+- **Controle:** staat een artikel niet in de lijst, of heeft het daar geen prijs, dan
+  staat het blok als NIET GEREKEND met het regelnummer en de code.
+- **Op het blad:** de tabel noemt de code van het artikel achter de omschrijving.
+- **Waar:** `packages/core/src/prijslijst.ts`; de lijst gaat als `EvalOpties.prijzen` naar
+  de rekenkern (`store/projectPrijzen.ts`, `evalOptiesVan`). De controle:
+  `scripts/check-kosten-recept.mjs`.
+
+### Recepten
+
+Een **recept** is een rekentaalbestand met een `@kosten`-blok, dat een blad invoegt met
+`#include`. Zo delen meer bladen dezelfde opbouw van de kosten:
+
+```
+h = ?{250}*(mm)
+L_x = 3.6 m
+L_y = 3.6 m
+m_wap = 22.5 kg/m^2
+l_paal = 18 m
+#include recept/vloer-op-palen.cpd
+K_vloer = K*120
+```
+
+- **De namen:** het recept rekent met de namen van het blad. Welke het nodig heeft, staat
+  als commentaar in het blok. Heet iets in het blad anders, zet er dan een regel voor,
+  zoals `m_wap = m_s`.
+- **Meegeleverd:** `recept/vloer-op-palen.cpd` geeft de kosten per m² vloer uit beton,
+  wapening, palen en heiwerk, met `h`, `L_x`, `L_y`, `m_wap` (kg/m²) en `l_paal`. De
+  artikelen hebben de codes van de Nederlandse prijsbibliotheek van Open Calc Studio; de
+  prijzen staan in de prijslijst van het project.
+- **Een eigen recept:** een `.cpd`-bestand naast het projectbestand, bijvoorbeeld
+  `recepten/poer.cpd`, werkt hetzelfde. Voor zo'n bestand gelden de regels van `#include`:
+  het project bewaart een kopie.
+- **Waar:** `packages/desktop/src/templates/rekentaal-includes.ts` (`RECEPTEN`).
+
 ## Een plaatmodel: `@fem`
 
 Een blad bouwt een plaatmodel op en laat het door Open FEM Studio rekenen
