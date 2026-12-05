@@ -264,9 +264,10 @@ toetsing van dat blad. In de STEP wordt zo'n knoop een element, met
 samenstelling via `IfcRelAggregates`. Een klasse die niet in de lijst in `step.ts`
 staat, wordt een proxy met de klasse als `ObjectType`.
 
-Drie modules leveren geometrie: de balklaag (`packages/core/src/balklaagIfcx.ts`), de
-tweepaalspoer (`components/calc/poerIfcx.ts`) en de poer op drie of vier palen
-(`components/calc/meerpaalIfcx.ts`). Een poer is een `IfcFooting` met zijn palen
+Vier modules leveren geometrie: de balklaag (`packages/core/src/balklaagIfcx.ts`), de
+tweepaalspoer (`components/calc/poerIfcx.ts`), de poer op drie of vier palen
+(`components/calc/meerpaalIfcx.ts`) en de bedrijfsvloer op palen
+(`packages/core/src/vloerOpPalenIfcx.ts`, zie hieronder). Een poer is een `IfcFooting` met zijn palen
 (`IfcPile`), een `IfcColumn` en een samenstelling met de korf: elke staaf een
 `IfcReinforcingBar` met een buis langs de hartlijn als geometrie, zijn diameter
 (`NominalDiameter`), zijn merk uit de staaflijst (`ocss::calc::merk`) en zijn lengte.
@@ -279,6 +280,85 @@ poer uit een palenplan, dan dragen de samenstelling en de `IfcFooting` de vaste 
 poer (`ocss::poer::id`) en elke `IfcPile` die van zijn paal (`ocss::paal::id`), en staat
 de samenstelling met `usd::xformop` op zijn plaats en in zijn draaiing in het plan. Zonder
 palenplan staat de poer op de oorsprong en zijn er alleen de vaste paden van het blad.
+
+### Voeg geometrie toe aan IFC
+
+Een module zegt in haar rekentekst welke geometrie zij levert, met het blok `@ifcx`
+(`packages/core/src/ifcxBlok.ts`, zie [rekentaal.md](rekentaal.md)):
+
+```
+#pre
+@select ifc_geometrie "Voeg geometrie toe aan IFC"
+  nee = 0
+  ja = 1
+@end
+#if ifc_geometrie ≡ 1
+@ifcx vloer-op-palen ifc=ja hoogte=360
+#end if
+#post
+```
+
+De bron (`vloer-op-palen`) is een generator die uit de waarden van het blad op die plek een
+IFCX-document maakt. Met `ifc=ja` gaan de elementen van dat document ook in de IFC van het
+project: `store/projectIfcx.ts` zoekt in elk doorgerekend blad de blokken met `ifc=ja`
+(`ifcGeometrieUitNodes` in `packages/core/src/ifcxStuk.ts`), leidt hun paden opnieuw af van
+het blad en laat de ruimtelijke boom van het losse document weg. Het stuk komt in
+`IfcCalcSheet.geometrie`, dus onder de bouwlaag, met de verwijzing naar de toetsing, en
+in de STEP. Het 3D-beeld in de uitwerking en de IFC lezen hetzelfde document.
+
+**De schakelaar staat in het blad**, als een keuze zoals elke andere optie van een blad
+(`toon_3d` en `druk_3d` bij de balklaag). Zo bewaart hij zich met de invoer, gaat hij
+mee met *Opslaan*, varianten en de API (`sheet_set_input ifc_geometrie=1`), en werkt hij
+zonder iets in de werkruimte. Standaard uit. In een `#pre`-stuk staat het beeld alleen
+op het scherm; `beeld=nee` laat het beeld weg, en een blok in een `#hide`-stuk levert
+alleen het IFC-stuk. De paden zijn vaste UUID's, afgeleid van het blad: elke export geeft
+dezelfde GlobalId's.
+
+**Eigenschappensets.** Wat bij elkaar hoort (de belastingen, de toetsen, de paalreactie)
+staat op een element als één attribuut `ocss::set::<Naam>`: een object met per naam een
+getal, tekst of ja/nee, of `{ waarde, eenheid, omschrijving }`. In de STEP wordt dat een
+property set `OCSS_<Naam>`, met de omschrijving in `Description` en het maattype bij de
+eenheid (`kN / m^2` een `IfcPlanarForceMeasure`, `kN` een `IfcForceMeasure`). Het
+viewerpaneel van het 3D-beeld toont een set als een kop met een rij per eigenschap.
+
+**Een andere module overnemen.** Schrijf een generator die uit de scope van het blad een
+document maakt, met `ifcxStukDocument` voor de ruimtelijke boom en `ifcxSet` voor de sets
+(`ifcxStuk.ts`), zet hem met één regel in `IFCX_BRONNEN` (`ifcxBlok.ts`), en zet de keuze
+en het blok `@ifcx <bron> ifc=ja` aan het eind van de module. Het blok staat bij voorkeur
+aan het eind: daar bestaan alle uitkomsten. De balklaag en de poeren gaan nog langs hun
+eigen route (op `templateId` in `projectIfcx.ts`, altijd aan); een bestaand blad heeft de
+schakelaar niet in zijn tekst.
+
+### De bedrijfsvloer op palen
+
+`@ifcx vloer-op-palen` (`packages/core/src/vloerOpPalenIfcx.ts`) maakt het rekenmodel van
+het blad: n × n velden met de rand, x en y vanaf de hoek van het model, de eerste paal op
+(a_r, a_r), z = 0 op de bovenkant van de vloer.
+
+| Element | Klasse | Wat erin staat |
+|---|---|---|
+| Vloerplaat | `IfcSlab` | B_x × B_y × h, beton met sterkteklasse, maatgevende UC; de sets hieronder |
+| Ponskop n | `IfcSlab` | onder de vloer tot t_kd, b_k × b_k, aan de rand tot de vloerrand |
+| Strook x/y n | `IfcSlab` | onder de vloer tot t_sd, over de paalrij, over de hele vloer |
+| Paal n | `IfcPile` | Ø d_kop, de paallengte uit de begroting, onder de ponskop of strook; set `Paal`: soort, R_d (grootste over de UGT-combinaties), R_k (BGT), k_paal |
+| Net onder, Net boven | `IfcReinforcingMesh` | elke staaf, binnen de dekking, x buiten; in de STEP MeshLength, MeshWidth, diameter en h.o.h. langs en dwars |
+| Bijleg boven paal n | `IfcReinforcingBar` | Ø_bb-s_bb over de kolomstrook, l_bx × l_by, in de lagen van het net boven |
+| Bijleg onder strook n | `IfcReinforcingBar` | Ø_bs-s_bs onder in de strook |
+
+Op de vloerplaat de sets `Belastingen` (g_afw, q_k, ψ_1, het volumiek gewicht, de
+heftruck met Q_wk, a_ht, c_w en ψ_qh, en γ_Gd en γ_Q), `Toetsen` (de UC per toets van de
+samenvatting, de maatgevende UC en het oordeel), `Krachtsverdeling` (de momenten per zone
+in kNm/m en de doorbuiging), `Paalreacties` (R_binnen, R_rand, R_hoek, R_paal) en
+`Wapening` (netten, bijleg, ponswapening, dekking).
+
+Zonder antwoord van FEM Studio staan er de vloer, de koppen en stroken, de palen, de
+netten, de bijleg onder, de belastingen en het oordeel *niet gerekend*; de bijleg boven,
+de krachtsverdeling en de reacties volgen pas uit de krachtsverdeling. Het net onder is
+getekend op de dekking tot de onderkant van de vloer, ook waar een kop of strook ligt; dat
+staat als opmerking op het net. Een staaf is een balkje met de diameter als zijde, en de
+staven van één net of bijleg zijn één element met één vorm. Een h.o.h. die tijdens het
+typen naar 1 mm gaat, geeft een gelijk verdeelde selectie van hooguit 400 staven per
+richting, met het echte aantal erbij (`aantalStaven`, `aantalGetoond`).
 
 ## Koppelen aan een bestaand model
 
@@ -352,6 +432,15 @@ een ander nummer geven dezelfde paden en GlobalId's, een ouder bestand houdt de
 zijne, een nieuw project krijgt een andere id. `scripts/check-ifcx-pilot.mjs`
 controleert de proef met de funderingsbalk en de gegevens van een andere Studio,
 ook na hernoemen.
+
+`scripts/check-vloer-ifcx.mjs` controleert *Voeg geometrie toe aan IFC* bij de vloer op
+palen: de schakelaar en de opties van het blok, de specificatie op vijf combinaties, het
+raster, de maten, de netten en de belastingen zonder FEM-antwoord, en met de vastgelegde
+antwoorden (`scripts/fixtures/fem/vloer-op-palen-ifc.json.gz`) de UC per toets, de
+momenten, de reactie per paal tegen R_binnen, R_rand en R_hoek van het blad en de bijleg
+boven. Daarna de IFC van het project, de STEP met zijn sets, het projectbestand, de
+MCP-tool `export_ifc` en de Engelse namen. Met `--schrijf` en een geïnstalleerde FEM
+Studio maakt het de antwoorden opnieuw.
 
 Daarnaast, met de hand en lokaal, want er komt software van buiten bij kijken:
 

@@ -441,7 +441,15 @@
       "trilling": "UC vibration",
       "flens": "UC panel (flange)",
       "lijmnaad": "UC glue line",
-      "flensbreedte": "UC flange width"
+      "flensbreedte": "UC flange width",
+      "diameterDwars": "Transverse diameter",
+      "hartOpHartDwars": "Transverse spacing",
+      "Belastingen": "Loads",
+      "Toetsen": "Checks",
+      "Krachtsverdeling": "Force distribution",
+      "Paalreacties": "Pile reactions",
+      "Wapening": "Reinforcement",
+      "Paal": "Pile"
     }
   }
 }

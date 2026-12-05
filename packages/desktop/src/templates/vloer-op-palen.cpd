@@ -1952,3 +1952,15 @@ n_1000 = 1000*n_p', palen per 1000 m² vloer<span class="kolom-2"></span>'
 #else
 'De begroting volgt zodra de vloer gerekend is: de lengte van de bijleg boven de palen komt uit de krachtsverdeling.
 #end if
+
+'<a id="vop-ifc"></a><span class="alleen-scherm"></span>
+#pre
+@select ifc_geometrie "Voeg geometrie toe aan IFC"
+  nee = 0
+  ja = 1
+@end
+#if ifc_geometrie ≡ 1
+'<i>De vloerplaat, de ponskoppen en stroken, de palen, de netten en de bijleg gaan als elementen in de IFC van het project, met de belastingen, de toetsen, de krachtsverdeling en de paalreacties als eigenschappen. Het beeld hieronder is dat IFC-stuk.</i>
+@ifcx vloer-op-palen ifc=ja hoogte=360
+#end if
+#post

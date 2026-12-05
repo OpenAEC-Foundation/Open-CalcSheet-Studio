@@ -443,7 +443,15 @@
       "flens": "UC plokštė (lentyna)",
       "lijmnaad": "UC klijų siūlė",
       "flensbreedte": "UC lentynos plotis",
-      "merk": "Strypo žymė"
+      "merk": "Strypo žymė",
+      "diameterDwars": "Skersinis skersmuo",
+      "hartOpHartDwars": "Skersinis žingsnis",
+      "Belastingen": "Apkrovos",
+      "Toetsen": "Patikrinimai",
+      "Krachtsverdeling": "Jėgų pasiskirstymas",
+      "Paalreacties": "Polių reakcijos",
+      "Wapening": "Armatūra",
+      "Paal": "Polis"
     }
   }
 }
