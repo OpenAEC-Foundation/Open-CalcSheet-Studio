@@ -151,6 +151,7 @@ Nog niet overgenomen; daar staat ook geen template of knop voor:
 | `scripts/check-plannen.mjs` | kern, plannen, bouwplaats, oppervlakte, normpakketten, PvE, opleverdossier, bestek, lint per module, en de MCP-tools daarvan |
 | `scripts/check-bestekschrijver.mjs` | de bestekschrijver |
 | `scripts/check-bbl.mjs` | de Bbl-toets |
+| `scripts/check-rapport-genereren.mjs` | een Bbl-toets genereren uit het IFC-model: afleiden, herkomst, gewijzigd model, opnieuw genereren |
 | `scripts/check-energie.mjs` | het energieblad en `@openaec/energie` |
 | `scripts/check-quickscan.mjs` | de vijf quickscans, met nagebootste antwoorden van de diensten (geen netwerk) |
 | `scripts/check-rapporttemplates.mjs` | de rapporttemplates: elk ingebouwd template geldig en met de juiste bladen, eigen templates, bestanden, ongeldige invoer, de MCP-tools, en dat het lint geen tab Requirements meer heeft |

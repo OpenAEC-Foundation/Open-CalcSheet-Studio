@@ -9,3 +9,10 @@
 .bbl-ramen { padding: 4px 6px 8px; }
 .bbl-ramen .pve-kwaliteit { max-width: 640px; margin-bottom: 4px; }
 .bbl-editor h4 { display: flex; gap: 8px; align-items: center; font-size: 13px; margin: 10px 0 4px; }
+.bbl-model { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin: 0 0 8px; padding: 6px 10px; border: 1px solid var(--theme-border); border-left-width: 4px; border-radius: 3px; font-size: 12px; line-height: 1.45; }
+.bbl-model.actueel { border-left-color: #43a047; }
+.bbl-model.gewijzigd { border-left-color: #f9a825; background: color-mix(in srgb, #f9a825 12%, transparent); }
+.bbl-model.zonder { border-left-color: #78909c; }
+.bbl-model-knop { flex: none; font: inherit; padding: 3px 10px; white-space: nowrap; }
+.bbl-naarmodel { display: inline-block; margin: 0 0 0 6px; padding: 0 5px; font-size: 10px; line-height: 15px; }
+.bbl-tabel tr.bbl-gekozen > td { background: color-mix(in srgb, var(--theme-accent) 16%, transparent); }
