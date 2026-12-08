@@ -562,7 +562,7 @@ export default function ModuleKiezer() {
           {tab === "normbestanden" ? <LokaleNormen zoek={zoek} /> : tab === "online" ? <OnlineBibliotheek zoek={zoek} /> : tab === "rapporten" ? (
             <div className="mk-lijst">
               <TemplateKiezer zoek={zoek} land={land} gekozen={gekozen?.id ?? null}
-                onKies={(id, label) => setGekozen({ kind: "item", id, label })}
+                onKies={(id, label) => setGekozen(id ? { kind: "item", id, label } : null)}
                 onVoegToe={(id, label) => toevoegen({ kind: "item", id, label })} />
               {!templatesGevonden && <p className="mk-leeg">{zoek.trim() ? tw("kiezer.nietsGevonden", { zoek }) : tw("kiezer.geenRapporten")}</p>}
             </div>
