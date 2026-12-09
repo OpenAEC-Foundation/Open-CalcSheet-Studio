@@ -57,7 +57,7 @@ rapportpaneel; `i18n/bundels.ts` vindt de map vanzelf, en in Node doet
 ## Wat nog niet vertaald wordt
 
 - De uitwerking van de modules (balklaag, ligger, tweepaalspoer, meerpaalspoer, doorsnede,
-  voorgespannen paal, vloer op palen, demoblad) heeft een Nederlandse bron en een Engelse
+  voorgespannen paal, vloer op palen, laplengte, demoblad) heeft een Nederlandse bron en een Engelse
   vertaaltabel (`templates/*.en.ts`). In een andere taal staat die uitwerking in het Engels.
   Een nieuwe module krijgt zijn tabel mee; `NOG_ZONDER_VERTALING` in
   `scripts/check-uitvoer-taal.mjs` is leeg en laat een module zonder tabel zakken.

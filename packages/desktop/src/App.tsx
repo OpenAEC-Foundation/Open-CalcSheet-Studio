@@ -49,6 +49,8 @@ import { isMarkdownBlad } from "./store/markdownBlad";
 import { isCanvasBlad } from "./store/canvasBlad";
 import { GraafBladInfo, GraafBladWeergave } from "./components/graaf/GraafBladWeergave";
 import { isGraafBlad } from "./store/graafBlad";
+import { EisenBijBlad, EisenBladInfo, EisenWeergave } from "./components/calc/EisenBladWeergave";
+import { isEisenBlad } from "./store/eisenBlad";
 import { TekenbladInfo, TekenbladWeergave } from "./components/calc/TekenbladWeergave";
 import { isTekenBlad } from "./store/tekenBlad";
 import { JupyterBladInfo, JupyterBladWeergave, JupyterHouder, MarimoBladInfo } from "./components/calc/JupyterBladWeergave";
@@ -323,6 +325,8 @@ export default function App() {
   }, [activeId]);
   // Idem een grafblad: alleen zijn vlak.
   const graafBlad = actief !== null && isGraafBlad(actief);
+  // Idem een eisenblad: alleen zijn lijst.
+  const eisenBlad = actief !== null && isEisenBlad(actief);
   // En een tekenblad: alleen zijn vel.
   const tekenBlad = actief !== null && isTekenBlad(actief);
   // Idem een Jupyter-blad: alleen zijn omgeving.
@@ -352,7 +356,7 @@ export default function App() {
     <WerkPaneel titel={invoerScherm && !invoerScherm.metBeeld ? t("paneel.invoer") : t("paneel.visueel")} papier>{designerPane}</WerkPaneel>
   );
   const uitwerkingPaneel = (
-    <WerkPaneel titel={t("paneel.uitwerking")} info={actief ? <><RapportPlek blad={actief.id} /><UcInfo blad={actief.id} /></> : null} papier>
+    <WerkPaneel titel={t("paneel.uitwerking")} info={actief ? <><RapportPlek blad={actief.id} /><EisenBijBlad blad={actief.id} /><UcInfo blad={actief.id} /></> : null} papier>
       <Preview />
     </WerkPaneel>
   );
@@ -372,7 +376,7 @@ export default function App() {
     setControleOpen(false);
   };
   // Varianten bij elk blad met rekentekst: een rekenblad, een module of een canvas.
-  const kanVarianten = actief !== null && !pdfBlad && !spreadsheetBlad && !markdownBlad && !graafBlad && !tekenBlad && !jupyterBlad && !marimoBlad && !requirementsBlad;
+  const kanVarianten = actief !== null && !pdfBlad && !spreadsheetBlad && !markdownBlad && !graafBlad && !tekenBlad && !jupyterBlad && !marimoBlad && !eisenBlad && !requirementsBlad;
   const toontVarianten = variantenOpen && kanVarianten && !printVoorbeeld;
   const toontControle = controleOpen && kanVarianten && !printVoorbeeld && !toontVarianten;
   const aantalVarianten = actief?.varianten?.lijst.length ?? 0;
@@ -390,9 +394,9 @@ export default function App() {
     setVariantenOpen(false);
     setControleOpen(false);
   }, [codeVerzoek, sluitVoorbeeld]);
-  const tabBalk = actief && !toontProjectGegevens && (pdfBlad || spreadsheetBlad || markdownBlad || graafBlad || tekenBlad || jupyterBlad || marimoBlad || requirementsBlad) ? (
+  const tabBalk = actief && !toontProjectGegevens && (pdfBlad || spreadsheetBlad || markdownBlad || graafBlad || tekenBlad || jupyterBlad || marimoBlad || eisenBlad || requirementsBlad) ? (
     <div className="split-tabs">
-      <button className={`split-tab${printVoorbeeld ? "" : " active"}`} onClick={() => sluitVoorbeeld()}>{t(requirementsBlad ? requirementsTabSleutel(actief) : pdfBlad ? "pdf.tab" : jupyterBlad ? "jupyter.tab" : marimoBlad ? "marimo.tab" : tekenBlad ? "tekenblad.tab" : graafBlad ? "graaf.tab" : spreadsheetBlad ? "spreadsheet.tab" : "markdown.tab")}</button>
+      <button className={`split-tab${printVoorbeeld ? "" : " active"}`} onClick={() => sluitVoorbeeld()}>{t(requirementsBlad ? requirementsTabSleutel(actief) : pdfBlad ? "pdf.tab" : eisenBlad ? "eisen.tab" : jupyterBlad ? "jupyter.tab" : marimoBlad ? "marimo.tab" : tekenBlad ? "tekenblad.tab" : graafBlad ? "graaf.tab" : spreadsheetBlad ? "spreadsheet.tab" : "markdown.tab")}</button>
       <button className={`split-tab${printVoorbeeld && printSelectie !== null ? " active" : ""}`} onClick={() => toonVoorbeeld([actief.id], "bladen")}>{t("algemeen.afdrukvoorbeeld")}</button>
       {/* Het hele rapport: alle bladen van het project, van boven naar beneden. */}
       <button className={`split-tab${printVoorbeeld && printSelectie === null ? " active" : ""}`} onClick={() => toonVoorbeeld(null, "bladen")}>{t("algemeen.rapportvoorbeeld")}</button>
@@ -597,7 +601,7 @@ export default function App() {
             <>
               {tabBalk}
               <div style={{ flex: 1, minHeight: 0 }}>
-                <WerkPaneel titel={t("canvas.paneel")} info={<><RapportPlek blad={actief.id} /><UcInfo blad={actief.id} /></>}>
+                <WerkPaneel titel={t("canvas.paneel")} info={<><RapportPlek blad={actief.id} /><EisenBijBlad blad={actief.id} /><UcInfo blad={actief.id} /></>}>
                   <CanvasBladWeergave key={actief.id} ex={actief} />
                 </WerkPaneel>
               </div>
@@ -609,6 +613,15 @@ export default function App() {
                 {/* Papier, zoals een rekenblad en zijn 3D-beeld: in elk thema licht. */}
                 <WerkPaneel titel={t("graaf.paneel")} info={<GraafBladInfo ex={actief} />} papier>
                   <GraafBladWeergave key={actief.id} ex={actief} />
+                </WerkPaneel>
+              </div>
+            </>
+          ) : eisenBlad ? (
+            <>
+              {tabBalk}
+              <div style={{ flex: 1, minHeight: 0 }}>
+                <WerkPaneel titel={t("eisen.paneel")} info={<><RapportPlek blad={actief.id} /><EisenBladInfo ex={actief} /></>}>
+                  <EisenWeergave key={actief.id} ex={actief} />
                 </WerkPaneel>
               </div>
             </>

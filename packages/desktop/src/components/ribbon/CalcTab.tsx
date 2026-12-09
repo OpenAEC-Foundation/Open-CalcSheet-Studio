@@ -25,6 +25,7 @@ import {
   markdownIcon,
   canvasIcon,
   graafIcon,
+  eisenIcon,
   jupyterIcon,
   marimoIcon,
   vergelijkIcon,
@@ -40,6 +41,7 @@ import { voegLeegMarkdownToe } from "../calc/markdownBlad";
 import { kopieer as kopieerCellen, plakKlembord } from "../calc/spreadsheetKlembord";
 import { ongedaan as cellenOngedaan, opnieuw as cellenOpnieuw, uitvoeren } from "../calc/spreadsheetOpdrachten";
 import { voegLeegGrafbladToe } from "../graaf/grafbladToevoegen";
+import { voegLeegEisenbladToe } from "../calc/EisenBladWeergave";
 import { voegLeegJupyterToe } from "../calc/jupyterBlad";
 import { voegLeegMarimoToe } from "../calc/marimoBlad";
 import { rapportAlsPdf } from "../../tauri/rapportPdf";
@@ -184,7 +186,6 @@ export default function CalcTab({ onSettingsClick, onHelpClick, onWelkomClick }:
 
         <RibbonGroup label={t("calc.sheets")}>
           <RibbonButton icon={moduleIcon} label={t("calc.module")} size="large" onClick={() => openModuleKiezer()} />
-          <RibbonButton icon={reportIcon} label={t("calc.addReport")} size="large" onClick={() => openModuleKiezer("rapporten")} />
           <RibbonButton icon={blankSheetIcon} label={t("calc.blankSheet")} size="large" onClick={leegBlad} />
           <RibbonButton
             icon={spreadsheetIcon}
@@ -205,6 +206,7 @@ export default function CalcTab({ onSettingsClick, onHelpClick, onWelkomClick }:
             onClick={() => useProjectStore.getState().voegCanvasToe(t("werkruimte:canvas.nieuweNaam"))}
           />
           <RibbonButton icon={graafIcon} label={t("calc.graaf")} size="large" onClick={voegLeegGrafbladToe} />
+          <RibbonButton icon={eisenIcon} label={t("calc.eisen")} size="large" onClick={() => voegLeegEisenbladToe(useProjectStore.getState().voegEisenToe)} />
           <RibbonButton
             icon={jupyterIcon}
             label={t("calc.jupyter")}

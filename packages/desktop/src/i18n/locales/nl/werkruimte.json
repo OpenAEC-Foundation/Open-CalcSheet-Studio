@@ -89,6 +89,7 @@
       "spreadsheet": "Spreadsheet",
       "canvas": "Canvas",
       "graaf": "Grafblad",
+      "eisen": "Eisen",
       "tekening": "Tekening",
       "tekeningUitleg": "Een lege tekening op A4, A3 of A2, met aanzichten op schaal",
       "jupyter": "Jupyter-notebook",
@@ -122,6 +123,7 @@
       "voorgespannen-heipaal": "Voorgespannen prefab betonpaal",
       "tweepaalspoer": "Tweepaalspoer (gewapend beton)",
       "meerpaalspoer": "Poer op drie of vier palen (gewapend beton)",
+      "laplengte": "Verankerings- en overlappingslengte (betonstaal)",
       "doorsnede-spanningen": "Spanningen in een doorsnede",
       "ligger-dwarskracht": "Liggeraansluiting op dwarskracht (kopplaat of hoekstalen)",
       "kolomvoetplaat": "Kolomvoetplaat (voetplaat met ankers)",
@@ -136,7 +138,7 @@
       "rapport-h5": "H5 Belastingen",
       "rapport-h6": "H6 Berekeningen",
       "rapport-voorblad": "Voorblad",
-      "vloer-op-palen": "Bedrijfsvloer op palen (FEM)",
+      "vloer-op-palen": "Bedrijfsvloer op palen (FEM)",
       "pons": "Pons (plaat op kolom of paal)"
     }
   },
@@ -173,13 +175,6 @@
       "gepubliceerd": "Gepubliceerd — nagekeken en vrijgegeven",
       "onuitgegeven": "Nog niet gepubliceerd — nog niet nagekeken"
     },
-    "normen": {
-      "kop": "Normen",
-      "alle": "Alle normen",
-      "filter": "Toon alleen de modules volgens {{norm}}",
-      "wis": "Toon weer alle modules",
-      "uitleg": "Normen die deze module gebruikt"
-    },
     "nenOverzicht": "NEN-overzicht ↗",
     "normUitleg": "Rekenuitwerkingen en bronverwijzingen; controleer de geldende editie en nationale bijlage.",
     "toevoegen": "Toevoegen",
@@ -210,7 +205,14 @@
     "alleLanden": "Alle landen",
     "geenRapporten": "Voor dit land zijn er nog geen rapporten. Kies Alle landen.",
     "alsRapport": "Als nieuw rapport in het project",
-    "alsRapportUitleg": "Zet de bladen in een nieuw rapport, met de naam van het gekozen rapport als titel. Uit: de bladen komen achteraan in het rapport dat open staat"
+    "alsRapportUitleg": "Zet de bladen in een nieuw rapport, met de naam van het gekozen rapport als titel. Uit: de bladen komen achteraan in het rapport dat open staat",
+    "normen": {
+      "kop": "Normen",
+      "alle": "Alle normen",
+      "filter": "Toon alleen de modules volgens {{norm}}",
+      "wis": "Toon weer alle modules",
+      "uitleg": "Normen die deze module gebruikt"
+    }
   },
   "normen": {
     "terug": "← Normbestanden",
@@ -435,6 +437,35 @@
       "erpNietGevonden": "De locatie uit ERPNext is niet gevonden. De huidige locatie blijft staan.",
       "erpMislukt": "Overnemen uit ERPNext is mislukt: {{fout}}. De huidige locatie blijft staan."
     },
+    "normen": {
+      "kop": "Normen en nationale bijlagen",
+      "uitleg": "Leg vast welke editie van elke norm en welke nationale bijlage in dit project gelden. Ze staan op het voorblad en in de kop van elk blad dat de norm noemt. De app vult zelf geen editie in.",
+      "onderwerp": "Onderwerp",
+      "norm": "Norm",
+      "editie": "Editie",
+      "nb": "Nationale bijlage",
+      "normVoorbeeld": "bijv. NEN-EN 1995-1-1",
+      "editieVoorbeeld": "bijv. 2005+C1:2006+A1:2008",
+      "nbVoorbeeld": "bijv. NB:2013",
+      "verwijder": "Verwijderen",
+      "erbij": "Norm toevoegen",
+      "uitBladen_one": "Uit de bladen (1 norm)",
+      "uitBladen_other": "Uit de bladen ({{count}} normen)",
+      "uitBladenGeen": "Elke Eurocode die de bladen noemen, staat al in de lijst",
+      "leeg": "Nog geen normen vastgelegd. Op de afdruk staat dan dat edities en nationale bijlagen niet zijn vastgelegd.",
+      "onderwerpen": {
+        "belastingen": "Grondslagen en belastingen",
+        "wind": "Wind",
+        "sneeuw": "Sneeuw",
+        "aardbeving": "Aardbeving",
+        "beton": "Beton",
+        "staal": "Staal",
+        "hout": "Hout",
+        "metselwerk": "Metselwerk",
+        "funderingen": "Funderingen",
+        "overig": "Overig"
+      }
+    },
     "prijslijst": {
       "kop": "Prijslijst",
       "uitleg": "De artikelen waar een @kosten-blok naar verwijst, bijvoorbeeld {{voorbeeld}}. De omschrijving, de eenheid en de prijs komen dan uit deze lijst, in elk blad en in elk recept. Prijzen in euro per eenheid.",
@@ -472,35 +503,6 @@
         "geenBibliotheek": "Dit is geen prijsbibliotheek: de lijst \"resources\" ontbreekt.",
         "valuta": "De prijzen in dit bestand staan in {{valuta}}. Een kostenblok rekent in euro.",
         "leeg": "In dit bestand staat geen artikel met een code, een omschrijving en een eenheid."
-      }
-    },
-    "normen": {
-      "kop": "Normen en nationale bijlagen",
-      "uitleg": "Leg vast welke editie van elke norm en welke nationale bijlage in dit project gelden. Ze staan op het voorblad en in de kop van elk blad dat de norm noemt. De app vult zelf geen editie in.",
-      "onderwerp": "Onderwerp",
-      "norm": "Norm",
-      "editie": "Editie",
-      "nb": "Nationale bijlage",
-      "normVoorbeeld": "bijv. NEN-EN 1995-1-1",
-      "editieVoorbeeld": "bijv. 2005+C1:2006+A1:2008",
-      "nbVoorbeeld": "bijv. NB:2013",
-      "verwijder": "Verwijderen",
-      "erbij": "Norm toevoegen",
-      "uitBladen_one": "Uit de bladen (1 norm)",
-      "uitBladen_other": "Uit de bladen ({{count}} normen)",
-      "uitBladenGeen": "Elke Eurocode die de bladen noemen, staat al in de lijst",
-      "leeg": "Nog geen normen vastgelegd. Op de afdruk staat dan dat edities en nationale bijlagen niet zijn vastgelegd.",
-      "onderwerpen": {
-        "belastingen": "Grondslagen en belastingen",
-        "wind": "Wind",
-        "sneeuw": "Sneeuw",
-        "aardbeving": "Aardbeving",
-        "beton": "Beton",
-        "staal": "Staal",
-        "hout": "Hout",
-        "metselwerk": "Metselwerk",
-        "funderingen": "Funderingen",
-        "overig": "Overig"
       }
     }
   },
@@ -702,6 +704,67 @@
     "eigenVoorbeeld": "25 kN/m^3*0.2 m",
     "maatLijnVoorbeeld": "3.6 m",
     "maatPuntVoorbeeld": "12 m^2"
+  },
+  "eisen": {
+    "eenheidUitleg": "De eenheid van de grens. De waarde uit het blad wordt ernaar omgerekend; leeg: de eenheid van het blad",
+    "naarBlad": "Naar het blad",
+    "bijBlad": "Eisen {{voldoet}}/{{totaal}}",
+    "toevoegenUitleg": "Een lijst eisen als blad aan het project toevoegen. Elke eis hangt aan een uitkomst van een rekenblad, en de lijst zegt per eis of het project eraan voldoet.",
+    "nieuweNaam": "Eisen",
+    "tab": "Eisen",
+    "paneel": "Eisen",
+    "rij": "Eisenlijst — toetst de eisen aan de rekenbladen",
+    "intro": "Zet hier de eisen uit het programma van eisen, het bestek of de norm. Kies per eis het rekenblad en de uitkomst die hem aantonen, en de grens waaraan die moet voldoen. De lijst rekent mee met de bladen.",
+    "telling": "{{voldoet}} van {{totaal}} voldoen · {{voldoetNiet}} voldoen niet · {{open}} open",
+    "geheel": {
+      "voldoet": "Alle eisen voldoen",
+      "voldoetNiet": "Niet alle eisen voldoen",
+      "nietGetoetst": "Nog niet alles getoetst",
+      "open": "Nog niet alles gekoppeld"
+    },
+    "kolom": {
+      "code": "Nr.",
+      "eis": "Eis",
+      "bron": "Bron",
+      "blad": "Rekenblad",
+      "grootheid": "Uitkomst",
+      "vergelijking": "Vergelijking",
+      "grens": "Grens",
+      "eenheid": "Eenheid",
+      "waarde": "Waarde",
+      "oordeel": "Oordeel",
+      "acties": "Acties"
+    },
+    "voorbeeld": {
+      "code": "E-001",
+      "eis": "De eis in woorden",
+      "bron": "Bron: document en artikel"
+    },
+    "geenBlad": "— kies een blad —",
+    "bladWeg": "(blad verwijderd)",
+    "bladVoldoet": "blad voldoet",
+    "oordeel": {
+      "voldoet": "Voldoet",
+      "voldoetNiet": "Voldoet niet",
+      "nietGetoetst": "Niet getoetst",
+      "open": "Open"
+    },
+    "reden": {
+      "geenBlad": "Nog geen rekenblad gekozen",
+      "bladWeg": "Het rekenblad bestaat niet meer",
+      "rekenfout": "Het rekenblad rekent niet door",
+      "geenGrootheid": "Nog geen uitkomst gekozen",
+      "onbekend": "Het rekenblad kent deze uitkomst niet",
+      "geenGrens": "De grens is geen getal",
+      "geenOordeel": "Het rekenblad geeft geen oordeel",
+      "eenheid": "De eenheid past niet bij die van de uitkomst",
+      "bladNietGetoetst": "Het rekenblad is zelf niet getoetst"
+    },
+    "omhoog": "Eis omhoog",
+    "omlaag": "Eis omlaag",
+    "verwijder": "Eis verwijderen",
+    "leeg": "Deze lijst heeft nog geen eisen.",
+    "erbij": "Eis toevoegen"
   },
   "graaf": {
     "toevoegenUitleg": "Een rekening als graaf van nodes en verbindingen aan het project toevoegen, met een 3D-voorbeeld op de achtergrond. Het komt op zijn plek in hoofdstuk Berekeningen van het rapport.",
@@ -1388,12 +1451,6 @@
   "toets": {
     "geenDesktop": "Open FEM Studio werkt alleen in de desktop-app"
   },
-  "femBeeld": {
-    "zonderKanaal": "Open FEM Studio draait al zonder stuurkanaal. Zet in Open FEM Studio onder Instellingen › AI-assistent (MCP) het stuurkanaal aan, of sluit Open FEM Studio, en kies daarna Beelden opnieuw ophalen.",
-    "geenDesktop": "Beelden uit Open FEM Studio zijn alleen in de desktop-app beschikbaar.",
-    "geenBeeld": "Open FEM Studio gaf geen beeld {{naam}}: {{reden}}",
-    "geenModel": "De uitkomsten van het model {{model}} zijn niet vastgelegd; reken het model eerst."
-  },
   "varianten": {
     "tab": "Varianten",
     "tabAantal": "Varianten ({{count}})",
@@ -1468,6 +1525,7 @@
     "kandidaten_one": "{{count}} waarde te proberen per variant",
     "kandidaten_other": "{{count}} waarden te proberen per variant",
     "geenWaarde": "{{variant}}: geen waarde van {{van}} tot {{tot}} voldoet.",
+    "terug": "← Terug naar de tabel",
     "nvt": "Dit veld doet in deze variant niet mee: een keuze in het blad zet het uit.",
     "nvtVoorwaarde": "Dit veld doet alleen mee als {{veld}} = {{waarde}}. Zet die keuze in deze variant, of typ de waarde opnieuw: dan zet de tabel hem erbij.",
     "optimaliseerUitlegDoel": "Zoek per variant de waarden waarmee het blad voldoet en het doel het laagst is. Elke combinatie wordt volledig doorgerekend; voldoet er geen, dan blijft de variant zoals hij is.",
@@ -1482,7 +1540,6 @@
     "roosterAfgekapt": "Hoogstens {{max}} tegelijk; het bereik geeft er {{aantal}}. Kies een grotere stap.",
     "geenDoel": "{{variant}}: er voldoet een waarde, maar {{doel}} heeft daar geen getal.",
     "geenCombinatie": "{{variant}}: geen combinatie in het bereik voldoet.",
-    "terug": "← Terug naar de tabel",
     "samenvatting": "Met samenvatting en grafiek",
     "methode": "Methode",
     "methodeRooster": "Rooster: elke combinatie van één of twee velden",
@@ -1720,5 +1777,33 @@
     "rolHoofdstuk": "Hoofdstuk",
     "rolParagraaf": "Paragraaf",
     "rolBijlage": "Bijlage A"
+  },
+  "tekstblok": {
+    "balk": "Tekst en tabel bewerken",
+    "label": "Tekst van dit blok",
+    "vet": "Vet (Ctrl+B)",
+    "cursief": "Cursief (Ctrl+I)",
+    "onderstreept": "Onderstreept (Ctrl+U)",
+    "laag": "Laag: een index",
+    "hoog": "Hoog: een macht",
+    "tabelErbij": "Een tabel invoegen onder de aanwijzer",
+    "tabelKnop": "+ Tabel",
+    "rijErbij": "Een rij onder deze rij (Tab in de laatste cel doet dat ook)",
+    "rijErbijKnop": "+ Rij",
+    "rijWeg": "Deze rij verwijderen",
+    "rijWegKnop": "− Rij",
+    "kolomErbij": "Een kolom rechts van deze kolom",
+    "kolomErbijKnop": "+ Kolom",
+    "kolomWeg": "Deze kolom verwijderen",
+    "kolomWegKnop": "− Kolom",
+    "alsTekst": "De html van dit blok als rekentekst bewerken",
+    "alsTekstKnop": "Als tekst",
+    "klaar": "Klaar"
+  },
+  "femBeeld": {
+    "zonderKanaal": "Open FEM Studio draait al zonder stuurkanaal. Zet in Open FEM Studio onder Instellingen › AI-assistent (MCP) het stuurkanaal aan, of sluit Open FEM Studio, en kies daarna Beelden opnieuw ophalen.",
+    "geenDesktop": "Beelden uit Open FEM Studio zijn alleen in de desktop-app beschikbaar.",
+    "geenBeeld": "Open FEM Studio gaf geen beeld {{naam}}: {{reden}}",
+    "geenModel": "De uitkomsten van het model {{model}} zijn niet vastgelegd; reken het model eerst."
   }
 }

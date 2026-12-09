@@ -234,6 +234,9 @@ export function maakGeheugenProject(opties: GeheugenOpties): GeheugenProject {
               return Object.keys(beelden).length ? { ...zonder, beelden } : zonder;
             }),
           })),
+        voegEisenToe: (naam, eisen) =>
+          voegAchteraan({ id: nieuweId(), naam: vrijeNaam(s.exemplaren, naam, false), templateId: "eisen", source: "", waarden: {}, eisen } as Exemplaar),
+        zetEisen: (id, eisen) => wijzig(() => ({ exemplaren: opBlad(id, (e) => ({ ...e, eisen }) as Exemplaar) })),
         dupliceer: (id) => {
           const bron = s.exemplaren.find((e) => e.id === id);
           if (!bron) return null;

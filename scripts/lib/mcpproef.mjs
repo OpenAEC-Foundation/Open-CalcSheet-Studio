@@ -122,6 +122,15 @@ export function maakApp({ sjablonen = { ligger: laadTemplate("ligger.ts") }, bur
             return Object.keys(beelden).length ? { ...zonder, beelden } : zonder;
           }),
         ),
+      voegEisenToe(naam, eisen) {
+        const id = `ex-${++teller}`;
+        wijzig("voegEisenToe", () => {
+          s.exemplaren = [...s.exemplaren, { id, naam: vrij(naam, false), templateId: "eisen", source: "", waarden: {}, eisen }];
+          s.activeId = id;
+        });
+        return id;
+      },
+      zetEisen: (id, eisen) => wijzig("zetEisen", () => opBlad(id, (e) => ({ ...e, eisen }))),
       dupliceer(id) {
         const bron = s.exemplaren.find((e) => e.id === id);
         if (!bron) return null;

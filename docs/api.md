@@ -112,6 +112,13 @@ de alleen-lezenstand.
 | `PUT /sheets/{id}/images/{name}` | `sheet_set_image` | wijzigen | **id**, **name**, data, path, title |
 | `GET /sheets/{id}/images` | `sheet_get_images` | lezen | **id**, name, includeData |
 | `DELETE /sheets/{id}/images/{name}` | `sheet_remove_image` | wijzigen | **id**, **name** |
+| `POST /requirements` | `requirements_add` | wijzigen | name |
+| `GET /sheets/{id}/requirements` | `requirements_get` | lezen | id |
+| `PUT /sheets/{id}/requirements` | `requirements_set` | wijzigen | **id**, **requirements** |
+| `POST /sheets/{id}/requirements` | `requirement_add` | wijzigen | **id**, code, text, source, sheetId, result, comparison, limit, unit |
+| `PATCH /sheets/{id}/requirements/{requirementId}` | `requirement_update` | wijzigen | **id**, **requirementId**, code, text, source, sheetId, result, comparison, limit, unit |
+| `DELETE /sheets/{id}/requirements/{requirementId}` | `requirement_remove` | wijzigen | **id**, **requirementId** |
+| `GET /sheets/{id}/proves` | `requirements_for_sheet` | lezen | id |
 | `PATCH /sheets/{id}` | `sheet_rename` | wijzigen | **id**, **name** |
 | `POST /sheets/{id}/duplicate` | `sheet_duplicate` | wijzigen | **id**, name |
 | `POST /sheets/{id}/move` | `sheet_move` | wijzigen | **id**, **direction**, steps |

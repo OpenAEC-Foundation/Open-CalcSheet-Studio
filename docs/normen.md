@@ -31,7 +31,7 @@ norm-PDF in **Normbestanden**; de bibliotheek opent die dan met **Norm openen**.
 
 ## Keuze per project
 
-In het venster **Normpakketten** (bibliotheek Rapporttemplates, groep Project) kiest u per onderwerp het pakket; daar
+In het venster **Normpakketten** (linttab Rapporten en Requirements) kiest u per onderwerp het pakket; daar
 staat ook de normenbibliotheek.
 Zonder keuze geldt het ingebouwde. Onder elke berekening staat met welk pakket en welke
 versie is gerekend.

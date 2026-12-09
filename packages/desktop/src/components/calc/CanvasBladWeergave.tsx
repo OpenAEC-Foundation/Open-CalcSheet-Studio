@@ -23,6 +23,10 @@ import { belastingBronnen, type Belastingbron } from "../../rapport/belastingBro
 import { isLastBlok, lastSymbolen, ruimLastOp } from "../../store/lastBlok";
 import LastBlokFormulier, { nieuwLastBlok } from "./LastBlokFormulier";
 import { useHoofdstukPlekken } from "./HoofdstukBlad";
+import PlekBewerker from "./PlekBewerker";
+import TekstBlokBewerker from "./TekstBlokBewerker";
+import { isTekstBlok } from "../../store/tekstBlok";
+import { heeftHoofdstukPlek } from "../../rapport/hoofdstukPlek";
 import "./CanvasBladWeergave.css";
 
 /*
@@ -261,6 +265,18 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
   // Een lastblok staat open als formulier, tenzij je verder wilt als gewone tekst.
   const [alsTekst, zetAlsTekst] = useState(false);
   const formulier = !!open && !!bronnen && !alsTekst && isLastBlok(open.tekst);
+  // Een blok van een hoofdstuk (de plek van H1 … H6): geen rekentekst om te typen, maar de
+  // tekst van het rapport zelf, met zijn opmaak (PlekBewerker.tsx).
+  const plekOpen = !!open && !formulier && heeftHoofdstukPlek(open.tekst);
+  // Een blok met alleen tekstregels (een alinea, een tabel in html): op het vel zelf te
+  // bewerken, in de tekst en in de cellen (TekstBlokBewerker.tsx). Bij het openen bepaald: wat
+  // je in de bewerker typt, maakt er geen ander soort blok van.
+  const [tekstBlok, zetTekstBlok] = useState<string | null>(null);
+  const tekstOpen = !!open && !formulier && !plekOpen && !alsTekst && tekstBlok === open.id;
+  const sluitPlek = useCallback(() => {
+    openRef.current = null;
+    zetOpen(null);
+  }, []);
   const sluitOpen = () => {
     // Een formulier dat dichtgaat laat geen halve regels achter; een leeg blok verdwijnt.
     const o = openRef.current;
@@ -292,7 +308,7 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
   };
 
   const opVlakKlik = (e: ReactMouseEvent) => {
-    if ((e.target as HTMLElement).closest(".canvas-eenheid, .canvas-invoer, .lb")) return;
+    if ((e.target as HTMLElement).closest(".canvas-eenheid, .canvas-invoer, .lb, .plek-bewerker")) return;
     if (formulier) {
       sluitOpen();
       return;
@@ -329,7 +345,10 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
     } else if (!s.bewogen) {
       // 5.5 Blijvende belastingen (H5): een object met zijn eigen venster.
       if (eenheid.tekst.includes('data-inhoud="blijvend"') || /data-stuk="blijvend(?:-wanden)?"/.test(eenheid.tekst)) zetBlijvend(true);
-      else zetOpen(eenheid);
+      else {
+        zetTekstBlok(isTekstBlok(eenheid.tekst) ? eenheid.id : null);
+        zetOpen(eenheid);
+      }
     }
     zetGesleept(null);
   };
@@ -417,7 +436,31 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
               />
             </div>
           )}
-          {open && !formulier && (
+          {open && plekOpen && (
+            <div
+              className="canvas-plek-bewerker"
+              style={{
+                left: `${Math.max(0, Math.min(open.x, VEL_BREEDTE - (maten[open.id]?.b ?? 0)))}mm`,
+                top: `${open.y}mm`,
+                maxWidth: `${maxBreedte(open.x)}mm`,
+              }}
+            >
+              <PlekBewerker tekst={open.tekst} onKlaar={sluitPlek} />
+            </div>
+          )}
+          {open && tekstOpen && (
+            <div
+              className="canvas-plek-bewerker"
+              style={{
+                left: `${Math.max(0, Math.min(open.x, VEL_BREEDTE - (maten[open.id]?.b ?? 0)))}mm`,
+                top: `${open.y}mm`,
+                maxWidth: `${maxBreedte(open.x)}mm`,
+              }}
+            >
+              <TekstBlokBewerker key={open.id} tekst={open.tekst} onWijzig={wijzigLast} onKlaar={sluitOpen} onAlsTekst={() => zetAlsTekst(true)} />
+            </div>
+          )}
+          {open && !formulier && !plekOpen && !tekstOpen && (
             <textarea
               className="canvas-invoer"
               autoFocus

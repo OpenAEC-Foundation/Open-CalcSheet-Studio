@@ -89,6 +89,7 @@
       "spreadsheet": "Skaičiuoklė",
       "canvas": "Drobė",
       "graaf": "Grafo lapas",
+      "eisen": "Reikalavimai",
       "tekening": "Brėžinys",
       "tekeningUitleg": "Tuščias A4, A3 arba A2 brėžinys su masteliniais vaizdais",
       "jupyter": "Jupyter užrašų knygelė",
@@ -129,6 +130,7 @@
       "hoeklassen": "Kampinės siūlės (suvirintoji jungtis)",
       "rekentaal-demo": "Open CalcSheet Studio demonstracija",
       "meerpaalspoer": "Rostverkas ant trijų ar keturių polių (gelžbetoninis)",
+      "laplengte": "Inkaravimo ir užlaidos ilgis (armatūra)",
       "rapport-h1": "H1 Įvadas",
       "rapport-h2": "H2 Projekto duomenys",
       "rapport-h3": "H3 Konstrukcija",
@@ -136,7 +138,7 @@
       "rapport-h5": "H5 Apkrovos",
       "rapport-h6": "H6 Skaičiavimai",
       "rapport-voorblad": "Titulinis lapas",
-      "vloer-op-palen": "Pramoninės grindys ant polių (BEM)",
+      "vloer-op-palen": "Pramoninės grindys ant polių (BEM)",
       "pons": "Prasispaudimas (plokštė ant kolonos arba polio)"
     }
   },
@@ -173,13 +175,6 @@
       "gepubliceerd": "Paskelbta – patikrinta ir išleista",
       "onuitgegeven": "Dar nepaskelbta – dar nepatikrinta"
     },
-    "normen": {
-      "kop": "Standartai",
-      "alle": "Visi standartai",
-      "filter": "Rodyti tik modulius pagal {{norm}}",
-      "wis": "Vėl rodyti visus modulius",
-      "uitleg": "Standartai, kuriuos naudoja šis modulis"
-    },
     "nenOverzicht": "NEN apžvalga ↗",
     "normUitleg": "Išsamūs skaičiavimai ir šaltinių nuorodos; patikrinkite galiojantį leidimą ir nacionalinį priedą.",
     "toevoegen": "Pridėti",
@@ -210,7 +205,14 @@
     "alleLanden": "Visos šalys",
     "geenRapporten": "Šiai šaliai ataskaitų dar nėra. Pasirinkite Visos šalys.",
     "alsRapport": "Kaip nauja ataskaita projekte",
-    "alsRapportUitleg": "Lapus įdeda į naują ataskaitą, pavadintą pagal pasirinktą ataskaitą. Išjungus: lapai pridedami atidarytos ataskaitos pabaigoje"
+    "alsRapportUitleg": "Lapus įdeda į naują ataskaitą, pavadintą pagal pasirinktą ataskaitą. Išjungus: lapai pridedami atidarytos ataskaitos pabaigoje",
+    "normen": {
+      "kop": "Standartai",
+      "alle": "Visi standartai",
+      "filter": "Rodyti tik modulius pagal {{norm}}",
+      "wis": "Vėl rodyti visus modulius",
+      "uitleg": "Standartai, kuriuos naudoja šis modulis"
+    }
   },
   "normen": {
     "terug": "← Standartų failai",
@@ -437,6 +439,37 @@
       "erpNietGevonden": "Nepavyko rasti vietos iš ERPNext. Dabartinė vieta lieka.",
       "erpMislukt": "Perimti iš ERPNext nepavyko: {{fout}}. Dabartinė vieta lieka."
     },
+    "normen": {
+      "kop": "Standartai ir nacionaliniai priedai",
+      "uitleg": "Užfiksuokite, kuris kiekvieno standarto leidimas ir kuris nacionalinis priedas galioja šiam projektui. Jie rodomi tituliniame lape ir kiekvieno lapo, kuriame minimas standartas, antraštėje. Programa pati jokio leidimo neįrašo.",
+      "onderwerp": "Sritis",
+      "norm": "Standartas",
+      "editie": "Leidimas",
+      "nb": "Nacionalinis priedas",
+      "normVoorbeeld": "pvz., NEN-EN 1995-1-1",
+      "editieVoorbeeld": "pvz., 2005+C1:2006+A1:2008",
+      "nbVoorbeeld": "pvz., NB:2013",
+      "verwijder": "Pašalinti",
+      "erbij": "Pridėti standartą",
+      "uitBladen_one": "Iš lapų ({{count}} standartas)",
+      "uitBladen_few": "Iš lapų ({{count}} standartai)",
+      "uitBladen_many": "Iš lapų ({{count}} standarto)",
+      "uitBladen_other": "Iš lapų ({{count}} standartų)",
+      "uitBladenGeen": "Kiekvienas lapuose minimas Eurokodas jau yra sąraše",
+      "leeg": "Standartų dar neužfiksuota. Spaudinyje tada nurodoma, kad leidimai ir nacionaliniai priedai neužfiksuoti.",
+      "onderwerpen": {
+        "belastingen": "Pagrindai ir poveikiai",
+        "wind": "Vėjas",
+        "sneeuw": "Sniegas",
+        "aardbeving": "Žemės drebėjimas",
+        "beton": "Betonas",
+        "staal": "Plienas",
+        "hout": "Mediena",
+        "metselwerk": "Mūras",
+        "funderingen": "Pamatai",
+        "overig": "Kita"
+      }
+    },
     "prijslijst": {
       "kop": "Kainoraštis",
       "uitleg": "Straipsniai, į kuriuos nurodo @kosten blokas, pavyzdžiui, {{voorbeeld}}. Aprašas, vienetas ir kaina tada imami iš šio sąrašo kiekviename lape ir kiekviename recepte. Kainos eurais už vienetą.",
@@ -480,37 +513,6 @@
         "geenBibliotheek": "Tai ne kainų biblioteka: trūksta sąrašo \"resources\".",
         "valuta": "Šio failo kainos nurodytos {{valuta}}. Sąnaudų blokas skaičiuoja eurais.",
         "leeg": "Šiame faile nėra straipsnio su kodu, aprašu ir vienetu."
-      }
-    },
-    "normen": {
-      "kop": "Standartai ir nacionaliniai priedai",
-      "uitleg": "Užfiksuokite, kuris kiekvieno standarto leidimas ir kuris nacionalinis priedas galioja šiam projektui. Jie rodomi tituliniame lape ir kiekvieno lapo, kuriame minimas standartas, antraštėje. Programa pati jokio leidimo neįrašo.",
-      "onderwerp": "Sritis",
-      "norm": "Standartas",
-      "editie": "Leidimas",
-      "nb": "Nacionalinis priedas",
-      "normVoorbeeld": "pvz., NEN-EN 1995-1-1",
-      "editieVoorbeeld": "pvz., 2005+C1:2006+A1:2008",
-      "nbVoorbeeld": "pvz., NB:2013",
-      "verwijder": "Pašalinti",
-      "erbij": "Pridėti standartą",
-      "uitBladen_one": "Iš lapų ({{count}} standartas)",
-      "uitBladen_few": "Iš lapų ({{count}} standartai)",
-      "uitBladen_many": "Iš lapų ({{count}} standarto)",
-      "uitBladen_other": "Iš lapų ({{count}} standartų)",
-      "uitBladenGeen": "Kiekvienas lapuose minimas Eurokodas jau yra sąraše",
-      "leeg": "Standartų dar neužfiksuota. Spaudinyje tada nurodoma, kad leidimai ir nacionaliniai priedai neužfiksuoti.",
-      "onderwerpen": {
-        "belastingen": "Pagrindai ir poveikiai",
-        "wind": "Vėjas",
-        "sneeuw": "Sniegas",
-        "aardbeving": "Žemės drebėjimas",
-        "beton": "Betonas",
-        "staal": "Plienas",
-        "hout": "Mediena",
-        "metselwerk": "Mūras",
-        "funderingen": "Pamatai",
-        "overig": "Kita"
       }
     }
   },
@@ -716,6 +718,67 @@
     "eigenVoorbeeld": "25 kN/m^3*0.2 m",
     "maatLijnVoorbeeld": "3.6 m",
     "maatPuntVoorbeeld": "12 m^2"
+  },
+  "eisen": {
+    "eenheidUitleg": "Ribos vienetas. Lapo reikšmė perskaičiuojama į jį; tuščia: lapo vienetas",
+    "naarBlad": "Atidaryti lapą",
+    "bijBlad": "Reikalavimai {{voldoet}}/{{totaal}}",
+    "toevoegenUitleg": "Pridėti reikalavimų sąrašą į projektą kaip lapą. Kiekvienas reikalavimas susietas su skaičiavimo lapo rezultatu, o sąrašas rodo, ar projektas jį tenkina.",
+    "nieuweNaam": "Reikalavimai",
+    "tab": "Reikalavimai",
+    "paneel": "Reikalavimai",
+    "rij": "Reikalavimų sąrašas — tikrina reikalavimus pagal skaičiavimo lapus",
+    "intro": "Čia surašykite reikalavimus iš užduoties, specifikacijos ar normos. Kiekvienam pasirinkite skaičiavimo lapą ir rezultatą, kurie jį įrodo, bei ribą, kurią rezultatas turi tenkinti. Sąrašas perskaičiuojamas kartu su lapais.",
+    "telling": "{{voldoet}} iš {{totaal}} tenkina · {{voldoetNiet}} netenkina · {{open}} atviri",
+    "geheel": {
+      "voldoet": "Visi reikalavimai tenkinami",
+      "voldoetNiet": "Ne visi reikalavimai tenkinami",
+      "nietGetoetst": "Dar ne viskas patikrinta",
+      "open": "Dar ne viskas susieta"
+    },
+    "kolom": {
+      "code": "Nr.",
+      "eis": "Reikalavimas",
+      "bron": "Šaltinis",
+      "blad": "Skaičiavimo lapas",
+      "grootheid": "Rezultatas",
+      "vergelijking": "Palyginimas",
+      "grens": "Riba",
+      "eenheid": "Vienetas",
+      "waarde": "Reikšmė",
+      "oordeel": "Išvada",
+      "acties": "Veiksmai"
+    },
+    "voorbeeld": {
+      "code": "R-001",
+      "eis": "Reikalavimas žodžiais",
+      "bron": "Šaltinis: dokumentas ir punktas"
+    },
+    "geenBlad": "— pasirinkite lapą —",
+    "bladWeg": "(lapas pašalintas)",
+    "bladVoldoet": "lapas tenkina",
+    "oordeel": {
+      "voldoet": "Tenkina",
+      "voldoetNiet": "Netenkina",
+      "nietGetoetst": "Nepatikrinta",
+      "open": "Atviras"
+    },
+    "reden": {
+      "geenBlad": "Skaičiavimo lapas dar nepasirinktas",
+      "bladWeg": "Skaičiavimo lapo nebėra",
+      "rekenfout": "Skaičiavimo lapas neskaičiuoja",
+      "geenGrootheid": "Rezultatas dar nepasirinktas",
+      "onbekend": "Skaičiavimo lape nėra tokio rezultato",
+      "geenGrens": "Riba nėra skaičius",
+      "geenOordeel": "Skaičiavimo lapas neduoda išvados",
+      "eenheid": "Vienetas nesuderinamas su rezultato vienetu",
+      "bladNietGetoetst": "Pats skaičiavimo lapas nepatikrintas"
+    },
+    "omhoog": "Reikalavimą aukštyn",
+    "omlaag": "Reikalavimą žemyn",
+    "verwijder": "Pašalinti reikalavimą",
+    "leeg": "Šiame sąraše dar nėra reikalavimų.",
+    "erbij": "Pridėti reikalavimą"
   },
   "graaf": {
     "toevoegenUitleg": "Pridėkite į projektą skaičiavimą kaip mazgų ir jungčių grafą su 3D peržiūra fone. Ataskaitoje jis rodomas savo vietoje skyriuje „Skaičiavimai“.",
@@ -1404,12 +1467,6 @@
   "toets": {
     "geenDesktop": "Open FEM Studio veikia tik darbalaukio programoje"
   },
-  "femBeeld": {
-    "zonderKanaal": "Open FEM Studio jau veikia be valdymo kanalo. Įjunkite kanalą Open FEM Studio programoje: Nustatymai › DI asistentas (MCP), arba uždarykite Open FEM Studio, tada pasirinkite „Vaizdus gauti iš naujo“.",
-    "geenDesktop": "Open FEM Studio vaizdai prieinami tik darbalaukio programoje.",
-    "geenBeeld": "Open FEM Studio negrąžino vaizdo {{naam}}: {{reden}}",
-    "geenModel": "Modelio {{model}} rezultatai neišsaugoti; pirmiausia apskaičiuokite modelį."
-  },
   "varianten": {
     "tab": "Variantai",
     "tabAantal": "Variantai ({{count}})",
@@ -1488,6 +1545,7 @@
     "kandidaten_many": "{{count}} bandomos reikšmės kiekvienam variantui",
     "kandidaten_other": "{{count}} bandomų reikšmių kiekvienam variantui",
     "geenWaarde": "{{variant}}: nė viena reikšmė nuo {{van}} iki {{tot}} netenkina.",
+    "terug": "← Atgal į lentelę",
     "nvt": "Šis laukas šiame variante nedalyvauja: lapo pasirinkimas jį išjungia.",
     "nvtVoorwaarde": "Šis laukas dalyvauja tik kai {{veld}} = {{waarde}}. Nustatykite šį pasirinkimą variante arba įveskite reikšmę iš naujo: lentelė jį pridės.",
     "optimaliseerUitlegDoel": "Kiekvienam variantui randamos reikšmės, su kuriomis lapas tenkina sąlygas, o tikslas mažiausias. Kiekvienas derinys visiškai perskaičiuojamas; jei netinka nė vienas, variantas lieka nepakeistas.",
@@ -1504,7 +1562,6 @@
     "roosterAfgekapt": "Daugiausia {{max}} vienu metu; diapazonas duoda {{aantal}}. Pasirinkite didesnį žingsnį.",
     "geenDoel": "{{variant}}: reikšmė tinka, bet {{doel}} ten neturi skaičiaus.",
     "geenCombinatie": "{{variant}}: joks derinys diapazone netinka.",
-    "terug": "← Atgal į lentelę",
     "samenvatting": "Su santrauka ir grafiku",
     "methode": "Metodas",
     "methodeRooster": "Tinklelis: kiekvienas vieno ar dviejų laukų derinys",
@@ -1766,5 +1823,33 @@
     "rolHoofdstuk": "Skyrius",
     "rolParagraaf": "Poskyris",
     "rolBijlage": "A priedas"
+  },
+  "tekstblok": {
+    "balk": "Redaguoti tekstą ir lentelę",
+    "label": "Šio bloko tekstas",
+    "vet": "Paryškintas (Ctrl+B)",
+    "cursief": "Kursyvas (Ctrl+I)",
+    "onderstreept": "Pabrauktas (Ctrl+U)",
+    "laag": "Apatinis indeksas",
+    "hoog": "Viršutinis indeksas",
+    "tabelErbij": "Įterpti lentelę po žymekliu",
+    "tabelKnop": "+ Lentelė",
+    "rijErbij": "Eilutė po šia eilute (Tab paskutiniame langelyje daro tą patį)",
+    "rijErbijKnop": "+ Eilutė",
+    "rijWeg": "Pašalinti šią eilutę",
+    "rijWegKnop": "− Eilutė",
+    "kolomErbij": "Stulpelis į dešinę nuo šio stulpelio",
+    "kolomErbijKnop": "+ Stulpelis",
+    "kolomWeg": "Pašalinti šį stulpelį",
+    "kolomWegKnop": "− Stulpelis",
+    "alsTekst": "Redaguoti šio bloko html kaip skaičiavimo tekstą",
+    "alsTekstKnop": "Kaip tekstą",
+    "klaar": "Baigta"
+  },
+  "femBeeld": {
+    "zonderKanaal": "Open FEM Studio jau veikia be valdymo kanalo. Įjunkite kanalą Open FEM Studio programoje: Nustatymai › DI asistentas (MCP), arba uždarykite Open FEM Studio, tada pasirinkite „Vaizdus gauti iš naujo“.",
+    "geenDesktop": "Open FEM Studio vaizdai prieinami tik darbalaukio programoje.",
+    "geenBeeld": "Open FEM Studio negrąžino vaizdo {{naam}}: {{reden}}",
+    "geenModel": "Modelio {{model}} rezultatai neišsaugoti; pirmiausia apskaičiuokite modelį."
   }
 }

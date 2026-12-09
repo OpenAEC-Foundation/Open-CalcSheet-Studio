@@ -11,7 +11,8 @@
     "rekentaal": "Skaičiavimo kalba",
     "tekenen": "Braižymas",
     "spreadsheet": "Skaičiuoklė",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "rapporten": "Ataskaitos ir reikalavimai"
   },
   "spreadsheet": {
     "groep": {
@@ -132,6 +133,7 @@
     "markdown": "Markdown",
     "canvas": "Drobė",
     "graaf": "Grafo lapas",
+    "eisen": "Reikalavimai",
     "jupyter": "Jupyter",
     "output": "Išvestis",
     "general": "Bendra",
@@ -257,5 +259,12 @@
     "sectionContent": "Pagrindinė dalis",
     "sectionAppendices": "Priedai",
     "sectionBackcover": "Galinis viršelis"
+  },
+  "rapporten": {
+    "rapport": "Ataskaita",
+    "project": "Projektas",
+    "normpakketten": "Normų paketai",
+    "toevoegenUitleg": "Pasirinkite ataskaitą iš bibliotekos: specifikaciją, planą, greitąją patikrą, patikrą ar skaičiavimą. Ji pridedama prie projekto kaip lapai.",
+    "normpakkettenUitleg": "Normų paketai, pagal kuriuos skaičiuojamos šio projekto patikros"
   }
 }

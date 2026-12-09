@@ -92,6 +92,7 @@ export const hoeklassenEn: BladVertaling = {
     "De hoogste UC van de overige toetsen is": "The highest UC of the other checks is",
     "Een enkele hoeklas met een kracht dwars op de lasas buigt om de laswortel (4.12), en dat toetst dit blad niet": "A single fillet weld with a force across the weld axis bends about the weld root (4.12), and this sheet does not check that",
     "Buiten dit blad: de sterkte van de aangesloten platen zelf, de buiging om de laswortel bij een enkele hoeklas (4.12), lassen met ongelijke benen, stompe lassen, vermoeiing en brand": "Outside this sheet: the resistance of the joined plates themselves, bending about the weld root of a single fillet weld (4.12), welds with unequal legs, butt welds, fatigue and fire",
+    "De las in 3D: een staande plaat op een onderplaat, met de ingevoerde keeldoorsnede en laslengte. De dikte van de platen is niet ingevoerd en is getekend naar de las. Draai het beeld met de muis": "The weld in 3D: an upright plate on a base plate, with the throat and the weld length as entered. The thickness of the plates is not entered and is drawn to suit the weld. Rotate the view with the mouse",
   },
   namen: {
     l_las: "l_weld",

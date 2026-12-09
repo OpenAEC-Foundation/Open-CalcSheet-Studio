@@ -4,6 +4,7 @@ import { ligger } from "./ligger";
 import { tweepaalspoer } from "./tweepaalspoer";
 import { meerpaalspoer } from "./meerpaalspoer";
 import { doorsnedeSpanningen } from "./doorsnede-spanningen";
+import { laplengte } from "./laplengte";
 import { liggerDwarskracht } from "./ligger-dwarskracht";
 import { kolomvoetplaat } from "./kolomvoetplaat";
 import { kopplaatMoment } from "./kopplaat-moment";
@@ -23,6 +24,7 @@ export const templates: Record<string, string> = {
   "ligger": ligger,
   "tweepaalspoer": tweepaalspoer,
   "meerpaalspoer": meerpaalspoer,
+  "laplengte": laplengte,
   "doorsnede-spanningen": doorsnedeSpanningen,
   "ligger-dwarskracht": liggerDwarskracht,
   "kolomvoetplaat": kolomvoetplaat,

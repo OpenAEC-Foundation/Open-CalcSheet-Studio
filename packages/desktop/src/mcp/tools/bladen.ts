@@ -10,6 +10,7 @@ import { isPdfBlad, base64Bytes, bladnaamVoor } from "../../store/pdfBijlage.ts"
 import { isLosBlad, isSpreadsheetBlad } from "../../store/spreadsheetBlad.ts";
 import { isMarkdownBlad } from "../../store/markdownBlad.ts";
 import { isGraafBlad } from "../../store/graafBlad.ts";
+import { isEisenBlad } from "../../store/eisenBlad.ts";
 import { isTekenBlad } from "../../store/tekenBlad.ts";
 import { isJupyterBlad } from "../../store/jupyterBlad.ts";
 import { isMarimoBlad } from "../../store/marimoBlad.ts";
@@ -114,7 +115,7 @@ export const BLADTOOLS: McpToolDef[] = [
     name: "sheets_list",
     kind: "read",
     description:
-      "List the sheets of the project in order (id, name, kind calculation/pdf/spreadsheet/markdown/graph/drawing/jupyter/marimo, module, active, UC and verdict when known). " +
+      "List the sheets of the project in order (id, name, kind calculation/pdf/spreadsheet/markdown/graph/drawing/jupyter/marimo/requirements, module, active, UC and verdict when known). " +
       "UC is reported for sheets evaluated through this API with their current input; pass evaluate=true to compute every sheet now.",
     inputSchema: objectSchema({
       evaluate: { type: "boolean", description: "Compute every calculation sheet now (a large sheet can take a second or more). Default false." },
@@ -253,6 +254,9 @@ export const BLADTOOLS: McpToolDef[] = [
       }
       if (isGraafBlad(blad)) {
         return ok({ ...basis, graph: blad.graaf ?? null });
+      }
+      if (isEisenBlad(blad)) {
+        return ok({ ...basis, requirements: blad.eisen?.eisen ?? [] });
       }
       if (isTekenBlad(blad)) {
         const vel = blad.tekenvel;

@@ -28,6 +28,7 @@ export const GEDEELD: readonly string[] = [
   "modules_list", "sheets_list", "sheet_add", "sheet_add_pdf", "sheet_get", "sheet_set_source", "sheet_set_input",
   "sheet_set_pdf", "sheet_set_image", "sheet_get_images", "sheet_remove_image", "sheet_rename", "sheet_duplicate", "sheet_move", "sheet_remove", "sheet_select", "sheet_evaluate",
   "sheet_insert_formula", "calc_evaluate", "formulas_list", "formula_get", "ifc_get",
+  "requirements_add", "requirements_get", "requirements_for_sheet", "requirement_add", "requirement_update", "requirement_remove", "requirements_set",
 ];
 
 /** De tools van de app die de dienst niet aanbiedt, met de reden. */

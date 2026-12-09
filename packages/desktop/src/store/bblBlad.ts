@@ -9,7 +9,7 @@
  *
  * Puur: projectBestand.ts gebruikt dit bestand, en de controlescripts laden het in Node.
  */
-import type { BblDocument, BblRuimte, PlanStatus, Raam, Sanitair } from "../requirements/typen.ts";
+import type { BblAfgeleid, BblDocument, BblModelbron, BblRuimte, PlanStatus, Raam, Sanitair } from "../requirements/typen.ts";
 
 /** Niet `bbl`: dat is het oudere Requirements-pakket "Bouwbesluittoetsing / Bbl". */
 export const BBL_BLAD = "bbl-ruimten";
@@ -56,6 +56,26 @@ export function leesBblRuimte(x: unknown): BblRuimte | null {
   return uit;
 }
 
+/** De herkomst uit het model; onleesbaar of onvolledig: geen herkomst (de toets blijft, de koppeling vervalt). */
+export function leesBblModelbron(x: unknown): BblModelbron | null {
+  const m = obj(x);
+  const ruimten = obj(m?.ruimten);
+  const afgeleid = obj(m?.afgeleid);
+  if (!m || !ruimten || !afgeleid || typeof m.bestandsnaam !== "string" || typeof m.versie !== "string" || !m.versie || typeof m.op !== "string") return null;
+  const uit: BblModelbron = { bestandsnaam: m.bestandsnaam, versie: m.versie, op: m.op, ruimten: {}, afgeleid: {} };
+  for (const [gid, v] of Object.entries(ruimten)) if (typeof v === "string") uit.ruimten[gid] = v;
+  for (const [id, v] of Object.entries(afgeleid)) {
+    const a = obj(v);
+    if (!a) continue;
+    const regel: BblAfgeleid = {};
+    const b = getal(a.breedteM);
+    if (b !== null) regel.breedteM = b;
+    if (Array.isArray(a.ramen)) regel.ramen = a.ramen.map(leesRaam).filter((w): w is Raam => w !== null);
+    uit.afgeleid[id] = regel;
+  }
+  return uit;
+}
+
 /** De Bbl-gegevens uit een bestand of de opgeslagen staat; onleesbaar wordt een leeg concept. */
 export function leesBblDocument(x: unknown): BblDocument {
   const d = obj(x);
@@ -68,6 +88,8 @@ export function leesBblDocument(x: unknown): BblDocument {
     revisies: Array.isArray(d.revisies) ? (d.revisies as BblDocument["revisies"]) : [],
   };
   if (typeof d.oppervlakte === "string" && d.oppervlakte) uit.oppervlakte = d.oppervlakte;
+  const model = leesBblModelbron(d.model);
+  if (model) uit.model = model;
   return uit;
 }
 

@@ -9,7 +9,8 @@
  *
  * Indeling: tools/project.ts (project, bestanden, rapport, ongedaan maken),
  * tools/bladen.ts (modules, bladen, doorrekenen), tools/overig.ts
- * (modulebibliotheek, formules, export, afdrukken, weergave, instellingen).
+ * (modulebibliotheek, formules, export, afdrukken, weergave, instellingen),
+ * tools/eisen.ts (het eisenblad).
  * De tools van de extensie Requirements (docs/requirements.md) staan in
  * tools/plannen.ts, oppervlakte.ts, pve.ts, bbl.ts, energie.ts, oplevering.ts,
  * quickscan.ts, bestek.ts, bestekschrijver.ts, normen.ts en rapporttemplates.ts.
@@ -18,6 +19,7 @@ import type { McpToolDef } from "./contracts.ts";
 import { PROJECTTOOLS } from "./tools/project.ts";
 import { BLADTOOLS } from "./tools/bladen.ts";
 import { OVERIGE_TOOLS } from "./tools/overig.ts";
+import { EISENTOOLS } from "./tools/eisen.ts";
 import { PLANTOOLS } from "./tools/plannen.ts";
 import { OPPERVLAKTETOOLS } from "./tools/oppervlakte.ts";
 import { PVETOOLS } from "./tools/pve.ts";
@@ -38,4 +40,4 @@ export const REQUIREMENTS_TOOLS: McpToolDef[] = [
   ...QUICKSCANTOOLS, ...BESTEKTOOLS, ...BESTEKSCHRIJVERTOOLS, ...NORMTOOLS, ...RAPPORTTEMPLATETOOLS,
 ];
 
-export const MCP_TOOLS: McpToolDef[] = [...PROJECTTOOLS, ...BLADTOOLS, ...REQUIREMENTS_TOOLS, ...OVERIGE_TOOLS];
+export const MCP_TOOLS: McpToolDef[] = [...PROJECTTOOLS, ...BLADTOOLS, ...EISENTOOLS, ...REQUIREMENTS_TOOLS, ...OVERIGE_TOOLS];

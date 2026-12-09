@@ -35,6 +35,7 @@ import type { PdfBijlage } from "./pdfBijlage.ts";
 import { isLosBlad, type SpreadsheetBestand } from "./spreadsheetBlad.ts";
 import type { MarkdownBestand } from "./markdownBlad.ts";
 import type { Graaf } from "../graaf/model.ts";
+import type { EisenLijst } from "./eisenBlad.ts";
 import { tekenVelVoorBestand, type TekenVel } from "./tekenBlad.ts";
 import type { JupyterWerkmap } from "./jupyterBlad.ts";
 import type { MarimoNotebook } from "./marimoBlad.ts";
@@ -78,6 +79,7 @@ export interface BladVoorIfc {
   xlsx?: SpreadsheetBestand;
   md?: MarkdownBestand;
   graaf?: Graaf;
+  eisen?: EisenLijst;
   tekenvel?: TekenVel;
   jupyter?: JupyterWerkmap;
   marimo?: MarimoNotebook;
@@ -140,6 +142,7 @@ function bladVoorIfc(ex: BladVoorIfc, gegevens: Record<string, string>, alle: re
     xlsx: ex.xlsx,
     md: ex.md,
     graaf: ex.graaf,
+    eisen: ex.eisen,
     ...(ex.tekenvel ? { tekenvel: tekenVelVoorBestand(ex.tekenvel) as unknown as Record<string, unknown> } : {}),
     jupyter: ex.jupyter,
     marimo: ex.marimo,

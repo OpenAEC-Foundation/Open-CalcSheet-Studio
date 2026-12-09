@@ -26,6 +26,7 @@ import { isPdfBlad, leesPdfBijlage } from "./pdfBijlage.ts";
 import { isSpreadsheetBlad, leesSpreadsheetBestand } from "./spreadsheetBlad.ts";
 import { isMarkdownBlad, leesMarkdownBestand } from "./markdownBlad.ts";
 import { isGraafBlad } from "./graafBlad.ts";
+import { isEisenBlad, leesEisenLijst } from "./eisenBlad.ts";
 import { leesGraaf } from "../graaf/model.ts";
 import { isTekenBlad, leesTekenVel, tekenVelVoorBestand } from "./tekenBlad.ts";
 import { isJupyterBlad, leesJupyterWerkmap } from "./jupyterBlad.ts";
@@ -221,6 +222,7 @@ function eigenDocument(payload: ProjectPayload, bladen: IfcCalcSheet[] | null): 
       xlsx: ex.xlsx,
       md: ex.md,
       graaf: ex.graaf,
+      eisen: ex.eisen,
       ...(ex.tekenvel ? { tekenvel: tekenVelVoorBestand(ex.tekenvel) as unknown as Record<string, unknown> } : {}),
       // Doorgerekend: zoals het blad ze nog gebruikt, met die van zijn varianten (projectIfcx.ts).
       toetsingen: uitkomsten.has(ex.id) ? uitkomsten.get(ex.id)!.toetsingen : gebruikteToetsingen(ex.toetsingen, undefined),
@@ -442,6 +444,8 @@ export function normaliseerExemplaar(x: unknown, naam: string): Exemplaar | null
   if (md) ex.md = md;
   const graaf = isGraafBlad(ex) ? leesGraaf(e.graaf) : undefined;
   if (graaf) ex.graaf = graaf;
+  const eisen = isEisenBlad(ex) ? leesEisenLijst(e.eisen) : undefined;
+  if (eisen) ex.eisen = eisen;
   const tekenvel = isTekenBlad(ex) ? leesTekenVel(e.tekenvel) : undefined;
   if (tekenvel) ex.tekenvel = tekenvel;
   const jupyter = isJupyterBlad(ex) ? leesJupyterWerkmap(e.jupyter) : undefined;

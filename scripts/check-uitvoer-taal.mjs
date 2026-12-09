@@ -31,6 +31,7 @@ const { voorgespannenHeipaalEn } = await import("../packages/desktop/src/templat
 const { vloerOpPalenEn } = await import("../packages/desktop/src/templates/vloer-op-palen.en.ts");
 const { ponsEn } = await import("../packages/desktop/src/templates/pons.en.ts");
 const { staalDoorsnedeEn } = await import("../packages/desktop/src/templates/staal-doorsnede.en.ts");
+const { laplengteEn } = await import("../packages/desktop/src/templates/laplengte.en.ts");
 const { liggerDwarskrachtEn } = await import("../packages/desktop/src/templates/ligger-dwarskracht.en.ts");
 const { kolomvoetplaatEn } = await import("../packages/desktop/src/templates/kolomvoetplaat.en.ts");
 const { kopplaatMomentEn } = await import("../packages/desktop/src/templates/kopplaat-moment.en.ts");
@@ -59,6 +60,7 @@ const MODULES = [
   { naam: "vloer op palen", bron: readFileSync("packages/desktop/src/templates/vloer-op-palen.cpd", "utf8").replace(/\r\n/g, "\n"), v: vloerOpPalenEn },
   { naam: "pons", bron: readFileSync("packages/desktop/src/templates/pons.cpd", "utf8").replace(/\r\n/g, "\n"), v: ponsEn },
   { naam: "staaldoorsnede", bron: readFileSync("packages/desktop/src/templates/staal-doorsnede.cpd", "utf8").replace(/\r\n/g, "\n"), v: staalDoorsnedeEn },
+  { naam: "laplengte", bron: blad("laplengte.ts", '"Verankerings- en overlappingslengte —'), v: laplengteEn },
   { naam: "dwarskracht", bron: blad("ligger-dwarskracht.ts", '"Liggeraansluiting op dwarskracht —'), v: liggerDwarskrachtEn },
   { naam: "voetplaat", bron: blad("kolomvoetplaat.ts", '"Kolomvoetplaat —'), v: kolomvoetplaatEn },
   { naam: "kopplaat", bron: blad("kopplaat-moment.ts", '"Kopplaatverbinding ligger-kolom —'), v: kopplaatMomentEn },
@@ -316,6 +318,20 @@ const LIGGER_GEVALLEN = [
   meld(rFout.voldoet === false, "tweepaalspoer: 'voldoet niet' in het Engels", JSON.stringify(rFout));
 
   // De poer op drie of vier palen in al zijn takken.
+  // De verankerings- en overlappingslengte: trek en druk, recht en haak, elke α_6, de waarschuwing en de melding.
+  const LAP_GEVALLEN = [
+    {}, { belasting: "2" }, { vorm: "2", c: "60" }, { aanhechting: "2", gestoten: "2" }, { gestoten: "3" }, { diameter: "40", gestoten: "4" },
+    { u_s: "0.2", p: "5" }, { a: "10" }, { c: "0" }, { u_s: "1.2" },
+  ];
+  const lap = new Map();
+  const vl = bronVoorUitvoer(MODULES.find((m) => m.naam === "laplengte").bron, "en");
+  for (const invoer of LAP_GEVALLEN) {
+    const html = render(evaluate(parse(vl.bron), invoer, PROJECT), { namen: vl.namen });
+    for (const r of zoekNederlands(html)) if (!lap.has(r)) lap.set(r, JSON.stringify(invoer));
+  }
+  meld(lap.size === 0, `laplengte: ${LAP_GEVALLEN.length} gevallen, geen Nederlandse woorden`,
+    [...lap].map(([r, g]) => `${r}   (${g})`).join("\n         "));
+
   const MEER_GEVALLEN = [
     { horiz: "1" }, {}, { e_p: "0", horiz: "1" }, { n_t: "2", horiz: "1" }, { vorm_t: "1", horiz: "1" }, { h_poer: "1100", horiz: "1" },
     { paalvorm: "2", kolomvorm: "2", horiz: "1" }, { M_Edx: "300", M_Edy: "200", horiz: "1" }, { N_Ed: "0" }, { l_poer: "1000" },

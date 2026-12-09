@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { tekstRegels } from "../../../rapport/invullen";
+import { isOpmaak } from "../../../rapport/opmaaktekst";
 import { bouwOpzet, opzetVan, titelVan, type Rapportknoop } from "../../../rapport/opzet";
 import { bladVoorOpzet } from "../../calc/bladSoorten";
 import { PROJECT_ID, useProjectStore } from "../../../store/projectStore";
@@ -350,12 +351,17 @@ export function GroeiVeld({ waarde, onChange, placeholder, rijen = 2 }: {
  * de melding dat zulke regels gewone tekst blijven, met een knop om ze aan te
  * zetten.
  */
-export function SubkopMelding({ tekst }: { tekst: string }) {
+export function SubkopMelding({ tekst, zietVet = false }: {
+  tekst: string;
+  /** Het veld toont de opmaak zelf (OpmaakVeld): dan is er alleen iets te melden als de subkoppen uit staan. */
+  zietVet?: boolean;
+}) {
   const { t } = useTranslation("rapport");
   const aan = useProjectStore((s) => s.rapport.opmaak.subkoppen);
   const zet = useProjectStore((s) => s.zetRapportVeld);
-  const koppen = tekstRegels(tekst, true).filter((r) => r.kop).map((r) => r.tekst);
-  if (koppen.length === 0) return null;
+  // Een tekst met opmaak zegt zelf wat een kop is.
+  const koppen = isOpmaak(tekst) ? [] : tekstRegels(tekst, true).filter((r) => r.kop).map((r) => r.tekst);
+  if (koppen.length === 0 || (aan && zietVet)) return null;
   const lijst = koppen.map((k, i) => (
     <Fragment key={i}>
       {i > 0 && ", "}

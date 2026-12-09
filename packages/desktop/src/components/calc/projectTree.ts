@@ -161,6 +161,7 @@ export const moduleCatalogus: TreeNode[] = [
       { kind: "item", id: "sheet-pons", label: "Pons (plaat op kolom of paal)", templateId: "pons", normen: ["NEN-EN 1992-1-1", NB], status: "controleren" },
       { kind: "item", id: "sheet-tweepaalspoer", label: "Tweepaalspoer (gewapend beton)", templateId: "tweepaalspoer", normen: ["NEN-EN 1990", "NEN-EN 1992-1-1", NB], status: "controleren" },
       { kind: "item", id: "sheet-meerpaalspoer", label: "Poer op drie of vier palen (gewapend beton)", templateId: "meerpaalspoer", normen: ["NEN-EN 1990", "NEN-EN 1992-1-1", NB], status: "controleren" },
+      { kind: "item", id: "sheet-laplengte", label: "Verankerings- en overlappingslengte (betonstaal)", templateId: "laplengte", status: "controleren" },
     ],
   },
   // Staalverbindingen volgens NEN-EN 1993-1-8; de vergelijking met gepubliceerde

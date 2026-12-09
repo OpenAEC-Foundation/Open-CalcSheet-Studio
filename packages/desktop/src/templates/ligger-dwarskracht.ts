@@ -45,12 +45,13 @@ staaltabel = [235; 275; 355; 460 | 360; 430; 490; 540 | 0.8; 0.85; 0.9; 1.0]
 #if soort ≡ 1
     @svg
     <svg class="alleen-scherm" viewBox="0 0 470 258" style="width:100%; max-width:560px; font-family:sans-serif; font-size:11px;">
-      <rect x="16" y="6" width="14" height="234" style="fill:#94a3b8"/>
-      <rect x="30" y="64" width="9" height="120" style="fill:#5eaaa0"/>
-      <rect x="39" y="38" width="200" height="172" style="fill:#f1f5f9"/>
-      <rect x="39" y="30" width="200" height="8" style="fill:#94a3b8"/>
-      <rect x="39" y="210" width="200" height="8" style="fill:#94a3b8"/>
-      <path d="M12 84H47M12 124H47M12 164H47" style="stroke:#1e293b; stroke-width:2.6"/>
+      <rect x="16" y="6" width="14" height="234" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
+      <rect x="30" y="64" width="9" height="120" style="fill:#5eaaa0; stroke:#2f7f73; stroke-width:0.6"/>
+      <rect x="39" y="38" width="200" height="172" style="fill:#f1f5f9; stroke:#64748b; stroke-width:0.6"/>
+      <rect x="39" y="30" width="200" height="8" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
+      <rect x="39" y="210" width="200" height="8" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
+      <path d="M9 84H46M9 124H46M9 164H46" style="stroke:#1e293b; stroke-width:2.6"/>
+      <path d="M12 79v10M42 79v10M12 119v10M42 119v10M12 159v10M42 159v10" style="stroke:#1e293b; stroke-width:4"/>
       <path d="M62 64V84M59 64h6M59 84h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
   <text x="66" y="78" style="fill:#b45309">e<tspan dy="3" font-size="8">1</tspan></text>
       <path d="M62 84V124M59 84h6M59 124h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
@@ -62,32 +63,32 @@ staaltabel = [235; 275; 355; 460 | 360; 430; 490; 540 | 0.8; 0.85; 0.9; 1.0]
       <path d="M150 50v30m-4-7 4 7 4-7" style="stroke:#0f766e; stroke-width:2; fill:none"/>
       <text x="157" y="68" style="fill:#0f766e">V<tspan dy="3" font-size="8">Ed</tspan></text>
       <rect x="320" y="64" width="110" height="120" style="fill:#d5ece8; stroke:#5eaaa0"/>
-      <rect x="372" y="30" width="6" height="188" style="fill:#94a3b8"/>
-      <circle cx="345" cy="84" r="5" style="fill:#1e293b"/>
-  <circle cx="345" cy="124" r="5" style="fill:#1e293b"/>
-  <circle cx="345" cy="164" r="5" style="fill:#1e293b"/>
-  <circle cx="405" cy="84" r="5" style="fill:#1e293b"/>
-  <circle cx="405" cy="124" r="5" style="fill:#1e293b"/>
-  <circle cx="405" cy="164" r="5" style="fill:#1e293b"/>
+      <rect x="372" y="30" width="6" height="188" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
+      <polygon points="351,84 348,89.2 342,89.2 339,84 342,78.8 348,78.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="345" cy="84" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="351,124 348,129.2 342,129.2 339,124 342,118.8 348,118.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="345" cy="124" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="351,164 348,169.2 342,169.2 339,164 342,158.8 348,158.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="345" cy="164" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="411,84 408,89.2 402,89.2 399,84 402,78.8 408,78.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="405" cy="84" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="411,124 408,129.2 402,129.2 399,124 402,118.8 408,118.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="405" cy="124" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="411,164 408,169.2 402,169.2 399,164 402,158.8 408,158.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="405" cy="164" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
       <path d="M345 52H405M345 49v6M405 49v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="375" y="48" text-anchor="middle" style="fill:#b45309">p<tspan dy="3" font-size="8">3</tspan></text>
+  <text x="359" y="48" text-anchor="middle" style="fill:#b45309">p<tspan dy="3" font-size="8">3</tspan></text>
       <path d="M405 52H430M405 49v6M430 49v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
   <text x="417.5" y="48" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">2</tspan></text>
       <path d="M320 198H430M320 195v6M430 195v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="375" y="210" text-anchor="middle" style="fill:#b45309">b<tspan dy="3" font-size="8">p</tspan></text>
+  <text x="352" y="210" text-anchor="middle" style="fill:#b45309">b<tspan dy="3" font-size="8">p</tspan></text>
     </svg>
     @end
 #else
     @svg
     <svg class="alleen-scherm" viewBox="0 0 470 258" style="width:100%; max-width:560px; font-family:sans-serif; font-size:11px;">
-      <rect x="16" y="6" width="14" height="234" style="fill:#94a3b8"/>
-      <rect x="38" y="38" width="200" height="172" style="fill:#f1f5f9"/>
-      <rect x="38" y="30" width="200" height="8" style="fill:#94a3b8"/>
-      <rect x="38" y="210" width="200" height="8" style="fill:#94a3b8"/>
+      <rect x="16" y="6" width="14" height="234" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
+      <rect x="38" y="38" width="200" height="172" style="fill:#f1f5f9; stroke:#64748b; stroke-width:0.6"/>
+      <rect x="38" y="30" width="200" height="8" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
+      <rect x="38" y="210" width="200" height="8" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
       <rect x="30" y="64" width="60" height="120" style="fill:#5eaaa0; fill-opacity:0.55; stroke:#5eaaa0"/>
-      <circle cx="64" cy="84" r="5" style="fill:#1e293b"/>
-  <circle cx="64" cy="124" r="5" style="fill:#1e293b"/>
-  <circle cx="64" cy="164" r="5" style="fill:#1e293b"/>
+      <polygon points="70,84 67,89.2 61,89.2 58,84 61,78.8 67,78.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="64" cy="84" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="70,124 67,129.2 61,129.2 58,124 61,118.8 67,118.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="64" cy="124" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="70,164 67,169.2 61,169.2 58,164 61,158.8 67,158.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="64" cy="164" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
       <path d="M30 20H64M30 17v6M64 17v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
   <text x="47" y="16" text-anchor="middle" style="fill:#b45309">z<tspan dy="3" font-size="8">e</tspan></text>
       <path d="M38 232H64M38 229v6M64 229v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
@@ -100,15 +101,15 @@ staaltabel = [235; 275; 355; 460 | 360; 430; 490; 540 | 0.8; 0.85; 0.9; 1.0]
   <text x="138" y="108" style="fill:#b45309">p<tspan dy="3" font-size="8">1</tspan></text>
       <path d="M190 50v30m-4-7 4 7 4-7" style="stroke:#0f766e; stroke-width:2; fill:none"/>
       <text x="197" y="68" style="fill:#0f766e">V<tspan dy="3" font-size="8">Ed</tspan></text>
-      <rect x="372" y="30" width="6" height="188" style="fill:#94a3b8"/>
+      <rect x="372" y="30" width="6" height="188" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
       <rect x="318" y="64" width="54" height="120" style="fill:#d5ece8; stroke:#5eaaa0"/>
       <rect x="378" y="64" width="54" height="120" style="fill:#d5ece8; stroke:#5eaaa0"/>
-      <circle cx="340" cy="84" r="5" style="fill:#1e293b"/>
-  <circle cx="340" cy="124" r="5" style="fill:#1e293b"/>
-  <circle cx="340" cy="164" r="5" style="fill:#1e293b"/>
-  <circle cx="410" cy="84" r="5" style="fill:#1e293b"/>
-  <circle cx="410" cy="124" r="5" style="fill:#1e293b"/>
-  <circle cx="410" cy="164" r="5" style="fill:#1e293b"/>
+      <polygon points="346,84 343,89.2 337,89.2 334,84 337,78.8 343,78.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="340" cy="84" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="346,124 343,129.2 337,129.2 334,124 337,118.8 343,118.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="340" cy="124" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="346,164 343,169.2 337,169.2 334,164 337,158.8 343,158.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="340" cy="164" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="416,84 413,89.2 407,89.2 404,84 407,78.8 413,78.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="410" cy="84" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="416,124 413,129.2 407,129.2 404,124 407,118.8 413,118.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="410" cy="124" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="416,164 413,169.2 407,169.2 404,164 407,158.8 413,158.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="410" cy="164" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
       <path d="M318 52H340M318 49v6M340 49v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
   <text x="329" y="48" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">2</tspan></text>
       <path d="M446 64V184M443 64h6M443 184h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
@@ -218,6 +219,49 @@ invoer_ok = ok_ligger*ok_delen*ok_bout*ok_gat*ok_soort*ok_inpas*ok_last
 #show
 
 #if invoer_ok ≡ 1
+    #hide
+    g_z = if(soort ≡ 1; t_f + r_b; e_1b - e_1)
+    g_e = if(soort ≡ 1; t_p; z_e - e_2b)
+    g_W = max(max(b_b; b_p); 2*(z_e + e_2) + t_w) + 120 mm
+    g_L = h_b + 150 mm
+    #pre
+    @3d
+    eenheid mm
+    camera iso
+    hoogte 300
+    raster uit
+    assen uit
+    // het ondersteunende deel, en de ligger vanaf het steunvlak langs x; z = 0 is de bovenkant van de ligger
+    doos {{-t_o}} {{-g_W/2}} {{-h_b - 80 mm}} {{t_o}} {{g_W}} {{h_b + 160 mm}} #b6bfcb
+    doos {{g_e}} {{-b_b/2}} {{-t_f}} {{g_L}} {{b_b}} {{t_f}} staal
+    doos {{g_e}} {{-t_w/2}} {{-h_b + t_f}} {{g_L}} {{t_w}} {{h_b - 2*t_f}} staal
+    doos {{g_e}} {{-b_b/2}} {{-h_b}} {{g_L}} {{b_b}} {{t_f}} staal
+    #if soort ≡ 1
+    doos 0 {{-b_p/2}} {{-g_z - h_p}} {{t_p}} {{b_p}} {{h_p}} #5eaaa0
+    #for j = 0 : 1
+    buis {{t_p}} {{(2*j - 1)*t_w/2}} {{-g_z - h_p}} {{t_p}} {{(2*j - 1)*t_w/2}} {{-g_z}} {{2.83*a_w}} #0f766e
+    #for i = 1 : n_1
+    buis {{t_p}} {{(2*j - 1)*p_3/2}} {{-g_z - e_1 - (i - 1)*p_1}} {{t_p + 0.65*d_b}} {{(2*j - 1)*p_3/2}} {{-g_z - e_1 - (i - 1)*p_1}} {{1.7*d_b}} #334155
+    buis {{-t_o - 0.8*d_b}} {{(2*j - 1)*p_3/2}} {{-g_z - e_1 - (i - 1)*p_1}} {{-t_o}} {{(2*j - 1)*p_3/2}} {{-g_z - e_1 - (i - 1)*p_1}} {{1.7*d_b}} #334155
+    #loop
+    #loop
+    #else
+    #for j = 0 : 1
+    doos 0 {{(2*j - 1)*t_w/2}} {{-g_z - h_p}} {{z_e + e_2}} {{(2*j - 1)*t_p}} {{h_p}} #5eaaa0
+    doos 0 {{(2*j - 1)*t_w/2}} {{-g_z - h_p}} {{t_p}} {{(2*j - 1)*(z_e + e_2)}} {{h_p}} #5eaaa0
+    #for i = 1 : n_1
+    buis {{t_p}} {{(2*j - 1)*(t_w/2 + z_e)}} {{-e_1b - (i - 1)*p_1}} {{t_p + 0.65*d_b}} {{(2*j - 1)*(t_w/2 + z_e)}} {{-e_1b - (i - 1)*p_1}} {{1.7*d_b}} #334155
+    buis {{-t_o - 0.8*d_b}} {{(2*j - 1)*(t_w/2 + z_e)}} {{-e_1b - (i - 1)*p_1}} {{-t_o}} {{(2*j - 1)*(t_w/2 + z_e)}} {{-e_1b - (i - 1)*p_1}} {{1.7*d_b}} #334155
+    #loop
+    #loop
+    #for i = 1 : n_1
+    buis {{z_e}} {{-t_w/2 - t_p - 0.65*d_b}} {{-e_1b - (i - 1)*p_1}} {{z_e}} {{-t_w/2 - t_p}} {{-e_1b - (i - 1)*p_1}} {{1.7*d_b}} #334155
+    buis {{z_e}} {{t_w/2 + t_p}} {{-e_1b - (i - 1)*p_1}} {{z_e}} {{t_w/2 + t_p + 0.8*d_b}} {{-e_1b - (i - 1)*p_1}} {{1.7*d_b}} #334155
+    #loop
+    #end if
+    @end
+    '<i>De aansluiting in 3D met de ingevoerde maten. Het ondersteunende deel is als plaat getekend; bij hoekstalen is het been aan de ondersteuning even breed getekend als het been aan het lijf. Draai het beeld met de muis.</i>
+    #show
     #hide
     γ_M0 = 1.0
     γ_M2 = 1.25

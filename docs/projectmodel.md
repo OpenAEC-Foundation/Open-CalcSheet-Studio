@@ -143,6 +143,7 @@ bestand. De opbouw staat in [ifc-export.md](ifc-export.md).
 | PDF | `ocss::blad::pdf` | bron |
 | Werkmap | `ocss::blad::xlsx` | bron |
 | Markdown-tekst, met de afbeeldingen die naast het bestand stonden | `ocss::blad::markdown` | bron |
+| Eisenlijst: per eis de code, de tekst, de bron, het rekenblad en de uitkomst die hem aantonen, en de grens | `ocss::blad::eisen` | bron |
 | Antwoorden van Open FEM Studio op `@toets`-blokken, met verzoek, datum en herkomst | `ocss::blad::toetsing` | bron |
 | Beelden van het blad op naam: PNG, JPEG of SVG als data-URL met base64, titel, bron (`fem-studio`, `api` of `gebruiker`), sleutel, datum en de versie van FEM Studio ([rekentaal.md](rekentaal.md#de-beelden-van-een-blad-beeld)) | `ocss::blad::beelden` | bron |
 | Varianten: andere invoer naast die van het blad ([varianten.md](varianten.md)) | `ocss::blad::varianten` | bron |

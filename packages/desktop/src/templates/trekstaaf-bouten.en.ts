@@ -133,6 +133,7 @@ export const trekstaafBoutenEn: BladVertaling = {
     "Ongeldig: de dikten en de vloeigrens moeten groter zijn dan 0, de doorsnede groter dan de gaten, en de treksterkte niet kleiner dan de vloeigrens": "Invalid: the thicknesses and the yield strength must be greater than 0, the cross-section larger than the holes, and the tensile strength not less than the yield strength",
     "Ongeldig: het korte been moet breder zijn dan de afstand van de boutlijn tot de rand, met een netto doorsnede groter dan 0": "Invalid: the shorter leg must be wider than the distance from the bolt line to the edge, with a net area greater than 0",
     "Ongeldig: het gat is ruimer dan een normaal gat (1 mm bij M12, 2 mm tot en met M24, 3 mm daarboven). Te ruime gaten en sleufgaten vallen buiten dit blad": "Invalid: the hole is larger than a normal hole (1 mm clearance for M12, 2 mm up to M24, 3 mm above that). Oversized and slotted holes are outside this sheet",
+    "De verbinding in 3D met de ingevoerde maten. Bij een hoekstaal is de breedte van de benen niet ingevoerd: die volgt uit de doorsnede. Draai het beeld met de muis": "The connection in 3D with the dimensions as entered. For an angle the width of the legs is not entered: it follows from the cross-section. Rotate the view with the mouse",
   },
   namen: {
     UC_bout: "UC_bolt",

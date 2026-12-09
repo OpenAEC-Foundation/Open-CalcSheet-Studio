@@ -402,6 +402,25 @@ function meerpaalspoer() {
   return b.svg();
 }
 
+/** Verankerings- en overlappingslengte: een strook beton met twee staven die elkaar in het midden overlappen. */
+function laplengte() {
+  const b = beeld();
+  const [L, B, H] = [170, 46, 44];
+  b.schaduw(-L, -B, 2 * L, 2 * B, 36);
+  b.blok(-L, -B, 0, 2 * L, 2 * B, H, LICHT);
+  const z = H + 0.4;
+  // de overlappingszone op het bovenvlak, licht
+  b.vlak([[-58, -B + 8, z], [58, -B + 8, z], [58, B - 8, z], [-58, B - 8, z]], PAPIER);
+  // twee staven met ribben: de ene van links, de andere van rechts
+  const staaf = (x0, x1, y, kleur, rib) => {
+    b.lijn([[x0, y, z], [x1, y, z]], kleur, 9);
+    for (let x = Math.min(x0, x1) + 10; x < Math.max(x0, x1) - 4; x += 14) b.lijn([[x - 3, y - 4.5, z], [x + 3, y + 4.5, z]], rib, 1.6);
+  };
+  staaf(-L - 26, 50, -11, LEI.links, LICHT.boven);
+  staaf(-50, L + 26, 11, TURKOOIS.links, PAPIER);
+  return b.svg();
+}
+
 /** Hoeklassen: een staande plaat op een grondplaat, met de hoeklas als driehoekige rups langs de aansluiting. */
 function hoeklassen() {
   const b = beeld();
@@ -527,6 +546,7 @@ const BEELDEN = {
   hoeklassen,
   "trekstaaf-bouten": trekstaafBouten,
   meerpaalspoer,
+  laplengte,
   "doorsnede-spanningen": doorsnedeSpanningen,
   tekenblad,
   "fem-project": femProject,

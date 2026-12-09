@@ -11,7 +11,8 @@
     "rekentaal": "Calculation language",
     "tekenen": "Drawing",
     "spreadsheet": "Spreadsheet",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "rapporten": "Reports and Requirements"
   },
   "spreadsheet": {
     "groep": {
@@ -132,6 +133,7 @@
     "markdown": "Markdown",
     "canvas": "Canvas",
     "graaf": "Graph sheet",
+    "eisen": "Requirements",
     "jupyter": "Jupyter",
     "output": "Output",
     "general": "General",
@@ -257,5 +259,12 @@
     "sectionContent": "Content",
     "sectionAppendices": "Appendices",
     "sectionBackcover": "Back cover"
+  },
+  "rapporten": {
+    "rapport": "Report",
+    "project": "Project",
+    "normpakketten": "Norm packages",
+    "toevoegenUitleg": "Choose a report from the library: a specification, a plan, a quick scan, a check or a calculation. It goes into the project as sheets.",
+    "normpakkettenUitleg": "The norm packages the checks of this project calculate with"
   }
 }

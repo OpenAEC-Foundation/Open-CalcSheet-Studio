@@ -93,5 +93,7 @@
     "uitleg": "Ataskaita į projektą įdeda vieną ar kelis lapus iš karto. Kiekvieną lapą pildote, peržiūrite ir spausdinate kaip bet kurį kitą lapą."
   },
   "concept": "juodraštis",
-  "conceptUitleg": "Juodraštis: struktūra paruošta, turinys dar neperžiūrėtas. Prielaidas patikrinkite patys."
+  "conceptUitleg": "Juodraštis: struktūra paruošta, turinys dar neperžiūrėtas. Prielaidas patikrinkite patys.",
+  "uitModel": "iš modelio",
+  "uitModelUitleg": "Sugeneruojama iš projekto IFC modelio: patalpos su plotu ir aukščiu, stačiakampių patalpų plotis ir langai fasade. Lapas įsimena, iš kurio modelio jis sukurtas, ir praneša, kai modelis pasikeičia. Be modelio lapas pridedamas tuščias."
 }

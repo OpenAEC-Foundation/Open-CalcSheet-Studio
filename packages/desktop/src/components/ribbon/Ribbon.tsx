@@ -7,6 +7,7 @@ import RekentaalTab from "./RekentaalTab";
 import SpreadsheetTab from "./SpreadsheetTab";
 import PdfTab from "./PdfTab";
 import ModuleTab from "./ModuleTab";
+import RapportenTab from "./RapportenTab";
 import { useModuleLint } from "../../store/moduleLint";
 import TekenenTab from "../tekenen/TekenenTab";
 import { toonTekenen, useTeken, verbergTekenen } from "../tekenen/tekenStore";
@@ -26,9 +27,10 @@ interface RibbonProps {
   onViewChange: (view: string) => void;
 }
 
-// Requirements heeft geen vaste tab: zijn bladen komen uit de bibliotheek Rapporttemplates in
-// het projectpaneel en uit Blad toevoegen (docs/rapporttemplates.md).
-const TABS = ["calc", "rekentaal", "tekenen", "ifc"] as const;
+// De extensie heeft één eigen tab, Rapporten en Requirements, met één knop: Rapport toevoegen.
+// Welk rapport het wordt, kies je in de bibliotheek die dan opent; er is geen knop per
+// rapportsoort (docs/rapporttemplates.md).
+const TABS = ["calc", "rekentaal", "tekenen", "ifc", "rapporten"] as const;
 /** Spreadsheet is er alleen als een spreadsheet-blad openstaat. */
 const MET_SPREADSHEET = [...TABS, "spreadsheet"] as const;
 /** PDF is er alleen als een PDF-blad openstaat. */
@@ -171,6 +173,7 @@ export default function Ribbon({ onFileTabClick, onSettingsClick, onHelpClick, o
       case "tekenen": return <TekenenTab />;
       case "spreadsheet": return <SpreadsheetTab />;
       case "pdf": return <PdfTab />;
+      case "rapporten": return <RapportenTab />;
       case "module": return <ModuleTab />;
     }
   };

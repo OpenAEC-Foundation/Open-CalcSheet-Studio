@@ -1,0 +1,53 @@
+/* Een tekstblok op het canvas bewerken zoals het op het vel staat (TekstBlokBewerker.tsx). */
+
+.tekstblok-bewerker {
+  min-width: 40mm;
+}
+
+/* De balk staat er zolang het blok open is, boven het blok. */
+.plek-bewerker.tekstblok-bewerker .tekstblok-balk {
+  display: flex;
+}
+
+.tekstblok-balk .opmaak-knop:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.tekstblok-balk .opmaak-knop:disabled:hover {
+  background: transparent;
+}
+
+.tekstblok-tekst {
+  min-height: 6mm;
+  outline: none;
+}
+
+.tekstblok-tekst p {
+  margin: 0;
+  min-height: 1.4em;
+}
+
+/* Een cel is aan te klikken, ook als hij leeg is. */
+.tekstblok-tekst td,
+.tekstblok-tekst th {
+  min-width: 8mm;
+  height: 1.4em;
+}
+
+.tekstblok-tekst td:focus-within,
+.tekstblok-tekst th:focus-within {
+  outline: none;
+}
+
+/* Een uitdrukking van de rekentaal: een vast vakje, niet om in te typen. */
+.tekstblok-tekst .tb-uitdrukking {
+  padding: 0 3px;
+  font-family: var(--oa-font-mono, "Consolas", monospace);
+  font-size: 0.9em;
+  color: #92400e;
+  white-space: nowrap;
+  background: rgba(217, 119, 6, 0.12);
+  border-radius: 3px;
+  user-select: all;
+}

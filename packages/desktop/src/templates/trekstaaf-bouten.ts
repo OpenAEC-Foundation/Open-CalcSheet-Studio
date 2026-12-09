@@ -21,14 +21,14 @@ export const trekstaafBouten = `"Geboute trekverbinding — trekstaaf aan schets
 
 @svg
 <svg class="alleen-scherm" viewBox="0 0 470 190" style="width:100%; max-width:560px; font-family:sans-serif; font-size:11px;">
-  <rect x="10" y="22" width="210" height="150" style="fill:#e2e8f0"/>
+  <rect x="10" y="22" width="210" height="150" style="fill:#e2e8f0; stroke:#64748b; stroke-width:0.6"/>
   <rect x="110" y="57" width="300" height="80" style="fill:#cbd5e1; stroke:#94a3b8"/>
-  <circle cx="130" cy="77" r="5" style="fill:#1e293b"/>
-  <circle cx="130" cy="117" r="5" style="fill:#1e293b"/>
-  <circle cx="165" cy="77" r="5" style="fill:#1e293b"/>
-  <circle cx="165" cy="117" r="5" style="fill:#1e293b"/>
-  <circle cx="200" cy="77" r="5" style="fill:#1e293b"/>
-  <circle cx="200" cy="117" r="5" style="fill:#1e293b"/>
+  <polygon points="136,77 133,82.2 127,82.2 124,77 127,71.8 133,71.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="130" cy="77" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="136,117 133,122.2 127,122.2 124,117 127,111.8 133,111.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="130" cy="117" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="171,77 168,82.2 162,82.2 159,77 162,71.8 168,71.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="165" cy="77" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="171,117 168,122.2 162,122.2 159,117 162,111.8 168,111.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="165" cy="117" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="206,77 203,82.2 197,82.2 194,77 197,71.8 203,71.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="200" cy="77" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="206,117 203,122.2 197,122.2 194,117 197,111.8 203,111.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="200" cy="117" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
   <path d="M110 46H130M110 43v6M130 43v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
   <text x="120" y="42" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">1</tspan></text>
   <path d="M130 46H165M130 43v6M165 43v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
@@ -163,6 +163,47 @@ invoer_ok = ok_maten*ok_been*ok_bout*ok_gat*ok_last
 #show
 
 #if invoer_ok ≡ 1
+    #hide
+    #if staaf ≡ 1
+        g_b = b_st
+        g_u = 0 mm
+    #else
+        g_s = A_st/(1 mm^2)/(t_st/(1 mm)) + t_st/(1 mm)
+        g_b = if(been ≡ 2; b_k; g_s/2*(1 mm))
+        g_u = if(been ≡ 2; g_s*(1 mm) - b_k; g_b)
+    #end if
+    g_x = e_1 + (n_1 - 1)*p_1 + e_1s
+    g_L = g_x + g_b + 120 mm
+    g_n = if(n_st ≡ 2; t_s/2 + t_st; t_s/2)
+    #pre
+    @3d
+    eenheid mm
+    camera iso
+    hoogte 300
+    raster uit
+    assen uit
+    // de schetsplaat in het vlak x-z, de kracht langs x; z = 0 is de bovenste boutlijn
+    doos {{-80 mm}} {{-t_s/2}} {{e_2 - g_b - 60 mm}} {{g_x + 80 mm}} {{t_s}} {{g_b + 120 mm}} #5eaaa0
+    // de staaf aan de voorkant, bij een hoekstaal met het uitstekende been onderaan
+    doos 0 {{-t_s/2}} {{e_2 - g_b}} {{g_L}} {{-t_st}} {{g_b}} staal
+    #if staaf ≡ 2
+    doos 0 {{-t_s/2}} {{e_2 - g_b}} {{g_L}} {{-g_u}} {{t_st}} staal
+    #end if
+    #if n_st ≡ 2
+    doos 0 {{t_s/2}} {{e_2 - g_b}} {{g_L}} {{t_st}} {{g_b}} staal
+    #if staaf ≡ 2
+    doos 0 {{t_s/2}} {{e_2 - g_b}} {{g_L}} {{g_u}} {{t_st}} staal
+    #end if
+    #end if
+    #for i = 1 : n_1
+    #for j = 1 : n_2
+    buis {{e_1 + (i - 1)*p_1}} {{-t_s/2 - t_st - 0.65*d_b}} {{-(j - 1)*p_2}} {{e_1 + (i - 1)*p_1}} {{-t_s/2 - t_st}} {{-(j - 1)*p_2}} {{1.7*d_b}} #334155
+    buis {{e_1 + (i - 1)*p_1}} {{g_n}} {{-(j - 1)*p_2}} {{e_1 + (i - 1)*p_1}} {{g_n + 0.8*d_b}} {{-(j - 1)*p_2}} {{1.7*d_b}} #334155
+    #loop
+    #loop
+    @end
+    '<i>De verbinding in 3D met de ingevoerde maten. Bij een hoekstaal is de breedte van de benen niet ingevoerd: die volgt uit de doorsnede. Draai het beeld met de muis.</i>
+    #show
     #hide
     γ_M0 = 1.0
     γ_M2 = 1.25
