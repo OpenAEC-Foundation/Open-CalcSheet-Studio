@@ -1,9 +1,9 @@
 # Rapporttemplates (Requirements)
 
-De bladen van de extensie [Requirements](requirements.md) komen uit de bibliotheek
-**Rapporttemplates** in het projectpaneel, tussen de gewichtenbibliotheek en de Library. Een
-template is een kant-en-klaar begin: één blad met een voorinstelling, of meer bladen tegelijk.
-Het lint heeft hier geen knoppen voor.
+De bladen van de extensie [Requirements](requirements.md) komen uit de bibliotheek met
+rapporten, die opent met **Rapport toevoegen** op de linttab **Rapporten en Requirements**.
+Een template is een kant-en-klaar begin: één blad met een voorinstelling, of meer bladen
+tegelijk. Het lint heeft geen knop per rapportsoort.
 
 Niet te verwarren met de **rapportopzet** (voorblad, huisstijl, hoofdstukken van het
 afgedrukte rapport, `store/rapportTemplates.ts`): die gaat over
@@ -11,8 +11,8 @@ hoe het rapport eruitziet, een rapporttemplate over welke bladen erin staan.
 
 ## Rapport toevoegen
 
-**Rapport toevoegen** (in het lint bij Bladen en onder de bladen in het projectpaneel) opent
-de bibliotheek met alle rapporten: het tabblad **Rapporten** van het scherm Module toevoegen.
+**Rapport toevoegen** (in het lint op de tab **Rapporten en Requirements** en onder de bladen
+in het projectpaneel) opent de bibliotheek met alle rapporten: het tabblad **Rapporten** van het scherm Module toevoegen.
 Zoek op naam, kies het **land** (standaard het land van het project; een rapport zonder land
 hoort bij elk land) en klik op een rapport: bovenaan staan de uitleg en de bladen die het in
 het project zet. **Toevoegen**, dubbelklikken of Enter zet ze erin. Een rapport met het merk
@@ -23,22 +23,19 @@ rekentekst staat dan in het template, en het blad heeft invoervelden, uitwerking
 zoals elk ander rekenblad. Een nieuw soort rapport toevoegen is zo een stuk rekentekst
 schrijven; er is geen eigen bladsoort of scherm voor nodig.
 
-## De bibliotheek in het projectpaneel
+Eén keer **ongedaan maken** haalt alle bladen van een rapport weer weg.
 
-1. Klap in het projectpaneel **Rapporttemplates** open. De templates staan in groepen;
-   **Rapporten** (de samengestelde) en **Eigen** staan open, de rest klapt u open met een klik
-   op de groep.
-2. Klik op een template. Er opent een vak met de uitleg en de bladen die het maakt, in
-   volgorde.
-3. **Toevoegen** zet de bladen achteraan in het project en opent het eerste. Dubbelklikken op
-   de rij doet hetzelfde.
-4. Eén keer **ongedaan maken** haalt alle bladen van het template weer weg.
+## De tab Rapporten en Requirements
 
-Dezelfde templates staan in **Rapport toevoegen** (hierboven).
+De extensie heeft één tab in het lint, met één knop voor rapporten: **Rapport toevoegen**.
+Er is geen knop per rapportsoort en geen aparte lijst in het projectpaneel: welk rapport het
+wordt (een V&G-plan, een bestek, een Bbl-toets), kiest u in de bibliotheek die dan opent.
+Daarnaast staat **Normpakketten** (het venster, zie [normen.md](normen.md)), omdat die voor
+het hele project gelden. Het model staat in het projectpaneel onder **Model**.
 
-Onder **Project** staan twee rijen die geen blad maken: **Model en bouwplaats** (het scherm
-met het IFC-model en de bouwplaats, zie [plannen.md](plannen.md#model-en-bouwplaats)) en
-**Normpakketten** (het venster, zie [normen.md](normen.md)).
+Eigen templates beheert u in dezelfde bibliotheek: kies een eigen template om het een naam
+te geven, te exporteren of te verwijderen; onderaan staan **Rapport bewaren als template**
+en **Templates importeren**.
 
 ## Ingebouwde templates
 
@@ -219,8 +216,8 @@ voorbereid, en kan één ervan niet, dan komt er niets in het project.
   rapport in het project**: aan komen de bladen in een nieuw rapport met de naam van het
   gekozen rapport als titel, uit komen ze achteraan in het rapport dat open staat. De keuze
   staat standaard aan als het open rapport al bladen heeft. Het is in beide gevallen één
-  stap in de geschiedenis. De bibliotheek in het projectpaneel en de MCP-tool zetten de
-  bladen in het open rapport. **Leeg rapport toevoegen**, onder de rapporten in het
+  stap in de geschiedenis. De MCP-tool zet de bladen in het open
+  rapport. **Leeg rapport toevoegen**, onder de rapporten in het
   projectpaneel, maakt een rapport zonder bladen.
 - **Gebundeld, niet opgehaald.** De ingebouwde templates zitten in de app
   (`requirements/templates/ingebouwd/*.json`, ingelezen in `ingebouwd.ts`). Ze verwijzen naar

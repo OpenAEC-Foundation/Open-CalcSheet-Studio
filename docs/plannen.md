@@ -23,7 +23,7 @@ projectgegevens wel via MCP doorgeven (`requirements_project_set`).
 
 ## Model en bouwplaats
 
-De tab **Bouwplaats** van het scherm **Model** (in de projectboom; ook te openen met **Model en bouwplaats** in de bibliotheek Rapporttemplates, groep Project) toont het IFC-model in 3D (web-ifc) met de bouwplaats eromheen. Het model is het model dat aan het project gekoppeld is: koppel het in een van de twee tabs, zie [projectmodel.md](projectmodel.md#eén-model-twee-tabs). Een model in landelijke coördinaten krijgt een oorsprong, afgerond op 100 m. De Rust-kern leidt uit de elementen de volgende feiten af:
+De tab **Bouwplaats** van het scherm **Model** (in de projectboom) toont het IFC-model in 3D (web-ifc) met de bouwplaats eromheen. Het model is het model dat aan het project gekoppeld is: koppel het in een van de twee tabs, zie [projectmodel.md](projectmodel.md#eén-model-twee-tabs). Een model in landelijke coördinaten krijgt een oorsprong, afgerond op 100 m. De Rust-kern leidt uit de elementen de volgende feiten af:
 
 - hoogte en aantal bouwlagen;
 - of er een kelder is;
@@ -78,7 +78,7 @@ Plaats een object door het te kiezen en op het maaiveld te klikken. Een lijn, zo
 
 ## Plannen
 
-Voeg een plan toe met een template uit de [bibliotheek Rapporttemplates](rapporttemplates.md):
+Voeg een plan toe met een template uit de [bibliotheek met rapporten](rapporttemplates.md):
 **BLVC-plan**, **V&G-plan** of **Bestek**, of samen in **Uitvoering** en **Bestek en oplevering**. Het blad komt meteen in het project; de vragen
 die de bibliotheek heeft, staan in de editor van het plan. Een nieuw plan wordt samengesteld
 uit zijn bibliotheek (in de Rust-kern, `crates/ors-core/bibliotheek/` in de repository van

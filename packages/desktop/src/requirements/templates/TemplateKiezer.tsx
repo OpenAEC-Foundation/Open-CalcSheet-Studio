@@ -1,10 +1,15 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import i18next from "../../i18n/config";
 import Icoon from "../../components/Icoon";
+import { useProjectStore } from "../../store/projectStore";
 import { useEigenTemplates } from "./eigenTemplates";
-import { voegTemplateToe } from "./inApp";
-import { GROEPEN, INGEBOUWD, inTaal, isEigen, pastBijLand, type RapportTemplate } from "./rapporttemplates";
+import { bewaarRapportAlsTemplate, heeftRequirementsBladen, voegTemplateToe } from "./inApp";
+import { GROEPEN, INGEBOUWD, inTaal, isEigen, naarBestand, pastBijLand, uitBestand, type RapportTemplate } from "./rapporttemplates";
+import { bewaarTemplateBestand, kiesTemplateBestand } from "./templateBestand";
 import { bladOmschrijving, templateIcoon, templatePast } from "./templateTeksten";
+import "../../components/settings/SettingsDialog.css";
+import "../../components/calc/LibrarySectie.css";
 import "./RapporttemplatesSectie.css";
 
 /**
@@ -12,6 +17,10 @@ import "./RapporttemplatesSectie.css";
  * dezelfde templates als in de bibliotheek in het projectpaneel, als tegels per groep, met het
  * zoekveld van het scherm en een keuze voor het land. Een klik kiest en toont de uitleg en de
  * bladen, een dubbelklik, Enter of Toevoegen past het template toe.
+ *
+ * Dit is ook de plek voor de eigen templates: een gekozen eigen template geef je hier een naam,
+ * exporteer of verwijder je, en onderaan bewaar je het rapport van het project als template of
+ * lees je templates uit een bestand in.
  */
 
 /** Het voorvoegsel van een keuze in de kiezer; de rest is het id van het template. */
@@ -54,6 +63,85 @@ function useGevonden(zoek: string, land: string | null) {
 /** Of er templates bij de zoektekst en het land passen; dan is "niets gevonden" in de kiezer niet waar. */
 export const useTemplateTreffers = (zoek: string, land: string | null = null) => useGevonden(zoek, land).length > 0;
 
+type Melding = { fout: boolean; tekst: string } | null;
+
+/** Naam, exporteren en verwijderen van het gekozen eigen template. */
+function EigenBeheer({ tpl, onWeg, onMelding }: { tpl: RapportTemplate; onWeg: () => void; onMelding: (m: Melding) => void }) {
+  const { t, i18n } = useTranslation("rapporttemplates");
+  const taal = i18n.language;
+  const naam = inTaal(tpl.naam, taal);
+  const exporteren = async () => {
+    onMelding(null);
+    try {
+      await bewaarTemplateBestand(naarBestand([tpl]), naam, { titel: t("dialoogBewaren"), filter: t("filter") });
+    } catch (err) {
+      onMelding({ fout: true, tekst: t("bestandFout", { fout: (err as Error)?.message ?? String(err) }) });
+    }
+  };
+  return (
+    <div className="rt-eigen-beheer">
+      <label className="rt-naam">
+        <span>{t("naam")}</span>
+        <input key={tpl.id} defaultValue={naam} maxLength={200}
+          onBlur={(e) => {
+            const nieuw = e.target.value.trim();
+            if (nieuw && nieuw !== naam) useEigenTemplates.getState().hernoem(tpl.id, nieuw, taal);
+          }}
+          onKeyDown={(e) => {
+            // Enter legt de naam vast en voegt het template niet toe.
+            if (e.key === "Enter") {
+              e.stopPropagation();
+              (e.target as HTMLInputElement).blur();
+            }
+          }} />
+      </label>
+      <button type="button" className="settings-btn settings-btn-secondary" title={t("exporterenUitleg")} onClick={() => void exporteren()}>{t("exporteren")}</button>
+      <button type="button" className="settings-btn settings-btn-secondary" onClick={() => {
+        if (!confirm(t("verwijderVraag", { naam }))) return;
+        useEigenTemplates.getState().verwijder(tpl.id);
+        onWeg();
+      }}>{t("verwijderen")}</button>
+    </div>
+  );
+}
+
+/** Onder de rapporten: het rapport van het project als eigen template bewaren, en templates inlezen. */
+function EigenActies({ onMelding, onBewaard }: { onMelding: (m: Melding) => void; onBewaard: (t: RapportTemplate) => void }) {
+  const { t } = useTranslation("rapporttemplates");
+  const kanBewaren = useProjectStore((s) => heeftRequirementsBladen(s.exemplaren));
+  const importeren = async () => {
+    onMelding(null);
+    try {
+      const tekst = await kiesTemplateBestand({ titel: t("dialoogOpenen"), filter: t("filter") });
+      if (tekst === null) return;
+      const ids = [...INGEBOUWD, ...useEigenTemplates.getState().lijst].map((x) => x.id);
+      const u = uitBestand(tekst, ids);
+      if (u.fout !== null) onMelding({ fout: true, tekst: t("importFout", { fout: u.fout }) });
+      else {
+        useEigenTemplates.getState().voegToe(u.templates);
+        onMelding({ fout: false, tekst: t("geimporteerd", { count: u.templates.length }) });
+      }
+    } catch (err) {
+      onMelding({ fout: true, tekst: t("bestandFout", { fout: (err as Error)?.message ?? String(err) }) });
+    }
+  };
+  return (
+    <div className="rt-eigen-acties">
+      <button type="button" className="settings-btn settings-btn-secondary" disabled={!kanBewaren} title={t("bewaarRapportUitleg")}
+        onClick={() => {
+          onMelding(null);
+          const nieuw = bewaarRapportAlsTemplate(useProjectStore.getState().projectNaam || t("titel"));
+          if (nieuw) {
+            useEigenTemplates.getState().nieuwGezien();
+            onBewaard(nieuw);
+            onMelding({ fout: false, tekst: t("bewaard") });
+          }
+        }}>{t("bewaarRapport")}</button>
+      <button type="button" className="settings-btn settings-btn-secondary" title={t("importerenUitleg")} onClick={() => void importeren()}>{t("importeren")}</button>
+    </div>
+  );
+}
+
 export default function TemplateKiezer({ zoek, land = null, gekozen, onKies, onVoegToe }: {
   zoek: string;
   /** Alleen de rapporten van dit land en die bij elk land horen; zonder: alle. */
@@ -65,6 +153,7 @@ export default function TemplateKiezer({ zoek, land = null, gekozen, onKies, onV
   const { t, i18n } = useTranslation("rapporttemplates");
   const taal = i18n.language;
   const groepen = useGevonden(zoek, land);
+  const [melding, setMelding] = useState<Melding>(null);
   if (groepen.length === 0) return null;
   const aantal = groepen.reduce((s, x) => s + x.lijst.length, 0);
   const keus = gekozen ? templateVanKeuze(gekozen) : undefined;
@@ -83,8 +172,10 @@ export default function TemplateKiezer({ zoek, land = null, gekozen, onKies, onV
           {inTaal(keus.uitleg, taal) && <p>{inTaal(keus.uitleg, taal)}</p>}
           {keus.uitModel && <p>{t("uitModelUitleg")}</p>}
           <p className="rt-keus-bladen">{t("maaktBladen")} {keus.bladen.map((b) => bladOmschrijving(b, t, taal)).join(" · ")}</p>
+          {isEigen(keus) && <EigenBeheer tpl={keus} onMelding={setMelding} onWeg={() => onKies("", "")} />}
         </div>
       )}
+      {melding && <p className={`lib-melding${melding.fout ? " rt-fout" : ""}`} role={melding.fout ? "alert" : "status"}>{melding.tekst}</p>}
       {groepen.map(({ g, lijst }) => (
         <section key={g} className="mk-groep mk-niveau-1">
           <h4>{t(`groep.${g}`)} <span className="mk-aantal">{lijst.length}</span></h4>
@@ -121,6 +212,7 @@ export default function TemplateKiezer({ zoek, land = null, gekozen, onKies, onV
           </div>
         </section>
       ))}
+      <EigenActies onMelding={setMelding} onBewaard={(nieuw) => onKies(`${TEMPLATE_KEUZE}${nieuw.id}`, inTaal(nieuw.naam, taal))} />
     </section>
   );
 }
