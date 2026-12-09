@@ -708,6 +708,19 @@
       "rechts": "Rechterzijaanzicht"
     },
     "plekMeer": "en nog {{aantal}}",
+    "aanzichtUitBlad": "het aanzicht van dit blad",
+    "aanzichtSnede": {
+      "boven": "snede {{hoogte}} m boven {{laag}}",
+      "op": "snede op {{as}} = {{maat}} m",
+      "as": "snede door as {{as}}"
+    },
+    "aanzichtNoot": {
+      "bouwlaag": "Bouwlaag {{naam}} staat niet in het model.",
+      "as": "Stramienlijn {{naam}} staat niet in het model.",
+      "schuineAs": "Stramienlijn {{naam}} loopt schuin; een snede kan alleen langs x of y.",
+      "kant": "{{kant}} past niet bij deze snede; de standaardkant is gebruikt.",
+      "onbekend": "Niet begrepen: {{tekst}}"
+    },
     "aanzichtZonderNaam": "@aanzicht: noem de naam van een aanzicht uit het scherm Model.",
     "aanzichtGeenModel": "Aanzicht {{naam}}: er is geen model aan het project gekoppeld.",
     "aanzichtOnbekend": "Aanzicht {{naam}} bestaat niet. Bewaar het in het scherm Model, of pas de naam aan.",

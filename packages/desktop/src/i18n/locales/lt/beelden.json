@@ -603,6 +603,19 @@
       "rechts": "Vaizdas iš dešinės"
     },
     "plekMeer": "ir dar {{aantal}}",
+    "aanzichtUitBlad": "šio lapo vaizdas",
+    "aanzichtSnede": {
+      "boven": "pjūvis {{hoogte}} m virš {{laag}}",
+      "op": "pjūvis ties {{as}} = {{maat}} m",
+      "as": "pjūvis per ašį {{as}}"
+    },
+    "aanzichtNoot": {
+      "bouwlaag": "Aukšto {{naam}} modelyje nėra.",
+      "as": "Ašies {{naam}} modelyje nėra.",
+      "schuineAs": "Ašis {{naam}} yra įstriža; pjūvis galimas tik išilgai x arba y.",
+      "kant": "{{kant}} netinka šiam pjūviui; panaudota numatytoji pusė.",
+      "onbekend": "Nesuprasta: {{tekst}}"
+    },
     "aanzichtZonderNaam": "@aanzicht: nurodykite vaizdo iš ekrano „Modelis“ pavadinimą.",
     "aanzichtGeenModel": "Vaizdas {{naam}}: prie projekto nėra prijungto modelio.",
     "aanzichtOnbekend": "Vaizdo {{naam}} nėra. Išsaugokite jį ekrane „Modelis“ arba pakeiskite pavadinimą.",

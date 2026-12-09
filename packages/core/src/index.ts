@@ -45,7 +45,10 @@ export {
 } from './drieD.js';
 export { iframeAdres, IFRAME_MIN_MM, IFRAME_MAX_MM, IFRAME_STANDAARD_MM } from './iframeBlok.js';
 export { BRON_RE, leesBron, bronHtml, bronPlek, type BronVerwijzing } from './bronBlok.js';
-export { AANZICHT_RE, AANZICHT_BREEDTE, leesAanzicht, aanzichtHtml, type AanzichtRegel } from './aanzichtBlok.js';
+export {
+  AANZICHT_RE, AANZICHT_VERVOLG_RE, AANZICHT_BREEDTE, SOORTWOORDEN, leesAanzicht, leesSnede, leesFilters, leesMaat, aanzichtHtml,
+  type AanzichtRegel, type AanzichtDefinitie, type AanzichtSnede, type AanzichtFilter, type AanzichtKant, type AanzichtSoortWoord,
+} from './aanzichtBlok.js';
 export {
   BEELD_RE, BEELD_BREEDTE, BLAD_BEELD_BRONNEN, BLAD_BEELD_MAX_AANTAL, BLAD_BEELD_MAX_BYTES, BLAD_BEELD_MIMES, BLAD_BEELD_NAAM,
   base64Grootte, beeldInfo, beeldPlekHtml, beeldRegelHtml, beeldSoort, bladBeeldenVoorBestand, leesBeeldRegel, leesBladBeelden,

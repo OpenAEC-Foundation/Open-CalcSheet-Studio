@@ -215,6 +215,61 @@ plek in het blad, op het scherm en op papier:
 - **Waar:** `packages/core/src/aanzichtBlok.ts` (lezen en de lege figuur), in de app
   `components/model/aanzichtBlok.ts` (het beeld tekenen). Controle: `scripts/check-model.mjs`.
 
+### Een aanzicht in het blad zelf beschrijven
+
+Een aanzicht hoeft niet eerst bewaard te zijn. Noem in plaats van een naam de soort, en zet
+daaronder, ingesprongen, de snede en wat er te zien is:
+
+```text
+@aanzicht plattegrond breedte=150
+  snede 1,2 m boven "00 begane grond"
+  verberg meubels
+
+@aanzicht doorsnede
+  snede door as B vanaf links diepte 1,5 m
+
+@aanzicht voor
+  toon wanden, ramen, deuren
+
+@aanzicht 3d
+  toon bouwlaag "01 verdieping"
+```
+
+- **De soort:** `plattegrond`, `3d`, `doorsnede`, of een kant voor een aanzicht van opzij:
+  `voor`, `achter`, `links`, `rechts`. In het Engels `plan`, `section`, `front`, `back`,
+  `left`, `right`. Heet een bewaard aanzicht zo, zet de naam dan tussen aanhalingstekens.
+- **`snede`** zet één snijvlak:
+
+  | Regel | Wat |
+  |---|---|
+  | `snede 1,2 m boven "00 begane grond"` | horizontaal, gemeten vanaf het peil van die bouwlaag. Wat erboven ligt valt weg, en het beeld reikt tot 0,5 m onder dat peil |
+  | `snede z = 4 m` | horizontaal, op een hoogte in het model |
+  | `snede x = 3,5 m`, `snede y = 2 m` | verticaal, loodrecht op die as |
+  | `snede door as B` | verticaal, langs een stramienlijn van het model |
+
+  Achter een verticale snede mag `vanaf links` (of `rechts`, `voor`, `achter`): de kant waar
+  u staat; wat tussen u en het snijvlak ligt, valt weg. Zonder: van links bij een snede
+  loodrecht op x, van voren bij een snede loodrecht op y. Met `diepte 1,5 m` reikt het beeld
+  niet verder dan die maat achter de snede. Maten zijn in m, of met `mm` of `cm` erachter.
+- **`toon`** laat alleen de genoemde soorten zien, **`verberg`** zet soorten uit; `toon alles`
+  zet alles weer aan. Een soort is een gewoon woord (`wanden`, `vloeren`, `daken`, `ramen`,
+  `deuren`, `kolommen`, `balken`, `trappen`, `ruimten`, `funderingen`, `palen`, `wapening`,
+  `meubels`, en hun Engelse namen), een IFC-klasse (`IfcWall`), of `bouwlaag "naam"` voor een
+  hele bouwlaag. Meer soorten op één regel met komma's.
+- **Over een bewaard aanzicht heen:** dezelfde regels mogen onder `@aanzicht "Naam"` staan.
+  De camera, de doos en de modellen komen dan van het bewaarde aanzicht, en de regels passen
+  dat aan.
+- **Wat niet in het model staat** (een bouwlaag, een stramienlijn, een woord dat geen soort
+  is), staat als regel onder de figuur. Het beeld blijft dan zoals het zonder die regel was.
+  Een stramienlijn die schuin loopt, kan geen snede zijn: een snede ligt langs x of y.
+- **Bijschrift:** de soort, de snede en het model.
+- Het beeld is hetzelfde als dat van een bewaard aanzicht: een afbeelding van het 3D-beeld,
+  met open snijvlakken. Maatvoering op een aanzicht is er nog niet.
+- **Waar:** de schrijfwijze in `packages/core/src/aanzichtBlok.ts`, de vertaling naar een
+  aanzicht in `packages/desktop/src/store/aanzichtDefinitie.ts`. Controle:
+  `scripts/check-aanzicht-snede.mjs`; `scripts/fixtures/model/woning.ifc` is een kleine
+  woning om het mee te proberen.
+
 Zo haalt een rapport dat een rekenblad is zijn figuren uit het model: een toets van de
 regelgeving met de plattegrond erbij, of een berekening met het element in beeld.
 

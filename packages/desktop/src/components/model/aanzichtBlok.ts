@@ -6,6 +6,11 @@
  * (store/aanzichten.ts), getekend door model/plekbeeld.ts, met de naam, de soort en het
  * model eronder. De elementen waar het blad over gaat, zijn erin gekleurd.
  *
+ * Beschrijft het blad het aanzicht zelf (`@aanzicht plattegrond` met `snede`, `toon` en
+ * `verberg`, in `data-def`), dan maakt store/aanzichtDefinitie.ts er met het gelezen model een
+ * aanzicht van. Wat daarbij niet te vinden was (een bouwlaag, een stramienlijn), staat als
+ * regel onder het beeld.
+ *
  * De figuur heeft zijn maat al voordat het beeld er is, zodat de verdeling over de vellen
  * niet verschuift. Zolang een model gelezen of het beeld getekend wordt, draagt de figuur
  * `data-afdruk-laadt`: het afdrukken wacht daarop. Een naam die geen aanzicht is, of een
@@ -13,8 +18,13 @@
  */
 import { useLayoutEffect, useMemo, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
+import type { AanzichtDefinitie } from "@ifc-calc/core";
 import { useProjectStore } from "../../store/projectStore";
-import type { Aanzicht } from "../../store/aanzichten";
+import { grenzenVan, type Aanzicht } from "../../store/aanzichten";
+import { aanzichtUitDefinitie, type AanzichtMelding, type ModelKennis } from "../../store/aanzichtDefinitie";
+import { categorie } from "../../model/categorie";
+import type { PlekModel } from "../../model/plekbeeld";
 import { useGelezenModellen } from "./useGelezenModellen";
 import "./Plekbeeld.css";
 
@@ -38,6 +48,60 @@ export function aanzichtMetNaam(aanzichten: readonly Aanzicht[], naam: string): 
 
 /** De regel voor de rekentekst die dit aanzicht toont. */
 export const aanzichtRegel = (naam: string) => `@aanzicht "${naam.replace(/"/g, "'")}"`;
+
+/** De beschrijving in `data-def`, of null als de figuur er geen heeft of ze niet te lezen is. */
+function leesDefinitie(blok: HTMLElement): AanzichtDefinitie | null {
+  const tekst = blok.dataset.def;
+  if (!tekst) return null;
+  try {
+    const d = JSON.parse(tekst) as AanzichtDefinitie;
+    return d && typeof d === "object" && Array.isArray(d.verberg) && Array.isArray(d.onbekend) ? d : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Wat de gelezen modellen samen weten, voor een beschrijving die ernaar vraagt. */
+export function modelKennis(modellen: readonly PlekModel[]): ModelKennis {
+  const elementen = modellen.flatMap((m) => m.model.elementen);
+  return {
+    grenzen: grenzenVan(elementen),
+    peilen: modellen.flatMap((m) => m.model.peilen),
+    stramien: modellen.flatMap((m) => m.model.stramien),
+    categorieen: [...new Set(elementen.map((e) => categorie(e.klasse)))],
+    bouwlagen: [...new Set(elementen.map((e) => e.bouwlaag ?? ""))],
+  };
+}
+
+type T = TFunction<"beelden">;
+
+/** De soort van het aanzicht in woorden: plattegrond, 3D of de kant. */
+const soortTekst = (a: Pick<Aanzicht, "soort" | "richting">, t: T) => t(`afdruk.aanzichtSoort.${a.soort === "aanzicht" ? a.richting ?? "voor" : a.soort}`);
+
+/** De snede in woorden, voor het bijschrift; leeg zonder snede. */
+function snedeTekst(def: AanzichtDefinitie | null, t: T, taal: string): string {
+  const s = def?.snede;
+  if (!s) return "";
+  const maat = (m: number) => m.toLocaleString(taal, { maximumFractionDigits: 3 });
+  if (s.vlak === "as") return t("afdruk.aanzichtSnede.as", { as: s.as });
+  if (s.vlak === "z") return s.boven === null ? t("afdruk.aanzichtSnede.op", { as: "z", maat: maat(s.hoogte) }) : t("afdruk.aanzichtSnede.boven", { hoogte: maat(s.hoogte), laag: s.boven });
+  return t("afdruk.aanzichtSnede.op", { as: s.vlak, maat: maat(s.op) });
+}
+
+const nootTekst = (m: AanzichtMelding, t: T) =>
+  m.soort === "onbekend" ? t("afdruk.aanzichtNoot.onbekend", { tekst: m.tekst })
+    : m.soort === "kant" ? t("afdruk.aanzichtNoot.kant", { kant: t(`afdruk.aanzichtSoort.${m.kant}`) })
+      : t(`afdruk.aanzichtNoot.${m.soort}`, { naam: m.naam });
+
+/** Zet onder het beeld wat van de beschrijving niet uitgevoerd kon worden. */
+function zetNoten(blok: HTMLElement, noten: readonly string[]) {
+  for (const tekst of noten) {
+    const p = document.createElement("p");
+    p.className = "calc-aanzicht-melding calc-aanzicht-noot";
+    p.textContent = tekst;
+    blok.appendChild(p);
+  }
+}
 
 function melding(blok: HTMLElement, tekst: string) {
   blok.removeAttribute("data-afdruk-laadt");
@@ -84,50 +148,60 @@ export function useAanzichtBlokken(ref: RefObject<HTMLElement | null>, html: str
   const heeftModel = useProjectStore((s) => s.modellen.length > 0);
   const ids = useMemo(() => (elementen ?? []).map((e) => e.id), [elementen]);
   const { laadt, klaar } = useGelezenModellen(heeft);
-  const { t } = useTranslation("beelden");
+  const { t, i18n } = useTranslation("beelden");
 
   useLayoutEffect(() => {
     const wortel = ref.current;
     if (!wortel || !heeft) return;
     for (const blok of wortel.querySelectorAll<HTMLElement>("figure.calc-aanzicht[data-aanzicht]")) {
       const naam = blok.dataset.aanzicht ?? "";
-      if (!naam) {
+      const def = leesDefinitie(blok);
+      if (!naam && !def) {
         melding(blok, t("afdruk.aanzichtZonderNaam"));
         continue;
       }
+      // In een melding heet een aanzicht zonder naam naar zijn soort.
+      const noem = naam || t("afdruk.aanzichtUitBlad");
       if (!heeftModel) {
-        melding(blok, t("afdruk.aanzichtGeenModel", { naam }));
+        melding(blok, t("afdruk.aanzichtGeenModel", { naam: noem }));
         continue;
       }
-      const aanzicht = aanzichtMetNaam(aanzichten, naam);
-      if (!aanzicht) {
+      const basis = naam ? aanzichtMetNaam(aanzichten, naam) : undefined;
+      if (naam && !basis) {
         melding(blok, t("afdruk.aanzichtOnbekend", { naam }));
         continue;
       }
       const breedteMm = Number(blok.dataset.breedte) || TEKSTBREEDTE;
-      const soort = t(`afdruk.aanzichtSoort.${aanzicht.soort === "aanzicht" ? aanzicht.richting ?? "voor" : aanzicht.soort}`);
       if (laadt) {
         if (blok.dataset.sleutel !== "laadt") {
-          opzet(blok, breedteMm, aanzicht.naam, soort);
+          opzet(blok, breedteMm, basis?.naam ?? "", basis ? soortTekst(basis, t) : "");
           blok.dataset.sleutel = "laadt";
         }
         blok.setAttribute("data-afdruk-laadt", "");
         continue;
       }
       // Een aanzicht kan een deel van de modellen tonen; staat geen daarvan er meer, dan alle.
-      const deel = aanzicht.modellen ? klaar.filter((m) => aanzicht.modellen!.includes(m.id)) : klaar;
+      const deel = basis?.modellen ? klaar.filter((m) => basis.modellen!.includes(m.id)) : klaar;
       const eigen = deel.length ? deel : klaar;
       if (eigen.length === 0) {
-        melding(blok, t("afdruk.aanzichtGeenModel", { naam }));
+        melding(blok, t("afdruk.aanzichtGeenModel", { naam: noem }));
         continue;
       }
+      // Met een beschrijving in het blad: het aanzicht dat daaruit volgt, over het bewaarde heen.
+      const uit = def ? aanzichtUitDefinitie(def, basis, modelKennis(eigen)) : null;
+      const aanzicht = uit?.aanzicht ?? basis!;
+      const noten = (uit?.meldingen ?? []).map((m) => nootTekst(m, t));
+      const soort = soortTekst(aanzicht, t);
+      const kop = aanzicht.naam || soort;
+      const onder = [aanzicht.naam ? soort : "", snedeTekst(def, t, i18n.language), eigen.map((m) => m.naam).join(", ")].filter(Boolean).join(" · ");
       const breedte = Math.round(breedteMm * PX);
       const hoogte = Math.round(breedte / VERHOUDING);
-      const sleutel = `${eigen.map((m) => m.hash).join(" ")}|${ids.join(" ")}|${breedte}|${JSON.stringify({ ...aanzicht, naam: "" })}`;
+      const sleutel = `${eigen.map((m) => m.hash).join(" ")}|${ids.join(" ")}|${breedte}|${JSON.stringify({ ...aanzicht, naam: "" })}|${kop}|${onder}|${noten.join("|")}`;
       if (blok.dataset.sleutel === sleutel) continue;
-      const vak = opzet(blok, breedteMm, aanzicht.naam, `${soort} · ${eigen.map((m) => m.naam).join(", ")}`);
+      const vak = opzet(blok, breedteMm, kop, onder);
+      zetNoten(blok, noten);
       blok.dataset.sleutel = sleutel;
-      const alt = t("afdruk.aanzichtAlt", { naam: aanzicht.naam });
+      const alt = t("afdruk.aanzichtAlt", { naam: kop });
       const klaarBeeld = beelden.get(sleutel);
       if (klaarBeeld) {
         zetBeeld(vak, klaarBeeld, alt);
@@ -147,7 +221,7 @@ export function useAanzichtBlokken(ref: RefObject<HTMLElement | null>, html: str
         })
         .catch((err) => {
           console.warn("Aanzicht tekenen mislukt:", err);
-          if (blok.isConnected && blok.dataset.sleutel === sleutel) melding(blok, t("afdruk.aanzichtMislukt", { naam }));
+          if (blok.isConnected && blok.dataset.sleutel === sleutel) melding(blok, t("afdruk.aanzichtMislukt", { naam: noem }));
         });
     }
     // Zonder lijst van afhankelijkheden: de uitwerking wordt ook om andere redenen opnieuw
