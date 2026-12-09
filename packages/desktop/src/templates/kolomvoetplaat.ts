@@ -27,12 +27,12 @@ export const kolomvoetplaat = `"Kolomvoetplaat — voetplaat met ankers volgens 
 
 @svg
 <svg class="alleen-scherm" viewBox="0 -18 470 302" style="width:100%; max-width:560px; font-family:sans-serif; font-size:11px;">
-  <rect x="10" y="150" width="250" height="84" style="fill:#e7e5e4"/>
-  <rect x="50" y="142" width="170" height="8" style="fill:#d6d3d1"/>
-  <rect x="50" y="130" width="170" height="12" style="fill:#5eaaa0"/>
-  <rect x="104" y="10" width="62" height="120" style="fill:#f1f5f9"/>
-  <rect x="95" y="10" width="9" height="120" style="fill:#94a3b8"/>
-  <rect x="166" y="10" width="9" height="120" style="fill:#94a3b8"/>
+  <rect x="10" y="150" width="250" height="84" style="fill:#e7e5e4; stroke:#a8a29e; stroke-width:0.6"/>
+  <rect x="50" y="142" width="170" height="8" style="fill:#d6d3d1; stroke:#a8a29e; stroke-width:0.6"/>
+  <rect x="50" y="130" width="170" height="12" style="fill:#5eaaa0; stroke:#2f7f73; stroke-width:0.6"/>
+  <rect x="104" y="10" width="62" height="120" style="fill:#f1f5f9; stroke:#64748b; stroke-width:0.6"/>
+  <rect x="95" y="10" width="9" height="120" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
+  <rect x="166" y="10" width="9" height="120" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
   <path d="M68 120V214h10" style="stroke:#1e293b; stroke-width:2.6; fill:none"/>
   <path d="M62 126h12" style="stroke:#1e293b; stroke-width:5"/>
   <path d="M202 120V214h10" style="stroke:#1e293b; stroke-width:2.6; fill:none"/>
@@ -58,13 +58,13 @@ export const kolomvoetplaat = `"Kolomvoetplaat — voetplaat met ankers volgens 
   <path d="M112 116h26m-7-4 7 4-7 4" style="stroke:#0f766e; stroke-width:2; fill:none"/>
   <text x="142" y="120" style="fill:#0f766e">V<tspan dy="3" font-size="8">Ed</tspan></text>
   <rect x="320" y="40" width="140" height="140" style="fill:#d5ece8; stroke:#5eaaa0"/>
-  <rect x="355" y="75" width="7" height="70" style="fill:#94a3b8"/>
-  <rect x="418" y="75" width="7" height="70" style="fill:#94a3b8"/>
-  <rect x="362" y="107" width="56" height="6" style="fill:#94a3b8"/>
-  <circle cx="335" cy="65" r="5" style="fill:#1e293b"/>
-  <circle cx="335" cy="155" r="5" style="fill:#1e293b"/>
-  <circle cx="445" cy="65" r="5" style="fill:#1e293b"/>
-  <circle cx="445" cy="155" r="5" style="fill:#1e293b"/>
+  <rect x="355" y="75" width="7" height="70" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
+  <rect x="418" y="75" width="7" height="70" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
+  <rect x="362" y="107" width="56" height="6" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
+  <polygon points="341,65 338,70.2 332,70.2 329,65 332,59.8 338,59.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="335" cy="65" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="341,155 338,160.2 332,160.2 329,155 332,149.8 338,149.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="335" cy="155" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="451,65 448,70.2 442,70.2 439,65 442,59.8 448,59.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="445" cy="65" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="451,155 448,160.2 442,160.2 439,155 442,149.8 448,149.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="445" cy="155" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
   <path d="M320 30H335M320 27v6M335 27v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
   <text x="327.5" y="26" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">x</tspan></text>
   <path d="M320 196H460M320 193v6M460 193v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
@@ -206,6 +206,43 @@ invoer_ok = ok_kolom*ok_plaat*ok_beton*ok_anker*ok_last*ok_mortel
 #show
 
 #if invoer_ok ≡ 1
+    #hide
+    g_l = if(conc ≡ 1; min(l_f; l_p + 300 mm); l_p + 300 mm)
+    g_b = if(conc ≡ 1; min(b_f; b_p + 300 mm); b_p + 300 mm)
+    g_d = if(conc ≡ 1; min(d_f; 200 mm); 200 mm)
+    g_H = h_c + 200 mm
+    #pre
+    @3d
+    eenheid mm
+    camera iso
+    hoogte 300
+    raster uit
+    assen uit
+    // beton, mortel en voetplaat; z = 0 is de onderkant van de voetplaat
+    doos {{-g_l/2}} {{-g_b/2}} {{-t_g - g_d}} {{g_l}} {{g_b}} {{g_d}} beton
+    #if t_g > 0 mm
+    doos {{-l_p/2}} {{-b_p/2}} {{-t_g}} {{l_p}} {{b_p}} {{t_g}} #a8a29e
+    #end if
+    doos {{-l_p/2}} {{-b_p/2}} 0 {{l_p}} {{b_p}} {{t_p}} #5eaaa0
+    // de kolom: de flenzen haaks op x, het moment werkt in het vlak x-z
+    doos {{-h_c/2}} {{-b_c/2}} {{t_p}} {{t_fc}} {{b_c}} {{g_H}} staal
+    doos {{h_c/2 - t_fc}} {{-b_c/2}} {{t_p}} {{t_fc}} {{b_c}} {{g_H}} staal
+    doos {{-h_c/2 + t_fc}} {{-t_wc/2}} {{t_p}} {{h_c - 2*t_fc}} {{t_wc}} {{g_H}} staal
+    #for i = 0 : 1
+    #if a_f > 0 mm
+    buis {{(2*i - 1)*h_c/2}} {{-b_c/2}} {{t_p}} {{(2*i - 1)*h_c/2}} {{b_c/2}} {{t_p}} {{2.83*a_f}} #0f766e
+    #end if
+    #for k = 1 : n_a
+    #if t_r > 0 mm
+    buis {{(2*i - 1)*z_T}} {{-w_a/2 + (k - 1)*w_a/(n_a - 1)}} {{t_p}} {{(2*i - 1)*z_T}} {{-w_a/2 + (k - 1)*w_a/(n_a - 1)}} {{t_p + t_r}} {{2.2*d_a}} grijs
+    #end if
+    buis {{(2*i - 1)*z_T}} {{-w_a/2 + (k - 1)*w_a/(n_a - 1)}} {{t_p + t_r}} {{(2*i - 1)*z_T}} {{-w_a/2 + (k - 1)*w_a/(n_a - 1)}} {{t_p + t_r + 0.8*d_a}} {{1.7*d_a}} #334155
+    buis {{(2*i - 1)*z_T}} {{-w_a/2 + (k - 1)*w_a/(n_a - 1)}} {{t_p + t_r + 0.8*d_a}} {{(2*i - 1)*z_T}} {{-w_a/2 + (k - 1)*w_a/(n_a - 1)}} {{t_p + t_r + 1.4*d_a}} {{d_a}} #334155
+    #loop
+    #loop
+    @end
+    '<i>De kolomvoet in 3D met de ingevoerde maten. Het beton is rond de voetplaat afgebroken getekend. Draai het beeld met de muis.</i>
+    #show
     #hide
     γ_M0 = 1.0
     γ_M2 = 1.25

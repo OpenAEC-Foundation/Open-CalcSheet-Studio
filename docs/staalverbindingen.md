@@ -5,8 +5,11 @@ bijlage (γ<sub>M0</sub> = 1,0 en γ<sub>M2</sub> = 1,25). Het zijn gewone reken
 rekentaal; ze staan in de catalogus onder *Staal* en hebben de status *controleren*.
 Dit document zegt per module wat het blad toetst, wat erbuiten valt en hoe de
 uitkomsten zich verhouden tot gepubliceerde, uitgewerkte rekenvoorbeelden. Elk blad
-heeft bovenaan een maatschets met de symbolen van de invoer; die staat alleen op het
-scherm, niet op papier.
+heeft bovenaan een maatschets met de symbolen van de invoer, en na de invoer de
+verbinding in 3D (het blok `@3d`): met de ingevoerde maten, draaibaar met de muis. Wat
+niet is ingevoerd, is aangenomen en staat onder het beeld: de dikte van de platen bij
+de hoeklas, de beenbreedte van een hoekstaal, de plaats van de boutrijen bij de
+drukflens. Schets en 3D-beeld staan alleen op het scherm, niet op papier.
 
 | Module | Blad | Toetst |
 |---|---|---|

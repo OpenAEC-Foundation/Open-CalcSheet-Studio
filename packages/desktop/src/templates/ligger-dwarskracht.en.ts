@@ -142,6 +142,7 @@ export const liggerDwarskrachtEn: BladVertaling = {
     "Ongeldig: hoekstalen vragen ten minste twee bouten boven elkaar, een steunvlak dat niet binnen het einde van de ligger ligt (z<sub>e</sub> ten minste e<sub>2b</sub>) en gaten binnen het lijf": "Invalid: cleats need at least two bolts above each other, a supporting face that does not lie within the beam end (z<sub>e</sub> at least e<sub>2b</sub>) and holes within the web",
     "Ongeldig: de kopplaat of de hoekstalen passen niet tussen de afrondingen van de ligger": "Invalid: the end plate or the cleats do not fit between the root radii of the beam",
     "Ongeldig: het gat is ruimer dan een normaal gat (1 mm bij M12, 2 mm tot en met M24, 3 mm daarboven). Te ruime gaten en sleufgaten vallen buiten dit blad": "Invalid: the hole is larger than a normal hole (1 mm clearance for M12, 2 mm up to M24, 3 mm above that). Oversized and slotted holes are outside this sheet",
+    "De aansluiting in 3D met de ingevoerde maten. Het ondersteunende deel is als plaat getekend; bij hoekstalen is het been aan de ondersteuning even breed getekend als het been aan het lijf. Draai het beeld met de muis": "The connection in 3D with the dimensions as entered. The supporting part is drawn as a plate; with cleats the leg on the support is drawn as wide as the leg on the web. Rotate the view with the mouse",
   },
   namen: {
     UC_bout: "UC_bolt",

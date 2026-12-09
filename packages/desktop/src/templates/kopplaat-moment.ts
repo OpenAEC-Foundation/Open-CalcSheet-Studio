@@ -32,12 +32,12 @@ export const kopplaatMoment = `"Kopplaatverbinding ligger-kolom — momentverbin
 
 @svg
 <svg class="alleen-scherm" viewBox="0 -8 470 260" style="width:100%; max-width:560px; font-family:sans-serif; font-size:11px;">
-  <rect x="8" y="4" width="34" height="228" style="fill:#e2e8f0"/>
-  <rect x="42" y="4" width="10" height="228" style="fill:#94a3b8"/>
-  <rect x="52" y="16" width="9" height="204" style="fill:#5eaaa0"/>
-  <rect x="61" y="60" width="190" height="128" style="fill:#f1f5f9"/>
-  <rect x="61" y="52" width="190" height="8" style="fill:#94a3b8"/>
-  <rect x="61" y="188" width="190" height="8" style="fill:#94a3b8"/>
+  <rect x="8" y="4" width="34" height="228" style="fill:#e2e8f0; stroke:#64748b; stroke-width:0.6"/>
+  <rect x="42" y="4" width="10" height="228" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
+  <rect x="52" y="16" width="9" height="204" style="fill:#5eaaa0; stroke:#2f7f73; stroke-width:0.6"/>
+  <rect x="61" y="60" width="190" height="128" style="fill:#f1f5f9; stroke:#64748b; stroke-width:0.6"/>
+  <rect x="61" y="52" width="190" height="8" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
+  <rect x="61" y="188" width="190" height="8" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
   <path d="M34 34H70" style="stroke:#1e293b; stroke-width:2.6"/>
   <path d="M36 29v10M68 29v10" style="stroke:#1e293b; stroke-width:4"/>
   <path d="M34 84H70" style="stroke:#1e293b; stroke-width:2.6"/>
@@ -68,17 +68,17 @@ export const kopplaatMoment = `"Kopplaatverbinding ligger-kolom — momentverbin
   <path d="M152 18v24m-4-7 4 7 4-7" style="stroke:#0f766e; stroke-width:2; fill:none"/>
   <text x="159" y="34" style="fill:#0f766e">V<tspan dy="3" font-size="8">Ed</tspan></text>
   <rect x="320" y="16" width="110" height="204" style="fill:#d5ece8; stroke:#5eaaa0"/>
-  <rect x="335" y="52" width="80" height="8" style="fill:#94a3b8"/>
-  <rect x="335" y="188" width="80" height="8" style="fill:#94a3b8"/>
-  <rect x="372" y="60" width="6" height="128" style="fill:#94a3b8"/>
-  <circle cx="350" cy="34" r="5" style="fill:#1e293b"/>
-  <circle cx="400" cy="34" r="5" style="fill:#1e293b"/>
-  <circle cx="350" cy="84" r="5" style="fill:#1e293b"/>
-  <circle cx="400" cy="84" r="5" style="fill:#1e293b"/>
-  <circle cx="350" cy="118" r="5" style="fill:#1e293b"/>
-  <circle cx="400" cy="118" r="5" style="fill:#1e293b"/>
-  <circle cx="350" cy="172" r="5" style="fill:#1e293b"/>
-  <circle cx="400" cy="172" r="5" style="fill:#1e293b"/>
+  <rect x="335" y="52" width="80" height="8" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
+  <rect x="335" y="188" width="80" height="8" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
+  <rect x="372" y="60" width="6" height="128" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
+  <polygon points="356,34 353,39.2 347,39.2 344,34 347,28.8 353,28.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="350" cy="34" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="406,34 403,39.2 397,39.2 394,34 397,28.8 403,28.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="400" cy="34" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="356,84 353,89.2 347,89.2 344,84 347,78.8 353,78.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="350" cy="84" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="406,84 403,89.2 397,89.2 394,84 397,78.8 403,78.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="400" cy="84" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="356,118 353,123.2 347,123.2 344,118 347,112.8 353,112.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="350" cy="118" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="406,118 403,123.2 397,123.2 394,118 397,112.8 403,112.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="400" cy="118" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="356,172 353,177.2 347,177.2 344,172 347,166.8 353,166.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="350" cy="172" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
+  <polygon points="406,172 403,177.2 397,177.2 394,172 397,166.8 403,166.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="400" cy="172" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
   <path d="M350 6H400M350 3v6M400 3v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
   <text x="375" y="2" text-anchor="middle" style="fill:#b45309">w<tspan dy="3" font-size="8">b</tspan></text>
   <path d="M400 6H430M400 3v6M430 3v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
@@ -237,6 +237,51 @@ invoer_ok = ok_ligger*ok_kolom*ok_plaat*ok_bout*ok_gat*ok_rijen*ok_last*ok_slank
 #show
 
 #if invoer_ok ≡ 1
+    #hide
+    g_t = h_b + x_1 + e_x
+    g_L = h_b + 200 mm
+    g_n = 1 - bool(zijden ≡ 1)
+    g_x(s; u) = -s*h_c + (1 - 2*s)*u
+    #pre
+    @3d
+    eenheid mm
+    camera iso
+    hoogte 300
+    raster uit
+    assen uit
+    // de kolom: de flenzen haaks op x; z = 0 is de onderkant van de ligger
+    doos {{-t_fc}} {{-b_c/2}} {{-u_o - 250 mm}} {{t_fc}} {{b_c}} {{g_t + u_o + 500 mm}} staal
+    doos {{-h_c}} {{-b_c/2}} {{-u_o - 250 mm}} {{t_fc}} {{b_c}} {{g_t + u_o + 500 mm}} staal
+    doos {{-h_c + t_fc}} {{-t_wc/2}} {{-u_o - 250 mm}} {{h_c - 2*t_fc}} {{t_wc}} {{g_t + u_o + 500 mm}} staal
+    // per zijde: kopplaat, ligger, lassen en bouten; s = 1 is de tweede ligger bij een tweezijdige aansluiting
+    #for s = 0 : g_n
+    doos {{g_x(s; 0 mm)}} {{-b_p/2}} {{-u_o}} {{(1 - 2*s)*t_p}} {{b_p}} {{g_t + u_o}} #5eaaa0
+    doos {{g_x(s; t_p)}} {{-b_b/2}} {{h_b - t_fb}} {{(1 - 2*s)*g_L}} {{b_b}} {{t_fb}} staal
+    doos {{g_x(s; t_p)}} {{-t_wb/2}} {{t_fb}} {{(1 - 2*s)*g_L}} {{t_wb}} {{h_b - 2*t_fb}} staal
+    doos {{g_x(s; t_p)}} {{-b_b/2}} 0 {{(1 - 2*s)*g_L}} {{b_b}} {{t_fb}} staal
+    buis {{g_x(s; t_p)}} {{-b_b/2}} {{h_b}} {{g_x(s; t_p)}} {{b_b/2}} {{h_b}} {{2.83*a_f}} #0f766e
+    buis {{g_x(s; t_p)}} {{-b_b/2}} 0 {{g_x(s; t_p)}} {{b_b/2}} 0 {{2.83*a_d}} #0f766e
+    #for j = 0 : 1
+    buis {{g_x(s; t_p)}} {{(2*j - 1)*t_wb/2}} {{t_fb}} {{g_x(s; t_p)}} {{(2*j - 1)*t_wb/2}} {{h_b - t_fb}} {{2.83*a_w}} #0f766e
+    #if uitstek ≡ 1
+    buis {{g_x(s; t_p)}} {{(2*j - 1)*w_b/2}} {{h_b + x_1}} {{g_x(s; t_p + 0.65*d_b)}} {{(2*j - 1)*w_b/2}} {{h_b + x_1}} {{1.7*d_b}} #334155
+    buis {{g_x(s; -t_fc - 0.8*d_b)}} {{(2*j - 1)*w_b/2}} {{h_b + x_1}} {{g_x(s; -t_fc)}} {{(2*j - 1)*w_b/2}} {{h_b + x_1}} {{1.7*d_b}} #334155
+    #end if
+    buis {{g_x(s; t_p)}} {{(2*j - 1)*w_b/2}} {{h_b - x_2}} {{g_x(s; t_p + 0.65*d_b)}} {{(2*j - 1)*w_b/2}} {{h_b - x_2}} {{1.7*d_b}} #334155
+    buis {{g_x(s; -t_fc - 0.8*d_b)}} {{(2*j - 1)*w_b/2}} {{h_b - x_2}} {{g_x(s; -t_fc)}} {{(2*j - 1)*w_b/2}} {{h_b - x_2}} {{1.7*d_b}} #334155
+    #if n_onder ≡ 2
+    buis {{g_x(s; t_p)}} {{(2*j - 1)*w_b/2}} {{h_b - x_2 - p_23}} {{g_x(s; t_p + 0.65*d_b)}} {{(2*j - 1)*w_b/2}} {{h_b - x_2 - p_23}} {{1.7*d_b}} #334155
+    buis {{g_x(s; -t_fc - 0.8*d_b)}} {{(2*j - 1)*w_b/2}} {{h_b - x_2 - p_23}} {{g_x(s; -t_fc)}} {{(2*j - 1)*w_b/2}} {{h_b - x_2 - p_23}} {{1.7*d_b}} #334155
+    #end if
+    #for k = 1 : n_s
+    buis {{g_x(s; t_p)}} {{(2*j - 1)*w_b/2}} {{x_2 + (k - 1)*3.5*d_0}} {{g_x(s; t_p + 0.65*d_b)}} {{(2*j - 1)*w_b/2}} {{x_2 + (k - 1)*3.5*d_0}} {{1.7*d_b}} #334155
+    buis {{g_x(s; -t_fc - 0.8*d_b)}} {{(2*j - 1)*w_b/2}} {{x_2 + (k - 1)*3.5*d_0}} {{g_x(s; -t_fc)}} {{(2*j - 1)*w_b/2}} {{x_2 + (k - 1)*3.5*d_0}} {{1.7*d_b}} #334155
+    #loop
+    #loop
+    #loop
+    @end
+    '<i>De verbinding in 3D met de ingevoerde maten. De plaats van de boutrijen bij de drukflens is niet ingevoerd en is aangenomen. Draai het beeld met de muis.</i>
+    #show
     #hide
     γ_M0 = 1.0
     γ_M1 = 1.0

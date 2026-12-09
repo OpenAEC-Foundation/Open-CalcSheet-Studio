@@ -175,6 +175,7 @@ export const kolomvoetplaatEn: BladVertaling = {
     "voor de dikte van de voetplaat telt een wrikkracht niet mee (6.2.6.11(2))": "for the thickness of the base plate a prying force does not count (6.2.6.11(2))",
     "vorm 2: plaat en ankers, met wrikkracht op de ankers": "mode 2: plate and anchors, with prying force on the anchors",
     "de plaat zonder, de ankers met wrikkracht": "the plate without, the anchors with prying force",
+    "De kolomvoet in 3D met de ingevoerde maten. Het beton is rond de voetplaat afgebroken getekend. Draai het beeld met de muis": "The column base in 3D with the dimensions as entered. The concrete is drawn broken off around the base plate. Rotate the view with the mouse",
   },
   namen: {},
   code: {
