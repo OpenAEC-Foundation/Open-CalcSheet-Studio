@@ -89,6 +89,23 @@ console.log("Terug naar rekentekst");
   gelijk("een koprij in een eigen deel blijft daar", regelsUitHtml(kop), "'<table>\n'<thead>\n'<tr><th>a</th></tr>\n'</thead>\n'<tr><td>1</td></tr>\n'</table>");
 }
 
+console.log("Alinea's met eigen opmaak");
+{
+  const ALINEAS = [
+    `'<p style="margin:2px 0">Wind: stuwdruk 0,79 kN/m² op 8 m hoogte.</p>`,
+    `'<h4 style="border:0;margin:8px 0 2px 0">Uitkomsten</h4>`,
+    `'<p style="margin:2px 0">De kolom is 'h:F0' mm hoog.</p>`,
+  ].join("\n");
+  meld(isTekstBlok(ALINEAS), "alinea's en een kop met een stijl zijn een tekstblok");
+  const el = bewerker(ALINEAS);
+  gelijk("elke regel is één element in de bewerker", [...el.children].map((c) => c.localName), ["p", "h4", "p"]);
+  gelijk("zonder wijziging dezelfde regels, met de stijl en zonder lege regels ertussen", regelsUitHtml(el), ALINEAS);
+  el.children[0].prepend("Proef: ");
+  const uit = regelsUitHtml(el).split("\n");
+  gelijk("na typen houdt de alinea zijn stijl", uit[0], `'<p style="margin:2px 0">Proef: Wind: stuwdruk 0,79 kN/m² op 8 m hoogte.</p>`);
+  gelijk("en blijven het drie regels", uit.length, 3);
+}
+
 console.log("Een nieuwe tabel");
 {
   const el = document.createElement("div");

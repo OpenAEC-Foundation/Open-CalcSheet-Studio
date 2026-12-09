@@ -26,6 +26,9 @@ const BLOKREGEL = /^\s*<\/?(div|section|h[1-6]|table|figure|ul|ol)\b/i;
 /** Een regel die bij een tabel hoort: ook die staat niet in een alinea. */
 const TABELREGEL = /^\s*<\/?(thead|tbody|tfoot|tr|th|td|caption|colgroup|col)\b/i;
 
+/** Een regel die zelf al een alinea is (`'<p style="…">…</p>`): die krijgt er geen alinea omheen. */
+const ALINEAREGEL = /^\s*<p[\s>]/i;
+
 /** Tekens die in de html van de bewerker een uitdrukking omsluiten; ze komen in tekst niet voor. */
 const OPEN = "\u0001";
 const DICHT = "\u0002";
@@ -87,7 +90,7 @@ export function blokHtml(tekst: string): string {
     const html = (stukken(regel) ?? [{ html: codeer(regel), uitdrukking: false }])
       .map((d) => (d.uitdrukking ? `<span class="${UITDRUKKING}" data-uitdrukking="${codeer(d.html)}">${codeer(d.html)}</span>` : d.html))
       .join("");
-    return BLOKREGEL.test(regel) || TABELREGEL.test(regel) ? html : `<p>${html}</p>`;
+    return BLOKREGEL.test(regel) || TABELREGEL.test(regel) || ALINEAREGEL.test(regel) ? html : `<p>${html}</p>`;
   }).join("\n");
 }
 
@@ -144,7 +147,10 @@ export function regelsUitHtml(wortel: Element): string {
     if (el.localName === "table") tabel(el);
     else if (el.localName === "p") {
       // Een lege alinea is een lege regel in het blok; de rekentaal slaat een lege tekstregel over.
-      regels.push(leeg(el.innerHTML) ? "'&nbsp;" : alsRegel(el.innerHTML));
+      // Een alinea met eigen opmaak (een marge, een klasse) houdt zijn tag; een kale alinea is alleen zijn tekst.
+      const eigen = beginTag(el) !== "<p>";
+      if (eigen) regels.push(alsRegel(`${beginTag(el)}${leeg(el.innerHTML) ? "&nbsp;" : el.innerHTML}</p>`));
+      else regels.push(leeg(el.innerHTML) ? "'&nbsp;" : alsRegel(el.innerHTML));
     } else if (!(el.localName === "br")) regels.push(alsRegel(el.outerHTML));
   }
   return regels.join("\n");
