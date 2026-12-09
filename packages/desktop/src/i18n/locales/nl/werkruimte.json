@@ -1624,5 +1624,27 @@
     "rolHoofdstuk": "Hoofdstuk",
     "rolParagraaf": "Paragraaf",
     "rolBijlage": "Bijlage A"
+  },
+  "tekstblok": {
+    "balk": "Tekst en tabel bewerken",
+    "label": "Tekst van dit blok",
+    "vet": "Vet (Ctrl+B)",
+    "cursief": "Cursief (Ctrl+I)",
+    "onderstreept": "Onderstreept (Ctrl+U)",
+    "laag": "Laag: een index",
+    "hoog": "Hoog: een macht",
+    "tabelErbij": "Een tabel invoegen onder de aanwijzer",
+    "tabelKnop": "+ Tabel",
+    "rijErbij": "Een rij onder deze rij (Tab in de laatste cel doet dat ook)",
+    "rijErbijKnop": "+ Rij",
+    "rijWeg": "Deze rij verwijderen",
+    "rijWegKnop": "− Rij",
+    "kolomErbij": "Een kolom rechts van deze kolom",
+    "kolomErbijKnop": "+ Kolom",
+    "kolomWeg": "Deze kolom verwijderen",
+    "kolomWegKnop": "− Kolom",
+    "alsTekst": "De html van dit blok als rekentekst bewerken",
+    "alsTekstKnop": "Als tekst",
+    "klaar": "Klaar"
   }
 }

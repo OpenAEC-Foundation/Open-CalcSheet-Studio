@@ -1624,5 +1624,27 @@
     "rolHoofdstuk": "Chapter",
     "rolParagraaf": "Section",
     "rolBijlage": "Appendix A"
+  },
+  "tekstblok": {
+    "balk": "Edit text and table",
+    "label": "Text of this block",
+    "vet": "Bold (Ctrl+B)",
+    "cursief": "Italic (Ctrl+I)",
+    "onderstreept": "Underline (Ctrl+U)",
+    "laag": "Subscript: an index",
+    "hoog": "Superscript: a power",
+    "tabelErbij": "Insert a table below the cursor",
+    "tabelKnop": "+ Table",
+    "rijErbij": "A row below this row (Tab in the last cell does the same)",
+    "rijErbijKnop": "+ Row",
+    "rijWeg": "Delete this row",
+    "rijWegKnop": "− Row",
+    "kolomErbij": "A column to the right of this column",
+    "kolomErbijKnop": "+ Column",
+    "kolomWeg": "Delete this column",
+    "kolomWegKnop": "− Column",
+    "alsTekst": "Edit the html of this block as calculation text",
+    "alsTekstKnop": "As text",
+    "klaar": "Done"
   }
 }
