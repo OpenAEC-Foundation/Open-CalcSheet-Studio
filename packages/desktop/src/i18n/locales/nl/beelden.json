@@ -714,6 +714,12 @@
       "op": "snede op {{as}} = {{maat}} m",
       "as": "snede door as {{as}}"
     },
+    "aanzichtWeergave": {
+      "draad": "draadmodel",
+      "verborgen": "verborgen lijnen",
+      "geschaduwd": "geschaduwd",
+      "kleuren": "kleuren"
+    },
     "aanzichtNoot": {
       "bouwlaag": "Bouwlaag {{naam}} staat niet in het model.",
       "as": "Stramienlijn {{naam}} staat niet in het model.",

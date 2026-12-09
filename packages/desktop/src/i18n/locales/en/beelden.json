@@ -714,6 +714,12 @@
       "op": "section at {{as}} = {{maat}} m",
       "as": "section through axis {{as}}"
     },
+    "aanzichtWeergave": {
+      "draad": "wireframe",
+      "verborgen": "hidden line",
+      "geschaduwd": "shaded",
+      "kleuren": "colours"
+    },
     "aanzichtNoot": {
       "bouwlaag": "Storey {{naam}} is not in the model.",
       "as": "Grid line {{naam}} is not in the model.",

@@ -58,6 +58,12 @@ export interface Aanzicht {
   lagenUit?: string[];
   /** De categorieën die uit staan (model/categorie.ts). */
   soortenUit?: string[];
+  /**
+   * De stijl van het beeld op papier: draadmodel, verborgen lijnen, geschaduwd (de standaard)
+   * of kleuren. Komt uit de rekentekst (`weergave` onder `@aanzicht`, store/aanzichtDefinitie.ts);
+   * een bewaard aanzicht legt hem nog niet vast.
+   */
+  weergave?: "draad" | "verborgen" | "geschaduwd" | "kleuren";
 }
 
 /** De marge om een selectie, in meters. */

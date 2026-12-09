@@ -32,6 +32,9 @@
  *       … diepte <maat>                   hoe ver achter de snede het beeld reikt
  *   toon <soort>, <soort>, …              alleen deze soorten; `toon alles` zet alles weer aan
  *   verberg <soort>, …                    deze soorten niet
+ *   weergave <stijl>                      hoe het beeld getekend wordt: `draadmodel`, `verborgen lijnen`,
+ *                                         `geschaduwd` (de standaard) of `kleuren` (elk element in zijn
+ *                                         eigen kleur); Engels: `wireframe`, `hidden line`, `shaded`, `colours`
  *
  * Een soort is een IFC-klasse (`IfcWall`) of een woord uit `SOORTWOORDEN` (`wanden`, `walls`),
  * of `bouwlaag "<naam>"` voor een hele bouwlaag. Maten zijn in m, of met `mm` of `cm` erachter.
@@ -50,10 +53,29 @@
 export const AANZICHT_RE = /^@(?:aanzicht|view)(?:\s+(.*))?$/i;
 
 /** Een ingesprongen regel onder `@aanzicht`: snede, zichtbaarheid. Een toekenning (`toon = 3`) is het niet. */
-export const AANZICHT_VERVOLG_RE = /^\s+(snede|toon|verberg|section|show|hide)(?:\s+(?!=)(.*))?$/i;
+export const AANZICHT_VERVOLG_RE = /^\s+(snede|toon|verberg|weergave|stijl|section|show|hide|style|display)(?:\s+(?!=)(.*))?$/i;
 
 export type AanzichtKant = 'voor' | 'achter' | 'links' | 'rechts';
 export type AanzichtSoortWoord = 'plattegrond' | '3d' | 'doorsnede' | 'aanzicht';
+
+/**
+ * Hoe het beeld getekend wordt: alleen de randen (`draad`), de randen met wat erachter ligt
+ * verborgen (`verborgen`), grijs geschaduwd met randen (`geschaduwd`), of elk element in de
+ * kleur die het in het model heeft (`kleuren`).
+ */
+export type AanzichtWeergave = 'draad' | 'verborgen' | 'geschaduwd' | 'kleuren';
+
+const WEERGAVEN: Readonly<Record<string, AanzichtWeergave>> = {
+  draadmodel: 'draad', draad: 'draad', wireframe: 'draad',
+  verborgenlijnen: 'verborgen', verborgenlijn: 'verborgen', hiddenline: 'verborgen', hiddenlines: 'verborgen',
+  geschaduwd: 'geschaduwd', shaded: 'geschaduwd',
+  kleuren: 'kleuren', egalekleuren: 'kleuren', materiaalkleuren: 'kleuren', colours: 'kleuren', colors: 'kleuren', consistentcolours: 'kleuren', consistentcolors: 'kleuren',
+};
+
+/** Leest een stijl achter `weergave`; spaties, streepjes en hoofdletters maken niet uit. Null als het geen stijl is. */
+export function leesWeergave(tekst: string): AanzichtWeergave | null {
+  return WEERGAVEN[tekst.toLowerCase().replace(/[\s_-]+/g, '')] ?? null;
+}
 
 /** Wat er te zien is: een IFC-klasse of een bouwlaag op naam. */
 export type AanzichtFilter = { klasse: string } | { bouwlaag: string };
@@ -75,6 +97,8 @@ export interface AanzichtDefinitie {
   /** Alleen deze; null: geen beperking. */
   toon: AanzichtFilter[] | null;
   verberg: AanzichtFilter[];
+  /** De stijl van het beeld; null: die van het bewaarde aanzicht, of geschaduwd. */
+  weergave: AanzichtWeergave | null;
   /** Regels of woorden die niet te lezen waren, letterlijk. */
   onbekend: string[];
 }
@@ -125,7 +149,7 @@ export const SOORTWOORDEN: Readonly<Record<string, string>> = {
   opening: 'IfcOpeningElement', openingen: 'IfcOpeningElement', sparing: 'IfcOpeningElement', sparingen: 'IfcOpeningElement',
 };
 
-const leeg = (): AanzichtDefinitie => ({ soort: null, kant: null, snede: null, toon: null, verberg: [], onbekend: [] });
+const leeg = (): AanzichtDefinitie => ({ soort: null, kant: null, snede: null, toon: null, verberg: [], weergave: null, onbekend: [] });
 
 /** Een maat in meters: `1,2 m`, `1200 mm`, `120 cm`, of een kaal getal in m. Null als het geen maat is. */
 export function leesMaat(s: string): number | null {
@@ -233,6 +257,10 @@ export function leesAanzicht(rest: string, vervolg: readonly string[] = []): Aan
     if (woord === 'snede' || woord === 'section') {
       const snede = leesSnede(tekst);
       if (snede) def.snede = snede;
+      else def.onbekend.push(regel.trim());
+    } else if (woord === 'weergave' || woord === 'stijl' || woord === 'style' || woord === 'display') {
+      const weergave = leesWeergave(tekst);
+      if (weergave) def.weergave = weergave;
       else def.onbekend.push(regel.trim());
     } else if (woord === 'toon' || woord === 'show') {
       if (/^(alles|all|everything)$/i.test(tekst)) def.toon = null;

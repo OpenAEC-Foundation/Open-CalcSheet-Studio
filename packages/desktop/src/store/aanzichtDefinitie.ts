@@ -161,6 +161,9 @@ export function aanzichtUitDefinitie(def: AanzichtDefinitie, basis: Aanzicht | u
   if (soort === "3d" && basis?.camera) aanzicht.camera = basis.camera;
   if (doos) aanzicht.doos = doos;
   if (basis?.modellen) aanzicht.modellen = basis.modellen;
+  // Geschaduwd is de standaard en staat er daarom niet bij.
+  const weergave = def.weergave ?? basis?.weergave;
+  if (weergave && weergave !== "geschaduwd") aanzicht.weergave = weergave;
   if (lagenUit.size > 0) aanzicht.lagenUit = [...lagenUit];
   if (soortenUit.size > 0) aanzicht.soortenUit = [...soortenUit];
   return { aanzicht, meldingen };

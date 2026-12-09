@@ -193,7 +193,8 @@ export function useAanzichtBlokken(ref: RefObject<HTMLElement | null>, html: str
       const noten = (uit?.meldingen ?? []).map((m) => nootTekst(m, t));
       const soort = soortTekst(aanzicht, t);
       const kop = aanzicht.naam || soort;
-      const onder = [aanzicht.naam ? soort : "", snedeTekst(def, t, i18n.language), eigen.map((m) => m.naam).join(", ")].filter(Boolean).join(" · ");
+      const stijl = aanzicht.weergave ? t(`afdruk.aanzichtWeergave.${aanzicht.weergave}`) : "";
+      const onder = [aanzicht.naam ? soort : "", snedeTekst(def, t, i18n.language), stijl, eigen.map((m) => m.naam).join(", ")].filter(Boolean).join(" · ");
       const breedte = Math.round(breedteMm * PX);
       const hoogte = Math.round(breedte / VERHOUDING);
       const sleutel = `${eigen.map((m) => m.hash).join(" ")}|${ids.join(" ")}|${breedte}|${JSON.stringify({ ...aanzicht, naam: "" })}|${kop}|${onder}|${noten.join("|")}`;

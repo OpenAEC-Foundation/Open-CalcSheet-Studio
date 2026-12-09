@@ -609,6 +609,12 @@
       "op": "pjūvis ties {{as}} = {{maat}} m",
       "as": "pjūvis per ašį {{as}}"
     },
+    "aanzichtWeergave": {
+      "draad": "vielinis modelis",
+      "verborgen": "paslėptos linijos",
+      "geschaduwd": "šešėliuotas",
+      "kleuren": "spalvos"
+    },
     "aanzichtNoot": {
       "bouwlaag": "Aukšto {{naam}} modelyje nėra.",
       "as": "Ašies {{naam}} modelyje nėra.",

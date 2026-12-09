@@ -1,7 +1,7 @@
 /**
  * `@aanzicht` met een snede en zichtbaarheid in de rekentekst (docs/rekentaal.md):
  *
- *   1. de rekenkern leest de soort, de snede, `toon` en `verberg`, en laat de rest van het blad met rust;
+ *   1. de rekenkern leest de soort, de snede, `toon`, `verberg` en `weergave`, en laat de rest van het blad met rust;
  *   2. een bewaard aanzicht op naam werkt zoals het deed;
  *   3. de beschrijving wordt met het model een aanzicht: de doos van de snede en wat er uit staat;
  *   4. wat niet in het model staat, komt als melding en verandert het beeld niet;
@@ -11,7 +11,7 @@
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { parse, evaluate, render, leesAanzicht, leesSnede, leesMaat, SOORTWOORDEN } from "../packages/core/dist/index.js";
+import { parse, evaluate, render, leesAanzicht, leesSnede, leesMaat, leesWeergave, SOORTWOORDEN } from "../packages/core/dist/index.js";
 import { aanzichtUitDefinitie, ONDER_PEIL } from "../packages/desktop/src/store/aanzichtDefinitie.ts";
 
 let stappen = 0;
@@ -42,10 +42,19 @@ const bijna = (a, b, wat) => assert(Math.abs(a - b) < 1e-9, `${wat}: ${a} ≠ ${
   assert.deepEqual(a.definitie.toon, [{ klasse: "IfcWall" }, { klasse: "IfcWindow" }, { klasse: "IfcDoor" }, { bouwlaag: "00, links" }]);
   assert.deepEqual(a.definitie.verberg, [{ klasse: SOORTWOORDEN.meubels }]);
   assert.deepEqual(a.definitie.onbekend, ["iets raars"]);
-  assert.deepEqual(leesAanzicht("links").definitie, { soort: "aanzicht", kant: "links", snede: null, toon: null, verberg: [], onbekend: [] });
+  assert.deepEqual(leesAanzicht("links").definitie, { soort: "aanzicht", kant: "links", snede: null, toon: null, verberg: [], weergave: null, onbekend: [] });
   assert.equal(leesAanzicht("section").definitie.soort, "doorsnede");
   assert.equal(leesAanzicht("3d", ["  toon wanden", "  toon alles"]).definitie.toon, null, "toon alles zet alles weer aan");
-  ok("de kern leest maten, sneden, soorten, bouwlagen en wat niet te lezen is");
+  assert.equal(leesWeergave("verborgen lijnen"), "verborgen");
+  assert.equal(leesWeergave("Hidden Line"), "verborgen");
+  assert.equal(leesWeergave("draadmodel"), "draad");
+  assert.equal(leesWeergave("wireframe"), "draad");
+  assert.equal(leesWeergave("shaded"), "geschaduwd");
+  assert.equal(leesWeergave("consistent colors"), "kleuren");
+  assert.equal(leesWeergave("glanzend"), null);
+  assert.equal(leesAanzicht("plattegrond", ["  weergave verborgen lijnen"]).definitie.weergave, "verborgen");
+  assert.deepEqual(leesAanzicht("3d", ["  weergave glanzend"]).definitie.onbekend, ["weergave glanzend"]);
+  ok("de kern leest maten, sneden, soorten, bouwlagen, de weergave en wat niet te lezen is");
 
   const bron = [
     "a = 3 m",
@@ -128,7 +137,11 @@ const maak = (kop, regels, basis) => aanzichtUitDefinitie(leesAanzicht(kop, rege
   assert.deepEqual(over.aanzicht.doos, basis.doos, "zonder snede blijft de doos van het bewaarde aanzicht");
   assert.deepEqual(over.aanzicht.soortenUit, ["IfcDoor", "IfcFurniture"]);
   assert.deepEqual(over.aanzicht.modellen, ["m1"]);
-  ok("plattegrond, doorsnede langs een as of op een maat, kant en diepte, soorten en bouwlagen, over een bewaard aanzicht heen");
+  assert.equal(maak("plattegrond", ["weergave verborgen lijnen"]).aanzicht.weergave, "verborgen");
+  assert.equal(maak("plattegrond", ["weergave geschaduwd"]).aanzicht.weergave, undefined, "geschaduwd is de standaard en staat er niet bij");
+  assert.equal(maak('"Begane grond"', ["verberg meubels"], { ...basis, weergave: "draad" }).aanzicht.weergave, "draad", "zonder regel: de weergave van het bewaarde aanzicht");
+  assert.equal(maak('"Begane grond"', ["weergave kleuren"], { ...basis, weergave: "draad" }).aanzicht.weergave, "kleuren");
+  ok("plattegrond, doorsnede langs een as of op een maat, kant en diepte, soorten en bouwlagen, de weergave, over een bewaard aanzicht heen");
 }
 
 // ── 4. Wat niet in het model staat ─────────────────────────────────────────

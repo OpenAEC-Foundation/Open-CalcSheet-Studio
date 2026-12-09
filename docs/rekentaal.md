@@ -256,15 +256,26 @@ daaronder, ingesprongen, de snede en wat er te zien is:
   `deuren`, `kolommen`, `balken`, `trappen`, `ruimten`, `funderingen`, `palen`, `wapening`,
   `meubels`, en hun Engelse namen), een IFC-klasse (`IfcWall`), of `bouwlaag "naam"` voor een
   hele bouwlaag. Meer soorten op één regel met komma's.
+- **`weergave`** kiest hoe het beeld getekend wordt:
+
+  | Regel | Wat |
+  |---|---|
+  | `weergave draadmodel` | alleen de randen, ook van wat erachter ligt |
+  | `weergave verborgen lijnen` | de randen in zwart op wit; wat achter een vlak ligt, is niet te zien. De gewone lijntekening van een plattegrond of doorsnede |
+  | `weergave geschaduwd` | grijs met licht en randen; de standaard |
+  | `weergave kleuren` | elk element in de kleur die het in het model heeft |
+
+  In het Engels `wireframe`, `hidden line`, `shaded` en `colours`. Elementen waar het blad aan
+  gekoppeld is, houden in elke weergave hun accentkleur.
 - **Over een bewaard aanzicht heen:** dezelfde regels mogen onder `@aanzicht "Naam"` staan.
   De camera, de doos en de modellen komen dan van het bewaarde aanzicht, en de regels passen
   dat aan.
 - **Wat niet in het model staat** (een bouwlaag, een stramienlijn, een woord dat geen soort
   is), staat als regel onder de figuur. Het beeld blijft dan zoals het zonder die regel was.
   Een stramienlijn die schuin loopt, kan geen snede zijn: een snede ligt langs x of y.
-- **Bijschrift:** de soort, de snede en het model.
-- Het beeld is hetzelfde als dat van een bewaard aanzicht: een afbeelding van het 3D-beeld,
-  met open snijvlakken. Maatvoering op een aanzicht is er nog niet.
+- **Bijschrift:** de soort, de snede, de weergave als het niet de standaard is, en het model.
+- Het beeld is een afbeelding van het 3D-beeld, met open snijvlakken: een doorgesneden wand
+  is hol, niet gearceerd. Maatvoering op een aanzicht is er nog niet.
 - **Waar:** de schrijfwijze in `packages/core/src/aanzichtBlok.ts`, de vertaling naar een
   aanzicht in `packages/desktop/src/store/aanzichtDefinitie.ts`. Controle:
   `scripts/check-aanzicht-snede.mjs`; `scripts/fixtures/model/woning.ifc` is een kleine
