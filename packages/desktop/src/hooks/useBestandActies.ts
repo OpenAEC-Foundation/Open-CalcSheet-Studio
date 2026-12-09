@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { useProjectStore } from "../store/projectStore";
 import { bouwProjectBestand, leesProjectBestand, PROJECT_FORMAAT_VERSIE } from "../store/projectBestand";
 import { bladenVoorIfc } from "../store/projectIfcx";
+import { rapportenVoorOpslag } from "../store/rapporten";
 import { bewaarOpenWerkmappen } from "../store/spreadsheetBlad";
 import {
   openCalculationFile,
@@ -28,9 +29,9 @@ const melding = (sleutel: string, fout?: unknown) =>
  * Wat een ander programma in het geopende bestand zette, gaat ongewijzigd mee.
  */
 export function projectInhoud(): string {
-  const { projectId, projectNaam, gegevens, exemplaren, rapport, verborgen, vreemd } = useProjectStore.getState();
+  const { projectId, projectNaam, gegevens, exemplaren, rapport, modellen, aanzichten, verborgen, vreemd, bouwmodel, normpakketten } = useProjectStore.getState();
   return bouwProjectBestand(
-    { versie: PROJECT_FORMAAT_VERSIE, id: projectId, naam: projectNaam, gegevens, exemplaren, rapport, verborgen: Object.keys(verborgen).length ? verborgen : undefined, vreemd },
+    { versie: PROJECT_FORMAAT_VERSIE, id: projectId, naam: projectNaam, gegevens, exemplaren, rapport, rapporten: rapportenVoorOpslag(useProjectStore.getState()), modellen, aanzichten, verborgen: Object.keys(verborgen).length ? verborgen : undefined, vreemd, bouwmodel, normpakketten },
     bladenVoorIfc({ exemplaren, gegevens }),
   );
 }

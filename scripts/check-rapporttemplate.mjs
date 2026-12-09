@@ -756,7 +756,7 @@ kop("7. De afdruk");
   gelijk("doortypen is één stap", m.useProjectStore.getState().verleden.length, 2);
   const eigenId = m.useProjectStore.getState().rapport.opzet.at(-1).id;
   gelijk("de titel hoort bij de taal van het rapport", m.useProjectStore.getState().rapport.opzet.at(-1).titel, { en: "Eigen hoofdstuk" });
-  const tekstvak = [...paneel0.plek.querySelector(`[data-sectie="teksten-${eigenId}"]`).querySelectorAll("textarea")];
+  const tekstvak = [...paneel0.plek.querySelector(`[data-sectie="teksten-${eigenId}"]`).querySelectorAll(".opmaak-tekst")];
   gelijk("het formulier kent het nieuwe onderdeel, met een tekstvak", [koppenInSectie(paneel0.plek, `teksten-${eigenId}`), tekstvak.length], [["Eigen hoofdstuk"], 1]);
   toets("de sprongbalk ook", nav(paneel0.plek).some((t) => t === "Chapters" || t.startsWith("Chapter")));
 
@@ -782,7 +782,7 @@ kop("7. De afdruk");
   klik(rijWeg.querySelector(".rapport-knop"));
   const terugRapport = m.useProjectStore.getState().rapport;
   gelijk("terug, met zijn tekst", [terugRapport.teksten.belendingen, "opzet" in terugRapport], ["Over de buren", false]);
-  toets("en weer in het formulier", [...paneel0.plek.querySelectorAll("textarea")].some((t) => t.value === "Over de buren"));
+  toets("en weer in het formulier", [...paneel0.plek.querySelectorAll(".opmaak-tekst")].some((t) => t.textContent === "Over de buren"));
 
   // Zonder Berekeningen, met bladen.
   zetStand(verwijderKnoop(nieuw("en"), "berekeningen"));
@@ -813,10 +813,10 @@ kop("7. De afdruk");
   toets("de eigen templates staan in de lijst", lijstRij.textContent.includes("Own format"));
   klik(lijstRij.querySelector(".rapport-knop"));
   gelijk("toepassen: de opzet van het template", titels(paneel0.plek), ["1 Summary", "2 Wind loads(Q)"]);
-  toets("de tekst staat in het tekstvak", [...paneel0.plek.querySelectorAll("textarea")].some((t) => t.value === "Summary text"));
+  toets("de tekst staat in het tekstvak", [...paneel0.plek.querySelectorAll(".opmaak-tekst")].some((t) => t.textContent === "Summary text"));
   toets("en het rapport zegt waar het vandaan komt", paneel0.plek.querySelector('[data-sectie="opzet"] .rapport-melding-blok.rustig').textContent.includes("Own format"));
   gelijk("het menu van de tekst noemt de variant van het template", (() => {
-    const balk = [...paneel0.plek.querySelectorAll(".rapport-tekstveld")].find((v) => v.querySelector("textarea")?.value === "Summary text");
+    const balk = [...paneel0.plek.querySelectorAll(".rapport-tekstveld")].find((v) => v.querySelector(".opmaak-tekst")?.textContent === "Summary text");
     klik(balk.querySelector(".rapport-knop"));
     return [...balk.querySelectorAll(".rapport-menu-label")].map((l) => l.textContent)[0];
   })(), "Short");

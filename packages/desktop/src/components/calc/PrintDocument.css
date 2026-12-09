@@ -726,22 +726,13 @@
   padding-bottom: 0 !important;
 }
 
-/*
- * Tekeningen in de uitwerking krimpen op papier mee.
- *
- * De rekenbladen geven hun SVG's een `max-height` die op een scherm prettig
- * leest; vier van die tekeningen onder elkaar kosten op een A4 bijna een heel
- * vel. Het zijn vectoren, dus kleiner blijft scherp — en de bijschriften staan
- * in de tekening zelf mee te schalen. Breedte-begrenzing blijft staan, zodat
- * de verhouding klopt.
- */
-.print-opmaak .print-blad .calc-svg svg {
-  max-height: 150px !important;
+/* Gewone tekeningen houden hun eigen maat, tot de beschikbare bladbreedte
+   en -hoogte. Ook maatteksten en legenda's schalen met de tekening mee. */
+.print-opmaak .print-blad .calc-svg > svg {
+  max-height: 230mm;
 }
 
-/* Een ingevoegde tekening (DXF, class "dxf") is een plattegrond of detail:
-   met maximaal 150 px blijven maten en teksten onleesbaar. Op de
-   bladbreedte, tot ruim een halve bladzijde hoog. */
+/* Een ingevoegde plattegrond of detail krijgt tot ruim een halve bladzijde. */
 .print-opmaak .print-blad .calc-svg svg.dxf {
   max-height: 140mm !important;
 }

@@ -19,7 +19,14 @@ import type { IfcxVreemd } from "@ifc-calc/core";
 import type { TekenVel } from "../store/tekenBlad.ts";
 
 import type { Graaf } from "../graaf/model.ts";
+import type { EisenLijst } from "../store/eisenBlad.ts";
 import type { BureauProfiel } from "../rapport/model.ts";
+// De extensie Requirements (docs/requirements.md).
+import type { IProject } from "@openaec/energie";
+import type { BouwModel } from "../store/bouwmodel.ts";
+import type { BblDocument, IfcElement, NormPakket, OppervlakteDocument, OpleverDossier, PlanDocument, Punt, PveDocument, QuickscanDocument, QuickscanThema } from "../requirements/typen.ts";
+import type { kernApi } from "../requirements/kern.ts";
+import type { RapportTemplate } from "../requirements/templates/rapporttemplates.ts";
 
 /** Het PDF-bestand van een PDF-blad (zie store/pdfBijlage.ts). */
 export interface McpPdf {
@@ -41,9 +48,72 @@ export interface McpBlad {
   xlsx?: McpPdf;
   md?: { bestandsnaam: string; tekst: string };
   graaf?: Graaf;
+  eisen?: EisenLijst;
   tekenvel?: TekenVel;
   jupyter?: McpPdf & { metCode: boolean; automatisch?: boolean };
   marimo?: { bestandsnaam: string; code: string; metCode: boolean; uitvoer: string[] };
+  /** Requirements: het document van een plan-, oppervlakte-, PvE-, oplever-, quickscan-, Bbl- of energieblad. */
+  plan?: PlanDocument;
+  oppervlakte?: OppervlakteDocument;
+  pve?: PveDocument;
+  oplevering?: OpleverDossier;
+  quickscan?: QuickscanDocument;
+  bbl?: BblDocument;
+  energie?: IProject;
+}
+
+/**
+ * De extensie Requirements: plannen, bouwmodel en bouwplaats, normpakketten. Optioneel: een
+ * omgeving zonder (de rekendienst, de controles) kent de tools wel, maar ze melden dan
+ * NOT_AVAILABLE.
+ */
+export interface McpRequirements {
+  /** Laadt de Rust-kern (WebAssembly) als dat nog niet gebeurd is. */
+  laad(): Promise<void>;
+  kern: typeof kernApi;
+  model(): BouwModel;
+  zetBouwmodel(model: BouwModel): void;
+  zetGegevens(gegevens: Record<string, string>): void;
+  voegPlanToe(bibliotheek: string, naam?: string): string;
+  zetPlan(id: string, plan: PlanDocument): void;
+  /** De elementen van het gelezen IFC-model (leeg als er geen model is). */
+  elementen(): IfcElement[];
+  voegOppervlakteToe(naam?: string): string;
+  zetOppervlakte(id: string, oppervlakte: OppervlakteDocument): void;
+  voegPveToe(naam?: string, pve?: PveDocument): string;
+  zetPve(id: string, pve: PveDocument): void;
+  voegBblToe(naam?: string, bbl?: BblDocument): string;
+  zetBbl(id: string, bbl: BblDocument): void;
+  voegEnergieToe(naam?: string, model?: IProject): string;
+  zetEnergie(id: string, model: IProject): void;
+  voegOpleveringToe(naam?: string, dossier?: OpleverDossier): string;
+  zetOplevering(id: string, dossier: OpleverDossier): void;
+  voegQuickscanToe(thema: QuickscanThema, naam?: string, doc?: QuickscanDocument): string;
+  zetQuickscan(id: string, doc: QuickscanDocument): void;
+  /** Een gewoon rekenblad met deze rekentekst, voor een rapporttemplate dat een rekenblad is. */
+  voegRekenbladToe(naam: string, bron: string): string;
+  /** De open kaartdiensten van het thema bevragen (requirements/quickscan/bronnen.ts); geeft het bijgewerkte document. */
+  quickscanOphalen(doc: QuickscanDocument): Promise<QuickscanDocument>;
+  /** Het kadastrale perceel op een punt in RD; null als er geen is. */
+  perceel(punt: Punt): Promise<{ omtrek: Punt[]; aanduiding: string } | null>;
+  /** Een Markdown-blad met deze tekst; geeft het id terug. */
+  voegMarkdownToe(naam: string, tekst: string): string;
+  /** De ruimten (IfcSpace) en vloeroppervlakten per bouwlaag uit het gelezen model. */
+  ruimten(): unknown[];
+  vloeren(): { bouwlaag: string; oppervlakte: number }[];
+  /** Het pakket dat in het project voor een onderwerp geldt; undefined: het ingebouwde. */
+  normpakket(onderwerp: string): NormPakket | undefined;
+  /** Alle beschikbare pakketten: ingebouwd, eigen en de kopieën in het project. */
+  normpakketten(): NormPakket[];
+  normkeuze(): Record<string, string>;
+  kiesNormpakket(onderwerp: string, pakket: NormPakket | null): void;
+  bewaarNormpakket(pakket: NormPakket): Promise<void>;
+  /** De eigen rapporttemplates van de gebruiker (requirements/templates/); zonder: alleen de ingebouwde. */
+  eigenRapporttemplates?(): RapportTemplate[];
+  /** Voert `doe` uit als één stap in de geschiedenis; zonder: elke wijziging een eigen stap. */
+  inEenStap?<T>(doe: () => T): T;
+  /** Opent een blad in de app. */
+  selecteer?(id: string): void;
 }
 
 /** De stand van het project op één moment. */
@@ -127,6 +197,9 @@ export interface McpOmgeving {
     voegToe(templateId: string, basisNaam: string, source: string): string;
     voegPdfToe(naam: string, pdf: McpPdf): string;
     zetPdf(id: string, pdf: McpPdf): void;
+    /** Voegt een eisenblad toe en selecteert het; geeft de nieuwe id. */
+    voegEisenToe(naam: string, eisen: EisenLijst): string;
+    zetEisen(id: string, eisen: EisenLijst): void;
     dupliceer(id: string): string | null;
     verplaats(id: string, richting: -1 | 1): void;
     hernoem(id: string, naam: string): void;
@@ -157,6 +230,8 @@ export interface McpOmgeving {
     leesBase64(pad: string): Promise<string>;
     schrijfTekst(pad: string, tekst: string): Promise<void>;
   };
+  /** De extensie Requirements; ontbreekt buiten de desktop-app en de browserversie. */
+  requirements?: McpRequirements;
   bibliotheek: {
     catalogus(vernieuw: boolean): Promise<{ modules: McpBibliotheekModule[]; fout: string | null }>;
     geinstalleerd(): Record<string, McpBibliotheekModule>;

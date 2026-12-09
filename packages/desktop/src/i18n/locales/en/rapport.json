@@ -407,6 +407,31 @@
     "afgekapt_one": "Only the first {{count}} sheet of paper is printed; the workbook is longer.",
     "afgekapt_other": "Only the first {{count}} sheets of paper are printed; the workbook is longer."
   },
+  "eisenBlad": {
+    "soort": "Requirements list",
+    "leeg": "This list has no requirements.",
+    "bladVoldoet": "{{blad}} passes",
+    "geheel": {
+      "voldoet": "All requirements satisfied",
+      "voldoetNiet": "Not all requirements satisfied",
+      "nietGetoetst": "Not everything checked yet",
+      "open": "Not everything linked yet"
+    },
+    "telling": "{{voldoet}} of {{totaal}} satisfied · {{voldoetNiet}} not satisfied · {{open}} open",
+    "kolom": {
+      "code": "No.",
+      "eis": "Requirement",
+      "toets": "Check",
+      "waarde": "Value",
+      "oordeel": "Verdict"
+    },
+    "oordeel": {
+      "voldoet": "Satisfied",
+      "voldoetNiet": "Not satisfied",
+      "nietGetoetst": "Not checked",
+      "open": "Open"
+    }
+  },
   "graafBlad": {
     "soort": "Graph sheet",
     "ontbreekt": "The graph of this sheet is missing.",
@@ -463,6 +488,27 @@
     "soort": "Marimo",
     "ontbreekt": "The notebook of this sheet is missing.",
     "nogNietGedraaid": "This notebook has not been run yet, so there is no output to print. Open the sheet and press Run."
+  },
+  "planBlad": {
+    "soort": "Plan"
+  },
+  "oppervlakteBlad": {
+    "soort": "Area calculation"
+  },
+  "pveBlad": {
+    "soort": "Design brief"
+  },
+  "bblBlad": {
+    "soort": "Building code check of spaces"
+  },
+  "energieBlad": {
+    "soort": "Energy performance (BENG)"
+  },
+  "opleverBlad": {
+    "soort": "Handover file"
+  },
+  "quickscanBlad": {
+    "soort": "Quick scan"
   },
   "afdruk": {
     "voorblad": {
@@ -747,5 +793,21 @@
       },
       "constructeurs": "Engineers"
     }
+  },
+  "opmaak": {
+    "balk": "Text formatting",
+    "vet": "Bold (Ctrl+B)",
+    "cursief": "Italic (Ctrl+I)",
+    "onderstreept": "Underline (Ctrl+U)",
+    "laag": "Subscript: an index, as in f_ck",
+    "hoog": "Superscript: a power, as in m²",
+    "kop": "Heading: a bold line that does not stay alone at the bottom of a page",
+    "kopKnop": "Heading",
+    "punten": "Dashed list",
+    "nummers": "Numbered list",
+    "wis": "Clear the formatting of the selection",
+    "klaar": "Done",
+    "typHier": "Type the text here",
+    "geenTekst": "This block has no text of its own: fill it in on the form of the chapter."
   }
 }

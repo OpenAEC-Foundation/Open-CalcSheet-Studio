@@ -1,0 +1,19 @@
+{
+  "formaat": 1,
+  "id": "ecologie",
+  "groep": "omgeving",
+  "land": "NL",
+  "naam": {
+    "nl": "Ecologische quickscan",
+    "en": "Ecology quick scan",
+    "lt": "Ekologinė greitoji patikra"
+  },
+  "uitleg": {
+    "nl": "Gebiedsbescherming en soortenbescherming per soortgroep, uit het terrein, een vragenlijst over het werk en open waarnemingen, met de kwetsbare maanden en wanneer onderzoek op zijn vroegst kan.",
+    "en": "Area protection and species protection per group, from the terrain, a questionnaire about the work and open observations, with the sensitive months and the earliest date surveys can be done.",
+    "lt": "Teritorijų ir rūšių apsauga pagal rūšių grupes, remiantis vietove, klausimynu apie darbus ir atvirais stebėjimais, su jautriais mėnesiais ir anksčiausia tyrimų data."
+  },
+  "bladen": [
+    { "soort": "quickscan", "thema": "ecologie" }
+  ]
+}

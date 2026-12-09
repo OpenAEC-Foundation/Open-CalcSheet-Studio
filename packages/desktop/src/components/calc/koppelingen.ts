@@ -1,14 +1,15 @@
+import { werkmapTabel } from "../../store/werkmapTabel";
 import { create } from "zustand";
 import i18next from "../../i18n/config";
 import { useProjectStore } from "../../store/projectStore";
 import type { MarkdownBestand } from "../../store/markdownBlad";
 import {
-  controleerKoppeling, inhoudHash, isGekoppeld, metPlek, naamVan, Wachter,
+  controleerKoppeling, koppelHash, isGekoppeld, metPlek, naamVan, Wachter,
   type BronKoppeling, type BronToegang, type KoppelingSoort, type VorigeControle,
 } from "../../store/koppeling";
 import { lijktOpRtf, rtfNaarMarkdown } from "../../store/rtfLezer";
 import {
-  bereikNaarMarkdown, bereikNamen, leesSjabloon, maakSjabloon, toetsSjabloon, werkbladen,
+  tabelVoorBlad, bereikNamen, leesSjabloon, maakSjabloon, toetsSjabloon, werkbladen,
   type BereikLezer, type GelezenBereik, type GetoetstOnderdeel, type ProjectKenmerken, type WerkmapSjabloon,
 } from "../../store/werkmapBereik";
 import { maakOmzetter, type OpenWerkmap } from "../../store/koppelingOmzetten";
@@ -72,6 +73,7 @@ export async function openWerkmap(bytes: Uint8Array): Promise<OpenWerkmap> {
   return {
     listDefinedNames: () => wb.listDefinedNames(),
     readCells: (verzoek) => wb.readCells(verzoek) as ReturnType<BereikLezer["readCells"]>,
+    tabelHtml: (...args) => werkmapTabel(wb, ...args),
     sluit: () => wb.dispose(),
   };
 }
@@ -203,7 +205,7 @@ function nieuweKoppeling(soort: KoppelingSoort, bron: GekozenBron, verwijzing?: 
     soort,
     pad: bron.pad,
     gelezenOp: new Date().toISOString(),
-    hash: inhoudHash(bron.bytes),
+    hash: koppelHash(bron.bytes),
     ...(verwijzing ? { verwijzing } : {}),
   };
   return isTauri() ? metPlek(k, bron.pad, useProjectStore.getState().bestandspad) : k;
@@ -308,7 +310,7 @@ export async function kiesWerkmapBereik(): Promise<void> {
 export function bladVoorBereik(werkmap: GekozenWerkmap, verwijzing: string, bereik: Extract<GelezenBereik, { ok: true }>): MarkdownBestand {
   return {
     bestandsnaam: naamVan(werkmap.bron.pad),
-    tekst: bereikNaarMarkdown(bereik),
+    tekst: tabelVoorBlad(werkmap.wb, bereik),
     koppeling: nieuweKoppeling("werkmapbereik", werkmap.bron, verwijzing),
   };
 }

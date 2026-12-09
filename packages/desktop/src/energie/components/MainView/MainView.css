@@ -1,0 +1,6 @@
+.energie-main-view {
+  flex: 1;
+  overflow-y: auto;
+  background: var(--theme-bg);
+  padding: 16px;
+}

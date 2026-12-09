@@ -61,6 +61,7 @@ export const spreadsheetIcon = b2("spreadsheet.sheet-add");
 export const markdownIcon = b2("report.template", "standard");
 export const canvasIcon = b2("report.workspace");
 export const graafIcon = b2("panel.model-tree");
+export const eisenIcon = b2("report.validate");
 export const jupyterIcon = b2("file.structure");
 export const marimoIcon = b2("data.chart", "standard");
 export const previewIcon = b2("view.report-preview", "standard");

@@ -415,6 +415,31 @@
     "afgekapt_many": "Spausdinama tik {{count}} popieriaus lapo; darbaknygė yra ilgesnė.",
     "afgekapt_other": "Spausdinama tik {{count}} pirmųjų popieriaus lapų; darbaknygė yra ilgesnė."
   },
+  "eisenBlad": {
+    "soort": "Reikalavimų sąrašas",
+    "leeg": "Šiame sąraše nėra reikalavimų.",
+    "bladVoldoet": "{{blad}} tenkina",
+    "geheel": {
+      "voldoet": "Visi reikalavimai tenkinami",
+      "voldoetNiet": "Ne visi reikalavimai tenkinami",
+      "nietGetoetst": "Dar ne viskas patikrinta",
+      "open": "Dar ne viskas susieta"
+    },
+    "telling": "{{voldoet}} iš {{totaal}} tenkina · {{voldoetNiet}} netenkina · {{open}} atviri",
+    "kolom": {
+      "code": "Nr.",
+      "eis": "Reikalavimas",
+      "toets": "Tikrinimas",
+      "waarde": "Reikšmė",
+      "oordeel": "Išvada"
+    },
+    "oordeel": {
+      "voldoet": "Tenkina",
+      "voldoetNiet": "Netenkina",
+      "nietGetoetst": "Nepatikrinta",
+      "open": "Atviras"
+    }
+  },
   "graafBlad": {
     "soort": "Grafo lapas",
     "ontbreekt": "Trūksta šio lapo grafo.",
@@ -471,6 +496,27 @@
     "soort": "Marimo",
     "ontbreekt": "Trūksta šio lapo užrašų knygelės.",
     "nogNietGedraaid": "Ši užrašų knygelė dar nebuvo paleista, todėl nėra ką spausdinti. Atidarykite lapą ir paspauskite Paleisti."
+  },
+  "planBlad": {
+    "soort": "Planas"
+  },
+  "oppervlakteBlad": {
+    "soort": "Plotų skaičiavimas"
+  },
+  "pveBlad": {
+    "soort": "Projektavimo užduotis"
+  },
+  "bblBlad": {
+    "soort": "Patalpų atitikties statybos taisyklėms patikra"
+  },
+  "energieBlad": {
+    "soort": "Energinis naudingumas (BENG)"
+  },
+  "opleverBlad": {
+    "soort": "Perdavimo byla"
+  },
+  "quickscanBlad": {
+    "soort": "Greitoji apžvalga"
   },
   "afdruk": {
     "voorblad": {
@@ -761,5 +807,21 @@
       },
       "constructeurs": "Konstruktoriai"
     }
+  },
+  "opmaak": {
+    "balk": "Teksto formatavimas",
+    "vet": "Paryškintas (Ctrl+B)",
+    "cursief": "Kursyvas (Ctrl+I)",
+    "onderstreept": "Pabrauktas (Ctrl+U)",
+    "laag": "Apatinis indeksas, kaip f_ck",
+    "hoog": "Viršutinis indeksas, kaip m²",
+    "kop": "Antraštė: paryškinta eilutė, kuri nelieka viena puslapio apačioje",
+    "kopKnop": "Antraštė",
+    "punten": "Sąrašas su brūkšneliais",
+    "nummers": "Numeruotas sąrašas",
+    "wis": "Išvalyti pažymėto teksto formatavimą",
+    "klaar": "Baigta",
+    "typHier": "Čia įveskite tekstą",
+    "geenTekst": "Šis blokas neturi savo teksto: užpildykite jį skyriaus formoje."
   }
 }

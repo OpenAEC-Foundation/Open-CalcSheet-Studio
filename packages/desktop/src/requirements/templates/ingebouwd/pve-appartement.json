@@ -1,0 +1,18 @@
+{
+  "formaat": 1,
+  "id": "pve-appartement",
+  "groep": "gebouw",
+  "naam": {
+    "nl": "Programma van eisen, appartement",
+    "en": "Programme of requirements, apartment",
+    "lt": "Reikalavimų programa, butas"
+  },
+  "uitleg": {
+    "nl": "Begint met het sjabloon appartement: twee slaapkamers, balkon en berging, in een gebouw met een gemeenschappelijke entree. De getallen zijn voorbeeldwaarden, geen normwaarden.",
+    "en": "Starts from the apartment template: two bedrooms, balcony and storage, in a building with a shared entrance. The figures are examples, not standard values.",
+    "lt": "Pradedama nuo buto šablono: du miegamieji, balkonas ir sandėliukas pastate su bendru įėjimu. Skaičiai yra pavyzdiniai, ne normų reikšmės."
+  },
+  "bladen": [
+    { "soort": "pve", "sjabloon": "appartement" }
+  ]
+}

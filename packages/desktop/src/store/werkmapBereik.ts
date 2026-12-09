@@ -24,6 +24,7 @@
 
 /** Het deel van een geopende werkmap dat hier nodig is. */
 export interface BereikLezer {
+  tabelHtml?(blad: number, a1: string, rijen: string[][], getallen: boolean[][]): string;
   listDefinedNames(): { items: { name: string; refersTo: string; scope: number | null; hidden?: boolean }[] };
   readCells(verzoek: { ranges: { sheetId: string; range: { kind: "a1"; a1: string } }[] }):
     | {
@@ -100,6 +101,7 @@ export type GelezenBereik =
     ok: true;
     /** Het werkblad en de cellen die gelezen zijn; bij een naam wat de naam nu aanwijst. */
     blad: string;
+    bladIndex: number;
     a1: string;
     /** De tekst per cel, zoals de werkmap hem toont. */
     rijen: string[][];
@@ -173,8 +175,8 @@ export function leesBereik(wb: BereikLezer, verwijzing: string | Verwijzing): Ge
   const cellen = r.ranges[0]?.cells ?? [];
   const rijen = cellen.map((rij) => rij.map((c) => c.displayText ?? ""));
   const getallen = cellen.map((rij) => rij.map((c) => c.value?.kind === "number"));
-  snoei(rijen, getallen);
-  return { ok: true, blad: blad.name, a1: plek.a1, rijen, getallen };
+  if (!wb.tabelHtml) snoei(rijen, getallen);
+  return { ok: true, blad: blad.name, bladIndex: catalogus.sheets.indexOf(blad), a1: plek.a1, rijen, getallen };
 }
 
 /** Een cel als tekst in een Markdown-tabel: gewone tekst, op één regel. */
@@ -198,6 +200,10 @@ export function bereikNaarMarkdown(bereik: Extract<GelezenBereik, { ok: true }>)
   const rij = (r: string[]) => `| ${Array.from({ length: breedte }, (_, k) => celMd(r[k] ?? "")).join(" | ")} |`;
   const scheiding = `| ${rechts.map((r) => (r ? "---:" : "---")).join(" | ")} |`;
   return `${[rij(rijen[0]), scheiding, ...rijen.slice(1).map(rij)].join("\n")}\n`;
+}
+
+export function tabelVoorBlad(wb: BereikLezer, bereik: Extract<GelezenBereik, { ok: true }>): string {
+  return wb.tabelHtml?.(bereik.bladIndex, bereik.a1, bereik.rijen, bereik.getallen) ?? bereikNaarMarkdown(bereik);
 }
 
 // ── Sjabloon ──────────────────────────────────────────────────────────────────

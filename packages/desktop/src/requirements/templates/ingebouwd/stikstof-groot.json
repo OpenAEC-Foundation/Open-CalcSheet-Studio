@@ -1,0 +1,19 @@
+{
+  "formaat": 1,
+  "id": "stikstof-groot",
+  "groep": "omgeving",
+  "land": "NL",
+  "naam": {
+    "nl": "Stikstof-quickscan, utiliteitsbouw of appartementen",
+    "en": "Nitrogen quick scan, non-residential or apartment building",
+    "lt": "Azoto greitoji patikra, negyvenamasis ar daugiabutis pastatas"
+  },
+  "uitleg": {
+    "nl": "Materieel en transport volgens het sjabloon voor een groter gebouw met torenkraan: circa 5.000 m² BVO, bouwtijd ongeveer anderhalf jaar. Het sjabloon is een schatting; vervang het door de planning van de aannemer.",
+    "en": "Equipment and transport from the template for a larger building with a tower crane: about 5,000 m² gross floor area, about one and a half years of construction. The template is an estimate; replace it with the contractor's planning.",
+    "lt": "Technika ir transportas pagal didesnio pastato su bokštiniu kranu šabloną: apie 5 000 m² bendrojo ploto, statyba apie pusantrų metų. Šablonas yra įvertis; pakeiskite jį rangovo planu."
+  },
+  "bladen": [
+    { "soort": "quickscan", "thema": "stikstof", "sjabloon": "groot" }
+  ]
+}

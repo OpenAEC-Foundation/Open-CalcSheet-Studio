@@ -1,0 +1,19 @@
+{
+  "formaat": 1,
+  "id": "bestek-en-oplevering",
+  "groep": "rapporten",
+  "naam": {
+    "nl": "Bestek en oplevering",
+    "en": "Specification and handover",
+    "lt": "Specifikacija ir perdavimas"
+  },
+  "uitleg": {
+    "nl": "Twee bladen in één keer: het bestek en het opleverdossier. Het opleverdossier neemt de stukken over die het bestek vraagt.",
+    "en": "Two sheets at once: the specification and the handover file. The handover file takes over the documents the specification asks for.",
+    "lt": "Du lapai iš karto: techninė specifikacija ir perdavimo dokumentacija. Perdavimo dokumentacija perima specifikacijoje reikalaujamus dokumentus."
+  },
+  "bladen": [
+    { "soort": "plan", "bibliotheek": "bestek" },
+    { "soort": "oplevering" }
+  ]
+}

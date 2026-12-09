@@ -1,0 +1,19 @@
+{
+  "formaat": 1,
+  "id": "bodem",
+  "groep": "omgeving",
+  "land": "NL",
+  "naam": {
+    "nl": "Bodem-quickscan",
+    "en": "Soil quick scan",
+    "lt": "Dirvožemio greitoji patikra"
+  },
+  "uitleg": {
+    "nl": "De verwachte milieukwaliteit van de ontgraven grond, met de veiligheidsklasse, aanwijzingen voor asbest en teer, het volume en de meldplicht.",
+    "en": "The expected environmental quality of the excavated soil, with the safety class, signs of asbestos and tar, the volume and the notification duty.",
+    "lt": "Numatoma iškasamo grunto aplinkosauginė kokybė su saugos klase, asbesto ir dervos požymiais, tūriu ir pranešimo prievole."
+  },
+  "bladen": [
+    { "soort": "quickscan", "thema": "bodem" }
+  ]
+}

@@ -109,6 +109,13 @@ de alleen-lezenstand.
 | `PUT /sheets/{id}/source` | `sheet_set_source` | wijzigen | **id**, **source** |
 | `PATCH /sheets/{id}/inputs` | `sheet_set_input` | wijzigen | **id**, name, value, values |
 | `PUT /sheets/{id}/pdf` | `sheet_set_pdf` | wijzigen | **id**, path, base64, fileName, force |
+| `POST /requirements` | `requirements_add` | wijzigen | name |
+| `GET /sheets/{id}/requirements` | `requirements_get` | lezen | id |
+| `PUT /sheets/{id}/requirements` | `requirements_set` | wijzigen | **id**, **requirements** |
+| `POST /sheets/{id}/requirements` | `requirement_add` | wijzigen | **id**, code, text, source, sheetId, result, comparison, limit, unit |
+| `PATCH /sheets/{id}/requirements/{requirementId}` | `requirement_update` | wijzigen | **id**, **requirementId**, code, text, source, sheetId, result, comparison, limit, unit |
+| `DELETE /sheets/{id}/requirements/{requirementId}` | `requirement_remove` | wijzigen | **id**, **requirementId** |
+| `GET /sheets/{id}/proves` | `requirements_for_sheet` | lezen | id |
 | `PATCH /sheets/{id}` | `sheet_rename` | wijzigen | **id**, **name** |
 | `POST /sheets/{id}/duplicate` | `sheet_duplicate` | wijzigen | **id**, name |
 | `POST /sheets/{id}/move` | `sheet_move` | wijzigen | **id**, **direction**, steps |
@@ -140,6 +147,11 @@ eenheden van het blad; zie [projectmodel.md](projectmodel.md#eenheden).
 Vaste routes: `GET /api/v1` (overzicht met alle routes), `GET /api/v1/tools`
 (elke tool met JSON-schema en routes), `POST /api/v1/tools/{naam}` en
 `GET /api/v1/openapi.json`.
+
+De 69 tools van de extensie Requirements (zie [mcp.md](mcp.md#tools)) staan niet in de tabel
+hierboven. Hun routes beginnen met `/api/v1/requirements` (bijvoorbeeld `GET /requirements`
+voor `requirements_context`); `GET /api/v1` en de OpenAPI-beschrijving noemen ze allemaal, en
+de generieke route `POST /api/v1/tools/{naam}` werkt ook.
 
 ## Statussen
 

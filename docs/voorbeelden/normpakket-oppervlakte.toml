@@ -1,0 +1,37 @@
+# Sjabloon voor een eigen normpakket voor de oppervlakteberekening.
+#
+# Kopieer dit bestand, geef het een eigen id en vul de waarden in uit de norm waarvan u een
+# licentie hebt. Lees het in via Module toevoegen → Normpakketten. Het pakket blijft op uw
+# computer; een project dat het gebruikt, krijgt er een kopie van mee.
+#
+# De waarden hieronder zijn de openbare waarden van het ingebouwde pakket.
+
+id = "mijn-meetregels"
+titel = "Meetregels volgens eigen licentie"
+onderwerp = "oppervlakte"
+versie = "1"
+uitgever = "Eigen bureau"
+licentie = "eigen_licentie"
+omschrijving = "Waarden voor de gebruiksoppervlakte uit de meetnorm in eigen licentie."
+
+# Met een normnummer opent de bibliotheek de eigen PDF uit Normbestanden.
+document = { nummer = "NEN 2580", editie = "" }
+
+[[waarden]]
+id = "min_hoogte_m"
+label = "Minimale netto hoogte die meetelt"
+waarde = 1.5
+eenheid = "m"
+bron = "artikel of paragraaf in de norm"
+
+[[waarden]]
+id = "schacht_grens_m2"
+label = "Schachten en vrijstaande constructies tellen niet mee vanaf"
+waarde = 0.5
+eenheid = "m²"
+
+[[waarden]]
+id = "vide_grens_m2"
+label = "Vides, trapgaten en atria tellen niet mee vanaf"
+waarde = 4.0
+eenheid = "m²"

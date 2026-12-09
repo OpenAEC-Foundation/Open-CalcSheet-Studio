@@ -53,6 +53,8 @@ export interface IfcCalcSheet {
   nodes: EvaluatedNode[];
   /** Elementen in het bronmodel waar dit blad over gaat; leeg = losstaand. */
   elementen?: ElementRef[];
+  /** De aanzichten op het model die het blad op papier toont (ids uit het project). */
+  aanzichten?: string[];
   /**
    * Geometrie van dit blad als IFCX-knopen. Ze komen onder de bouwlaag in het
    * projectdocument, en in de STEP voor zover dat kan: een knoop met
@@ -82,6 +84,8 @@ export interface IfcCalcSheet {
   md?: { bestandsnaam: string; tekst: string; beelden?: Record<string, string>; koppenUit?: boolean; koppeling?: unknown };
   /** Bij een grafblad: de graaf. */
   graaf?: GraafGegevens;
+  /** Bij een eisenblad: de lijst eisen; de app leest haar na (store/eisenBlad.ts). */
+  eisen?: EisenGegevens;
   /** Alleen bij een tekenblad: het vel met zijn views (ocss::blad::tekenvel). */
   tekenvel?: Record<string, unknown>;
   /** Bij een Jupyter-blad: de werkmap als ZIP, in base64. */
@@ -93,6 +97,14 @@ export interface IfcCalcSheet {
    * een kopie van de laatst gelezen tekst, zodat het blad ook zonder het bestand rekent.
    */
   includes?: { sleutel: string; pad: string; tekst: string; gelezenOp: string; hash: string }[];
+  /** Requirements (docs/requirements.md): het document van een plan-, oppervlakte-, PvE-, oplever-, quickscan-, Bbl- of energieblad. */
+  plan?: Record<string, unknown>;
+  oppervlakte?: Record<string, unknown>;
+  pve?: Record<string, unknown>;
+  oplevering?: Record<string, unknown>;
+  quickscan?: Record<string, unknown>;
+  bbl?: Record<string, unknown>;
+  energie?: Record<string, unknown>;
   /** De antwoorden van Open FEM Studio op de @toets-blokken, per hash van de invoer. */
   toetsingen?: Record<string, VastgelegdeToets>;
   /** Varianten van het blad: andere invoer naast het blad, met per variant alleen de eigen waarden. */
@@ -143,6 +155,22 @@ export interface ControleGegevens {
 }
 
 /** De graaf van een grafblad, zoals hij in een project staat: nodes en verbindingen, geen uitkomsten. */
+/** De eisen van een eisenblad (ocss::blad::eisen): elke eis hangt aan een uitkomst van een rekenblad. */
+export interface EisenGegevens {
+  eisen: {
+    id: string;
+    code: string;
+    tekst: string;
+    bron: string;
+    /** Het id van het rekenblad dat de eis aantoont; leeg: niet gekoppeld. */
+    blad: string;
+    grootheid: string;
+    vergelijking: string;
+    grens: string;
+    eenheid: string;
+  }[];
+}
+
 export interface GraafGegevens {
   versie: number;
   nodes: {

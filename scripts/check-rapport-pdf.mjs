@@ -38,7 +38,7 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { bouwGemengdProject, BLADEN, KENMERKEN, LANG, MARKDOWN_KOPPEN, PDF_PAGINAS } from "./lib/gemengd-project.mjs";
+import { bouwGemengdProject, BLADEN, EISEN, KENMERKEN, LANG, MARKDOWN_KOPPEN, PDF_PAGINAS } from "./lib/gemengd-project.mjs";
 
 const hier = dirname(fileURLToPath(import.meta.url));
 const REPO = join(hier, "..");
@@ -338,7 +338,7 @@ async function controleer(pad) {
   const zoek = (titel, voorvoegsel) => inhoudsregels.find((r) => (voorvoegsel ? r.tekst.startsWith(voorvoegsel) : true) && r.tekst.endsWith(titel));
   const bladen = Object.values(BLADEN);
   const ontbreekt = bladen.filter((b) => !zoek(b.naam));
-  meld(ontbreekt.length === 0, "elk blad staat erin: rekenblad, module, PDF, werkmap, Markdown, canvas, graaf, tekening, Jupyter en Marimo", ontbreekt.map((b) => b.naam).join(", "));
+  meld(ontbreekt.length === 0, "elk blad staat erin: rekenblad, module, PDF, werkmap, Markdown, canvas, graaf, tekening, Jupyter, Marimo en eisen", ontbreekt.map((b) => b.naam).join(", "));
   const zonderPagina = bladen.filter((b) => zoek(b.naam) && zoek(b.naam).pagina === null);
   meld(zonderPagina.length === 0, "elk blad heeft een paginanummer", zonderPagina.map((b) => b.naam).join(", "));
   const koppen = [...MARKDOWN_KOPPEN.notitie, ...MARKDOWN_KOPPEN.logboek];
@@ -384,6 +384,17 @@ async function controleer(pad) {
     meld(vel?.regels.some((r) => zonderWit(r.tekst).includes(zonderWit(tekst))),
       `${BLADEN[soort].naam} staat op de pagina uit de inhoudsopgave (p. ${pagina})`, tekst);
   }
+
+  console.log("\nDe eisenlijst");
+  const eisenPagina = paginas.find((p) => p.regels.some((r) => /^\d+\.\d+ Eisen constructie$/.test(r.tekst)));
+  // De lijst mag over het vel heen lopen: ook het volgende vel telt mee.
+  const eisenTekst = zonderWit((eisenPagina ? paginas.slice(eisenPagina.n - 1, eisenPagina.n + 1) : []).flatMap((p) => p.regels.map((r) => r.tekst)).join(" "));
+  meld(!!eisenPagina && zoek(BLADEN.eisen.naam)?.pagina === eisenPagina.n, "de eisenlijst staat als paragraaf op de pagina uit de inhoudsopgave", String(eisenPagina?.n));
+  meld(EISEN.every((e) => eisenTekst.includes(zonderWit(e.code)) && eisenTekst.includes(zonderWit(e.tekst))), "elke eis staat erop, met zijn nummer en tekst");
+  meld(eisenTekst.includes("1van2voldoen") && eisenTekst.includes("Open"), "met het oordeel per eis en de stand van de lijst");
+  meld(eisenPagina?.regels.some((r) => r.tekst.includes("E-001")), "de kop van de tabel staat op hetzelfde vel als de eerste eis");
+  meld(new RegExp(`(\\d+|A)\\.\\d+${zonderWit(BLADEN.rekenblad.naam)}:UC`).test(eisenTekst),
+    "en bij de toets het rekenblad met zijn nummer in het rapport", eisenTekst.slice(0, 400));
 
   console.log("\nEen Markdown-tekst langer dan een vel");
   const alles = paginas.slice(logboek.pagina - 1);

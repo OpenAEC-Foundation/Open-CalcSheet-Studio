@@ -1,0 +1,19 @@
+{
+  "formaat": 1,
+  "id": "vg-plan",
+  "groep": "uitvoering",
+  "land": "NL",
+  "naam": {
+    "nl": "V&G-plan",
+    "en": "Health and safety plan",
+    "lt": "Saugos ir sveikatos planas"
+  },
+  "uitleg": {
+    "nl": "Het veiligheids- en gezondheidsplan volgens het Arbeidsomstandighedenbesluit: uitgangspunten, organisatie, ontwerpkeuzes, risico's per bouwfase, het V&G-dossier en de overdracht.",
+    "en": "The health and safety plan under the Dutch working conditions decree: principles, organisation, design choices, risks per construction phase, the health and safety file and the handover.",
+    "lt": "Saugos ir sveikatos planas pagal Nyderlandų darbo sąlygų nutarimą: principai, organizavimas, projektiniai sprendimai, rizikos pagal statybos etapus, saugos byla ir perdavimas."
+  },
+  "bladen": [
+    { "soort": "plan", "bibliotheek": "vg" }
+  ]
+}
