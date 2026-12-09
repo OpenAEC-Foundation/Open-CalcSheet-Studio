@@ -132,6 +132,7 @@ export const liveOmgeving: McpOmgeving = {
     voegToe: (templateId, basisNaam, source) => useProjectStore.getState().voegToe(templateId, basisNaam, source),
     voegPdfToe: (naam, pdf) => useProjectStore.getState().voegPdfToe(naam, pdf),
     zetPdf: (id, pdf) => useProjectStore.getState().zetPdf(id, pdf),
+    zetBeeld: (id, naam, beeld) => useProjectStore.getState().zetBladBeeld(id, naam, beeld ?? undefined),
     voegEisenToe: (naam, eisen) => useProjectStore.getState().voegEisenToe(naam, eisen),
     zetEisen: (id, eisen) => useProjectStore.getState().zetEisen(id, eisen),
     dupliceer: (id) => useProjectStore.getState().dupliceer(id),

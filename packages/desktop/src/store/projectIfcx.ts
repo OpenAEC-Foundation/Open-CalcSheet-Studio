@@ -21,6 +21,7 @@ import {
   bouwProjectIfcx,
   bouwProjectStep,
   extractScope,
+  ifcGeometrieUitNodes,
   type IfcCalcSheet,
   type IfcxBestand,
   metVreemdeGegevens,
@@ -192,6 +193,11 @@ function bladVoorIfc(ex: BladVoorIfc, gegevens: Record<string, string>, alle: re
         const m = maakMeerpaalPoer(lees);
         blad.geometrie = meerpaalIfcxKnopen(m, ex.id, undefined, poerKoppeling(ex.waarden, meerpaalVorm(m))) ?? undefined;
       }
+      // Elk ander blad: wat de module met `@ifcx <bron> ifc=ja` levert, de schakelaar
+      // "Voeg geometrie toe aan IFC" in het blad (core: ifcxStuk.ts). Uit hetzelfde
+      // document als het 3D-beeld in de uitwerking.
+      const stuk = ifcGeometrieUitNodes(nodes, ex.id);
+      if (stuk) blad.geometrie = [...(blad.geometrie ?? []), ...stuk];
     } catch (err) {
       blad.fout = (err as Error).message;
       console.error(`Blad "${ex.naam}" kon niet worden doorgerekend:`, err);

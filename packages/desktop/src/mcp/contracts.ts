@@ -15,7 +15,7 @@
  * Dit bestand en de andere kernbestanden importeren met `.ts`-extensie en
  * zonder React of stores, zodat Node ze rechtstreeks kan laden.
  */
-import type { IfcxVreemd } from "@ifc-calc/core";
+import type { BladBeeld, IfcxVreemd } from "@ifc-calc/core";
 import type { TekenVel } from "../store/tekenBlad.ts";
 
 import type { Graaf } from "../graaf/model.ts";
@@ -52,6 +52,8 @@ export interface McpBlad {
   tekenvel?: TekenVel;
   jupyter?: McpPdf & { metCode: boolean; automatisch?: boolean };
   marimo?: { bestandsnaam: string; code: string; metCode: boolean; uitvoer: string[] };
+  /** De beelden van het blad op naam (core: bladBeeld.ts). */
+  beelden?: Record<string, BladBeeld>;
   /** Requirements: het document van een plan-, oppervlakte-, PvE-, oplever-, quickscan-, Bbl- of energieblad. */
   plan?: PlanDocument;
   oppervlakte?: OppervlakteDocument;
@@ -197,6 +199,8 @@ export interface McpOmgeving {
     voegToe(templateId: string, basisNaam: string, source: string): string;
     voegPdfToe(naam: string, pdf: McpPdf): string;
     zetPdf(id: string, pdf: McpPdf): void;
+    /** Eén beeld van een blad zetten, of met `null` weghalen (core: bladBeeld.ts). Eén stap ongedaan maken. */
+    zetBeeld(id: string, naam: string, beeld: BladBeeld | null): void;
     /** Voegt een eisenblad toe en selecteert het; geeft de nieuwe id. */
     voegEisenToe(naam: string, eisen: EisenLijst): string;
     zetEisen(id: string, eisen: EisenLijst): void;

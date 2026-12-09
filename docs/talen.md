@@ -64,7 +64,7 @@ rapportpaneel; `i18n/bundels.ts` vindt de map vanzelf, en in Node doet
 - De namen die andere bladen aanroepen blijven Nederlands: de projectvariabelen, `R_binnen`,
   `R_rand`, `R_hoek` en `R_paal` van de vloer op palen, en de naam van een `@fem`-model
   (`vloer`).
-- De meldingen van de rekenkern bij een fout in een blok (`@fem`, `@kern`, `@last`, `@3d`,
+- De meldingen van de rekenkern bij een fout in een blok (`@fem`, `@kern`, `@last`, `@kosten`, `@3d`,
   `#for`, matrices, `@iframe`, `@js`) staan in het Nederlands. De meldingen van de
   rekenkern zelf (zoals een onbekend symbool of een eenheid die niet past) zijn Engels.
 - De namen van de projectvariabelen (`opdrachtgever`, `constructeur`, `locatie`, `onderdeel`)

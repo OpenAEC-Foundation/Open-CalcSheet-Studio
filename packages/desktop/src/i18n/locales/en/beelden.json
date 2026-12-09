@@ -75,6 +75,7 @@
     "koppen": {
       "geometrie": "Piles and column",
       "overig": "Side bars and hairpins",
+      "prijzen": "Prices for the estimate",
       "dwars": "Transverse stability"
     },
     "velden": {
@@ -95,6 +96,10 @@
       "haarspeldDiameter": "Hairpin diameter",
       "dwarsstaven": "Transverse bars per half strut",
       "dwarsstaafDiameter": "Transverse bar diameter",
+      "prijsBeton": "Concrete (€/m³)",
+      "prijsWapening": "Reinforcement (€/kg)",
+      "prijsBekisting": "Formwork (€/m²)",
+      "toeslagWapening": "Reinforcement allowance (%)",
       "dwars": "Transverse stability, H and M"
     },
     "keuzes": {
@@ -594,6 +599,8 @@
     "alleen": "Only: {{naam}}",
     "zoom": "Zoom",
     "afdrukken": "PDF / print…",
+    "femBeeldenOphalen": "Fetch images again",
+    "femBeeldenOphalenUitleg": "Fetches the images from Open FEM Studio for this sheet again",
     "sluiten": "Close",
     "paginaVan": "Page {{nummer}} of {{totaal}}",
     "voldoet": "OK",
@@ -635,7 +642,25 @@
       "uitleg": "{{naam}} with other input; input not listed is the same as in the sheet above.",
       "blad": "Sheet",
       "uc": "Governing UC",
-      "oordeel": "Verdict"
+      "oordeel": "Verdict",
+      "samenvatting": "Summary",
+      "grafiekTitel": "{{doel}} against the governing UC",
+      "legendaVoldoet": "passes",
+      "legendaVoldoetNiet": "fails",
+      "legendaVariant": "sheet or variant",
+      "optimum": "optimum",
+      "grens": "UC = {{grens}}",
+      "genetisch_one": "{{variant}}: genetic algorithm, {{count}} calculation, {{generaties}} generations after the initial population, seed {{zaad}}.",
+      "genetisch_other": "{{variant}}: genetic algorithm, {{count}} calculations, {{generaties}} generations after the initial population, seed {{zaad}}.",
+      "rooster_one": "{{variant}}: every combination calculated, {{count}} calculation.",
+      "rooster_other": "{{variant}}: every combination calculated, {{count}} calculations.",
+      "gevonden": "Found: {{waarden}}; {{doel}} = {{waarde}} at UC {{uc}}.",
+      "geenOptimum": "No combination passed.",
+      "afgebroken": "The search was stopped; this is the best so far.",
+      "grafiekUitleg": "Each circle is a calculated combination, each square the sheet or a variant; filled passes, open fails. Left of the dashed line the governing UC stays within the limit. The ring is the optimum: the lowest {{doel}} that passes.",
+      "verloopTitel": "Best {{doel}} per generation ({{variant}})",
+      "generatie": "Generation",
+      "besteDoel": "Best {{doel}}"
     },
     "normenKop": "Standards and national annexes",
     "normenNiet": "The editions of the standards and the national annexes are not recorded in the project data.",

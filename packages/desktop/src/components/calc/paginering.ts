@@ -138,7 +138,7 @@ export function houdtBijVolgende(el: Pick<Element, "tagName" | "classList">): bo
  * `.print-inhoud` om de regels van de inhoud op het voorblad en `.print-varianten`
  * om de tabellen met varianten onder een blad. Wat erin zit, wordt los verdeeld.
  */
-const WIKKELS = ["ifc-calc", "rpa-vlak", "md-citaat", "print-canvas", "print-inhoud", "print-varianten"];
+const WIKKELS = ["ifc-calc", "rpa-vlak", "md-citaat", "print-canvas", "print-inhoud", "print-varianten", "calc-fembeeld"];
 
 /**
  * Haalt de wikkels weg en levert de regels die erin zitten.

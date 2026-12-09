@@ -1,0 +1,61 @@
+import type { BladVertaling } from "../components/calc/uitvoerTaal";
+
+/**
+ * Staaldoorsnede op spanningen in het Engels: de teksten voor de uitvoer
+ * (components/calc/uitvoerTaal.ts). De rekentekst in staal-doorsnede.ts blijft de bron; wijzig
+ * je daar een tekst, dan hoort die hier ook (scripts/check-uitvoer-taal.mjs). Geen rechte
+ * apostrof in een vertaling: die scheidt tekst en expressie.
+ */
+export const staalDoorsnedeEn: BladVertaling = {
+  marker: "\"Staaldoorsnede op spanningen —",
+  markerVertaald: "\"Steel cross-section stresses —",
+  tekst: {
+    "Staaldoorsnede op spanningen — NEN-EN 1993-1-1, 6.2": "Steel cross-section stresses — EN 1993-1-1, 6.2",
+    "Toelichting: wat dit blad toetst": "Note: what this sheet checks",
+    "Een gewalst I- of H-profiel onder een normaalkracht, dwarskrachten en buigende momenten. De spanningstoets (6.2.1(5)) kijkt naar de vergelijkingsspanning op vier punten: de flensrand, het begin van het lijf onder de afronding, het zwaartepunt en het midden van de flens. De toets naar de doorsnedeklasse (tabel 5.2) rekent klasse 1 en 2 plastisch en klasse 3 elastisch. Stabiliteit (knik, kip) en de plaatselijke krachtsinleiding vallen buiten dit blad": "A rolled I or H section under an axial force, shear forces and bending moments. The stress check (6.2.1(5)) looks at the equivalent stress at four points: the flange tip, the start of the web below the root radius, the centroid and the middle of the flange. The check by cross-section class (table 5.2) uses plastic resistances for class 1 and 2 and elastic resistances for class 3. Stability (buckling, lateral torsional buckling) and local load introduction are outside this sheet",
+    "1. Profiel en staal": "1. Section and steel",
+    "Profiel HEA": "Section HEA",
+    "Profiel HEB": "Section HEB",
+    "Profiel HEM": "Section HEM",
+    "Profiel IPE": "Section IPE",
+    "hoogte": "depth",
+    "breedte": "width",
+    "vloeigrens (tabel 3.1, dikte": "yield strength (table 3.1, thickness",
+    "√(235/f<sub>y</sub>), tabel 5.2": "√(235/f<sub>y</sub>), table 5.2",
+    "moment om de sterke as, trek onder positief": "moment about the major axis, tension at the bottom positive",
+    "dwarskracht in het lijf": "shear force in the web",
+    "moment om de zwakke as": "moment about the minor axis",
+    "dwarskracht in de flenzen": "shear force in the flanges",
+    "1 rand van de flens": "1 flange tip",
+    "2 begin van het lijf": "2 start of the web",
+    "4 midden van de flens": "4 middle of the flange",
+    "vergelijkingsspanning tegen f<sub>y</sub>/γ<sub>M0</sub> (6.1), maatgevend in punt": "equivalent stress against f<sub>y</sub>/γ<sub>M0</sub> (6.1), governing at point",
+    "5. Doorsnedeklasse (tabel 5.2)": "5. Cross-section class (table 5.2)",
+    "mm: klasse": "mm: class",
+    "klasse": "class",
+    "de doorsnedeklasse": "the cross-section class",
+    "6. Toets naar de doorsnedeklasse (6.2)": "6. Check by cross-section class (6.2)",
+    "(6.13), met ρ": "(6.13), with ρ",
+    "uit V<sub>z</sub> (6.30)": "from V<sub>z</sub> (6.30)",
+    "N met M (6.31 of 6.41, α = 2, β": "N with M (6.31 or 6.41, α = 2, β",
+    "Klasse": "Class",
+    "plastisch. Maatgevend": "plastic. Governing",
+    "Klasse 3: elastisch (6.2.9.2): de spanningstoets hierboven is de toets, UC": "Class 3: elastic (6.2.9.2): the stress check above is the check, UC",
+    "Klasse 4": "Class 4",
+    "de effectieve doorsnede (6.2.2.5, NEN-EN 1993-1-5) valt buiten dit blad. Hieronder staat de spanningstoets op de brutodoorsnede; die is niet aan de veilige kant": "the effective cross-section (6.2.2.5, EN 1993-1-5) is outside this sheet. Below is the stress check on the gross section; it is not on the safe side",
+    "Samenvatting": "Summary",
+    "Maatgevende toets": "Governing check",
+    "naar de doorsnedeklasse (6.2)": "by cross-section class (6.2)",
+    "Toets": "Check",
+    "Naar de doorsnedeklasse (": "By cross-section class (",
+    "Klasse 4: niet getoetst. De uitkomst hieronder is die van de brutodoorsnede": "Class 4: not verified. The result below is that of the gross section",
+    "Het spanningsprofiel over de hoogte in het midden van het lijf: σ<sub>x</sub> uit N en M<sub>y</sub> (rood trek, blauw druk), τ uit V<sub>z</sub> en de vergelijkingsspanning σ<sub>v</sub> tegen f<sub>yd</sub>. Het getal bij σ<sub>v</sub> is het grootste van de vier punten, ook met M<sub>z</sub> en V<sub>y</sub>": "The stress profile over the depth at the middle of the web: σ<sub>x</sub> from N and M<sub>y</sub> (red tension, blue compression), τ from V<sub>z</sub> and the equivalent stress σ<sub>v</sub> against f<sub>yd</sub>. The value at σ<sub>v</sub> is the largest of the four points, including M<sub>z</sub> and V<sub>y</sub>",
+    "druk": "compression",
+    "trek": "tension",
+    "Maatgevende UC": "Governing UC",
+    "Doorsnede voldoet niet": "Cross-section not OK",
+    "Doorsnede voldoet": "Cross-section OK",
+    "Buiten dit blad: knik en kip (6.3), plooi van het lijf door dwarskracht (h<sub>w</sub>/t<sub>w</sub> > 72ε/η, EN 1993-1-5), wringing en de plaatselijke krachtsinleiding": "Outside this sheet: buckling and lateral torsional buckling (6.3), shear buckling of the web (h<sub>w</sub>/t<sub>w</sub> > 72ε/η, EN 1993-1-5), torsion and local load introduction",
+  },
+  namen: { klasse: "class" },
+};

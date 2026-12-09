@@ -286,8 +286,8 @@ export function leesFiguren(nodes: EvaluatedNode[]): BladFiguur[] {
         voeg(n.url ? { soort: 'iframe', bron: n.url } : { soort: 'iframe' });
         break;
       case 'ifcx':
-        // Het model zelf staat als `geometrie` onder de bouwlaag.
-        voeg({ soort: 'ifcx' });
+        // Het model zelf staat als `geometrie` onder de bouwlaag. Zonder beeld is het geen figuur.
+        if (n.beeld !== false) voeg({ soort: 'ifcx' });
         break;
       default:
         break;

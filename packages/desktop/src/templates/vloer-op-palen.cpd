@@ -2,7 +2,7 @@
 
 'Een betonvloer op palen in een regelmatig raster, gerekend door Open FEM Studio.<span class="alleen-scherm"></span>
 '<details class="alleen-scherm" style="margin:2px 0 8px"><summary style="cursor:pointer; color:#64748b; font-size:0.9em">Toelichting: wat dit blad rekent</summary><i>Een betonvloer op palen in een regelmatig raster. Open FEM Studio rekent een stuk vloer met de vloerrand als plaatmodel: een vlakke plaat, met een ponskop boven elke paal, met versterkte stroken over de paalrijen, of een combinatie daarvan. Het blad toont de krachtsverdeling (m<sub>x</sub>, m<sub>y</sub>, m<sub>xy</sub> en de doorbuiging), rekent op negen of tien punten de wapening met het drielagenmodel en de scheurwijdte, en beschrijft het rekenmodel. Daarnaast de momenten per zone, de complete wapening rond een paal in 3D, de paalreacties, de pons bij de binnen-, rand- en hoekpaal en de krimp van een lange vloer zonder voeg.</i></details><span class="alleen-scherm"></span>
-'<div class="alleen-scherm" style="margin:4px 0 10px; padding:8px 12px; border:1px solid #e5e7eb; border-radius:6px; background:#f8fafc; font-size:0.92em; line-height:1.7"><b>Naar</b> &nbsp;<a href="#vop-invoer" style="color:#b45309; text-decoration:none">invoer</a> · <a href="#vop-model" style="color:#b45309; text-decoration:none">rekenmodel</a> · <a href="#vop-kracht" style="color:#b45309; text-decoration:none">krachtsverdeling</a> · <a href="#vop-wapening" style="color:#b45309; text-decoration:none">wapening</a> · <a href="#vop-punt" style="color:#b45309; text-decoration:none">per punt</a> · <a href="#vop-scheur" style="color:#b45309; text-decoration:none">scheurwijdte</a> · <a href="#vop-bijleg" style="color:#b45309; text-decoration:none">bijleg in 3D</a> · <a href="#vop-paal" style="color:#b45309; text-decoration:none">paalreactie</a> · <a href="#vop-fnl" style="color:#b45309; text-decoration:none">FNL</a> · <a href="#vop-pons" style="color:#b45309; text-decoration:none">pons</a> · <a href="#vop-krimp" style="color:#b45309; text-decoration:none">krimp</a> &nbsp;→ <a href="#vop-samenvatting" style="color:#b45309; font-weight:700; text-decoration:none">samenvatting en eindoordeel</a></div><span class="alleen-scherm"></span>
+'<div class="alleen-scherm" style="margin:4px 0 10px; padding:8px 12px; border:1px solid #e5e7eb; border-radius:6px; background:#f8fafc; font-size:0.92em; line-height:1.7"><b>Naar</b> &nbsp;<a href="#vop-invoer" style="color:#b45309; text-decoration:none">invoer</a> · <a href="#vop-model" style="color:#b45309; text-decoration:none">rekenmodel</a> · <a href="#vop-kracht" style="color:#b45309; text-decoration:none">krachtsverdeling</a> · <a href="#vop-wapening" style="color:#b45309; text-decoration:none">wapening</a> · <a href="#vop-punt" style="color:#b45309; text-decoration:none">per punt</a> · <a href="#vop-scheur" style="color:#b45309; text-decoration:none">scheurwijdte</a> · <a href="#vop-bijleg" style="color:#b45309; text-decoration:none">bijleg in 3D</a> · <a href="#vop-stroken" style="color:#b45309; text-decoration:none">stroken</a> · <a href="#vop-paal" style="color:#b45309; text-decoration:none">paalreactie</a> · <a href="#vop-heftruck" style="color:#b45309; text-decoration:none">heftruck</a> · <a href="#vop-fnl" style="color:#b45309; text-decoration:none">FNL</a> · <a href="#vop-pons" style="color:#b45309; text-decoration:none">pons</a> · <a href="#vop-krimp" style="color:#b45309; text-decoration:none">krimp</a> · <a href="#vop-kosten" style="color:#b45309; text-decoration:none">kosten</a> &nbsp;→ <a href="#vop-samenvatting" style="color:#b45309; font-weight:700; text-decoration:none">samenvatting en eindoordeel</a></div><span class="alleen-scherm"></span>
 '<a id="vop-invoer"></a><span class="alleen-scherm"></span>
 # Raster en vloer
 
@@ -12,6 +12,12 @@ n_v = ?{4}', velden per richting in het model (3 tot 5)<span class="kolom-3"></s
 a_r = ?{0.3}*(m)', buitenste paalrij tot de vloerrand<span class="kolom-3"></span>'
 h = ?{250}*(mm)', vloerdikte<span class="kolom-3"></span>'
 c_nom = ?{30}*(mm)', dekking<span class="kolom-3"></span>'
+@select paaltype "Paaltype"
+  prefab betonpaal (vierkant) = 1
+  vibropaal (in de grond gevormd) = 2
+  grondverdringende schroefpaal (in de grond gevormd) = 3
+  boorpaal met avegaar = 4
+@end
 d_kop = ?{400}*(mm)', paalkop (diameter)<span class="kolom-3"></span>'
 k_paal = ?{150}*(MN/m)', veer per paal<span class="kolom-3"></span>'
 @select betonklasse "Betonsterkteklasse"
@@ -76,6 +82,7 @@ n_r = round(min(max(n_v; 3); 5))
 B_x = n_r*L_x + 2*a_r
 B_y = n_r*L_y + 2*a_r
 kop = bool(ponskop ≡ 1)
+p_naam = if(paaltype ≡ 1; "prefab betonpaal"; if(paaltype ≡ 2; "vibropaal"; if(paaltype ≡ 3; "schroefpaal"; "boorpaal")))
 st_x = bool(Or(stroken ≡ 1; stroken ≡ 3))
 st_y = bool(Or(stroken ≡ 2; stroken ≡ 3))
 t_sd = max(t_s; h)
@@ -240,6 +247,8 @@ w_pt(p) = if(K_pt(p) ≡ 1; " ponskop"; if(SS_pt(p) ≡ 1; " strook"; ""))
 #loop
 #end if
 '  <rect x="'p_X(a_r + p_b*L_x - L_x/2)'" y="'p_Y(a_r + p_b*L_y + L_y/2)'" width="'L_x/(1 m)*p_s'" height="'L_y/(1 m)*p_s'" style="fill:none; stroke:#b45309; stroke-width:1; stroke-dasharray:4 2"/>
+'  <line x1="'p_X(a_r + p_b*L_x - L_x/2)'" y1="'p_Y(a_r + p_b*L_y)'" x2="'p_X(a_r + p_b*L_x + L_x/2)'" y2="'p_Y(a_r + p_b*L_y)'" style="stroke:#0f172a; stroke-width:0.9; stroke-dasharray:8 3 2 3"/>
+'  <text x="'p_X(a_r + p_b*L_x - L_x/2) - 3'" y="'p_Y(a_r + p_b*L_y) - 3'" text-anchor="end" style="fill:#0f172a; font-weight:700">A</text><text x="'p_X(a_r + p_b*L_x + L_x/2) + 3'" y="'p_Y(a_r + p_b*L_y) - 3'" style="fill:#0f172a; font-weight:700">A</text>
 #for j = 0 : n_r
 #for i = 0 : n_r
 '  <circle cx="'p_X(a_r + i*L_x)'" cy="'p_Y(a_r + j*L_y)'" r="'max(2.5; d_kop/(1 m)*p_s/2)'" style="fill:#1e293b"/>
@@ -528,6 +537,98 @@ stat_v = (M_vv - (M_lv + M_rv)/2)/((q_d*B_y + q_s*W_s)*l_n^2/8)
 '<b style="color:#b91c1c">Nog niet gerekend.</b> De krachtsverdeling volgt uit Open FEM Studio.
 #end if
 
+'<a id="vop-uitgebreid"></a><span class="alleen-scherm"></span>
+@select uitdraai "Krachtsverdeling op papier"
+  beknopt = 0
+  uitgebreid: per belastinggeval, de omhullende en de trajectoriën = 1
+@end
+#if uitdraai ≡ 1
+#if gerekend ≡ 1
+# Krachtsverdeling per belastinggeval en omhullende
+
+#hide
+'De beelden twee aan twee: k_P breed, k_Q hoog (zoals fem_svg ze tekent).
+k_P = 320
+k_sP = min((k_P - 28)/(B_x/(1 m)); 420/(B_y/(1 m)))
+k_Q = 26 + B_y/(1 m)*k_sP + 58
+G_n = ["EG"; "AFW"; "Q1"; "Q2"; "HT1"; "HT2"]
+G_t = ["eigen gewicht"; "afwerking (per 1 kN/m²)"; "veranderlijk, schaakbord 1 (per 1 kN/m²)"; "veranderlijk, schaakbord 2 (per 1 kN/m²)"; "heftruck in het veld"; "heftruck bij de paal"]
+n_g = if(heftruck ≥ 1; 6; 4)
+'De omhullende over alle UGT-combinaties (met de heftruck als die er is).
+kc_U = if(heftruck ≥ 1; "UGT_vol|UGT_sb1|UGT_sb2|UGT_ht1|UGT_ht2"; "UGT_vol|UGT_sb1|UGT_sb2")
+#show
+'<i class="ook-afdruk">Per belastinggeval de momenten m<sub>x</sub>, m<sub>y</sub> en m<sub>xy</sub> (kNm/m, positief is trek onder), de dwarskrachten v<sub>x</sub> en v<sub>y</sub> (kN/m) en de trajectoriën van de hoofdmomenten. Karakteristiek en zonder factoren; afwerking en veranderlijke belasting per 1 kN/m², zoals in het model (de combinaties schalen ze). Daarna de omhullende over de UGT-combinaties: per punt de grootste en de kleinste waarde, en voor m<sub>xy</sub>, v<sub>x</sub> en v<sub>y</sub> de grootste in absolute waarde.</i>
+#for i = 1 : n_g
+#hide
+kg_n = take(i; G_n)
+kg_1 = fem_svg(vloer; kg_n; "mx"; k_P)
+kg_2 = fem_svg(vloer; kg_n; "my"; k_P)
+kg_3 = fem_svg(vloer; kg_n; "mxy"; k_P)
+kg_4 = fem_traject(vloer; kg_n; k_P)
+kg_5 = fem_svg(vloer; kg_n; "vx"; k_P)
+kg_6 = fem_svg(vloer; kg_n; "vy"; k_P)
+#show
+'<p class="ook-afdruk" style="margin:10px 0 2px; font-weight:700; break-after:avoid;">Belastinggeval 'kg_n': 'take(i; G_t)'</p>
+'<svg class="dxf" viewbox="0 0 'k_P*2 + 20' 'k_Q'" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:'k_P*2 + 20'px;"><svg x="0" y="0" width="'k_P'" height="'k_Q'">'kg_1'</svg><svg x="'k_P + 20'" y="0" width="'k_P'" height="'k_Q'">'kg_2'</svg></svg>'
+'<svg class="dxf" viewbox="0 0 'k_P*2 + 20' 'k_Q'" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:'k_P*2 + 20'px;"><svg x="0" y="0" width="'k_P'" height="'k_Q'">'kg_3'</svg><svg x="'k_P + 20'" y="0" width="'k_P'" height="'k_Q'">'kg_4'</svg></svg>'
+'<svg class="dxf" viewbox="0 0 'k_P*2 + 20' 'k_Q'" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:'k_P*2 + 20'px;"><svg x="0" y="0" width="'k_P'" height="'k_Q'">'kg_5'</svg><svg x="'k_P + 20'" y="0" width="'k_P'" height="'k_Q'">'kg_6'</svg></svg>'
+#loop
+#hide
+ko_1 = fem_svg(vloer; concat("max:"; kc_U); "mx"; k_P)
+ko_2 = fem_svg(vloer; concat("min:"; kc_U); "mx"; k_P)
+ko_3 = fem_svg(vloer; concat("max:"; kc_U); "my"; k_P)
+ko_4 = fem_svg(vloer; concat("min:"; kc_U); "my"; k_P)
+ko_5 = fem_svg(vloer; concat("absmax:"; kc_U); "mxy"; k_P)
+ko_6 = fem_svg(vloer; concat("max:"; kc_U); "w"; k_P)
+ko_7 = fem_svg(vloer; concat("absmax:"; kc_U); "vx"; k_P)
+ko_8 = fem_svg(vloer; concat("absmax:"; kc_U); "vy"; k_P)
+ko_9 = fem_traject(vloer; "UGT_vol"; k_P)
+ko_10 = fem_traject(vloer; if(heftruck ≥ 1; "UGT_ht1"; "UGT_sb1"); k_P)
+#show
+'<p class="ook-afdruk" style="margin:10px 0 2px; font-weight:700; break-after:avoid;">Omhullende over de UGT-combinaties</p>
+'<svg class="dxf" viewbox="0 0 'k_P*2 + 20' 'k_Q'" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:'k_P*2 + 20'px;"><svg x="0" y="0" width="'k_P'" height="'k_Q'">'ko_1'</svg><svg x="'k_P + 20'" y="0" width="'k_P'" height="'k_Q'">'ko_2'</svg></svg>'
+'<svg class="dxf" viewbox="0 0 'k_P*2 + 20' 'k_Q'" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:'k_P*2 + 20'px;"><svg x="0" y="0" width="'k_P'" height="'k_Q'">'ko_3'</svg><svg x="'k_P + 20'" y="0" width="'k_P'" height="'k_Q'">'ko_4'</svg></svg>'
+'<svg class="dxf" viewbox="0 0 'k_P*2 + 20' 'k_Q'" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:'k_P*2 + 20'px;"><svg x="0" y="0" width="'k_P'" height="'k_Q'">'ko_5'</svg><svg x="'k_P + 20'" y="0" width="'k_P'" height="'k_Q'">'ko_6'</svg></svg>'
+'<svg class="dxf" viewbox="0 0 'k_P*2 + 20' 'k_Q'" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:'k_P*2 + 20'px;"><svg x="0" y="0" width="'k_P'" height="'k_Q'">'ko_7'</svg><svg x="'k_P + 20'" y="0" width="'k_P'" height="'k_Q'">'ko_8'</svg></svg>'
+'<p class="ook-afdruk" style="margin:10px 0 2px; font-weight:700; break-after:avoid;">Trajectoriën bij volle belasting en 'if(heftruck ≥ 1; "met de heftruck in het veld"; "bij schaakbord 1")' (UGT)</p>
+'<svg class="dxf" viewbox="0 0 'k_P*2 + 20' 'k_Q'" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:'k_P*2 + 20'px;"><svg x="0" y="0" width="'k_P'" height="'k_Q'">'ko_9'</svg><svg x="'k_P + 20'" y="0" width="'k_P'" height="'k_Q'">'ko_10'</svg></svg>'
+#end if
+#end if
+
+'<a id="vop-fembeelden"></a><span class="alleen-scherm"></span>
+@select fembeelden "Beelden uit Open FEM Studio"
+  niet tonen = 0
+  tonen = 1
+@end
+#if fembeelden ≡ 1
+#if gerekend ≡ 1
+# Beelden uit Open FEM Studio
+'<i class="ook-afdruk">Open FEM Studio tekent deze beelden uit hetzelfde model: de belastingen per belastinggeval in 3D (karakteristiek; afwerking en veranderlijke belasting per 1 kN/m²), de momenten m<sub>xx</sub>, m<sub>yy</sub> en m<sub>xy</sub> en de dwarskrachten v<sub>x</sub> en v<sub>y</sub> als omhullende over de UGT-combinaties (bovenaanzicht), en de vervorming onder de karakteristieke combinatie (BGT). Ze horen bij dit blad en gaan mee in het projectbestand; verandert het model, dan haalt de app ze opnieuw op.</i>
+#hide
+// De UGT-combinaties van de omhullende, met | ertussen: een komma wordt in de rekentaal een liggend streepje.
+fb_U = if(heftruck ≥ 1; "UGT_vol|UGT_sb1|UGT_sb2|UGT_ht1|UGT_ht2"; "UGT_vol|UGT_sb1|UGT_sb2")
+#show
+@fembeeld vloer
+  fb_last_EG: lasten; EG
+  fb_last_AFW: lasten; AFW
+  fb_last_Q1: lasten; Q1
+  fb_last_Q2: lasten; Q2
+  #if heftruck ≥ 1
+  fb_last_HT1: lasten; HT1
+  fb_last_HT2: lasten; HT2
+  #end if
+  fb_mxx_max: mxx; concat("max:"; fb_U)
+  fb_mxx_min: mxx; concat("min:"; fb_U)
+  fb_myy_max: myy; concat("max:"; fb_U)
+  fb_myy_min: myy; concat("min:"; fb_U)
+  fb_mxy: mxy; concat("absmax:"; fb_U)
+  fb_vx: vx; concat("absmax:"; fb_U)
+  fb_vy: vy; concat("absmax:"; fb_U)
+  fb_w_BGT: vervorming; BGT
+@end
+#end if
+#end if
+
 '<a id="vop-wapening"></a><span class="alleen-scherm"></span>
 # Wapening
 
@@ -708,19 +809,29 @@ m_k(c; q; p; k) = fem_waarde(vloer; c; q; X_pt(p) + if(r_m ≡ 1; k*a_m; 0 m); Y
 m_e(c; q; p) = 3*m_k(c; q; p; 1) - 3*m_k(c; q; p; 2) + m_k(c; q; p; 3)
 m_r(c; q; p) = if(abs(m_e(c; q; p)) > abs(m_0(c; q; p)); m_e(c; q; p); m_0(c; q; p))
 'Alle momenten één keer: per punt zes combinaties achter elkaar, zodat aanroep k = 6·(p − 1) + c bij punt p en combinatie c hoort.
+'Met de heftruck: per punt de zwaarste van volle belasting en de twee standen van de heftruck, voor de eerste
+'UGT-aanroep (1 vol, 2 heftruck in het veld, 3 heftruck bij de paal), naar |m_x| + |m_xy| en |m_y| + |m_xy|.
+z_hs(c; p) = max(abs(m_0(c; "mx"; p)) + abs(m_0(c; "mxy"; p)); abs(m_0(c; "my"; p)) + abs(m_0(c; "mxy"; p)))
+HC_V = []
+#for p = 1 : n_pt
+h_s = if(heftruck ≥ 1; if(z_hs("UGT_ht1"; p) > max(z_hs("UGT_vol"; p); z_hs("UGT_ht2"; p)); 2; if(z_hs("UGT_ht2"; p) > z_hs("UGT_vol"; p); 3; 1)); 1)
+HC_V = concat(HC_V; [h_s])
+#loop
+c_np(c; p) = if(c ≡ 1; take(take(p; HC_V); ["UGT_vol"; "UGT_ht1"; "UGT_ht2"]); c_n(c))
+N_cp(p) = if(c_g(p) ≡ 1; take(take(p; HC_V); ["vol"; "heftruck veld"; "heftruck paal"]); N_cp(p))
 MX_V = []
 MY_V = []
 MXY_V = []
 #for p = 1 : n_pt
 #for c = 1 : 6
 #if p ≡ 10
-MX_V = concat(MX_V; [m_r(c_n(c); "mx"; p)])
-MY_V = concat(MY_V; [m_r(c_n(c); "my"; p)])
-MXY_V = concat(MXY_V; [m_r(c_n(c); "mxy"; p)])
+MX_V = concat(MX_V; [m_r(c_np(c; p); "mx"; p)])
+MY_V = concat(MY_V; [m_r(c_np(c; p); "my"; p)])
+MXY_V = concat(MXY_V; [m_r(c_np(c; p); "mxy"; p)])
 #else
-MX_V = concat(MX_V; [m_0(c_n(c); "mx"; p)])
-MY_V = concat(MY_V; [m_0(c_n(c); "my"; p)])
-MXY_V = concat(MXY_V; [m_0(c_n(c); "mxy"; p)])
+MX_V = concat(MX_V; [m_0(c_np(c; p); "mx"; p)])
+MY_V = concat(MY_V; [m_0(c_np(c; p); "my"; p)])
+MXY_V = concat(MXY_V; [m_0(c_np(c; p); "mxy"; p)])
 #end if
 #loop
 #loop
@@ -819,10 +930,10 @@ g_pt(p; j) = if(j ≡ 1; take(p; G1_V); if(j ≡ 2; take(p; G2_V); if(j ≡ 3; t
 '<tr><th style="text-align:left; padding:1px 3px;">Punt</th><th style="text-align:right; padding:1px 3px; white-space:nowrap;">t</th><th style="text-align:left; padding:1px 3px;">comb.</th><th style="text-align:right; padding:1px 3px; white-space:nowrap;">m<sub>x</sub></th><th style="text-align:right; padding:1px 3px; white-space:nowrap;">m<sub>y</sub></th><th style="text-align:right; padding:1px 3px; white-space:nowrap;">m<sub>xy</sub></th><th colspan="4" style="text-align:center; padding:1px 3px;">A<sub>s</sub> nodig/aanwezig [mm²/m]</th><th style="text-align:right; padding:1px 3px; white-space:nowrap;">UC</th><th style="text-align:right; padding:1px 3px; white-space:nowrap;">UC</th></tr>
 '<tr style="border-bottom:1.5px solid #374151; color:#6b7280;"><td></td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">[mm]</td><td></td><td colspan="3" style="text-align:center; padding:0 3px;">[kNm/m]</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">onder x</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">onder y</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">boven x</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">boven y</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">staal</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">beton</td></tr>
 #for p = 1 : n_pt
-'<tr style="border-bottom:1px solid #e5e7eb;"><td style="text-align:left; padding:1px 3px;">'p' 'take(p; N_pt)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'t_pt(p)/mm''w_pt(p)'</td><td style="text-align:left; padding:1px 3px;">'take(c_g(p); N_c)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(mx_pt(p; c_g(p))/kN; 1)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(my_pt(p; c_g(p))/kN; 1)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(mxy_pt(p; c_g(p))/kN; 1)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(g_pt(p; 1))'/'round(A_3(p; 1)/mm^2)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(g_pt(p; 2))'/'round(A_3(p; 2)/mm^2)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(g_pt(p; 3))'/'round(A_3(p; 3)/mm^2)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(g_pt(p; 4))'/'round(A_3(p; 4)/mm^2)'</td><td style="text-align:right; padding:1px 3px; font-weight:700; color:'kleur(US_pt(p))'">'round(US_pt(p); 2)'</td><td style="text-align:right; padding:1px 3px; color:'kleur(UB_pt(p))'">'round(UB_pt(p); 2)'</td></tr>
+'<tr style="border-bottom:1px solid #e5e7eb;"><td style="text-align:left; padding:1px 3px;">'p' 'take(p; N_pt)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'t_pt(p)/mm''w_pt(p)'</td><td style="text-align:left; padding:1px 3px;">'N_cp(p)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(mx_pt(p; c_g(p))/kN; 1)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(my_pt(p; c_g(p))/kN; 1)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(mxy_pt(p; c_g(p))/kN; 1)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(g_pt(p; 1))'/'round(A_3(p; 1)/mm^2)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(g_pt(p; 2))'/'round(A_3(p; 2)/mm^2)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(g_pt(p; 3))'/'round(A_3(p; 3)/mm^2)'</td><td style="text-align:right; padding:1px 3px; white-space:nowrap;">'round(g_pt(p; 4))'/'round(A_3(p; 4)/mm^2)'</td><td style="text-align:right; padding:1px 3px; font-weight:700; color:'kleur(US_pt(p))'">'round(US_pt(p); 2)'</td><td style="text-align:right; padding:1px 3px; color:'kleur(UB_pt(p))'">'round(UB_pt(p); 2)'</td></tr>
 #loop
 '</table>
-'<i class="ook-afdruk">Momenten van de maatgevende UGT-combinatie per punt (vol, schaakbord 1 of 2); A<sub>s</sub> nodig is het grootste over de drie. Buitenlagen van 2·a om het hart van de netten, arm z = t − a<sub>onder</sub> − a<sub>boven</sub>, per laag bijlage F met m<sub>xy</sub>; beton tegen f<sub>cd</sub> of, gescheurd, 0,6·ν′·f<sub>cd</sub>. Deeltoets: zonder dwarskracht, pons, verankering en detaillering.</i>
+'<i class="ook-afdruk">Momenten van de maatgevende UGT-combinatie per punt (vol, schaakbord 1 of 2; met een heftruck in plaats van vol de zwaarste van vol en de twee standen van de heftruck); A<sub>s</sub> nodig is het grootste over de drie. Buitenlagen van 2·a om het hart van de netten, arm z = t − a<sub>onder</sub> − a<sub>boven</sub>, per laag bijlage F met m<sub>xy</sub>; beton tegen f<sub>cd</sub> of, gescheurd, 0,6·ν′·f<sub>cd</sub>. Deeltoets: zonder dwarskracht, pons, verankering en detaillering.</i>
 #hide
 p_u = if(punt_uit ≡ 0; p_max; min(punt_uit; n_pt))
 k_u = 6*(p_u - 1) + c_g(p_u)
@@ -833,7 +944,7 @@ s_u = if(max(take(k_u; G_1); take(k_u; G_2)) ≥ max(take(k_u; G_3); take(k_u; G
 'nx + nxy²/|ny| (F.5 tot en met F.7); anders is er geen wapening nodig.
 n_F(nx; ny; nxy) = max(0 kN/m; if(max(-nx; -ny) ≤ abs(nxy); nx + abs(nxy); if(-ny > -nx; nx + nxy^2/(-ny); 0 kN/m)))
 #pre
-'<b>Punt 'p_u': 'take(p_u; N_pt)'</b>, op x = 'round(X_pt(p_u)/m; 3)' m en y = 'round(Y_pt(p_u)/m; 3)' m, dikte 't_pt(p_u)/mm' mm; de maatgevende UGT-combinatie is 'take(c_g(p_u); N_c)'.
+'<b>Punt 'p_u': 'take(p_u; N_pt)'</b>, op x = 'round(X_pt(p_u)/m; 3)' m en y = 'round(Y_pt(p_u)/m; 3)' m, dikte 't_pt(p_u)/mm' mm; de maatgevende UGT-combinatie is 'N_cp(p_u)'.
 m_xu = mx_pt(p_u; c_g(p_u))', m<sub>x</sub> uit het FEM-model (trek onder is positief)'
 m_yu = my_pt(p_u; c_g(p_u))', m<sub>y</sub>'
 m_xyu = mxy_pt(p_u; c_g(p_u))', m<sub>xy</sub>'
@@ -1053,6 +1164,10 @@ n_kx = floor((b_k/2 - c_nom)/s_o)
 n_sx = floor((b_s/2 - c_nom - ø_bs)/s_bs)
 z_s = -t_sd + c_nom + ø_bs/2
 z_k = -t_kd + c_nom + ø_o/2
+'De staven onder in de ponskop gaan aan beide uiteinden omhoog tot tegen het net boven (U-staaf); de y-staven een staaf binnen de x-staven.
+z_kb = z_b2 - ø_b/2 - ø_o/2
+e_kx = b_k/2 - c_nom
+e_ky = b_k/2 - c_nom - ø_o
 s_st = 1 m
 n_st = floor(v_1/s_st + 0.5)
 n_zz = floor(L_x/(0.3 m))
@@ -1137,8 +1252,12 @@ buis {{(k + 0.5)*s_bb}} {{-l_by/2}} {{z_b2}} {{(k + 0.5)*s_bb}} {{l_by/2}} {{z_b
 // onder in de ponskop een net, onder in de stroken de bijleg
 #if kop ≡ 1
 #for k = -n_kx : n_kx
-buis {{-b_k/2 + c_nom}} {{k*s_o}} {{z_k}} {{b_k/2 - c_nom}} {{k*s_o}} {{z_k}} {{ø_o}} #2563eb
-buis {{k*s_o}} {{-b_k/2 + c_nom}} {{z_k + ø_o}} {{k*s_o}} {{b_k/2 - c_nom}} {{z_k + ø_o}} {{ø_o}} #2563eb
+buis {{-e_kx}} {{k*s_o}} {{z_k}} {{e_kx}} {{k*s_o}} {{z_k}} {{ø_o}} #2563eb
+buis {{-e_kx}} {{k*s_o}} {{z_k}} {{-e_kx}} {{k*s_o}} {{z_kb}} {{ø_o}} #2563eb
+buis {{e_kx}} {{k*s_o}} {{z_k}} {{e_kx}} {{k*s_o}} {{z_kb}} {{ø_o}} #2563eb
+buis {{k*s_o}} {{-e_ky}} {{z_k + ø_o}} {{k*s_o}} {{e_ky}} {{z_k + ø_o}} {{ø_o}} #2563eb
+buis {{k*s_o}} {{-e_ky}} {{z_k + ø_o}} {{k*s_o}} {{-e_ky}} {{z_kb}} {{ø_o}} #2563eb
+buis {{k*s_o}} {{e_ky}} {{z_k + ø_o}} {{k*s_o}} {{e_ky}} {{z_kb}} {{ø_o}} #2563eb
 #loop
 #end if
 #if st_x ≡ 1
@@ -1183,6 +1302,116 @@ buis {{r_pw(jj)*cos(k*2*π/n_rr)}} {{r_pw(jj)*sin(k*2*π/n_rr)}} {{-c_nom - 0.6*
 '<span style="color:#0f766e">■</span> ponswapening: 'n_rr' deuvelrails Ø'ø_pw/mm' met 'n_p' deuvels, de eerste op 0,5·d van de paalkop, dan om de 0,75·d (d = 'round(d_pw/mm)' mm)
 #end if
 '<i>De wapening rond een binnenpaal, een veld groot, met de beton als omtrek; de netten lopen door over de hele vloer. Draai het beeld met de muis.</i><span class="alleen-scherm"></span>
+#post
+#if gerekend ≡ 1
+#hide
+'Doorsnede A–A door de binnenpaal, in x, een veld breed: 1 m is ds_s px; u langs x vanuit de paal, z omhoog vanaf de bovenkant.
+ds_s = 600/(L_x/(1 m))
+ds_x0 = 66
+ds_y0 = 40
+DS_X(u) = ds_x0 + (u + L_x/2)/(1 m)*ds_s
+DS_Y(z) = ds_y0 - z/(1 m)*ds_s
+DS_r(ø) = max(1.7; ø/(1 m)*ds_s/2)
+DS_w(ø) = max(1.6; ø/(1 m)*ds_s)
+'De omtrek van het beton langs de snede: de vloer (of een strook langs x), en waar de snede een ponskop of een dwarse strook kruist dieper.
+ds_t0 = if(st_x ≡ 1; t_sd; h)
+ds_e1 = kop*b_k/2
+ds_e2 = st_y*b_s/2
+ds_eb = max(ds_e1; ds_e2)
+ds_ea = if(min(ds_e1; ds_e2) > 0 m; min(ds_e1; ds_e2); ds_eb)
+ds_tb = t_loc(ds_eb; 0 m)
+ds_ta = t_loc(ds_ea; 0 m)
+ds_zp = -t_p - 0.45 m
+ds_ym = DS_Y(-ds_t0/2)
+ds_H = DS_Y(ds_zp) + 46
+ds_Lx = DS_X(L_x/2) + 18
+ds_W = ds_Lx + 210
+#show
+'<svg class="dxf" viewbox="0 0 'ds_W' 'ds_H'" xmlns="http://www.w3.org/2000/svg" style="font-size:10px; width:100%; max-width:'ds_W'px;">
+'  <text x="8" y="12" style="fill:#64748b">Doorsnede A–A door de binnenpaal (x-richting), een veld breed</text>
+'  <path d="M 'DS_X(-L_x/2)' 'DS_Y(0 m)' L 'DS_X(L_x/2)' 'DS_Y(0 m)' L 'DS_X(L_x/2)' 'DS_Y(-ds_t0)' L 'DS_X(ds_eb)' 'DS_Y(-ds_t0)' L 'DS_X(ds_eb)' 'DS_Y(-ds_tb)' L 'DS_X(ds_ea)' 'DS_Y(-ds_tb)' L 'DS_X(ds_ea)' 'DS_Y(-ds_ta)' L 'DS_X(-ds_ea)' 'DS_Y(-ds_ta)' L 'DS_X(-ds_ea)' 'DS_Y(-ds_tb)' L 'DS_X(-ds_eb)' 'DS_Y(-ds_tb)' L 'DS_X(-ds_eb)' 'DS_Y(-ds_t0)' L 'DS_X(-L_x/2)' 'DS_Y(-ds_t0)' Z" style="fill:#e2e8f0; stroke:none"/>
+'  <line x1="'DS_X(-L_x/2)'" y1="'DS_Y(0 m)'" x2="'DS_X(L_x/2)'" y2="'DS_Y(0 m)'" style="stroke:#334155; stroke-width:1.2"/>
+'  <path d="M 'DS_X(L_x/2)' 'DS_Y(-ds_t0)' L 'DS_X(ds_eb)' 'DS_Y(-ds_t0)' L 'DS_X(ds_eb)' 'DS_Y(-ds_tb)' L 'DS_X(ds_ea)' 'DS_Y(-ds_tb)' L 'DS_X(ds_ea)' 'DS_Y(-ds_ta)' L 'DS_X(-ds_ea)' 'DS_Y(-ds_ta)' L 'DS_X(-ds_ea)' 'DS_Y(-ds_tb)' L 'DS_X(-ds_eb)' 'DS_Y(-ds_tb)' L 'DS_X(-ds_eb)' 'DS_Y(-ds_t0)' L 'DS_X(-L_x/2)' 'DS_Y(-ds_t0)'" style="fill:none; stroke:#334155; stroke-width:1.2; stroke-linejoin:round"/>
+'  <path d="M 'DS_X(-L_x/2)' 'DS_Y(0 m) - 10' L 'DS_X(-L_x/2)' 'ds_ym - 9' L 'DS_X(-L_x/2) + 8' 'ds_ym - 4' L 'DS_X(-L_x/2) - 8' 'ds_ym + 4' L 'DS_X(-L_x/2)' 'ds_ym + 9' L 'DS_X(-L_x/2)' 'DS_Y(-ds_t0) + 10'" style="fill:none; stroke:#334155; stroke-width:0.9; stroke-linejoin:round"/>
+'  <path d="M 'DS_X(L_x/2)' 'DS_Y(0 m) - 10' L 'DS_X(L_x/2)' 'ds_ym - 9' L 'DS_X(L_x/2) + 8' 'ds_ym - 4' L 'DS_X(L_x/2) - 8' 'ds_ym + 4' L 'DS_X(L_x/2)' 'ds_ym + 9' L 'DS_X(L_x/2)' 'DS_Y(-ds_t0) + 10'" style="fill:none; stroke:#334155; stroke-width:0.9; stroke-linejoin:round"/>
+'  <rect x="'DS_X(-d_kop/2)'" y="'DS_Y(-t_p)'" width="'d_kop/(1 m)*ds_s'" height="'(-t_p - ds_zp)/(1 m)*ds_s'" style="fill:#cbd5e1; stroke:none"/>
+'  <line x1="'DS_X(-d_kop/2)'" y1="'DS_Y(-t_p)'" x2="'DS_X(-d_kop/2)'" y2="'DS_Y(ds_zp)'" style="stroke:#334155; stroke-width:1.2"/>
+'  <line x1="'DS_X(d_kop/2)'" y1="'DS_Y(-t_p)'" x2="'DS_X(d_kop/2)'" y2="'DS_Y(ds_zp)'" style="stroke:#334155; stroke-width:1.2"/>
+'  <path d="M 'DS_X(-d_kop/2) - 6' 'DS_Y(ds_zp)' L 'DS_X(-d_kop/4)' 'DS_Y(ds_zp) - 5' L 'DS_X(d_kop/4)' 'DS_Y(ds_zp) + 5' L 'DS_X(d_kop/2) + 6' 'DS_Y(ds_zp)'" style="fill:none; stroke:#334155; stroke-width:1"/>
+'  <text x="'DS_X(d_kop/2) + 6'" y="'DS_Y(ds_zp) + 16'" style="fill:#334155">'p_naam', paalkop Ø'round(d_kop/mm)'</text>
+'  <line x1="'DS_X(0 m)'" y1="'ds_y0 - 22'" x2="'DS_X(0 m)'" y2="'DS_Y(ds_zp) + 8'" style="stroke:#94a3b8; stroke-width:0.6; stroke-dasharray:8 3 2 3"/>
+// net onder: de x-staven in de snede, de y-staven erop als stip
+'  <line x1="'DS_X(-L_x/2)'" y1="'DS_Y(z_o1)'" x2="'DS_X(L_x/2)'" y2="'DS_Y(z_o1)'" style="stroke:#2563eb; stroke-width:'DS_w(ø_o)'"/>
+#for k = -n_oy : n_oy
+'  <circle cx="'DS_X(k*s_o)'" cy="'DS_Y(z_o2)'" r="'DS_r(ø_o)'" style="fill:#2563eb"/>
+#loop
+// net boven, en de bijleg boven over de kolomstrook
+'  <line x1="'DS_X(-L_x/2)'" y1="'DS_Y(z_b1)'" x2="'DS_X(L_x/2)'" y2="'DS_Y(z_b1)'" style="stroke:#dc2626; stroke-width:'DS_w(ø_b)'"/>
+#for k = -n_by : n_by
+'  <circle cx="'DS_X(k*s_b)'" cy="'DS_Y(z_b2)'" r="'DS_r(ø_b)'" style="fill:#dc2626"/>
+#loop
+'  <line x1="'DS_X(-l_bx/2)'" y1="'DS_Y(z_b1) + DS_w(ø_b) + 0.6'" x2="'DS_X(l_bx/2)'" y2="'DS_Y(z_b1) + DS_w(ø_b) + 0.6'" style="stroke:#d97706; stroke-width:'DS_w(ø_bb)'"/>
+#for k = -n_jy - 1 : n_jy
+'  <circle cx="'DS_X((k + 0.5)*s_bb)'" cy="'DS_Y(z_b2)'" r="'DS_r(ø_bb)'" style="fill:#d97706"/>
+#loop
+#if kop ≡ 1
+// onder in de ponskop een net
+'  <path d="M 'DS_X(-e_kx)' 'DS_Y(z_kb)' L 'DS_X(-e_kx)' 'DS_Y(z_k)' L 'DS_X(e_kx)' 'DS_Y(z_k)' L 'DS_X(e_kx)' 'DS_Y(z_kb)'" style="fill:none; stroke:#2563eb; stroke-width:'DS_w(ø_o)'; stroke-linejoin:round"/>
+#for k = -n_kx : n_kx
+'  <circle cx="'DS_X(k*s_o)'" cy="'DS_Y(z_k + ø_o)'" r="'DS_r(ø_o)'" style="fill:#2563eb"/>
+#loop
+#end if
+#if st_x ≡ 1
+'  <line x1="'DS_X(-L_x/2)'" y1="'DS_Y(z_s)'" x2="'DS_X(L_x/2)'" y2="'DS_Y(z_s)'" style="stroke:#7c3aed; stroke-width:'DS_w(ø_bs)'"/>
+#end if
+#if st_y ≡ 1
+#for k = -n_sx : n_sx
+'  <circle cx="'DS_X(k*s_bs)'" cy="'DS_Y(z_s + st_x*ø_bs)'" r="'DS_r(ø_bs)'" style="fill:#7c3aed"/>
+#loop
+#end if
+#if ponswap ≡ 1
+// ponswapening: de deuvels van de rails in x, aan weerszijden van de paal
+#for jj = 0 : n_p - 1
+'  <line x1="'DS_X(r_pw(jj))'" y1="'DS_Y(-t_loc(r_pw(jj); 0 m) + c_nom)'" x2="'DS_X(r_pw(jj))'" y2="'DS_Y(-c_nom)'" style="stroke:#0f766e; stroke-width:'DS_w(ø_pw)'"/><line x1="'DS_X(-r_pw(jj))'" y1="'DS_Y(-t_loc(r_pw(jj); 0 m) + c_nom)'" x2="'DS_X(-r_pw(jj))'" y2="'DS_Y(-c_nom)'" style="stroke:#0f766e; stroke-width:'DS_w(ø_pw)'"/>
+'  <line x1="'DS_X(r_pw(jj)) - 3*DS_r(ø_pw)'" y1="'DS_Y(-c_nom)'" x2="'DS_X(r_pw(jj)) + 3*DS_r(ø_pw)'" y2="'DS_Y(-c_nom)'" style="stroke:#0f766e; stroke-width:1.4"/><line x1="'DS_X(-r_pw(jj)) - 3*DS_r(ø_pw)'" y1="'DS_Y(-c_nom)'" x2="'DS_X(-r_pw(jj)) + 3*DS_r(ø_pw)'" y2="'DS_Y(-c_nom)'" style="stroke:#0f766e; stroke-width:1.4"/>
+'  <line x1="'DS_X(r_pw(jj)) - 3*DS_r(ø_pw)'" y1="'DS_Y(-t_loc(r_pw(jj); 0 m) + c_nom)'" x2="'DS_X(r_pw(jj)) + 3*DS_r(ø_pw)'" y2="'DS_Y(-t_loc(r_pw(jj); 0 m) + c_nom)'" style="stroke:#0f766e; stroke-width:2"/><line x1="'DS_X(-r_pw(jj)) - 3*DS_r(ø_pw)'" y1="'DS_Y(-t_loc(r_pw(jj); 0 m) + c_nom)'" x2="'DS_X(-r_pw(jj)) + 3*DS_r(ø_pw)'" y2="'DS_Y(-t_loc(r_pw(jj); 0 m) + c_nom)'" style="stroke:#0f766e; stroke-width:2"/>
+#loop
+#end if
+// maten: de lengte van de bijleg boven, de dikte, en de ponskop
+'  <line x1="'DS_X(-l_bx/2)'" y1="'ds_y0 - 12'" x2="'DS_X(l_bx/2)'" y2="'ds_y0 - 12'" style="stroke:#d97706; stroke-width:0.8"/><line x1="'DS_X(-l_bx/2)'" y1="'ds_y0 - 16'" x2="'DS_X(-l_bx/2)'" y2="'ds_y0 - 8'" style="stroke:#d97706; stroke-width:0.8"/><line x1="'DS_X(l_bx/2)'" y1="'ds_y0 - 16'" x2="'DS_X(l_bx/2)'" y2="'ds_y0 - 8'" style="stroke:#d97706; stroke-width:0.8"/>
+'  <text x="'DS_X(l_bx/4)'" y="'ds_y0 - 15'" text-anchor="middle" style="fill:#92400e">bijleg l = 'round(l_bx/mm)' mm</text>
+'  <line x1="'ds_x0 - 24'" y1="'DS_Y(0 m)'" x2="'ds_x0 - 24'" y2="'DS_Y(-ds_t0)'" style="stroke:#1E40AF; stroke-width:0.8"/><line x1="'ds_x0 - 28'" y1="'DS_Y(0 m)'" x2="'ds_x0 - 20'" y2="'DS_Y(0 m)'" style="stroke:#1E40AF; stroke-width:0.8"/><line x1="'ds_x0 - 28'" y1="'DS_Y(-ds_t0)'" x2="'ds_x0 - 20'" y2="'DS_Y(-ds_t0)'" style="stroke:#1E40AF; stroke-width:0.8"/>
+'  <text x="'ds_x0 - 28'" y="'DS_Y(-ds_t0/2) + 3'" text-anchor="end" style="fill:#1E40AF; font-weight:700">'round(ds_t0/mm)'</text>
+#if t_p > ds_t0
+'  <line x1="'DS_X(-L_x/2 + 0.12 m)'" y1="'DS_Y(-t_p)'" x2="'DS_X(-ds_ea) - 4'" y2="'DS_Y(-t_p)'" style="stroke:#94a3b8; stroke-width:0.6; stroke-dasharray:3 2"/>
+'  <line x1="'DS_X(-L_x/2 + 0.12 m)'" y1="'DS_Y(0 m)'" x2="'DS_X(-L_x/2 + 0.12 m)'" y2="'DS_Y(-t_p)'" style="stroke:#1E40AF; stroke-width:0.8"/>
+'  <text x="'DS_X(-L_x/2 + 0.12 m) + 4'" y="'DS_Y(-t_p) + 12'" style="fill:#1E40AF; font-weight:700">'round(t_p/mm)'</text>
+#end if
+#if kop ≡ 1
+'  <line x1="'DS_X(-b_k/2)'" y1="'DS_Y(-t_kd) + 14'" x2="'DS_X(b_k/2)'" y2="'DS_Y(-t_kd) + 14'" style="stroke:#1E40AF; stroke-width:0.8"/><line x1="'DS_X(-b_k/2)'" y1="'DS_Y(-t_kd) + 10'" x2="'DS_X(-b_k/2)'" y2="'DS_Y(-t_kd) + 18'" style="stroke:#1E40AF; stroke-width:0.8"/><line x1="'DS_X(b_k/2)'" y1="'DS_Y(-t_kd) + 10'" x2="'DS_X(b_k/2)'" y2="'DS_Y(-t_kd) + 18'" style="stroke:#1E40AF; stroke-width:0.8"/>
+'  <text x="'DS_X(-b_k/2) - 4'" y="'DS_Y(-t_kd) + 17'" text-anchor="end" style="fill:#1E40AF; font-weight:700">ponskop 'round(b_k/mm)'</text>
+#end if
+// legenda
+'  <rect x="'ds_Lx'" y="'ds_y0 - 6'" width="10" height="4" style="fill:#dc2626"/><text x="'ds_Lx + 14'" y="'ds_y0'" style="fill:#334155">net boven Ø'ø_b/mm'-'s_b/mm'</text>
+'  <rect x="'ds_Lx'" y="'ds_y0 + 8'" width="10" height="4" style="fill:#d97706"/><text x="'ds_Lx + 14'" y="'ds_y0 + 14'" style="fill:#334155">bijleg boven Ø'ø_bb/mm'-'s_bb/mm'</text>
+'  <rect x="'ds_Lx'" y="'ds_y0 + 22'" width="10" height="4" style="fill:#2563eb"/><text x="'ds_Lx + 14'" y="'ds_y0 + 28'" style="fill:#334155">net onder Ø'ø_o/mm'-'s_o/mm'</text>
+#if kop ≡ 1
+'  <text x="'ds_Lx + 14'" y="'ds_y0 + 42'" style="fill:#334155">en in de ponskop, opgezet tot boven</text>
+#end if
+#if st_x + st_y > 0
+'  <rect x="'ds_Lx'" y="'ds_y0 + 50'" width="10" height="4" style="fill:#7c3aed"/><text x="'ds_Lx + 14'" y="'ds_y0 + 56'" style="fill:#334155">bijleg onder in de strook Ø'ø_bs/mm'-'s_bs/mm'</text>
+#end if
+#if ponswap ≡ 1
+'  <rect x="'ds_Lx'" y="'ds_y0 + 78'" width="10" height="4" style="fill:#0f766e"/><text x="'ds_Lx + 14'" y="'ds_y0 + 84'" style="fill:#334155">ponswapening, Ø'ø_pw/mm'</text>
+#end if
+'  <circle cx="'ds_Lx + 5'" cy="'ds_y0 + 96'" r="2.2" style="fill:#475569"/><text x="'ds_Lx + 14'" y="'ds_y0 + 100'" style="fill:#64748b">staaf dwars op de snede</text>
+'  <rect x="'ds_Lx'" y="'ds_y0 + 108'" width="10" height="2" style="fill:#475569"/><text x="'ds_Lx + 14'" y="'ds_y0 + 112'" style="fill:#64748b">staaf in de snede</text>
+'  <text x="'ds_Lx'" y="'ds_y0 + 128'" style="fill:#64748b">dekking 'round(c_nom/mm)' mm</text>
+'</svg>'
+'<i class="ook-afdruk">Doorsnede A–A door de binnenpaal in x, op schaal; de staven dwars op de snede zijn stippen. De bijleg boven ligt tussen de staven van het net.</i>
+#else
+'De doorsnede met de wapening volgt zodra de vloer gerekend is: de lengte van de bijleg boven de palen komt uit de krachtsverdeling.
+#end if
 #pre
 '<a id="vop-zones"></a><span class="alleen-scherm"></span>
 # Momenten per zone (ter vergelijking)
@@ -1215,6 +1444,36 @@ buis {{r_pw(jj)*cos(k*2*π/n_rr)}} {{r_pw(jj)*sin(k*2*π/n_rr)}} {{-c_nom - 0.6*
 '<b style="color:#b91c1c">Nog niet gerekend.</b> De momenten, de wapening per zone, de bijleg en de paalreacties volgen uit Open FEM Studio en staan hier zodra het antwoord er is. Zonder antwoord staan ze er niet: er is geen terugval op een andere rekenkern.
 #end if
 
+'<a id="vop-stroken"></a><span class="alleen-scherm"></span>
+@select strookbeeld "Momentverdeling over de stroken"
+  niet tonen = 0
+  tonen = 1
+@end
+#if strookbeeld ≡ 1
+#if gerekend ≡ 1
+# Momentverdeling over de stroken
+
+#hide
+'De omhullende over de UGT-combinaties (met de heftruck als die er is): het grootste veldmoment en het grootste steunmoment.
+ks_U = if(heftruck ≥ 1; "UGT_vol|UGT_sb1|UGT_sb2|UGT_ht1|UGT_ht2"; "UGT_vol|UGT_sb1|UGT_sb2")
+'Over twee velden breed, met de paalrij van de binnenpaal in het eerste veld: kolomstrook (een kwart veld aan weerszijden
+'van een paalrij), middenstrook ertussen, en de kolomstrook van de volgende paalrij.
+ks_g(r) = [L_b(r)/4; 3*L_b(r)/4; 5*L_b(r)/4; 7*L_b(r)/4]
+ks_1 = fem_lijn(vloer; concat("max:"; ks_U); "mx"; s_m(1); b_0(1) - L_y/2; s_m(1); b_0(1) + 3*L_y/2; ks_g(1))
+ks_2 = fem_lijn(vloer; concat("min:"; ks_U); "mx"; s_0(1); b_0(1) - L_y/2; s_0(1); b_0(1) + 3*L_y/2; ks_g(1))
+ks_3 = fem_lijn(vloer; concat("max:"; ks_U); "my"; b_0(2) - L_x/2; s_m(2); b_0(2) + 3*L_x/2; s_m(2); ks_g(2))
+ks_4 = fem_lijn(vloer; concat("min:"; ks_U); "my"; b_0(2) - L_x/2; s_0(2); b_0(2) + 3*L_x/2; s_0(2); ks_g(2))
+#show
+'<i class="ook-afdruk">Het moment over de breedte, dwars op de wapening, over twee velden: in het midden van het binnenveld (het veldmoment, de grootste over de UGT-combinaties) en op de lijn door de binnenpaal (het steunmoment, de kleinste). De grijze vlakken zijn afwisselend kolomstrook (een kwart veld aan weerszijden van een paalrij) en middenstrook; gestippeld het gemiddelde per strook, het getal waarmee de wapening per zone getoetst wordt. De piek op de paal valt daarbuiten: die wordt apart begrensd (piekmoment boven de paal).</i>
+'<p class="ook-afdruk" style="margin:8px 0 2px; font-weight:700; break-after:avoid;">m<sub>x</sub>: veldmoment en steunmoment</p>
+'<div class="ook-afdruk">'ks_1'</div>
+'<div class="ook-afdruk">'ks_2'</div>
+'<p class="ook-afdruk" style="margin:8px 0 2px; font-weight:700; break-after:avoid;">m<sub>y</sub>: veldmoment en steunmoment</p>
+'<div class="ook-afdruk">'ks_3'</div>
+'<div class="ook-afdruk">'ks_4'</div>
+#end if
+#end if
+
 '<a id="vop-paal"></a><span class="alleen-scherm"></span>
 # Paalreactie
 
@@ -1239,6 +1498,98 @@ R_binnen', binnenpaal<span class="kolom-3"></span>'
 R_rand', randpaal<span class="kolom-3"></span>'
 R_hoek', hoekpaal<span class="kolom-3"></span>'
 R_paal = max(R_binnen; R_rand; R_hoek)', grootste paalreactie (rekenwaarde)<span class="kolom-2"></span><span class="alleen-scherm"></span>'
+#if paaltype ≡ 1
+@select paal "Paal, prefab beton (schacht)"
+  automatisch: de kleinste die de reactie draagt = 0
+  220 × 220 mm = 220
+  250 × 250 mm = 250
+  290 × 290 mm = 290
+  320 × 320 mm = 320
+  350 × 350 mm = 350
+  400 × 400 mm = 400
+  450 × 450 mm = 450
+@end
+#else
+#hide
+paal = 0
+#show
+#end if
+#if paaltype ≡ 2
+@select paal_v "Vibropaal, diameter van de buis (schacht)"
+  automatisch: de kleinste die de reactie draagt = 0
+  Ø 356 mm = 356
+  Ø 406 mm = 406
+  Ø 457 mm = 457
+  Ø 508 mm = 508
+  Ø 559 mm = 559
+  Ø 610 mm = 610
+@end
+#else
+#hide
+paal_v = 0
+#show
+#end if
+#if paaltype ≡ 3
+@select paal_s "Schroefpaal, diameter van de schacht"
+  automatisch: de kleinste die de reactie draagt = 0
+  Ø 300 mm = 300
+  Ø 350 mm = 350
+  Ø 400 mm = 400
+  Ø 450 mm = 450
+  Ø 500 mm = 500
+  Ø 550 mm = 550
+@end
+#else
+#hide
+paal_s = 0
+#show
+#end if
+#if paaltype ≡ 4
+@select paal_a "Boorpaal, diameter"
+  automatisch: de kleinste die de reactie draagt = 0
+  Ø 300 mm = 300
+  Ø 350 mm = 350
+  Ø 400 mm = 400
+  Ø 450 mm = 450
+  Ø 500 mm = 500
+  Ø 600 mm = 600
+@end
+#else
+#hide
+paal_a = 0
+#show
+#end if
+R_cd = ?{1200}*(kN)', paaldraagvermogen, rekenwaarde R<sub>c;d</sub> (uit het paalfunderingsadvies)<span class="kolom-2"></span>'
+#hide
+'Wat een prefab schacht als constructie-element draagt (indicatief, per maat); de kleinste die de reactie draagt.
+R_sch(b) = if(b ≤ 220; 550; if(b ≤ 250; 750; if(b ≤ 290; 1000; if(b ≤ 320; 1250; if(b ≤ 350; 1500; if(b ≤ 400; 1950; 2500))))))*kN
+b_auto = if(R_paal ≤ 550 kN; 220; if(R_paal ≤ 750 kN; 250; if(R_paal ≤ 1000 kN; 290; if(R_paal ≤ 1250 kN; 320; if(R_paal ≤ 1500 kN; 350; if(R_paal ≤ 1950 kN; 400; 450))))))
+b_p = if(paal ≡ 0; b_auto; paal)
+'Een paal die in de grond gevormd wordt: een schacht van ongewapend beton C25/30, α_cc,pl = 0,8 (12.3.1), k_f = 1,1
+'(2.4.2.5(2)) en de diameter verminderd volgens 2.3.4.2(2): d − 20 mm onder 400 mm, anders 0,95·d. De maten per type,
+'van klein naar groot; de kleinste die de reactie draagt.
+d_ef(d) = if(d < 400; d - 20; 0.95*d)*mm
+R_ro(d) = 0.8*25 N/mm^2/(1.5*1.1)*π*d_ef(d)^2/4 to kN
+D_k(k) = if(paaltype ≡ 2; take(k; [356; 406; 457; 508; 559; 610]); if(paaltype ≡ 3; take(k; [300; 350; 400; 450; 500; 550]); take(k; [300; 350; 400; 450; 500; 600])))
+d_auto = D_k(6)
+#for k = 1 : 6
+d_auto = if(R_ro(D_k(7 - k)) ≥ R_paal; D_k(7 - k); d_auto)
+#loop
+p_kz = if(paaltype ≡ 2; paal_v; if(paaltype ≡ 3; paal_s; paal_a))
+d_pl = if(paaltype ≡ 1; 0; if(p_kz ≡ 0; d_auto; p_kz))
+R_pl = if(paaltype ≡ 1; R_sch(b_p); R_ro(d_pl))
+R_plmax = if(paaltype ≡ 1; R_sch(450); R_ro(D_k(6)))
+#show
+#if paaltype ≡ 1
+b_p', schacht van de paal, mm<span class="alleen-scherm">: gekozen, of de kleinste die de grootste paalreactie draagt</span><span class="kolom-2"></span>'
+#else
+d_pl', diameter van de schacht, mm<span class="alleen-scherm">: gekozen, of de kleinste die de grootste paalreactie draagt</span><span class="kolom-2"></span>'
+#end if
+UC_Rcd = R_paal/R_cd', paalreactie tegen het draagvermogen van de paal<span class="kolom-2"></span>'
+UC_sch = R_paal/R_pl', paalreactie tegen wat de schacht draagt, R = 'round(R_pl/kN)' kN (indicatief)<span class="kolom-2"></span>'
+#if paaltype > 1
+'<details class="alleen-scherm" style="margin:2px 0 8px"><summary style="cursor:pointer; color:#64748b; font-size:0.9em">Toelichting: de schacht van een paal die in de grond gevormd wordt</summary><i>Wat de schacht draagt is het beton alleen: C25/30 ongewapend, f<sub>cd</sub> met α<sub>cc,pl</sub> = 0,8 (12.3.1) en γ<sub>c</sub> maal k<sub>f</sub> = 1,5 × 1,1 (2.4.2.5(2)), over een diameter die volgens 2.3.4.2(2) verminderd is voor de maatafwijking zonder buis: d − 20 mm onder 400 mm, anders 0,95·d. Indicatief: het draagvermogen in de grond (R<sub>c;d</sub>) komt uit het paalfunderingsadvies, en een wapeningskorf, een hogere sterkteklasse of een verbrede voet vallen buiten deze toets.</i></details><span class="alleen-scherm"></span>
+#end if
 #hide
 'Het piekmoment boven de binnenpaal telt mee, begrensd op een vijfde van de paalreactie
 '(per meter); dikte bij de paal: ponskop, strook of vloer.
@@ -1266,13 +1617,13 @@ m_wy = fem_strook(vloer; "UGT_ht1"; "my"; x_w1 - 0.5 m; y_w1; x_w1 + 0.5 m; y_w1
 'Pons onder het wiel (6.4): het belaste vlak c_w × c_w, de onderwapening trekt, β = 1,0 (geen moment), u_1 op 2d.
 d_w = d_o(h)
 ρ_w = min(a_o/d_w; 0.02)
-k_w = min(1 + sqrt(200 mm/d_w); 2)
+k_wh = min(1 + sqrt(200 mm/d_w); 2)
 V_wd = γ_Q*Q_wk
 u_w0 = 4*c_w
 u_w1 = 4*c_w + 2*π*2*d_w
 v_w0 = V_wd/(u_w0*d_w) to N/mm^2
 v_w1 = V_wd/(u_w1*d_w) to N/mm^2
-v_wR = max(0.18/γ_c*k_w*(100*ρ_w*f_ck/MPa)^(1/3)*MPa; 0.035*k_w^1.5*sqrt(f_ck/MPa)*MPa) to N/mm^2
+v_wR = max(0.18/γ_c*k_wh*(100*ρ_w*f_ck/MPa)^(1/3)*MPa; 0.035*k_wh^1.5*sqrt(f_ck/MPa)*MPa) to N/mm^2
 'v_Rd,max als bij de pons van de paal (6.4.5(3)).
 v_wRm = 0.4*0.6*(1 - f_ck/(250 N/mm^2))*f_cd to N/mm^2
 #show
@@ -1800,6 +2151,9 @@ alles = bool(gerekend*ger_3*ger_w*if(fnl_aan ≡ 1; ger_fnl; 1) ≡ 1)
 #else
 '<tr style="border-bottom:1px solid #e5e7eb;"><td style="padding:1px 8px;">Momenten per zone en pons</td><td style="text-align:right; padding:1px 8px;">–</td><td style="padding:1px 8px; color:#b91c1c; font-weight:700;">nog niet gerekend</td></tr>
 #end if
+#if gerekend ≡ 1
+'<tr style="border-bottom:1px solid #e5e7eb;"><td style="padding:1px 8px;">Paal: reactie tegen het draagvermogen en de schacht</td><td style="text-align:right; padding:1px 8px; font-weight:700; color:'kleur(max(UC_Rcd; UC_sch))'">'round(max(UC_Rcd; UC_sch); 2)'</td><td style="padding:1px 8px; color:'kleur(max(UC_Rcd; UC_sch))'">'oordeel(max(UC_Rcd; UC_sch))'</td></tr>
+#end if
 #if And(heftruck ≥ 1; gerekend ≡ 1)
 '<tr style="border-bottom:1px solid #e5e7eb;"><td style="padding:1px 8px;">Heftruck: veldmoment en pons onder het wiel</td><td style="text-align:right; padding:1px 8px; font-weight:700; color:'kleur(max(UC_hm; UC_hp0; UC_hp1))'">'round(max(UC_hm; UC_hp0; UC_hp1); 2)'</td><td style="padding:1px 8px; color:'kleur(max(UC_hm; UC_hp0; UC_hp1))'">'oordeel(max(UC_hm; UC_hp0; UC_hp1))'</td></tr>
 #end if
@@ -1823,8 +2177,12 @@ alles = bool(gerekend*ger_3*ger_w*if(fnl_aan ≡ 1; ger_fnl; 1) ≡ 1)
 '</table>
 #if alles ≡ 1
 #hide
-UC_ht = if(heftruck ≥ 1; max(UC_hm; UC_hp0; UC_hp1); 0)
-UC_max = max(UC_pt; UC_bt; UC_w; UC_o; UC_b; UC_pk; UC_p0; UC_pons; UC_Amin; UC_krimp; UC_fnl; UC_σs; UC_zf; UC_ht)
+#if heftruck ≥ 1
+UC_ht = max(UC_hm; UC_hp0; UC_hp1)
+#else
+UC_ht = 0
+#end if
+UC_max = max(UC_pt; UC_bt; UC_w; UC_o; UC_b; UC_pk; UC_p0; UC_pons; UC_Amin; UC_krimp; UC_fnl; UC_σs; UC_zf; UC_ht; UC_Rcd; UC_sch)
 #show
 UC_max', de grootste van de toetsen hierboven'
 #if UC_max ≤ 1
@@ -1836,3 +2194,76 @@ UC_max', de grootste van de toetsen hierboven'
 '<span class="oordeel" style="color: red"><b>Eindoordeel: niet getoetst</b></span>: de berekening door Open FEM Studio ontbreekt of is niet af.
 #end if
 '<span class="alleen-scherm">De wapening volgt uit de lineaire krachtsverdeling; met de controle fysisch niet-lineair ook het draagvermogen en de wapening per zone van de gescheurde vloer (zie het rekenmodel). </span>Buiten dit blad: stellingpoten en andere puntlasten, de horizontale krachten van een heftruck, dwarskracht buiten de pons, detaillering, vermoeiing, temperatuur, de paal zelf en de voegen.
+
+'<a id="vop-kosten"></a><span class="alleen-scherm"></span>
+# Kosten
+
+P_bet = ?{165}', beton, € per m³<span class="alleen-scherm">, geleverd en gestort</span><span class="kolom-4"></span>'
+P_vl = ?{11}', storten en afwerken, € per m²<span class="alleen-scherm">, verdichten, monolithisch afwerken en nabehandelen</span><span class="kolom-4"></span>'
+P_wap = ?{1.65}', wapening, € per kg<span class="alleen-scherm">, geleverd en gevlochten</span><span class="kolom-4"></span>'
+f_wap = ?{10}', toeslag op de wapening, %<span class="alleen-scherm">, voor overlappingen, stoelen en snijverlies</span><span class="kolom-4"></span>'
+L_paal = ?{18}*(m)', paallengte<span class="kolom-4"></span>'
+P_hei = ?{185}', aanbrengen en koppensnellen, € per paal<span class="alleen-scherm">: heien, trillen, schroeven of boren</span><span class="kolom-4"></span>'
+#if gerekend ≡ 1
+#hide
+'Per m² vloer, voor een binnenveld L_x bij L_y met één paal. Het beton: de vloer, plus wat de ponskop en de stroken
+'dikker zijn dan de vloer. Het staal: de netten in twee richtingen, de bijleg boven een half veld breed, de bijleg
+'onder in de stroken over de breedte van de strook.
+ρ_st = 7850 kg/m^3
+A_veld = L_x*L_y
+V_kop = if(kop ≡ 1; b_k^2*max(t_k - h; 0 mm); 0 m^3)
+V_str = b_s*max(t_s - h; 0 mm)*(st_x*L_x + st_y*L_y)
+t_bet = h + (V_kop + V_str)/A_veld
+V_bb = π*ø_bb^2/4/s_bb*(L_y/2*l_bx + L_x/2*l_by)
+V_bs = π*ø_bs^2/4/s_bs*b_s*(st_x*L_x + st_y*L_y)
+t_wap = 2*π*ø_o^2/4/s_o + 2*π*ø_b^2/4/s_b + (V_bb + V_bs)/A_veld
+'De paal: de paal van de paalreactie hierboven (gekozen of de kleinste die draagt), met de prijs per meter bij die maat.
+R_p = R_paal
+p_pf(b) = if(b ≡ 220; 26; if(b ≡ 250; 31; if(b ≡ 290; 39; if(b ≡ 320; 46; if(b ≡ 350; 54; if(b ≡ 400; 68; 85))))))
+p_vb(d) = if(d ≤ 356; 32; if(d ≤ 406; 38; if(d ≤ 457; 45; if(d ≤ 508; 53; if(d ≤ 559; 61; 70)))))
+p_sp(d) = if(d ≤ 300; 38; if(d ≤ 350; 44; if(d ≤ 400; 51; if(d ≤ 450; 59; if(d ≤ 500; 67; 76)))))
+p_bo(d) = if(d ≤ 300; 34; if(d ≤ 350; 40; if(d ≤ 400; 47; if(d ≤ 450; 55; if(d ≤ 500; 63; 80)))))
+p_m = if(paaltype ≡ 1; p_pf(b_p); if(paaltype ≡ 2; p_vb(d_pl); if(paaltype ≡ 3; p_sp(d_pl); p_bo(d_pl))))
+n_p = 1 m^2/A_veld
+#show
+m_wap = t_wap*(1 m^2)*ρ_st*(1 + f_wap/100) to kg', wapening per m² vloer<span class="alleen-scherm">: de staven maal hun doorsnede en 7850 kg/m³, met de toeslag</span><span class="kolom-2"></span>'
+R_p', paalbelasting<span class="alleen-scherm">: de grootste rekenwaarde van de paalreactie</span><span class="kolom-2"></span>'
+#if paaltype ≡ 1
+b_p', schacht van de prefab betonpaal, mm<span class="alleen-scherm">: zie de paalreactie</span><span class="kolom-2"></span>'
+#else
+d_pl', diameter van de schacht, mm<span class="alleen-scherm">: zie de paalreactie</span><span class="kolom-2"></span>'
+#end if
+P_paal = p_m*L_paal/(1 m)', paal, € per stuk<span class="alleen-scherm">: de prijs per meter bij deze schacht maal de paallengte</span><span class="kolom-2"></span>'
+n_1000 = 1000*n_p', palen per 1000 m² vloer<span class="kolom-2"></span>'
+#if paaltype ≡ 1
+#if R_p > 2500 kN
+'<span style="color:#b91c1c">De paalbelasting is groter dan een prefab paal van 450 mm draagt (2500 kN): kies een kleiner raster of een ander paaltype.</span>
+#end if
+#else
+#if R_p > R_plmax
+'<span style="color:#b91c1c">De paalbelasting is groter dan de schacht van de grootste 'p_naam' in de lijst draagt ('round(R_plmax/kN)' kN): kies een kleiner raster of een ander paaltype.</span>
+#end if
+#end if
+@kosten K "Vloer op palen, per m² vloer"
+  "Beton"; t_bet*(1 m^2); m^3; P_bet
+  "Storten en afwerken"; 1 m^2; m^2; P_vl
+  "Wapening"; m_wap; kg; P_wap
+  "Paal, geleverd"; n_p; st; P_paal
+  "Paal, aanbrengen en koppensnellen"; n_p; st; P_hei
+@end
+'<span class="alleen-scherm"><i>De begroting geldt voor een binnenveld met één paal en staat per m² vloer. Het beton is de vloer, plus wat een ponskop en de stroken dikker zijn; waar ze elkaar kruisen telt dat dubbel. De wapening is het net onder en het net boven in twee richtingen, de bijleg boven de paal en de bijleg onder in de stroken. Een prefab betonpaal: schacht 220 tot 550 kN, 250 tot 750 kN, 290 tot 1000 kN, 320 tot 1250 kN, 350 tot 1500 kN, 400 tot 1950 kN en 450 tot 2500 kN, voor 26, 31, 39, 46, 54, 68 en 85 € per meter. Een paal die in de grond gevormd wordt (vibro-, schroef- of boorpaal) draagt wat zijn schacht van ongewapend beton draagt (zie de paalreactie), voor 32 tot 80 € per meter naar type en diameter. Een groter raster vraagt minder palen, maar een zwaardere paal, meer wapening en eerder een dikkere vloer; de begroting weegt dat tegen elkaar af. De prijzen en de grenzen per schacht zijn richtwaarden: vul de prijzen van het werk in, en toets de paal zelf aan de sondering. Ponswapening, de bekisting van een ponskop, voegen, de vloerrand en het grondwerk zitten er niet in. Het totaal K is als doel te kiezen bij Optimaliseren in Varianten: de goedkoopste vloer die voldoet.</i></span>
+#else
+'De begroting volgt zodra de vloer gerekend is: de lengte van de bijleg boven de palen komt uit de krachtsverdeling.
+#end if
+
+'<a id="vop-ifc"></a><span class="alleen-scherm"></span>
+#pre
+@select ifc_geometrie "Voeg geometrie toe aan IFC"
+  nee = 0
+  ja = 1
+@end
+#if ifc_geometrie ≡ 1
+'<i>De vloerplaat, de ponskoppen en stroken, de palen, de netten en de bijleg gaan als elementen in de IFC van het project, met de belastingen, de toetsen, de krachtsverdeling en de paalreacties als eigenschappen. Het beeld hieronder is dat IFC-stuk.</i>
+@ifcx vloer-op-palen ifc=ja hoogte=360
+#end if
+#post

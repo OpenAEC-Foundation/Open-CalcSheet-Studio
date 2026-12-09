@@ -225,6 +225,15 @@ export function maakGeheugenProject(opties: GeheugenOpties): GeheugenProject {
         voegPdfToe: (naam: string, pdf: McpPdf) =>
           voegAchteraan({ id: nieuweId(), naam: vrijeNaam(s.exemplaren, naam, false), templateId: "pdf", source: "", waarden: {}, pdf } as Exemplaar),
         zetPdf: (id, pdf) => wijzig(() => ({ exemplaren: opBlad(id, (e) => ({ ...e, pdf }) as Exemplaar) })),
+        zetBeeld: (id, naam, beeld) =>
+          wijzig(() => ({
+            exemplaren: opBlad(id, (e) => {
+              const { [naam]: _oud, ...rest } = e.beelden ?? {};
+              const beelden = beeld ? { ...rest, [naam]: beeld } : rest;
+              const { beelden: _weg, ...zonder } = e;
+              return Object.keys(beelden).length ? { ...zonder, beelden } : zonder;
+            }),
+          })),
         voegEisenToe: (naam, eisen) =>
           voegAchteraan({ id: nieuweId(), naam: vrijeNaam(s.exemplaren, naam, false), templateId: "eisen", source: "", waarden: {}, eisen } as Exemplaar),
         zetEisen: (id, eisen) => wijzig(() => ({ exemplaren: opBlad(id, (e) => ({ ...e, eisen }) as Exemplaar) })),

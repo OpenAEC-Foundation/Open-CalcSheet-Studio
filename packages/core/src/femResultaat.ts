@@ -1,4 +1,4 @@
-import { femParen, femSteunknopen } from './femNet.js';
+import { femParen, femSteunknopen, type FemWeergaveLast } from './femNet.js';
 import type { FemRekenmodel, FemUitersten, FemUitkomstCompact, Punt3D } from './types.js';
 
 /**
@@ -47,9 +47,23 @@ export class FemModel {
   readonly naam: string;
   readonly m: FemRekenmodel;
   readonly sets = new Map<string, FemSet>();
+  /** De omhullenden die al gevraagd zijn (zie `set`), apart van de gevallen en combinaties. */
+  private readonly omhullenden = new Map<string, FemSet>();
   /** Per knoop: per plaat uit het blok de plek van het paar. */
   private readonly paar = new Map<number, Map<number, number>>();
   readonly steunknopen: number[];
+  /**
+   * Wat een `@fembeeld`-blok nodig heeft om beelden van dit model te vragen
+   * (femBeeldBlok.ts): de gevallen met de hash van hun invoer, en de factoren van de
+   * combinaties in de volgorde van de gevallen. Zet femBlok.ts als het model gerekend is.
+   */
+  beeldBron?: {
+    gevallen: string[];
+    hashes: string[];
+    combinaties: { naam: string; factoren: number[] }[];
+    /** Per geval de lasten zoals een beeld ze tekent (femNet.ts, femWeergaveLasten). */
+    weergave?: FemWeergaveLast[][];
+  };
   /** Per veer en per lijnsteun: [plek in de steunknopen, deel van de reactie]. */
   readonly verenDeel: [number, number][][];
   readonly lijnenDeel: [number, number][][];
@@ -120,10 +134,44 @@ export class FemModel {
     return `FEM-model ${this.naam}`;
   }
 
-  /** De set met deze naam; werpt met de namen die er wel zijn. */
+  /**
+   * De set met deze naam; werpt met de namen die er wel zijn. Een omhullende is ook een set:
+   * `max:UGT_1|UGT_2` (per knoop en grootheid de grootste; een komma mag ook), `min:…` (de kleinste) of
+   * `absmax:…` (de grootste in absolute waarde, met haar teken). Zonder namen na de dubbele
+   * punt: alle combinaties. De reacties volgen dezelfde regel.
+   */
   set(naam: string): FemSet {
-    const s = this.sets.get(naam);
+    const s = this.sets.get(naam) ?? this.omhullenden.get(naam) ?? this.omhullende(naam);
     if (!s) throw new Error(`het model ${this.naam} heeft geen geval of combinatie "${naam}" (wel: ${[...this.sets.keys()].join(', ')})`);
+    return s;
+  }
+
+  /** Een omhullende als set (zie `set`), één keer uitgerekend en daarna bewaard; anders undefined. */
+  private omhullende(naam: string): FemSet | undefined {
+    const m = /^(max|min|absmax):(.*)$/.exec(naam.trim());
+    if (!m) return undefined;
+    const soort = m[1] as 'max' | 'min' | 'absmax';
+    // Een komma wordt in de rekentaal een liggend streepje (V_b,0 is V_b_0); daarom ook | als scheiding.
+    const namen = m[2].split(/[,|]/).map((n) => n.trim()).filter(Boolean);
+    const lijst = namen.length ? namen : [...this.sets.values()].filter((x) => x.soort === 'combinatie').map((x) => x.naam);
+    const sets = lijst.map((n) => {
+      const x = this.sets.get(n);
+      if (!x) throw new Error(`het model ${this.naam} heeft geen geval of combinatie "${n}" voor de omhullende`);
+      return x;
+    });
+    if (sets.length === 0) throw new Error(`de omhullende ${naam} heeft geen combinaties`);
+    const kies = (a: number, b: number) => (soort === 'max' ? Math.max(a, b) : soort === 'min' ? Math.min(a, b) : Math.abs(b) > Math.abs(a) ? b : a);
+    const veld = (k: 'uz' | 'm' | 'R') => {
+      // u_z is omlaag negatief: de grootste doorbuiging is de kleinste u_z.
+      const draai = k === 'uz' && soort !== 'absmax' ? -1 : 1;
+      const uit = Float64Array.from(sets[0][k], (v) => v * draai);
+      for (const x of sets.slice(1)) for (let i = 0; i < uit.length; i++) uit[i] = kies(uit[i], x[k][i] * draai);
+      return draai === 1 ? uit : uit.map((v) => -v);
+    };
+    // In de titel van een beeld: bij meer dan twee combinaties de eerste en de laatste.
+    const naamLijst = lijst.length <= 2 ? lijst.join(', ') : `${lijst[0]} … ${lijst[lijst.length - 1]}`;
+    const s: FemSet = { naam: `${soort} ${naamLijst}`, soort: 'combinatie', uz: veld('uz'), m: veld('m'), R: veld('R') };
+    this.omhullenden.set(naam, s);
     return s;
   }
 
@@ -453,6 +501,144 @@ export function femSvg(model: FemModel, set: string, grootheid: string, breedte 
     + label(kMax, max, '#1e3a8a') + (kMin !== kMax ? label(kMin, min, g === 'w' ? '#475569' : '#991b1b') : '')
     + legenda + '</svg>';
 }
+
+/**
+ * De trajectoriën van de momenten: per vak de twee hoofdmomenten als kruisje in hun
+ * richting, de lengte naar de grootte en de kleur naar het teken (blauw trek onder, rood
+ * trek boven). m₁,₂ = (m_x + m_y)/2 ± √(((m_x − m_y)/2)² + m_xy²), de richting van m₁ onder
+ * θ = ½·atan2(2·m_xy, m_x − m_y) met de x-as. Per vak het gemiddelde van de vier knopen; bij
+ * een fijn raster één kruisje per groepje vakken, zodat het leesbaar blijft.
+ */
+export function femTrajectSvg(model: FemModel, set: string, breedte = 640, taal = 'nl'): string {
+  const s = model.set(set);
+  const m = model.m;
+  const k = kader(m, breedte, 26, 46);
+  const n = m.pl.length;
+  // Ongeveer 26 kruisjes over de grootste breedte.
+  const x0 = Math.min(...m.x), x1 = Math.max(...m.x), y0 = Math.min(...m.y), y1 = Math.max(...m.y);
+  const stap = Math.max(x1 - x0, y1 - y0) / 26;
+  const vakken = new Map<string, { x: number; y: number; mx: number; my: number; mxy: number; n: number }>();
+  for (let e = 0; e < n; e++) {
+    const kn = m.el.slice(4 * e, 4 * e + 4);
+    const p = m.pl[e];
+    let cx = 0, cy = 0, mx = 0, my = 0, mxy = 0;
+    for (const q of kn) {
+      cx += m.x[q] / 4; cy += m.y[q] / 4;
+      mx += model.knoopWaarde(s, 'mx', q, p) / 4;
+      my += model.knoopWaarde(s, 'my', q, p) / 4;
+      mxy += model.knoopWaarde(s, 'mxy', q, p) / 4;
+    }
+    if (![mx, my, mxy].every(Number.isFinite)) continue;
+    const sleutel = `${Math.floor((cx - x0) / stap)},${Math.floor((cy - y0) / stap)}`;
+    const v = vakken.get(sleutel) ?? { x: 0, y: 0, mx: 0, my: 0, mxy: 0, n: 0 };
+    v.x += cx; v.y += cy; v.mx += mx; v.my += my; v.mxy += mxy; v.n++;
+    vakken.set(sleutel, v);
+  }
+  const punten = [...vakken.values()].map((v) => {
+    const mx = v.mx / v.n, my = v.my / v.n, mxy = v.mxy / v.n;
+    const r = Math.sqrt(((mx - my) / 2) ** 2 + mxy ** 2);
+    return { x: v.x / v.n, y: v.y / v.n, m1: (mx + my) / 2 + r, m2: (mx + my) / 2 - r, t: 0.5 * Math.atan2(2 * mxy, mx - my) };
+  });
+  const grootste = Math.max(1e-9, ...punten.flatMap((p) => [Math.abs(p.m1), Math.abs(p.m2)]));
+  // De halve lengte van het langste streepje: net onder de helft van de afstand tussen twee kruisjes.
+  const half = 0.46 * stap * (k.px(x0 + 1) - k.px(x0));
+  const lijn = (p: { x: number; y: number }, hoek: number, waarde: number) => {
+    const l = half * Math.abs(waarde) / grootste;
+    if (l < 0.4) return '';
+    // y op papier omlaag: de hoek in het vlak wordt gespiegeld.
+    const dx = l * Math.cos(hoek), dy = -l * Math.sin(hoek);
+    const x = k.px(p.x), y = k.py(p.y);
+    return `<line x1="${f1(x - dx)}" y1="${f1(y - dy)}" x2="${f1(x + dx)}" y2="${f1(y + dy)}" stroke="${waarde >= 0 ? '#1d4ed8' : '#b91c1c'}" stroke-width="1.3" stroke-linecap="round"/>`;
+  };
+  const kruisjes = punten.map((p) => lijn(p, p.t, p.m1) + lijn(p, p.t + Math.PI / 2, p.m2)).join('');
+  const t = TRAJECT_TEKST[taal.split('-')[0]] ?? TRAJECT_TEKST.en;
+  // De legenda: de twee kleuren op één regel, de schaal eronder (ook in een smal beeld leesbaar).
+  const ly = k.hoogte - 26;
+  const x2 = Math.max(150, k.breedte * 0.45);
+  const legenda = `<line x1="20" y1="${f1(ly)}" x2="44" y2="${f1(ly)}" stroke="#1d4ed8" stroke-width="2"/><text x="50" y="${f1(ly + 4)}" font-size="10" fill="#334155">${t.onder}</text>`
+    + `<line x1="${f1(x2)}" y1="${f1(ly)}" x2="${f1(x2 + 24)}" y2="${f1(ly)}" stroke="#b91c1c" stroke-width="2"/><text x="${f1(x2 + 30)}" y="${f1(ly + 4)}" font-size="10" fill="#334155">${t.boven}</text>`
+    + `<text x="20" y="${f1(ly + 18)}" font-size="10" fill="#334155">${t.langste} ${getalTekst(grootste, taal)} kNm/m</text>`;
+  const titel = `<text x="${f1(k.breedte / 2)}" y="16" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e293b">${esc(model.naam)} · ${esc(s.naam)} · ${t.titel}</text>`;
+  return `<svg class="calc-fem-beeld" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${k.breedte} ${f1(k.hoogte)}" width="100%" style="max-width:${k.breedte}px" font-family="sans-serif" role="img" aria-label="${esc(model.naam)} ${esc(s.naam)} ${t.titel}">`
+    + titel + plaatRanden(m, k) + steunen(m, k) + kruisjes + legenda + '</svg>';
+}
+
+/**
+ * De verdeling van een grootheid langs een lijn, als <svg>: de waarde over de lengte van de lijn
+ * (200 punten, `femWaarde`), met optioneel de grenzen van stroken (afstanden vanaf het begin) en
+ * per strook het gemiddelde als gestippelde lijn met zijn getal. Zo is te zien hoe het moment
+ * over de breedte van een kolom- en middenstrook verloopt, en met welk gemiddelde de wapening
+ * per strook getoetst wordt. Een punt naast de plaat telt niet mee.
+ */
+export function femLijnSvg(model: FemModel, set: string, grootheid: string, x1: number, y1: number, x2: number, y2: number,
+  grenzen: readonly number[] = [], breedte = 640, taal = 'nl'): string {
+  const s = model.set(set);
+  const g = femGrootheid(grootheid);
+  const lengte = Math.hypot(x2 - x1, y2 - y1);
+  const n = 200;
+  const punten: { a: number; v: number }[] = [];
+  for (let i = 0; i <= n; i++) {
+    const a = (lengte * i) / n;
+    try {
+      const v = femWaarde(model, set, g, x1 + ((x2 - x1) * i) / n, y1 + ((y2 - y1) * i) / n);
+      if (Number.isFinite(v)) punten.push({ a, v });
+    } catch {
+      // Naast de plaat: geen punt.
+    }
+  }
+  const randen = [0, ...[...grenzen].filter((a) => a > 0 && a < lengte).sort((p, q) => p - q), lengte];
+  const stroken = randen.slice(0, -1).map((a0, i) => {
+    const a1 = randen[i + 1];
+    // Exact over het stuk lijn, zoals het blad de strook toetst (femStrook), niet uit de punten.
+    const u0 = a0 / lengte, u1 = a1 / lengte;
+    let gem = NaN;
+    try {
+      gem = femStrook(model, set, g, x1 + (x2 - x1) * u0, y1 + (y2 - y1) * u0, x1 + (x2 - x1) * u1, y1 + (y2 - y1) * u1);
+    } catch {
+      // Het stuk ligt naast de plaat.
+    }
+    return { a0, a1, gem };
+  });
+  const vmin = Math.min(0, ...punten.map((p) => p.v)), vmax = Math.max(0, ...punten.map((p) => p.v));
+  const links = 46, rechts = 14, boven = 26, hoogte = 190, onder = 28;
+  const px = (a: number) => links + (a / Math.max(lengte, 1e-9)) * (breedte - links - rechts);
+  // Positief (trek onder) omlaag, zoals een momentenlijn aan de trekzijde.
+  const span = Math.max(vmax - vmin, 1e-9);
+  const py = (v: number) => boven + ((v - vmin) / span) * (hoogte - boven - onder);
+  const lijn = punten.map((p, i) => `${i ? 'L' : 'M'}${f1(px(p.a))},${f1(py(p.v))}`).join('');
+  const vlak = punten.length ? `${lijn}L${f1(px(punten[punten.length - 1].a))},${f1(py(0))}L${f1(px(punten[0].a))},${f1(py(0))}Z` : '';
+  const kleur = vmax > -vmin ? '#1d4ed8' : '#b91c1c';
+  const eenheid = FEM_EENHEID[g];
+  const strookSvg = stroken.map((st, i) => {
+    const x0 = px(st.a0), xb = px(st.a1);
+    const achter = i % 2 === 0 ? '' : `<rect x="${f1(x0)}" y="${boven}" width="${f1(xb - x0)}" height="${f1(hoogte - boven - onder)}" fill="#f1f5f9"/>`;
+    if (!Number.isFinite(st.gem)) return achter;
+    const y = py(st.gem);
+    return achter + `<line x1="${f1(x0)}" y1="${f1(y)}" x2="${f1(xb)}" y2="${f1(y)}" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="4 2"/>`
+      + `<text x="${f1((x0 + xb) / 2)}" y="${f1(y - 4)}" text-anchor="middle" font-size="10" font-weight="600" fill="#0f172a" stroke="#fff" stroke-width="3" paint-order="stroke">${getalTekst(st.gem, taal)}</text>`;
+  }).join('');
+  const grensSvg = randen.slice(1, -1).map((a) => `<line x1="${f1(px(a))}" y1="${boven}" x2="${f1(px(a))}" y2="${f1(hoogte - onder)}" stroke="#94a3b8" stroke-width="0.8"/>`).join('');
+  const as = `<line x1="${links}" y1="${f1(py(0))}" x2="${f1(breedte - rechts)}" y2="${f1(py(0))}" stroke="#334155" stroke-width="0.8"/>`;
+  const schaal = [vmin, vmax].filter((v) => Math.abs(v) > 1e-9).map((v) => `<text x="${links - 4}" y="${f1(py(v) + 3)}" text-anchor="end" font-size="9.5" fill="#334155">${getalTekst(v, taal)}</text>`).join('');
+  const t = LIJN_TEKST[taal.split('-')[0]] ?? LIJN_TEKST.en;
+  const voet = `<text x="${links}" y="${f1(hoogte - 8)}" font-size="9.5" fill="#334155">0</text><text x="${f1(breedte - rechts)}" y="${f1(hoogte - 8)}" text-anchor="end" font-size="9.5" fill="#334155">${getalTekst(lengte, taal)} m</text>`
+    + `<text x="${f1(breedte / 2)}" y="${f1(hoogte - 8)}" text-anchor="middle" font-size="9.5" fill="#334155">${t.uitleg}</text>`;
+  const titel = `<text x="${f1(breedte / 2)}" y="16" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e293b">${esc(model.naam)} · ${esc(s.naam)} · ${TITEL[g]} [${esc(eenheid)}] ${t.langs} (${getalTekst(x1, taal)}; ${getalTekst(y1, taal)}) – (${getalTekst(x2, taal)}; ${getalTekst(y2, taal)}) m</text>`;
+  return `<svg class="calc-fem-beeld" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${breedte} ${hoogte}" width="100%" style="max-width:${breedte}px" font-family="sans-serif" role="img" aria-label="${esc(model.naam)} ${esc(s.naam)} ${g}">`
+    + titel + strookSvg + grensSvg + `<path d="${vlak}" fill="${kleur}" fill-opacity="0.14" stroke="none"/><path d="${lijn}" fill="none" stroke="${kleur}" stroke-width="1.6"/>` + as + schaal + voet + '</svg>';
+}
+
+const LIJN_TEKST: Record<string, { langs: string; uitleg: string }> = {
+  nl: { langs: 'langs', uitleg: 'gestippeld: het gemiddelde per strook' },
+  en: { langs: 'along', uitleg: 'dashed: the average per strip' },
+  lt: { langs: 'išilgai', uitleg: 'brūkšninė: vidurkis juostoje' },
+};
+
+const TRAJECT_TEKST: Record<string, { titel: string; onder: string; boven: string; langste: string }> = {
+  nl: { titel: 'trajectoriën van de hoofdmomenten', onder: 'trek onder', boven: 'trek boven', langste: 'langste streep' },
+  en: { titel: 'principal moment trajectories', onder: 'tension at bottom', boven: 'tension at top', langste: 'longest line' },
+  lt: { titel: 'pagrindinių momentų trajektorijos', onder: 'tempimas apačioje', boven: 'tempimas viršuje', langste: 'ilgiausia linija' },
+};
 
 /**
  * De plattegrond van het model zelf, zonder uitkomsten: de platen in grijs naar dikte

@@ -12,6 +12,7 @@ import {
 import { useZoom } from "../../hooks/useZoom";
 import { useDoorrekening } from "../../rekenen/doorrekening";
 import { klikOpToetsKnop } from "../../rekenen/femToetsing";
+import { klikOpFemBeeldKnop, useBladBeeldenInvullen } from "../../rekenen/femBeelden";
 import HelpPanel from "./HelpPanel";
 import { NbKeuzesTabel } from "./BladNormen";
 import { bladenUitSleutel, bladNamenSleutel, bronnenInvullen, bronTeksten, openBron } from "./bronnen";
@@ -88,16 +89,19 @@ export default function Preview() {
   // verdween bij elke andere aanleiding (zoomen, de rekenstand) het
   // draaibare 3D-beeld uit de uitwerking.
   // Een verwijzing met `@bron` wordt een link naar de PDF op die pagina (bronnen.ts).
-  const { t: tb } = useTranslation("beelden");
+  const { t: tb, i18n: i18nTaal } = useTranslation("beelden");
   // Als tekst, zodat het object alleen verandert als een kenmerk of naam verandert: een nieuw
   // object zet de uitwerking opnieuw neer, en dan verliest een invoerveld zijn cursor.
   const bladNamen = useProjectStore((s) => bladNamenSleutel(s.exemplaren));
   // Een blad met de plek voor de inhoudsopgave (het Voorblad): gemaakt uit de bladen.
   const metOpgave = useInhoudsopgave(html);
-  const inhoud = useMemo(
-    () => ({ __html: bronnenInvullen(schoonUitwerking(metOpgave), bronTeksten(tb), bladenUitSleutel(bladNamen)) }),
+  const opgeschoond = useMemo(
+    () => bronnenInvullen(schoonUitwerking(metOpgave), bronTeksten(tb), bladenUitSleutel(bladNamen)),
     [metOpgave, tb, bladNamen],
   );
+  // De beelden van het blad in `beeld(…)` en `@fembeeld` (rekenen/femBeelden.ts), in de taal van de uitvoer.
+  const metBeelden = useBladBeeldenInvullen(opgeschoond, exemplaar?.id, i18nTaal.language);
+  const inhoud = useMemo(() => ({ __html: metBeelden }), [metBeelden]);
 
   // Een `@3d`-blok krijgt een draaibaar beeld (drieDBlok.ts). De beelden
   // blijven bestaan over herberekeningen heen en verhuizen mee naar de nieuwe
@@ -306,7 +310,7 @@ export default function Preview() {
         <HelpPanel />
       ) : (
         <div className="calc-preview-content">
-          <div ref={containerRef} dangerouslySetInnerHTML={inhoud} onClick={(e) => { if (!klikOpBron(e.target)) klikOpToetsKnop(e.target); }} />
+          <div ref={containerRef} dangerouslySetInnerHTML={inhoud} onClick={(e) => { if (!klikOpBron(e.target) && !klikOpFemBeeldKnop(e.target, exemplaar?.id)) klikOpToetsKnop(e.target); }} />
           <div ref={laagRef} className="calc-iframe-laag" />
           <NbKeuzesTabel source={source} nb={doorrekening?.uitkomst?.resultaat.nb} />
         </div>

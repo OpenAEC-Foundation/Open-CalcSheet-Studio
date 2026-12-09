@@ -6,6 +6,7 @@ import Modal from "../Modal";
 import {
   moduleCatalogus,
   bibliotheek,
+  normLabels,
   type TreeNode,
 } from "./projectTree";
 import { templates } from "../../templates";
@@ -85,14 +86,71 @@ function naarGroep(node: TreeNode, tw: Vertaler): Groep | null {
 }
 
 /**
- * Zoek ook op de groepsnaam, zodat bijvoorbeeld "staal" alle staalmodules toont.
- * Gezocht wordt in de namen zoals ze in beeld staan, dus in de taal van de app.
+ * Zoek ook op de groepsnaam, zodat bijvoorbeeld "staal" alle staalmodules toont, en op
+ * de normen van een module ("1993-1-8"). Gezocht wordt in de namen zoals ze in beeld
+ * staan, dus in de taal van de app. Met een gekozen norm blijven alleen de modules over
+ * die die norm gebruiken.
  */
-function filter(groep: Groep, zoek: string, tw: Vertaler): Groep | null {
-  if (!zoek || groep.label.toLowerCase().includes(zoek)) return groep;
-  const items = groep.items.filter((i) => catalogusNaam(tw, i).toLowerCase().includes(zoek));
-  const subgroepen = groep.subgroepen.map((g) => filter(g, zoek, tw)).filter((g): g is Groep => g !== null);
+function filter(groep: Groep, zoek: string, tw: Vertaler, norm: string | null = null): Groep | null {
+  const opNorm = (i: Item) => !norm || normLabels(i.normen).includes(norm);
+  const opZoek = (i: Item) => !zoek || groep.label.toLowerCase().includes(zoek)
+    || [catalogusNaam(tw, i), ...normLabels(i.normen)].some((x) => x.toLowerCase().includes(zoek));
+  if (!zoek && !norm) return groep;
+  const items = groep.items.filter((i) => opNorm(i) && opZoek(i));
+  const subgroepen = groep.subgroepen.map((g) => filter(g, groep.label.toLowerCase().includes(zoek) ? "" : zoek, tw, norm)).filter((g): g is Groep => g !== null);
   return items.length || subgroepen.length ? { ...groep, items, subgroepen } : null;
+}
+
+/** Alle normen van de modules in de catalogus, in de volgorde van `normLabels`. */
+function normenVan(nodes: TreeNode[]): string[] {
+  const alle = (l: TreeNode[]): string[] => l.flatMap((n) => (n.kind === "item" ? [...(n.normen ?? [])] : alle(n.children)));
+  return normLabels(alle(nodes));
+}
+
+/**
+ * De labels met de normen van een module. Op een tegel kiest een klik op een label die
+ * norm als filter; de tegel zelf blijft de knop om de module te kiezen.
+ */
+function NormLabels({ normen, actief, onNorm }: { normen: readonly string[]; actief: string | null; onNorm?: (norm: string) => void }) {
+  const { t: tw } = useTranslation("werkruimte");
+  const labels = normLabels(normen);
+  if (labels.length === 0) return null;
+  return (
+    <span className="mk-norm-labels" aria-label={tw("kiezer.normen.uitleg")}>
+      {labels.map((n) => (
+        <span
+          key={n}
+          className={`mk-norm-label${actief === n ? " actief" : ""}${onNorm ? "" : " vast"}`}
+          title={onNorm ? tw("kiezer.normen.filter", { norm: n }) : undefined}
+          onClick={onNorm ? (e) => { e.stopPropagation(); onNorm(n); } : undefined}
+          onDoubleClick={onNorm ? (e) => e.stopPropagation() : undefined}
+        >
+          {n}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** De normen als filter boven de modules: een klik toont alleen de modules volgens die norm. */
+function NormFilter({ normen, actief, onNorm }: { normen: string[]; actief: string | null; onNorm: (norm: string | null) => void }) {
+  const { t: tw } = useTranslation("werkruimte");
+  if (normen.length === 0) return null;
+  return (
+    <div className="mk-norm-filter" role="group" aria-label={tw("kiezer.normen.kop")}>
+      <button type="button" className={`mk-norm-label${actief === null ? " actief" : ""}`} aria-pressed={actief === null}
+        title={tw("kiezer.normen.wis")} onClick={() => onNorm(null)}>
+        {tw("kiezer.normen.alle")}
+      </button>
+      {normen.map((n) => (
+        <button key={n} type="button" className={`mk-norm-label${actief === n ? " actief" : ""}`} aria-pressed={actief === n}
+          title={actief === n ? tw("kiezer.normen.wis") : tw("kiezer.normen.filter", { norm: n })}
+          onClick={() => onNorm(actief === n ? null : n)}>
+          {n}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 const aantal = (g: Groep): number => g.items.length + g.subgroepen.reduce((s, sg) => s + aantal(sg), 0);
@@ -131,7 +189,11 @@ function metBibliotheek(catalogus: TreeNode[], geinstalleerd: Record<string, Gei
   const items = (nodes: TreeNode[]): Item[] =>
     nodes.flatMap((n) => (n.kind === "item" ? [n] : items(n.children)));
   for (const m of lijst) {
-    const extra = { namen: m.naam, beeldUrl: m.beeldData, versie: m.versie, status: m.status, gepubliceerd: m.gepubliceerd };
+    const extra = {
+      namen: m.naam, beeldUrl: m.beeldData, versie: m.versie, status: m.status, gepubliceerd: m.gepubliceerd,
+      // De normen uit de bibliotheek; zonder normen daar houdt een ingebouwde module de zijne.
+      ...(m.normen?.length ? { normen: normLabels(m.normen) } : {}),
+    };
     const bestaand = items(kopie).find((i) => i.templateId === m.id);
     if (bestaand) {
       Object.assign(bestaand, extra);
@@ -150,11 +212,13 @@ function metBibliotheek(catalogus: TreeNode[], geinstalleerd: Record<string, Gei
   return kopie;
 }
 
-function Tegel({ item, gekozen, onKies, onVoegToe }: {
+function Tegel({ item, gekozen, onKies, onVoegToe, norm, onNorm }: {
   item: Item;
   gekozen: boolean;
   onKies: () => void;
   onVoegToe: () => void;
+  norm: string | null;
+  onNorm: (norm: string) => void;
 }) {
   // De teksten van de modulestatus staan in de vertalingen (bladVersie.status
   // en .statusUitleg), dezelfde als in de kop van een geopend blad.
@@ -199,16 +263,19 @@ function Tegel({ item, gekozen, onKies, onVoegToe }: {
           {item.versie && <span className="mk-versie" title={tw("kiezer.online.uitBibliotheek")}>v{item.versie}</span>}
         </span>
       )}
+      {item.normen && <NormLabels normen={item.normen} actief={norm} onNorm={onNorm} />}
     </button>
   );
 }
 
-function GroepBlok({ groep, niveau, gekozen, onKies, onVoegToe }: {
+function GroepBlok({ groep, niveau, gekozen, onKies, onVoegToe, norm, onNorm }: {
   groep: Groep;
   niveau: number;
   gekozen: string | null;
   onKies: (item: Item) => void;
   onVoegToe: (item: Item) => void;
+  norm: string | null;
+  onNorm: (norm: string) => void;
 }) {
   const { t: tw } = useTranslation("werkruimte");
   const Kop = niveau === 0 ? "h3" : "h4";
@@ -234,12 +301,14 @@ function GroepBlok({ groep, niveau, gekozen, onKies, onVoegToe }: {
               gekozen={gekozen === item.id}
               onKies={() => onKies(item)}
               onVoegToe={() => onVoegToe(item)}
+              norm={norm}
+              onNorm={onNorm}
             />
           ))}
         </div>
       )}
       {groep.subgroepen.map((sg) => (
-        <GroepBlok key={sg.id} groep={sg} niveau={niveau + 1} gekozen={gekozen} onKies={onKies} onVoegToe={onVoegToe} />
+        <GroepBlok key={sg.id} groep={sg} niveau={niveau + 1} gekozen={gekozen} onKies={onKies} onVoegToe={onVoegToe} norm={norm} onNorm={onNorm} />
       ))}
     </section>
   );
@@ -425,6 +494,8 @@ export default function ModuleKiezer() {
   }, [open, startTab]);
   const [zoek, setZoek] = useState("");
   const [gekozen, setGekozen] = useState<Item | null>(null);
+  // Een norm als filter op de modules: een klik op een normlabel.
+  const [norm, setNorm] = useState<string | null>(null);
   // Rapporten: standaard die van het land van het project, plus wat bij elk land hoort.
   const projectLand = useProjectStore((s) => s.gegevens.land || "NL");
   const eigenTemplates = useEigenTemplates((s) => s.lijst);
@@ -441,15 +512,22 @@ export default function ModuleKiezer() {
 
   const catalogus = useMemo(() => metBibliotheek(moduleCatalogus, geinstalleerd), [geinstalleerd]);
   const bron = tab === "modules" ? catalogus : bibliotheek;
+  const normen = useMemo(() => normenVan(bron), [bron]);
+  // Een norm die in deze lijst niet voorkomt (een ander tabblad), filtert niet.
+  const filterNorm = norm !== null && normen.includes(norm) ? norm : null;
   // `tw` hoort erbij: bij een taalwissel krijgen de groepen hun nieuwe namen.
   const groepen = useMemo(() => {
     const z = zoek.trim().toLowerCase();
     return bron
       .map((node) => naarGroep(node, tw))
       .filter((g): g is Groep => g !== null)
-      .map((g) => filter(g, z, tw))
+      .map((g) => filter(g, z, tw, filterNorm))
       .filter((g): g is Groep => g !== null);
-  }, [bron, zoek, tw]);
+  }, [bron, zoek, tw, filterNorm]);
+  const kiesNorm = (n: string | null) => {
+    setNorm(n);
+    setGekozen(null);
+  };
 
   const toevoegen = (item: Item | null) => {
     if (item?.templateId === TEKEN_BLAD) {
@@ -482,13 +560,14 @@ export default function ModuleKiezer() {
   const afbreken = () => {
     setGekozen(null);
     setZoek("");
+    setNorm(null);
     sluiten();
   };
 
   const kiest = tab === "modules" || tab === "bibliotheek" || tab === "rapporten";
   // Geen module, maar wel een blad in het project: hier zoekt iemand ernaar.
   const z = zoek.trim().toLowerCase();
-  const documenten = tab === "modules" && (!z || `${tw("kiezer.documenten")} markdown md`.toLowerCase().includes(z));
+  const documenten = tab === "modules" && !filterNorm && (!z || `${tw("kiezer.documenten")} markdown md`.toLowerCase().includes(z));
   const templatesGevonden = useTemplateTreffers(zoek, land);
   const footer = (
     <>
@@ -527,7 +606,7 @@ export default function ModuleKiezer() {
             <button
               key={id}
               className={`settings-tab${tab === id ? " active" : ""}`}
-              onClick={() => { setTab(id); setGekozen(null); setZoek(""); }}
+              onClick={() => { setTab(id); setGekozen(null); setZoek(""); setNorm(null); }}
             >
               {tw(`kiezer.tabs.${id}`)}
             </button>
@@ -543,6 +622,9 @@ export default function ModuleKiezer() {
             autoFocus
             onChange={(e) => { setZoek(e.target.value); setGekozen(null); }}
           />
+          {(tab === "modules" || tab === "bibliotheek") && (
+            <NormFilter normen={normen} actief={filterNorm} onNorm={kiesNorm} />
+          )}
           {tab === "rapporten" && (
             <div className="mk-land">
               <label htmlFor="mk-land-keuze">{tw("kiezer.land")}</label>
@@ -568,7 +650,7 @@ export default function ModuleKiezer() {
             </div>
           ) : (
             <div className="mk-lijst">
-              {tab === "modules" && (
+              {tab === "modules" && !filterNorm && (
                 <LegeBladen
                   zoek={zoek}
                   gekozen={gekozen?.id === LEGE_TEKENING.id}
@@ -576,7 +658,7 @@ export default function ModuleKiezer() {
                   onVoegToe={() => toevoegen(LEGE_TEKENING)}
                 />
               )}
-              {tab === "modules" && (
+              {tab === "modules" && !filterNorm && (
                 <NotebookGroep zoek={zoek} gekozen={gekozen} onKies={setGekozen} onVoegToe={toevoegen} />
               )}
               {groepen.length === 0 && !documenten && <p className="mk-leeg">{tw("kiezer.nietsGevonden", { zoek })}</p>}
@@ -588,6 +670,8 @@ export default function ModuleKiezer() {
                   gekozen={gekozen?.id ?? null}
                   onKies={setGekozen}
                   onVoegToe={toevoegen}
+                  norm={filterNorm}
+                  onNorm={(n) => kiesNorm(filterNorm === n ? null : n)}
                 />
               ))}
               {documenten && <DocumentenGroep onKlaar={afbreken} />}
@@ -644,9 +728,9 @@ function OnlineBibliotheek({ zoek }: { zoek: string }) {
                   {t(`bladVersie.status.${m.status}`)}
                 </span>
                 <span>· v{m.versie}</span>
-                {m.normen.length > 0 && <span>· {m.normen.join(", ")}</span>}
                 {m.gepubliceerd && <span className="tree-vlag">{tw("kiezer.gepubliceerd")}</span>}
               </span>
+              <NormLabels normen={m.normen ?? []} actief={null} />
             </div>
             <div className="mk-online-acties">
               {(!eigen || nieuwer) && (

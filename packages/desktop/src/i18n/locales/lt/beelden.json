@@ -79,6 +79,7 @@
     "koppen": {
       "geometrie": "Poliai ir kolona",
       "overig": "Šoniniai strypai ir kilpos",
+      "prijzen": "Sąmatos kainos",
       "dwars": "Skersinis pastovumas"
     },
     "velden": {
@@ -99,6 +100,10 @@
       "haarspeldDiameter": "Kilpos skersmuo",
       "dwarsstaven": "Skersiniai strypai pusei spyrio",
       "dwarsstaafDiameter": "Skersinio strypo skersmuo",
+      "prijsBeton": "Betonas (€/m³)",
+      "prijsWapening": "Armatūra (€/kg)",
+      "prijsBekisting": "Klojiniai (€/m²)",
+      "toeslagWapening": "Armatūros priedas (%)",
       "dwars": "Skersinis pastovumas, H ir M"
     },
     "keuzes": {
@@ -485,6 +490,8 @@
     "alleen": "Tik: {{naam}}",
     "zoom": "Mastelis",
     "afdrukken": "PDF / spausdinti…",
+    "femBeeldenOphalen": "Vaizdus gauti iš naujo",
+    "femBeeldenOphalenUitleg": "Iš naujo gauna šio lapo vaizdus iš Open FEM Studio",
     "sluiten": "Uždaryti",
     "paginaVan": "Puslapis {{nummer}} iš {{totaal}}",
     "voldoet": "tenkina",
@@ -526,7 +533,29 @@
       "uitleg": "{{naam}} su kitais įvesties duomenimis; nenurodyti įvesties duomenys tokie patys kaip aukščiau esančiame lape.",
       "blad": "Lapas",
       "uc": "Lemiamas UC",
-      "oordeel": "Išvada"
+      "oordeel": "Išvada",
+      "samenvatting": "Santrauka",
+      "grafiekTitel": "{{doel}} pagal lemiamą UC",
+      "legendaVoldoet": "tenkina",
+      "legendaVoldoetNiet": "netenkina",
+      "legendaVariant": "lapas arba variantas",
+      "optimum": "optimumas",
+      "grens": "UC = {{grens}}",
+      "genetisch_one": "{{variant}}: genetinis algoritmas, {{count}} skaičiavimas, kartų po pradinės populiacijos: {{generaties}}, pradinė reikšmė {{zaad}}.",
+      "genetisch_few": "{{variant}}: genetinis algoritmas, {{count}} skaičiavimai, kartų po pradinės populiacijos: {{generaties}}, pradinė reikšmė {{zaad}}.",
+      "genetisch_many": "{{variant}}: genetinis algoritmas, {{count}} skaičiavimo, kartų po pradinės populiacijos: {{generaties}}, pradinė reikšmė {{zaad}}.",
+      "genetisch_other": "{{variant}}: genetinis algoritmas, {{count}} skaičiavimų, kartų po pradinės populiacijos: {{generaties}}, pradinė reikšmė {{zaad}}.",
+      "rooster_one": "{{variant}}: apskaičiuotas kiekvienas derinys, {{count}} skaičiavimas.",
+      "rooster_few": "{{variant}}: apskaičiuotas kiekvienas derinys, {{count}} skaičiavimai.",
+      "rooster_many": "{{variant}}: apskaičiuotas kiekvienas derinys, {{count}} skaičiavimo.",
+      "rooster_other": "{{variant}}: apskaičiuotas kiekvienas derinys, {{count}} skaičiavimų.",
+      "gevonden": "Rasta: {{waarden}}; {{doel}} = {{waarde}}, kai UC {{uc}}.",
+      "geenOptimum": "Nė vienas derinys netenkino.",
+      "afgebroken": "Paieška sustabdyta; tai geriausias iki tol rastas derinys.",
+      "grafiekUitleg": "Kiekvienas apskritimas yra apskaičiuotas derinys, kiekvienas kvadratas – lapas arba variantas; užpildytas tenkina, tuščias netenkina. Į kairę nuo punktyrinės linijos lemiamas UC neviršija ribos. Žiedas žymi optimumą: mažiausią tenkinantį {{doel}}.",
+      "verloopTitel": "Geriausias {{doel}} kiekvienoje kartoje ({{variant}})",
+      "generatie": "Karta",
+      "besteDoel": "Geriausias {{doel}}"
     },
     "normenKop": "Standartai ir nacionaliniai priedai",
     "normenNiet": "Standartų leidimai ir nacionaliniai priedai projekto duomenyse neužfiksuoti.",

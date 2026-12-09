@@ -39,6 +39,7 @@ opnieuw. Dat script gebruikt de kleuren van `tweepaalspoer.webp`.
 | `trekstaaf-bouten` | Geboute trekverbinding | Een strip met zes bouten op een schetsplaat, met de trekkracht als pijl |
 | `hoeklassen` | Hoeklassen | Een staande plaat op een grondplaat, de hoeklas als rups langs de aansluiting |
 | `doorsnede-spanningen` | Spanningen in een doorsnede | Een stuk I-profiel met het spanningsveld op de snede en de spanningsdriehoeken ernaast |
+| `staal-doorsnede` | Staaldoorsnede op spanningen | Een stuk H-profiel met de snede en het trapeziumvormige spanningsverloop (N met M) ernaast |
 | `tekenblad` | Lege tekening | Een vel op de tekentafel met stempelveld, driehoek en potlood |
 | `fem-project` | Open FEM Studio-project | Een raamwerk op een rastervloer, met knopen en de vervormde ligger |
 | `jupyter` | Jupyter-notebook | Gestapelde cellen met regels code, de laatste met staven als uitvoer |

@@ -19,12 +19,14 @@ export {
 export { FEM_START_RE, FEM_TOOL, FEM_ENGELS, leesFemBlok, bouwFem, renderFem, femVerzoekArgumenten, femBewaar, type FemRekenaar } from './femBlok.js';
 export { KERN_START_RE, leesKernBlok, bouwKern, renderKern, naarKernSchema, kernAanroepen, kernVerzoekBewaard, type KernRekenaar } from './kernBlok.js';
 export { LAST_START_RE, leesLastKop, leesLastBlok, schrijfLastBlok, lastNamen, bouwLast, renderLast, type LastKop, type LastRekenaar } from './lastBlok.js';
+export { KOSTEN_START_RE, KOSTENSOORTEN, leesKostenKop, leesKostenBlok, schrijfKostenBlok, kostenNamen, bouwKosten, renderKosten, type KostenKop, type KostenRekenaar } from './kostenBlok.js';
+export { eenheidUitBibliotheek, leesPrijsbibliotheek, leesPrijslijst, voegPrijzenSamen, zoekArtikel, type BibliotheekFout, type BibliotheekUitslag, type PrijsArtikel } from './prijslijst.js';
 export {
   maakFemNet, femRekenmodel, femArgumenten, femBewaar as femPlaatBewaar, femParen, femSteunknopen, femSomLast, FEM_MAX_KNOPEN,
   type FemInvoer, type FemNet, type FemPlaat, type FemVeer, type FemLijn, type FemLast, type FemGeval,
 } from './femNet.js';
 export {
-  FemModel, femWaarde, femStrook, femSvg, femModelSvg, femVlak3D, femKleurschaal, femGrootheid, FEM_GROOTHEDEN, FEM_EENHEID,
+  FemModel, femWaarde, femStrook, femSvg, femTrajectSvg, femLijnSvg, femModelSvg, femVlak3D, femKleurschaal, femGrootheid, FEM_GROOTHEDEN, FEM_EENHEID,
   type FemGrootheid, type FemSet,
 } from './femResultaat.js';
 export {
@@ -44,6 +46,14 @@ export {
 export { iframeAdres, IFRAME_MIN_MM, IFRAME_MAX_MM, IFRAME_STANDAARD_MM } from './iframeBlok.js';
 export { BRON_RE, leesBron, bronHtml, bronPlek, type BronVerwijzing } from './bronBlok.js';
 export { AANZICHT_RE, AANZICHT_BREEDTE, leesAanzicht, aanzichtHtml, type AanzichtRegel } from './aanzichtBlok.js';
+export {
+  BEELD_RE, BEELD_BREEDTE, BLAD_BEELD_BRONNEN, BLAD_BEELD_MAX_AANTAL, BLAD_BEELD_MAX_BYTES, BLAD_BEELD_MIMES, BLAD_BEELD_NAAM,
+  base64Grootte, beeldInfo, beeldPlekHtml, beeldRegelHtml, beeldSoort, bladBeeldenVoorBestand, leesBeeldRegel, leesBladBeelden,
+  maakBeeldData, vulBladBeelden,
+  type BeeldMelding, type BladBeeld, type BladBeeldBron, type BladBeeldMime, type VulOpties,
+} from './bladBeeld.js';
+export { femWeergaveLasten, type FemWeergaveLast } from './femNet.js';
+export { FEM_BEELD_START_RE, FEM_BEELD_TOOL, FEM_BEELD_TOOLS, FEM_BEELD_PX, leesFemBeeldBlok, bouwFemBeeld, renderFemBeeld, femBeeldArgumenten } from './femBeeldBlok.js';
 export { jsHost, JS_BIBLIOTHEKEN } from './jsBlok.js';
 export { leesIfcx, ifcxNaarScene, type IfcxElement, type IfcxGelezen } from './ifcxLezen.js';
 export {
@@ -51,6 +61,15 @@ export {
   ifcxBlokMesh, ifcxVoorBlad, BALKLAAG_IFCX_IMPORTS, BALKLAAG_IFCX_SCHEMAS, BALKLAAG_MAX_BALKEN,
   type BalklaagInvoer, type BalklaagDocumentOpties,
 } from './balklaagIfcx.js';
+export {
+  ifcxStukDocument, ifcxStukUitDocument, ifcGeometrieUitNodes, ifcxSet, maatUitScope, getalUitScope, lijstUitScope, ruimteNamen,
+  IFCX_SET, IFCX_SET_SCHEMA, type IfcxSetWaarde, type IfcxStukOpties,
+} from './ifcxStuk.js';
+export {
+  vloerOpPalenIfcxDocument, vloerOpPalenIfcxKnopen, vloerOpPalenInvoerUitScope, vloerPalen, staafPlaatsen,
+  VLOER_IFCX_IMPORTS, VLOER_IFCX_SCHEMAS, VLOER_MAX_STAVEN, type VloerOpPalenInvoer,
+} from './vloerOpPalenIfcx.js';
+export { IFCX_BRONNEN, type IfcxBron } from './ifcxBlok.js';
 export { parseGef, type GefData } from './gef-parser.js';
 export {
   liggerOplossing, liggerReacties, liggerOmhullende, liggerOmhullendeReacties, liggerExtremen,

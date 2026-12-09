@@ -6,6 +6,7 @@ import {
   isProjectIfcx,
   leesProjectIfcx,
   leesVastgelegdeToetsingen,
+  leesBladBeelden,
   metVreemdeGegevens,
   vreemdeGegevens,
   type IfcCalcSheet,
@@ -225,6 +226,7 @@ function eigenDocument(payload: ProjectPayload, bladen: IfcCalcSheet[] | null): 
       ...(ex.tekenvel ? { tekenvel: tekenVelVoorBestand(ex.tekenvel) as unknown as Record<string, unknown> } : {}),
       // Doorgerekend: zoals het blad ze nog gebruikt, met die van zijn varianten (projectIfcx.ts).
       toetsingen: uitkomsten.has(ex.id) ? uitkomsten.get(ex.id)!.toetsingen : gebruikteToetsingen(ex.toetsingen, undefined),
+      ...(ex.beelden ? { beelden: ex.beelden } : {}),
       ...(ex.varianten ? { varianten: ex.varianten } : {}),
       ...(ex.controle ? { controle: controleVoorBestand(ex.controle) } : {}),
       ...(ex.includes?.length ? { includes: ex.includes } : {}),
@@ -452,6 +454,9 @@ export function normaliseerExemplaar(x: unknown, naam: string): Exemplaar | null
   if (marimo) ex.marimo = marimo;
   const toetsingen = leesVastgelegdeToetsingen(e.toetsingen);
   if (toetsingen) ex.toetsingen = toetsingen;
+  // De beelden van het blad (core: bladBeeld.ts): wat geen geldig beeld is, valt weg.
+  const beelden = leesBladBeelden(e.beelden);
+  if (beelden) ex.beelden = beelden;
   // Varianten van het blad (store/varianten.ts); alleen een rekenblad rekent ze door.
   const varianten = leesVarianten(e.varianten);
   if (varianten) ex.varianten = varianten;

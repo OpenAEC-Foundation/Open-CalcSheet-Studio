@@ -39,12 +39,13 @@ export interface IfcxTeksten {
 /** Eenheden van de attributen van de standaard en van `ocss::calc`: alles SI, zoals de voorbeelden. */
 const EENHEDEN: Readonly<Record<string, string>> = {
   Length: "m", Width: "m", Height: "m", Depth: "m", CrossSectionArea: "m²", NetVolume: "m³", Volume: "m³",
-  MassDensity: "kg/m³", hartOpHart: "m", overspanning: "m", diameter: "m",
+  MassDensity: "kg/m³", hartOpHart: "m", overspanning: "m", diameter: "m", diameterDwars: "m", hartOpHartDwars: "m",
 };
 /** De naam staat al boven het paneel; de klasse en de rest eronder in deze volgorde. */
 const VOLGORDE = [
   "class", "TypeName", "material", "StrengthClass", "MassDensity", "diameter", "Length", "Width", "Height", "Depth",
-  "CrossSectionArea", "NetVolume", "hartOpHart", "overspanning", "unityCheck", "toetsen", "aantalStaven", "aantalGetoond", "opmerking",
+  "CrossSectionArea", "NetVolume", "diameterDwars", "hartOpHart", "hartOpHartDwars", "overspanning", "unityCheck", "toetsen", "aantalStaven",
+  "aantalGetoond", "opmerking",
 ];
 
 const kortNaam = (sleutel: string) => sleutel.split("::").pop() ?? sleutel;
@@ -66,6 +67,20 @@ function rijenVan(sleutel: string, waarde: unknown, t: IfcxTeksten): [string, st
   if (typeof waarde === "object" && waarde !== null) {
     const code = (waarde as { code?: unknown }).code;
     if (typeof code === "string") return [[label, code, sleutel]];
+    // Een set van een module (`ocss::set::Belastingen`): de naam van de set, dan een rij per
+    // eigenschap, met de omschrijving uit het document en de eenheid erachter.
+    if (sleutel.startsWith("ocss::set::")) {
+      const rijen: [string, string, string][] = [];
+      for (const [k, w] of Object.entries(waarde)) {
+        if (typeof w === "number") rijen.push([k, getalTekst(w), `${sleutel} / ${k}`]);
+        else if (typeof w === "string") rijen.push([k, w, `${sleutel} / ${k}`]);
+        else if (w && typeof w === "object" && typeof (w as { waarde?: unknown }).waarde === "number") {
+          const { waarde: getal, eenheid, omschrijving } = w as { waarde: number; eenheid?: string; omschrijving?: string };
+          rijen.push([k, eenheid ? `${getalTekst(getal)} ${eenheid}` : getalTekst(getal), omschrijving ? `${omschrijving} (${sleutel} / ${k})` : `${sleutel} / ${k}`]);
+        }
+      }
+      return rijen.length ? [[label, "", sleutel], ...rijen] : [];
+    }
     return Object.entries(waarde).flatMap(([k, w]) =>
       typeof w === "number" ? ([[t.attribuut(k), getalTekst(w), `${sleutel} / ${k}`]] as [string, string, string][]) : []);
   }

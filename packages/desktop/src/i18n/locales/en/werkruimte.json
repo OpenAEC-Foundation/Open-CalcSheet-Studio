@@ -138,7 +138,8 @@
       "rapport-h5": "H5 Loads",
       "rapport-h6": "H6 Calculations",
       "rapport-voorblad": "Cover page",
-      "vloer-op-palen": "Pile-supported industrial floor (FEM)"
+      "vloer-op-palen": "Pile-supported industrial floor (FEM)",
+      "pons": "Punching shear (slab on column or pile)"
     }
   },
   "kiezer": {
@@ -204,7 +205,14 @@
     "alleLanden": "All countries",
     "geenRapporten": "There are no reports for this country yet. Choose All countries.",
     "alsRapport": "As a new report in the project",
-    "alsRapportUitleg": "Puts the sheets in a new report, titled after the chosen report. Off: the sheets go at the end of the report that is open"
+    "alsRapportUitleg": "Puts the sheets in a new report, titled after the chosen report. Off: the sheets go at the end of the report that is open",
+    "normen": {
+      "kop": "Standards",
+      "alle": "All standards",
+      "filter": "Show only the modules to {{norm}}",
+      "wis": "Show all modules again",
+      "uitleg": "Standards this module uses"
+    }
   },
   "normen": {
     "terug": "← Standard files",
@@ -456,6 +464,45 @@
         "metselwerk": "Masonry",
         "funderingen": "Foundations",
         "overig": "Other"
+      }
+    },
+    "prijslijst": {
+      "kop": "Price list",
+      "uitleg": "The articles a @kosten block refers to, for example {{voorbeeld}}. The description, the unit and the price then come from this list, in every sheet and every recipe. Prices in euro per unit.",
+      "inlezen": "Import price library…",
+      "erbij": "Add article",
+      "alleIndicaties_one": "Accept the indication for {{count}} article",
+      "alleIndicaties_other": "Accept the indications for {{count}} articles",
+      "zoek": "Search by code or description",
+      "code": "Code",
+      "omschrijving": "Description",
+      "eenheid": "Unit",
+      "prijs": "Price [€]",
+      "soort": "Type",
+      "indicatie": "Accept",
+      "indicatieUitleg": "The library only gives an indication for this article, without a source and a reference date. Accept it as the price, or enter your own.",
+      "dubbel": "The code {{code}} is listed twice; the upper one applies.",
+      "meer": "{{getoond}} of {{totaal}} articles shown. Search to find the rest.",
+      "kiesTitel": "Import price library",
+      "kiesFilter": "Price library",
+      "ingelezen": "{{naam}}: {{nieuw}} new, {{bijgewerkt}} updated.",
+      "overgeslagen_one": "{{count}} article was skipped.",
+      "overgeslagen_other": "{{count}} articles were skipped.",
+      "zonderPrijs_one": "{{count}} article has no price yet.",
+      "zonderPrijs_other": "{{count}} articles have no price yet.",
+      "soorten": {
+        "materiaal": "Material",
+        "arbeid": "Labour",
+        "materieel": "Equipment",
+        "onderaannemer": "Subcontractor",
+        "stelpost": "Provisional sum"
+      },
+      "fout": {
+        "lezen": "The file cannot be read.",
+        "geenJson": "This is not a price library: the file is not JSON.",
+        "geenBibliotheek": "This is not a price library: the list \"resources\" is missing.",
+        "valuta": "The prices in this file are in {{valuta}}. A cost block calculates in euro.",
+        "leeg": "This file has no article that has a code, a description and a unit."
       }
     }
   },
@@ -1478,7 +1525,50 @@
     "kandidaten_one": "{{count}} value to try per variant",
     "kandidaten_other": "{{count}} values to try per variant",
     "geenWaarde": "{{variant}}: no value from {{van}} to {{tot}} is OK.",
-    "terug": "← Back to the table"
+    "terug": "← Back to the table",
+    "nvt": "This field does not take part in this variant: a choice in the sheet switches it off.",
+    "nvtVoorwaarde": "This field only takes part when {{veld}} = {{waarde}}. Set that choice in this variant, or type the value again: the table then adds it.",
+    "optimaliseerUitlegDoel": "For each variant, find the values that make the sheet pass at the lowest objective. Every combination is fully calculated; if none passes, the variant stays as it is.",
+    "doel": "Objective",
+    "doelKleinste": "Smallest value of the field",
+    "doelLaagste": "Lowest {{naam}}",
+    "tweedeVeld": "And also",
+    "geenTweede": "No second field",
+    "zoektNr": "Searching {{variant}}… {{nr}} of {{totaal}}",
+    "combinaties_one": "{{count}} combination to try per variant",
+    "combinaties_other": "{{count}} combinations to try per variant",
+    "roosterAfgekapt": "At most {{max}} at a time; the range gives {{aantal}}. Choose a larger step.",
+    "geenDoel": "{{variant}}: a value passes, but {{doel}} has no number there.",
+    "geenCombinatie": "{{variant}}: no combination in the range passes.",
+    "samenvatting": "With summary and chart",
+    "methode": "Method",
+    "methodeRooster": "Grid: every combination of one or two fields",
+    "methodeGenetisch": "Genetic algorithm: many fields at once",
+    "ga": {
+      "uitleg": "For each variant, find the combination with which the sheet passes and the objective is lowest. The genetic algorithm calculates part of all combinations: it starts at random and then combines and changes the best ones. A combination that fails never beats one that passes, and each combination is calculated at most once.",
+      "velden": "Fields that take part",
+      "kiesDoel": "Choose an objective: the algorithm looks for its lowest value.",
+      "kiesVeld": "Switch on at least one field with two or more values.",
+      "waarden_one": "{{count}} value",
+      "waarden_other": "{{count}} values",
+      "teVeel": "more than {{max}} values: choose a larger step",
+      "populatie": "Population",
+      "generaties": "Generations",
+      "mutatie": "Mutation (0–1)",
+      "kruising": "Crossover (0–1)",
+      "elite": "Elitism",
+      "zaad": "Seed",
+      "maxBerekeningen": "Calculations at most",
+      "instellingenUitleg": "Population: combinations per generation. Mutation: the chance that a field of a child changes. Crossover: the chance that a child has two parents. Elitism: this many best combinations pass on unchanged. The same seed gives the same search. At most {{max}} calculations per variant.",
+      "fem": "This sheet calculates with Open FEM Studio: each calculation can take a few seconds. Keep the number of calculations small.",
+      "ruimte": "Search space: {{ruimte}} combinations; at most {{max}} calculations per variant.",
+      "stand": "{{variant}}: generation {{generatie}} of {{generaties}}, {{berekeningen}} of {{max}} calculations",
+      "standBeste": "best {{doel}} = {{waarde}} (UC {{uc}})",
+      "standGeen": "no passing combination yet",
+      "gevonden": "{{variant}}: {{doel}} = {{waarde}} at UC {{uc}}, after {{berekeningen}} calculations in {{generaties}} generations.",
+      "afgebroken": "Stopped at {{variant}} after {{berekeningen}} calculations; the best combination so far is in the variant.",
+      "afbreken": "Stop"
+    }
   },
   "document": {
     "opslaanTitel": "Save report as document",
@@ -1709,5 +1799,11 @@
     "alsTekst": "Edit the html of this block as calculation text",
     "alsTekstKnop": "As text",
     "klaar": "Done"
+  },
+  "femBeeld": {
+    "zonderKanaal": "Open FEM Studio is already running without its control channel. Switch the channel on in Open FEM Studio under Settings › AI assistant (MCP), or close Open FEM Studio, then choose Fetch images again.",
+    "geenDesktop": "Images from Open FEM Studio are only available in the desktop app.",
+    "geenBeeld": "Open FEM Studio returned no image {{naam}}: {{reden}}",
+    "geenModel": "The results of the model {{model}} have not been stored; calculate the model first."
   }
 }

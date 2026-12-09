@@ -1,6 +1,7 @@
 import { uuidVan } from './ifcx/identiteit.js';
 import { ifcKlasse } from './ifcx/namespace.js';
 import type { IfcxBestand, IfcxImport, IfcxKnoop, IfcxSchema } from './ifcx/typen.js';
+import { ifcxStukDocument, ifcxVoorBlad } from './ifcxStuk.js';
 
 /**
  * Een stukje houten balklaag als IFCX (IFC5): de balken met hun doorsnede,
@@ -632,54 +633,18 @@ export interface BalklaagDocumentOpties {
  */
 export function balklaagIfcxDocument(invoer: BalklaagInvoer, opties: BalklaagDocumentOpties = {}): IfcxBestand {
   const bladId = opties.bladId ?? 'balklaag';
-  const knopen = balklaagIfcxKnopen(invoer, bladId, opties.taal);
   const T = tekstVoor(opties.taal);
-  const pad = (naam: string) => uuidVan(`${bladId}/balklaag/ruimte/${naam}`);
-  const laag = (naam: string, klasse: string, titel: string, kinderen: Record<string, string>): IfcxKnoop => ({
-    path: pad(naam),
-    children: kinderen,
-    attributes: { [ATTR.klasse]: ifcKlasse(klasse), [ATTR.naam]: titel },
+  return ifcxStukDocument(balklaagIfcxKnopen(invoer, bladId, opties.taal), 'balklaag', 'Balklaag', BALKLAAG_IFCX_IMPORTS, BALKLAAG_IFCX_SCHEMAS, {
+    bladId,
+    auteur: opties.auteur,
+    tijdstip: opties.tijdstip,
+    projectNaam: opties.projectNaam,
+    namen: { project: T.project, terrein: T.terrein, gebouw: T.gebouw, verdieping: T.verdieping },
   });
-  return {
-    header: {
-      id: `${bladId}.ifcx`,
-      ifcxVersion: 'ifcx_alpha',
-      dataVersion: '1.0.0',
-      author: opties.auteur ?? 'Open CalcSheet Studio',
-      timestamp: opties.tijdstip ?? '2026-01-01T00:00:00Z',
-    },
-    imports: BALKLAAG_IFCX_IMPORTS,
-    schemas: BALKLAAG_IFCX_SCHEMAS,
-    data: [
-      laag('project', 'IfcProject', opties.projectNaam ?? T.project, { Terrein: pad('terrein') }),
-      laag('terrein', 'IfcSite', T.terrein, { Gebouw: pad('gebouw') }),
-      laag('gebouw', 'IfcBuilding', T.gebouw, { Verdieping: pad('verdieping') }),
-      laag('verdieping', 'IfcBuildingStorey', T.verdieping, { Balklaag: knopen[0].path }),
-      ...knopen,
-    ],
-  };
 }
 
-/**
- * Hetzelfde document met paden van een ander blad: alle paden worden opnieuw
- * afgeleid. Bij het bewaren: de uitwerking kent het blad-id niet, en twee
- * bewaarde bladen mogen elkaars knopen niet overschrijven als ze samen worden
- * ingelezen.
- */
-export function ifcxVoorBlad<T extends { data: IfcxKnoop[] }>(document: T, bladId: string): T {
-  const nieuw = new Map(document.data.map((k) => [k.path, uuidVan(`${bladId}/${k.path}`)]));
-  const doelen = (r?: Record<string, string | null>) =>
-    r && Object.fromEntries(Object.entries(r).map(([n, d]) => [n, d === null ? null : nieuw.get(d) ?? d]));
-  return {
-    ...document,
-    data: document.data.map((k) => ({
-      ...k,
-      path: nieuw.get(k.path) ?? k.path,
-      ...(k.children ? { children: doelen(k.children) } : {}),
-      ...(k.inherits ? { inherits: doelen(k.inherits) } : {}),
-    })),
-  };
-}
+/** Hetzelfde document met paden van een ander blad; staat nu bij het IFC-stuk (ifcxStuk.ts). */
+export { ifcxVoorBlad };
 
 // ── Uit het doorgerekende blad ────────────────────────────────────────────
 

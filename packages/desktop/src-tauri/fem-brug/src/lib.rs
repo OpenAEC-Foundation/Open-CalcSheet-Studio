@@ -13,7 +13,10 @@
 //! volgende aanroep start het opnieuw (`FemStudio::proces_via`).
 //!
 //! Alleen reken- en opzoektools mogen (`toegestaan`): nooit de tools die de app
-//! van FEM Studio aansturen of bestanden lezen of schrijven.
+//! van FEM Studio aansturen of bestanden lezen of schrijven. De enige uitzondering
+//! zijn de beelden van een `@fembeeld`-blok (`beeld_toegestaan`): een eigen, kleine
+//! lijst met een eigen aanroep (`Proces::beeld_tool`), die een rekenblad niet kan
+//! gebruiken.
 //!
 //! Deze crate kent Tauri niet; de app (`src/fem_studio.rs`) zoekt de server en
 //! maakt de commando's. Zie
@@ -42,10 +45,17 @@ pub const TIJD_AANROEP: Duration = Duration::from_secs(300);
 /// rekent in stapjes door tot de grens en kan zo enkele minuten kosten.
 pub const TIJD_PLAAT: Duration = Duration::from_secs(900);
 
+/// De app van FEM Studio starten (`gui_start_app`): een venster en een stuurkanaal.
+pub const TIJD_APP: Duration = Duration::from_secs(120);
+/// De beelden van een model (`gui_render_views`): de app rekent elk geval en tekent elke view.
+pub const TIJD_BEELDEN: Duration = Duration::from_secs(600);
+
 /// Hoe lang een aanroep van deze tool mag duren.
 pub fn wachttijd(tool: &str) -> Duration {
     match tool {
         "compute_plate_analysis" => TIJD_PLAAT,
+        "gui_start_app" => TIJD_APP,
+        "gui_render_views" => TIJD_BEELDEN,
         _ => TIJD_AANROEP,
     }
 }
@@ -116,6 +126,23 @@ pub fn toegestaan(tool: &str) -> bool {
     let naam_klopt = tool.chars().next().is_some_and(|c| c.is_ascii_lowercase())
         && tool.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
     naam_klopt && !UITGESLOTEN_VOORVOEGSELS.iter().any(|v| tool.starts_with(v)) && !UITGESLOTEN_NAMEN.contains(&tool)
+}
+
+/// De tools voor de beelden van een `@fembeeld`-blok, en geen andere: de status van de app
+/// van FEM Studio, die app starten, en de beelden maken. Dezelfde lijst als de webview
+/// (`FEM_BEELD_TOOLS` in packages/core/src/femBeeldBlok.ts); scripts/check-blad-beelden.mjs
+/// vergelijkt ze.
+///
+/// Waarom apart van `toegestaan`: `gui_render_views` werkt alleen in de draaiende app van
+/// FEM Studio. Een rekenblad (`@toets`, `@kern`, `@fem`) mag die app nooit aansturen: de
+/// uitsluitlijst houdt `gui_*` daar dicht, en dat blijft zo. Deze lijst gaat alleen via een
+/// eigen opdracht (`fem_studio_beelden` in src/fem_studio.rs), die de app zelf aanroept als
+/// een `@fembeeld`-blok beelden mist; de tool en de argumenten komen niet uit de rekentekst.
+pub const BEELD_TOOLS: [&str; 3] = ["gui_status", "gui_start_app", "gui_render_views"];
+
+/// Mag deze tool voor de beelden? Alleen een naam uit `BEELD_TOOLS`.
+pub fn beeld_toegestaan(tool: &str) -> bool {
+    BEELD_TOOLS.contains(&tool)
 }
 
 /// Argumenten die naar een bestand wijzen, gaan niet mee: een toets krijgt zijn
@@ -299,6 +326,22 @@ impl Proces {
         toolresultaat(resultaat)
     }
 
+    /// Eén aanroep voor de beelden van een `@fembeeld`-blok: alleen een tool uit
+    /// `BEELD_TOOLS`, en de argumenten mogen niet naar een bestand wijzen (de beelden komen
+    /// als base64 terug). Een fout is `{melding, gestructureerd?}`.
+    pub fn beeld_tool(&self, tool: &str, argumenten: Value) -> Result<Value, Value> {
+        if !beeld_toegestaan(tool) {
+            return Err(json!({ "melding": format!("De tool \"{tool}\" van FEM Studio is voor beelden niet toegestaan.") }));
+        }
+        if !argumenten_toegestaan(&argumenten) {
+            return Err(json!({ "melding": "De beelden komen terug in het antwoord, niet in een bestand." }));
+        }
+        let resultaat = self
+            .roep("tools/call", json!({ "name": tool, "arguments": argumenten }), wachttijd(tool))
+            .map_err(|m| json!({ "melding": m }))?;
+        toolresultaat(resultaat)
+    }
+
     /// Stopt het proces; de leesdraad ziet dan het einde van de stroom.
     pub fn stop(&self) {
         let mut kind = self.kind.lock().unwrap();
@@ -466,6 +509,30 @@ mod tests {
         assert!(argumenten_toegestaan(&Value::Null));
         assert!(!argumenten_toegestaan(&json!({ "project_path": "C:/x.ifcfem" })));
         assert!(!argumenten_toegestaan(&json!("tekst")));
+    }
+
+    #[test]
+    fn beelden_met_een_eigen_lijst() {
+        for ja in ["gui_status", "gui_start_app", "gui_render_views"] {
+            assert!(beeld_toegestaan(ja), "{ja} hoort voor beelden toegestaan te zijn");
+            // Een rekenblad mag ze nog steeds niet: de uitsluitlijst blijft dicht.
+            assert!(!toegestaan(ja), "{ja} hoort voor een rekenblad geweigerd te worden");
+        }
+        for nee in [
+            "gui_quit", "gui_load_model", "gui_screenshot", "gui_solve", "app_project_save", "project_new", "model3d_get",
+            "solve_open_fem_3d", "check_steel_beam", "", "GUI_RENDER_VIEWS", "gui_render_views ",
+        ] {
+            assert!(!beeld_toegestaan(nee), "{nee} hoort voor beelden geweigerd te worden");
+        }
+        assert_eq!(wachttijd("gui_render_views"), TIJD_BEELDEN);
+        assert_eq!(wachttijd("gui_start_app"), TIJD_APP);
+    }
+
+    #[test]
+    fn beelden_niet_naar_een_bestand() {
+        // `beeld_tool` weigert dezelfde argumenten als een toets: de beelden komen als base64 terug.
+        assert!(!argumenten_toegestaan(&json!({ "output_path": "C:/beeld.png" })));
+        assert!(argumenten_toegestaan(&json!({ "request": {}, "views": [] })));
     }
 
     #[test]

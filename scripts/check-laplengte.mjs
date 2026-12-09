@@ -363,7 +363,7 @@ console.log("\n7. Papier, taal, catalogus en vertalingen");
   waar("l_bd,toe heet in het Engels l_bd,app", /app/.test(en.html) && !/\btoe\b/.test(en.tekst), en.tekst.slice(en.tekst.indexOf("4. Anchorage"), en.tekst.indexOf("4. Anchorage") + 200));
 
   const boom = readFileSync(new URL("../packages/desktop/src/components/calc/projectTree.ts", import.meta.url), "utf8");
-  waar("de module staat in de catalogus, op 'controleren'", /templateId: "laplengte", status: "controleren"/.test(boom));
+  waar("de module staat in de catalogus, op 'controleren'", /templateId: "laplengte",[^}]*status: "controleren"/.test(boom));
   const index = readFileSync(new URL("../packages/desktop/src/templates/index.ts", import.meta.url), "utf8");
   waar("het blad staat in de templates", /"laplengte": laplengte,/.test(index));
   for (const taal of ["nl", "en", "lt"]) {
