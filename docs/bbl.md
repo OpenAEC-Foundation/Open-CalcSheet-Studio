@@ -1,7 +1,7 @@
 # Bbl-toets op ruimten
 
 Een Bbl-toets op ruimten is een blad in het project (template **Bbl-toets woonfunctie** in de
-[bibliotheek Rapporttemplates](rapporttemplates.md)). Het toetst de ruimten van een
+[bibliotheek met rapporten](rapporttemplates.md)). Het toetst de ruimten van een
 [oppervlakteberekening](oppervlakte.md) aan de eisen die het Besluit bouwwerken
 leefomgeving (Bbl) stelt aan verblijfsgebied, verblijfsruimten, daglicht, luchtverversing en
 vrije doorgang. De regels staan in de Rust-kern (`crates/ors-core/src/bbl.rs`), de

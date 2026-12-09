@@ -158,3 +158,24 @@
   gap: 4px;
   margin-left: auto;
 }
+
+/* Eigen templates in Rapport toevoegen: naam, exporteren en verwijderen bij de keuze, bewaren en inlezen onderaan. */
+.rt-eigen-beheer,
+.rt-eigen-acties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+  margin-top: 8px;
+}
+
+.rt-eigen-beheer .rt-naam {
+  flex: 1 1 220px;
+  margin: 0;
+}
+
+.rt-eigen-acties {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--theme-border);
+}

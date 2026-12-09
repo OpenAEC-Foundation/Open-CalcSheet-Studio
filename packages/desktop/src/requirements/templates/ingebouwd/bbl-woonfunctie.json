@@ -13,6 +13,7 @@
     "en": "Checks the spaces of a floor area calculation against the Dutch building regulations (Bbl): habitable area, habitable rooms, daylight, ventilation and passage. The built-in norm package covers new dwellings only.",
     "lt": "Tikrina plotų skaičiavimo patalpas pagal Nyderlandų statybos taisykles (Bbl): gyvenamąjį plotą, gyvenamąsias patalpas, dienos šviesą, vėdinimą ir praėjimus. Įdiegtas normų paketas apima tik naujus gyvenamuosius pastatus."
   },
+  "uitModel": true,
   "bladen": [
     { "soort": "bbl" }
   ]

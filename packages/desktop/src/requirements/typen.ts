@@ -586,9 +586,37 @@ export interface BblRuimte {
   opmerking: string;
 }
 
+/** Wat de generator voor één ruimte uit het model heeft afgeleid. */
+export interface BblAfgeleid {
+  /** Kleinste breedte, alleen bij een rechthoekige ruimte langs de assen. */
+  breedteM?: number;
+  /** De ramen in de buitengevel van de ruimte, met de kozijnmaat boven 0,6 m; zonder factoren. */
+  ramen?: Raam[];
+}
+
+/**
+ * Waar een gegenereerde Bbl-toets vandaan komt (requirements/genereren/bblUitModel.ts): het
+ * modelbestand, de ruimten zoals ze toen waren en wat eruit is afgeleid. Daarmee is te zien
+ * of het model sindsdien veranderd is, en blijft bij opnieuw genereren staan wat de gebruiker
+ * zelf heeft ingevuld.
+ */
+export interface BblModelbron {
+  bestandsnaam: string;
+  /** Vingerafdruk van het modelbestand bij het genereren. */
+  versie: string;
+  /** Datum en tijd van het genereren (ISO 8601). */
+  op: string;
+  /** GlobalId van elke ruimte → vingerafdruk van naam, bouwlaag, oppervlakte, hoogte en plek. */
+  ruimten: Record<string, string>;
+  /** Id van de ruimte in de oppervlakteberekening → wat uit het model is afgeleid. */
+  afgeleid: Record<string, BblAfgeleid>;
+}
+
 export interface BblDocument {
   /** Het oppervlakteblad waaraan getoetst wordt; zonder: het eerste van het project. */
   oppervlakte?: string | null;
+  /** Alleen bij een toets die uit het model is gegenereerd. */
+  model?: BblModelbron;
   ruimten: BblRuimte[];
   status: PlanStatus;
   revisies: Revisie[];
