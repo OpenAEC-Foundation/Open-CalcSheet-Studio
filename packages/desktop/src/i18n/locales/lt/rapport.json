@@ -472,6 +472,27 @@
     "ontbreekt": "Trūksta šio lapo užrašų knygelės.",
     "nogNietGedraaid": "Ši užrašų knygelė dar nebuvo paleista, todėl nėra ką spausdinti. Atidarykite lapą ir paspauskite Paleisti."
   },
+  "planBlad": {
+    "soort": "Planas"
+  },
+  "oppervlakteBlad": {
+    "soort": "Plotų skaičiavimas"
+  },
+  "pveBlad": {
+    "soort": "Projektavimo užduotis"
+  },
+  "bblBlad": {
+    "soort": "Patalpų atitikties statybos taisyklėms patikra"
+  },
+  "energieBlad": {
+    "soort": "Energinis naudingumas (BENG)"
+  },
+  "opleverBlad": {
+    "soort": "Perdavimo byla"
+  },
+  "quickscanBlad": {
+    "soort": "Greitoji apžvalga"
+  },
   "afdruk": {
     "voorblad": {
       "project": "Projektas",

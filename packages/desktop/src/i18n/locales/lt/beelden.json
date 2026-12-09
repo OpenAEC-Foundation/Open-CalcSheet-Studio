@@ -561,7 +561,23 @@
     "huisstijlBron": {
       "bureau": "Biuras",
       "openaec": "OpenAEC"
-    }
+    },
+    "plek": "Vieta modelyje",
+    "plekAlt": "Modelis, šio lapo elementai nuspalvinti",
+    "aanzichtAlt": "Modelio vaizdas {{naam}}",
+    "aanzichtSoort": {
+      "3d": "3D",
+      "plattegrond": "Planas",
+      "voor": "Vaizdas iš priekio",
+      "achter": "Vaizdas iš galo",
+      "links": "Vaizdas iš kairės",
+      "rechts": "Vaizdas iš dešinės"
+    },
+    "plekMeer": "ir dar {{aantal}}",
+    "aanzichtZonderNaam": "@aanzicht: nurodykite vaizdo iš ekrano „Modelis“ pavadinimą.",
+    "aanzichtGeenModel": "Vaizdas {{naam}}: prie projekto nėra prijungto modelio.",
+    "aanzichtOnbekend": "Vaizdo {{naam}} nėra. Išsaugokite jį ekrane „Modelis“ arba pakeiskite pavadinimą.",
+    "aanzichtMislukt": "Vaizdo {{naam}} nepavyko nubraižyti."
   },
   "poerDetail": {
     "titel": "Strypų žiniaraštis ir armavimo detalė",

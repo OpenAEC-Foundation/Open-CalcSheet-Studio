@@ -86,14 +86,23 @@ export function bladUit(
 
 /** Een rekenblad, geen PDF-, spreadsheet-, Markdown-, graaf-, teken- of Jupyter-blad: die hebben geen rekentekst en geen invoer. */
 export function geenPdfBlad(blad: McpBlad): McpToolResultaat | null {
+  const req = REQUIREMENTS_SOORT[blad.templateId];
   return isLosBlad(blad)
-    ? fout("VALIDATION", `Sheet "${blad.naam}" is a ${isPdfBlad(blad) ? "PDF" : isMarkdownBlad(blad) ? "Markdown" : isGraafBlad(blad) ? "graph" : isTekenBlad(blad) ? "drawing" : isJupyterBlad(blad) ? "Jupyter" : isMarimoBlad(blad) ? "Marimo" : "spreadsheet"} sheet: it has no calculation text or inputs.`)
+    ? fout("VALIDATION", `Sheet "${blad.naam}" is a ${req ? REQUIREMENTS_NAAM[req] : isPdfBlad(blad) ? "PDF" : isMarkdownBlad(blad) ? "Markdown" : isGraafBlad(blad) ? "graph" : isTekenBlad(blad) ? "drawing" : isJupyterBlad(blad) ? "Jupyter" : isMarimoBlad(blad) ? "Marimo" : "spreadsheet"} sheet: it has no calculation text or inputs.`)
     : null;
 }
 
+/** De bladen van de extensie Requirements (docs/requirements.md): `templateId` naar de soort in de API. */
+const REQUIREMENTS_SOORT: Record<string, "plan" | "areas" | "program" | "handover" | "quickscan" | "bbl" | "energy" | undefined> = {
+  plan: "plan", oppervlakte: "areas", pve: "program", oplevering: "handover", quickscan: "quickscan", "bbl-ruimten": "bbl", energie: "energy",
+};
+const REQUIREMENTS_NAAM = {
+  plan: "plan", areas: "area calculation", program: "design brief", handover: "handover file", quickscan: "quick scan", bbl: "building code check", energy: "energy",
+} as const;
+
 /** De soort van een blad, zoals de API die noemt. */
-export function bladSoort(blad: McpBlad): "pdf" | "spreadsheet" | "markdown" | "graph" | "drawing" | "jupyter" | "marimo" | "calculation" {
-  return isPdfBlad(blad) ? "pdf" : isSpreadsheetBlad(blad) ? "spreadsheet" : isMarkdownBlad(blad) ? "markdown" : isGraafBlad(blad) ? "graph" : isTekenBlad(blad) ? "drawing" : isJupyterBlad(blad) ? "jupyter" : isMarimoBlad(blad) ? "marimo" : "calculation";
+export function bladSoort(blad: McpBlad): "pdf" | "spreadsheet" | "markdown" | "graph" | "drawing" | "jupyter" | "marimo" | "plan" | "areas" | "program" | "handover" | "quickscan" | "bbl" | "energy" | "calculation" {
+  return REQUIREMENTS_SOORT[blad.templateId] ?? (isPdfBlad(blad) ? "pdf" : isSpreadsheetBlad(blad) ? "spreadsheet" : isMarkdownBlad(blad) ? "markdown" : isGraafBlad(blad) ? "graph" : isTekenBlad(blad) ? "drawing" : isJupyterBlad(blad) ? "jupyter" : isMarimoBlad(blad) ? "marimo" : "calculation");
 }
 
 /** Een invoerwaarde als tekst: getallen zoals de app ze bewaart. */

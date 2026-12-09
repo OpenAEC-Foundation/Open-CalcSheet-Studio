@@ -3,7 +3,8 @@
  *
  * De boom:
  *
- *   Project (IfcProject)                  ocss::project: gegevens, verborgen
+ *   Project (IfcProject)                  ocss::project: gegevens, verborgen, rapporten, modellen,
+ *   │                                     aanzichten
  *   ├─ Site (IfcSite)
  *   │  └─ Gebouw (IfcBuilding)
  *   │     └─ Bouwlaag (IfcBuildingStorey)
@@ -48,6 +49,35 @@ const JUPYTER_SOORT = 'jupyter';
 const MARIMO_SOORT = 'marimo';
 const ZIP_MEDIATYPE = 'application/zip';
 
+/**
+ * De bladsoorten van de extensie Requirements (docs/requirements.md): `templateId` →
+ * de soort in `ocss::blad`. Elk heeft zijn document in een eigen attribuut, met dezelfde
+ * naam als het veld op het blad (`plan` → `ocss::blad::plan`).
+ */
+const REQUIREMENTS_SOORTEN = {
+  plan: 'plan',
+  oppervlakte: 'oppervlakte',
+  pve: 'pve',
+  oplevering: 'oplevering',
+  quickscan: 'quickscan',
+  'bbl-ruimten': 'bbl',
+  energie: 'energie',
+} as const;
+const REQUIREMENTS_VELDEN = ['plan', 'oppervlakte', 'pve', 'oplevering', 'quickscan', 'bbl', 'energie'] as const;
+type RequirementsVeld = (typeof REQUIREMENTS_VELDEN)[number];
+const requirementsSoort = (templateId: string | undefined) =>
+  templateId && Object.prototype.hasOwnProperty.call(REQUIREMENTS_SOORTEN, templateId)
+    ? REQUIREMENTS_SOORTEN[templateId as keyof typeof REQUIREMENTS_SOORTEN]
+    : undefined;
+
+/** Het bouwmodel van Requirements: het attribuut `ocss::bouwplaats` en de knopen van de bouwplaatsobjecten. */
+export interface IfcxProjectModel {
+  attribuut: Record<string, unknown>;
+  /** Kindnaam → pad van een objectknoop. */
+  kinderen: Record<string, string>;
+  knopen: IfcxKnoop[];
+}
+
 /** Eén belasting uit hoofdstuk 5: blijvend (G) of veranderlijk (Q), in kN/m² of kN/m. */
 export interface IfcxBelasting {
   symbool: string;
@@ -77,6 +107,23 @@ export interface IfcxProjectInvoer {
    */
   belastingen?: IfcxBelasting[];
   verborgen?: { gegevens?: boolean; rapport?: boolean };
+  /**
+   * Requirements: het bouwmodel (IFC-model en bouwplaats), als knoop Bouwplaats onder de
+   * site met de bouwplaatsobjecten als kinderen. Ontbreekt zonder bouwmodel.
+   */
+  bouwmodel?: IfcxProjectModel;
+  /** Requirements: de normpakketten van het project; komt als `ocss::normpakketten` op de projectknoop. */
+  normpakketten?: unknown;
+  /**
+   * De rapporten van een project met meer dan één rapport: welk rapport open staat (dat
+   * zijn de bladen en het rapport hierboven) en de andere met hun bladen. Komt ongewijzigd
+   * in `ocss::project`.
+   */
+  rapporten?: unknown;
+  /** De gekoppelde 3D-modellen van het project. Komt ongewijzigd in `ocss::project`. */
+  modellen?: unknown[];
+  /** De aanzichten op die modellen. Komt ongewijzigd in `ocss::project`. */
+  aanzichten?: unknown[];
 }
 
 /** Eén blad zoals het uit een document terugkomt: de velden van een exemplaar. */
@@ -87,6 +134,8 @@ export interface IfcxGelezenBlad {
   source: string;
   waarden: Record<string, string>;
   elementen: ElementRef[];
+  /** De aanzichten op het model die het blad op papier toont (ids). */
+  aanzichten?: string[];
   bronVersie?: string;
   /** Het kenmerk voor verwijzingen uit andere bladen (#1.R_paal, verwijzing.ts). */
   ref?: string;
@@ -106,6 +155,14 @@ export interface IfcxGelezenBlad {
   controle?: ControleGegevens;
   /** `#include`-bestanden met hun bewaarde kopie; de app leest ze na (store/includes.ts). */
   includes?: unknown[];
+  /** Requirements: het document van een plan-, oppervlakte-, PvE-, oplever-, quickscan-, Bbl- of energieblad. */
+  plan?: Record<string, unknown>;
+  oppervlakte?: Record<string, unknown>;
+  pve?: Record<string, unknown>;
+  oplevering?: Record<string, unknown>;
+  quickscan?: Record<string, unknown>;
+  bbl?: Record<string, unknown>;
+  energie?: Record<string, unknown>;
 }
 
 export interface IfcxGelezenProject {
@@ -117,6 +174,16 @@ export interface IfcxGelezenProject {
   exemplaren: IfcxGelezenBlad[];
   rapport?: unknown;
   verborgen?: { gegevens?: boolean; rapport?: boolean };
+  /** Requirements: het attribuut `ocss::bouwplaats` en de bouwplaatsobjecten op volgorde; afwezig zonder bouwmodel. */
+  bouwmodel?: { attribuut: Record<string, unknown>; objecten: Record<string, unknown>[] };
+  /** Requirements: de normpakketten (`ocss::normpakketten`); afwezig als het project de ingebouwde gebruikt. */
+  normpakketten?: unknown;
+  /** De rapporten van een project met meer dan één rapport, zoals ze in `ocss::project` staan. */
+  rapporten?: unknown;
+  /** De gekoppelde 3D-modellen, zoals ze in `ocss::project` staan. */
+  modellen?: unknown[];
+  /** De aanzichten op die modellen, zoals ze in `ocss::project` staan. */
+  aanzichten?: unknown[];
 }
 
 const KLASSE_VAN: Record<ElementSoort, string> = { paal: 'IfcPile', fundering: 'IfcFooting', balk: 'IfcBeam' };
@@ -304,7 +371,9 @@ export function bouwProjectIfcx(invoer: IfcxProjectInvoer, opties: IfcGeneration
     const isJupyter = blad.templateId === JUPYTER_SOORT;
     const isMarimo = blad.templateId === MARIMO_SOORT;
     // Een PDF, werkmap, Markdown-tekst, graaf, tekening of Jupyter-werkmap heeft geen rekentekst, geen invoer en geen oordeel.
-    const isLos = isPdf || isSpreadsheet || isMarkdown || isGraaf || isTekenblad || isJupyter || isMarimo;
+    // De bladen van de extensie Requirements hebben dat evenmin.
+    const reqSoort = requirementsSoort(blad.templateId);
+    const isLos = isPdf || isSpreadsheet || isMarkdown || isGraaf || isTekenblad || isJupyter || isMarimo || reqSoort !== undefined;
     bladKinderen[kindNaam(`B${String(i + 1).padStart(3, '0')}_${blad.naam}`, bladNamen)] = pad;
 
     const uitkomst = leesUitkomst(blad.nodes, blad.naam, isLos ? { voldoet: null, uc: null } : blad.resultaat, blad.fout);
@@ -322,7 +391,7 @@ export function bouwProjectIfcx(invoer: IfcxProjectInvoer, opties: IfcGeneration
         id: sleutel,
         volgorde: i,
         templateId: blad.templateId ?? '',
-        soort: isPdf ? 'pdf' : isSpreadsheet ? 'spreadsheet' : isMarkdown ? 'markdown' : isGraaf ? 'graaf' : isTekenblad ? 'tekenblad' : isJupyter ? 'jupyter' : isMarimo ? 'marimo' : 'rekenblad',
+        soort: isPdf ? 'pdf' : isSpreadsheet ? 'spreadsheet' : isMarkdown ? 'markdown' : isGraaf ? 'graaf' : isTekenblad ? 'tekenblad' : isJupyter ? 'jupyter' : isMarimo ? 'marimo' : reqSoort ?? 'rekenblad',
         ...(blad.module ? { module: blad.module } : {}),
         ...(blad.bronVersie ? { bronVersie: blad.bronVersie } : {}),
         ...(blad.ref ? { ref: blad.ref } : {}),
@@ -332,6 +401,7 @@ export function bouwProjectIfcx(invoer: IfcxProjectInvoer, opties: IfcGeneration
     if (!isLos || blad.source) attributes[ATTR.rekentekst] = blad.source ?? '';
     if (!isLos || Object.keys(blad.waarden ?? {}).length > 0) attributes[ATTR.invoer] = paren(blad.waarden);
     if (blad.elementen && blad.elementen.length > 0) attributes[ATTR.elementen] = blad.elementen;
+    if (blad.aanzichten && blad.aanzichten.length > 0) attributes[ATTR.aanzichten] = blad.aanzichten;
     if (blad.pdf) {
       attributes[ATTR.pdf] = {
         bestandsnaam: blad.pdf.bestandsnaam,
@@ -385,6 +455,10 @@ export function bouwProjectIfcx(invoer: IfcxProjectInvoer, opties: IfcGeneration
     if (blad.varianten) attributes[ATTR.varianten] = variantenAttribuut(blad.varianten);
     if (blad.controle && blad.controle.registraties.length > 0) attributes[ATTR.controle] = blad.controle;
     if (blad.includes && blad.includes.length > 0) attributes[ATTR.includes] = blad.includes;
+    for (const veld of REQUIREMENTS_VELDEN) {
+      const document = blad[veld];
+      if (document) attributes[ATTR[veld]] = document;
+    }
     attributes[ATTR.uitkomst] = uitkomst;
 
     // Figuren: de tekeningen en 3D-beelden staan ook in de rekentekst; hier zijn ze als zodanig te vinden.
@@ -500,12 +574,28 @@ export function bouwProjectIfcx(invoer: IfcxProjectInvoer, opties: IfcGeneration
         formaatversie,
         gegevens: paren(gegevens),
         ...(invoer.verborgen && Object.values(invoer.verborgen).some(Boolean) ? { verborgen: schoonVerborgen(invoer.verborgen) } : {}),
+        ...(invoer.rapporten ? { rapporten: invoer.rapporten } : {}),
+        ...(invoer.modellen?.length ? { modellen: invoer.modellen } : {}),
+        ...(invoer.aanzichten?.length ? { aanzichten: invoer.aanzichten } : {}),
       },
+      ...(invoer.normpakketten !== undefined && invoer.normpakketten !== null ? { [ATTR.normpakketten]: invoer.normpakketten } : {}),
     },
   });
+  // Requirements: het bouwmodel als knoop Bouwplaats onder de site, met de bouwplaatsobjecten als kinderen.
+  const siteKinderen: Record<string, string> = { Gebouw: gebouwP };
+  if (invoer.bouwmodel) {
+    const bouwplaatsP = onder('bouwplaats');
+    siteKinderen.Bouwplaats = bouwplaatsP;
+    data.push({
+      path: bouwplaatsP,
+      ...(Object.keys(invoer.bouwmodel.kinderen).length > 0 ? { children: invoer.bouwmodel.kinderen } : {}),
+      attributes: { [ATTR.naam]: 'Bouwplaats', [ATTR.bouwplaats]: invoer.bouwmodel.attribuut },
+    });
+    data.push(...invoer.bouwmodel.knopen);
+  }
   data.push({
     path: siteP,
-    children: { Gebouw: gebouwP },
+    children: siteKinderen,
     attributes: { [ATTR.klasse]: ifcKlasse('IfcSite'), [ATTR.naam]: 'Site' },
   });
   const laagKinderen: Record<string, string> = {};
@@ -680,7 +770,7 @@ export function leesProjectIfcx(doc: IfcxBestand): IfcxGelezenProject {
   const knopen = [...platteKnopen(metHuidigeNaamruimte(doc).data).values()];
   const wortel = knopen.find((k) => k.attributes?.[ATTR.project]);
   if (!wortel) throw new Error('Dit IFCX-bestand bevat geen project van deze app.');
-  const project = wortel.attributes![ATTR.project] as { formaatversie?: unknown; gegevens?: unknown; verborgen?: unknown };
+  const project = wortel.attributes![ATTR.project] as { formaatversie?: unknown; gegevens?: unknown; verborgen?: unknown; rapporten?: unknown; modellen?: unknown; aanzichten?: unknown };
 
   const bladKnopen = knopen.filter((k) => k.attributes?.[ATTR.blad]);
   bladKnopen.sort((a, b) => {
@@ -708,6 +798,7 @@ export function leesProjectIfcx(doc: IfcxBestand): IfcxGelezenProject {
       elementen: Array.isArray(a[ATTR.elementen]) ? (a[ATTR.elementen] as ElementRef[]) : [],
     };
     if (typeof b.bronVersie === 'string') blad.bronVersie = b.bronVersie;
+    if (Array.isArray(a[ATTR.aanzichten])) blad.aanzichten = (a[ATTR.aanzichten] as unknown[]).filter((x): x is string => typeof x === 'string');
     if (typeof b.ref === 'string' && /^[A-Za-z0-9_]+$/.test(b.ref)) blad.ref = b.ref;
     if (pdf && typeof pdf.data === 'string') {
       blad.pdf = {
@@ -754,6 +845,10 @@ export function leesProjectIfcx(doc: IfcxBestand): IfcxGelezenProject {
     const controle = a[ATTR.controle] as { registraties?: unknown } | undefined;
     if (controle && typeof controle === 'object' && Array.isArray(controle.registraties)) blad.controle = controle as ControleGegevens;
     if (Array.isArray(a[ATTR.includes])) blad.includes = a[ATTR.includes] as unknown[];
+    for (const veld of REQUIREMENTS_VELDEN) {
+      const document = a[ATTR[veld]];
+      if (document && typeof document === 'object' && !Array.isArray(document)) blad[veld] = document as Record<string, unknown>;
+    }
     return blad;
   });
 
@@ -771,5 +866,41 @@ export function leesProjectIfcx(doc: IfcxBestand): IfcxGelezenProject {
   };
   if (rapportKnoop) uit.rapport = rapportKnoop.attributes![ATTR.rapport];
   if (project.verborgen && typeof project.verborgen === 'object') uit.verborgen = project.verborgen as IfcxGelezenProject['verborgen'];
+  // Requirements. Bestanden uit de losse Requirements-app gebruiken `ocss::normen` en `ocss::model`.
+  const normpakketten = wortel.attributes![ATTR.normpakketten] ?? wortel.attributes![REQUIREMENTS_OUD.normen];
+  if (normpakketten !== undefined && normpakketten !== null) uit.normpakketten = normpakketten;
+  const bouwplaatsKnoop = knopen.find((k) => k.attributes?.[ATTR.bouwplaats] ?? k.attributes?.[REQUIREMENTS_OUD.model]);
+  if (bouwplaatsKnoop) {
+    const ba = bouwplaatsKnoop.attributes!;
+    const attribuut = (ba[ATTR.bouwplaats] ?? ba[REQUIREMENTS_OUD.model]) as Record<string, unknown>;
+    const objecten: Record<string, unknown>[] = [];
+    for (const kindPad of Object.values(bouwplaatsKnoop.children ?? {})) {
+      const kind = knopen.find((k) => k.path === kindPad);
+      const o = kind?.attributes?.[ATTR.bouwplaatsObject];
+      if (!o || typeof o !== 'object' || Array.isArray(o)) continue;
+      const obj = { ...(o as Record<string, unknown>) };
+      // Eigenschappen staan als paren in het bestand; de app werkt met een object.
+      if (Array.isArray(obj.eigenschappen)) {
+        obj.eigenschappen = Object.fromEntries(
+          (obj.eigenschappen as Array<{ naam?: unknown; waarde?: unknown }>)
+            .filter((p) => p && typeof p.naam === 'string')
+            .map((p) => [p.naam as string, p.waarde]),
+        );
+      }
+      const objNaam = kind?.attributes?.[ATTR.naam];
+      if (typeof objNaam === 'string') obj.naam = objNaam;
+      objecten.push(obj);
+    }
+    uit.bouwmodel = { attribuut: attribuut && typeof attribuut === 'object' ? attribuut : {}, objecten };
+  }
+  if (project.rapporten && typeof project.rapporten === 'object') uit.rapporten = project.rapporten;
+  if (Array.isArray(project.modellen)) uit.modellen = project.modellen;
+  if (Array.isArray(project.aanzichten)) uit.aanzichten = project.aanzichten;
   return uit;
 }
+
+/** De attribuutnamen van Requirements-bestanden uit de losse app, alleen nog om te lezen. */
+const REQUIREMENTS_OUD = {
+  normen: 'ocss::normen',
+  model: 'ocss::model',
+} as const;

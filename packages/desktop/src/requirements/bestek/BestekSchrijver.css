@@ -1,0 +1,49 @@
+.bs { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.bs-balk { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.bs-balk label { display: flex; gap: 4px; align-items: center; margin-left: auto; }
+.bs-voortgang { width: 180px; height: 7px; border-radius: 4px; background: color-mix(in srgb, var(--theme-border) 70%, transparent); overflow: hidden; }
+.bs-voortgang > span { display: block; height: 100%; background: #43a047; }
+.bs-meldingen li { cursor: default; }
+.bs-raster { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 12px; align-items: start; }
+@media (max-width: 1000px) { .bs-raster { grid-template-columns: 1fr; } }
+.bs-lijst { list-style: none; margin: 0; padding: 0; border: 1px solid var(--theme-border); border-radius: 3px; max-height: calc(100vh - 290px); overflow: auto; position: sticky; top: 0; }
+.bs-lijst li { display: flex; gap: 6px; align-items: center; padding: 4px 8px; font-size: 12px; border-bottom: 1px solid color-mix(in srgb, var(--theme-border) 60%, transparent); cursor: pointer; }
+.bs-lijst li:hover { background: color-mix(in srgb, var(--theme-accent) 6%, transparent); }
+.bs-lijst li.actief { background: color-mix(in srgb, var(--theme-accent) 14%, transparent); }
+.bs-lijst .bs-titel { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bs-lijst small { color: var(--theme-text-secondary); font-size: 10px; }
+.bs-lijst small.bs-vs { color: var(--theme-accent); }
+.bs-stip { width: 9px; height: 9px; border-radius: 50%; flex: none; border: 1.5px solid #90a4ae; }
+.bs-deels .bs-stip { border-color: #f9a825; background: linear-gradient(90deg, #f9a825 50%, transparent 50%); }
+.bs-ingevuld .bs-stip { border-color: #1e88e5; background: #1e88e5; }
+.bs-gecontroleerd .bs-stip { border-color: #43a047; background: #43a047; }
+.bs-paragraaf { border: 1px solid var(--theme-border); border-radius: 3px; padding: 8px 12px 14px; }
+.bs-kop { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bs-kop h3 { margin: 0; font-size: 15px; }
+.bs-knoppen { margin-left: auto; display: flex; gap: 6px; }
+.bs-chip { font-size: 11px; padding: 0 7px; border-radius: 9px; border: 1.5px solid #90a4ae; color: var(--theme-text-secondary); }
+.bs-chip.bs-deels { border-color: #f9a825; }
+.bs-chip.bs-ingevuld { border-color: #1e88e5; }
+.bs-chip.bs-gecontroleerd { border-color: #43a047; color: #2e7d32; }
+.bs-tekst { margin: 8px 0 4px; padding: 8px 10px; background: color-mix(in srgb, var(--theme-border) 16%, transparent); border-left: 3px solid var(--theme-accent); font-size: 12.5px; line-height: 1.5; }
+.bs-tekst p { margin: 0 0 4px; }
+.bs-plek { background: color-mix(in srgb, #f9a825 28%, transparent); border-radius: 2px; padding: 0 2px; }
+.bs-blok { margin-top: 12px; }
+.bs-blok h4 { margin: 0 0 6px; font-size: 13px; display: flex; gap: 8px; align-items: center; }
+.bs-veld { display: grid; grid-template-columns: minmax(180px, 260px) minmax(180px, 1fr); gap: 2px 10px; align-items: start; margin: 4px 0; font-size: 12px; }
+.bs-veld > span small { display: block; color: var(--theme-text-secondary); font-size: 10.5px; }
+.bs-veld.open > span { border-left: 3px solid #f9a825; padding-left: 5px; }
+.bs-veld input, .bs-veld select, .bs-veld textarea, .bs-eigen, .bs-producten input { font: inherit; font-size: 12px; color: var(--theme-text); background: var(--theme-bg); border: 1px solid var(--theme-border); border-radius: 3px; padding: 3px 5px; box-sizing: border-box; width: 100%; }
+.bs-voorstel { grid-column: 2; justify-self: start; font-size: 11px; text-align: left; border: 1px dashed var(--theme-accent) !important; background: color-mix(in srgb, var(--theme-accent) 6%, transparent) !important; }
+.bs-voorstel small { color: var(--theme-text-secondary); }
+.bs-klein { font-size: 11px !important; padding: 1px 7px !important; font-weight: normal; }
+.bs-bepaling { border: 1px solid color-mix(in srgb, var(--theme-border) 70%, transparent); border-radius: 3px; padding: 4px 8px; margin: 4px 0; }
+.bs-bepaling.aan { border-color: color-mix(in srgb, var(--theme-accent) 55%, transparent); }
+.bs-bep-kop { display: flex; gap: 6px; align-items: center; font-size: 12px; cursor: pointer; }
+.bs-bep-kop small { color: var(--theme-text-secondary); }
+.bs-bep-tekst { margin: 2px 0 0 22px !important; }
+.bs-producten { width: 100%; border-collapse: collapse; font-size: 12px; }
+.bs-producten th { text-align: left; color: var(--theme-text-secondary); font-weight: 600; font-size: 11px; padding: 2px 4px; }
+.bs-producten td { padding: 2px 4px; }
+.bs-producten td:nth-child(5) { text-align: center; }
+.bs-eigen { min-height: 120px; }

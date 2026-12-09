@@ -1,0 +1,19 @@
+{
+  "formaat": 1,
+  "id": "archeologie",
+  "groep": "omgeving",
+  "land": "NL",
+  "naam": {
+    "nl": "Archeologische toets",
+    "en": "Archaeology check",
+    "lt": "Archeologinė patikra"
+  },
+  "uitleg": {
+    "nl": "Of het werk in een archeologische zone van het omgevingsplan ligt en of de bodemverstoring de grenzen in de regels overschrijdt, met rijksmonumenten, bekende vindplaatsen, eerder onderzoek en het gemeentelijk beleid.",
+    "en": "Whether the work lies in an archaeological zone of the environment plan and whether the ground disturbance exceeds the limits in its rules, with national monuments, known sites, earlier research and the municipal policy.",
+    "lt": "Ar darbai yra archeologinėje aplinkos plano zonoje ir ar grunto ardymas viršija taisyklių ribas, kartu su valstybės paminklais, žinomomis radavietėmis, ankstesniais tyrimais ir savivaldybės politika."
+  },
+  "bladen": [
+    { "soort": "quickscan", "thema": "archeologie" }
+  ]
+}

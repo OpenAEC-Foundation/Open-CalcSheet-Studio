@@ -291,6 +291,27 @@ wat in het voorbeeld staat, komt op papier.
   laatste uitvoer, en is aangemeld met `MarimoPapier`. Een schuif staat op papier als zijn waarde. De
   Python-omgeving is die van de Jupyter-bladen: zie `docs/jupyter-blad.md`.
 
+## Requirements
+
+De bladen van de extensie Requirements ([requirements.md](requirements.md)) zijn losse bladen
+(`isRequirementsBlad` in `store/spreadsheetBlad.ts`), elk met een eigen veld op het blad en
+een eigen attribuut in het IFCX. Ze zijn aangemeld in `bladSoorten.tsx` met plek `hoofdstuk`:
+
+| `templateId` | veld en attribuut | afdrukonderdeel |
+|---|---|---|
+| `plan` | `plan`, `ocss::blad::plan` (BLVC, V&G en bestek; de bibliotheek staat in het plan) | `PlanOfBestekPapier` |
+| `oppervlakte` | `oppervlakte`, `ocss::blad::oppervlakte` | `OppervlaktePapier` |
+| `pve` | `pve`, `ocss::blad::pve` | `PvePapier` |
+| `bbl-ruimten` | `bbl`, `ocss::blad::bbl` | `BblPapier` |
+| `energie` | `energie`, `ocss::blad::energie` | `EnergiePapier` |
+| `oplevering` | `oplevering`, `ocss::blad::oplevering` | `OpleverPapier` |
+| `quickscan` | `quickscan`, `ocss::blad::quickscan` (stikstof, archeologie, OO, bodem, ecologie) | `QuickscanPapier` |
+
+De afdrukonderdelen rekenen met de Requirements-kern, behalve het energieblad (dat rekent met
+`@openaec/energie`). De kern laadt pas als het project een van
+deze bladen heeft (`requirements/kernOpAfroep.ts`); tot hij er is, staat het onderdeel op
+`data-afdruk-laadt`. De afdruk is voorlopig alleen Nederlands.
+
 ## Het invoerscherm van een rekenblad
 
 Een rekenblad heeft naast de uitwerking een scherm om in te vullen (de tabs *Code + Visueel* en

@@ -82,6 +82,7 @@ const INGANG = `
   import { evalOptiesVan } from "./store/projectEenheden";
   import { designerVoor } from "./components/calc/designerKeuze";
   export { leesProjectBestand } from "./store/projectBestand";
+  export { useModelStand } from "./model/modelLader";
 
   /** De stukken van elk hoofdstuk zoals een blad met een plek ze toont, uit de stand van de store. */
   export function hoofdstukkenNu() {

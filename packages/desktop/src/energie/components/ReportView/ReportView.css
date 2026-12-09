@@ -1,0 +1,124 @@
+.report-view {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.report-content {
+  background: #ffffff;
+  color: #36363E;
+  border: 1px solid var(--theme-border);
+  border-radius: 8px;
+  padding: 32px;
+}
+
+.report-header {
+  text-align: center;
+  margin-bottom: 32px;
+  padding-bottom: 16px;
+  border-bottom: 3px solid transparent;
+  border-image: linear-gradient(90deg, #D97706 0%, #F59E0B 40%, #EA580C 100%) 1;
+}
+
+.report-header h1 {
+  font-size: 24px;
+  font-weight: 700;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--theme-text);
+}
+
+.report-date {
+  color: var(--theme-text-secondary);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.report-section {
+  margin-bottom: 24px;
+}
+
+.report-section h2 {
+  font-size: 16px;
+  font-weight: 700;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--theme-accent);
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--theme-border);
+}
+
+.report-subsection {
+  margin-bottom: 12px;
+}
+
+.report-subsection h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--theme-text);
+  margin-bottom: 6px;
+}
+
+.report-subsection p {
+  font-size: 13px;
+  color: var(--theme-text-secondary);
+  margin: 2px 0;
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.report-table th {
+  text-align: start;
+  padding: 8px 12px;
+  background: var(--theme-bg-lighter);
+  color: var(--theme-text-secondary);
+  font-weight: 500;
+  border-bottom: 1px solid var(--theme-border);
+}
+
+.report-table td {
+  padding: 8px 12px;
+  color: var(--theme-text);
+  border-bottom: 1px solid var(--theme-border);
+}
+
+.report-table-results td {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+
+.report-pass {
+  color: var(--domain-pass) !important;
+  font-weight: 600;
+}
+
+.report-fail {
+  color: var(--domain-fail) !important;
+  font-weight: 600;
+}
+
+/* No BENG requirement for this building function: neutral, not pass/fail. */
+.report-no-requirement {
+  color: var(--theme-text-secondary) !important;
+  font-weight: 600;
+}
+
+/* The reason the TOjuli requirement does not apply, under the verdict. */
+.report-no-requirement-reason {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--theme-text-secondary);
+}
+
+/* A window listed under the surface it sits in. */
+.report-window-row td:first-child {
+  padding-left: 24px;
+  color: var(--theme-text-secondary);
+}

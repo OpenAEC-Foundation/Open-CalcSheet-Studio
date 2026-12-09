@@ -39,6 +39,7 @@ export const ATTR = {
   rekentekst: 'ocss::blad::rekentekst',
   invoer: 'ocss::blad::invoer',
   elementen: 'ocss::blad::elementen',
+  aanzichten: 'ocss::blad::aanzichten',
   pdf: 'ocss::blad::pdf',
   xlsx: 'ocss::blad::xlsx',
   markdown: 'ocss::blad::markdown',
@@ -50,6 +51,18 @@ export const ATTR = {
   varianten: 'ocss::blad::varianten',
   controle: 'ocss::blad::controle',
   includes: 'ocss::blad::includes',
+  // De bladsoorten van de extensie Requirements (docs/requirements.md).
+  plan: 'ocss::blad::plan',
+  oppervlakte: 'ocss::blad::oppervlakte',
+  pve: 'ocss::blad::pve',
+  oplevering: 'ocss::blad::oplevering',
+  quickscan: 'ocss::blad::quickscan',
+  bbl: 'ocss::blad::bbl',
+  energie: 'ocss::blad::energie',
+  // Het bouwmodel van Requirements (IFC-model en bouwplaats) en de gekozen normpakketten.
+  bouwplaats: 'ocss::bouwplaats',
+  bouwplaatsObject: 'ocss::bouwplaats::object',
+  normpakketten: 'ocss::normpakketten',
   uitkomst: 'ocss::blad::uitkomst',
   figuur: 'ocss::figuur',
   element: 'ocss::element',
@@ -206,6 +219,15 @@ export const OCSS_SCHEMAS: Record<string, IfcxSchema> = {
       formaatversie: GEHEEL,
       gegevens: lijst(PAAR),
       verborgen: opt(object({ gegevens: opt(JANEE), rapport: opt(JANEE) })),
+      // De andere rapporten van een project met meer dan één rapport; het open rapport staat
+      // als knopen in het document. De app controleert de lijst bij het lezen.
+      rapporten: opt(object({ actief: TEKST, lijst: lijst(VRIJ) })),
+      // De gekoppelde 3D-modellen van het project: waar het bestand staat, en de peilen en
+      // het stramien eruit. De app controleert de lijst bij het lezen.
+      modellen: opt(lijst(VRIJ)),
+      // De aanzichten op die modellen: de soort, de camerastand en de doos. De app
+      // controleert de lijst bij het lezen.
+      aanzichten: opt(lijst(VRIJ)),
     }),
   },
   [ATTR.rapport]: { value: RAPPORT },
@@ -223,7 +245,7 @@ export const OCSS_SCHEMAS: Record<string, IfcxSchema> = {
       id: TEKST,
       volgorde: GEHEEL,
       templateId: TEKST,
-      soort: keuze('rekenblad', 'pdf', 'spreadsheet', 'markdown', 'graaf', 'tekenblad', 'jupyter', 'marimo'),
+      soort: keuze('rekenblad', 'pdf', 'spreadsheet', 'markdown', 'graaf', 'tekenblad', 'jupyter', 'marimo', 'plan', 'oppervlakte', 'pve', 'oplevering', 'quickscan', 'bbl', 'energie'),
       module: opt(TEKST),
       bronVersie: opt(TEKST),
       ref: opt(TEKST),
@@ -234,6 +256,8 @@ export const OCSS_SCHEMAS: Record<string, IfcxSchema> = {
   [ATTR.elementen]: {
     value: lijst(object({ id: TEKST, naam: opt(TEKST) })),
   },
+  // De aanzichten op het model die het blad op papier toont: hun ids uit `ocss::project`.
+  [ATTR.aanzichten]: { value: lijst(TEKST) },
   [ATTR.pdf]: {
     value: object({
       bestandsnaam: TEKST,
@@ -350,6 +374,119 @@ export const OCSS_SCHEMAS: Record<string, IfcxSchema> = {
       gelezenOp: TEKST,
       hash: TEKST,
     })),
+  },
+  // ── Extensie Requirements (docs/requirements.md) ─────────────────────────────
+  // Een plan: bibliotheek, status, revisies, secties en componenten met hun eigen uitwerking.
+  [ATTR.plan]: {
+    value: object({
+      bibliotheek: TEKST,
+      bibliotheekVersie: TEKST,
+      status: keuze('concept', 'ter_beoordeling', 'definitief', 'ingediend'),
+      revisies: lijst(VRIJ),
+      secties: lijst(VRIJ),
+      componenten: lijst(VRIJ),
+    }),
+  },
+  // Een oppervlakteberekening: ruimten met categorie, functie, object en oppervlakte, en de bouwlagen.
+  [ATTR.oppervlakte]: {
+    value: object({
+      ruimten: lijst(VRIJ),
+      bouwlagen: lijst(VRIJ),
+      status: keuze('concept', 'ter_beoordeling', 'definitief', 'ingediend'),
+      revisies: lijst(VRIJ),
+    }),
+  },
+  // Een programma van eisen: eisen per ruimtesoort en algemene eisen, met de toetsing in de kern.
+  [ATTR.pve]: {
+    value: object({
+      sjabloon: opt(TEKST),
+      oppervlakte: opt(TEKST),
+      margePct: GETAL,
+      eisen: lijst(VRIJ),
+      algemeen: lijst(VRIJ),
+      status: keuze('concept', 'ter_beoordeling', 'definitief', 'ingediend'),
+      revisies: lijst(VRIJ),
+    }),
+  },
+  // Een opleverdossier: de stukken per bouwdeel met hun status, uitslag en bewijs.
+  [ATTR.oplevering]: {
+    value: object({
+      bibliotheekVersie: TEKST,
+      bouwdelen: lijst(VRIJ),
+      stukken: lijst(VRIJ),
+      opleverdatum: TEKST,
+      status: keuze('concept', 'ter_beoordeling', 'definitief', 'ingediend'),
+      revisies: lijst(VRIJ),
+    }),
+  },
+  // Een quickscan van de omgeving: het werkgebied in RD, de invoer per thema, wat uit de
+  // kaartdiensten is opgehaald en de eigen toelichting.
+  [ATTR.quickscan]: {
+    value: object({
+      thema: keuze('stikstof', 'archeologie', 'oo', 'bodem', 'ecologie'),
+      werkgebied: VRIJ,
+      uitvoering: TEKST,
+      stikstof: opt(VRIJ),
+      archeologie: opt(VRIJ),
+      oo: opt(VRIJ),
+      bodem: opt(VRIJ),
+      ecologie: opt(VRIJ),
+      bevragingen: lijst(VRIJ),
+      opgehaald: TEKST,
+      toelichting: TEKST,
+      status: keuze('concept', 'ter_beoordeling', 'definitief', 'ingediend'),
+      revisies: lijst(VRIJ),
+    }),
+  },
+  // Een Bbl-toets op ruimten: per ruimte van de oppervlakteberekening wat het Bbl extra vraagt.
+  [ATTR.bbl]: {
+    value: object({
+      oppervlakte: opt(TEKST),
+      ruimten: lijst(VRIJ),
+      status: keuze('concept', 'ter_beoordeling', 'definitief', 'ingediend'),
+      revisies: lijst(VRIJ),
+    }),
+  },
+  // Een energieblad (BENG volgens NTA 8800): het energiemodel zoals de energiekern het opslaat,
+  // met de bestandsversie, zodat een oud model bij het lezen wordt bijgewerkt.
+  [ATTR.energie]: {
+    value: object({
+      version: TEKST,
+      type: TEKST,
+      project: VRIJ,
+    }),
+  },
+  // De normpakketten van het project: per onderwerp de keuze, en kopieën van eigen pakketten.
+  [ATTR.normpakketten]: {
+    value: object({
+      keuze: VRIJ,
+      pakketten: lijst(VRIJ),
+    }),
+  },
+  // Het IFC-model van het bouwwerk en de feiten die eruit zijn afgeleid, met de algemene
+  // gegevens van de bouwplaats. Staat op de knoop Bouwplaats onder de site.
+  [ATTR.bouwplaats]: {
+    value: object({
+      ifc: opt(object({ bestandsnaam: TEKST, mediaType: TEKST, grootte: GEHEEL, data: TEKST, oorsprong: opt(lijst(GETAL)) })),
+      feiten: opt(VRIJ),
+      bouwhoogteM: opt(GETAL),
+      contour: opt(lijst(lijst(GETAL))),
+      fasen: opt(lijst(TEKST)),
+    }),
+  },
+  // Een object op de bouwplaats: soort, plaats in meter en graden, fase en eigenschappen.
+  [ATTR.bouwplaatsObject]: {
+    value: object({
+      id: TEKST,
+      soort: TEKST,
+      x: GETAL,
+      y: GETAL,
+      z: GETAL,
+      rotatie: GETAL,
+      fase: TEKST,
+      eigenschappen: lijst(object({ naam: TEKST, waarde: GETAL })),
+      punten: lijst(lijst(GETAL)),
+    }),
   },
   [ATTR.markdown]: {
     value: object({

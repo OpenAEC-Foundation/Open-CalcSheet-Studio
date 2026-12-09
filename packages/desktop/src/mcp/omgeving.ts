@@ -18,6 +18,12 @@ import { standaardTeksten } from "../rapport/standaardteksten";
 import { documentToReport, projectToReport } from "../lib/documentToReport";
 import { projectScope } from "../store/projectGegevens";
 import { rekenDoor } from "./rekenen";
+import { kernApi, laadKern } from "../requirements/kern";
+import { useIfcGeheugen, zorgVoorIfc } from "../requirements/model/ifcGeheugen";
+import { bewaarEigenPakket, ingebouwdeNormen, laadEigenNormen, normpakketNu, useEigenNormen } from "../requirements/normen/normenBibliotheek";
+import { leegBouwmodel } from "../store/bouwmodel";
+import { useEigenTemplates } from "../requirements/templates/eigenTemplates";
+import { inEenStap } from "../requirements/templates/inApp";
 import { appKoppeling, type SplitModus } from "./appKoppeling";
 import { kanRapportPdfSchrijven } from "../tauri/rapportPdf";
 import { McpFout, type McpBibliotheekModule, type McpInstellingen, type McpOmgeving, type McpWeergave } from "./contracts";
@@ -170,6 +176,52 @@ export const liveOmgeving: McpOmgeving = {
     schrijfTekst: async (pad, tekst) => {
       await (await fs()).writeTextFile(pad, tekst);
     },
+  },
+
+  // De extensie Requirements (docs/requirements.md).
+  requirements: {
+    laad: async () => {
+      await laadKern();
+      await laadEigenNormen();
+      await zorgVoorIfc();
+    },
+    kern: kernApi,
+    model: () => useProjectStore.getState().bouwmodel ?? leegBouwmodel(),
+    zetBouwmodel: (model) => useProjectStore.getState().zetBouwmodel(model),
+    zetGegevens: (gegevens) => useProjectStore.getState().zetGegevens(gegevens),
+    voegPlanToe: (bibliotheek, naam) => useProjectStore.getState().voegPlanToe(bibliotheek, naam),
+    zetPlan: (id, plan) => useProjectStore.getState().zetPlan(id, plan),
+    elementen: () => useIfcGeheugen.getState().elementen,
+    voegOppervlakteToe: (naam) => useProjectStore.getState().voegOppervlakteToe(naam),
+    zetOppervlakte: (id, oppervlakte) => useProjectStore.getState().zetOppervlakte(id, oppervlakte),
+    voegPveToe: (naam, pve) => useProjectStore.getState().voegPveToe(naam, pve),
+    zetPve: (id, pve) => useProjectStore.getState().zetPve(id, pve),
+    voegBblToe: (naam, bbl) => useProjectStore.getState().voegBblToe(naam, bbl),
+    zetBbl: (id, bbl) => useProjectStore.getState().zetBbl(id, bbl),
+    voegEnergieToe: (naam, model) => useProjectStore.getState().voegEnergieToe(naam, model),
+    zetEnergie: (id, model) => useProjectStore.getState().zetEnergie(id, model),
+    voegOpleveringToe: (naam, dossier) => useProjectStore.getState().voegOpleveringToe(naam, dossier),
+    zetOplevering: (id, dossier) => useProjectStore.getState().zetOplevering(id, dossier),
+    voegQuickscanToe: (thema, naam, doc) => useProjectStore.getState().voegQuickscanToe(thema, naam, doc),
+    zetQuickscan: (id, doc) => useProjectStore.getState().zetQuickscan(id, doc),
+    voegRekenbladToe: (naam, bron) => useProjectStore.getState().voegToe("leeg", naam, bron),
+    quickscanOphalen: async (doc) => (await import("../requirements/quickscan/bronnen")).haalQuickscan(doc),
+    perceel: async (punt) => (await import("../requirements/quickscan/bronnen")).haalPerceel(punt),
+    voegMarkdownToe: (naam, tekst) => useProjectStore.getState().voegMarkdownToe(naam, { bestandsnaam: "", tekst }),
+    ruimten: () => useIfcGeheugen.getState().ruimten,
+    vloeren: () => useIfcGeheugen.getState().vloeren,
+    normpakket: (onderwerp) => normpakketNu(onderwerp),
+    normpakketten: () => {
+      const eigen = useProjectStore.getState().normpakketten?.pakketten ?? [];
+      const alle = [...ingebouwdeNormen(), ...eigen, ...useEigenNormen.getState().pakketten];
+      return alle.filter((p, i) => alle.findIndex((q) => q.id === p.id && q.versie === p.versie) === i);
+    },
+    normkeuze: () => useProjectStore.getState().normpakketten?.keuze ?? {},
+    kiesNormpakket: (onderwerp, pakket) => useProjectStore.getState().kiesNormpakket(onderwerp, pakket),
+    bewaarNormpakket: (pakket) => bewaarEigenPakket(pakket),
+    eigenRapporttemplates: () => useEigenTemplates.getState().lijst,
+    inEenStap,
+    selecteer: (id) => useProjectStore.getState().selecteer(id),
   },
 
   bibliotheek: {

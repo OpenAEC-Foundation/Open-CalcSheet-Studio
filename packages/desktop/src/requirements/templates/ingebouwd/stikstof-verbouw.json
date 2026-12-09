@@ -1,0 +1,19 @@
+{
+  "formaat": 1,
+  "id": "stikstof-verbouw",
+  "groep": "omgeving",
+  "land": "NL",
+  "naam": {
+    "nl": "Stikstof-quickscan, verbouw of renovatie",
+    "en": "Nitrogen quick scan, alteration or renovation",
+    "lt": "Azoto greitoji patikra, rekonstrukcija ar renovacija"
+  },
+  "uitleg": {
+    "nl": "Materieel en transport volgens het sjabloon verbouw: verbouw, transformatie of renovatie van een bestaand gebouw, met beperkt grondwerk. Het sjabloon is een schatting; vervang het door de planning van de aannemer.",
+    "en": "Equipment and transport from the alteration template: alteration, conversion or renovation of an existing building, with limited earthworks. The template is an estimate; replace it with the contractor's planning.",
+    "lt": "Technika ir transportas pagal rekonstrukcijos šabloną: esamo pastato rekonstrukcija, pertvarkymas ar renovacija su nedideliais žemės darbais. Šablonas yra įvertis; pakeiskite jį rangovo planu."
+  },
+  "bladen": [
+    { "soort": "quickscan", "thema": "stikstof", "sjabloon": "verbouw" }
+  ]
+}

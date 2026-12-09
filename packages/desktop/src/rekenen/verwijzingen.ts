@@ -16,6 +16,12 @@
  * cellen worden hier gelezen (spreadsheetCellen.ts) en gaan met het blad mee als
  * `cellen`; zo horen ze ook in de sleutel van de doorrekening, en rekent een blad opnieuw
  * zodra de cel verandert.
+ *
+ * Een blad in een ander rapport van het project (store/rapporten.ts): `#r2_1.R_paal` is
+ * R_paal uit het blad met kenmerk 1 van rapport r2. De store zet de rapporten hier neer
+ * (`zetRapportBladen`); een kenmerk dat niet in het eigen rapport staat, wordt daar gezocht.
+ * Zo'n blad rekent met de projecttekst van zijn eigen rapport (zijn belastingen uit
+ * hoofdstuk 5 en zijn `#global`), en zijn eigen verwijzingen blijven in zijn eigen rapport.
  */
 import {
   celVerwijzingenIn, evaluateMetScope, naamInScope, parse, verwijzingNaam, verwijzingenIn,
@@ -31,6 +37,8 @@ export interface VerwijsBlad {
   waarden: Record<string, string>;
   /** De gekoppelde cellen uit dit blad, op hun naam in de scope (`celNaam`). */
   cellen?: Record<string, CelWaarde>;
+  /** Alleen bij een blad uit een ander rapport: de projecttekst van dat rapport. */
+  project?: ProjectTekst;
 }
 
 interface MetRef {
@@ -39,6 +47,62 @@ interface MetRef {
   waarden: Record<string, string>;
   templateId?: string;
   xlsx?: { data: string };
+  project?: ProjectTekst;
+}
+
+/** De projecttekst waarmee een blad rekent: die van zijn eigen rapport. */
+type ProjectTekst = NonNullable<EvalOpties["project"]>;
+
+/** De bladen van één rapport, voor verwijzingen uit een ander rapport. */
+export interface RapportBladen {
+  id: string;
+  bladen: readonly MetRef[];
+  /** De projecttekst van dit rapport; pas gevraagd als er een verwijzing naar een blad ervan is. */
+  project?: () => ProjectTekst | undefined;
+}
+
+let rapporten: readonly RapportBladen[] = [];
+let uitRapport = new WeakMap<MetRef, MetRef>();
+
+/** Alle rapporten van het project, het open rapport erbij; leeg bij één rapport. */
+export function zetRapportBladen(lijst: readonly RapportBladen[]): void {
+  rapporten = lijst;
+  uitRapport = new WeakMap();
+}
+
+/** `r2_1`: het rapport en het kenmerk van het blad daarin. */
+const RAPPORT_REF_RE = /^(r[0-9]+)_([A-Za-z0-9_]+)$/;
+/** Een verwijzing naar een blad of naar een cel: `#1.R_paal`, `#3.Blad1!B4`, `#3.'Lasten vloer'!B4`. */
+const IN_TEKST_RE = /#([A-Za-z0-9_]+)\.(?=[\p{L}_'])/gu;
+
+/** De verwijzingen in een tekst van een blad uit rapport `id`: elk kenmerk krijgt het rapport ervoor. */
+function metRapport(tekst: string, id: string): string {
+  if (!tekst.includes("#")) return tekst;
+  return tekst.replace(IN_TEKST_RE, (heel, ref: string) => {
+    const m = ref.match(RAPPORT_REF_RE);
+    return m && rapporten.some((r) => r.id === m[1]) ? heel : `#${id}_${ref}.`;
+  });
+}
+
+/** Het blad achter een kenmerk met een rapport ervoor, zoals het vanuit een ander rapport rekent. */
+function bladUitRapport(ref: string): MetRef | undefined {
+  const m = ref.match(RAPPORT_REF_RE);
+  const rapport = m ? rapporten.find((r) => r.id === m[1]) : undefined;
+  const blad = rapport?.bladen.find((b) => b.ref === m![2]);
+  if (!rapport || !blad) return undefined;
+  let uit = uitRapport.get(blad);
+  if (!uit) {
+    uit = {
+      ...blad,
+      ref,
+      source: metRapport(blad.source, rapport.id),
+      waarden: Object.fromEntries(Object.entries(blad.waarden).map(([k, w]) => [k, typeof w === "string" ? metRapport(w, rapport.id) : w])),
+      // Ook zonder projecttekst een eigen: anders rekent het blad met die van het open rapport.
+      project: rapport.project?.() ?? { bron: "", waarden: {} },
+    };
+    uitRapport.set(blad, uit);
+  }
+  return uit;
 }
 
 /**
@@ -49,6 +113,8 @@ interface MetRef {
 export function verwezenBladen(source: string, waarden: Record<string, string>, alle: readonly MetRef[]): VerwijsBlad[] {
   const perRef = new Map<string, MetRef>();
   for (const e of alle) if (e.ref && !perRef.has(e.ref)) perRef.set(e.ref, e);
+  // Eerst het eigen rapport; een kenmerk met een rapport ervoor (`r2_1`) in dat rapport.
+  const zoek = (ref: string) => perRef.get(ref) ?? bladUitRapport(ref);
   const uit: VerwijsBlad[] = [];
   const gezien = new Set<string>();
   // De gekoppelde cellen per blad, uit dit blad en uit elk blad waarnaar het verwijst.
@@ -66,15 +132,15 @@ export function verwezenBladen(source: string, waarden: Record<string, string>, 
     const ref = open.shift()!;
     if (gezien.has(ref)) continue;
     gezien.add(ref);
-    const blad = perRef.get(ref);
+    const blad = zoek(ref);
     if (!blad || !blad.source.trim()) continue;
-    uit.push({ ref, source: blad.source, waarden: blad.waarden });
+    uit.push({ ref, source: blad.source, waarden: blad.waarden, ...(blad.project ? { project: blad.project } : {}) });
     noteerCellen(blad.waarden);
     for (const v of verwijzingenIn(blad.source, blad.waarden)) if (!gezien.has(v.ref)) open.push(v.ref);
   }
   // Een blad dat er niet (meer) is, krijgt niets: het invoerveld meldt dan dat de bron ontbreekt.
   for (const [ref, lijst] of cellen) {
-    const blad = perRef.get(ref);
+    const blad = zoek(ref);
     if (!blad) continue;
     const gelezen = celWaarden(blad, isSpreadsheetBlad(blad), lijst);
     const al = uit.find((b) => b.ref === ref);
@@ -118,7 +184,9 @@ export function scopeMetVerwijzingen(
     try {
       const binnen = new Set(stapel).add(ref);
       const eigen = vul(verwijzingenIn(blad.source, blad.waarden), scope, binnen, true);
-      uitkomst = evaluateMetScope(parse(blad.source, opties), blad.waarden, eigen, evalOpties).scope;
+      // Een blad uit een ander rapport rekent met de projecttekst van dat rapport.
+      const metProject = blad.project ? { ...evalOpties, project: blad.project } : evalOpties;
+      uitkomst = evaluateMetScope(parse(blad.source, opties), blad.waarden, eigen, metProject).scope;
     } catch (err) {
       if (err instanceof Kring) throw err;
       uitkomst = null;

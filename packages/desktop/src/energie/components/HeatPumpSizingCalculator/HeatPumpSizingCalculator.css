@@ -1,0 +1,327 @@
+/* ============================================================
+   Heat Pump Sizing Calculator styles
+   ============================================================ */
+
+.hp-view {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.hp-view h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: var(--theme-text);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* ---- Results bar ---- */
+
+.hp-results-bar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 20px;
+  background: var(--theme-content-bg);
+  border: 1px solid var(--theme-border);
+  border-radius: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.hp-result-item {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.hp-result-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--theme-text-secondary);
+  text-transform: uppercase;
+}
+
+.hp-result-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--theme-text);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.hp-result-unit {
+  font-size: 11px;
+  color: var(--theme-text-secondary);
+}
+
+.hp-result-highlight .hp-result-value {
+  color: var(--theme-accent);
+}
+
+.hp-result-divider {
+  width: 1px;
+  height: 32px;
+  background: var(--theme-border);
+}
+
+/* ---- Cards ---- */
+
+.hp-card {
+  background: var(--theme-content-bg);
+  border: 1px solid var(--theme-border);
+  border-radius: 8px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.hp-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: var(--theme-bg-lighter);
+  border-bottom: 1px solid var(--theme-border);
+}
+
+.hp-card-header h3 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--theme-text);
+  margin: 0;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.hp-card-body {
+  padding: 12px 16px;
+}
+
+/* ---- Input row ---- */
+
+.hp-input-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: end;
+}
+
+.hp-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hp-input-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--theme-text-secondary);
+}
+
+.hp-input {
+  padding: 5px 8px;
+  border: 1px solid var(--theme-border);
+  border-radius: 4px;
+  background: var(--theme-content-bg);
+  color: var(--theme-text);
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  width: 100px;
+  text-align: right;
+}
+
+.hp-input:focus {
+  outline: none;
+  border-color: var(--theme-accent);
+}
+
+.hp-select {
+  padding: 5px 8px;
+  border: 1px solid var(--theme-border);
+  border-radius: 4px;
+  background: var(--theme-content-bg);
+  color: var(--theme-text);
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.hp-select:focus {
+  outline: none;
+  border-color: var(--theme-accent);
+}
+
+.hp-checkbox-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 2px;
+}
+
+.hp-checkbox-group label {
+  font-size: 12px;
+  color: var(--theme-text);
+  cursor: pointer;
+}
+
+/* ---- Table ---- */
+
+.hp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.hp-table th {
+  text-align: start;
+  padding: 6px 10px;
+  color: var(--theme-text-secondary);
+  font-weight: 500;
+  border-bottom: 1px solid var(--theme-border);
+  white-space: nowrap;
+}
+
+.hp-table td {
+  padding: 5px 10px;
+  color: var(--theme-text);
+  border-bottom: 1px solid var(--theme-border);
+  vertical-align: middle;
+}
+
+.hp-table tr:hover td {
+  background: rgba(128, 128, 128, 0.05);
+}
+
+.hp-td-mono {
+  font-family: 'JetBrains Mono', monospace;
+  text-align: right;
+}
+
+.hp-total-row td {
+  background: var(--theme-bg-lighter);
+  border-top: 2px solid var(--theme-border);
+  font-weight: 600;
+}
+
+.hp-subtotal-row td {
+  background: var(--theme-bg-lighter);
+  font-weight: 500;
+  font-size: 11px;
+}
+
+/* ---- Summary grid ---- */
+
+.hp-summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.hp-summary-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 8px 12px;
+  background: var(--theme-bg-lighter);
+  border-radius: 6px;
+}
+
+.hp-summary-label {
+  font-size: 12px;
+  color: var(--theme-text-secondary);
+}
+
+.hp-summary-value {
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--theme-text);
+}
+
+.hp-summary-item.hp-summary-highlight {
+  background: var(--theme-accent);
+  grid-column: 1 / -1;
+}
+
+.hp-summary-item.hp-summary-highlight .hp-summary-label,
+.hp-summary-item.hp-summary-highlight .hp-summary-value {
+  color: #fff;
+}
+
+/* ---- Zone section ---- */
+
+.hp-zone-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.hp-zone-header h4 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--theme-text);
+  margin: 0;
+}
+
+.hp-zone-badge {
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--theme-bg-lighter);
+  color: var(--theme-text-secondary);
+}
+
+.hp-zone-toggle {
+  font-size: 10px;
+  color: var(--theme-text-secondary);
+  transition: transform 0.2s;
+}
+
+.hp-zone-toggle.hp-expanded {
+  transform: rotate(90deg);
+}
+
+.hp-zone-content {
+  padding: 8px 0 0 0;
+}
+
+.hp-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--theme-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 8px 10px 4px;
+}
+
+/* ---- No data ---- */
+
+.hp-no-data {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--theme-text-secondary);
+  font-size: 13px;
+}
+
+/* ---- Param badges ---- */
+
+.hp-param-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-inline-start: auto;
+}
+
+.hp-param-badge {
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--theme-content-bg);
+  border: 1px solid var(--theme-border);
+  color: var(--theme-text-secondary);
+}

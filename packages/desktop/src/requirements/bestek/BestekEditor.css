@@ -1,0 +1,9 @@
+.bestek-tabs { display: flex; gap: 4px; align-items: center; padding: 6px 16px; border-bottom: 1px solid var(--theme-border); }
+.bestek-tabs label { margin-left: auto; display: flex; gap: 4px; align-items: center; }
+.bestek-nr { display: inline-block; min-width: 2.2em; font-variant-numeric: tabular-nums; color: var(--theme-accent); font-weight: 600; }
+.bestek-melding { margin: 6px 16px; }
+.bestek-hoeveelheid { margin: 4px 0 0; font-size: 12px; color: var(--theme-text); padding: 3px 8px; border-left: 3px solid var(--theme-accent); background: color-mix(in srgb, var(--theme-accent) 7%, transparent); }
+.bestek-staat { width: 100%; border-collapse: collapse; font-size: 12px; margin: 6px 0 12px; }
+.bestek-staat th, .bestek-staat td { border-bottom: 1px solid var(--theme-border); padding: 4px 6px; text-align: left; }
+.bestek-staat th { color: var(--theme-text-secondary); font-weight: 600; }
+.bestek-staat .getal { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }

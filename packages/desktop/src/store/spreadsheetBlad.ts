@@ -38,9 +38,24 @@ export function isSpreadsheetBlad(ex: { templateId?: string }): boolean {
   return ex.templateId === SPREADSHEET_BLAD;
 }
 
-/** Een blad zonder rekentekst en invoer: een PDF, een werkmap, een Markdown-tekst, een graaf, een tekenblad, een Jupyter-werkmap of een Marimo-notebook. */
+/**
+ * De `templateId`'s van de bladen van de extensie Requirements (docs/requirements.md): plan,
+ * oppervlakte, programma van eisen, Bbl-toets, energie, opleverdossier en quickscan. Hier als
+ * lijst, zodat dit bestand licht blijft; de bladen zelf staan in store/planBlad.ts enzovoort.
+ */
+export const REQUIREMENTS_BLADEN: readonly string[] = ["plan", "oppervlakte", "pve", "bbl-ruimten", "energie", "oplevering", "quickscan"];
+
+/** Is dit een blad van de extensie Requirements? */
+export function isRequirementsBlad(ex: { templateId?: string }): boolean {
+  return REQUIREMENTS_BLADEN.includes(ex.templateId ?? "");
+}
+
+/**
+ * Een blad zonder rekentekst en invoer: een PDF, een werkmap, een Markdown-tekst, een graaf, een
+ * tekenblad, een Jupyter-werkmap, een Marimo-notebook of een blad van de extensie Requirements.
+ */
 export function isLosBlad(ex: { templateId?: string }): boolean {
-  return isPdfBlad(ex) || isSpreadsheetBlad(ex) || isMarkdownBlad(ex) || isGraafBlad(ex) || isTekenBlad(ex) || isJupyterBlad(ex) || isMarimoBlad(ex);
+  return isPdfBlad(ex) || isSpreadsheetBlad(ex) || isMarkdownBlad(ex) || isGraafBlad(ex) || isTekenBlad(ex) || isJupyterBlad(ex) || isMarimoBlad(ex) || isRequirementsBlad(ex);
 }
 
 /** De werkmap uit een bestand of de opgeslagen staat van de app; zelfde vorm als een PDF. */

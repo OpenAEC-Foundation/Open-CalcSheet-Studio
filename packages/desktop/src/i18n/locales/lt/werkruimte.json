@@ -112,6 +112,7 @@
       "cat-algemeen": "Bendra",
       "cat-hout": "Mediena",
       "cat-beton": "Betonas",
+      "cat-staal": "Plienas",
       "rekentaal-samples": "Pavyzdžiai",
       "cat-rapport": "Ataskaita"
     },
@@ -121,6 +122,11 @@
       "voorgespannen-heipaal": "Iš anksto įtemptas surenkamasis gelžbetoninis polis",
       "tweepaalspoer": "Dviejų polių rostverkas (gelžbetoninis)",
       "doorsnede-spanningen": "Įtempiai skerspjūvyje",
+      "ligger-dwarskracht": "Sijos šlyties jungtis (galinė plokštelė arba kampuočiai)",
+      "kolomvoetplaat": "Kolonos atraminė plokštė (su inkariniais varžtais)",
+      "kopplaat-moment": "Sijos ir kolonos jungtis su galine plokštele (momentinė jungtis)",
+      "trekstaaf-bouten": "Varžtinė tempiamoji jungtis (strypas prie fasoninės plokštelės)",
+      "hoeklassen": "Kampinės siūlės (suvirintoji jungtis)",
       "rekentaal-demo": "Open CalcSheet Studio demonstracija",
       "meerpaalspoer": "Rostverkas ant trijų ar keturių polių (gelžbetoninis)",
       "rapport-h1": "H1 Įvadas",
@@ -141,19 +147,22 @@
       "modules": "Moduliai",
       "bibliotheek": "Biblioteka",
       "normbestanden": "Standartų failai",
-      "online": "Internetinė biblioteka"
+      "online": "Internetinė biblioteka",
+      "rapporten": "Ataskaitos"
     },
     "zoekLabel": {
       "modules": "Ieškoti modulio",
       "bibliotheek": "Ieškoti bibliotekoje",
       "normbestanden": "Ieškoti vietinio standarto failo",
-      "online": "Ieškoti internetinėje bibliotekoje"
+      "online": "Ieškoti internetinėje bibliotekoje",
+      "rapporten": "Ieškoti ataskaitos"
     },
     "zoekPlaceholder": {
       "modules": "Ieškoti modulio…",
       "bibliotheek": "Ieškoti bibliotekoje…",
       "normbestanden": "Ieškoti vietinio standarto failo…",
-      "online": "Ieškoti modulių, standartų…"
+      "online": "Ieškoti modulių, standartų…",
+      "rapporten": "Ieškoti ataskaitos…"
     },
     "nietsGevonden": "Pagal „{{zoek}}“ nieko nerasta.",
     "nietBeschikbaar": "{{naam}} – dar neprieinama",
@@ -187,7 +196,13 @@
       "fem": "Pridėti Open FEM Studio projektą",
       "femLater": "Bus vėliau",
       "femUitleg": "Pridėti į šią ataskaitą projektą iš Open FEM Studio. Ši galimybė bus vėliau; kol kas ji neprieinama."
-    }
+    },
+    "titelRapport": "Pridėti ataskaitą",
+    "land": "Šalis",
+    "alleLanden": "Visos šalys",
+    "geenRapporten": "Šiai šaliai ataskaitų dar nėra. Pasirinkite Visos šalys.",
+    "alsRapport": "Kaip nauja ataskaita projekte",
+    "alsRapportUitleg": "Lapus įdeda į naują ataskaitą, pavadintą pagal pasirinktą ataskaitą. Išjungus: lapai pridedami atidarytos ataskaitos pabaigoje"
   },
   "normen": {
     "terug": "← Standartų failai",
@@ -1103,6 +1118,16 @@
     "plekUitleg": "Vieta ir dydis popieriuje. Tai nekeičia to, kas yra vaizde.",
     "uitleg": "Spustelėkite vaizdą, kad jį pažymėtumėte, vilkite, kad perkeltumėte, ir dukart spustelėkite, kad jame braižytumėte."
   },
+  "requirements": {
+    "tabPlan": "Planas",
+    "tabBestek": "Specifikacija",
+    "tabOppervlakte": "Plotų skaičiavimas",
+    "tabPve": "Projektavimo užduotis",
+    "tabBbl": "Statybos taisyklių patikra",
+    "tabEnergie": "Energija",
+    "tabOplevering": "Perdavimo byla",
+    "tabQuickscan": "Greitoji apžvalga"
+  },
   "marimo": {
     "toevoegenUitleg": "Pridėkite į projektą reaktyvią Python užrašų knygelę kaip lapą: pakeiskite reikšmę, ir viskas, kas nuo jos priklauso, atsinaujina. Užrašų knygelė saugoma projekte, o paskutinė jos išvestis spausdinama kartu.",
     "importerenUitleg": "Pridėkite esamą Marimo užrašų knygelę (.py) kaip naują lapą.",
@@ -1124,10 +1149,154 @@
       "uitleg": "Paspauskite Vykdyti, kad pradėtumėte. Tada pajudinkite slankiklį: kiekvienas langelis, naudojantis jo reikšmę, atsinaujina. Numpy, scipy, pandas ir matplotlib paruošti."
     }
   },
+  "model": {
+    "browser": "Modelis",
+    "browserUitleg": "Projekto 3D modeliai: susieti ir peržiūrėti IFC modelį",
+    "modellen": "Modeliai",
+    "koppelen": "Susieti modelį",
+    "koppelenUitleg": "Susieti IFC failą (.ifc arba .ifcx) su projektu. Failas lieka savo vietoje; projektas įsimena, kur jis yra",
+    "kies": "Pasirinkite IFC modelį",
+    "filter": "IFC modelis",
+    "geenModel": "{{naam}} nėra IFC modelis. Pasirinkite failą, kurio plėtinys .ifc arba .ifcx.",
+    "leeg": "Modelio dar nėra",
+    "leegUitleg": "Susiekite projekto IFC modelį. Jis galioja visoms ataskaitoms.",
+    "nietsInBeeld": "Įjunkite modelį arba pasirinkite failą iš naujo.",
+    "laden": "Skaitomas failas…",
+    "geenBron": "Failo nebėra jo vietoje.",
+    "geenBronBrowser": "Naršyklėje atidarius projektą failą reikia pasirinkti iš naujo.",
+    "fout": "Nepavyko nuskaityti: {{fout}}",
+    "kiesBestand": "Pasirinkti failą",
+    "verwijderen": "Pašalinti modelį iš projekto",
+    "verwijderenVraag": "Pašalinti modelį {{naam}} iš projekto? Pats failas lieka.",
+    "stramien": "Ašių tinklas",
+    "peilen": "Altitudės",
+    "bouwlagen": "Aukštai",
+    "zonderBouwlaag": "Be aukšto",
+    "weergave": "Rodymas",
+    "categorieen": "Kategorijos",
+    "eigenschappen": "Savybės",
+    "geenKeuze": "Spustelėkite elementą modelyje.",
+    "naam": "Pavadinimas",
+    "soort": "Kategorija",
+    "bouwlaag": "Aukštas",
+    "inModel": "Modelis",
+    "kenmerk": "IFC id",
+    "bladen": "Skaičiavimo lapai",
+    "geenBladen": "Dar nesusietas joks lapas.",
+    "koppelBlad": "Susieti lapą…",
+    "openBlad": "Atidaryti šį lapą",
+    "ontkoppel": "Pašalinti sąsają su šiuo lapu",
+    "kleurBladen": "Spalvinti elementus, turinčius skaičiavimo lapą",
+    "overnemen": "Perimti matmenį",
+    "geenVelden": "Susietas lapas neturi ilgio įvesties lauko (m, cm arba mm).",
+    "naarBlad": "Lapas",
+    "welkeMaat": "Matmuo",
+    "naarVeld": "Įvesties laukas",
+    "neemOver": "Nustatyti {{veld}} = {{waarde}}",
+    "nuWaarde": "Dabar lape: {{waarde}}",
+    "maat": {
+      "lengte": "Ilgis",
+      "breedte": "Plotis",
+      "hoogte": "Aukštis",
+      "onderkant": "Apačia",
+      "bovenkant": "Viršus",
+      "volume": "Tūris"
+    },
+    "kubus": {
+      "top": "Viršus",
+      "bottom": "Apačia",
+      "front": "Priekis",
+      "back": "Galas",
+      "left": "Kairė",
+      "right": "Dešinė",
+      "home": "Pradinis vaizdas",
+      "hint": "Spustelėkite sieną, briauną arba kampą, kad pasirinktumėte vaizdą"
+    },
+    "klasse": {
+      "IfcBeam": "Sijos",
+      "IfcColumn": "Kolonos",
+      "IfcSlab": "Perdangos",
+      "IfcWall": "Sienos",
+      "IfcFooting": "Pamatai",
+      "IfcPile": "Poliai",
+      "IfcMember": "Strypai",
+      "IfcPlate": "Plokštės",
+      "IfcRoof": "Stogai",
+      "IfcStair": "Laiptai",
+      "IfcRamp": "Rampos",
+      "IfcDoor": "Durys",
+      "IfcWindow": "Langai",
+      "IfcCovering": "Apdaila",
+      "IfcRailing": "Turėklai",
+      "IfcCurtainWall": "Fasadinės sistemos",
+      "IfcReinforcingBar": "Armatūra",
+      "IfcFurnishingElement": "Baldai",
+      "IfcSpace": "Patalpos",
+      "IfcBuildingElementProxy": "Kita"
+    },
+    "aanzicht": {
+      "titel": "Vaizdai",
+      "doos": "Pjūvio dėžė",
+      "snijden": "Apkirpti vaizdą pagal dėžę",
+      "omSelectie": "Aplink pasirinkimą",
+      "omModel": "Aplink modelį",
+      "van": "Nuo",
+      "tot": "Iki",
+      "eenheid": "Metrais, modelio koordinatėmis.",
+      "doosOngeldig": "Įveskite šešis skaičius; kiekvienas „nuo“ turi būti mažesnis už šalia esantį „iki“.",
+      "naam": "Pavadinimas",
+      "soort": "Rūšis",
+      "richting": "Žiūrėjimo kryptis",
+      "soorten": {
+        "3d": "3D",
+        "plattegrond": "Planas",
+        "aanzicht": "Vaizdas iš šono"
+      },
+      "richtingen": {
+        "voor": "Priekis",
+        "achter": "Galas",
+        "links": "Kairė",
+        "rechts": "Dešinė"
+      },
+      "bewaar": "Išsaugoti kaip vaizdą",
+      "bewaarUitleg": "Išsaugo tai, kas dabar rodoma: rūšį, dėžę, jei ji įjungta, ir kurie modeliai, aukštai ir kategorijos įjungti. 3D vaizdui taip pat kameros padėtį",
+      "naamloos": "Vaizdas {{nr}}",
+      "geen": "Dar neišsaugotas joks vaizdas.",
+      "toon": "Rodyti šį vaizdą",
+      "verwijderen": "Šalinti vaizdą",
+      "verwijderenVraag": "Šalinti vaizdą {{naam}}? Jis dings ir iš lapų, kurie jį rodo, spaudinio.",
+      "inUitdraai": "Spaudinyje prie",
+      "geenBladen": "Dar nepridėtas prie jokio lapo. Pridėkite vaizdą prie skaičiavimo lapo, kad jis būtų spaudinyje.",
+      "bijBlad": "Pridėti prie lapo…",
+      "vanBlad": "Pašalinti vaizdą iš šio lapo spaudinio",
+      "inTekst": "Įdėti į lapo tekstą…",
+      "inTekstUitleg": "Lapo skaičiavimo teksto pabaigoje prideda eilutę @aanzicht su šio vaizdo pavadinimu. Perkelkite eilutę ten, kur turi būti paveikslas"
+    },
+    "geenWebgl": "Šis įrenginys negali rodyti 3D vaizdo.",
+    "tab": {
+      "model": "Modelis",
+      "modelUitleg": "Susieti modeliai 3D: ašys ir lygiai, elementai ir jų matmenys, skaičiavimo lapų susiejimas ir vaizdų išsaugojimas",
+      "bouwplaats": "Statybvietė",
+      "bouwplaatsUitleg": "Modelis su statybvietės išdėstymu, reikalavimų programa 3D ir statybvietės patikra"
+    }
+  },
+  "rapporten": {
+    "ref": "Šios ataskaitos lapo reikšmės kitoje ataskaitoje: #{{id}}_1.vardas, po pabraukimo brūkšnio – lapo žymė",
+    "naamloos": "Ataskaita {{nr}}",
+    "toevoegen": "Pridėti tuščią ataskaitą",
+    "toevoegenUitleg": "Dar viena šio projekto ataskaita kita tema: savas pavadinimas, pataisos, apkrovos ir lapai. Projekto duomenys galioja visoms ataskaitoms",
+    "openen": "Atverti: {{naam}}",
+    "klappen": "{{naam}}: rodyti arba slėpti lapus",
+    "hernoemen": "Keisti pavadinimą",
+    "verwijderen": "Šalinti ataskaitą",
+    "verwijderenVraag": "Pašalinti ataskaitą „{{naam}}“ ir jos lapus ({{aantal}}) iš projekto?"
+  },
   "project": {
     "nieuweNaam": "Naujas projektas",
     "leegBladNaam": "Lapas",
-    "leegBladTitel": "Naujas lapas"
+    "leegBladTitel": "Naujas lapas",
+    "rapportToevoegen": "Pridėti ataskaitą",
+    "rapportToevoegenUitleg": "Pasirinkite ataskaitą iš bibliotekos: specifikaciją, planą, greitąją patikrą ar skaičiavimą. Ji įdedama į atidarytą ataskaitą arba tampa nauja projekto ataskaita."
   },
   "belastingsgevallen": {
     "titel": "Apkrovos atvejai",

@@ -6,6 +6,8 @@ import IfcTab from "./IfcTab";
 import RekentaalTab from "./RekentaalTab";
 import SpreadsheetTab from "./SpreadsheetTab";
 import PdfTab from "./PdfTab";
+import ModuleTab from "./ModuleTab";
+import { useModuleLint } from "../../store/moduleLint";
 import TekenenTab from "../tekenen/TekenenTab";
 import { toonTekenen, useTeken, verbergTekenen } from "../tekenen/tekenStore";
 import { useEditorViewStore } from "../../store/editorViewStore";
@@ -24,12 +26,19 @@ interface RibbonProps {
   onViewChange: (view: string) => void;
 }
 
+// Requirements heeft geen vaste tab: zijn bladen komen uit de bibliotheek Rapporttemplates in
+// het projectpaneel en uit Blad toevoegen (docs/rapporttemplates.md).
 const TABS = ["calc", "rekentaal", "tekenen", "ifc"] as const;
 /** Spreadsheet is er alleen als een spreadsheet-blad openstaat. */
 const MET_SPREADSHEET = [...TABS, "spreadsheet"] as const;
 /** PDF is er alleen als een PDF-blad openstaat. */
 const MET_PDF = [...TABS, "pdf"] as const;
-type TabId = (typeof MET_SPREADSHEET)[number] | (typeof MET_PDF)[number];
+/**
+ * Een blad of scherm van de extensie Requirements (plan, bestek, oppervlakte, PvE, Bbl,
+ * energie, opleverdossier, quickscan, bouwmodel) heeft een eigen tab, met zijn eigen naam
+ * (store/moduleLint.ts).
+ */
+type TabId = (typeof MET_SPREADSHEET)[number] | (typeof MET_PDF)[number] | "module";
 
 export default function Ribbon({ onFileTabClick, onSettingsClick, onHelpClick, onWelkomClick, onViewChange }: RibbonProps) {
   const { t, i18n } = useTranslation("ribbon");
@@ -38,7 +47,10 @@ export default function Ribbon({ onFileTabClick, onSettingsClick, onHelpClick, o
   // zet de werkruimte hem erbij (store/codeVerzoek.ts).
   const spreadsheet = useSpreadsheetEditor((s) => s.zichtbaar);
   const pdf = usePdfViewer((s) => s.zichtbaar);
-  const tabs: readonly TabId[] = spreadsheet ? MET_SPREADSHEET : pdf ? MET_PDF : TABS;
+  const moduleTitel = useModuleLint((s) => (s.eigenaar ? s.titel : null));
+  const moduleEigenaar = useModuleLint((s) => s.eigenaar);
+  const basis: readonly TabId[] = spreadsheet ? MET_SPREADSHEET : pdf ? MET_PDF : TABS;
+  const tabs: readonly TabId[] = moduleTitel ? [...basis, "module"] : basis;
   const [activeTab, setActiveTab] = useState<TabId>("calc");
   const [prevTab, setPrevTab] = useState<TabId | null>(null);
   const [animating, setAnimating] = useState(false);
@@ -113,6 +125,16 @@ export default function Ribbon({ onFileTabClick, onSettingsClick, onHelpClick, o
     else if (activeTab === "pdf") switchTab("calc");
   }, [pdf, activeTab, switchTab]);
 
+  // Een blad van Requirements open: meteen zijn lint; weg ervan: terug naar Start. Van het
+  // ene blad naar het andere blijft het lint op het blad.
+  const vorigeModule = useRef(moduleEigenaar);
+  useEffect(() => {
+    if (vorigeModule.current === moduleEigenaar) return;
+    vorigeModule.current = moduleEigenaar;
+    if (moduleEigenaar) switchTab("module");
+    else if (activeTab === "module") switchTab("calc");
+  }, [moduleEigenaar, activeTab, switchTab]);
+
   // Een view van een tekenblad gaat open: de tab Tekenen erbij.
   const lintVerzoek = useTeken((s) => s.lintVerzoek);
   useEffect(() => {
@@ -123,7 +145,7 @@ export default function Ribbon({ onFileTabClick, onSettingsClick, onHelpClick, o
   useEffect(() => {
     updateHighlight();
     requestAnimationFrame(updateHighlight);
-  }, [activeTab, spreadsheet, pdf, i18n.language, updateHighlight]);
+  }, [activeTab, spreadsheet, pdf, moduleTitel, i18n.language, updateHighlight]);
 
   useEffect(() => {
     window.addEventListener("resize", updateHighlight);
@@ -149,6 +171,7 @@ export default function Ribbon({ onFileTabClick, onSettingsClick, onHelpClick, o
       case "tekenen": return <TekenenTab />;
       case "spreadsheet": return <SpreadsheetTab />;
       case "pdf": return <PdfTab />;
+      case "module": return <ModuleTab />;
     }
   };
 
@@ -159,7 +182,7 @@ export default function Ribbon({ onFileTabClick, onSettingsClick, onHelpClick, o
         {tabs.map((tab) => (
           <RibbonTab
             key={tab}
-            label={t(`tabs.${tab}`, tab === "rekentaal" ? "Rekentaal" : tab)}
+            label={tab === "module" ? (moduleTitel ?? "") : t(`tabs.${tab}`, tab === "rekentaal" ? "Rekentaal" : tab)}
             isActive={activeTab === tab}
             onClick={() => switchTab(tab)}
           />

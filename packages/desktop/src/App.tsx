@@ -30,6 +30,7 @@ import TekenEditor from "./components/tekenen/TekenEditor";
 import { BladVersieKop, BladVersieMelding } from "./components/calc/BladVersieKop";
 import { BladNormMelding } from "./components/calc/BladNorm";
 import IfcViewerPanel from "./components/calc/IfcViewerPanel";
+import ModelScherm from "./components/model/ModelScherm";
 import { PdfBladInfo, PdfBladWeergave } from "./components/calc/PdfBladWeergave";
 import { SpreadsheetBladInfo, SpreadsheetBladWeergave, SpreadsheetHouder } from "./components/calc/SpreadsheetBladWeergave";
 import { MarkdownBladInfo, MarkdownBron, MarkdownWeergave } from "./components/calc/MarkdownBladWeergave";
@@ -52,8 +53,13 @@ import { isTekenBlad } from "./store/tekenBlad";
 import { JupyterBladInfo, JupyterBladWeergave, JupyterHouder, MarimoBladInfo } from "./components/calc/JupyterBladWeergave";
 import { isJupyterBlad } from "./store/jupyterBlad";
 import { isMarimoBlad } from "./store/marimoBlad";
+// De extensie Requirements (docs/requirements.md): de editors per blad en het bouwmodel.
+import { isRequirementsBlad } from "./store/spreadsheetBlad";
+import RequirementsBlad, { requirementsTabSleutel } from "./requirements/RequirementsBlad";
+import { BOUWMODEL_ID } from "./store/bouwmodel";
+import NormpakkettenVenster from "./requirements/normen/NormpakkettenVenster";
 import { getSetting } from "./store";
-import { useProjectStore, PROJECT_ID, RAPPORT_ID } from "./store/projectStore";
+import { useProjectStore, MODEL_ID, PROJECT_ID, RAPPORT_ID } from "./store/projectStore";
 import { usePrintStore } from "./store/printStore";
 import { useCodeVerzoek } from "./store/codeVerzoek";
 import { useRecentFiles } from "./hooks/useRecentFiles";
@@ -290,7 +296,9 @@ export default function App() {
   const toontRapport = activeId === RAPPORT_ID;
   const rapportVoorbeeld = printVoorbeeld && printSoort === "rapport";
   const rapportWerkruimte = toontRapport && (rapportVoorbeeld || activeView !== "ifc");
-  const hasDesigner = designerPane !== null && !toontProjectGegevens;
+  // Het scherm Model (de 3D-modellen van het project) is ook geen rekenblad.
+  const toontModel = activeId === MODEL_ID;
+  const hasDesigner = designerPane !== null && !toontProjectGegevens && !toontModel;
   // Een PDF-blad heeft geen code, beeld of uitwerking: alleen zijn pagina's.
   const pdfBlad = actief !== null && isPdfBlad(actief);
   // Idem een spreadsheet-blad: alleen zijn werkmap.
@@ -314,6 +322,10 @@ export default function App() {
   const jupyterBlad = actief !== null && isJupyterBlad(actief);
   // En een Marimo-blad: ook alleen zijn omgeving.
   const marimoBlad = actief !== null && isMarimoBlad(actief);
+  // Een blad van de extensie Requirements: alleen zijn editor (requirements/RequirementsBlad.tsx).
+  const requirementsBlad = actief !== null && isRequirementsBlad(actief);
+  // Het bouwmodel van Requirements: geen blad, een eigen scherm.
+  const toontBouwmodel = activeId === BOUWMODEL_ID;
   // Alleen bij het openen van een blad: wat het daarna krijgt, komt erbij als tab. Tijdens
   // het tekenen beslist, niet in een effect: anders staat het invoerscherm er één beeld lang.
   let codeBlijft = opening.code;
@@ -353,7 +365,7 @@ export default function App() {
     setControleOpen(false);
   };
   // Varianten bij elk blad met rekentekst: een rekenblad, een module of een canvas.
-  const kanVarianten = actief !== null && !pdfBlad && !spreadsheetBlad && !markdownBlad && !graafBlad && !tekenBlad && !jupyterBlad && !marimoBlad;
+  const kanVarianten = actief !== null && !pdfBlad && !spreadsheetBlad && !markdownBlad && !graafBlad && !tekenBlad && !jupyterBlad && !marimoBlad && !requirementsBlad;
   const toontVarianten = variantenOpen && kanVarianten && !printVoorbeeld;
   const toontControle = controleOpen && kanVarianten && !printVoorbeeld && !toontVarianten;
   const aantalVarianten = actief?.varianten?.lijst.length ?? 0;
@@ -371,9 +383,9 @@ export default function App() {
     setVariantenOpen(false);
     setControleOpen(false);
   }, [codeVerzoek, sluitVoorbeeld]);
-  const tabBalk = actief && !toontProjectGegevens && (pdfBlad || spreadsheetBlad || markdownBlad || graafBlad || tekenBlad || jupyterBlad || marimoBlad) ? (
+  const tabBalk = actief && !toontProjectGegevens && (pdfBlad || spreadsheetBlad || markdownBlad || graafBlad || tekenBlad || jupyterBlad || marimoBlad || requirementsBlad) ? (
     <div className="split-tabs">
-      <button className={`split-tab${printVoorbeeld ? "" : " active"}`} onClick={() => sluitVoorbeeld()}>{t(pdfBlad ? "pdf.tab" : jupyterBlad ? "jupyter.tab" : marimoBlad ? "marimo.tab" : tekenBlad ? "tekenblad.tab" : graafBlad ? "graaf.tab" : spreadsheetBlad ? "spreadsheet.tab" : "markdown.tab")}</button>
+      <button className={`split-tab${printVoorbeeld ? "" : " active"}`} onClick={() => sluitVoorbeeld()}>{t(requirementsBlad ? requirementsTabSleutel(actief) : pdfBlad ? "pdf.tab" : jupyterBlad ? "jupyter.tab" : marimoBlad ? "marimo.tab" : tekenBlad ? "tekenblad.tab" : graafBlad ? "graaf.tab" : spreadsheetBlad ? "spreadsheet.tab" : "markdown.tab")}</button>
       <button className={`split-tab${printVoorbeeld && printSelectie !== null ? " active" : ""}`} onClick={() => toonVoorbeeld([actief.id], "bladen")}>{t("algemeen.afdrukvoorbeeld")}</button>
       {/* Het hele rapport: alle bladen van het project, van boven naar beneden. */}
       <button className={`split-tab${printVoorbeeld && printSelectie === null ? " active" : ""}`} onClick={() => toonVoorbeeld(null, "bladen")}>{t("algemeen.rapportvoorbeeld")}</button>
@@ -532,6 +544,8 @@ export default function App() {
             </>
           ) : activeView === "ifc" ? (
             <IfcViewerPanel />
+          ) : toontBouwmodel || toontModel ? (
+            <ModelScherm deel={toontBouwmodel ? "bouwplaats" : "model"} />
           ) : toontProjectGegevens ? (
             <ProjectGegevensPanel />
           ) : !actief ? (
@@ -553,6 +567,13 @@ export default function App() {
               {tabBalk}
               <div style={{ flex: 1, minHeight: 0 }}>
                 <VariantenPaneel key={actief.id} ex={actief} />
+              </div>
+            </>
+          ) : requirementsBlad ? (
+            <>
+              {tabBalk}
+              <div style={{ flex: 1, minHeight: 0 }}>
+                <RequirementsBlad key={actief.id} ex={actief} />
               </div>
             </>
           ) : markdownBlad ? (
@@ -668,6 +689,7 @@ export default function App() {
         <HelpPanel />
       </Modal>
       <ModuleKiezer />
+      <NormpakkettenVenster />
       <BladBijwerken />
       <TekenEditor />
       <BronVenster />

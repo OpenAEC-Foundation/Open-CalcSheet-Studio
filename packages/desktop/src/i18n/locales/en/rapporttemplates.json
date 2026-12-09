@@ -1,0 +1,93 @@
+{
+  "titel": "Report templates",
+  "uitleg": "Start a Requirements sheet or report from a template: one sheet with presets, or several sheets at once",
+  "groep": {
+    "rapporten": "Reports",
+    "gebouw": "Building and design",
+    "regelgeving": "Regulations",
+    "omgeving": "Surroundings",
+    "uitvoering": "Construction",
+    "energie": "Energy",
+    "oplevering": "Handover",
+    "eigen": "Own",
+    "project": "Project"
+  },
+  "groepOnder": {
+    "rapporten": "several sheets at once",
+    "gebouw": "areas, requirements, specification",
+    "regelgeving": "Bbl",
+    "omgeving": "quick scans",
+    "uitvoering": "plans",
+    "energie": "BENG",
+    "oplevering": "file",
+    "eigen": "from your office",
+    "project": "Requirements screens"
+  },
+  "aantalBladen_one": "{{count}} sheet",
+  "aantalBladen_other": "{{count}} sheets",
+  "soort": {
+    "oppervlakte": "Floor area calculation",
+    "pve": "Programme of requirements",
+    "bbl": "Bbl check of spaces",
+    "plan": "Plan",
+    "energie": "Energy (BENG)",
+    "oplevering": "Handover file",
+    "quickscan": "Quick scan",
+    "rekenblad": "Calculation sheet"
+  },
+  "plan": {
+    "blvc": "BLVC plan",
+    "vg": "Health and safety plan",
+    "bestek": "Specification"
+  },
+  "thema": {
+    "stikstof": "Nitrogen quick scan",
+    "archeologie": "Archaeology check",
+    "oo": "Unexploded ordnance quick scan",
+    "bodem": "Soil quick scan",
+    "ecologie": "Ecology quick scan"
+  },
+  "metSjabloon": "template {{sjabloon}}",
+  "eigenInhoud": "own content",
+  "maaktBladen": "Adds these sheets at the end of the project:",
+  "toevoegen": "Add",
+  "toevoegenUitleg": "Puts the sheets at the end of the project, as one step you can undo",
+  "bezig": "Working…",
+  "fout": "This template could not be applied: {{fout}}",
+  "sluiten": "Close",
+  "naam": "Name",
+  "hernoemen": "Rename",
+  "verwijderen": "Delete",
+  "verwijderVraag": "Delete template \"{{naam}}\"? Sheets made with it stay.",
+  "exporteren": "Export…",
+  "exporterenUitleg": "Save this template as a JSON file, to share with a colleague or another office",
+  "importeren": "Import templates…",
+  "importerenUitleg": "Read report templates from a JSON file; they appear under Own",
+  "geimporteerd_one": "{{count}} template imported.",
+  "geimporteerd_other": "{{count}} templates imported.",
+  "importFout": "Not imported: {{fout}}",
+  "bestandFout": "The file could not be read or written: {{fout}}",
+  "filter": "Report templates (JSON)",
+  "dialoogOpenen": "Import report templates",
+  "dialoogBewaren": "Export report template",
+  "bewaarRapport": "Save report as template",
+  "bewaarRapportUitleg": "Save all Requirements sheets of this project, in their order, as one template of your own",
+  "bewaard": "Saved as your own template. Give it a name here.",
+  "geenEigen": "No templates of your own yet. Save an open sheet with Save as template in its ribbon, or the whole report below.",
+  "eigenUitleg": "A template of your own keeps the content of the sheets without approval and revisions; for a quick scan only the input about the work, not the work area.",
+  "model": "Model and site",
+  "modelUitleg": "The IFC model of the building and the site layout, for the whole project",
+  "normpakketten": "Norm packages",
+  "normpakkettenUitleg": "Choose the norm package per subject for this project and read in packages of your own",
+  "lint": {
+    "groep": "Template",
+    "bewaar": "Save as template",
+    "bewaarUitleg": "Save this sheet as a report template of your own; it then appears in the Report templates library under Own"
+  },
+  "kiezer": {
+    "kop": "Reports",
+    "uitleg": "A report puts one sheet or several sheets in the project at once. You then fill in, view and print each sheet like any other sheet."
+  },
+  "concept": "draft",
+  "conceptUitleg": "Draft: the structure is there, the content has not been reviewed yet. Check the assumptions yourself."
+}

@@ -29,6 +29,11 @@ import {
 } from "../../store/moduleBibliotheek";
 import ModuleAfbeelding from "./ModuleAfbeelding";
 import LokaleNormen from "./LokaleNormen";
+import TemplateKiezer, { TEMPLATE_KEUZE, useTemplateTreffers, voegKeuzeToe } from "../../requirements/templates/TemplateKiezer";
+import { INGEBOUWD, landenVan } from "../../requirements/templates/rapporttemplates";
+import { useEigenTemplates } from "../../requirements/templates/eigenTemplates";
+import { LANDEN } from "../../rapport/normen/landen";
+import { inTaal as inRapportTaal } from "../../rapport/meertalig";
 import { openBuiten } from "../../werkplek/werkplek";
 import "../settings/SettingsDialog.css";
 import "./ProjectBrowser.css";
@@ -108,7 +113,7 @@ const TEGEL_BEELD = {
 } as const;
 
 /** De tabbladen; hun namen staan in werkruimte.json onder kiezer.tabs. */
-const TABS: readonly KiezerTab[] = ["modules", "bibliotheek", "online", "normbestanden"];
+const TABS: readonly KiezerTab[] = ["modules", "rapporten", "bibliotheek", "online", "normbestanden"];
 type TabId = KiezerTab;
 
 /**
@@ -420,6 +425,19 @@ export default function ModuleKiezer() {
   }, [open, startTab]);
   const [zoek, setZoek] = useState("");
   const [gekozen, setGekozen] = useState<Item | null>(null);
+  // Rapporten: standaard die van het land van het project, plus wat bij elk land hoort.
+  const projectLand = useProjectStore((s) => s.gegevens.land || "NL");
+  const eigenTemplates = useEigenTemplates((s) => s.lijst);
+  const rapportLanden = useMemo(() => landenVan([...INGEBOUWD, ...eigenTemplates]), [eigenTemplates]);
+  const [land, setLand] = useState<string | null>(null);
+  // Een project kan meer rapporten hebben. Staan er al bladen in het open rapport, dan komt
+  // een rapport uit de bibliotheek standaard als nieuw rapport in het project.
+  const [alsRapport, setAlsRapport] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    setLand(projectLand);
+    setAlsRapport(useProjectStore.getState().exemplaren.length > 0);
+  }, [open, projectLand]);
 
   const catalogus = useMemo(() => metBibliotheek(moduleCatalogus, geinstalleerd), [geinstalleerd]);
   const bron = tab === "modules" ? catalogus : bibliotheek;
@@ -450,6 +468,12 @@ export default function ModuleKiezer() {
       afbreken();
       return;
     }
+    // Een rapporttemplate van Requirements: één of meer bladen (requirements/templates/).
+    if (item?.id.startsWith(TEMPLATE_KEUZE)) {
+      void voegKeuzeToe(item.id, alsRapport);
+      afbreken();
+      return;
+    }
     if (!item?.templateId || !templates[item.templateId]) return;
     voegToe(item.templateId);
     setGekozen(null);
@@ -461,13 +485,14 @@ export default function ModuleKiezer() {
     sluiten();
   };
 
-  const kiest = tab === "modules" || tab === "bibliotheek";
+  const kiest = tab === "modules" || tab === "bibliotheek" || tab === "rapporten";
   // Geen module, maar wel een blad in het project: hier zoekt iemand ernaar.
   const z = zoek.trim().toLowerCase();
   const documenten = tab === "modules" && (!z || `${tw("kiezer.documenten")} markdown md`.toLowerCase().includes(z));
+  const templatesGevonden = useTemplateTreffers(zoek, land);
   const footer = (
     <>
-      {kiest && <Legenda />}
+      {kiest && tab !== "rapporten" && <Legenda />}
       {tab === "online" && (
         <button className="mk-bron mk-bijdragen" onClick={() => void openNormBron(`${BIBLIOTHEEK_REPO}/blob/main/CONTRIBUTING.md`)}>
           {tw("kiezer.online.bijdragen")}
@@ -490,7 +515,7 @@ export default function ModuleKiezer() {
     <Modal
       open={open}
       onClose={afbreken}
-      title={kiest ? tw("kiezer.titel") : tw(`kiezer.tabs.${tab}`)}
+      title={tab === "rapporten" ? tw("kiezer.titelRapport") : kiest ? tw("kiezer.titel") : tw(`kiezer.tabs.${tab}`)}
       width={Math.min(960, window.innerWidth - 32)}
       height={Math.min(720, window.innerHeight - 64)}
       className="module-kiezer"
@@ -518,7 +543,30 @@ export default function ModuleKiezer() {
             autoFocus
             onChange={(e) => { setZoek(e.target.value); setGekozen(null); }}
           />
-          {tab === "normbestanden" ? <LokaleNormen zoek={zoek} /> : tab === "online" ? <OnlineBibliotheek zoek={zoek} /> : (
+          {tab === "rapporten" && (
+            <div className="mk-land">
+              <label htmlFor="mk-land-keuze">{tw("kiezer.land")}</label>
+              <select id="mk-land-keuze" value={land ?? ""} onChange={(e) => { setLand(e.target.value || null); setGekozen(null); }}>
+                <option value="">{tw("kiezer.alleLanden")}</option>
+                {[...new Set([projectLand, ...rapportLanden])].map((code) => {
+                  const l = LANDEN.find((x) => x.code === code);
+                  return <option key={code} value={code}>{l ? inRapportTaal(l.naam, i18next.language) : code}</option>;
+                })}
+              </select>
+              <span className="mk-als-rapport" title={tw("kiezer.alsRapportUitleg")}>
+                <input id="mk-als-rapport" type="checkbox" checked={alsRapport} onChange={(e) => setAlsRapport(e.target.checked)} />
+                <label htmlFor="mk-als-rapport">{tw("kiezer.alsRapport")}</label>
+              </span>
+            </div>
+          )}
+          {tab === "normbestanden" ? <LokaleNormen zoek={zoek} /> : tab === "online" ? <OnlineBibliotheek zoek={zoek} /> : tab === "rapporten" ? (
+            <div className="mk-lijst">
+              <TemplateKiezer zoek={zoek} land={land} gekozen={gekozen?.id ?? null}
+                onKies={(id, label) => setGekozen({ kind: "item", id, label })}
+                onVoegToe={(id, label) => toevoegen({ kind: "item", id, label })} />
+              {!templatesGevonden && <p className="mk-leeg">{zoek.trim() ? tw("kiezer.nietsGevonden", { zoek }) : tw("kiezer.geenRapporten")}</p>}
+            </div>
+          ) : (
             <div className="mk-lijst">
               {tab === "modules" && (
                 <LegeBladen

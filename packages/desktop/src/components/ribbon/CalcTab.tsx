@@ -184,6 +184,7 @@ export default function CalcTab({ onSettingsClick, onHelpClick, onWelkomClick }:
 
         <RibbonGroup label={t("calc.sheets")}>
           <RibbonButton icon={moduleIcon} label={t("calc.module")} size="large" onClick={() => openModuleKiezer()} />
+          <RibbonButton icon={reportIcon} label={t("calc.addReport")} size="large" onClick={() => openModuleKiezer("rapporten")} />
           <RibbonButton icon={blankSheetIcon} label={t("calc.blankSheet")} size="large" onClick={leegBlad} />
           <RibbonButton
             icon={spreadsheetIcon}

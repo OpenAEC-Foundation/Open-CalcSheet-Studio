@@ -18,6 +18,22 @@ import { koppenVoorInhoud } from "./markdownRegels";
 import { GraafVellen } from "../graaf/GraafAfdruk";
 import { TekenbladAfdruk, TekenvelOpPapier } from "./TekenbladWeergave";
 import { MarimoPapier } from "./MarimoPapier";
+// De extensie Requirements (docs/requirements.md). De afdrukken markeren zelf wat nog laadt.
+import { PLAN_BLAD, PLAN_NAMEN } from "../../store/planBlad";
+import { PlanOfBestekPapier } from "../../requirements/bestek/BestekAfdruk";
+import { OPPERVLAKTE_BLAD } from "../../store/oppervlakteBlad";
+import { OppervlaktePapier } from "../../requirements/oppervlakte/OppervlakteAfdruk";
+import { PVE_BLAD } from "../../store/pveBlad";
+import { PvePapier } from "../../requirements/pve/PveAfdruk";
+import { OPLEVER_BLAD } from "../../store/opleverBlad";
+import { OpleverPapier } from "../../requirements/oplevering/OpleverAfdruk";
+import { QUICKSCAN_BLAD } from "../../store/quickscanBlad";
+import { QuickscanPapier } from "../../requirements/quickscan/QuickscanAfdruk";
+import { THEMA_TEKST } from "../../requirements/quickscan/quickscanTeksten";
+import { BBL_BLAD } from "../../store/bblBlad";
+import { BblPapier } from "../../requirements/bbl/BblAfdruk";
+import { ENERGIE_BLAD } from "../../store/energieBlad";
+import { EnergiePapier } from "../../energie/EnergieAfdruk";
 
 /*
  * De bladsoorten in de afdruk, op één plek.
@@ -105,6 +121,50 @@ const SOORTEN: readonly BladSoort[] = [
     templateId: GRAAF_BLAD,
     soortTekst: (taal) => papier(taal)("graafBlad.soort"),
     Afdruk: GraafVellen,
+  },
+  {
+    templateId: PLAN_BLAD,
+    soortTekst: (taal) => papier(taal)("planBlad.soort"),
+    Afdruk: PlanOfBestekPapier,
+    useOnderkop: (ex) => [ex.plan ? PLAN_NAMEN[ex.plan.bibliotheek] : undefined],
+    plek: "hoofdstuk",
+  },
+  {
+    templateId: OPPERVLAKTE_BLAD,
+    soortTekst: (taal) => papier(taal)("oppervlakteBlad.soort"),
+    Afdruk: OppervlaktePapier,
+    plek: "hoofdstuk",
+  },
+  {
+    templateId: PVE_BLAD,
+    soortTekst: (taal) => papier(taal)("pveBlad.soort"),
+    Afdruk: PvePapier,
+    plek: "hoofdstuk",
+  },
+  {
+    templateId: BBL_BLAD,
+    soortTekst: (taal) => papier(taal)("bblBlad.soort"),
+    Afdruk: BblPapier,
+    plek: "hoofdstuk",
+  },
+  {
+    templateId: ENERGIE_BLAD,
+    soortTekst: (taal) => papier(taal)("energieBlad.soort"),
+    Afdruk: EnergiePapier,
+    plek: "hoofdstuk",
+  },
+  {
+    templateId: OPLEVER_BLAD,
+    soortTekst: (taal) => papier(taal)("opleverBlad.soort"),
+    Afdruk: OpleverPapier,
+    plek: "hoofdstuk",
+  },
+  {
+    templateId: QUICKSCAN_BLAD,
+    soortTekst: (taal) => papier(taal)("quickscanBlad.soort"),
+    Afdruk: QuickscanPapier,
+    useOnderkop: (ex) => [ex.quickscan ? THEMA_TEKST[ex.quickscan.thema] : undefined],
+    plek: "hoofdstuk",
   },
   {
     templateId: TEKEN_BLAD,

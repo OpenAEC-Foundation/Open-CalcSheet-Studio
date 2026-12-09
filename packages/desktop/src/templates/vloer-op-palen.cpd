@@ -99,6 +99,39 @@ f_yd'<span class="kolom-4"></span><span class="alleen-afdruk"></span>'
 g_afw = ?{0.5}*(kN/m^2)', afwerking en installaties<span class="kolom-3"></span>'
 q_k = ?{20}*(kN/m^2)', veranderlijk (opslag, cat. E)<span class="kolom-3"></span>'
 ψ_1 = ?{0.9}', frequente waarde ψ<sub>1</sub> (opslag 0,9)<span class="kolom-3"></span>'
+
+@select heftruck "Heftruck (NEN-EN 1991-1-1, 6.3.2.3, tabel 6.5 en 6.6)"
+  geen heftruck = 0
+  FL 1 (eigen gewicht 21 kN, hijslast 10 kN) = 1
+  FL 2 (31 kN, hijslast 15 kN) = 2
+  FL 3 (44 kN, hijslast 25 kN) = 3
+  FL 4 (60 kN, hijslast 40 kN) = 4
+  FL 5 (90 kN, hijslast 60 kN) = 5
+  FL 6 (110 kN, hijslast 80 kN) = 6
+@end
+@select banden "Banden van de heftruck (6.3.2.3(4))"
+  massief, φ = 2,0 = 2
+  lucht, φ = 1,4 = 1
+@end
+c_w = ?{200}*(mm)', contactvlak per wiel, vierkant (aanname)<span class="kolom-3"></span>'
+ψ_qh = ?{1}', deel van q<sub>k</sub> naast de heftruck (0: rijpad vrij)<span class="kolom-3"></span>'
+#hide
+f_ht = bool(heftruck ≥ 1)
+k_ht = max(heftruck; 1)
+'Tabel 6.6: aslast Q_k; tabel 6.5: asbreedte a.
+Q_ax = take(k_ht; [26; 40; 63; 90; 140; 170])*kN
+a_ht = take(k_ht; [0.85; 0.95; 1.00; 1.20; 1.50; 1.80])*m
+φ_ht = if(banden ≡ 2; 2.0; 1.4)
+'De wiellast (de helft van de dynamische aslast) als vlaklast op het contactvlak. Zonder heftruck een
+'belastinggeval van 1 kN/m² dat in geen combinatie meetelt (f_ht = 0).
+Q_wk = φ_ht*Q_ax/2
+q_ht = if(f_ht ≡ 1; Q_wk/c_w^2; 1 kN/m^2) to kN/m^2
+#show
+#if heftruck ≥ 1
+Q_wk', wiellast φ·Q<sub>k</sub>/2, met Q<sub>k</sub> = 'Q_ax/kN' kN (tabel 6.6) en φ = 'φ_ht' (vgl. 6.3)<span class="kolom-3"></span>'
+a_ht', asbreedte (tabel 6.5)<span class="kolom-3"></span>'
+'<details class="alleen-scherm" style="margin:2px 0 8px"><summary style="cursor:pointer; color:#64748b; font-size:0.9em">Toelichting: de heftruck in het model</summary><i>Twee wielen van één as, elk φ·Q<sub>k</sub>/2 op een vierkant contactvlak van c<sub>w</sub> × c<sub>w</sub>. Twee standen: <b>HT1</b> met de as midden in een binnenveld (het grootste veldmoment) en <b>HT2</b> met een wiel pal naast een binnenpaal, het andere een asbreedte verder (het steunmoment, de paalreactie en de pons bij de paal). De heftruck is een veranderlijke belasting met γ<sub>Q</sub>; naast de heftruck staat ψ<sub>qh</sub>·q<sub>k</sub> op de hele vloer, in beide schaakborden. De horizontale krachten van het remmen en optrekken (6.3.2.3(5)) en de stand op de vloerrand vallen buiten dit blad; het contactvlak is een aanname.</i></details><span class="alleen-scherm"></span>
+#end if
 #hide
 γ_G = if(CC ≡ 1; 1.1; if(CC ≡ 3; 1.3; 1.2))
 γ_Ga = if(CC ≡ 1; 1.2; if(CC ≡ 3; 1.5; 1.35))
@@ -299,7 +332,16 @@ w_pt(p) = if(K_pt(p) ≡ 1; " ponskop"; if(SS_pt(p) ≡ 1; " strook"; ""))
     #end if
     #loop
     #loop
+  // de heftruck: HT1 de as midden in het binnenveld, HT2 een wiel pal naast de binnenpaal
+  geval HT1
+    vlaklast q_ht; a_r + (p_b + 0.5)*L_x - c_w/2; a_r + (p_b + 0.5)*L_y - a_ht/2 - c_w/2; c_w; c_w
+    vlaklast q_ht; a_r + (p_b + 0.5)*L_x - c_w/2; a_r + (p_b + 0.5)*L_y + a_ht/2 - c_w/2; c_w; c_w
+  geval HT2
+    vlaklast q_ht; a_r + p_b*L_x + max(d_kop/2; e_k); a_r + p_b*L_y - c_w/2; c_w; c_w
+    vlaklast q_ht; a_r + p_b*L_x + max(d_kop/2; e_k); a_r + p_b*L_y + a_ht - c_w/2; c_w; c_w
   combinatie UGT_vol = γ_Gd*EG + γ_Gd*f_afw*AFW + γ_Q*f_q*Q1 + γ_Q*f_q*Q2
+  combinatie UGT_ht1 = γ_Gd*EG + γ_Gd*f_afw*AFW + γ_Q*f_ht*HT1 + γ_Q*ψ_qh*f_q*Q1 + γ_Q*ψ_qh*f_q*Q2
+  combinatie UGT_ht2 = γ_Gd*EG + γ_Gd*f_afw*AFW + γ_Q*f_ht*HT2 + γ_Q*ψ_qh*f_q*Q1 + γ_Q*ψ_qh*f_q*Q2
   combinatie UGT_sb1 = γ_Gd*EG + γ_Gd*f_afw*AFW + γ_Q*f_q*Q1
   combinatie UGT_sb2 = γ_Gd*EG + γ_Gd*f_afw*AFW + γ_Q*f_q*Q2
   combinatie BGT = EG + f_afw*AFW + f_q*Q1 + f_q*Q2
@@ -320,10 +362,10 @@ m_l(c; r; s; t1; t2) = fem_strook(vloer; c; if(r ≡ 1; "mx"; "my"); if(r ≡ 1;
 'Hetzelfde over twee gelijke stukken aan weerszijden van de paalrij b: van b + e1 tot b + e2 en gespiegeld.
 m_2(c; r; s; b; e1; e2) = (m_l(c; r; s; b + e1; b + e2) + m_l(c; r; s; b - e2; b - e1))/2
 'De omhullende over de drie UGT-combinaties: M het grootste veldmoment (trek onder), N het grootste steunmoment (trek boven, positief).
-M_1(r; s; t1; t2) = max(m_l("UGT_vol"; r; s; t1; t2); m_l("UGT_sb1"; r; s; t1; t2); m_l("UGT_sb2"; r; s; t1; t2))
-N_1(r; s; t1; t2) = -min(m_l("UGT_vol"; r; s; t1; t2); m_l("UGT_sb1"; r; s; t1; t2); m_l("UGT_sb2"; r; s; t1; t2))
-M_2(r; s; b; e1; e2) = max(m_2("UGT_vol"; r; s; b; e1; e2); m_2("UGT_sb1"; r; s; b; e1; e2); m_2("UGT_sb2"; r; s; b; e1; e2))
-N_2(r; s; b; e1; e2) = -min(m_2("UGT_vol"; r; s; b; e1; e2); m_2("UGT_sb1"; r; s; b; e1; e2); m_2("UGT_sb2"; r; s; b; e1; e2))
+M_1(r; s; t1; t2) = max(m_l("UGT_vol"; r; s; t1; t2); m_l("UGT_sb1"; r; s; t1; t2); m_l("UGT_sb2"; r; s; t1; t2); m_l("UGT_ht1"; r; s; t1; t2); m_l("UGT_ht2"; r; s; t1; t2))
+N_1(r; s; t1; t2) = -min(m_l("UGT_vol"; r; s; t1; t2); m_l("UGT_sb1"; r; s; t1; t2); m_l("UGT_sb2"; r; s; t1; t2); m_l("UGT_ht1"; r; s; t1; t2); m_l("UGT_ht2"; r; s; t1; t2))
+M_2(r; s; b; e1; e2) = max(m_2("UGT_vol"; r; s; b; e1; e2); m_2("UGT_sb1"; r; s; b; e1; e2); m_2("UGT_sb2"; r; s; b; e1; e2); m_2("UGT_ht1"; r; s; b; e1; e2); m_2("UGT_ht2"; r; s; b; e1; e2))
+N_2(r; s; b; e1; e2) = -min(m_2("UGT_vol"; r; s; b; e1; e2); m_2("UGT_sb1"; r; s; b; e1; e2); m_2("UGT_sb2"; r; s; b; e1; e2); m_2("UGT_ht1"; r; s; b; e1; e2); m_2("UGT_ht2"; r; s; b; e1; e2))
 'Veld (trek onder): middenstrook, kolomstrook buiten de strook, de strook zelf.
 Z_1(r) = M_1(r; s_m(r); b_0(r) + L_b(r)/4; b_0(r) + 3*L_b(r)/4)
 Z_2(r) = if(e_sa(r) < L_b(r)/4; M_2(r; s_m(r); b_0(r); e_sa(r); L_b(r)/4); 0 kN)
@@ -365,6 +407,8 @@ R_n(r; s) = N_1(r; s; a_r + max(e_k; e_sa(r)); a_r + L_b(r)/4)
   UGT, schaakbord 1 = 2
   UGT, schaakbord 2 = 3
   BGT frequent, volle belasting = 4
+  UGT, heftruck in het veld = 5
+  UGT, heftruck bij de paal = 6
 @end
 #show
 #if gerekend ≡ 1
@@ -388,7 +432,7 @@ k_my = fem_svg(vloer; "UGT_vol"; "my"; k_W)
 '<i class="ook-afdruk">m<sub>x</sub> en m<sub>y</sub> bij volle belasting (UGT), met het grootste en kleinste moment op hun plek: rood is trek boven, blauw trek onder. De cijfers in het linker beeld zijn de punten van de wapeningsberekening.</i>
 #hide
 ev_R = vloer_AFW_R_som/(1 kN/m^2*B_x*B_y)
-R_min = min(vloer_UGT_vol_R_min; vloer_UGT_sb1_R_min; vloer_UGT_sb2_R_min; vloer_BGT_R_min)
+R_min = min(vloer_UGT_vol_R_min; vloer_UGT_sb1_R_min; vloer_UGT_sb2_R_min; vloer_UGT_ht1_R_min; vloer_UGT_ht2_R_min; vloer_BGT_R_min)
 #show
 '<i class="ook-afdruk">Evenwicht van het model: Σ R / Σ last = 'round(ev_R; 4)' (belastinggeval afwerking).</i>
 #if R_min < 0 kN
@@ -410,6 +454,10 @@ fem vloer UGT_sb1 mx
 fem vloer UGT_sb2 mx
 #else if 10*beeld_groot + beeld_comb ≡ 14
 fem vloer BGT_fr mx
+#else if 10*beeld_groot + beeld_comb ≡ 15
+fem vloer UGT_ht1 mx
+#else if 10*beeld_groot + beeld_comb ≡ 16
+fem vloer UGT_ht2 mx
 #else if 10*beeld_groot + beeld_comb ≡ 21
 fem vloer UGT_vol my
 #else if 10*beeld_groot + beeld_comb ≡ 22
@@ -418,6 +466,10 @@ fem vloer UGT_sb1 my
 fem vloer UGT_sb2 my
 #else if 10*beeld_groot + beeld_comb ≡ 24
 fem vloer BGT_fr my
+#else if 10*beeld_groot + beeld_comb ≡ 25
+fem vloer UGT_ht1 my
+#else if 10*beeld_groot + beeld_comb ≡ 26
+fem vloer UGT_ht2 my
 #else if 10*beeld_groot + beeld_comb ≡ 31
 fem vloer UGT_vol mxy
 #else if 10*beeld_groot + beeld_comb ≡ 32
@@ -426,6 +478,10 @@ fem vloer UGT_sb1 mxy
 fem vloer UGT_sb2 mxy
 #else if 10*beeld_groot + beeld_comb ≡ 34
 fem vloer BGT_fr mxy
+#else if 10*beeld_groot + beeld_comb ≡ 35
+fem vloer UGT_ht1 mxy
+#else if 10*beeld_groot + beeld_comb ≡ 36
+fem vloer UGT_ht2 mxy
 #else if 10*beeld_groot + beeld_comb ≡ 41
 fem vloer UGT_vol w
 #else if 10*beeld_groot + beeld_comb ≡ 42
@@ -434,6 +490,10 @@ fem vloer UGT_sb1 w
 fem vloer UGT_sb2 w
 #else if 10*beeld_groot + beeld_comb ≡ 44
 fem vloer BGT_fr w
+#else if 10*beeld_groot + beeld_comb ≡ 45
+fem vloer UGT_ht1 w
+#else if 10*beeld_groot + beeld_comb ≡ 46
+fem vloer UGT_ht2 w
 #end if
 @end
 #hide
@@ -547,7 +607,7 @@ b_9 = max(Z_7(1; s_0(1)); Z_7(1; s_1(1)); Z_7(2; s_0(2)); Z_7(2; s_1(2)))
 b_10 = max(Z_6(1; s_0(1)); Z_6(1; s_1(1)); Z_6(2; s_0(2)); Z_6(2; s_1(2)))
 'De piek op de paal, ter informatie.
 m_pk(c) = -min(fem_waarde(vloer; c; "mx"; s_0(1); b_0(1)); fem_waarde(vloer; c; "mx"; s_1(1); b_0(1)); fem_waarde(vloer; c; "my"; b_0(2); s_0(2)); fem_waarde(vloer; c; "my"; b_0(2); s_1(2)))
-m_piek = max(m_pk("UGT_vol"); m_pk("UGT_sb1"); m_pk("UGT_sb2"))
+m_piek = max(m_pk("UGT_vol"); m_pk("UGT_sb1"); m_pk("UGT_sb2"); m_pk("UGT_ht1"); m_pk("UGT_ht2"))
 'Toetsing per zone.
 UC_1 = o_1/m_Ro(h)
 UC_2 = o_2/m_Ro(h)
@@ -1166,7 +1226,7 @@ R_rand = 0 kN
 R_binnen = 0 kN
 #for j = 0 : n_r
 #for i = 0 : n_r
-R_ij = max(take(j*(n_r + 1) + i + 1; vloer_UGT_vol_R); take(j*(n_r + 1) + i + 1; vloer_UGT_sb1_R); take(j*(n_r + 1) + i + 1; vloer_UGT_sb2_R))
+R_ij = max(take(j*(n_r + 1) + i + 1; vloer_UGT_vol_R); take(j*(n_r + 1) + i + 1; vloer_UGT_sb1_R); take(j*(n_r + 1) + i + 1; vloer_UGT_sb2_R); take(j*(n_r + 1) + i + 1; vloer_UGT_ht1_R); take(j*(n_r + 1) + i + 1; vloer_UGT_ht2_R))
 r_ij = bool(i ≡ 0) + bool(i ≡ n_r) + bool(j ≡ 0) + bool(j ≡ n_r)
 R_hoek = if(r_ij ≥ 2; max(R_hoek; R_ij); R_hoek)
 R_rand = if(r_ij ≡ 1; max(R_rand; R_ij); R_rand)
@@ -1190,6 +1250,42 @@ w_BGT', grootste doorbuiging, karakteristiek (ongescheurd en zonder kruip: een o
 '<details class="alleen-scherm" style="margin:2px 0 8px"><summary style="cursor:pointer; color:#64748b; font-size:0.9em">Toelichting: de paalreacties in een ander blad</summary><i>De pons bij de binnen-, rand- en hoekpaal staat verderop in dit blad, met deze reacties. In een ander blad zijn ze te gebruiken met het kenmerk uit de projectboom: #1.R_binnen als dit blad #1 is (of #1.R_rand, #1.R_hoek, #1.R_paal).</i></details><span class="alleen-scherm"></span>
 #else
 '<b style="color:#b91c1c">Nog niet gerekend.</b> De paalreacties volgen uit Open FEM Studio.
+#end if
+
+'<a id="vop-heftruck"></a><span class="alleen-scherm"></span>
+#if heftruck ≥ 1
+# Heftruck: het wiel
+
+#if gerekend ≡ 1
+#hide
+'Het veldmoment onder het wiel in HT1, gemiddeld over 1 m breedte dwars op de overspanning, in x en in y.
+x_w1 = a_r + (p_b + 0.5)*L_x
+y_w1 = a_r + (p_b + 0.5)*L_y + a_ht/2
+m_wx = fem_strook(vloer; "UGT_ht1"; "mx"; x_w1; y_w1 - 0.5 m; x_w1; y_w1 + 0.5 m)
+m_wy = fem_strook(vloer; "UGT_ht1"; "my"; x_w1 - 0.5 m; y_w1; x_w1 + 0.5 m; y_w1)
+'Pons onder het wiel (6.4): het belaste vlak c_w × c_w, de onderwapening trekt, β = 1,0 (geen moment), u_1 op 2d.
+d_w = d_o(h)
+ρ_w = min(a_o/d_w; 0.02)
+k_w = min(1 + sqrt(200 mm/d_w); 2)
+V_wd = γ_Q*Q_wk
+u_w0 = 4*c_w
+u_w1 = 4*c_w + 2*π*2*d_w
+v_w0 = V_wd/(u_w0*d_w) to N/mm^2
+v_w1 = V_wd/(u_w1*d_w) to N/mm^2
+v_wR = max(0.18/γ_c*k_w*(100*ρ_w*f_ck/MPa)^(1/3)*MPa; 0.035*k_w^1.5*sqrt(f_ck/MPa)*MPa) to N/mm^2
+'v_Rd,max als bij de pons van de paal (6.4.5(3)).
+v_wRm = 0.4*0.6*(1 - f_ck/(250 N/mm^2))*f_cd to N/mm^2
+#show
+m_wx', veldmoment m<sub>x</sub> onder het wiel (UGT, heftruck in het veld), gemiddeld over 1 m<span class="kolom-2"></span>'
+m_wy', veldmoment m<sub>y</sub> onder het wiel, gemiddeld over 1 m<span class="kolom-2"></span>'
+UC_hm = max(m_wx; m_wy)/m_Ro(h)', net onder, m<sub>Rd</sub> = 'round(m_Ro(h)/kN; 1)' kNm/m<span class="kolom-2"></span>'
+V_wd', wiellast, rekenwaarde γ<sub>Q</sub>·φ·Q<sub>k</sub>/2<span class="kolom-2"></span>'
+UC_hp0 = v_w0/v_wRm', langs het contactvlak, u<sub>0</sub> = 'u_w0/mm' mm: v<sub>Ed</sub> = 'round(v_w0/(N/mm^2); 2)' tegen v<sub>Rd,max</sub> = 'round(v_wRm/(N/mm^2); 2)' N/mm² (6.4.5(3))<span class="kolom-2"></span>'
+UC_hp1 = v_w1/v_wR', op u<sub>1</sub> = 'round(u_w1/mm)' mm, d = 'round(d_w/mm)' mm: v<sub>Ed</sub> = 'round(v_w1/(N/mm^2); 2)' tegen v<sub>Rd,c</sub> = 'round(v_wR/(N/mm^2); 2)' N/mm² (6.4.4)<span class="kolom-2"></span>'
+'<i class="ook-afdruk">Het steunmoment, de paalreactie en de pons bij de paal met de heftruck ernaast (HT2) zitten in de momenten per zone, de paalreactie en de pons hierboven en hieronder. Het wiel staat minstens 2d van een vrije rand.</i>
+#else
+'<b style="color:#b91c1c">Nog niet gerekend.</b> Het wiel volgt uit Open FEM Studio.
+#end if
 #end if
 
 '<a id="vop-fnl"></a><span class="alleen-scherm"></span>
@@ -1704,6 +1800,9 @@ alles = bool(gerekend*ger_3*ger_w*if(fnl_aan ≡ 1; ger_fnl; 1) ≡ 1)
 #else
 '<tr style="border-bottom:1px solid #e5e7eb;"><td style="padding:1px 8px;">Momenten per zone en pons</td><td style="text-align:right; padding:1px 8px;">–</td><td style="padding:1px 8px; color:#b91c1c; font-weight:700;">nog niet gerekend</td></tr>
 #end if
+#if And(heftruck ≥ 1; gerekend ≡ 1)
+'<tr style="border-bottom:1px solid #e5e7eb;"><td style="padding:1px 8px;">Heftruck: veldmoment en pons onder het wiel</td><td style="text-align:right; padding:1px 8px; font-weight:700; color:'kleur(max(UC_hm; UC_hp0; UC_hp1))'">'round(max(UC_hm; UC_hp0; UC_hp1); 2)'</td><td style="padding:1px 8px; color:'kleur(max(UC_hm; UC_hp0; UC_hp1))'">'oordeel(max(UC_hm; UC_hp0; UC_hp1))'</td></tr>
+#end if
 #if fnl_aan ≡ 1
 #if ger_fnl ≡ 1
 '<tr style="border-bottom:1px solid #e5e7eb;"><td style="padding:1px 8px;">Draagvermogen, fysisch niet-lineair (GL+FNL)</td><td style="text-align:right; padding:1px 8px; font-weight:700; color:'kleur(UC_fnl)'">'round(UC_fnl; 2)'</td><td style="padding:1px 8px; color:'kleur(UC_fnl)'">'oordeel(UC_fnl)'</td></tr>
@@ -1724,7 +1823,8 @@ alles = bool(gerekend*ger_3*ger_w*if(fnl_aan ≡ 1; ger_fnl; 1) ≡ 1)
 '</table>
 #if alles ≡ 1
 #hide
-UC_max = max(UC_pt; UC_bt; UC_w; UC_o; UC_b; UC_pk; UC_p0; UC_pons; UC_Amin; UC_krimp; UC_fnl; UC_σs; UC_zf)
+UC_ht = if(heftruck ≥ 1; max(UC_hm; UC_hp0; UC_hp1); 0)
+UC_max = max(UC_pt; UC_bt; UC_w; UC_o; UC_b; UC_pk; UC_p0; UC_pons; UC_Amin; UC_krimp; UC_fnl; UC_σs; UC_zf; UC_ht)
 #show
 UC_max', de grootste van de toetsen hierboven'
 #if UC_max ≤ 1
@@ -1735,4 +1835,4 @@ UC_max', de grootste van de toetsen hierboven'
 #else
 '<span class="oordeel" style="color: red"><b>Eindoordeel: niet getoetst</b></span>: de berekening door Open FEM Studio ontbreekt of is niet af.
 #end if
-'<span class="alleen-scherm">De wapening volgt uit de lineaire krachtsverdeling; met de controle fysisch niet-lineair ook het draagvermogen en de wapening per zone van de gescheurde vloer (zie het rekenmodel). </span>Buiten dit blad: puntlasten (wielen, stellingpoten), dwarskracht buiten de pons, detaillering, vermoeiing, temperatuur, de paal zelf en de voegen.
+'<span class="alleen-scherm">De wapening volgt uit de lineaire krachtsverdeling; met de controle fysisch niet-lineair ook het draagvermogen en de wapening per zone van de gescheurde vloer (zie het rekenmodel). </span>Buiten dit blad: stellingpoten en andere puntlasten, de horizontale krachten van een heftruck, dwarskracht buiten de pons, detaillering, vermoeiing, temperatuur, de paal zelf en de voegen.

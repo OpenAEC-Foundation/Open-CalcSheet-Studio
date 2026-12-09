@@ -1,0 +1,26 @@
+{
+  "formaat": 1,
+  "id": "stellplatznachweis",
+  "groep": "regelgeving",
+  "land": "DE",
+  "status": "concept",
+  "naam": {
+    "nl": "Stellplatznachweis",
+    "en": "Stellplatznachweis (parking space verification)",
+    "lt": "Stellplatznachweis (stovėjimo vietų patikra)"
+  },
+  "uitleg": {
+    "nl": "Benodigd aantal parkeerplaatsen uit de richtgetallen van de deelstaat of de gemeente, getoetst aan het aantal plaatsen op het perceel. De richtgetallen vult u zelf in.",
+    "en": "Required number of parking spaces from the reference figures of the federal state or the municipality, checked against the number of spaces on the plot. You enter the reference figures yourself.",
+    "lt": "Reikalingas stovėjimo vietų skaičius pagal federalinės žemės ar savivaldybės rodiklius, tikrinamas pagal vietų skaičių sklype. Rodiklius įvedate patys."
+  },
+  "bladen": [
+    {
+      "soort": "rekenblad",
+      "bron": {
+        "nl": "\"Stellplatznachweis\n'<i>Concept: de opzet van dit rapport staat, de inhoud is nog niet nagekeken. De waarden hieronder zijn voorbeelden; vul uw eigen uitgangspunten in, met de bron.</i>\n\n# 1. Programma en richtgetallen\nn_w = ?{24}', aantal woningen'\np_w = ?{1.4}', richtgetal per woning'\np_b = ?{0.3}', toeslag per woning voor bezoekers'\nA_o = ?{400}*(m^2)', gebruiksoppervlak van de overige functies'\np_o = ?{2.0}', richtgetal per 100 m² voor de overige functies'\n\n# 2. Benodigde parkeerplaatsen\nP_w = n_w*(p_w + p_b)\nP_o = A_o/(100 m^2)*p_o\nP_nodig = ceil(P_w + P_o)\n\n# 3. Toets\nP_aanwezig = ?{50}', aantal parkeerplaatsen op het perceel'\nUC = P_nodig/P_aanwezig\n#if UC ≤ 1\n    'Het benodigde aantal parkeerplaatsen is aanwezig.\n#else\n    'Het benodigde aantal parkeerplaatsen is niet aanwezig.\n#end if\n'De richtgetallen komen uit de bouwverordening van de deelstaat of de parkeerverordening van de gemeente; noem het document en de datum bij de invoer.\n",
+        "en": "\"Stellplatznachweis (parking space verification)\n'<i>Draft: the structure of this report is in place, the content has not been reviewed yet. The values below are examples; enter your own assumptions, with their source.</i>\n\n# 1. Programme and reference figures\nn_w = ?{24}', number of dwellings'\np_w = ?{1.4}', reference figure per dwelling'\np_b = ?{0.3}', allowance per dwelling for visitors'\nA_o = ?{400}*(m^2)', usable floor area of the other functions'\np_o = ?{2.0}', reference figure per 100 m² for the other functions'\n\n# 2. Required parking spaces\nP_w = n_w*(p_w + p_b)\nP_o = A_o/(100 m^2)*p_o\nP_nodig = ceil(P_w + P_o)\n\n# 3. Check\nP_aanwezig = ?{50}', number of parking spaces on the plot'\nUC = P_nodig/P_aanwezig\n#if UC ≤ 1\n    'The required number of parking spaces is provided.\n#else\n    'The required number of parking spaces is not provided.\n#end if\n'The reference figures come from the building code of the federal state or the parking by-law of the municipality; name the document and its date with the input.\n"
+      }
+    }
+  ]
+}

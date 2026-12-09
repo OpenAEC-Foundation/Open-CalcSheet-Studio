@@ -13,6 +13,7 @@ import { wisSessie, zetVastgelegd } from "../rekenen/toetsCache";
 import { ruweEigenEenheden } from "./projectEenheden";
 import { projectTekstVan } from "./projectBlad";
 import { globaleSleutel } from "../rekenen/globalen";
+import { zetRapportBladen } from "../rekenen/verwijzingen";
 import { getSetting, setSetting } from "../store";
 import { legeGegevens, type ProjectGegevens } from "./projectGegevens";
 import i18next, { LANGUAGES } from "../i18n/config";
@@ -41,6 +42,31 @@ import { metBladRefs } from "./bladRefs";
 import { variantInvoer, type Varianten } from "./varianten";
 import type { Controle, Registratie } from "./controle";
 import type { IncludeKopie } from "./includes";
+// De extensie Requirements (docs/requirements.md).
+import type { IProject } from "@openaec/energie";
+import { PLAN_BLAD, PLAN_NAMEN, leegPlan } from "./planBlad";
+import { OPPERVLAKTE_BLAD, leegOppervlakte } from "./oppervlakteBlad";
+import { PVE_BLAD, leegPve } from "./pveBlad";
+import { BBL_BLAD, leegBbl } from "./bblBlad";
+import { ENERGIE_BLAD, leegEnergieModel } from "./energieBlad";
+import { OPLEVER_BLAD, leegDossier } from "./opleverBlad";
+import { QUICKSCAN_BLAD, leegQuickscan, quickscanNaam } from "./quickscanBlad";
+import { leegBouwmodel, leesBouwmodel, type BouwModel } from "./bouwmodel";
+import { kiesPakket, legeNormen, leesProjectNormen } from "./normpakketten";
+import type {
+  BblDocument,
+  NormPakket,
+  OpleverDossier,
+  OppervlakteDocument,
+  PlanDocument,
+  ProjectNormen,
+  PveDocument,
+  QuickscanDocument,
+  QuickscanThema,
+} from "../requirements/typen";
+import { leesModellen, modellenVoorOpslag, nieuweModelId, type ProjectModel } from "./modellen";
+import { aanzichtenVoorOpslag, leesAanzichten, nieuweAanzichtId, type Aanzicht } from "./aanzichten";
+import { EERSTE_RAPPORT, isProjectRapporten, nieuweRapportId, rapportenVan, rapportenVoorOpslag, type ProjectRapporten, type RapportDeel } from "./rapporten";
 
 const STORE_KEY = "projectState";
 
@@ -53,6 +79,9 @@ export const PROJECT_ID = "__projectgegevens__";
  * `__x__`-id kan nooit met een blad botsen.
  */
 export const RAPPORT_ID = "__rapport__";
+
+/** Vaste id van het scherm Model (de 3D-modellen van het project, store/modellen.ts); geen exemplaar. */
+export const MODEL_ID = "__model__";
 
 /**
  * Eén rekenblad in het project.
@@ -107,6 +136,11 @@ export interface Exemplaar {
    * weet alleen de constructeur.
    */
   elementen?: ElementRef[];
+  /**
+   * De aanzichten op het model die dit blad op papier toont, op volgorde: ids uit
+   * `aanzichten` van het project (store/aanzichten.ts). Leeg of afwezig: geen.
+   */
+  aanzichten?: string[];
   /**
    * Alleen bij een PDF-blad (`templateId` PDF_BLAD, zie store/pdfBijlage.ts):
    * het PDF-bestand zelf, base64-gecodeerd. Een PDF-blad heeft een lege
@@ -164,6 +198,20 @@ export interface Exemplaar {
    * laatst gelezen tekst (store/includes.ts). Ontbreekt bij een blad zonder.
    */
   includes?: IncludeKopie[];
+  /** Requirements: alleen bij een planblad (`templateId` PLAN_BLAD, zie store/planBlad.ts). */
+  plan?: PlanDocument;
+  /** Requirements: alleen bij een oppervlakteblad (store/oppervlakteBlad.ts). */
+  oppervlakte?: OppervlakteDocument;
+  /** Requirements: alleen bij een blad programma van eisen (store/pveBlad.ts). */
+  pve?: PveDocument;
+  /** Requirements: alleen bij een Bbl-toets op ruimten (store/bblBlad.ts). */
+  bbl?: BblDocument;
+  /** Requirements: alleen bij een energieblad (store/energieBlad.ts): het BENG-model. */
+  energie?: IProject;
+  /** Requirements: alleen bij een opleverdossier (store/opleverBlad.ts). */
+  oplevering?: OpleverDossier;
+  /** Requirements: alleen bij een quickscan van de omgeving (store/quickscanBlad.ts). */
+  quickscan?: QuickscanDocument;
 }
 
 /**
@@ -186,10 +234,20 @@ interface Persisted {
   activeId: string;
   /** Ontbreekt in opslag en bestanden van vóór het constructierapport. */
   rapport?: Rapport;
+  /** Alleen bij meer dan één rapport (store/rapporten.ts); `exemplaren`, `rapport` en `activeId` zijn die van het open rapport. */
+  rapporten?: ProjectRapporten;
+  /** De gekoppelde 3D-modellen (store/modellen.ts); ontbreekt zonder modellen. */
+  modellen?: ProjectModel[];
+  /** De aanzichten op die modellen (store/aanzichten.ts); ontbreekt zonder aanzichten. */
+  aanzichten?: Aanzicht[];
   /** Ontbreekt als niets verborgen is. */
   verborgen?: Verborgen;
   /** Gegevens van een ander programma uit het geopende bestand (core: ifcx/vreemd.ts). */
   vreemd?: IfcxVreemd;
+  /** Requirements: het IFC-model en de bouwplaats; ontbreekt in opslag en bestanden van daarvoor. */
+  bouwmodel?: BouwModel;
+  /** Requirements: de gekozen normpakketten; ontbreekt als het project de ingebouwde gebruikt. */
+  normpakketten?: ProjectNormen;
 }
 
 interface ProjectState {
@@ -203,9 +261,20 @@ interface ProjectState {
   bestandspad: string | null;
   gegevens: ProjectGegevens;
   exemplaren: Exemplaar[];
-  /** Het constructierapport van dit project; zie rapport/model.ts. */
+  /** Het open rapport van dit project; zie rapport/model.ts. `exemplaren` zijn zijn bladen. */
   rapport: Rapport;
-  /** Wat er in de werkruimte staat: een exemplaar-id, PROJECT_ID of RAPPORT_ID. */
+  /** Het id van het open rapport. */
+  rapportId: string;
+  /**
+   * Alle rapporten van het project op volgorde (store/rapporten.ts). De regel van het open
+   * rapport telt alleen voor zijn plek: zijn inhoud staat hierboven. Lees de lijst met `rapportenVan`.
+   */
+  rapporten: RapportDeel[];
+  /** De gekoppelde 3D-modellen van het project; ze gelden voor alle rapporten (store/modellen.ts). */
+  modellen: ProjectModel[];
+  /** De bewaarde aanzichten op die modellen; ook zij gelden voor alle rapporten (store/aanzichten.ts). */
+  aanzichten: Aanzicht[];
+  /** Wat er in de werkruimte staat: een exemplaar-id, PROJECT_ID, RAPPORT_ID of MODEL_ID. */
   activeId: string;
   /** Uit de projectboom gehaald (projectgegevens, rapport). */
   verborgen: Verborgen;
@@ -214,6 +283,10 @@ interface ProjectState {
    * het gaat bij opslaan ongewijzigd terug (projectBestand.ts).
    */
   vreemd?: IfcxVreemd;
+  /** Requirements: het IFC-model en de bouwplaatsinrichting (store/bouwmodel.ts). */
+  bouwmodel: BouwModel;
+  /** Requirements: de normpakketten van dit project (store/normpakketten.ts). */
+  normpakketten: ProjectNormen;
   dirty: boolean;
   /** Stapels voor ongedaan maken; niet opgeslagen, alleen voor deze sessie. */
   verleden: Momentopname[];
@@ -286,6 +359,31 @@ interface ProjectState {
   voegMarimoToe: (naam: string, marimo: MarimoNotebook) => string;
   /** Het notebook van een Marimo-blad; opeenvolgende wijzigingen tellen als één stap ongedaan maken. */
   zetMarimo: (id: string, marimo: MarimoNotebook) => void;
+  /** Requirements: een plan uit een bibliotheek (blvc, vg, bestek) als nieuw blad; zonder `plan` wordt het bij openen samengesteld. */
+  voegPlanToe: (bibliotheek: string, naam?: string, plan?: PlanDocument) => string;
+  zetPlan: (id: string, plan: PlanDocument, sleutel?: string | null) => void;
+  /** Requirements: een oppervlakteberekening als nieuw blad. */
+  voegOppervlakteToe: (naam?: string) => string;
+  zetOppervlakte: (id: string, oppervlakte: OppervlakteDocument, sleutel?: string | null) => void;
+  /** Requirements: een programma van eisen als nieuw blad, leeg of al samengesteld uit een sjabloon. */
+  voegPveToe: (naam?: string, pve?: PveDocument) => string;
+  zetPve: (id: string, pve: PveDocument, sleutel?: string | null) => void;
+  /** Requirements: een Bbl-toets op ruimten als nieuw blad. */
+  voegBblToe: (naam?: string, bbl?: BblDocument) => string;
+  zetBbl: (id: string, bbl: BblDocument, sleutel?: string | null) => void;
+  /** Requirements: een energieblad (BENG) als nieuw blad, leeg of met een bestaand model. */
+  voegEnergieToe: (naam?: string, model?: IProject) => string;
+  zetEnergie: (id: string, model: IProject, sleutel?: string | null) => void;
+  /** Requirements: een opleverdossier als nieuw blad; leeg wordt het bij openen samengesteld. */
+  voegOpleveringToe: (naam?: string, dossier?: OpleverDossier) => string;
+  zetOplevering: (id: string, dossier: OpleverDossier, sleutel?: string | null) => void;
+  /** Requirements: een quickscan van de omgeving als nieuw blad; leeg wordt hij bij openen samengesteld. */
+  voegQuickscanToe: (thema: QuickscanThema, naam?: string, doc?: QuickscanDocument) => string;
+  zetQuickscan: (id: string, doc: QuickscanDocument, sleutel?: string | null) => void;
+  /** Requirements: model en bouwplaats vervangen; `sleutel` voegt doorlopend slepen of typen samen tot één stap. */
+  zetBouwmodel: (model: BouwModel, sleutel?: string | null) => void;
+  /** Requirements: het normpakket voor een onderwerp kiezen; null: het ingebouwde. */
+  kiesNormpakket: (onderwerp: string, pakket: NormPakket | null) => void;
   dupliceer: (id: string) => string | null;
   hernoem: (id: string, naam: string) => void;
   verwijder: (id: string) => void;
@@ -311,6 +409,8 @@ interface ProjectState {
 
   /** Legt vast welke elementen uit een bronmodel dit blad toetst. */
   zetElementen: (id: string, elementen: ElementRef[]) => void;
+  /** Legt vast welke aanzichten op het model dit blad op papier toont. Eén stap ongedaan maken. */
+  zetBladAanzichten: (id: string, aanzichten: string[]) => void;
   /**
    * Antwoorden van FEM Studio bij een blad, naast of in plaats van wat er al was
    * (rekenen/femToetsing.ts). Geen stap in de geschiedenis: het is geen bewerking,
@@ -355,6 +455,31 @@ interface ProjectState {
   /** Past een template toe op dit project: het rapport, en het land als het template er een heeft. Eén stap ongedaan maken. */
   pasTemplateToe: (t: Template) => void;
 
+  /** Een nieuw, leeg rapport achteraan, dat meteen open staat. Eén stap ongedaan maken. Geeft zijn id. */
+  voegRapportToe: (titel?: string) => string;
+  /** Een ander rapport openen, met `activeId` op een blad ervan. Geen stap in de geschiedenis en geen wijziging van het project. */
+  kiesRapport: (id: string, activeId?: string) => void;
+  /** De titel van een rapport, ook van een dat niet open staat. */
+  hernoemRapport: (id: string, titel: string) => void;
+  /** Een rapport met al zijn bladen uit het project halen; het laatste rapport blijft. Eén stap ongedaan maken. */
+  verwijderRapport: (id: string) => void;
+
+  /** Een 3D-model aan het project koppelen. Eén stap ongedaan maken. Geeft zijn id. */
+  voegModelToe: (model: Omit<ProjectModel, "id">) => string;
+  /** De naam of de zichtbaarheid van een model. Eén stap ongedaan maken. */
+  wijzigModel: (id: string, deel: Partial<Pick<ProjectModel, "naam" | "zichtbaar">>) => void;
+  /** Het resultaat van een nieuwe lezing van het bestand. Geen stap in de geschiedenis. */
+  werkModelBij: (id: string, lezing: Partial<Pick<ProjectModel, "pad" | "relatief" | "soort" | "gelezenOp" | "hash" | "peilen" | "stramien">>) => void;
+  /** Een model uit het project halen. Eén stap ongedaan maken. */
+  verwijderModel: (id: string) => void;
+
+  /** Een aanzicht op het model bewaren. Eén stap ongedaan maken. Geeft zijn id. */
+  voegAanzichtToe: (aanzicht: Omit<Aanzicht, "id">) => string;
+  /** De naam van een aanzicht; doortypen is één stap. */
+  hernoemAanzicht: (id: string, naam: string) => void;
+  /** Een aanzicht uit het project halen, ook bij de bladen die het tonen. Eén stap ongedaan maken. */
+  verwijderAanzicht: (id: string) => void;
+
   ongedaan: () => void;
   opnieuw: () => void;
 
@@ -375,6 +500,29 @@ interface Momentopname {
   gegevens: ProjectGegevens;
   rapport: Rapport;
   activeId: string;
+  /** Requirements; ontbreekt in een momentopname van vóór de extensie (HMR), dan blijft de huidige staan. */
+  bouwmodel?: BouwModel;
+  normpakketten?: ProjectNormen;
+  rapportId: string;
+  rapporten: RapportDeel[];
+  modellen: ProjectModel[];
+  aanzichten: Aanzicht[];
+}
+
+/** De momentopname van nu, voor de stapels van ongedaan maken en opnieuw. */
+function momentVan(s: ProjectState): Momentopname {
+  return {
+    exemplaren: s.exemplaren,
+    gegevens: s.gegevens,
+    rapport: s.rapport,
+    activeId: s.activeId,
+    bouwmodel: s.bouwmodel,
+    normpakketten: s.normpakketten,
+    rapportId: s.rapportId,
+    rapporten: s.rapporten,
+    modellen: s.modellen,
+    aanzichten: s.aanzichten,
+  };
 }
 
 const MAX_GESCHIEDENIS = 200;
@@ -399,12 +547,7 @@ function metGeschiedenis(s: ProjectState, sleutel: string | null) {
   laatsteSleutel = sleutel;
   laatsteTijd = nu;
   if (samenvoegen) return { toekomst: [] as Momentopname[] };
-  const punt: Momentopname = {
-    exemplaren: s.exemplaren,
-    gegevens: s.gegevens,
-    rapport: s.rapport,
-    activeId: s.activeId,
-  };
+  const punt = momentVan(s);
   return {
     verleden: [...s.verleden, punt].slice(-MAX_GESCHIEDENIS),
     toekomst: [] as Momentopname[],
@@ -431,6 +574,33 @@ function vrijeNaam(exemplaren: Exemplaar[], basisNaam: string, altijdNummeren = 
     const kandidaat = `${basisNaam} ${n}`;
     if (!bezet.has(kandidaat)) return kandidaat;
   }
+}
+
+type ZetProject = (deel: Partial<ProjectState> | ((s: ProjectState) => Partial<ProjectState> | ProjectState)) => void;
+type RequirementsVeld = Pick<Exemplaar, "plan" | "oppervlakte" | "pve" | "bbl" | "energie" | "oplevering" | "quickscan">;
+
+/** Requirements: een blad achteraan met zijn document; de naam krijgt alleen een nummer als hij al bestaat. */
+function voegRequirementsBladToe(set: ZetProject, templateId: string, naam: string, veld: RequirementsVeld): string {
+  const id = nieuweId();
+  set((s) => ({
+    ...metGeschiedenis(s, null),
+    exemplaren: [...s.exemplaren, { id, naam: vrijeNaam(s.exemplaren, naam, false), templateId, source: "", waarden: {}, ...veld }],
+    activeId: id,
+    dirty: true,
+  }));
+  return id;
+}
+
+/** Requirements: het document van een blad vervangen; `sleutel` voegt doorlopend typen samen tot één stap. */
+function zetRequirementsVeld(set: ZetProject, id: string, veld: RequirementsVeld, sleutel: string | null) {
+  set((s) => {
+    if (!s.exemplaren.some((e) => e.id === id)) return s;
+    return {
+      ...metGeschiedenis(s, sleutel),
+      exemplaren: s.exemplaren.map((e) => (e.id === id ? { ...e, ...veld } : e)),
+      dirty: true,
+    };
+  });
 }
 
 /** De taal van de app, voor wat er nieuw wordt gemaakt. */
@@ -471,6 +641,41 @@ function rapportUit(x: unknown, gegevens: ProjectGegevens): Rapport {
   return metLokaal(normaliseerRapport(x, datumTekst(new Date()), standaardTeksten, appTaal()), normkeuzeVan(gegevens));
 }
 
+/** Een project met één rapport: het rapport en zijn regel in de lijst. */
+const eenRapport = (rapport: Rapport, exemplaren: Exemplaar[] = [], activeId: string = PROJECT_ID) => ({
+  rapport,
+  rapportId: EERSTE_RAPPORT,
+  rapporten: [{ id: EERSTE_RAPPORT, rapport, exemplaren, activeId }] as RapportDeel[],
+});
+
+/**
+ * De rapporten van een geladen of herstelde stand. `exemplaren` en `activeId` zijn die van
+ * het open rapport; de andere rapporten worden aangevuld zoals het open rapport, hun bladen
+ * met `bladen`.
+ */
+function rapportenUit(
+  p: Partial<Persisted>,
+  gegevens: ProjectGegevens,
+  exemplaren: Exemplaar[],
+  activeId: string,
+  bladen: (lijst: unknown) => Exemplaar[] = (lijst) => (Array.isArray(lijst) ? (lijst as Exemplaar[]) : []),
+) {
+  const rapport = rapportUit(p.rapport, gegevens);
+  const bewaard = p.rapporten;
+  if (!isProjectRapporten(bewaard)) return { exemplaren, activeId, ...eenRapport(rapport, exemplaren, activeId) };
+  const rapporten = bewaard.lijst.map((d): RapportDeel => {
+    if (d.id === bewaard.actief) return { id: d.id, rapport, exemplaren, activeId };
+    const eigen = metBladRefs(bladen(d.exemplaren));
+    return {
+      id: d.id,
+      rapport: rapportUit(d.rapport, gegevens),
+      exemplaren: eigen,
+      activeId: typeof d.activeId === "string" && d.activeId ? d.activeId : (eigen[0]?.id ?? PROJECT_ID),
+    };
+  });
+  return { exemplaren, activeId, rapport, rapportId: bewaard.actief, rapporten };
+}
+
 const beginGegevens = nieuweGegevens();
 
 export const useProjectStore = create<ProjectState>((zet, get) => {
@@ -490,9 +695,13 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
   bestandspad: null,
   gegevens: beginGegevens,
   exemplaren: [],
-  rapport: nieuwRapport(beginGegevens),
+  ...eenRapport(nieuwRapport(beginGegevens)),
+  modellen: [],
+  aanzichten: [],
   activeId: PROJECT_ID,
   verborgen: {},
+  bouwmodel: leegBouwmodel(),
+  normpakketten: legeNormen(),
   dirty: false,
   verleden: [],
   toekomst: [],
@@ -796,6 +1005,37 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
       };
     }),
 
+  // Requirements: elk blad heeft een lege tekst en geen invoer, en draagt zijn document in één veld.
+  voegPlanToe: (bibliotheek, naam, plan) =>
+    voegRequirementsBladToe(set, PLAN_BLAD, naam ?? PLAN_NAMEN[bibliotheek] ?? bibliotheek, { plan: plan ?? leegPlan(bibliotheek) }),
+  zetPlan: (id, plan, sleutel = null) => zetRequirementsVeld(set, id, { plan }, sleutel),
+  voegOppervlakteToe: (naam) =>
+    voegRequirementsBladToe(set, OPPERVLAKTE_BLAD, naam ?? "Oppervlakteberekening", { oppervlakte: leegOppervlakte() }),
+  zetOppervlakte: (id, oppervlakte, sleutel = null) => zetRequirementsVeld(set, id, { oppervlakte }, sleutel),
+  voegPveToe: (naam, pve) => voegRequirementsBladToe(set, PVE_BLAD, naam ?? "Programma van eisen", { pve: pve ?? leegPve() }),
+  zetPve: (id, pve, sleutel = null) => zetRequirementsVeld(set, id, { pve }, sleutel),
+  voegBblToe: (naam, bbl) => voegRequirementsBladToe(set, BBL_BLAD, naam ?? "Bbl-toets op ruimten", { bbl: bbl ?? leegBbl() }),
+  zetBbl: (id, bbl, sleutel = null) => zetRequirementsVeld(set, id, { bbl }, sleutel),
+  voegEnergieToe: (naam, model) => {
+    const bladnaam = naam ?? (model?.name || "Energie (BENG)");
+    return voegRequirementsBladToe(set, ENERGIE_BLAD, bladnaam, { energie: model ?? leegEnergieModel(bladnaam) });
+  },
+  zetEnergie: (id, model, sleutel = null) => zetRequirementsVeld(set, id, { energie: model }, sleutel),
+  voegOpleveringToe: (naam, dossier) =>
+    voegRequirementsBladToe(set, OPLEVER_BLAD, naam ?? "Opleverdossier", { oplevering: dossier ?? leegDossier() }),
+  zetOplevering: (id, dossier, sleutel = null) => zetRequirementsVeld(set, id, { oplevering: dossier }, sleutel),
+  voegQuickscanToe: (thema, naam, doc) =>
+    voegRequirementsBladToe(set, QUICKSCAN_BLAD, naam ?? quickscanNaam(thema), { quickscan: doc ?? leegQuickscan(thema) }),
+  zetQuickscan: (id, doc, sleutel = null) => zetRequirementsVeld(set, id, { quickscan: doc }, sleutel),
+  zetBouwmodel: (bouwmodel, sleutel = null) =>
+    set((s) => ({ ...metGeschiedenis(s, sleutel), bouwmodel, dirty: true })),
+  kiesNormpakket: (onderwerp, pakket) =>
+    set((s) => ({
+      ...metGeschiedenis(s, null),
+      normpakketten: kiesPakket(s.normpakketten ?? legeNormen(), onderwerp, pakket),
+      dirty: true,
+    })),
+
   dupliceer: (id) => {
     const gevonden = get().exemplaren.find((e) => e.id === id);
     if (!gevonden) return null;
@@ -918,6 +1158,22 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
       dirty: true,
     })),
 
+  zetBladAanzichten: (id, aanzichten) =>
+    set((s) => {
+      const blad = s.exemplaren.find((e) => e.id === id);
+      const nieuw = [...new Set(aanzichten)];
+      if (!blad || JSON.stringify(blad.aanzichten ?? []) === JSON.stringify(nieuw)) return s;
+      return {
+        ...metGeschiedenis(s, null),
+        exemplaren: s.exemplaren.map((e) => {
+          if (e.id !== id) return e;
+          const { aanzichten: _oud, ...rest } = e;
+          return nieuw.length ? { ...rest, aanzichten: nieuw } : rest;
+        }),
+        dirty: true,
+      };
+    }),
+
   zetToetsingen: (id, bij) =>
     set((s) => ({
       exemplaren: s.exemplaren.map((e) => (e.id === id ? { ...e, toetsingen: { ...e.toetsingen, ...bij } } : e)),
@@ -1030,6 +1286,133 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
   pasTemplateToe: (t) =>
     set((s) => ({ ...metGeschiedenis(s, null), ...pasTemplateToeOpProject(s.gegevens, s.rapport, t), dirty: true })),
 
+  voegRapportToe: (titel) => {
+    const id = nieuweRapportId(get().rapporten.map((r) => r.id));
+    set((s) => {
+      const basis = nieuwRapport(s.gegevens);
+      const rapport = titel ? { ...basis, titel } : basis;
+      return {
+        ...metGeschiedenis(s, null),
+        rapporten: [...rapportenVan(s), { id, rapport, exemplaren: [], activeId: PROJECT_ID }],
+        rapportId: id,
+        rapport,
+        exemplaren: [],
+        activeId: PROJECT_ID,
+        dirty: true,
+      };
+    });
+    return id;
+  },
+
+  kiesRapport: (id, activeId) =>
+    set((s) => {
+      if (id === s.rapportId) return activeId && activeId !== s.activeId ? { activeId } : s;
+      const alle = rapportenVan(s);
+      const doel = alle.find((r) => r.id === id);
+      if (!doel) return s;
+      // Doortypen in een veld van het ene rapport loopt niet door in het andere.
+      laatsteSleutel = null;
+      return { rapporten: alle, rapportId: id, rapport: doel.rapport, exemplaren: doel.exemplaren, activeId: activeId ?? doel.activeId };
+    }),
+
+  hernoemRapport: (id, titel) =>
+    set((s) => {
+      if (id === s.rapportId) {
+        return s.rapport.titel === titel ? s : { ...metGeschiedenis(s, null), rapport: { ...s.rapport, titel }, dirty: true };
+      }
+      const doel = s.rapporten.find((r) => r.id === id);
+      if (!doel || doel.rapport.titel === titel) return s;
+      return {
+        ...metGeschiedenis(s, null),
+        rapporten: s.rapporten.map((r) => (r.id === id ? { ...r, rapport: { ...r.rapport, titel } } : r)),
+        dirty: true,
+      };
+    }),
+
+  verwijderRapport: (id) =>
+    set((s) => {
+      const alle = rapportenVan(s);
+      const i = alle.findIndex((r) => r.id === id);
+      if (i === -1 || alle.length < 2) return s;
+      const rest = alle.filter((r) => r.id !== id);
+      if (id !== s.rapportId) return { ...metGeschiedenis(s, null), rapporten: rest, dirty: true };
+      // Het open rapport gaat weg: het volgende opent, of het vorige als het de laatste was.
+      const doel = rest[Math.min(i, rest.length - 1)];
+      return {
+        ...metGeschiedenis(s, null),
+        rapporten: rest,
+        rapportId: doel.id,
+        rapport: doel.rapport,
+        exemplaren: doel.exemplaren,
+        activeId: doel.activeId,
+        dirty: true,
+      };
+    }),
+
+  voegModelToe: (model) => {
+    const id = nieuweModelId(get().modellen.map((m) => m.id));
+    set((s) => ({ ...metGeschiedenis(s, null), modellen: [...s.modellen, { ...model, id }], dirty: true }));
+    return id;
+  },
+
+  wijzigModel: (id, deel) =>
+    set((s) => {
+      const model = s.modellen.find((m) => m.id === id);
+      if (!model || (Object.keys(deel) as (keyof typeof deel)[]).every((k) => model[k] === deel[k])) return s;
+      return { ...metGeschiedenis(s, null), modellen: s.modellen.map((m) => (m.id === id ? { ...m, ...deel } : m)), dirty: true };
+    }),
+
+  werkModelBij: (id, lezing) =>
+    set((s) => {
+      const model = s.modellen.find((m) => m.id === id);
+      if (!model) return s;
+      const nieuw = { ...model, ...lezing };
+      // Alleen een ander bestand of een andere inhoud is een wijziging van het project.
+      const anders = JSON.stringify({ ...nieuw, gelezenOp: "" }) !== JSON.stringify({ ...model, gelezenOp: "" });
+      return { modellen: s.modellen.map((m) => (m.id === id ? nieuw : m)), ...(anders ? { dirty: true } : {}) };
+    }),
+
+  verwijderModel: (id) =>
+    set((s) => (s.modellen.some((m) => m.id === id) ? { ...metGeschiedenis(s, null), modellen: s.modellen.filter((m) => m.id !== id), dirty: true } : s)),
+
+  voegAanzichtToe: (aanzicht) => {
+    const id = nieuweAanzichtId(get().aanzichten.map((a) => a.id));
+    set((s) => ({ ...metGeschiedenis(s, null), aanzichten: [...s.aanzichten, { ...aanzicht, id }], dirty: true }));
+    return id;
+  },
+
+  hernoemAanzicht: (id, naam) =>
+    set((s) => {
+      const aanzicht = s.aanzichten.find((a) => a.id === id);
+      if (!aanzicht || aanzicht.naam === naam) return s;
+      return { ...metGeschiedenis(s, `aanzicht:${id}`), aanzichten: s.aanzichten.map((a) => (a.id === id ? { ...a, naam } : a)), dirty: true };
+    }),
+
+  verwijderAanzicht: (id) =>
+    set((s) => {
+      if (!s.aanzichten.some((a) => a.id === id)) return s;
+      // Ook weg bij de bladen die het tonen, in elk rapport: een later aanzicht kan hetzelfde id krijgen.
+      const zonder = (lijst: Exemplaar[]) => {
+        if (!lijst.some((e) => e.aanzichten?.includes(id))) return lijst;
+        return lijst.map((e) => {
+          if (!e.aanzichten?.includes(id)) return e;
+          const { aanzichten, ...rest } = e;
+          const over = aanzichten.filter((a) => a !== id);
+          return over.length ? { ...rest, aanzichten: over } : rest;
+        });
+      };
+      return {
+        ...metGeschiedenis(s, null),
+        aanzichten: s.aanzichten.filter((a) => a.id !== id),
+        exemplaren: zonder(s.exemplaren),
+        rapporten: s.rapporten.map((r) => {
+          const exemplaren = zonder(r.exemplaren);
+          return exemplaren === r.exemplaren ? r : { ...r, exemplaren };
+        }),
+        dirty: true,
+      };
+    }),
+
   ongedaan: () =>
     set((s) => {
       const vorige = s.verleden[s.verleden.length - 1];
@@ -1037,19 +1420,17 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
       laatsteSleutel = null;
       return {
         verleden: s.verleden.slice(0, -1),
-        toekomst: [
-          ...s.toekomst,
-          {
-            exemplaren: s.exemplaren,
-            gegevens: s.gegevens,
-            rapport: s.rapport,
-            activeId: s.activeId,
-          },
-        ],
+        toekomst: [...s.toekomst, momentVan(s)],
         exemplaren: vorige.exemplaren,
         gegevens: vorige.gegevens,
         rapport: vorige.rapport,
         activeId: vorige.activeId,
+        bouwmodel: vorige.bouwmodel ?? s.bouwmodel,
+        normpakketten: vorige.normpakketten ?? s.normpakketten,
+        rapportId: vorige.rapportId,
+        rapporten: vorige.rapporten,
+        modellen: vorige.modellen,
+        aanzichten: vorige.aanzichten,
         dirty: true,
       };
     }),
@@ -1061,19 +1442,17 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
       laatsteSleutel = null;
       return {
         toekomst: s.toekomst.slice(0, -1),
-        verleden: [
-          ...s.verleden,
-          {
-            exemplaren: s.exemplaren,
-            gegevens: s.gegevens,
-            rapport: s.rapport,
-            activeId: s.activeId,
-          },
-        ].slice(-MAX_GESCHIEDENIS),
+        verleden: [...s.verleden, momentVan(s)].slice(-MAX_GESCHIEDENIS),
         exemplaren: volgende.exemplaren,
         gegevens: volgende.gegevens,
         rapport: volgende.rapport,
         activeId: volgende.activeId,
+        bouwmodel: volgende.bouwmodel ?? s.bouwmodel,
+        normpakketten: volgende.normpakketten ?? s.normpakketten,
+        rapportId: volgende.rapportId,
+        rapporten: volgende.rapporten,
+        modellen: volgende.modellen,
+        aanzichten: volgende.aanzichten,
         dirty: true,
       };
     }),
@@ -1091,8 +1470,12 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
       bestandspad: null,
       gegevens,
       exemplaren: [],
-      rapport: nieuwRapport(gegevens),
+      ...eenRapport(nieuwRapport(gegevens)),
+      modellen: [],
+      aanzichten: [],
       activeId: PROJECT_ID,
+      bouwmodel: leegBouwmodel(),
+      normpakketten: legeNormen(),
       dirty: false,
       verleden: [],
       toekomst: [],
@@ -1111,9 +1494,11 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
       projectNaam: p.projectNaam ?? nieuweProjectNaam(),
       bestandspad: p.bestandspad ?? null,
       gegevens,
-      exemplaren: p.exemplaren ?? [],
-      rapport: rapportUit(p.rapport, gegevens),
-      activeId: p.exemplaren?.[0]?.id ?? PROJECT_ID,
+      ...rapportenUit(p, gegevens, p.exemplaren ?? [], p.exemplaren?.[0]?.id ?? PROJECT_ID),
+      modellen: leesModellen(p.modellen),
+      aanzichten: leesAanzichten(p.aanzichten),
+      bouwmodel: p.bouwmodel ? leesBouwmodel(p.bouwmodel) : leegBouwmodel(),
+      normpakketten: leesProjectNormen(p.normpakketten),
       dirty: false,
       verleden: [],
       toekomst: [],
@@ -1241,10 +1626,45 @@ function volgProjectTekst(s: Pick<ProjectState, "gegevens" | "rapport" | "exempl
 volgProjectTekst(useProjectStore.getState());
 useProjectStore.subscribe(volgProjectTekst);
 
+/*
+ * De bladen van alle rapporten, voor een verwijzing naar een blad in een ander rapport
+ * (`#r2_1.R_paal`, rekenen/verwijzingen.ts). Bij één rapport niets. De projecttekst van een
+ * rapport wordt pas gemaakt als er een verwijzing naar een blad ervan is.
+ */
+let vorigeRapportBronnen: readonly unknown[] = [];
+function volgRapportBladen(s: ProjectState) {
+  const nu = [s.rapporten, s.rapportId, s.exemplaren, s.gegevens, s.rapport.belastingen, s.rapport.taal];
+  if (nu.every((b, i) => b === vorigeRapportBronnen[i])) return;
+  vorigeRapportBronnen = nu;
+  if (s.rapporten.length < 2) {
+    zetRapportBladen([]);
+    return;
+  }
+  zetRapportBladen(rapportenVan(s).map((r) => {
+    let tekst: ReturnType<typeof projectTekstVan>;
+    let klaar = false;
+    return {
+      id: r.id,
+      bladen: r.exemplaren,
+      project: () => {
+        if (!klaar) {
+          tekst = projectTekstVan(s.gegevens, r.rapport.belastingen, r.rapport.taal, r.exemplaren);
+          klaar = true;
+        }
+        return tekst;
+      },
+    };
+  }));
+}
+volgRapportBladen(useProjectStore.getState());
+useProjectStore.subscribe(volgRapportBladen);
+
 // De vastgelegde antwoorden van FEM Studio, voor elk blad en elk rekenpad (rekenen/toetsCache.ts).
-zetVastgelegd(useProjectStore.getState().exemplaren.map((e) => e.toetsingen));
+// Ook die van de andere rapporten: een blad daaruit rekent mee bij een verwijzing.
+const alleToetsingen = (s: ProjectState) => rapportenVan(s).flatMap((r) => r.exemplaren.map((e) => e.toetsingen));
+zetVastgelegd(alleToetsingen(useProjectStore.getState()));
 useProjectStore.subscribe((s, vorige) => {
-  if (s.exemplaren !== vorige.exemplaren) zetVastgelegd(s.exemplaren.map((e) => e.toetsingen));
+  if (s.exemplaren !== vorige.exemplaren || s.rapporten !== vorige.rapporten) zetVastgelegd(alleToetsingen(s));
 });
 
 /** Het eenhedenstelsel voor een nieuw project (Instellingen, tab Units). */
@@ -1278,11 +1698,13 @@ void getSetting<Persisted | null>(STORE_KEY, null).then((saved) => {
       gegevens,
       // Net zo aangevuld als een ingelezen bestand: de opslag kan van een
       // oudere versie van de app zijn, met bladen zonder tekst of invoer.
-      exemplaren: normaliseerExemplaren(saved.exemplaren, projectNaam),
-      rapport: rapportUit(saved.rapport, gegevens),
-      activeId: saved.activeId ?? PROJECT_ID,
+      ...rapportenUit(saved, gegevens, normaliseerExemplaren(saved.exemplaren, projectNaam), saved.activeId ?? PROJECT_ID, (lijst) => normaliseerExemplaren(lijst, projectNaam)),
+      modellen: leesModellen(saved.modellen),
+      aanzichten: leesAanzichten(saved.aanzichten),
       verborgen: saved.verborgen ?? {},
       vreemd: saved.vreemd,
+      bouwmodel: saved.bouwmodel ? leesBouwmodel(saved.bouwmodel) : leegBouwmodel(),
+      normpakketten: leesProjectNormen(saved.normpakketten),
       dirty: false,
     });
     volgTaalVanApp();
@@ -1301,9 +1723,14 @@ void getSetting<Persisted | null>(STORE_KEY, null).then((saved) => {
       gegevens: s.gegevens,
       exemplaren: s.exemplaren,
       rapport: s.rapport,
+      rapporten: rapportenVoorOpslag(s),
+      modellen: modellenVoorOpslag(s.modellen),
+      aanzichten: aanzichtenVoorOpslag(s.aanzichten),
       activeId: s.activeId,
       verborgen: s.verborgen,
       vreemd: s.vreemd,
+      bouwmodel: s.bouwmodel,
+      normpakketten: s.normpakketten,
     }),
   );
 });

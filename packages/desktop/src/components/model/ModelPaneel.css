@@ -1,0 +1,385 @@
+/* Het scherm Model: de standaard 3D-weergave, met rechts een paneel in secties. */
+.model-paneel {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+/* ── De weergave (OpenAEC Blueprint: ThreeViewer) ─────────────────────────── */
+.model-beeld {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--oa-workspace);
+}
+
+.model-beeld > canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none;
+}
+
+/* View cube, top right, as in the Blueprint */
+.view-cube {
+  position: absolute;
+  top: var(--oa-space-md);
+  right: var(--oa-space-md);
+  width: 110px;
+  height: 110px;
+}
+
+.view-cube-canvas {
+  display: block;
+  width: 110px;
+  height: 110px;
+}
+
+.view-cube-home {
+  position: absolute;
+  top: 0;
+  left: -4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--oa-border);
+  border-radius: var(--oa-radius-small);
+  background: var(--oa-raised);
+  color: var(--oa-text);
+  cursor: pointer;
+}
+
+.view-cube-home:hover {
+  background: var(--oa-hover);
+  border-color: var(--oa-border-strong);
+}
+
+.view-cube-home:focus-visible {
+  outline: 2px solid var(--oa-focus);
+  outline-offset: 1px;
+}
+
+.model-melding {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--oa-space-xs, 4px);
+  margin: 0;
+  padding: var(--oa-space-lg, 24px);
+  text-align: center;
+  color: var(--oa-text-secondary);
+  pointer-events: none;
+}
+
+.model-melding h2 {
+  margin: 0;
+  font-size: var(--oa-size-title, 16px);
+  color: var(--oa-text);
+}
+
+.model-melding p {
+  margin: 0;
+  max-width: 44ch;
+}
+
+/* ── Het paneel ───────────────────────────────────────────────────────────── */
+.model-lijst {
+  flex: 0 0 260px;
+  overflow-y: auto;
+  border-left: 1px solid var(--oa-border);
+  background: var(--oa-raised);
+  font-size: var(--oa-size-body);
+  color: var(--oa-text);
+}
+
+.model-sectie {
+  display: flex;
+  flex-direction: column;
+}
+
+.model-rij {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: var(--oa-space-xs, 4px);
+}
+
+.model-keuze {
+  display: flex;
+  align-items: center;
+  gap: var(--oa-space-sm, 8px);
+  min-width: 0;
+  min-height: var(--oa-row, 24px);
+  cursor: pointer;
+}
+
+.model-keuze input {
+  margin: 0;
+  accent-color: var(--oa-accent);
+}
+
+.model-keuze-naam {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.model-teller {
+  font-family: var(--oa-font-numbers);
+  font-size: var(--oa-size-label);
+  color: var(--oa-text-muted, var(--oa-text-secondary));
+}
+
+.model-stand {
+  grid-column: 1 / -1;
+  margin: 0 0 var(--oa-space-xs, 4px) 21px;
+  font-size: var(--oa-size-label);
+  color: var(--oa-text-secondary);
+}
+
+.model-stand.let-op {
+  color: var(--oa-warning, #b45309);
+}
+
+.model-knop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--oa-row, 24px);
+  height: var(--oa-row, 24px);
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--oa-radius-small);
+  color: var(--oa-text-secondary);
+  cursor: pointer;
+  opacity: 0;
+}
+
+.model-rij:hover .model-knop,
+.model-knop:focus-visible {
+  opacity: 1;
+}
+
+.model-knop:hover {
+  color: var(--oa-text);
+  background: var(--oa-hover);
+}
+
+.model-link {
+  margin-left: 6px;
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  color: var(--oa-accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.model-koppelen {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  margin: var(--oa-space-xs, 4px) 0;
+  height: var(--oa-row, 24px);
+  padding: 0 var(--oa-space-sm, 8px);
+  font: inherit;
+  color: var(--oa-text);
+  background: var(--oa-raised);
+  border: 1px solid var(--oa-border);
+  border-radius: var(--oa-radius-small);
+  cursor: pointer;
+}
+
+.model-koppelen:hover {
+  background: var(--oa-hover);
+  border-color: var(--oa-border-strong);
+}
+
+.model-eigenschappen {
+  margin: 0;
+}
+
+.model-eigenschappen > div {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  column-gap: var(--oa-space-sm, 8px);
+  align-items: center;
+  min-height: var(--oa-row, 24px);
+}
+
+.model-eigenschappen dt {
+  color: var(--oa-text-secondary);
+}
+
+.model-eigenschappen dd {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: text;
+}
+
+/* De rekenbladen bij het gekozen element. */
+.model-blad {
+  display: flex;
+  align-items: center;
+  gap: var(--oa-space-sm, 8px);
+  min-width: 0;
+  min-height: var(--oa-row, 24px);
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  color: var(--oa-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.model-blad:hover .model-keuze-naam {
+  color: var(--oa-accent);
+  text-decoration: underline;
+}
+
+.model-kies-blad {
+  margin: var(--oa-space-xs, 4px) 0;
+  height: var(--oa-row, 24px);
+  width: 100%;
+  font: inherit;
+  color: var(--oa-text);
+  background: var(--oa-raised);
+  border: 1px solid var(--oa-border);
+  border-radius: var(--oa-radius-small);
+}
+
+/* Een maat van het element overnemen als invoer van een blad. */
+.model-overnemen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--oa-space-xs, 4px);
+}
+
+.model-overnemen label {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  column-gap: var(--oa-space-sm, 8px);
+  align-items: center;
+  min-height: var(--oa-row, 24px);
+}
+
+.model-overnemen label span {
+  color: var(--oa-text-secondary);
+}
+
+.model-overnemen select {
+  min-width: 0;
+  height: var(--oa-row, 24px);
+  font: inherit;
+  color: var(--oa-text);
+  background: var(--oa-raised);
+  border: 1px solid var(--oa-border);
+  border-radius: var(--oa-radius-small);
+}
+
+.model-koppelen:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ── Aanzichten: de doorsnededoos en de bewaarde aanzichten ───────────────── */
+.model-doos-knoppen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--oa-space-xs, 4px);
+}
+
+.model-doos,
+.model-doos-rij {
+  display: grid;
+  grid-template-columns: 36px repeat(3, minmax(0, 1fr));
+  column-gap: var(--oa-space-xs, 4px);
+  align-items: center;
+}
+
+.model-doos {
+  row-gap: var(--oa-space-xs, 4px);
+  margin: var(--oa-space-xs, 4px) 0;
+}
+
+.model-doos-rij {
+  grid-column: 1 / -1;
+  min-height: var(--oa-row, 24px);
+  color: var(--oa-text-secondary);
+}
+
+.model-doos-as {
+  font-size: var(--oa-size-label);
+  color: var(--oa-text-secondary);
+  text-align: center;
+}
+
+.model-doos input,
+.model-overnemen input[type="text"] {
+  min-width: 0;
+  width: 100%;
+  height: var(--oa-row, 24px);
+  padding: 0 var(--oa-space-xs, 4px);
+  box-sizing: border-box;
+  font: inherit;
+  color: var(--oa-text);
+  background: var(--oa-field, var(--oa-raised));
+  border: 1px solid var(--oa-border);
+  border-radius: var(--oa-radius-small);
+}
+
+.model-doos input {
+  font-family: var(--oa-font-numbers);
+  text-align: right;
+}
+
+.model-doos input:focus-visible,
+.model-overnemen input[type="text"]:focus-visible {
+  outline: 2px solid var(--oa-focus);
+  outline-offset: -1px;
+}
+
+.model-doos-uitleg {
+  margin-left: 0;
+}
+
+.model-aanzicht-nieuw {
+  margin: var(--oa-space-xs, 4px) 0;
+  padding-top: var(--oa-space-xs, 4px);
+  border-top: 1px solid var(--oa-border);
+}
+
+.model-aanzicht-detail {
+  margin-top: var(--oa-space-xs, 4px);
+  padding-top: var(--oa-space-xs, 4px);
+  border-top: 1px solid var(--oa-border);
+}
+
+.model-rij.actief {
+  background: var(--oa-selected, var(--oa-hover));
+}
+
+.model-kopje {
+  margin: var(--oa-space-xs, 4px) 0 0;
+  font-size: var(--oa-size-label);
+  color: var(--oa-text-secondary);
+}

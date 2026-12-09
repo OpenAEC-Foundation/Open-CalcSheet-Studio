@@ -1,0 +1,19 @@
+{
+  "formaat": 1,
+  "id": "beng-woning",
+  "groep": "energie",
+  "land": "NL",
+  "naam": {
+    "nl": "BENG, grondgebonden woning",
+    "en": "BENG, single-family house",
+    "lt": "BENG, individualus gyvenamasis namas"
+  },
+  "uitleg": {
+    "nl": "BENG 1, 2 en 3, TOjuli en het energielabel volgens NTA 8800, met de gebouwfunctie grondgebonden woning. Zones, vlakken en installaties vult u in het blad in.",
+    "en": "BENG 1, 2 and 3, TOjuli and the energy label under NTA 8800, with the building function single-family house. You enter zones, surfaces and systems in the sheet.",
+    "lt": "BENG 1, 2 ir 3, TOjuli ir energinio naudingumo klasė pagal NTA 8800, pastato paskirtis – individualus namas. Zonas, paviršius ir sistemas įvedate lape."
+  },
+  "bladen": [
+    { "soort": "energie", "gebouwfunctie": "residential_detached" }
+  ]
+}

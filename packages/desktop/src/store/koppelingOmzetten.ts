@@ -6,7 +6,7 @@
  */
 import type { Omzetter } from "./koppeling.ts";
 import { lijktOpRtf, rtfNaarMarkdown } from "./rtfLezer.ts";
-import { bereikNaarMarkdown, leesBereik, type BereikLezer } from "./werkmapBereik.ts";
+import { tabelVoorBlad, leesBereik, type BereikLezer } from "./werkmapBereik.ts";
 
 /** Een geopende werkmap; `sluit` geeft het geheugen van de rekenkern vrij. */
 export interface OpenWerkmap extends BereikLezer {
@@ -35,7 +35,7 @@ export function maakOmzetter(openWerkmap: (bytes: Uint8Array) => Promise<OpenWer
     try {
       const bereik = leesBereik(wb, k.verwijzing ?? "");
       if (!bereik.ok) return { ok: false, reden: bereik.reden, detail: bereik.detail };
-      return { ok: true, tekst: bereikNaarMarkdown(bereik) };
+      return { ok: true, tekst: tabelVoorBlad(wb, bereik) };
     } finally {
       wb.sluit();
     }
