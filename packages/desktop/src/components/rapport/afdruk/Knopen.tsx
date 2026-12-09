@@ -66,12 +66,21 @@ function Kop({ knoop, plaats }: { knoop: Rapportknoop; plaats: Plaats }) {
   return <h4 className={`rpa-h4${direct}`} data-inhoud={knoop.id}>{tekst}</h4>;
 }
 
+/**
+ * De tekst van een onderdeel (rapport.teksten[id]). Met `w.bewerkTekst` alleen zijn plek: daar
+ * zet het canvas de editor in (components/calc/PlekBewerker.tsx), zodat je in de tekst zelf typt.
+ */
+function KnoopTekst({ id, w }: { id: string; w: RapportWeergave }) {
+  if (w.bewerkTekst) return <div data-tekst={id} />;
+  return <Tekst tekst={w.rapport.teksten[id]} invul={w.invul} subkoppen={w.rapport.opmaak.subkoppen} />;
+}
+
 /** 2.2 Rol binnen het project: de openingszin, dan de rol, de architect en de datum van de onderlegger. */
 function RolInhoud({ w }: { w: RapportWeergave }) {
   const { rol } = w.rapport;
   return (
     <>
-      <Tekst tekst={w.rapport.teksten.rol} invul={w.invul} subkoppen={w.rapport.opmaak.subkoppen} />
+      <KnoopTekst id="rol" w={w} />
       <Rij>
         <Cel k={1} n={5}>{vulIn(w.t("afdruk.rol.rolVan"), w.invul)}</Cel>
         <Cel k={6} n={5}>{rol.rol}</Cel>
@@ -185,7 +194,7 @@ function InhoudVan({ knoop, w }: { knoop: Rapportknoop; w: RapportWeergave }) {
     case "tekst":
       return (
         <>
-          <Tekst tekst={w.rapport.teksten[knoop.id]} invul={w.invul} subkoppen={w.rapport.opmaak.subkoppen} />
+          <KnoopTekst id={knoop.id} w={w} />
           <Beelden beelden={w.rapport.beelden[knoop.id]} invul={w.invul} />
         </>
       );
@@ -214,7 +223,7 @@ function InhoudVan({ knoop, w }: { knoop: Rapportknoop; w: RapportWeergave }) {
     case "aardbeving":
       // In Nederland alleen de tekst, zoals een gewoon tekstblok.
       return w.normkeuze.nlTabellen
-        ? <Tekst tekst={w.rapport.teksten[knoop.id]} invul={w.invul} subkoppen={w.rapport.opmaak.subkoppen} />
+        ? <KnoopTekst id={knoop.id} w={w} />
         : <LokaleAardbeving w={w} />;
     case "berekeningen":
       return <BerekeningenInhoud knoop={knoop} w={w} />;

@@ -17,6 +17,7 @@ import { alleTalen, inTaal, type Meertalig } from "./meertalig.ts";
 import { inNotatie, leesTaal, MEEGELEVERD, type LokaleInvoer, type Opbouw, type Rapport } from "./model.ts";
 import { NEDERLAND, pasRapportAan, type Normkeuze } from "./normen/keuze.ts";
 import { zetOpPad, type Pad } from "./pad.ts";
+import { platteTekst } from "./opmaaktekst.ts";
 import { zelfdeWaarde } from "./opzet.ts";
 import { variantenVan } from "./standaardteksten.ts";
 import { nieuwRapportVolgens, normaal, type Template } from "./template.ts";
@@ -176,7 +177,7 @@ const KENWOORDEN: Readonly<Record<string, ReadonlySet<string>>> = {
  * weinig tekst, of geen taal die er duidelijk uitspringt). Een invulveld ({adviseur}) telt niet.
  */
 export function taalVanTekst(tekst: string): string | null {
-  const woorden = tekst.replace(/\{[^}]*\}/g, " ").toLowerCase().match(/[\p{L}]+/gu) ?? [];
+  const woorden = platteTekst(tekst).replace(/\{[^}]*\}/g, " ").toLowerCase().match(/[\p{L}]+/gu) ?? [];
   const tellen = Object.entries(KENWOORDEN).map(([taal, lijst]) => [taal, woorden.filter((w) => lijst.has(w)).length] as const)
     .sort((a, b) => b[1] - a[1]);
   const [eerste, tweede] = tellen;

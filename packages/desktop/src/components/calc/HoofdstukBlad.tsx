@@ -105,6 +105,17 @@ export function berekeningenHtml(invoer: WeergaveInvoer): PlekStuk[] {
 }
 
 /**
+ * De stukken van een hoofdstuk om op het canvas te bewerken (PlekBewerker.tsx): waar een tekst
+ * van het rapport staat, alleen zijn plek (`data-tekst`), zodat de editor daar komt. H6 heeft
+ * geen eigen tekst en komt zoals altijd.
+ */
+export function stukkenOmTeBewerken(invoer: WeergaveInvoer, anker: string): PlekStuk[] {
+  if (anker === BEREKENINGEN) return berekeningenHtml(invoer);
+  const w = { ...weergaveZonderBladen(invoer), bewerkTekst: true };
+  return alsHtml(w, stukkenPerHoofdstuk(w).get(anker) ?? []);
+}
+
+/**
  * De stukken van een hoofdstuk voor een plek: H6 met de bladen doorgerekend, de andere uit de
  * gegevens van het rapport.
  */

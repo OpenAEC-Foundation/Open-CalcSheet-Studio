@@ -768,5 +768,21 @@
       },
       "constructeurs": "Constructeurs"
     }
+  },
+  "opmaak": {
+    "balk": "Opmaak van de tekst",
+    "vet": "Vet (Ctrl+B)",
+    "cursief": "Cursief (Ctrl+I)",
+    "onderstreept": "Onderstreept (Ctrl+U)",
+    "laag": "Laag: een index, zoals in f_ck",
+    "hoog": "Hoog: een macht, zoals in m²",
+    "kop": "Kop: een vette regel die niet los onderaan een vel blijft",
+    "kopKnop": "Kop",
+    "punten": "Opsomming met streepjes",
+    "nummers": "Genummerde lijst",
+    "wis": "Opmaak van de selectie wissen",
+    "klaar": "Klaar",
+    "typHier": "Typ hier de tekst",
+    "geenTekst": "Dit blok heeft geen eigen tekst: vul het in het formulier van het hoofdstuk."
   }
 }
