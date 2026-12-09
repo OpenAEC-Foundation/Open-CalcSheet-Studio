@@ -64,6 +64,17 @@ export interface Aanzicht {
    * een bewaard aanzicht legt hem nog niet vast.
    */
   weergave?: "draad" | "verborgen" | "geschaduwd" | "kleuren";
+  /**
+   * Plattegrond en aanzicht: de halve hoogte van het beeld in meters, in plaats van de maat die
+   * het kader net vult. Voor een beeld op schaal, of met ruimte voor maatlijnen eromheen
+   * (store/aanzichtMaten.ts). Komt uit de rekentekst.
+   */
+  halveHoogte?: number;
+  /**
+   * Plattegrond en aanzicht: het punt in het model dat midden in het beeld staat, in plaats van
+   * het midden van het kader. Zo schuift de tekening op om plaats te maken voor de maatlijnen.
+   */
+  midden?: Punt3;
 }
 
 /** De marge om een selectie, in meters. */
@@ -252,8 +263,9 @@ export interface Stand {
  * de afstand volgt uit het kader, zodat het beeld ook bij een andere verhouding dan het
  * scherm gevuld is.
  */
-export function aanzichtStand(a: Pick<Aanzicht, "soort" | "richting" | "camera">, kader: Doos, verhouding: number): Stand {
-  const doel: Punt3 = [(kader.min[0] + kader.max[0]) / 2, (kader.min[1] + kader.max[1]) / 2, (kader.min[2] + kader.max[2]) / 2];
+export function aanzichtStand(a: Pick<Aanzicht, "soort" | "richting" | "camera" | "halveHoogte" | "midden">, kader: Doos, verhouding: number): Stand {
+  const hart: Punt3 = [(kader.min[0] + kader.max[0]) / 2, (kader.min[1] + kader.max[1]) / 2, (kader.min[2] + kader.max[2]) / 2];
+  const doel: Punt3 = a.soort !== "3d" && a.midden ? a.midden : hart;
   const maat: Punt3 = [kader.max[0] - kader.min[0], kader.max[1] - kader.min[1], kader.max[2] - kader.min[2]];
   const straal = Math.max(lengte(maat) / 2, 0.01);
   const naar = kijkrichting(a);
@@ -268,7 +280,7 @@ export function aanzichtStand(a: Pick<Aanzicht, "soort" | "richting" | "camera">
   }
   // De maat van het kader in het beeld: horizontaal en verticaal.
   const [breed, hoog] = a.soort === "plattegrond" ? [maat[0], maat[1]] : naar[0] !== 0 ? [maat[1], maat[2]] : [maat[0], maat[2]];
-  const halveHoogte = Math.max(hoog / 2, breed / 2 / verhouding, 0.01) * 1.04;
+  const halveHoogte = a.halveHoogte && a.halveHoogte > 0 ? a.halveHoogte : Math.max(hoog / 2, breed / 2 / verhouding, 0.01) * 1.04;
   const afstand = straal * 2 + 1;
   return {
     orthografisch: true, doel, op, halveHoogte, hoek: 0, afstand, straal,

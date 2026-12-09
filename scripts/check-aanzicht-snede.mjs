@@ -5,14 +5,17 @@
  *   2. een bewaard aanzicht op naam werkt zoals het deed;
  *   3. de beschrijving wordt met het model een aanzicht: de doos van de snede en wat er uit staat;
  *   4. wat niet in het model staat, komt als melding en verandert het beeld niet;
- *   5. het proefmodel scripts/fixtures/model/woning.ifc heeft wat de voorbeelden noemen.
+ *   5. het proefmodel scripts/fixtures/model/woning.ifc heeft wat de voorbeelden noemen;
+ *   6. maatvoering en schaal: de maten komen uit het model en staan op de goede plek op het vel.
  *
  * Draaien:  node scripts/check-aanzicht-snede.mjs   (na npm run build --workspace=@ifc-calc/core)
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { parse, evaluate, render, leesAanzicht, leesSnede, leesMaat, leesWeergave, SOORTWOORDEN } from "../packages/core/dist/index.js";
+import { parse, evaluate, render, leesAanzicht, leesSnede, leesMaat, leesWeergave, leesMaatregel, leesSchaal, SOORTWOORDEN } from "../packages/core/dist/index.js";
 import { aanzichtUitDefinitie, ONDER_PEIL } from "../packages/desktop/src/store/aanzichtDefinitie.ts";
+import { aanzichtStand } from "../packages/desktop/src/store/aanzichten.ts";
+import { halveHoogteBijSchaal, ingepast, maatSvg, maatTekening, maatTekst, omvang, peilTekst, projectie, schaalVan } from "../packages/desktop/src/store/aanzichtMaten.ts";
 
 let stappen = 0;
 const ok = (tekst) => {
@@ -42,7 +45,7 @@ const bijna = (a, b, wat) => assert(Math.abs(a - b) < 1e-9, `${wat}: ${a} ≠ ${
   assert.deepEqual(a.definitie.toon, [{ klasse: "IfcWall" }, { klasse: "IfcWindow" }, { klasse: "IfcDoor" }, { bouwlaag: "00, links" }]);
   assert.deepEqual(a.definitie.verberg, [{ klasse: SOORTWOORDEN.meubels }]);
   assert.deepEqual(a.definitie.onbekend, ["iets raars"]);
-  assert.deepEqual(leesAanzicht("links").definitie, { soort: "aanzicht", kant: "links", snede: null, toon: null, verberg: [], weergave: null, onbekend: [] });
+  assert.deepEqual(leesAanzicht("links").definitie, { soort: "aanzicht", kant: "links", snede: null, toon: null, verberg: [], weergave: null, maten: [], schaal: null, onbekend: [] });
   assert.equal(leesAanzicht("section").definitie.soort, "doorsnede");
   assert.equal(leesAanzicht("3d", ["  toon wanden", "  toon alles"]).definitie.toon, null, "toon alles zet alles weer aan");
   assert.equal(leesWeergave("verborgen lijnen"), "verborgen");
@@ -166,6 +169,94 @@ const maak = (kop, regels, basis) => aanzichtUitDefinitie(leesAanzicht(kop, rege
   const ifc = readFileSync(new URL("./fixtures/model/woning.ifc", import.meta.url), "utf8");
   for (const wat of ["'00 begane grond'", "'01 verdieping'", "IFCGRIDAXIS('B'", "IFCWALL(", "IFCWINDOW(", "IFCDOOR(", "IFCFURNITURE("]) assert(ifc.includes(wat), `woning.ifc: ${wat}`);
   ok("woning.ifc heeft de bouwlagen, het stramien en de soorten uit de voorbeelden");
+}
+
+// ── 6. Maatvoering en schaal ───────────────────────────────────────────────
+{
+  assert.deepEqual(leesMaatregel("stramien"), { soort: "stramien" });
+  assert.deepEqual(leesMaatregel("as A tot as C"), { soort: "assen", van: "A", naar: "C" });
+  assert.deepEqual(leesMaatregel('from axis "1 a" to 2'), { soort: "assen", van: "1 a", naar: "2" });
+  assert.deepEqual(leesMaatregel("totaal"), { soort: "totaal" });
+  assert.deepEqual(leesMaatregel("peilen"), { soort: "peilen" });
+  assert.deepEqual(leesMaatregel("(2,3; 0) tot (4700 mm; 0)"), { soort: "punten", van: [2.3, 0], naar: [4.7, 0] });
+  assert.equal(leesMaatregel("(1; 2) tot (1; 2; 3)"), null, "twee punten hebben evenveel getallen");
+  assert.equal(leesMaatregel("overal"), null);
+  assert.equal(leesSchaal("1:100"), 100);
+  assert.equal(leesSchaal("1 : 50"), 50);
+  assert.equal(leesSchaal("100"), null);
+  const def = leesAanzicht("plattegrond", ["  schaal 1:100", "  maat stramien", "  maat totaal", "  maat ergens"]).definitie;
+  assert.equal(def.schaal, 100);
+  assert.deepEqual(def.maten, [{ soort: "stramien" }, { soort: "totaal" }]);
+  assert.deepEqual(def.onbekend, ["maat ergens"]);
+  assert.equal(maatTekst(7), "7000");
+  assert.equal(maatTekst(2.4004), "2400");
+  assert.deepEqual([peilTekst(0), peilTekst(2.8), peilTekst(-0.3)], ["0", "+2800", "−300"]);
+  ok("de kern leest maat (stramien, assen, totaal, peilen, punten) en schaal");
+
+  // De woning: 10 x 5 m binnenwerks, wanden 0,3 m, stramien A, B, C op x = 0, 7, 10 en 1, 2 op y = 0, 5.
+  const inhoud = { min: [-0.3, -0.3, -0.2], max: [10.3, 5.3, 5.4] };
+  const stramien = [
+    { naam: "A", van: [0, -1.5], naar: [0, 6.5] }, { naam: "B", van: [7, -1.5], naar: [7, 6.5] }, { naam: "C", van: [10, -1.5], naar: [10, 6.5] },
+    { naam: "1", van: [-1.5, 0], naar: [11.5, 0] }, { naam: "2", van: [-1.5, 5], naar: [11.5, 5] },
+  ];
+  const peilen = [{ naam: "00 begane grond", peil: 0 }, { naam: "01 verdieping", peil: 2.8 }];
+  const V = 3 / 2;
+  const B = 160;
+  const tekening = (aanzicht, maten) => {
+    const metSchaal = { ...aanzicht, halveHoogte: halveHoogteBijSchaal(100, V, B) };
+    const stand = aanzichtStand(metSchaal, inhoud, V);
+    return { stand, t: maatTekening({ maten, stand, verhouding: V, breedteMm: B, inhoud, peilen, stramien }) };
+  };
+
+  const plan = tekening({ soort: "plattegrond" }, [{ soort: "stramien" }, { soort: "totaal" }, { soort: "punten", van: [2.3, 0], naar: [4.7, 0] }]);
+  bijna(schaalVan(plan.stand, V, B), 100, "het beeld is op schaal 1:100");
+  const p = projectie(plan.stand, V, B);
+  bijna(p.mmPerMeter, 10, "1 m in het model is 10 mm op het vel");
+  const [ax, ay] = p.naarVel([0, 0, 0]);
+  const [cx, cy] = p.naarVel([10, 5, 0]);
+  bijna(cx - ax, 100, "x loopt naar rechts");
+  bijna(ay - cy, 50, "y loopt naar boven");
+  const waarden = plan.t.teksten.map((x) => x.tekst);
+  assert.deepEqual(waarden, ["7000", "3000", "10000", "5000", "10600", "5600", "2400"], "stramien, het totaal, de buitenmaat en het raam");
+  assert.deepEqual(plan.t.bollen.map((b) => b.tekst), ["A", "B", "C", "2", "1"]);
+  assert.deepEqual(plan.t.meldingen, []);
+  const onder = p.naarVel([0, -0.3, 0])[1];
+  assert(plan.t.teksten.filter((x) => x.hoek === 0).every((x) => x.y > onder), "de liggende maten staan onder de tekening");
+  const links = p.naarVel([-0.3, 0, 0])[0];
+  assert(plan.t.teksten.filter((x) => x.hoek === -90).every((x) => x.x < links), "de staande maten staan links van de tekening");
+  const hoogten = [...new Set(plan.t.teksten.filter((x) => x.hoek === 0).map((x) => Math.round(x.y * 10)))];
+  assert.equal(hoogten.length, 4, "elke liggende maat heeft zijn eigen rij: de ketting, het totaal, de buitenmaat en het raam");
+  const svg = maatSvg(plan.t, B, V);
+  assert(svg.startsWith("<svg") && svg.includes('viewBox="0 0 160 106.67"') && svg.includes(">7000</text>") && !/NaN|undefined/.test(svg), "de vectorlaag heeft de maat van het beeld in mm");
+
+  const voor = tekening({ soort: "aanzicht", richting: "voor" }, [{ soort: "assen", van: "a", naar: "C" }, { soort: "peilen" }, { soort: "stramien" }]);
+  assert.deepEqual(voor.t.teksten.map((x) => x.tekst), ["10000", "2800", "+2800", "0", "7000", "3000", "10000"], "in een aanzicht: de assen loodrecht op het beeld, en de peilen");
+  assert.deepEqual(voor.t.bollen.map((b) => b.tekst), ["A", "B", "C"], "de stramienlijnen in het vlak van het beeld doen niet mee");
+  const vanLinks = tekening({ soort: "aanzicht", richting: "links" }, [{ soort: "stramien" }]);
+  assert.deepEqual(vanLinks.t.bollen.map((b) => b.tekst), ["2", "1"], "van links gezien ligt as 2 links van as 1");
+  assert.deepEqual(vanLinks.t.teksten.map((x) => x.tekst), ["5000"]);
+
+  assert.deepEqual(tekening({ soort: "plattegrond" }, [{ soort: "peilen" }, { soort: "assen", van: "A", naar: "1" }, { soort: "assen", van: "A", naar: "Q" }]).t.meldingen,
+    [{ soort: "peilenInPlattegrond" }, { soort: "assenKruisen", van: "A", naar: "1" }, { soort: "as", naam: "Q" }]);
+  const drieD = aanzichtStand({ soort: "3d" }, inhoud, V);
+  assert.deepEqual(maatTekening({ maten: [{ soort: "totaal" }], stand: drieD, verhouding: V, breedteMm: B, inhoud, peilen, stramien }).meldingen, [{ soort: "maat3d" }]);
+  // Inpassen: de tekening schuift op zodat zij met haar maatlijnen midden in het beeld staat.
+  const maten = [{ soort: "stramien" }, { soort: "totaal" }];
+  const op200 = { soort: "plattegrond", halveHoogte: halveHoogteBijSchaal(200, V, B) };
+  const invoer = { maten, stand: aanzichtStand(op200, inhoud, V), verhouding: V, breedteMm: B, inhoud, peilen, stramien };
+  const pas = ingepast(invoer);
+  assert.equal(pas.past, true, "op 1:200 past de woning met haar maten in een figuur van 160 mm");
+  const stand2 = aanzichtStand({ ...op200, midden: pas.midden }, inhoud, V);
+  assert.deepEqual(stand2.doel, pas.midden, "het aanzicht krijgt het verschoven midden, zodat het beeld meeschuift");
+  const vak = omvang(pas.tekening, { ...invoer, stand: stand2 });
+  bijna(Math.round((vak.x0 + vak.x1) / 2), B / 2, "tekening en maten staan samen in het midden, liggend");
+  bijna(Math.round((vak.y0 + vak.y1) / 2), Math.round(B / V / 2), "en staand");
+  assert(vak.x0 >= 0 && vak.y0 >= 0 && vak.x1 <= B && vak.y1 <= B / V, "alles valt binnen het beeld");
+  assert.deepEqual(pas.tekening.teksten.map((x) => x.tekst), ["7000", "3000", "10000", "5000", "10600", "5600"], "verschuiven verandert geen maat");
+  assert.equal(ingepast({ ...invoer, stand: plan.stand }).past, true, "op 1:100 ook, nu de tekening opschuift");
+  const op50 = aanzichtStand({ soort: "plattegrond", halveHoogte: halveHoogteBijSchaal(50, V, B) }, inhoud, V);
+  assert.equal(ingepast({ ...invoer, stand: op50 }).past, false, "op 1:50 past het niet: dan komt er een melding");
+  ok("maatvoering: de waarden uit het model, op schaal, elk in een eigen rij buiten de tekening, samen ingepast; meldingen waar het niet kan");
 }
 
 console.log(`@aanzicht met snede en zichtbaarheid: ${stappen} controles geslaagd.`);

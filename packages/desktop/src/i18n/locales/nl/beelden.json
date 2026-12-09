@@ -720,7 +720,15 @@
       "geschaduwd": "geschaduwd",
       "kleuren": "kleuren"
     },
+    "aanzichtSchaal": "schaal 1:{{schaal}}",
     "aanzichtNoot": {
+      "pastNiet": "De tekening met haar maatlijnen past niet in de figuur. Kies een kleinere schaal of een grotere breedte.",
+      "maat3d": "Maten en een schaal kunnen alleen op een plattegrond, een aanzicht van opzij of een doorsnede.",
+      "assenKruisen": "Tussen stramienlijn {{van}} en {{naar}} is geen maat te zetten: ze lopen niet evenwijdig, of niet recht in dit beeld.",
+      "geenStramien": "Het model heeft in dit beeld geen twee stramienlijnen om te bematen.",
+      "peilenInPlattegrond": "Peilen staan in een aanzicht of doorsnede, niet in een plattegrond.",
+      "geenPeilen": "Het model heeft geen bouwlagen met een peil.",
+      "punt": "Een maat tussen twee punten: de punten vallen samen of zijn niet te lezen.",
       "bouwlaag": "Bouwlaag {{naam}} staat niet in het model.",
       "as": "Stramienlijn {{naam}} staat niet in het model.",
       "schuineAs": "Stramienlijn {{naam}} loopt schuin; een snede kan alleen langs x of y.",

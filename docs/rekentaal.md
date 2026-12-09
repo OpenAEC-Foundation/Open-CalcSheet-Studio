@@ -256,6 +256,26 @@ daaronder, ingesprongen, de snede en wat er te zien is:
   `deuren`, `kolommen`, `balken`, `trappen`, `ruimten`, `funderingen`, `palen`, `wapening`,
   `meubels`, en hun Engelse namen), een IFC-klasse (`IfcWall`), of `bouwlaag "naam"` voor een
   hele bouwlaag. Meer soorten op één regel met komma's.
+- **`maat`** zet een maat op een plattegrond, een aanzicht van opzij of een doorsnede. De maat
+  hangt aan het model en loopt mee als het model verandert:
+
+  | Regel | Wat |
+  |---|---|
+  | `maat stramien` | de maten tussen de stramienlijnen, het totaal eronder, en de bollen met de namen |
+  | `maat as A tot as C` | de maat tussen twee stramienlijnen |
+  | `maat totaal` | de buitenmaten van wat in beeld is, liggend en staand |
+  | `maat peilen` | in een aanzicht of doorsnede: de peilen van de bouwlagen, met de maat ertussen |
+  | `maat (2,3; 0) tot (4,7; 0)` | tussen twee punten in het model, in m. In een plattegrond (x; y), in een aanzicht (langs het beeld; z), of met drie getallen (x; y; z) |
+
+  De waarden staan in mm, zoals op een bouwtekening. Liggende maten staan onder de tekening,
+  staande links ervan, elke regel in een eigen rij, in de volgorde van het blad. Het beeld
+  wordt kleiner zodat de maatlijnen eromheen passen. De maten zijn lijnen over het beeld
+  heen, geen deel van de afbeelding: op papier blijven ze scherp.
+- **`schaal 1:100`** zet het beeld op die schaal; het bijschrift noemt hem. Past het model bij
+  die schaal niet in de figuur, kies dan een kleinere schaal of een grotere `breedte`. Zonder
+  de regel vult het model de figuur, en staat er geen schaal bij.
+- In een 3D-beeld kunnen maten en een schaal niet: een afstand op het vel is daar geen
+  afstand in het model. Er staat dan een regel onder de figuur.
 - **`weergave`** kiest hoe het beeld getekend wordt:
 
   | Regel | Wat |
@@ -273,11 +293,13 @@ daaronder, ingesprongen, de snede en wat er te zien is:
 - **Wat niet in het model staat** (een bouwlaag, een stramienlijn, een woord dat geen soort
   is), staat als regel onder de figuur. Het beeld blijft dan zoals het zonder die regel was.
   Een stramienlijn die schuin loopt, kan geen snede zijn: een snede ligt langs x of y.
-- **Bijschrift:** de soort, de snede, de weergave als het niet de standaard is, en het model.
-- Het beeld is een afbeelding van het 3D-beeld, met open snijvlakken: een doorgesneden wand
-  is hol, niet gearceerd. Maatvoering op een aanzicht is er nog niet.
+- **Bijschrift:** de soort, de snede, de schaal, de weergave als het niet de standaard is, en
+  het model.
+- Het beeld zelf is een afbeelding van het 3D-beeld, met open snijvlakken: een doorgesneden
+  wand is hol, niet gearceerd.
 - **Waar:** de schrijfwijze in `packages/core/src/aanzichtBlok.ts`, de vertaling naar een
-  aanzicht in `packages/desktop/src/store/aanzichtDefinitie.ts`. Controle:
+  aanzicht in `packages/desktop/src/store/aanzichtDefinitie.ts`, de maatvoering in
+  `packages/desktop/src/store/aanzichtMaten.ts`. Controle:
   `scripts/check-aanzicht-snede.mjs`; `scripts/fixtures/model/woning.ifc` is een kleine
   woning om het mee te proberen.
 

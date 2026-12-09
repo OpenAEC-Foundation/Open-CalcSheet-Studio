@@ -32,6 +32,12 @@
  *       … diepte <maat>                   hoe ver achter de snede het beeld reikt
  *   toon <soort>, <soort>, …              alleen deze soorten; `toon alles` zet alles weer aan
  *   verberg <soort>, …                    deze soorten niet
+ *   maat stramien                         de maten tussen de stramienlijnen, met het totaal en de bollen
+ *   maat as <naam> tot as <naam>          de maat tussen twee stramienlijnen
+ *   maat totaal                           de buitenmaten van wat in beeld is
+ *   maat peilen                           de peilen van de bouwlagen (aanzicht en doorsnede)
+ *   maat (x; y) tot (x; y)                tussen twee punten in het model; in een aanzicht (langs; z)
+ *   schaal 1:100                          de schaal van het beeld op papier
  *   weergave <stijl>                      hoe het beeld getekend wordt: `draadmodel`, `verborgen lijnen`,
  *                                         `geschaduwd` (de standaard) of `kleuren` (elk element in zijn
  *                                         eigen kleur); Engels: `wireframe`, `hidden line`, `shaded`, `colours`
@@ -53,7 +59,7 @@
 export const AANZICHT_RE = /^@(?:aanzicht|view)(?:\s+(.*))?$/i;
 
 /** Een ingesprongen regel onder `@aanzicht`: snede, zichtbaarheid. Een toekenning (`toon = 3`) is het niet. */
-export const AANZICHT_VERVOLG_RE = /^\s+(snede|toon|verberg|weergave|stijl|section|show|hide|style|display)(?:\s+(?!=)(.*))?$/i;
+export const AANZICHT_VERVOLG_RE = /^\s+(snede|toon|verberg|weergave|stijl|maat|schaal|section|show|hide|style|display|dimension|scale)(?:\s+(?!=)(.*))?$/i;
 
 export type AanzichtKant = 'voor' | 'achter' | 'links' | 'rechts';
 export type AanzichtSoortWoord = 'plattegrond' | '3d' | 'doorsnede' | 'aanzicht';
@@ -88,6 +94,44 @@ export type AanzichtSnede =
   /** Verticaal, langs de stramienlijn met deze naam. */
   | { vlak: 'as'; as: string; vanaf: AanzichtKant | null; diepte: number | null };
 
+/** Een naam: tussen aanhalingstekens, of één woord. */
+const NAAM = String.raw`(?:"([^"]*)"|(\S+))`;
+
+/** Een maat op het aanzicht; de app rekent hem uit het model (desktop: store/aanzichtMaten.ts). */
+export type AanzichtMaat =
+  | { soort: 'stramien' }
+  | { soort: 'assen'; van: string; naar: string }
+  | { soort: 'totaal' }
+  | { soort: 'peilen' }
+  /** Twee punten in het model, in m: twee of drie getallen elk. */
+  | { soort: 'punten'; van: number[]; naar: number[] };
+
+/** Leest wat na `maat` staat; null als het geen maat is. */
+export function leesMaatregel(tekst: string): AanzichtMaat | null {
+  const s = tekst.trim();
+  if (/^(stramien|grid)$/i.test(s)) return { soort: 'stramien' };
+  if (/^(totaal|buitenmaat|buitenmaten|overall|total)$/i.test(s)) return { soort: 'totaal' };
+  if (/^(peil|peilen|level|levels)$/i.test(s)) return { soort: 'peilen' };
+  const assen = new RegExp(String.raw`^(?:van\s+|from\s+)?(?:as|axis)\s+${NAAM}\s+(?:tot|to)\s+(?:(?:as|axis)\s+)?${NAAM}$`, 'i').exec(s);
+  if (assen) return { soort: 'assen', van: assen[1] ?? assen[2], naar: assen[3] ?? assen[4] };
+  const punten = /^(?:van\s+|from\s+)?\(([^)]*)\)\s*(?:tot|to)\s*\(([^)]*)\)$/i.exec(s);
+  if (punten) {
+    const lees = (p: string) => p.split(';').map((c) => leesMaat(c));
+    const van = lees(punten[1]);
+    const naar = lees(punten[2]);
+    const goed = (p: (number | null)[]): p is number[] => (p.length === 2 || p.length === 3) && p.every((c) => c !== null);
+    if (goed(van) && goed(naar) && van.length === naar.length) return { soort: 'punten', van, naar };
+  }
+  return null;
+}
+
+/** Leest `1:100` achter `schaal`; null als het geen schaal is. */
+export function leesSchaal(tekst: string): number | null {
+  const m = /^1\s*[:/]\s*(\d+(?:[.,]\d+)?)$/.exec(tekst.trim());
+  const n = m ? Number(m[1].replace(',', '.')) : NaN;
+  return Number.isFinite(n) && n >= 1 ? n : null;
+}
+
 /** Wat het blad zelf over het aanzicht zegt; null of leeg waar het niets zegt. */
 export interface AanzichtDefinitie {
   soort: AanzichtSoortWoord | null;
@@ -99,6 +143,10 @@ export interface AanzichtDefinitie {
   verberg: AanzichtFilter[];
   /** De stijl van het beeld; null: die van het bewaarde aanzicht, of geschaduwd. */
   weergave: AanzichtWeergave | null;
+  /** De maten op het aanzicht, in de volgorde van het blad. */
+  maten: AanzichtMaat[];
+  /** 1 op hoeveel; null: het beeld past zich aan de figuur aan. */
+  schaal: number | null;
   /** Regels of woorden die niet te lezen waren, letterlijk. */
   onbekend: string[];
 }
@@ -149,7 +197,7 @@ export const SOORTWOORDEN: Readonly<Record<string, string>> = {
   opening: 'IfcOpeningElement', openingen: 'IfcOpeningElement', sparing: 'IfcOpeningElement', sparingen: 'IfcOpeningElement',
 };
 
-const leeg = (): AanzichtDefinitie => ({ soort: null, kant: null, snede: null, toon: null, verberg: [], weergave: null, onbekend: [] });
+const leeg = (): AanzichtDefinitie => ({ soort: null, kant: null, snede: null, toon: null, verberg: [], weergave: null, maten: [], schaal: null, onbekend: [] });
 
 /** Een maat in meters: `1,2 m`, `1200 mm`, `120 cm`, of een kaal getal in m. Null als het geen maat is. */
 export function leesMaat(s: string): number | null {
@@ -162,7 +210,6 @@ export function leesMaat(s: string): number | null {
 }
 
 const MAAT = String.raw`(-?\d+(?:[.,]\d+)?\s*(?:mm|cm|m)?)`;
-const NAAM = String.raw`(?:"([^"]*)"|(\S+))`;
 
 /** `… vanaf links` en `… diepte 2 m` aan het eind van een snede; geeft wat ervoor staat terug. */
 function staart(s: string): { rest: string; vanaf: AanzichtKant | null; diepte: number | null } {
@@ -257,6 +304,14 @@ export function leesAanzicht(rest: string, vervolg: readonly string[] = []): Aan
     if (woord === 'snede' || woord === 'section') {
       const snede = leesSnede(tekst);
       if (snede) def.snede = snede;
+      else def.onbekend.push(regel.trim());
+    } else if (woord === 'maat' || woord === 'dimension') {
+      const maat = leesMaatregel(tekst);
+      if (maat) def.maten.push(maat);
+      else def.onbekend.push(regel.trim());
+    } else if (woord === 'schaal' || woord === 'scale') {
+      const schaal = leesSchaal(tekst);
+      if (schaal !== null) def.schaal = schaal;
       else def.onbekend.push(regel.trim());
     } else if (woord === 'weergave' || woord === 'stijl' || woord === 'style' || woord === 'display') {
       const weergave = leesWeergave(tekst);
