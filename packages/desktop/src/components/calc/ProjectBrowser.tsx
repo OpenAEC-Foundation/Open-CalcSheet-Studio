@@ -21,7 +21,6 @@ import Icoon from "../Icoon";
 import BladToevoegen from "./BladToevoegen";
 import LibrarySectie from "./LibrarySectie";
 import GewichtenSectie from "../rapport/gewichten/GewichtenSectie";
-import RapporttemplatesSectie from "../../requirements/templates/RapporttemplatesSectie";
 import RapportAlsBladen from "./RapportAlsBladen";
 import "./ProjectBrowser.css";
 import "./BladVersie.css";
@@ -462,8 +461,6 @@ export default function ProjectBrowser() {
       </div>
 
       <GewichtenSectie />
-      {/* Requirements: bladen en rapporten uit een template (requirements/templates/). */}
-      <RapporttemplatesSectie />
       {/* Onder de bladen, met een eigen schuifbalk: de lijst drukt ze niet weg. */}
       <LibrarySectie />
     </aside>

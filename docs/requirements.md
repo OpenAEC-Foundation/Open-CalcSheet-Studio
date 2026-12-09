@@ -8,8 +8,8 @@ komt in het rapport zoals elk ander blad.
 
 ## Openen
 
-Requirements-bladen komen uit de **bibliotheek Rapporttemplates** in het projectpaneel,
-tussen de gewichtenbibliotheek en de Library (zie [rapporttemplates.md](rapporttemplates.md)).
+Requirements-bladen komen uit de bibliotheek met rapporten: **Rapport toevoegen** op de
+linttab **Rapporten en Requirements** (zie [rapporttemplates.md](rapporttemplates.md)).
 Een template zet één blad met een voorinstelling in het project (een PvE uit het sjabloon
 appartement, een stikstof-quickscan voor een verbouwing, BENG voor een kantoor) of meer bladen
 tegelijk (haalbaarheid woningbouw, bouwaanvraag, de vijf quickscans voor graafwerk). Dezelfde
@@ -70,8 +70,9 @@ standaardwaarde, zodat een oud project en een draaiende app (HMR) blijven werken
   `quickscan` op een blad, `bouwmodel` en `normpakketten` op het project, met hun acties
   (`voeg…Toe`, `zet…`, `zetBouwmodel`, `kiesNormpakket`). Ze lopen mee in de geschiedenis,
   in het bewaren tussen sessies, in nieuw, openen en opslaan.
-- **Lint:** een tab per open module (`store/moduleLint.ts`); geen eigen tab Requirements.
-- **Projectpaneel en Rapport toevoegen:** de bibliotheek Rapporttemplates
+- **Lint:** de tab Rapporten en Requirements met Rapport toevoegen en Normpakketten
+  (`components/ribbon/RapportenTab.tsx`), en een tab per open module (`store/moduleLint.ts`).
+- **Rapport toevoegen:** de bibliotheek met rapporten
   (`requirements/templates/`), en de eigen templates in de instellingen van de app
   (`requirementsRapporttemplates`).
 - **Werkruimte (`App.tsx`):** een Requirements-blad opent in zijn editor, Model en bouwplaats
@@ -151,6 +152,7 @@ Nog niet overgenomen; daar staat ook geen template of knop voor:
 | `scripts/check-plannen.mjs` | kern, plannen, bouwplaats, oppervlakte, normpakketten, PvE, opleverdossier, bestek, lint per module, en de MCP-tools daarvan |
 | `scripts/check-bestekschrijver.mjs` | de bestekschrijver |
 | `scripts/check-bbl.mjs` | de Bbl-toets |
+| `scripts/check-rapport-genereren.mjs` | een Bbl-toets genereren uit het IFC-model: afleiden, herkomst, gewijzigd model, opnieuw genereren |
 | `scripts/check-energie.mjs` | het energieblad en `@openaec/energie` |
 | `scripts/check-quickscan.mjs` | de vijf quickscans, met nagebootste antwoorden van de diensten (geen netwerk) |
 | `scripts/check-rapporttemplates.mjs` | de rapporttemplates: elk ingebouwd template geldig en met de juiste bladen, eigen templates, bestanden, ongeldige invoer, de MCP-tools, en dat het lint geen tab Requirements meer heeft |

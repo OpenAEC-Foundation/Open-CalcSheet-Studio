@@ -1,7 +1,7 @@
 # Opleverdossier
 
 Een opleverdossier is een blad in het project (template **Opleverdossier** in de
-[bibliotheek Rapporttemplates](rapporttemplates.md)). Het houdt per bouwdeel bij
+[bibliotheek met rapporten](rapporttemplates.md)). Het houdt per bouwdeel bij
 welke documenten, keuringen en metingen bij de oplevering horen, voor wie ze zijn en hoe ver
 ze zijn. De regels staan in de Rust-kern (`crates/ors-core/src/oplevering.rs`).
 

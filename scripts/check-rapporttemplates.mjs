@@ -16,7 +16,7 @@
  *      exporteren en importeren als bestand, en opnieuw toepassen;
  *   6. ongeldige invoer wordt geweigerd, met een reden;
  *   7. de MCP-tools requirements_templates_list en requirements_template_apply;
- *   8. de lintab Requirements bestaat niet meer, de bibliotheek staat in het projectpaneel
+ *   8. het lint heeft één tab Rapporten en Requirements met Rapport toevoegen; geen sectie in het projectpaneel
  *      en in Blad toevoegen, en de teksten zijn er in elke taal.
  *
  * Draaien:  node scripts/check-rapporttemplates.mjs   (na npm --prefix packages/core run build)
@@ -367,7 +367,19 @@ try {
     assert.equal(r.tabs.requirements, undefined, `${taal}: geen tab Requirements`);
     assert.equal(r.requirements, undefined, `${taal}: geen knoppen van de tab Requirements`);
   }
-  assert(/<RapporttemplatesSectie \/>/.test(lees(`${D}/components/calc/ProjectBrowser.tsx`)), "de bibliotheek staat in het projectpaneel");
+  // Eén tab voor de extensie, met één knop om een rapport toe te voegen: geen knop per rapportsoort.
+  assert(/"rapporten"\] as const/.test(ribbon) && /<RapportenTab \/>/.test(ribbon), "Ribbon.tsx heeft de tab rapporten");
+  const tab = lees(`${D}/components/ribbon/RapportenTab.tsx`);
+  assert.equal((tab.match(/<RibbonButton /g) ?? []).length, 2, "de tab heeft Rapport toevoegen en Normpakketten, verder niets");
+  assert(/openModuleKiezer\("rapporten"\)/.test(tab), "Rapport toevoegen opent de bibliotheek");
+  assert(!/addReport/.test(lees(`${D}/components/ribbon/CalcTab.tsx`)), "Start heeft geen knop Rapport toevoegen meer");
+  for (const taal of ["nl", "en", "lt"]) {
+    const r = JSON.parse(lees(`${D}/i18n/locales/${taal}/ribbon.json`));
+    assert(r.tabs.rapporten && r.rapporten?.rapport && r.rapporten?.normpakketten, `${taal}: de teksten van de tab`);
+  }
+  assert(!existsSync(`${MAP}/RapporttemplatesSectie.tsx`) && !/RapporttemplatesSectie/.test(lees(`${D}/components/calc/ProjectBrowser.tsx`)), "geen sectie Rapporttemplates in het projectpaneel");
+  const kiezer = lees(`${MAP}/TemplateKiezer.tsx`);
+  assert(/bewaarRapportAlsTemplate/.test(kiezer) && /kiesTemplateBestand/.test(kiezer) && /verwijderVraag/.test(kiezer), "eigen templates beheer je in Rapport toevoegen");
   assert(/<TemplateKiezer /.test(lees(`${D}/components/calc/ModuleKiezer.tsx`)), "de templates staan in Blad toevoegen");
   assert(/bewaarBladAlsTemplate/.test(lees(`${D}/components/ribbon/ModuleTab.tsx`)), "Bewaar als template in het lint van een open blad");
   const sleutels = (o, voor = "") => Object.entries(o).flatMap(([k, v]) => (typeof v === "object" ? sleutels(v, `${voor}${k}.`) : [`${voor}${k}`.replace(/_(one|few|many|other)$/, "")]));
@@ -377,13 +389,13 @@ try {
     assert.deepEqual([...andere].sort(), [...nl].sort(), `${taal}: dezelfde teksten als nl`);
   }
   // Elke sleutel die de code gebruikt, staat in de vertalingen.
-  const code = [`${MAP}/RapporttemplatesSectie.tsx`, `${MAP}/TemplateKiezer.tsx`, `${MAP}/templateTeksten.ts`, `${D}/components/ribbon/ModuleTab.tsx`].map(lees).join("\n");
+  const code = [`${MAP}/TemplateKiezer.tsx`, `${MAP}/templateTeksten.ts`, `${D}/components/ribbon/ModuleTab.tsx`].map(lees).join("\n");
   for (const [, sleutel] of code.matchAll(/\bt\("([a-zA-Z.]+)"/g)) assert(nl.has(sleutel), `vertaling ${sleutel}`);
   for (const g of [...rt.GROEPEN, "eigen", "project"]) assert(nl.has(`groep.${g}`) && nl.has(`groepOnder.${g}`), `groep ${g}`);
   for (const s of rt.SOORTEN) assert(nl.has(`soort.${s}`));
   for (const th of THEMAS) assert(nl.has(`thema.${th}`));
   assert(existsSync("docs/rapporttemplates.md") && !/tab \*\*Requirements\*\*/.test(lees("docs/requirements.md")), "documentatie");
-  ok("geen lintab Requirements meer; bibliotheek in projectpaneel, Blad toevoegen en het lint van een open blad; teksten in nl, en en lt");
+  ok("één tab Rapporten en Requirements met Rapport toevoegen; geen sectie in het projectpaneel; eigen templates in de kiezer; teksten in nl, en en lt");
 } finally {
   await server.close();
 }

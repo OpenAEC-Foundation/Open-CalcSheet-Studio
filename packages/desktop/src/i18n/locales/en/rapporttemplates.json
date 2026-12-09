@@ -89,5 +89,7 @@
     "uitleg": "A report puts one sheet or several sheets in the project at once. You then fill in, view and print each sheet like any other sheet."
   },
   "concept": "draft",
-  "conceptUitleg": "Draft: the structure is there, the content has not been reviewed yet. Check the assumptions yourself."
+  "conceptUitleg": "Draft: the structure is there, the content has not been reviewed yet. Check the assumptions yourself.",
+  "uitModel": "from model",
+  "uitModelUitleg": "Generated from the IFC model of the project: the spaces with their area and height, the width of rectangular spaces and the windows in the facade. The sheet remembers which model it came from and reports when the model changes. Without a model the sheet is added empty."
 }
