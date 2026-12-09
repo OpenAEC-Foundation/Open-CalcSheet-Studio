@@ -464,6 +464,27 @@
     "ontbreekt": "The notebook of this sheet is missing.",
     "nogNietGedraaid": "This notebook has not been run yet, so there is no output to print. Open the sheet and press Run."
   },
+  "planBlad": {
+    "soort": "Plan"
+  },
+  "oppervlakteBlad": {
+    "soort": "Area calculation"
+  },
+  "pveBlad": {
+    "soort": "Design brief"
+  },
+  "bblBlad": {
+    "soort": "Building code check of spaces"
+  },
+  "energieBlad": {
+    "soort": "Energy performance (BENG)"
+  },
+  "opleverBlad": {
+    "soort": "Handover file"
+  },
+  "quickscanBlad": {
+    "soort": "Quick scan"
+  },
   "afdruk": {
     "voorblad": {
       "project": "Project",

@@ -1,0 +1,22 @@
+{
+  "formaat": 1,
+  "id": "haalbaarheid-woningbouw",
+  "groep": "rapporten",
+  "land": "NL",
+  "naam": {
+    "nl": "Haalbaarheid woningbouw",
+    "en": "Feasibility, housing",
+    "lt": "Gyvenamosios statybos galimybių studija"
+  },
+  "uitleg": {
+    "nl": "Vier bladen in één keer: een programma van eisen voor een grondgebonden woning, een oppervlakteberekening, een Bbl-toets en BENG voor een grondgebonden woning. Het programma en de Bbl-toets toetsen aan de nieuwe oppervlakteberekening.",
+    "en": "Four sheets at once: a programme of requirements for a single-family house, a floor area calculation, a Bbl check and BENG for a single-family house. The programme and the Bbl check are checked against the new floor area calculation.",
+    "lt": "Keturi lapai iš karto: reikalavimų programa individualiam namui, plotų skaičiavimas, Bbl patikra ir BENG individualiam namui. Programa ir Bbl patikra tikrinamos pagal naują plotų skaičiavimą."
+  },
+  "bladen": [
+    { "soort": "pve", "sjabloon": "woning" },
+    { "soort": "oppervlakte" },
+    { "soort": "bbl" },
+    { "soort": "energie", "gebouwfunctie": "residential_detached" }
+  ]
+}

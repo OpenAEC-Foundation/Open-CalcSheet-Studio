@@ -304,6 +304,10 @@ const EI = 210000 * 8356e4;
 
 const CONTROLES = [
   // Eurocode 2: rekenwaarden. f_cd 20,0 · f_yd 434,8 · f_ctm 2,90 · f_ctd 1,35 N/mm².
+  // Binnen 240 mm nemen vijf staven Ø20 samen 100 mm in. Vier tussenruimten delen 140 mm.
+  // De ondergrens is de grootste van 20, 16 + 5 en 20 mm.
+  ["library-ec2-staafafstand", "a_vrij", 35, "mm"],
+  ["library-ec2-staafafstand", "a_min", 21, "mm"],
   ["library-ec2-rekenwaarden", "f_cd", 20, "N / mm^2"],
   ["library-ec2-rekenwaarden", "f_yd", 434.78, "N / mm^2"],
   ["library-ec2-rekenwaarden", "f_ctm", fctm, "N / mm^2"],
@@ -423,6 +427,12 @@ console.log("\nInvoer buiten de grens:");
     return { taal, uit: uitkomsten(code), html: render(knopen(code)) };
   });
   const is = (wat, u, naam, verwacht) => meld(Math.abs(u.uit[naam]?.waarde - verwacht) <= 1e-3 * Math.abs(verwacht), `${wat} (${u.taal}): ${naam}`, `verwacht ${verwacht}, kreeg ${u.uit[naam]?.waarde}`);
+
+  for (const invoer of [{ n_s: "1" }, { n_s: "2.5" }, { b_i: "90 mm" }, { d_g: "0 mm" }]) {
+    for (const u of geval("library-ec2-staafafstand", invoer)) {
+      meld(!u.uit.a_vrij && !u.uit.a_min, `staafafstand (${u.taal}): geen uitkomst bij ${JSON.stringify(invoer)}`);
+    }
+  }
 
   // Buigwapening, 300 × 450, C30/37, B500: het staal vloeit tot x/d = 0,0035/(0,0035 + ε_yd).
   // ε_yd = 434,78/200000 = 0,002174; x_lim = 277,6 mm; M_lim = 0,8·277,6·300·20·(450 − 0,4·277,6) = 451,6 kNm.

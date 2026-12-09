@@ -462,6 +462,20 @@
   color: var(--theme-accent);
 }
 
+/* Een rapport in een project met meer dan één rapport: een regel met zijn bladen eronder. */
+.pb-rij.pb-rapport {
+  font-weight: 600;
+}
+
+.pb-rij.pb-rapport .panel-section-chevron {
+  margin-right: -2px;
+}
+
+.pb-rapport-bladen {
+  margin-left: 12px;
+  border-left: 1px solid var(--theme-border-subtle, #d1d5db);
+}
+
 .pb-leeg {
   margin: 4px 12px 6px 14px;
   font-size: var(--oa-size-label);

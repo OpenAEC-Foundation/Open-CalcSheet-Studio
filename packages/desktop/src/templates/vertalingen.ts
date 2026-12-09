@@ -14,6 +14,11 @@ import { tweepaalspoerEn } from "./tweepaalspoer.en.ts";
 import { meerpaalspoerEn } from "./meerpaalspoer.en.ts";
 import { voorgespannenHeipaalEn } from "./voorgespannen-heipaal.en.ts";
 import { vloerOpPalenEn } from "./vloer-op-palen.en.ts";
+import { liggerDwarskrachtEn } from "./ligger-dwarskracht.en.ts";
+import { kolomvoetplaatEn } from "./kolomvoetplaat.en.ts";
+import { kopplaatMomentEn } from "./kopplaat-moment.en.ts";
+import { hoeklassenEn } from "./hoeklassen.en.ts";
+import { trekstaafBoutenEn } from "./trekstaaf-bouten.en.ts";
 
 export { bronNaBewerking };
 
@@ -22,7 +27,7 @@ export { bronNaBewerking };
  * net als bij de parametrische beelden (designerKeuze.tsx). De bron is Nederlands: in
  * die taal is er niets te vertalen.
  */
-const ENGELS: BladVertaling[] = [liggerEn, balklaagEn, tweepaalspoerEn, meerpaalspoerEn, doorsnedeSpanningenEn, rekentaalDemoEn, voorgespannenHeipaalEn, vloerOpPalenEn];
+const ENGELS: BladVertaling[] = [liggerEn, balklaagEn, tweepaalspoerEn, meerpaalspoerEn, doorsnedeSpanningenEn, rekentaalDemoEn, voorgespannenHeipaalEn, vloerOpPalenEn, liggerDwarskrachtEn, kolomvoetplaatEn, kopplaatMomentEn, trekstaafBoutenEn, hoeklassenEn];
 
 const inNederlands = (taal: string | undefined) => !taal || taal.startsWith("nl");
 

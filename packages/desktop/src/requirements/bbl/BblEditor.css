@@ -1,0 +1,11 @@
+.bbl-tabel td { vertical-align: top; }
+.bbl-tabel input, .bbl-tabel select { font: inherit; font-size: 12px; padding: 2px 4px; box-sizing: border-box; }
+.bbl-tabel input:not(.bbl-getal) { width: 100%; min-width: 90px; }
+.bbl-getal { width: 62px; text-align: right; }
+.bbl-doorgang { white-space: nowrap; }
+.bbl-doorgang .bbl-getal { width: 54px; margin: 0 2px; }
+.bbl-ramenknop { display: block; margin: 3px 0 0 auto; }
+.bbl-ramenrij > td { background: color-mix(in srgb, var(--theme-border) 25%, transparent); }
+.bbl-ramen { padding: 4px 6px 8px; }
+.bbl-ramen .pve-kwaliteit { max-width: 640px; margin-bottom: 4px; }
+.bbl-editor h4 { display: flex; gap: 8px; align-items: center; font-size: 13px; margin: 10px 0 4px; }

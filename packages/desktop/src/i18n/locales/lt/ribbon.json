@@ -144,7 +144,8 @@
     "start": "Pradžia",
     "extensions": "Plėtiniai",
     "marimo": "Marimo",
-    "vergelijken": "Palyginti"
+    "vergelijken": "Palyginti",
+    "addReport": "Pridėti ataskaitą"
   },
   "insert": {
     "elements": "Elementai",

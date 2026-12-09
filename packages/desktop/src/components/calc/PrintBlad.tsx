@@ -25,6 +25,8 @@ import { RAPPORTBLAD_SCHEIDING, sectiesVanRapportBlad } from "../../rapport/rapp
 import VariantenAfdruk from "./varianten/VariantenAfdruk";
 import { BladNormenRegel, NbKeuzesTabel } from "./BladNormen";
 import { ControleKop } from "./ControlePaneel";
+import Plekbeeld from "../model/Plekbeeld";
+import Aanzichtbeeld from "../model/Aanzichtbeeld";
 import "./PrintDocument.css";
 
 /*
@@ -209,6 +211,10 @@ export function PrintBlad({ ex, html, nummer, resultaat, projectregel, titelInKo
       </header>
       <BladNormRegel ex={ex} />
       {projectregel}
+      {/* Waar in het model het blad over gaat, als er elementen aan gekoppeld zijn. */}
+      <Plekbeeld ex={ex} />
+      {/* De aanzichten op het model die bij het blad horen: 3D, plattegrond of van opzij. */}
+      <Aanzichtbeeld ex={ex} />
       {beeld && (
         <div className="print-beeld">
           <ExemplaarContext.Provider value={{ exemplaar: ex, alleenLezen: true }}>

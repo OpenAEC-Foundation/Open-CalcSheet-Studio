@@ -670,6 +670,22 @@
     "huisstijlBron": {
       "bureau": "Office",
       "openaec": "OpenAEC"
-    }
+    },
+    "plek": "Location in the model",
+    "plekAlt": "The model, the elements of this sheet coloured",
+    "aanzichtAlt": "View {{naam}} of the model",
+    "aanzichtSoort": {
+      "3d": "3D",
+      "plattegrond": "Floor plan",
+      "voor": "Front elevation",
+      "achter": "Rear elevation",
+      "links": "Left elevation",
+      "rechts": "Right elevation"
+    },
+    "plekMeer": "and {{aantal}} more",
+    "aanzichtZonderNaam": "@aanzicht: name a view from the Model screen.",
+    "aanzichtGeenModel": "View {{naam}}: no model is linked to the project.",
+    "aanzichtOnbekend": "View {{naam}} does not exist. Save it in the Model screen, or change the name.",
+    "aanzichtMislukt": "View {{naam}} could not be drawn."
   }
 }

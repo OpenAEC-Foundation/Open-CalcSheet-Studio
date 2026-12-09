@@ -59,6 +59,43 @@
                 }
               },
               "optional": true
+            },
+            "rapporten": {
+              "dataType": "Object",
+              "objectRestrictions": {
+                "values": {
+                  "actief": {
+                    "dataType": "String"
+                  },
+                  "lijst": {
+                    "dataType": "Array",
+                    "arrayRestrictions": {
+                      "value": {
+                        "dataType": "Object"
+                      }
+                    }
+                  }
+                }
+              },
+              "optional": true
+            },
+            "modellen": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "value": {
+                  "dataType": "Object"
+                }
+              },
+              "optional": true
+            },
+            "aanzichten": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "value": {
+                  "dataType": "Object"
+                }
+              },
+              "optional": true
             }
           }
         }
@@ -89,7 +126,14 @@
                   "graaf",
                   "tekenblad",
                   "jupyter",
-                  "marimo"
+                  "marimo",
+                  "plan",
+                  "oppervlakte",
+                  "pve",
+                  "oplevering",
+                  "quickscan",
+                  "bbl",
+                  "energie"
                 ]
               }
             },

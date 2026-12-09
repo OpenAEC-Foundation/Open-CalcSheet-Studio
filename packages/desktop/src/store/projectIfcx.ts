@@ -51,6 +51,13 @@ import { meerpaalIfcxKnopen } from "../components/calc/meerpaalIfcx.ts";
 import { meerpaalVorm, tweepaalVorm, type PoerVorm } from "../components/calc/poerDxf.ts";
 import { huidigeRevisie, leesRevisie, revisieInhoud } from "../components/calc/poerRevisie.ts";
 import { koppelingVoorIfcx } from "../components/calc/palenplan.ts";
+// De extensie Requirements (docs/requirements.md).
+import type { IProject } from "@openaec/energie";
+import { energieVoorBestand } from "./energieBlad.ts";
+import { heeftModelInhoud, type BouwModel } from "./bouwmodel.ts";
+import { modelVoorIfcx } from "./modelIfcx.ts";
+import { heeftNormen } from "./normpakketten.ts";
+import type { ProjectNormen } from "../requirements/typen.ts";
 
 /** De id, de palen, de plaats in het palenplan en het revisienummer van een poerblad. */
 const poerKoppeling = (waarden: Record<string, string>, vorm: PoerVorm) =>
@@ -65,6 +72,7 @@ export interface BladVoorIfc {
   waarden: Record<string, string>;
   bronVersie?: string;
   elementen?: ElementRef[];
+  aanzichten?: string[];
   pdf?: PdfBijlage;
   xlsx?: SpreadsheetBestand;
   md?: MarkdownBestand;
@@ -76,6 +84,14 @@ export interface BladVoorIfc {
   varianten?: Varianten;
   controle?: Controle;
   includes?: IncludeKopie[];
+  /** Requirements: het document van het blad (store/planBlad.ts enzovoort). */
+  plan?: object;
+  oppervlakte?: object;
+  pve?: object;
+  oplevering?: object;
+  quickscan?: object;
+  bbl?: object;
+  energie?: IProject;
 }
 
 /** Wat dit bestand van een project nodig heeft. */
@@ -90,6 +106,9 @@ export interface ProjectVoorIfc {
   verborgen?: { gegevens?: boolean; rapport?: boolean };
   /** Gegevens van een ander programma uit het geopende bestand; ze komen ongewijzigd terug. */
   vreemd?: IfcxVreemd;
+  /** Requirements: het bouwmodel en de normpakketten (store/bouwmodel.ts, store/normpakketten.ts). */
+  bouwmodel?: BouwModel;
+  normpakketten?: ProjectNormen;
 }
 
 /** Ook de antwoorden van FEM Studio tellen: een nieuw antwoord geeft een andere uitkomst. */
@@ -115,6 +134,7 @@ function bladVoorIfc(ex: BladVoorIfc, gegevens: Record<string, string>, alle: re
     waarden: ex.waarden,
     bronVersie: ex.bronVersie,
     elementen: ex.elementen,
+    ...(ex.aanzichten?.length ? { aanzichten: ex.aanzichten } : {}),
     pdf: ex.pdf,
     xlsx: ex.xlsx,
     md: ex.md,
@@ -125,6 +145,7 @@ function bladVoorIfc(ex: BladVoorIfc, gegevens: Record<string, string>, alle: re
     ...(ex.varianten ? { varianten: ex.varianten } : {}),
     ...(ex.controle ? { controle: controleVoorBestand(ex.controle) } : {}),
     ...(ex.includes?.length ? { includes: ex.includes } : {}),
+    ...requirementsVelden(ex),
     nodes: [],
   };
   if (!isLosBlad(ex)) {
@@ -179,6 +200,20 @@ function bladVoorIfc(ex: BladVoorIfc, gegevens: Record<string, string>, alle: re
   return blad;
 }
 
+/** Requirements: het document van een plan-, oppervlakte-, PvE-, oplever-, quickscan-, Bbl- of energieblad. */
+function requirementsVelden(ex: BladVoorIfc): Partial<IfcCalcSheet> {
+  const als = (x: object | undefined) => x as Record<string, unknown> | undefined;
+  return {
+    ...(ex.plan ? { plan: als(ex.plan) } : {}),
+    ...(ex.oppervlakte ? { oppervlakte: als(ex.oppervlakte) } : {}),
+    ...(ex.pve ? { pve: als(ex.pve) } : {}),
+    ...(ex.oplevering ? { oplevering: als(ex.oplevering) } : {}),
+    ...(ex.quickscan ? { quickscan: als(ex.quickscan) } : {}),
+    ...(ex.bbl ? { bbl: als(ex.bbl) } : {}),
+    ...(ex.energie ? { energie: energieVoorBestand(ex.energie) } : {}),
+  };
+}
+
 /** Alle bladen van het project, doorgerekend. */
 export function bladenVoorIfc(project: Pick<ProjectVoorIfc, "exemplaren" | "gegevens">): IfcCalcSheet[] {
   return project.exemplaren.map((ex) => bladVoorIfc(ex, project.gegevens, project.exemplaren));
@@ -195,6 +230,8 @@ export function projectIfcx(project: ProjectVoorIfc, bladen?: IfcCalcSheet[]): I
     rapport: project.rapport,
     belastingen: belastingenVoorIfc(project.rapport),
     verborgen: project.verborgen,
+    ...(heeftModelInhoud(project.bouwmodel) ? { bouwmodel: modelVoorIfcx(project.bouwmodel!) } : {}),
+    ...(heeftNormen(project.normpakketten) ? { normpakketten: project.normpakketten } : {}),
   }), project.vreemd);
 }
 

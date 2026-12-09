@@ -141,6 +141,11 @@ Vaste routes: `GET /api/v1` (overzicht met alle routes), `GET /api/v1/tools`
 (elke tool met JSON-schema en routes), `POST /api/v1/tools/{naam}` en
 `GET /api/v1/openapi.json`.
 
+De 69 tools van de extensie Requirements (zie [mcp.md](mcp.md#tools)) staan niet in de tabel
+hierboven. Hun routes beginnen met `/api/v1/requirements` (bijvoorbeeld `GET /requirements`
+voor `requirements_context`); `GET /api/v1` en de OpenAPI-beschrijving noemen ze allemaal, en
+de generieke route `POST /api/v1/tools/{naam}` werkt ook.
+
 ## Statussen
 
 | Status | Wanneer |

@@ -9,6 +9,7 @@ import { PROCENT_IN_NAAM, naamMetProcent } from './naam.js';
 import { voegIncludesIn, type IncludeMelding, type IncludeStaat } from './include.js';
 import { IFRAME_RE, leesIframe } from './iframeBlok.js';
 import { BRON_RE, bronHtml, leesBron } from './bronBlok.js';
+import { AANZICHT_RE, aanzichtHtml, leesAanzicht } from './aanzichtBlok.js';
 import { IFCX_RE, leesIfcxBlok } from './ifcxBlok.js';
 import { TOETS_START_RE, leesToetsBlok } from './toetsBlok.js';
 import { FEM_START_RE, leesFemBlok } from './femBlok.js';
@@ -1413,6 +1414,14 @@ function parseLines(
     const jsMatch = trimmed.match(JS_PLEK_RE);
     if (jsMatch) {
       nodes.push(markHidden({ type: 'js', ...leesJsBlok(jsMatch[2], state.jsBlokken[Number(jsMatch[1])], normaliseer3d) }, state));
+      i++;
+      continue;
+    }
+
+    // @aanzicht "Begane grond" (aanzichtBlok.ts): een lege figuur; de app tekent het beeld uit het model.
+    const aanzichtMatch = trimmed.match(AANZICHT_RE);
+    if (aanzichtMatch) {
+      nodes.push(markHidden({ type: 'text', text: aanzichtHtml(leesAanzicht(aanzichtMatch[1] ?? '')), html: true }, state));
       i++;
       continue;
     }

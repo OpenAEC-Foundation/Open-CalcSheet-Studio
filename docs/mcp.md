@@ -68,7 +68,8 @@ leesbare tekst: deel ze niet.
 
 ## Tools
 
-43 tools; beschrijvingen en veldnamen zijn Engels (de client vertaalt zelf).
+114 tools, waarvan 69 van de extensie Requirements (onderaan de tabel; zie
+[requirements.md](requirements.md)); beschrijvingen en veldnamen zijn Engels (de client vertaalt zelf).
 De volledige lijst met argumenten en de bijbehorende REST-routes staat in
 [api.md](api.md#routes). In het kort:
 
@@ -84,6 +85,20 @@ De volledige lijst met argumenten en de bijbehorende REST-routes staat in
 | Formules | `formulas_list`, `formula_get` |
 | Export en afdrukken | `ifc_get`, `export_ifc`, `export_pdf`, `report_export_pdf`, `print` |
 | Weergave en instellingen | `view_get`, `view_set`, `settings_get`, `settings_set` |
+| Requirements: plannen en bouwplaats | `requirements_context`, `requirements_project_set`, `site_object_set`, `site_settings_set`, `site_object_remove`, `plan_library`, `plan_create`, `plan_read`, `plan_component_set`, `plan_questions`, `plan_answer`, `plan_status_set`, `plan_recompose` |
+| Requirements: bestek | `specification_outline`, `specification_counts_apply`, `specification_export_markdown`, `specification_writer_status`, `specification_clauses`, `specification_clause_set`, `specification_product_set`, `specification_proposals_apply` |
+| Requirements: oppervlakte | `areas_create`, `areas_read`, `areas_import`, `areas_space_set`, `areas_storey_set`, `areas_status_set` |
+| Requirements: programma van eisen | `program_templates`, `program_create`, `program_read`, `program_requirement_set`, `program_quality_set`, `program_remove`, `program_settings_set`, `program_status_set` |
+| Requirements: Bbl-toets | `bbl_create`, `bbl_read`, `bbl_space_set`, `bbl_status_set` |
+| Requirements: normpakketten | `norms_list`, `norms_set`, `norms_import` |
+| Requirements: energie | `energy_create`, `energy_read`, `energy_set`, `energy_calculate`, `energy_zones_from_areas` |
+| Requirements: opleverdossier | `handover_create`, `handover_read`, `handover_item_set`, `handover_recompose`, `handover_status_set` |
+| Requirements: quickscans | `quickscan_create`, `quickscan_read`, `quickscan_area_set`, `quickscan_fetch`, `quickscan_status_set`, `nitrogen_item_set`, `nitrogen_item_remove`, `nitrogen_settings_set`, `nitrogen_catalog`, `nitrogen_input_export`, `archaeology_disturbance_set`, `archaeology_rule_set`, `ecology_work_set`, `soil_work_set`, `oo_work_set` |
+| Requirements: rapporttemplates | `requirements_templates_list`, `requirements_template_apply` |
+
+De tools van Requirements draaien alleen in de app, niet in de rekendienst (ze hebben de
+kern, het IFC-model en de kaartdiensten nodig). Hun REST-routes beginnen met
+`/api/v1/requirements` (zie [api.md](api.md#routes)).
 
 `id` is een blad-id uit `project_get` of `sheets_list`. Elke wijziging van het
 project loopt via de bestaande acties van de projectstore: ze staat in de

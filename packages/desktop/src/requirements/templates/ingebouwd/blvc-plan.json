@@ -1,0 +1,19 @@
+{
+  "formaat": 1,
+  "id": "blvc-plan",
+  "groep": "uitvoering",
+  "land": "NL",
+  "naam": {
+    "nl": "BLVC-plan",
+    "en": "BLVC plan (access, liveability, safety, communication)",
+    "lt": "BLVC planas (pasiekiamumas, gyvenamoji aplinka, sauga, komunikacija)"
+  },
+  "uitleg": {
+    "nl": "Een plan voor bereikbaarheid, leefbaarheid, veiligheid en communicatie tijdens de bouw, met risicomatrix en bouwveiligheidsplan, samengesteld uit de bibliotheek met de vragen en de bouwplaats.",
+    "en": "A plan for access, liveability, safety and communication during construction, with risk matrix and construction safety plan, composed from the library with its questions and the site layout.",
+    "lt": "Pasiekiamumo, gyvenamosios aplinkos, saugos ir komunikacijos statybų metu planas su rizikos matrica ir statybos saugos planu, sudarytas iš bibliotekos su klausimais ir statybvietės išdėstymu."
+  },
+  "bladen": [
+    { "soort": "plan", "bibliotheek": "blvc" }
+  ]
+}

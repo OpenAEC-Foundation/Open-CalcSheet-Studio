@@ -144,7 +144,8 @@
     "start": "Aan de slag",
     "extensions": "Uitbreidingen",
     "marimo": "Marimo",
-    "vergelijken": "Vergelijken"
+    "vergelijken": "Vergelijken",
+    "addReport": "Rapport toevoegen"
   },
   "insert": {
     "elements": "Elementen",

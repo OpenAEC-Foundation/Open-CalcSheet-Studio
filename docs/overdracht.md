@@ -87,6 +87,7 @@ Status in de catalogus: *gereed* (gecalibreerd op referentiebladen), *controlere
 | Algemeen | Ligger (hout of staal: twee tot vier steunpunten of een uitkraging, overstekken, inklemming, gerberscharnieren; tot zes lasten; omhullende, kip, doorbuiging); Spanningen in een doorsnede (mechanica, geen normtoets: I of H, rechthoek, rond, buis, koker, T, U; spanningsveld, neutrale lijn, σ en τ langs de assen, vergelijkingsspanning) |
 | Hout | Balklaag (houten vloerbalken: enkelvoudige ligger, overstek, twee velden, raveelbalk; vijf belastinggevallen, omhullende M- en V-lijn, trillingen, oplegdruk, kip) |
 | Beton | Tweepaalspoer (staafwerkmodel; knopen, trekband, splijtkrachten, verankering, scheurwijdte, detaillering; tekening met de gekozen staven) |
+| Staal | Kolomvoetplaat (drukpunt en trekpunt, ankers buiten de flenzen); Kopplaatverbinding ligger-kolom (momentweerstand met de componentenmethode); Liggeraansluiting op dwarskracht (korte kopplaat of dubbele hoekstalen); Geboute trekverbinding (strip of hoekstaal aan een schetsplaat: boutgroep, doorsnede, blokafscheuring); Hoeklassen (richtingsmethode en vereenvoudigde methode) |
 | Bibliotheek | Rekentaal-demo |
 
 Een **spreadsheet-blad** is een werkmap (XLSX) als blad in het project, op de
@@ -106,6 +107,8 @@ gewone API-aanroepen sluiten een open cel: de bewaartimer gebruikt daarom
 `check-spreadsheet.mjs` legt de uitkomst naast de getekende afbeeldingen. Het raster
 volgt de losse uitdraai (`MATEN.bladen`); in het rapport is de bladspiegel anders.
 
+De staalverbindingen en hun vergelijking met gepubliceerde rekenvoorbeelden staan in
+[staalverbindingen.md](staalverbindingen.md).
 De toetsing van de balklaag staat in [balklaag-toetsing.md](balklaag-toetsing.md),
 de bewuste splitspunten tussen referentie-uitwerking en norm in
 [afwijkingen-referentie.md](afwijkingen-referentie.md). Toepassingsgebied en toetsset

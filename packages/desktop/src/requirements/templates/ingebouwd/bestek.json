@@ -1,0 +1,18 @@
+{
+  "formaat": 1,
+  "id": "bestek",
+  "groep": "gebouw",
+  "naam": {
+    "nl": "Bestek",
+    "en": "Specification",
+    "lt": "Techninė specifikacija"
+  },
+  "uitleg": {
+    "nl": "Een bestek uit de bibliotheek met bestekparagrafen, met nummering, staat van hoeveelheden en de bestekschrijver. Het model en de projectgegevens bepalen welke paragrafen gelden.",
+    "en": "A specification from the library of specification clauses, with numbering, bill of quantities and the specification writer. The model and the project data decide which clauses apply.",
+    "lt": "Techninė specifikacija iš skyrių bibliotekos su numeracija, kiekių žiniaraščiu ir specifikacijos rašykle. Modelis ir projekto duomenys nulemia, kurie skyriai taikomi."
+  },
+  "bladen": [
+    { "soort": "plan", "bibliotheek": "bestek" }
+  ]
+}

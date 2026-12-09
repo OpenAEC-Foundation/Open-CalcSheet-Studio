@@ -1,0 +1,19 @@
+{
+  "formaat": 1,
+  "id": "stikstof-nieuwbouw",
+  "groep": "omgeving",
+  "land": "NL",
+  "naam": {
+    "nl": "Stikstof-quickscan, nieuwbouw klein tot middelgroot",
+    "en": "Nitrogen quick scan, small to medium new build",
+    "lt": "Azoto greitoji patikra, maža ar vidutinė nauja statyba"
+  },
+  "uitleg": {
+    "nl": "Materieel en transport volgens het sjabloon nieuwbouw: grondgebonden woningen of een klein gebouw, circa tien woningen of 1.500 m² BVO, bouwtijd ongeveer een jaar. Het sjabloon is een schatting; vervang het door de planning van de aannemer.",
+    "en": "Equipment and transport from the new-build template: houses or a small building, about ten dwellings or 1,500 m² gross floor area, about one year of construction. The template is an estimate; replace it with the contractor's planning.",
+    "lt": "Technika ir transportas pagal naujos statybos šabloną: individualūs namai ar nedidelis pastatas, apie dešimt būstų arba 1 500 m² bendrojo ploto, statyba apie metus. Šablonas yra įvertis; pakeiskite jį rangovo planu."
+  },
+  "bladen": [
+    { "soort": "quickscan", "thema": "stikstof", "sjabloon": "nieuwbouw" }
+  ]
+}

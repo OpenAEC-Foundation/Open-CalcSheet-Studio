@@ -1,0 +1,18 @@
+{
+  "formaat": 1,
+  "id": "pve-leeg",
+  "groep": "gebouw",
+  "naam": {
+    "nl": "Programma van eisen",
+    "en": "Programme of requirements",
+    "lt": "Reikalavimų programa"
+  },
+  "uitleg": {
+    "nl": "Een leeg programma: eisen per ruimtesoort en algemene eisen, getoetst aan een oppervlakteberekening. Een sjabloon kiest u later in het blad.",
+    "en": "An empty programme: requirements per space type and general requirements, checked against a floor area calculation. You can pick a template in the sheet later.",
+    "lt": "Tuščia programa: reikalavimai pagal patalpų tipą ir bendrieji reikalavimai, tikrinami pagal plotų skaičiavimą. Šabloną galima pasirinkti vėliau lape."
+  },
+  "bladen": [
+    { "soort": "pve" }
+  ]
+}

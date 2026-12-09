@@ -1,0 +1,18 @@
+## Vrije staafafstand
+'<small>NEN-EN 1992-1-1 8.2(2)</small>
+'Vrije breedte binnen de beugels, één laag met gelijke staafdiameters.
+b_i = 240 mm
+n_s = 5
+φ_s = 20 mm
+d_g = 16 mm
+#if min(n_s - 1; φ_s/mm; d_g/mm; b_i/mm - n_s*φ_s/mm) > 0
+#if n_s ≤ floor(n_s)
+'Aanbevolen coëfficiënten 1 en 5 mm. De vereiste afstand staat naast de beschikbare afstand.
+a_vrij = (b_i - n_s*φ_s)/(n_s - 1) to mm
+a_min = max(φ_s; d_g + 5 mm; 20 mm) to mm
+#else
+'De invoer geeft geen bruikbare staafverdeling.
+#end if
+#else
+'De invoer geeft geen bruikbare staafverdeling.
+#end if

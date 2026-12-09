@@ -1,0 +1,160 @@
+/* De bibliotheek Rapporttemplates in het projectpaneel. Opbouw en vak komen van de Library
+   (components/calc/LibrarySectie.css); hier alleen wat een template anders heeft. Kleuren
+   en maten uit de Blueprint-tokens. */
+
+/* Boven de Library: samen nemen ze nooit het hele paneel, zodat de bladen in beeld blijven. */
+.rt-sectie.open {
+  max-height: 35%;
+}
+
+.rt-sectie .pb-rij:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.rt-fout {
+  color: var(--theme-accent-tint);
+}
+
+/* ─── Het vak naast het paneel ────────────────────────────────────────── */
+
+.rt-vak-inhoud {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 12px 12px;
+  scrollbar-width: thin;
+}
+
+.rt-vak-naam {
+  margin: 0 0 6px;
+  font-size: var(--oa-size-panel-heading);
+  font-weight: 600;
+  color: var(--theme-text);
+}
+
+.rt-vak-uitleg,
+.rt-vak-noot,
+.rt-vak-kopje {
+  margin: 0 0 8px;
+  line-height: 1.45;
+}
+
+.rt-vak-noot,
+.rt-vak-kopje {
+  font-size: var(--oa-size-label);
+  color: var(--theme-text-secondary);
+}
+
+.rt-vak-kopje {
+  margin-bottom: 4px;
+}
+
+.rt-vak-bladen {
+  margin: 0 0 10px;
+  padding-left: 20px;
+  line-height: 1.5;
+}
+
+.rt-vak-melding {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--theme-border);
+  border-radius: var(--oa-radius-small);
+  background: var(--theme-bg-lighter);
+  font-size: var(--oa-size-label);
+  line-height: 1.4;
+}
+
+.rt-vak-melding.fout {
+  border-color: var(--theme-accent);
+  color: var(--theme-accent-tint);
+}
+
+.rt-naam {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+  font-size: var(--oa-size-label);
+  color: var(--theme-text-secondary);
+}
+
+.rt-naam input {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--theme-border);
+  border-radius: var(--oa-radius-small);
+  background: var(--oa-field);
+  color: var(--theme-text);
+  font: inherit;
+  font-size: var(--oa-size-body);
+}
+
+.rt-naam input:focus {
+  outline: none;
+  border-color: var(--oa-focus);
+}
+
+/* In Blad toevoegen: de tegels van een template hebben geen beeld. */
+.mk-tegel.rt-tegel .mk-onder {
+  margin-top: auto;
+}
+
+/* Rapport toevoegen: het gekozen rapport boven de tegels, en de merkjes land en concept. */
+.rt-keus {
+  margin: 4px 0 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--theme-border);
+  border-left: 3px solid var(--theme-accent);
+  border-radius: var(--oa-radius-small);
+  font-size: 12px;
+}
+
+.rt-keus p {
+  margin: 4px 0 0;
+}
+
+.rt-keus-bladen {
+  opacity: 0.8;
+}
+
+.rt-merk {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 5px;
+  border: 1px solid var(--theme-border);
+  border-radius: 8px;
+  font-size: 10px;
+  line-height: 15px;
+  white-space: nowrap;
+}
+
+.rt-merk.rt-concept {
+  border-color: var(--theme-accent);
+  color: var(--theme-accent);
+}
+
+.mk-land {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+.mk-land select {
+  padding: 3px 6px;
+  border: 1px solid var(--theme-dialog-input-border);
+  background: var(--theme-dialog-content-bg);
+  color: var(--theme-dialog-content-text);
+  font: inherit;
+  border-radius: 2px;
+}
+
+.mk-als-rapport {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}

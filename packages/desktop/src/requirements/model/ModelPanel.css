@@ -1,0 +1,41 @@
+.bpl-paneel { display: flex; height: 100%; min-height: 0; color: var(--theme-text); background: var(--theme-bg); }
+.bpl-beeld { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bpl-balk { display: flex; gap: 6px; align-items: center; padding: 6px 8px; border-bottom: 1px solid var(--theme-border); flex-wrap: wrap; font-size: 12px; }
+.bpl-balk button, .bpl-zij button { font: inherit; font-size: 12px; padding: 4px 9px; border: 1px solid var(--theme-border); background: var(--theme-bg); color: var(--theme-text); border-radius: 3px; cursor: pointer; }
+.bpl-balk button.actief, .bpl-palet button.actief { border-color: var(--theme-accent); background: color-mix(in srgb, var(--theme-accent) 14%, transparent); }
+.bpl-zij button.primair { border-color: var(--theme-accent); background: var(--theme-accent); color: #fff; }
+.bpl-hint { color: var(--theme-text-secondary); display: inline-flex; gap: 6px; align-items: center; }
+.bpl-3d { flex: 1; min-height: 0; position: relative; }
+.bpl-3d .bpl-canvas { width: 100%; height: 100%; display: block; }
+.bpl-2d { flex: 1; min-height: 0; overflow: auto; display: flex; align-items: center; justify-content: center; background: #f4f6f8; }
+.bpl-zij { width: 330px; flex-shrink: 0; overflow-y: auto; border-left: 1px solid var(--theme-border); padding: 8px 12px 24px; font-size: 12px; }
+.bpl-zij section { padding: 8px 0 12px; border-bottom: 1px solid var(--theme-border); }
+.bpl-zij h3 { margin: 0 0 8px; font-size: 13px; }
+.bpl-uitleg, .bpl-bron, .bpl-bestand { color: var(--theme-text-secondary); margin: 4px 0 8px; line-height: 1.4; }
+.bpl-bron { font-size: 11px; font-style: italic; }
+.bpl-knoppen { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.bpl-veld { display: grid; gap: 3px; margin: 6px 0; }
+.bpl-veld span { color: var(--theme-text-secondary); }
+.bpl-veld input { font: inherit; padding: 4px 6px; border: 1px solid var(--theme-border); border-radius: 3px; background: var(--theme-bg); color: var(--theme-text); min-width: 0; }
+.bpl-rij { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.bpl-feiten { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; margin: 6px 0; }
+.bpl-feiten dt { color: var(--theme-text-secondary); }
+.bpl-feiten dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.bpl-palet { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.bpl-palet button { display: flex; align-items: center; gap: 6px; text-align: left; }
+.bpl-kleur { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex-shrink: 0; border: 1px solid rgba(0, 0, 0, 0.2); }
+.bpl-lijst { list-style: none; padding: 0; margin: 8px 0 0; }
+.bpl-lijst li { display: flex; gap: 6px; align-items: center; padding: 3px 4px; cursor: pointer; border-radius: 3px; }
+.bpl-lijst li.gekozen { background: color-mix(in srgb, var(--theme-accent) 16%, transparent); }
+.bpl-meldingen { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 4px; }
+.bpl-meldingen li { padding: 5px 7px; border-left: 3px solid #90a4ae; background: color-mix(in srgb, #90a4ae 10%, transparent); line-height: 1.35; cursor: default; }
+.bpl-meldingen li.waarschuwing { border-color: #f9a825; background: color-mix(in srgb, #f9a825 12%, transparent); }
+.bpl-meldingen li.fout { border-color: #d32f2f; background: color-mix(in srgb, #d32f2f 10%, transparent); }
+.bpl-melding.fout { color: #c62828; }
+.bpl-zij select { font: inherit; padding: 4px 6px; border: 1px solid var(--theme-border); border-radius: 3px; background: var(--theme-bg); color: var(--theme-text); min-width: 0; }
+.bpl-legenda { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 3px; }
+.bpl-legenda li { display: flex; gap: 6px; align-items: center; }
+.bpl-legenda small { margin-left: auto; color: var(--theme-text-secondary); font-variant-numeric: tabular-nums; }
+.bpl-ruimte { margin: 8px 0; padding: 6px 8px; border: 1px solid var(--theme-border); border-radius: 3px; line-height: 1.4; }
+.bpl-ruimte p { margin: 4px 0; }
+.bpl-ruimte ul { margin: 4px 0 0; padding-left: 16px; color: var(--theme-text-secondary); }

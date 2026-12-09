@@ -1,0 +1,19 @@
+{
+  "formaat": 1,
+  "id": "oo",
+  "groep": "omgeving",
+  "land": "NL",
+  "naam": {
+    "nl": "Quickscan ontplofbare oorlogsresten",
+    "en": "Unexploded ordnance quick scan",
+    "lt": "Nesprogusių karo sprogmenų greitoji patikra"
+  },
+  "uitleg": {
+    "nl": "Of het werkgebied in gebied ligt dat de gemeente op haar open kaart als verdacht aanmerkt, en of de werkdiepte de verdachte laag bereikt. Zonder open kaart is de uitkomst onbekend, niet vrij.",
+    "en": "Whether the work area lies in an area the municipality marks as suspect on its open map, and whether the work depth reaches the suspect layer. Without an open map the outcome is unknown, not clear.",
+    "lt": "Ar darbų zona yra teritorijoje, kurią savivaldybė atvirame žemėlapyje žymi kaip įtartiną, ir ar darbų gylis pasiekia įtartiną sluoksnį. Be atviro žemėlapio rezultatas nežinomas, o ne švarus."
+  },
+  "bladen": [
+    { "soort": "quickscan", "thema": "oo" }
+  ]
+}

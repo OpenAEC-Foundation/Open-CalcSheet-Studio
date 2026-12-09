@@ -1,0 +1,18 @@
+{
+  "formaat": 1,
+  "id": "pve-kantoor",
+  "groep": "gebouw",
+  "naam": {
+    "nl": "Programma van eisen, kantoor",
+    "en": "Programme of requirements, office",
+    "lt": "Reikalavimų programa, biuras"
+  },
+  "uitleg": {
+    "nl": "Begint met het sjabloon kantoor: werkplekken, overlegruimten, pantry, kantine en ondersteunende ruimten. De getallen zijn voorbeeldwaarden, geen normwaarden.",
+    "en": "Starts from the office template: workplaces, meeting rooms, pantry, canteen and support spaces. The figures are examples, not standard values.",
+    "lt": "Pradedama nuo biuro šablono: darbo vietos, pasitarimų patalpos, virtuvėlė, valgykla ir pagalbinės patalpos. Skaičiai yra pavyzdiniai, ne normų reikšmės."
+  },
+  "bladen": [
+    { "soort": "pve", "sjabloon": "kantoor" }
+  ]
+}

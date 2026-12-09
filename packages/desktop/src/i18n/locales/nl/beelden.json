@@ -670,6 +670,22 @@
     "huisstijlBron": {
       "bureau": "Bureau",
       "openaec": "OpenAEC"
-    }
+    },
+    "plek": "Plaats in het model",
+    "plekAlt": "Het model, met de elementen van dit blad gekleurd",
+    "aanzichtAlt": "Aanzicht {{naam}} van het model",
+    "aanzichtSoort": {
+      "3d": "3D",
+      "plattegrond": "Plattegrond",
+      "voor": "Vooraanzicht",
+      "achter": "Achteraanzicht",
+      "links": "Linkerzijaanzicht",
+      "rechts": "Rechterzijaanzicht"
+    },
+    "plekMeer": "en nog {{aantal}}",
+    "aanzichtZonderNaam": "@aanzicht: noem de naam van een aanzicht uit het scherm Model.",
+    "aanzichtGeenModel": "Aanzicht {{naam}}: er is geen model aan het project gekoppeld.",
+    "aanzichtOnbekend": "Aanzicht {{naam}} bestaat niet. Bewaar het in het scherm Model, of pas de naam aan.",
+    "aanzichtMislukt": "Aanzicht {{naam}} kon niet getekend worden."
   }
 }

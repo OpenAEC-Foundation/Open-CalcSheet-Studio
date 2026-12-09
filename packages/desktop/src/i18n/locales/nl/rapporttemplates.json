@@ -1,0 +1,93 @@
+{
+  "titel": "Rapporttemplates",
+  "uitleg": "Begin een blad of rapport van Requirements uit een template: één blad met een voorinstelling, of meer bladen in één keer",
+  "groep": {
+    "rapporten": "Rapporten",
+    "gebouw": "Gebouw en ontwerp",
+    "regelgeving": "Regelgeving",
+    "omgeving": "Omgeving",
+    "uitvoering": "Uitvoering",
+    "energie": "Energie",
+    "oplevering": "Oplevering",
+    "eigen": "Eigen",
+    "project": "Project"
+  },
+  "groepOnder": {
+    "rapporten": "meer bladen in één keer",
+    "gebouw": "oppervlakte, eisen, bestek",
+    "regelgeving": "Bbl",
+    "omgeving": "quickscans",
+    "uitvoering": "plannen",
+    "energie": "BENG",
+    "oplevering": "dossier",
+    "eigen": "van uw bureau",
+    "project": "schermen van Requirements"
+  },
+  "aantalBladen_one": "{{count}} blad",
+  "aantalBladen_other": "{{count}} bladen",
+  "soort": {
+    "oppervlakte": "Oppervlakteberekening",
+    "pve": "Programma van eisen",
+    "bbl": "Bbl-toets op ruimten",
+    "plan": "Plan",
+    "energie": "Energie (BENG)",
+    "oplevering": "Opleverdossier",
+    "quickscan": "Quickscan",
+    "rekenblad": "Rekenblad"
+  },
+  "plan": {
+    "blvc": "BLVC-plan",
+    "vg": "V&G-plan",
+    "bestek": "Bestek"
+  },
+  "thema": {
+    "stikstof": "Stikstof-quickscan",
+    "archeologie": "Archeologische toets",
+    "oo": "Quickscan ontplofbare oorlogsresten",
+    "bodem": "Bodem-quickscan",
+    "ecologie": "Ecologische quickscan"
+  },
+  "metSjabloon": "sjabloon {{sjabloon}}",
+  "eigenInhoud": "eigen inhoud",
+  "maaktBladen": "Maakt deze bladen, achteraan in het project:",
+  "toevoegen": "Toevoegen",
+  "toevoegenUitleg": "Zet de bladen achteraan in het project, als één stap die u met ongedaan maken terugdraait",
+  "bezig": "Bezig…",
+  "fout": "Dit template kon niet worden toegepast: {{fout}}",
+  "sluiten": "Sluiten",
+  "naam": "Naam",
+  "hernoemen": "Hernoemen",
+  "verwijderen": "Verwijderen",
+  "verwijderVraag": "Template \"{{naam}}\" verwijderen? Bladen die ermee zijn gemaakt, blijven staan.",
+  "exporteren": "Exporteren…",
+  "exporterenUitleg": "Schrijf dit template weg als JSON-bestand, om te delen met een collega of een ander bureau",
+  "importeren": "Templates importeren…",
+  "importerenUitleg": "Lees rapporttemplates uit een JSON-bestand in; ze komen onder Eigen",
+  "geimporteerd_one": "{{count}} template geïmporteerd.",
+  "geimporteerd_other": "{{count}} templates geïmporteerd.",
+  "importFout": "Niet geïmporteerd: {{fout}}",
+  "bestandFout": "Het bestand kon niet worden gelezen of geschreven: {{fout}}",
+  "filter": "Rapporttemplates (JSON)",
+  "dialoogOpenen": "Rapporttemplates importeren",
+  "dialoogBewaren": "Rapporttemplate exporteren",
+  "bewaarRapport": "Rapport bewaren als template",
+  "bewaarRapportUitleg": "Bewaar alle Requirements-bladen van dit project, in hun volgorde, als één eigen template",
+  "bewaard": "Bewaard als eigen template. Geef het hier een naam.",
+  "geenEigen": "Nog geen eigen templates. Bewaar een open blad met Bewaar als template in zijn lint, of het hele rapport hieronder.",
+  "eigenUitleg": "Een eigen template bewaart de inhoud van de bladen zonder vaststelling en revisies; bij een quickscan alleen de invoer over het werk, niet het werkgebied.",
+  "model": "Model en bouwplaats",
+  "modelUitleg": "Het IFC-model van het bouwwerk en de inrichting van de bouwplaats, voor het hele project",
+  "normpakketten": "Normpakketten",
+  "normpakkettenUitleg": "Kies per onderwerp het normpakket voor dit project en lees eigen pakketten in",
+  "lint": {
+    "groep": "Template",
+    "bewaar": "Bewaar als template",
+    "bewaarUitleg": "Bewaar dit blad als eigen rapporttemplate; het staat daarna in de bibliotheek Rapporttemplates onder Eigen"
+  },
+  "kiezer": {
+    "kop": "Rapporten",
+    "uitleg": "Een rapport zet één blad of meer bladen tegelijk in het project. Elk blad kunt u daarna invullen, bekijken en afdrukken zoals elk ander blad."
+  },
+  "concept": "concept",
+  "conceptUitleg": "Concept: de opzet staat, de inhoud is nog niet nagekeken. Controleer de uitgangspunten zelf."
+}

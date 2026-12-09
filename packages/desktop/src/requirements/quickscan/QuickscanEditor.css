@@ -1,0 +1,111 @@
+.qs-kopregel { display: flex; gap: 8px; align-items: center; margin: 6px 0 4px; font-size: 13px; }
+.qs-oordeel { display: inline-block; font-size: 11px; font-weight: 600; padding: 0 7px; border: 1.5px solid; border-radius: 9px; white-space: nowrap; background: var(--theme-bg); }
+.qs-editor .qs-hoofdknop { border-color: var(--theme-accent); background: color-mix(in srgb, var(--theme-accent) 14%, transparent); font-weight: 600; }
+.qs-conclusie { border-left: 4px solid; padding: 6px 12px; margin: 6px 0 10px; background: color-mix(in srgb, var(--theme-border) 15%, transparent); }
+.qs-conclusie h3 { margin: 0 0 4px !important; }
+.qs-conclusie p { margin: 4px 0; line-height: 1.45; }
+.qs-lijst { margin: 4px 0 10px; padding-left: 18px; line-height: 1.45; }
+.qs-toelichting { width: 100%; min-height: 70px; box-sizing: border-box; font: inherit; font-size: 12px; color: var(--theme-text); background: var(--theme-bg); border: 1px solid var(--theme-border); border-radius: 3px; padding: 6px; }
+.qs-details { margin: 12px 0; }
+.qs-details summary { cursor: pointer; color: var(--theme-text-secondary); }
+.qs-details dl, .qs-kader { margin: 6px 0; display: grid; gap: 6px; }
+.qs-details dt, .qs-kader dt { font-weight: 600; font-size: 12px; }
+.qs-details dd, .qs-kader dd { margin: 0 0 0 12px; font-size: 12px; color: var(--theme-text-secondary); line-height: 1.4; }
+.qs-tabel td { vertical-align: top !important; }
+.qs-tabel td.getal small { display: block; color: var(--theme-text-secondary); font-size: 10px; }
+.qs-tabel small.opp-reden { display: block; }
+.qs-invoer td input, .qs-invoer td select { width: 100%; box-sizing: border-box; }
+.qs-invoer td.getal input { width: 70px; }
+.qs-invoer tr.qs-onbekend td:first-child { border-left: 3px solid #f9a825; }
+.qs-rij { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 6px 0; }
+.qs-rij label { display: flex; gap: 5px; align-items: center; font-size: 12px; }
+.qs-rij input[type="number"] { width: 70px; }
+.qs-instellingen { padding: 6px 8px; border: 1px solid var(--theme-border); border-radius: 3px; }
+.qs-breed { display: flex; gap: 6px; align-items: center; margin: 6px 0; font-size: 12px; }
+.qs-breed input { flex: 1; max-width: 420px; }
+.qs-werkgebied { display: grid; gap: 10px; grid-template-columns: minmax(260px, 1fr) minmax(320px, 1.4fr); align-items: start; }
+@media (max-width: 900px) { .qs-werkgebied { grid-template-columns: 1fr; } }
+.qs-mislukt { color: #c62828; }
+.qs-url { font-size: 10px; color: var(--theme-text-secondary); word-break: break-all; max-width: 320px; }
+.qs-kaart { margin: 6px 0 12px; max-width: 820px; }
+.qs-kaart svg { display: block; width: 100%; aspect-ratio: 4 / 3; border: 1px solid var(--theme-border); background: #eef0ee; }
+.qs-kaart figcaption { font-size: 11px; color: var(--theme-text-secondary); margin-top: 3px; }
+
+/* Op papier */
+.qs-papier-conclusie { border-left: 2mm solid; padding: 2mm 4mm; margin: 2mm 0 4mm; background: #f5f5f5; break-inside: avoid; }
+.qs-papier-conclusie h3 { margin: 0 0 1.5mm; font-size: 11pt; }
+.qs-papier-conclusie p { margin: 1mm 0; }
+.qs-papier-kaart { break-inside: avoid; margin: 2mm 0 4mm; }
+.qs-papier-kaart svg { width: 100%; aspect-ratio: 4 / 3; border: 0.3mm solid #999; display: block; }
+.qs-papier-kaart figcaption { font-size: 8pt; color: #555; margin-top: 1mm; }
+.qs-papier-lijst { margin: 1mm 0 3mm; padding-left: 5mm; }
+.qs-papier-lijst li { margin: 0.6mm 0; }
+.qs-papier-kader dt { font-weight: 600; }
+.qs-papier-kader dd { margin: 0 0 1.5mm 4mm; }
+.qs-papier-klein { font-size: 7.5pt; color: #555; }
+
+/* Archeologische toets */
+.qs-klein { font-size: 11px !important; padding: 1px 7px !important; font-weight: normal; }
+.qs-eigenregel { margin: 4px 0 0; font-size: 11px; }
+.qs-eigenregel.aan { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding: 4px 6px; border: 1px solid color-mix(in srgb, var(--theme-accent) 55%, transparent); border-radius: 3px; }
+.qs-eigenregel.aan label { display: flex; gap: 4px; align-items: center; }
+.qs-eigenregel.aan input:not([type="checkbox"]) { width: 60px; }
+.qs-eigenregel.aan .qs-eigen-toelichting { flex: 1; min-width: 180px; width: auto !important; }
+.qs-citaten { margin: 3px 0; font-size: 11px; }
+.qs-citaten summary { cursor: pointer; color: var(--theme-text-secondary); }
+.qs-citaten blockquote { margin: 3px 0 3px 4px; padding-left: 6px; border-left: 2px solid var(--theme-border); color: var(--theme-text-secondary); }
+.qs-regel { display: block; }
+.qs-papier-regel { margin: 2mm 0; break-inside: avoid; }
+.qs-papier-regel p { margin: 0.5mm 0; }
+.qs-papier-regel blockquote { margin: 1mm 0 1mm 2mm; padding-left: 2mm; border-left: 0.5mm solid #bbb; color: #444; font-size: 8pt; }
+
+/* Een gekleurde stip voor de status van een deel van het werkgebied (quickscan OO). */
+.qs-stip {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+/* De maandbalk van de ecologische quickscan: kwetsbaar, botsing met de uitvoering, onderzoek. */
+.qs-maanden {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.qs-maanden span {
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+  border-radius: 2px;
+  background: var(--theme-bg-lighter, #eee);
+  color: var(--theme-text-secondary, #666);
+}
+
+.qs-maanden span.kwetsbaar,
+.qs-maanden-legenda.kwetsbaar {
+  background: #fde3c0;
+}
+
+.qs-maanden span.botsing,
+.qs-maanden-legenda.botsing {
+  background: #e3312d;
+  color: #fff;
+}
+
+.qs-maanden span.onderzoek,
+.qs-maanden-legenda.onderzoek {
+  box-shadow: inset 0 -3px 0 #1565c0;
+}
+
+.qs-maanden-legenda {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  vertical-align: middle;
+  margin-left: 6px;
+}

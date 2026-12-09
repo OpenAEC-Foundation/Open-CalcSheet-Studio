@@ -14,7 +14,7 @@
  * Wat niet meegaat en waarom staat in NIET_GEDEELD; scripts/check-rekendienst.mjs
  * controleert dat elke tool van de app in een van beide lijsten staat.
  */
-import { MCP_TOOLS } from "../tools.ts";
+import { MCP_TOOLS, REQUIREMENTS_TOOLS } from "../tools.ts";
 import { McpFout, type McpContext, type McpOmgeving, type McpToolDef } from "../contracts.ts";
 import { rekentaalIncludes } from "../../templates/rekentaal-includes.ts";
 import { LEZEN, NIEUW, alsTekst, fout, melding, objectSchema, ok, tekstOfGetal } from "../tools/hulp.ts";
@@ -49,6 +49,9 @@ export const NIET_GEDEELD: Readonly<Record<string, string>> = {
   settings_get: "de instellingen van de desktop-app",
   settings_set: "de instellingen van de desktop-app",
   report_update_bureau: "het bureauprofiel staat in de instellingen van de desktop-app",
+  // De extensie Requirements (docs/requirements.md): de Rust-kern als WebAssembly, het
+  // gelezen IFC-model en de open kaartdiensten horen bij de app; de dienst heeft ze niet.
+  ...Object.fromEntries(REQUIREMENTS_TOOLS.map((t) => [t.name, "de extensie Requirements draait alleen in de app (kern, IFC-model, kaartdiensten)"])),
 };
 
 /** Wat de tools van de dienst van de dienst zelf nodig hebben. */
