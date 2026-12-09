@@ -215,7 +215,7 @@
   },
   {
     "name": "calcsheet_sheets_list",
-    "description": "List the sheets of the project in order (id, name, kind calculation/pdf/spreadsheet/markdown/graph/drawing/jupyter/marimo, module, active, UC and verdict when known). UC is reported for sheets evaluated through this API with their current input; pass evaluate=true to compute every sheet now.",
+    "description": "List the sheets of the project in order (id, name, kind calculation/pdf/spreadsheet/markdown/graph/drawing/jupyter/marimo/requirements, module, active, UC and verdict when known). UC is reported for sheets evaluated through this API with their current input; pass evaluate=true to compute every sheet now.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -655,6 +655,276 @@
       ],
       "additionalProperties": false
     }
+  },
+  {
+    "name": "calcsheet_requirements_add",
+    "description": "Add a requirements sheet to the project and open it: a list of requirements (from a brief, a specification or a code), each tied to a result of a calculation sheet. Fill it with requirement_add or requirements_set; requirements_get gives the verdict per requirement.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name of the sheet. Default: Requirements."
+        }
+      },
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_requirements_get",
+    "description": "Read a requirements sheet: every requirement with the sheet and result it is checked against, the current value from that sheet (in valueUnit) and the verdict (met, notMet, notChecked, open; reason says why a requirement is open or not checked), plus the verdict and counts of the whole list. The verdicts follow the calculation sheets as they are now.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Sheet id. Default: the sheet that is open in the app."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_requirements_for_sheet",
+    "description": "List the requirements, from all requirements sheets of the project, that a calculation sheet proves, each with its verdict.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Sheet id. Default: the sheet that is open in the app."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_requirement_add",
+    "description": "Add one requirement to a requirements sheet. Link it with sheetId and result (a name from the sheet, or UC) and give comparison and limit; or use comparison passes to take the sheet's own verdict. Fields left out stay empty and the requirement stays open. Returns the list with the verdicts.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id (from project_get or sheets_list)."
+        },
+        "code": {
+          "type": "string",
+          "description": "The number of the requirement as its source names it, e.g. E-012 or 4.3.2."
+        },
+        "text": {
+          "type": "string",
+          "description": "The requirement in words."
+        },
+        "source": {
+          "type": "string",
+          "description": "Where the requirement comes from: document and clause."
+        },
+        "sheetId": {
+          "type": "string",
+          "description": "Id of the calculation sheet that proves the requirement (from sheets_list). Empty: not linked yet."
+        },
+        "result": {
+          "type": "string",
+          "description": "Name of the result in that sheet (a name from the calculation text, see the values of sheet_evaluate), or UC for the governing unity check. Not used with comparison passes."
+        },
+        "comparison": {
+          "type": "string",
+          "enum": [
+            "<=",
+            ">=",
+            "=",
+            "passes"
+          ],
+          "description": "<=, >= or = against limit, or passes: the sheet's own verdict."
+        },
+        "limit": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "description": "The limit as a number, in unit. Not used with comparison passes."
+        },
+        "unit": {
+          "type": "string",
+          "description": "Unit of the limit, e.g. kN, mm, kN m or N/mm^2. The value from the sheet is converted to it. Empty: the limit is in the unit the sheet gives the result in (valueUnit in requirements_get)."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_requirement_update",
+    "description": "Change fields of one requirement; fields left out keep their value. Returns the list with the verdicts.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id (from project_get or sheets_list)."
+        },
+        "requirementId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Id of the requirement within its list (from requirements_get)."
+        },
+        "code": {
+          "type": "string",
+          "description": "The number of the requirement as its source names it, e.g. E-012 or 4.3.2."
+        },
+        "text": {
+          "type": "string",
+          "description": "The requirement in words."
+        },
+        "source": {
+          "type": "string",
+          "description": "Where the requirement comes from: document and clause."
+        },
+        "sheetId": {
+          "type": "string",
+          "description": "Id of the calculation sheet that proves the requirement (from sheets_list). Empty: not linked yet."
+        },
+        "result": {
+          "type": "string",
+          "description": "Name of the result in that sheet (a name from the calculation text, see the values of sheet_evaluate), or UC for the governing unity check. Not used with comparison passes."
+        },
+        "comparison": {
+          "type": "string",
+          "enum": [
+            "<=",
+            ">=",
+            "=",
+            "passes"
+          ],
+          "description": "<=, >= or = against limit, or passes: the sheet's own verdict."
+        },
+        "limit": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "description": "The limit as a number, in unit. Not used with comparison passes."
+        },
+        "unit": {
+          "type": "string",
+          "description": "Unit of the limit, e.g. kN, mm, kN m or N/mm^2. The value from the sheet is converted to it. Empty: the limit is in the unit the sheet gives the result in (valueUnit in requirements_get)."
+        }
+      },
+      "required": [
+        "id",
+        "requirementId"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_requirement_remove",
+    "description": "Remove one requirement from a requirements sheet. Returns the list with the verdicts.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id (from project_get or sheets_list)."
+        },
+        "requirementId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Id of the requirement within its list (from requirements_get)."
+        }
+      },
+      "required": [
+        "id",
+        "requirementId"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_requirements_set",
+    "description": "Replace the whole list of a requirements sheet, in the order given. A requirement with the id of an existing one keeps that id; without id it gets a new one. Use this to load many requirements at once. Returns the list with the verdicts.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sheet id (from project_get or sheets_list)."
+        },
+        "requirements": {
+          "type": "array",
+          "description": "The requirements, in order.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Id of an existing requirement to keep; leave out for a new one."
+              },
+              "code": {
+                "type": "string",
+                "description": "The number of the requirement as its source names it, e.g. E-012 or 4.3.2."
+              },
+              "text": {
+                "type": "string",
+                "description": "The requirement in words."
+              },
+              "source": {
+                "type": "string",
+                "description": "Where the requirement comes from: document and clause."
+              },
+              "sheetId": {
+                "type": "string",
+                "description": "Id of the calculation sheet that proves the requirement (from sheets_list). Empty: not linked yet."
+              },
+              "result": {
+                "type": "string",
+                "description": "Name of the result in that sheet (a name from the calculation text, see the values of sheet_evaluate), or UC for the governing unity check. Not used with comparison passes."
+              },
+              "comparison": {
+                "type": "string",
+                "enum": [
+                  "<=",
+                  ">=",
+                  "=",
+                  "passes"
+                ],
+                "description": "<=, >= or = against limit, or passes: the sheet's own verdict."
+              },
+              "limit": {
+                "type": [
+                  "string",
+                  "number"
+                ],
+                "description": "The limit as a number, in unit. Not used with comparison passes."
+              },
+              "unit": {
+                "type": "string",
+                "description": "Unit of the limit, e.g. kN, mm, kN m or N/mm^2. The value from the sheet is converted to it. Empty: the limit is in the unit the sheet gives the result in (valueUnit in requirements_get)."
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "id",
+        "requirements"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
   },
   {
     "name": "calcsheet_requirements_context",

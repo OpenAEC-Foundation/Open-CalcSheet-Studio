@@ -89,6 +89,7 @@
       "spreadsheet": "Skaičiuoklė",
       "canvas": "Drobė",
       "graaf": "Grafo lapas",
+      "eisen": "Reikalavimai",
       "tekening": "Brėžinys",
       "tekeningUitleg": "Tuščias A4, A3 arba A2 brėžinys su masteliniais vaizdais",
       "jupyter": "Jupyter užrašų knygelė",
@@ -663,6 +664,67 @@
     "eigenVoorbeeld": "25 kN/m^3*0.2 m",
     "maatLijnVoorbeeld": "3.6 m",
     "maatPuntVoorbeeld": "12 m^2"
+  },
+  "eisen": {
+    "eenheidUitleg": "Ribos vienetas. Lapo reikšmė perskaičiuojama į jį; tuščia: lapo vienetas",
+    "naarBlad": "Atidaryti lapą",
+    "bijBlad": "Reikalavimai {{voldoet}}/{{totaal}}",
+    "toevoegenUitleg": "Pridėti reikalavimų sąrašą į projektą kaip lapą. Kiekvienas reikalavimas susietas su skaičiavimo lapo rezultatu, o sąrašas rodo, ar projektas jį tenkina.",
+    "nieuweNaam": "Reikalavimai",
+    "tab": "Reikalavimai",
+    "paneel": "Reikalavimai",
+    "rij": "Reikalavimų sąrašas — tikrina reikalavimus pagal skaičiavimo lapus",
+    "intro": "Čia surašykite reikalavimus iš užduoties, specifikacijos ar normos. Kiekvienam pasirinkite skaičiavimo lapą ir rezultatą, kurie jį įrodo, bei ribą, kurią rezultatas turi tenkinti. Sąrašas perskaičiuojamas kartu su lapais.",
+    "telling": "{{voldoet}} iš {{totaal}} tenkina · {{voldoetNiet}} netenkina · {{open}} atviri",
+    "geheel": {
+      "voldoet": "Visi reikalavimai tenkinami",
+      "voldoetNiet": "Ne visi reikalavimai tenkinami",
+      "nietGetoetst": "Dar ne viskas patikrinta",
+      "open": "Dar ne viskas susieta"
+    },
+    "kolom": {
+      "code": "Nr.",
+      "eis": "Reikalavimas",
+      "bron": "Šaltinis",
+      "blad": "Skaičiavimo lapas",
+      "grootheid": "Rezultatas",
+      "vergelijking": "Palyginimas",
+      "grens": "Riba",
+      "eenheid": "Vienetas",
+      "waarde": "Reikšmė",
+      "oordeel": "Išvada",
+      "acties": "Veiksmai"
+    },
+    "voorbeeld": {
+      "code": "R-001",
+      "eis": "Reikalavimas žodžiais",
+      "bron": "Šaltinis: dokumentas ir punktas"
+    },
+    "geenBlad": "— pasirinkite lapą —",
+    "bladWeg": "(lapas pašalintas)",
+    "bladVoldoet": "lapas tenkina",
+    "oordeel": {
+      "voldoet": "Tenkina",
+      "voldoetNiet": "Netenkina",
+      "nietGetoetst": "Nepatikrinta",
+      "open": "Atviras"
+    },
+    "reden": {
+      "geenBlad": "Skaičiavimo lapas dar nepasirinktas",
+      "bladWeg": "Skaičiavimo lapo nebėra",
+      "rekenfout": "Skaičiavimo lapas neskaičiuoja",
+      "geenGrootheid": "Rezultatas dar nepasirinktas",
+      "onbekend": "Skaičiavimo lape nėra tokio rezultato",
+      "geenGrens": "Riba nėra skaičius",
+      "geenOordeel": "Skaičiavimo lapas neduoda išvados",
+      "eenheid": "Vienetas nesuderinamas su rezultato vienetu",
+      "bladNietGetoetst": "Pats skaičiavimo lapas nepatikrintas"
+    },
+    "omhoog": "Reikalavimą aukštyn",
+    "omlaag": "Reikalavimą žemyn",
+    "verwijder": "Pašalinti reikalavimą",
+    "leeg": "Šiame sąraše dar nėra reikalavimų.",
+    "erbij": "Pridėti reikalavimą"
   },
   "graaf": {
     "toevoegenUitleg": "Pridėkite į projektą skaičiavimą kaip mazgų ir jungčių grafą su 3D peržiūra fone. Ataskaitoje jis rodomas savo vietoje skyriuje „Skaičiavimai“.",

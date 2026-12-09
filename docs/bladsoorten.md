@@ -291,6 +291,29 @@ wat in het voorbeeld staat, komt op papier.
   laatste uitvoer, en is aangemeld met `MarimoPapier`. Een schuif staat op papier als zijn waarde. De
   Python-omgeving is die van de Jupyter-bladen: zie `docs/jupyter-blad.md`.
 
+## Eisen
+
+Een eisenblad (`templateId` `eisen`) is een lijst eisen, in een eigen veld (`eisen` op het
+blad, `ocss::blad::eisen` in het bestand). Elke eis hangt aan een rekenblad, op zijn id, en
+aan een uitkomst van dat blad: een naam uit de rekentekst, `UC` voor de maatgevende unity
+check, of het oordeel van het blad zelf. De oordelen staan niet in het bestand:
+`rekenen/eisUitkomsten.ts` rekent het blad door zoals de werkruimte dat doet, en
+`toetsEis` in `store/eisenBlad.ts` vergelijkt de waarde met de grens. Een eis die niet te
+toetsen is, zegt waarom (`EisReden`). De invoervelden van een blad zijn geen uitkomst: een
+eis op een invoerwaarde vraagt een regel in het blad die haar een naam geeft.
+
+De eenheid van een eis rekent mee: het blad geeft elke uitkomst in zijn eigen eenheid
+(`eenheden` in `BladUitkomst`), en `toetsEis` rekent de waarde om naar de eenheid van de eis
+(`omrekenen` uit de kern) voor hij vergelijkt. Zonder eenheid bij de eis geldt die van het blad.
+
+Op papier staat elke eis in een eigen blok, zodat de lijst over de vellen verdeelt. Bij de
+toets staat het rekenblad met zijn nummer in het rapport (`plekVanBlad`). Andersom weet een
+rekenblad welke eisen het aantoont (`eisenBijBlad`): het vakje naast zijn oordeel.
+
+De tools staan in `mcp/tools/eisen.ts`: de velden heten daar Engels (`text`, `sheetId`,
+`result`, `comparison` met `passes`, `limit`), de oordelen `met`, `notMet`, `notChecked` en
+`open`. Elke wijziging loopt via `voegEisenToe` en `zetEisen`, na `leesEisenLijst`.
+
 ## Requirements
 
 De bladen van de extensie Requirements ([requirements.md](requirements.md)) zijn losse bladen
@@ -367,6 +390,7 @@ en de controle erbij. De opmaak gebruikt alleen de tokens van het ontwerp (`--oa
 ```
 node scripts/check-invoerpaneel.mjs   # het invoerscherm: de velden, typen, rustig rekenen, het scherm in jsdom
 node scripts/check-markdown.mjs       # opslaan en heropenen, html, opschoning, op papier
+node scripts/check-eisen.mjs          # de toets per eis, de redenen, meerekenen, opslaan en heropenen
 node scripts/check-gekoppelde-bestanden.mjs  # RTF-lezer, werkmapbereik, paden, bijwerken, melding, sjabloon
 node scripts/check-rtf-uitvoer.mjs    # RTF-rekenuitvoer: uitlijning, lijnen, pagina-einde, tekeningen, export
 node scripts/check-paginering.mjs     # de verdeling en de nummers bij de ankers

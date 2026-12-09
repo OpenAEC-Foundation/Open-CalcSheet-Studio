@@ -143,6 +143,7 @@ bestand. De opbouw staat in [ifc-export.md](ifc-export.md).
 | PDF | `ocss::blad::pdf` | bron |
 | Werkmap | `ocss::blad::xlsx` | bron |
 | Markdown-tekst, met de afbeeldingen die naast het bestand stonden | `ocss::blad::markdown` | bron |
+| Eisenlijst: per eis de code, de tekst, de bron, het rekenblad en de uitkomst die hem aantonen, en de grens | `ocss::blad::eisen` | bron |
 | Antwoorden van Open FEM Studio op `@toets`-blokken, met verzoek, datum en herkomst | `ocss::blad::toetsing` | bron |
 | Varianten: andere invoer naast die van het blad ([varianten.md](varianten.md)) | `ocss::blad::varianten` | bron |
 | Toetsregistratie (vier ogen): controleur, datum, uitkomst, opmerkingen, vrijgave met sha256 | `ocss::blad::controle` | bron |

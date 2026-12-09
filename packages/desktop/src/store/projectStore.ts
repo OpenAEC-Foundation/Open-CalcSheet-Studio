@@ -34,6 +34,7 @@ import { SPREADSHEET_BLAD, type SpreadsheetBestand } from "./spreadsheetBlad";
 import { MARKDOWN_BLAD, type MarkdownBestand } from "./markdownBlad";
 import { CANVAS_BLAD } from "./canvasBlad";
 import { GRAAF_BLAD } from "./graafBlad";
+import { EISEN_BLAD, type EisenLijst } from "./eisenBlad";
 import { legeGraaf, type Graaf } from "../graaf/model";
 import { TEKEN_BLAD, type TekenVel } from "./tekenBlad";
 import { JUPYTER_BLAD, type JupyterWerkmap } from "./jupyterBlad";
@@ -164,6 +165,11 @@ export interface Exemplaar {
    * graaf/rekenen.ts bij elke wijziging opnieuw uit.
    */
   graaf?: Graaf;
+  /**
+   * Alleen bij een eisenblad (`templateId` EISEN_BLAD, zie store/eisenBlad.ts): de
+   * lijst eisen. De oordelen staan er niet in; die volgen uit de rekenbladen.
+   */
+  eisen?: EisenLijst;
   /**
    * Alleen bij een tekenblad (`templateId` TEKEN_BLAD, zie store/tekenBlad.ts):
    * het vel met zijn views.
@@ -347,6 +353,10 @@ interface ProjectState {
    * in een veld, de schuif) is één stap ongedaan maken; zonder is het een eigen stap.
    */
   zetGraaf: (id: string, graaf: Graaf, sleutel?: string) => void;
+  /** Een eisenblad achteraan; de naam krijgt alleen een nummer als hij al bestaat. */
+  voegEisenToe: (naam: string, eisen: EisenLijst) => string;
+  /** De lijst van een eisenblad; doortypen telt als één stap ongedaan maken. */
+  zetEisen: (id: string, eisen: EisenLijst) => void;
   /** Een tekenblad achteraan; de naam krijgt alleen een nummer als hij al bestaat. */
   voegTekenbladToe: (naam: string, tekenvel: TekenVel) => string;
   /** Het vel van een tekenblad; opeenvolgende bewerkingen tellen als één stap ongedaan maken. */
@@ -929,6 +939,30 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
       return {
         ...metGeschiedenis(s, sleutel ? `graaf:${id}:${sleutel}` : null),
         exemplaren: s.exemplaren.map((e) => (e.id === id ? { ...e, graaf } : e)),
+        dirty: true,
+      };
+    }),
+
+  voegEisenToe: (naam, eisen) => {
+    const id = nieuweId();
+    set((s) => ({
+      ...metGeschiedenis(s, null),
+      exemplaren: [
+        ...s.exemplaren,
+        { id, naam: vrijeNaam(s.exemplaren, naam, false), templateId: EISEN_BLAD, source: "", waarden: {}, eisen },
+      ],
+      activeId: id,
+      dirty: true,
+    }));
+    return id;
+  },
+
+  zetEisen: (id, eisen) =>
+    set((s) => {
+      if (!s.exemplaren.some((e) => e.id === id)) return s;
+      return {
+        ...metGeschiedenis(s, `eisen:${id}`),
+        exemplaren: s.exemplaren.map((e) => (e.id === id ? { ...e, eisen } : e)),
         dirty: true,
       };
     }),

@@ -68,7 +68,7 @@ leesbare tekst: deel ze niet.
 
 ## Tools
 
-114 tools, waarvan 69 van de extensie Requirements (onderaan de tabel; zie
+121 tools, waarvan 69 van de extensie Requirements (onderaan de tabel; zie
 [requirements.md](requirements.md)); beschrijvingen en veldnamen zijn Engels (de client vertaalt zelf).
 De volledige lijst met argumenten en de bijbehorende REST-routes staat in
 [api.md](api.md#routes). In het kort:
@@ -81,6 +81,7 @@ De volledige lijst met argumenten en de bijbehorende REST-routes staat in
 | Geschiedenis | `undo`, `redo` |
 | Modules | `modules_list`, `library_list`, `library_install`, `library_remove` |
 | Bladen | `sheets_list`, `sheet_add`, `sheet_add_pdf`, `sheet_get`, `sheet_set_source`, `sheet_set_input`, `sheet_set_pdf`, `sheet_rename`, `sheet_duplicate`, `sheet_move`, `sheet_remove`, `sheet_select`, `sheet_evaluate`, `sheet_insert_formula` |
+| Eisen | `requirements_add`, `requirements_get`, `requirements_set`, `requirement_add`, `requirement_update`, `requirement_remove`, `requirements_for_sheet` |
 | Rekenen | `calc_evaluate` |
 | Formules | `formulas_list`, `formula_get` |
 | Export en afdrukken | `ifc_get`, `export_ifc`, `export_pdf`, `report_export_pdf`, `print` |

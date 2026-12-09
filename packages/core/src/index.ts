@@ -77,6 +77,7 @@ export {
   type IfcGenerationResult,
   type IfcxDocument,
   type GraafGegevens,
+  type EisenGegevens,
   type VariantenGegevens,
   type ControleGegevens,
 } from './ifc-generator.js';

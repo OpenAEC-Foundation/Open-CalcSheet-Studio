@@ -19,6 +19,7 @@ import type { IfcxVreemd } from "@ifc-calc/core";
 import type { TekenVel } from "../store/tekenBlad.ts";
 
 import type { Graaf } from "../graaf/model.ts";
+import type { EisenLijst } from "../store/eisenBlad.ts";
 import type { BureauProfiel } from "../rapport/model.ts";
 // De extensie Requirements (docs/requirements.md).
 import type { IProject } from "@openaec/energie";
@@ -47,6 +48,7 @@ export interface McpBlad {
   xlsx?: McpPdf;
   md?: { bestandsnaam: string; tekst: string };
   graaf?: Graaf;
+  eisen?: EisenLijst;
   tekenvel?: TekenVel;
   jupyter?: McpPdf & { metCode: boolean; automatisch?: boolean };
   marimo?: { bestandsnaam: string; code: string; metCode: boolean; uitvoer: string[] };
@@ -195,6 +197,9 @@ export interface McpOmgeving {
     voegToe(templateId: string, basisNaam: string, source: string): string;
     voegPdfToe(naam: string, pdf: McpPdf): string;
     zetPdf(id: string, pdf: McpPdf): void;
+    /** Voegt een eisenblad toe en selecteert het; geeft de nieuwe id. */
+    voegEisenToe(naam: string, eisen: EisenLijst): string;
+    zetEisen(id: string, eisen: EisenLijst): void;
     dupliceer(id: string): string | null;
     verplaats(id: string, richting: -1 | 1): void;
     hernoem(id: string, naam: string): void;

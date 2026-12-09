@@ -18,6 +18,7 @@ import { isGraafBlad } from "./graafBlad.ts";
 import { isTekenBlad } from "./tekenBlad.ts";
 import { isJupyterBlad } from "./jupyterBlad.ts";
 import { isMarimoBlad } from "./marimoBlad.ts";
+import { isEisenBlad } from "./eisenBlad.ts";
 
 /** `templateId` van een spreadsheet-blad. Geen module: er is geen sjabloon met deze naam. */
 export const SPREADSHEET_BLAD = "spreadsheet";
@@ -52,10 +53,10 @@ export function isRequirementsBlad(ex: { templateId?: string }): boolean {
 
 /**
  * Een blad zonder rekentekst en invoer: een PDF, een werkmap, een Markdown-tekst, een graaf, een
- * tekenblad, een Jupyter-werkmap, een Marimo-notebook of een blad van de extensie Requirements.
+ * tekenblad, een Jupyter-werkmap, een Marimo-notebook, een eisenlijst of een blad van de extensie Requirements.
  */
 export function isLosBlad(ex: { templateId?: string }): boolean {
-  return isPdfBlad(ex) || isSpreadsheetBlad(ex) || isMarkdownBlad(ex) || isGraafBlad(ex) || isTekenBlad(ex) || isJupyterBlad(ex) || isMarimoBlad(ex) || isRequirementsBlad(ex);
+  return isPdfBlad(ex) || isSpreadsheetBlad(ex) || isMarkdownBlad(ex) || isGraafBlad(ex) || isTekenBlad(ex) || isJupyterBlad(ex) || isMarimoBlad(ex) || isEisenBlad(ex) || isRequirementsBlad(ex);
 }
 
 /** De werkmap uit een bestand of de opgeslagen staat van de app; zelfde vorm als een PDF. */

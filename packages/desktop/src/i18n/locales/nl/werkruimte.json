@@ -89,6 +89,7 @@
       "spreadsheet": "Spreadsheet",
       "canvas": "Canvas",
       "graaf": "Grafblad",
+      "eisen": "Eisen",
       "tekening": "Tekening",
       "tekeningUitleg": "Een lege tekening op A4, A3 of A2, met aanzichten op schaal",
       "jupyter": "Jupyter-notebook",
@@ -655,6 +656,67 @@
     "eigenVoorbeeld": "25 kN/m^3*0.2 m",
     "maatLijnVoorbeeld": "3.6 m",
     "maatPuntVoorbeeld": "12 m^2"
+  },
+  "eisen": {
+    "eenheidUitleg": "De eenheid van de grens. De waarde uit het blad wordt ernaar omgerekend; leeg: de eenheid van het blad",
+    "naarBlad": "Naar het blad",
+    "bijBlad": "Eisen {{voldoet}}/{{totaal}}",
+    "toevoegenUitleg": "Een lijst eisen als blad aan het project toevoegen. Elke eis hangt aan een uitkomst van een rekenblad, en de lijst zegt per eis of het project eraan voldoet.",
+    "nieuweNaam": "Eisen",
+    "tab": "Eisen",
+    "paneel": "Eisen",
+    "rij": "Eisenlijst — toetst de eisen aan de rekenbladen",
+    "intro": "Zet hier de eisen uit het programma van eisen, het bestek of de norm. Kies per eis het rekenblad en de uitkomst die hem aantonen, en de grens waaraan die moet voldoen. De lijst rekent mee met de bladen.",
+    "telling": "{{voldoet}} van {{totaal}} voldoen · {{voldoetNiet}} voldoen niet · {{open}} open",
+    "geheel": {
+      "voldoet": "Alle eisen voldoen",
+      "voldoetNiet": "Niet alle eisen voldoen",
+      "nietGetoetst": "Nog niet alles getoetst",
+      "open": "Nog niet alles gekoppeld"
+    },
+    "kolom": {
+      "code": "Nr.",
+      "eis": "Eis",
+      "bron": "Bron",
+      "blad": "Rekenblad",
+      "grootheid": "Uitkomst",
+      "vergelijking": "Vergelijking",
+      "grens": "Grens",
+      "eenheid": "Eenheid",
+      "waarde": "Waarde",
+      "oordeel": "Oordeel",
+      "acties": "Acties"
+    },
+    "voorbeeld": {
+      "code": "E-001",
+      "eis": "De eis in woorden",
+      "bron": "Bron: document en artikel"
+    },
+    "geenBlad": "— kies een blad —",
+    "bladWeg": "(blad verwijderd)",
+    "bladVoldoet": "blad voldoet",
+    "oordeel": {
+      "voldoet": "Voldoet",
+      "voldoetNiet": "Voldoet niet",
+      "nietGetoetst": "Niet getoetst",
+      "open": "Open"
+    },
+    "reden": {
+      "geenBlad": "Nog geen rekenblad gekozen",
+      "bladWeg": "Het rekenblad bestaat niet meer",
+      "rekenfout": "Het rekenblad rekent niet door",
+      "geenGrootheid": "Nog geen uitkomst gekozen",
+      "onbekend": "Het rekenblad kent deze uitkomst niet",
+      "geenGrens": "De grens is geen getal",
+      "geenOordeel": "Het rekenblad geeft geen oordeel",
+      "eenheid": "De eenheid past niet bij die van de uitkomst",
+      "bladNietGetoetst": "Het rekenblad is zelf niet getoetst"
+    },
+    "omhoog": "Eis omhoog",
+    "omlaag": "Eis omlaag",
+    "verwijder": "Eis verwijderen",
+    "leeg": "Deze lijst heeft nog geen eisen.",
+    "erbij": "Eis toevoegen"
   },
   "graaf": {
     "toevoegenUitleg": "Een rekening als graaf van nodes en verbindingen aan het project toevoegen, met een 3D-voorbeeld op de achtergrond. Het komt op zijn plek in hoofdstuk Berekeningen van het rapport.",

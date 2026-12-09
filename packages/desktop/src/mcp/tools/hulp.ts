@@ -10,6 +10,7 @@ import { isPdfBlad, lijktOpPdf, PDF_GROOT_BYTES, base64Bytes } from "../../store
 import { isLosBlad, isSpreadsheetBlad } from "../../store/spreadsheetBlad.ts";
 import { isMarkdownBlad } from "../../store/markdownBlad.ts";
 import { isGraafBlad } from "../../store/graafBlad.ts";
+import { isEisenBlad } from "../../store/eisenBlad.ts";
 import { isTekenBlad } from "../../store/tekenBlad.ts";
 import { isJupyterBlad } from "../../store/jupyterBlad.ts";
 import { isMarimoBlad } from "../../store/marimoBlad.ts";
@@ -88,7 +89,7 @@ export function bladUit(
 export function geenPdfBlad(blad: McpBlad): McpToolResultaat | null {
   const req = REQUIREMENTS_SOORT[blad.templateId];
   return isLosBlad(blad)
-    ? fout("VALIDATION", `Sheet "${blad.naam}" is a ${req ? REQUIREMENTS_NAAM[req] : isPdfBlad(blad) ? "PDF" : isMarkdownBlad(blad) ? "Markdown" : isGraafBlad(blad) ? "graph" : isTekenBlad(blad) ? "drawing" : isJupyterBlad(blad) ? "Jupyter" : isMarimoBlad(blad) ? "Marimo" : "spreadsheet"} sheet: it has no calculation text or inputs.`)
+    ? fout("VALIDATION", `Sheet "${blad.naam}" is a ${req ? REQUIREMENTS_NAAM[req] : isPdfBlad(blad) ? "PDF" : isMarkdownBlad(blad) ? "Markdown" : isGraafBlad(blad) ? "graph" : isTekenBlad(blad) ? "drawing" : isJupyterBlad(blad) ? "Jupyter" : isMarimoBlad(blad) ? "Marimo" : isEisenBlad(blad) ? "requirements" : "spreadsheet"} sheet: it has no calculation text or inputs.`)
     : null;
 }
 
@@ -101,8 +102,8 @@ const REQUIREMENTS_NAAM = {
 } as const;
 
 /** De soort van een blad, zoals de API die noemt. */
-export function bladSoort(blad: McpBlad): "pdf" | "spreadsheet" | "markdown" | "graph" | "drawing" | "jupyter" | "marimo" | "plan" | "areas" | "program" | "handover" | "quickscan" | "bbl" | "energy" | "calculation" {
-  return REQUIREMENTS_SOORT[blad.templateId] ?? (isPdfBlad(blad) ? "pdf" : isSpreadsheetBlad(blad) ? "spreadsheet" : isMarkdownBlad(blad) ? "markdown" : isGraafBlad(blad) ? "graph" : isTekenBlad(blad) ? "drawing" : isJupyterBlad(blad) ? "jupyter" : isMarimoBlad(blad) ? "marimo" : "calculation");
+export function bladSoort(blad: McpBlad): "pdf" | "spreadsheet" | "markdown" | "graph" | "drawing" | "jupyter" | "marimo" | "requirements" | "plan" | "areas" | "program" | "handover" | "quickscan" | "bbl" | "energy" | "calculation" {
+  return REQUIREMENTS_SOORT[blad.templateId] ?? (isPdfBlad(blad) ? "pdf" : isSpreadsheetBlad(blad) ? "spreadsheet" : isMarkdownBlad(blad) ? "markdown" : isGraafBlad(blad) ? "graph" : isTekenBlad(blad) ? "drawing" : isJupyterBlad(blad) ? "jupyter" : isMarimoBlad(blad) ? "marimo" : isEisenBlad(blad) ? "requirements" : "calculation");
 }
 
 /** Een invoerwaarde als tekst: getallen zoals de app ze bewaart. */

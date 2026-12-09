@@ -28,7 +28,7 @@
  * opnieuw maken. Uitkomsten, figuren en elementen zijn wel afgeleid: de app rekent ze
  * opnieuw uit bij het openen en opslaan.
  */
-import type { ControleGegevens, ElementRef, GraafGegevens, IfcCalcSheet, IfcGenerationOptions, VariantenGegevens } from '../ifc-generator.js';
+import type { ControleGegevens, EisenGegevens, ElementRef, GraafGegevens, IfcCalcSheet, IfcGenerationOptions, VariantenGegevens } from '../ifc-generator.js';
 import type { VastgelegdeToets } from '../types.js';
 import { leesVastgelegdeToetsingen } from '../toetsBlok.js';
 import type { IfcxBestand, IfcxKnoop, IfcxSchema } from './typen.js';
@@ -45,6 +45,7 @@ const XLSX_MEDIATYPE = 'application/vnd.openxmlformats-officedocument.spreadshee
 const MARKDOWN_SOORT = 'markdown';
 const MARKDOWN_MEDIATYPE = 'text/markdown';
 const GRAAF_SOORT = 'graaf';
+const EISEN_SOORT = 'eisen';
 const JUPYTER_SOORT = 'jupyter';
 const MARIMO_SOORT = 'marimo';
 const ZIP_MEDIATYPE = 'application/zip';
@@ -145,6 +146,8 @@ export interface IfcxGelezenBlad {
   /** `koppeling` beheert de app (store/koppeling.ts); hier gaat hij ongezien door. */
   md?: { bestandsnaam: string; tekst: string; beelden?: Record<string, string>; koppenUit?: boolean; koppeling?: unknown };
   graaf?: GraafGegevens;
+  /** Zoals ze in het bestand staat; de app leest haar na (store/eisenBlad.ts). */
+  eisen?: EisenGegevens;
   tekenvel?: Record<string, unknown>;
   jupyter?: { bestandsnaam: string; data: string; metCode: boolean; automatisch?: boolean };
   marimo?: { bestandsnaam: string; code: string; metCode: boolean; uitvoer: string[] };
@@ -370,10 +373,11 @@ export function bouwProjectIfcx(invoer: IfcxProjectInvoer, opties: IfcGeneration
     const isTekenblad = blad.templateId === TEKENBLAD_SOORT;
     const isJupyter = blad.templateId === JUPYTER_SOORT;
     const isMarimo = blad.templateId === MARIMO_SOORT;
-    // Een PDF, werkmap, Markdown-tekst, graaf, tekening of Jupyter-werkmap heeft geen rekentekst, geen invoer en geen oordeel.
+    const isEisen = blad.templateId === EISEN_SOORT;
+    // Een PDF, werkmap, Markdown-tekst, graaf, tekening Jupyter-werkmap of eisenlijst heeft geen rekentekst, geen invoer en geen oordeel.
     // De bladen van de extensie Requirements hebben dat evenmin.
     const reqSoort = requirementsSoort(blad.templateId);
-    const isLos = isPdf || isSpreadsheet || isMarkdown || isGraaf || isTekenblad || isJupyter || isMarimo || reqSoort !== undefined;
+    const isLos = isPdf || isSpreadsheet || isMarkdown || isGraaf || isTekenblad || isJupyter || isMarimo || isEisen || reqSoort !== undefined;
     bladKinderen[kindNaam(`B${String(i + 1).padStart(3, '0')}_${blad.naam}`, bladNamen)] = pad;
 
     const uitkomst = leesUitkomst(blad.nodes, blad.naam, isLos ? { voldoet: null, uc: null } : blad.resultaat, blad.fout);
@@ -391,7 +395,7 @@ export function bouwProjectIfcx(invoer: IfcxProjectInvoer, opties: IfcGeneration
         id: sleutel,
         volgorde: i,
         templateId: blad.templateId ?? '',
-        soort: isPdf ? 'pdf' : isSpreadsheet ? 'spreadsheet' : isMarkdown ? 'markdown' : isGraaf ? 'graaf' : isTekenblad ? 'tekenblad' : isJupyter ? 'jupyter' : isMarimo ? 'marimo' : reqSoort ?? 'rekenblad',
+        soort: isPdf ? 'pdf' : isSpreadsheet ? 'spreadsheet' : isMarkdown ? 'markdown' : isGraaf ? 'graaf' : isTekenblad ? 'tekenblad' : isJupyter ? 'jupyter' : isMarimo ? 'marimo' : isEisen ? 'eisen' : reqSoort ?? 'rekenblad',
         ...(blad.module ? { module: blad.module } : {}),
         ...(blad.bronVersie ? { bronVersie: blad.bronVersie } : {}),
         ...(blad.ref ? { ref: blad.ref } : {}),
@@ -432,6 +436,7 @@ export function bouwProjectIfcx(invoer: IfcxProjectInvoer, opties: IfcGeneration
       };
     }
     if (blad.graaf) attributes[ATTR.graaf] = graafAttribuut(blad.graaf);
+    if (blad.eisen) attributes[ATTR.eisen] = { eisen: blad.eisen.eisen };
     if (blad.tekenvel) attributes[ATTR.tekenvel] = blad.tekenvel;
     if (blad.jupyter) {
       attributes[ATTR.jupyter] = {
@@ -786,6 +791,7 @@ export function leesProjectIfcx(doc: IfcxBestand): IfcxGelezenProject {
     const xlsx = a[ATTR.xlsx] as { bestandsnaam?: unknown; data?: unknown } | undefined;
     const md = a[ATTR.markdown] as { bestandsnaam?: unknown; tekst?: unknown; beelden?: unknown; koppenUit?: unknown; koppeling?: unknown } | undefined;
     const graaf = graafUitAttribuut(a[ATTR.graaf]);
+    const eisen = a[ATTR.eisen] as { eisen?: unknown } | undefined;
     const tekenvel = a[ATTR.tekenvel];
     const jupyter = a[ATTR.jupyter] as { bestandsnaam?: unknown; data?: unknown; metCode?: unknown; automatisch?: unknown } | undefined;
     const marimo = a[ATTR.marimo] as { bestandsnaam?: unknown; code?: unknown; metCode?: unknown; uitvoer?: unknown } | undefined;
@@ -819,6 +825,7 @@ export function leesProjectIfcx(doc: IfcxBestand): IfcxGelezenProject {
       };
     }
     if (graaf) blad.graaf = graaf;
+    if (eisen && Array.isArray(eisen.eisen)) blad.eisen = { eisen: eisen.eisen as EisenGegevens['eisen'] };
     if (tekenvel && typeof tekenvel === 'object' && !Array.isArray(tekenvel)) blad.tekenvel = tekenvel as Record<string, unknown>;
     if (jupyter && typeof jupyter.data === 'string') {
       blad.jupyter = {
