@@ -84,6 +84,11 @@ export interface RapportTemplate {
   land?: string;
   /** Een concept: de opzet staat, de inhoud is nog niet nagekeken. */
   status?: "concept";
+  /**
+   * Het rapport wordt uit het IFC-model van het project gegenereerd en blijft eraan gekoppeld
+   * (requirements/genereren). Zonder model komen de bladen er leeg, en genereert u later.
+   */
+  uitModel?: true;
 }
 
 const LAND = /^[A-Z]{2}$/;
@@ -98,7 +103,7 @@ const MAX_BLADEN = 20;
 export const MAX_TEKENS = 4 * 1024 * 1024;
 
 const BLADVELDEN = new Set(["soort", "naam", "bibliotheek", "thema", "sjabloon", "gebouwfunctie", "document", "bron"]);
-const TEMPLATEVELDEN = new Set(["formaat", "id", "groep", "naam", "uitleg", "bladen", "land", "status"]);
+const TEMPLATEVELDEN = new Set(["formaat", "id", "groep", "naam", "uitleg", "bladen", "land", "status", "uitModel"]);
 
 const isObject = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
 
@@ -201,11 +206,14 @@ export function leesTemplate(x: unknown): Gelezen {
   }
   if (x.land !== undefined && (typeof x.land !== "string" || !LAND.test(x.land))) return weg("ongeldig land (twee hoofdletters, zoals NL)");
   if (x.status !== undefined && x.status !== "concept") return weg(`onbekende status "${String(x.status)}"`);
+  if (x.uitModel !== undefined && x.uitModel !== true) return weg("uitModel is true of ontbreekt");
+  if (x.uitModel && !bladen.some((b) => b.soort === "bbl")) return weg("uitModel vraagt een Bbl-toets: alleen die wordt uit het model gegenereerd");
   return {
     template: {
       formaat: FORMAAT, id: x.id, groep: x.groep as TemplateGroep, naam, uitleg, bladen,
       ...(typeof x.land === "string" ? { land: x.land } : {}),
       ...(x.status === "concept" ? { status: "concept" as const } : {}),
+      ...(x.uitModel === true ? { uitModel: true as const } : {}),
     },
     fout: null,
   };
@@ -323,7 +331,8 @@ export function bladAlsTemplate(ex: BronBlad): TemplateBlad | null {
     }
     case BBL_BLAD: {
       if (!ex.bbl) return null;
-      const { oppervlakte: _koppeling, ...bbl } = alsConcept(ex.bbl);
+      // De koppeling met de oppervlakteberekening en de herkomst uit het model horen bij dit project.
+      const { oppervlakte: _koppeling, model: _model, ...bbl } = alsConcept(ex.bbl);
       return { soort: "bbl", naam, document: kaal(bbl) };
     }
     case ENERGIE_BLAD:

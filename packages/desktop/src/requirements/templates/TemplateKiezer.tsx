@@ -79,7 +79,9 @@ export default function TemplateKiezer({ zoek, land = null, gekozen, onKies, onV
           <strong>{inTaal(keus.naam, taal)}</strong>
           {keus.status === "concept" && <span className="rt-merk rt-concept" title={t("conceptUitleg")}>{t("concept")}</span>}
           {keus.land && <span className="rt-merk">{keus.land}</span>}
+          {keus.uitModel && <span className="rt-merk rt-model" title={t("uitModelUitleg")}>{t("uitModel")}</span>}
           {inTaal(keus.uitleg, taal) && <p>{inTaal(keus.uitleg, taal)}</p>}
+          {keus.uitModel && <p>{t("uitModelUitleg")}</p>}
           <p className="rt-keus-bladen">{t("maaktBladen")} {keus.bladen.map((b) => bladOmschrijving(b, t, taal)).join(" · ")}</p>
         </div>
       )}
@@ -110,6 +112,7 @@ export default function TemplateKiezer({ zoek, land = null, gekozen, onKies, onV
                   <span className="mk-onder zonder-stip">
                     <span className="mk-status">{t("aantalBladen", { count: x.bladen.length })}</span>
                     {x.land && <span className="rt-merk">{x.land}</span>}
+                    {x.uitModel && <span className="rt-merk rt-model" title={t("uitModelUitleg")}>{t("uitModel")}</span>}
                     {x.status === "concept" && <span className="rt-merk rt-concept" title={t("conceptUitleg")}>{t("concept")}</span>}
                   </span>
                 </button>

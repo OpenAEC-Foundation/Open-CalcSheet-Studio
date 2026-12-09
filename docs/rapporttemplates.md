@@ -82,6 +82,41 @@ In een samengesteld template wijzen een PvE en een Bbl-toets naar de oppervlakte
 hetzelfde template, ook als er al een andere in het project staat. De stikstof-quickscan in
 de omgevingstoets heeft geen sjabloon: de kern kiest dan zelf op grond van de projectgegevens.
 
+## Genereren uit het model
+
+Een template met `uitModel` is geen leeg formulier: het rapport wordt gemaakt uit het
+IFC-model van het project en blijft eraan gekoppeld. In de bibliotheek heeft zo'n rapport het
+merk **uit model**. Nu geldt dit voor de **Bbl-toets, nieuwbouw woonfunctie**.
+
+Bij het toevoegen gebeurt in één stap (één keer Ongedaan maken):
+
+- de ruimten (IfcSpace) gaan naar de oppervlakteberekening waaraan de toets toetst, met naam,
+  bouwlaag, oppervlakte, hoogte en verblijfsobject. Is er nog geen oppervlakteberekening, dan
+  komt die erbij;
+- de toets krijgt de **breedte** van elke ruimte die in het model een rechthoek langs de assen
+  is. Bij een andere vorm blijft het veld leeg;
+- de toets krijgt de **ramen** in de buitengevel van elke ruimte, met de kozijnmaat boven
+  0,6 m. De factoren C_b en C_u blijven leeg: het daglicht is "niet te bepalen" tot u het
+  glasoppervlak hebt nagekeken en de factoren volgens NEN 2057 hebt ingevuld;
+- het blad onthoudt uit welk bestand het komt, wanneer, en hoe de ruimten toen waren.
+
+Boven de tabel van de toets staat die herkomst. Verandert het model, dan meldt het blad dat,
+met de ruimten die nieuw, gewijzigd of vervallen zijn, en werkt **Bijwerken uit model** de
+toets bij. Wat u zelf hebt ingevuld of aangepast, blijft daarbij staan: een veld volgt het
+model alleen zolang het nog de waarde heeft die er uit het model kwam. Verandert er iets aan
+een vastgestelde toets, dan is hij weer een concept.
+
+Per ruimte springt **in model** naar het scherm Model met die ruimte gekozen; **Bbl-toets
+openen** daar brengt u terug bij dezelfde regel.
+
+Heeft het project nog geen model, of een model zonder ruimten, dan komt het blad er leeg en
+biedt het zelf **Genereren uit model** aan. Dat kan ook bij een Bbl-toets die u eerder met
+de hand hebt gemaakt.
+
+Wat (nog) niet uit het model komt: het equivalent daglichtoppervlak zelf, de
+luchtverversing en de doorgang. Een eigen template neemt de herkomst niet mee.
+`scripts/fixtures/ruimten-ramen.ifc` is een klein model om dit mee te proberen.
+
 ## Eigen templates
 
 - **Een blad bewaren:** open een Requirements-blad en kies in zijn tab van het lint
@@ -155,6 +190,7 @@ vervangen.
 | `bladen` | 1 tot 20 bladen, in de volgorde waarin ze in het project komen. Eén blad: enkel; meer: samengesteld. |
 | `land` | optioneel: het land waar het rapport bij hoort, als code uit de projectgegevens (`NL`, `BE`, `DE`, …). Zonder: elk land. |
 | `status` | optioneel: `concept`, voor een rapport waarvan de inhoud nog niet is nagekeken. |
+| `uitModel` | optioneel: `true`, voor een rapport dat uit het IFC-model wordt gegenereerd (zie hieronder). Vraagt een Bbl-toets in `bladen`. |
 
 Een blad:
 

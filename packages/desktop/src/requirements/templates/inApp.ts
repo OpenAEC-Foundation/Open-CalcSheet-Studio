@@ -8,6 +8,7 @@ import { useProjectStore } from "../../store/projectStore";
 import { isRequirementsBlad } from "../../store/spreadsheetBlad";
 import { kernApi, laadKern } from "../kern";
 import type { Context } from "../typen";
+import { bereidGenererenVoor, genereerBblBladNu } from "../genereren/inApp";
 import { useEigenTemplates } from "./eigenTemplates";
 import { eigenTemplateUit, pasTemplateToe, type AangemaaktBlad, type RapportTemplate, type TemplateDoel } from "./rapporttemplates";
 
@@ -64,14 +65,21 @@ function projectContext(): Context {
  * eerste. Met `alsRapport` (een titel) komen ze in een nieuw rapport in het project, dat dan
  * open staat (store: voegRapportToe). Laadt eerst de kern. Gooit met de reden als het template
  * niet kan; het project is dan niet veranderd.
+ *
+ * Een template met `uitModel` vult zijn Bbl-toets in dezelfde stap uit het IFC-model van het
+ * project. Is er geen model (of geen ruimten erin), dan komen de bladen er leeg en biedt het
+ * blad zelf het genereren aan.
  */
 export async function voegTemplateToe(t: RapportTemplate, alsRapport?: string): Promise<AangemaaktBlad[]> {
   await laadKern();
+  const model = t.uitModel ? (await bereidGenererenVoor()).model : null;
   let nieuw: AangemaaktBlad[];
   try {
     nieuw = inEenStap(() => {
       if (alsRapport) useProjectStore.getState().voegRapportToe(alsRapport);
-      return pasTemplateToe(t, storeDoel(), projectContext(), i18next.language);
+      const bladen = pasTemplateToe(t, storeDoel(), projectContext(), i18next.language);
+      if (model) for (const b of bladen) if (b.soort === "bbl") genereerBblBladNu(b.id, model);
+      return bladen;
     });
   } catch (err) {
     // Het nieuwe rapport stond er al; zonder bladen heeft het geen zin.
@@ -80,6 +88,17 @@ export async function voegTemplateToe(t: RapportTemplate, alsRapport?: string): 
   }
   if (nieuw.length > 1) useProjectStore.getState().selecteer(nieuw[0].id);
   return nieuw;
+}
+
+/**
+ * Genereert een Bbl-blad (opnieuw) uit het model, als één stap. Geeft het aantal ruimten uit het
+ * model; gooit met de reden als er niets te genereren valt.
+ */
+export async function genereerBblBlad(id: string): Promise<number> {
+  const v = await bereidGenererenVoor();
+  if (!v.model) throw new Error(v.fout);
+  const model = v.model;
+  return inEenStap(() => genereerBblBladNu(id, model));
 }
 
 /** Bewaart één Requirements-blad als eigen template, met de naam van het blad. */

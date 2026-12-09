@@ -6,8 +6,12 @@
  * de breedte, het lage deel, het equivalent daglichtoppervlak (rechtstreeks of uit ramen),
  * de luchtverversing en de doorgang. De Rust-kern toetst dat met het normpakket
  * `bbl-ruimten`; wat ontbreekt, is "niet te bepalen", nooit "voldoet".
+ *
+ * Een toets kan uit het IFC-model gegenereerd zijn (requirements/genereren): dan staat boven
+ * de tabel uit welk model hij komt en of dat model sindsdien veranderd is, en springt u per
+ * ruimte naar het model en terug.
  */
-import { Fragment, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useProjectStore, type Exemplaar } from "../../store/projectStore";
 import { isOppervlakteBlad } from "../../store/oppervlakteBlad";
 import { SANITAIR, bblRuimte, zetBblRuimte } from "../../store/bblBlad";
@@ -21,6 +25,9 @@ import { useNormpakket } from "../normen/normenBibliotheek";
 import { BOUWMODEL_ID } from "../../store/bouwmodel";
 import { useModuleLintVoor } from "../../store/moduleLint";
 import { usePrintStore } from "../../store/printStore";
+import { useIfcGeheugen, zorgVoorIfc } from "../model/ifcGeheugen";
+import { aantalVerschillen, modelstand, modelversie, verschilMetModel, type Modelverschil } from "../genereren/bblUitModel";
+import { genereerBblBlad } from "../templates/inApp";
 import "../oppervlakte/OppervlakteEditor.css";
 import "../pve/PveEditor.css";
 import "./BblEditor.css";
@@ -141,6 +148,25 @@ export function DelenTabel({ delen }: { delen: Deeloordeel[] }) {
   );
 }
 
+/** Wanneer de toets is gegenereerd, kort. */
+export const datumKort = (iso: string) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString("nl-NL", { dateStyle: "short", timeStyle: "short" });
+};
+
+const opsomming = (namen: string[]) => (namen.length > 4 ? `${namen.slice(0, 4).join(", ")} en ${namen.length - 4} meer` : namen.join(", "));
+
+/** Wat er aan de ruimten van het model veranderd is, in één zin. */
+function verschilTekst(v: Modelverschil): string {
+  if (aantalVerschillen(v) === 0) return "De ruimten zijn gelijk gebleven; ramen of andere bouwdelen kunnen veranderd zijn.";
+  const delen = [
+    v.nieuw.length && `${v.nieuw.length} nieuw (${opsomming(v.nieuw)})`,
+    v.gewijzigd.length && `${v.gewijzigd.length} gewijzigd (${opsomming(v.gewijzigd)})`,
+    v.vervallen.length && `${v.vervallen.length} vervallen (${opsomming(v.vervallen)})`,
+  ].filter(Boolean);
+  return `Ruimten: ${delen.join(", ")}.`;
+}
+
 type Tab = "ruimten" | "toetsing";
 
 export default function BblEditor({ ex }: { ex: Exemplaar }) {
@@ -155,7 +181,27 @@ export default function BblEditor({ ex }: { ex: Exemplaar }) {
   const [ramenOpen, setRamenOpen] = useState<string | null>(null);
   const oppervlaktebladen = useMemo(() => exemplaren.filter((e) => isOppervlakteBlad(e)).map((e) => ({ id: e.id, naam: e.naam })), [exemplaren]);
 
-  const acties = useRef<{ in3d?: () => void }>({});
+  // De koppeling met het model: uit welk bestand de toets komt en of dat nog het bestand van nu is.
+  const ifcBestand = useProjectStore((s) => s.bouwmodel.ifc);
+  const ifc = useIfcGeheugen();
+  const gekozenIn3d = usePve3d((s) => (s.blad === ex.id ? s.ruimte : null));
+  const [bezig, setBezig] = useState(false);
+  const [melding, setMelding] = useState("");
+  const versieNu = useMemo(() => (ifcBestand ? modelversie(ifcBestand) : null), [ifcBestand]);
+  const stand = modelstand(doc?.model, versieNu);
+  useEffect(() => {
+    if (stand === "gewijzigd") void zorgVoorIfc();
+  }, [stand, versieNu]);
+  const verschil = useMemo(
+    () => (stand === "gewijzigd" && doc?.model && !ifc.bezig && !ifc.fout && ifc.ruimten.length > 0 ? verschilMetModel(doc.model, ifc.ruimten) : null),
+    [stand, doc?.model, ifc.bezig, ifc.fout, ifc.ruimten],
+  );
+  // Terug uit het model: de ruimte die daar gekozen is, staat hier in beeld.
+  useEffect(() => {
+    if (gekozenIn3d && tab === "ruimten") document.querySelector(".bbl-tabel tr.bbl-gekozen")?.scrollIntoView({ block: "center" });
+  }, [gekozenIn3d, tab]);
+
+  const acties = useRef<{ in3d?: () => void; genereer?: () => void }>({});
   useModuleLintVoor(ex.id, "Bbl-toets", [
     {
       label: "Toets",
@@ -164,6 +210,14 @@ export default function BblEditor({ ex }: { ex: Exemplaar }) {
         { id: "toetsing", label: "Toetsing", icoon: "report.validate", actief: tab === "toetsing", doe: () => setTab("toetsing") },
         { id: "3d", label: "In 3D bekijken", icoon: "view.orbit", sprite: "standard", titel: "De ruimten in het IFC-model, gekleurd naar hun oordeel", uitgeschakeld: !toets?.perRuimte.some((r) => r.globalId), doe: () => acties.current.in3d?.() },
       ],
+    },
+    {
+      label: "Model",
+      knoppen: [{
+        id: "genereer", label: doc?.model ? "Opnieuw genereren" : "Genereren uit model", icoon: "ifc.import",
+        titel: "De ruimten, de breedtes en de ramen uit het IFC-model van het project overnemen; wat u zelf invulde, blijft staan",
+        uitgeschakeld: bezig || !ifcBestand, doe: () => acties.current.genereer?.(),
+      }],
     },
     { label: "Uitvoer", knoppen: [{ id: "voorbeeld", label: "Afdrukvoorbeeld", icoon: "view.report-preview", sprite: "standard", doe: () => usePrintStore.getState().toonVoorbeeld([ex.id], "bladen") }] },
   ]);
@@ -178,17 +232,32 @@ export default function BblEditor({ ex }: { ex: Exemplaar }) {
   const werkBij = (ruimte: string, w: Partial<BblRuimte>, sleutel?: string) => zet(zetBblRuimte(doc, ruimte, w), sleutel ? `bbl:${ruimte}:${sleutel}` : null);
   const zetStatus = (status: PlanStatus) => {
     try {
-      zet(kernApi.bblZetStatus(doc, status, oppervlakte ?? null, pakket ?? null));
+      // De kern kent de herkomst uit het model niet: die gaat hier weer mee.
+      zet({ ...kernApi.bblZetStatus(doc, status, oppervlakte ?? null, pakket ?? null), ...(doc.model ? { model: doc.model } : {}) });
     } catch (err) {
       setFout((err as Error).message);
     }
   };
-  acties.current = {
-    in3d: () => {
-      usePve3d.getState().zet({ blad: ex.id, ruimte: null, bouwlaag: null });
-      useProjectStore.getState().selecteer(BOUWMODEL_ID);
-    },
+  const toonInModel = (globalId: string | null) => {
+    usePve3d.getState().zet({ blad: ex.id, ruimte: globalId, bouwlaag: null });
+    useProjectStore.getState().selecteer(BOUWMODEL_ID);
   };
+  const genereer = async () => {
+    setBezig(true);
+    setFout("");
+    setMelding("");
+    try {
+      const n = await genereerBblBlad(ex.id);
+      setMelding(`${n} ${n === 1 ? "ruimte" : "ruimten"} uit het model verwerkt; wat u zelf invulde, is bewaard.`);
+    } catch (err) {
+      setFout((err as Error).message);
+    } finally {
+      setBezig(false);
+    }
+  };
+  acties.current = { in3d: () => toonInModel(null), genereer: () => void genereer() };
+  const bron = doc.model;
+  const uitModel = bron?.afgeleid ?? {};
 
   const ruimten: Ruimte[] = (oppervlakte?.ruimten ?? []).filter((r) => !r.vervallen);
   const perRuimte = new Map(toets.ruimten.map((t) => [t.ruimte, t]));
@@ -227,6 +296,28 @@ export default function BblEditor({ ex }: { ex: Exemplaar }) {
           </label>
         </div>
       </header>
+      <div className={`bbl-model ${stand}`} role="status">
+        <div>
+          {stand === "los" && (ifcBestand
+            ? <>Deze toets is niet uit het model gegenereerd. Het project heeft het model <strong>{ifcBestand.bestandsnaam}</strong>: neem de ruimten, de breedtes en de ramen eruit over.</>
+            : <>Deze toets is niet uit een model gegenereerd. Koppel een IFC-model in het scherm Model; dan vult de toets zich uit de ruimten van dat model.</>)}
+          {bron && stand === "actueel" && <>Gegenereerd uit <strong>{bron.bestandsnaam}</strong> op {datumKort(bron.op)} · {Object.keys(bron.ruimten).length} ruimten uit het model · het model is sindsdien niet gewijzigd.</>}
+          {bron && stand === "gewijzigd" && (
+            <>
+              <strong>Het model is gewijzigd sinds het genereren</strong> ({bron.bestandsnaam}, {datumKort(bron.op)}
+              {ifcBestand && ifcBestand.bestandsnaam !== bron.bestandsnaam && <>; nu in het project: {ifcBestand.bestandsnaam}</>}).{" "}
+              {verschil ? verschilTekst(verschil) : ifc.fout ? `Het model is niet te lezen: ${ifc.fout}` : "Het model wordt gelezen…"}
+            </>
+          )}
+          {bron && stand === "zonder" && <>Gegenereerd uit <strong>{bron.bestandsnaam}</strong> op {datumKort(bron.op)}. Dat model zit niet meer in het project; de toets blijft zoals hij is.</>}
+          {melding && <div className="opp-sub">{melding}</div>}
+        </div>
+        {stand !== "zonder" && (
+          <button className="bbl-model-knop" disabled={bezig || !ifcBestand} onClick={() => void genereer()}>
+            {bezig ? "Bezig…" : stand === "los" ? "Genereren uit model" : stand === "gewijzigd" ? "Bijwerken uit model" : "Opnieuw genereren"}
+          </button>
+        )}
+      </div>
       {fout && <p className="opp-fout">{fout}</p>}
       <nav className="opp-tabs">
         {(["ruimten", "toetsing"] as Tab[]).map((x) => (
@@ -264,9 +355,11 @@ export default function BblEditor({ ex }: { ex: Exemplaar }) {
                   const open = ramenOpen === r.id;
                   return (
                     <Fragment key={r.id}>
-                      <tr>
+                      <tr className={r.globalId && r.globalId === gekozenIn3d ? "bbl-gekozen" : ""}>
                         <td title={[r.bouwlaag, CATEGORIE_TEKST[r.categorie], r.functie, r.object].filter(Boolean).join(" · ")}>
-                          {r.naam}<div className="opp-sub">{[r.bouwlaag, r.functie].filter(Boolean).join(" · ")}</div>
+                          {r.naam}
+                          {r.globalId && <button className="pve-klein bbl-naarmodel" title="Deze ruimte in het model tonen" onClick={() => toonInModel(r.globalId ?? null)}>in model</button>}
+                          <div className="opp-sub">{[r.bouwlaag, r.functie].filter(Boolean).join(" · ")}</div>
                         </td>
                         <td className="getal">{fmt(r.oppervlakteM2)}</td>
                         <td><JaNee titel="Een verblijfsruimte; auto: categorie verblijf" waarde={b.verblijfsruimte} afgeleid={rol.includes("verblijfsruimte")} onChange={(verblijfsruimte) => werkBij(r.id, { verblijfsruimte })} /></td>
@@ -281,7 +374,9 @@ export default function BblEditor({ ex }: { ex: Exemplaar }) {
                           </select>
                         </td>
                         <td><JaNee titel="Opstelplaats voor een kooktoestel; auto: een keuken" waarde={b.kooktoestel} afgeleid={rol.includes("kooktoestel")} onChange={(kooktoestel) => werkBij(r.id, { kooktoestel })} /></td>
-                        <td className="getal"><Getal waarde={b.breedteM} onChange={(breedteM) => werkBij(r.id, { breedteM }, "breedte")} titel="Kleinste breedte van de ruimte" /></td>
+                        <td className="getal"><Getal waarde={b.breedteM} onChange={(breedteM) => werkBij(r.id, { breedteM }, "breedte")} titel="Kleinste breedte van de ruimte" />
+                          {b.breedteM != null && b.breedteM === uitModel[r.id]?.breedteM && <div className="opp-sub" title="De ruimte is in het model een rechthoek; dit is zijn korte zijde">uit model</div>}
+                        </td>
                         <td className="getal"><Getal waarde={b.lagerM2 || null} onChange={(n) => werkBij(r.id, { lagerM2: n ?? 0 }, "lager")} titel="Deel van de vloer lager dan de hoogte van het verblijfsgebied, zoals onder een schuin dak" /></td>
                         <td className="getal">
                           <Getal waarde={b.aeM2} onChange={(aeM2) => werkBij(r.id, { aeM2 }, "ae")} titel="Equivalent daglichtoppervlak; gaat voor de ramen" />
@@ -289,6 +384,9 @@ export default function BblEditor({ ex }: { ex: Exemplaar }) {
                             {b.ramen.length ? `${b.ramen.length} ${b.ramen.length === 1 ? "raam" : "ramen"}` : "ramen"}
                           </button>
                           {b.aeM2 == null && rt?.daglichtM2 !== undefined && <div className="opp-sub">= {fmt(rt.daglichtM2)}</div>}
+                          {b.ramen.length > 0 && JSON.stringify(b.ramen) === JSON.stringify(uitModel[r.id]?.ramen ?? null) && (
+                            <div className="opp-sub" title="De ramen in de gevel van deze ruimte, met de kozijnmaat boven 0,6 m. Kijk het glasoppervlak na en vul C_b en C_u in volgens NEN 2057.">uit model, factoren ontbreken</div>
+                          )}
                         </td>
                         <td className="getal">
                           <Getal waarde={b.ventilatieDm3s} stap="0.1" onChange={(ventilatieDm3s) => werkBij(r.id, { ventilatieDm3s }, "lucht")} titel="Capaciteit van de luchtverversing; bij een keuken de afvoer" />
