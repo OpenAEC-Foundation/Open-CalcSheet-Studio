@@ -2,6 +2,7 @@ import { Fragment, createContext, useContext, type ReactNode } from "react";
 import { useBeeldEenheden } from "../../calc/useBeeldEenheden";
 import type { BeeldEenheden } from "../../calc/beeldEenheden";
 import { tekstRegels, vulIn, type Invulwaarden } from "../../../rapport/invullen";
+import { isOpmaak, rijenVan, voorloop, type Deel } from "../../../rapport/opmaaktekst";
 
 /*
  * Bouwstenen van het rapport, op het raster van de referentie-spreadsheet:
@@ -141,18 +142,51 @@ export function Eenheid({ e }: { e: Eenheidnaam }) {
   );
 }
 
+/** Een stuk tekst met zijn opmaak (rapport/opmaaktekst.ts); de invulvelden ingevuld. */
+function DeelTekst({ deel, invul }: { deel: Deel; invul: Invulwaarden }) {
+  let uit: ReactNode = vulIn(deel.tekst, invul);
+  if (deel.positie === "sub") uit = <sub>{uit}</sub>;
+  if (deel.positie === "sup") uit = <sup>{uit}</sup>;
+  if (deel.onderstreept) uit = <u>{uit}</u>;
+  if (deel.cursief) uit = <i>{uit}</i>;
+  if (deel.vet) uit = <b>{uit}</b>;
+  return <>{uit}</>;
+}
+
 /**
  * Een tekst uit het rapport, regel voor regel: een lege regel is een lege rij,
  * een regel die met "-" begint springt één kolom in, en met `subkoppen`
  * (rapport.opmaak.subkoppen) is een korte regel die op ":" eindigt een vette
  * subkop die niet los onderaan een vel blijft staan (rpa-houd). De
  * invulvelden ({projectnaam} en dergelijke) worden per regel ingevuld.
+ *
+ * Een tekst met opmaak (rapport/opmaaktekst.ts) komt in dezelfde rijen: een kop als subkop,
+ * een punt of een nummer één kolom ingesprongen, en vet, cursief, onderstreept, hoog en laag
+ * binnen de regel.
  */
 export function Tekst({ tekst, invul, subkoppen }: {
   tekst: string | undefined;
   invul: Invulwaarden;
   subkoppen: boolean;
 }) {
+  if (isOpmaak(tekst)) {
+    return (
+      <>
+        {rijenVan(tekst, subkoppen).map((r, i) => {
+          if (r.soort === "leeg") return <Leeg key={i} />;
+          const klassen = ["rpa-tekst"];
+          if (r.soort === "punt" || r.soort === "nummer") klassen.push("rpa-streep");
+          if (r.soort === "kop") klassen.push("rpa-subkop", "rpa-houd");
+          return (
+            <p key={i} className={klassen.join(" ")}>
+              {voorloop(r)}
+              {r.delen.map((d, j) => <DeelTekst key={j} deel={d} invul={invul} />)}
+            </p>
+          );
+        })}
+      </>
+    );
+  }
   return (
     <>
       {tekstRegels(tekst ?? "", subkoppen).map((r, i) => {

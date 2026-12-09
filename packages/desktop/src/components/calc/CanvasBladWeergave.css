@@ -246,3 +246,9 @@
   position: absolute;
   width: max-content;
 }
+
+/* Een blok van een hoofdstuk dat open staat om in te typen (PlekBewerker.tsx). */
+.canvas-plek-bewerker {
+  position: absolute;
+  z-index: 3;
+}

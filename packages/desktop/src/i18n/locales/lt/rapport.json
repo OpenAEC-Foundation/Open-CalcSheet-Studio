@@ -782,5 +782,21 @@
       },
       "constructeurs": "Konstruktoriai"
     }
+  },
+  "opmaak": {
+    "balk": "Teksto formatavimas",
+    "vet": "Paryškintas (Ctrl+B)",
+    "cursief": "Kursyvas (Ctrl+I)",
+    "onderstreept": "Pabrauktas (Ctrl+U)",
+    "laag": "Apatinis indeksas, kaip f_ck",
+    "hoog": "Viršutinis indeksas, kaip m²",
+    "kop": "Antraštė: paryškinta eilutė, kuri nelieka viena puslapio apačioje",
+    "kopKnop": "Antraštė",
+    "punten": "Sąrašas su brūkšneliais",
+    "nummers": "Numeruotas sąrašas",
+    "wis": "Išvalyti pažymėto teksto formatavimą",
+    "klaar": "Baigta",
+    "typHier": "Čia įveskite tekstą",
+    "geenTekst": "Šis blokas neturi savo teksto: užpildykite jį skyriaus formoje."
   }
 }

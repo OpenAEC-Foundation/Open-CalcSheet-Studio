@@ -89,5 +89,7 @@
     "uitleg": "Een rapport zet één blad of meer bladen tegelijk in het project. Elk blad kunt u daarna invullen, bekijken en afdrukken zoals elk ander blad."
   },
   "concept": "concept",
-  "conceptUitleg": "Concept: de opzet staat, de inhoud is nog niet nagekeken. Controleer de uitgangspunten zelf."
+  "conceptUitleg": "Concept: de opzet staat, de inhoud is nog niet nagekeken. Controleer de uitgangspunten zelf.",
+  "uitModel": "uit model",
+  "uitModelUitleg": "Wordt gegenereerd uit het IFC-model van het project: de ruimten met hun oppervlakte en hoogte, de breedte van rechthoekige ruimten en de ramen in de gevel. Het blad onthoudt uit welk model het komt en meldt het als het model verandert. Zonder model komt het blad er leeg."
 }

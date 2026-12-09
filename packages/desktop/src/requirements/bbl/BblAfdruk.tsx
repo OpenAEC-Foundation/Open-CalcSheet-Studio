@@ -7,7 +7,7 @@ import type { Exemplaar } from "../../store/projectStore";
 import type { Maten } from "../../components/calc/paginering";
 import { PLANSTATUS_TEKST } from "../plan/PlanEditor";
 import { OORDEEL_TEKST, OordeelLabel } from "../pve/PveEditor";
-import { deelNaam, useBblToets } from "./BblEditor";
+import { datumKort, deelNaam, useBblToets } from "./BblEditor";
 import "../oppervlakte/OppervlakteEditor.css";
 import "../pve/PveEditor.css";
 import "../plan/PlanAfdruk.css";
@@ -24,6 +24,7 @@ export function BblPapier({ ex }: { ex: Exemplaar; maten: Maten }) {
   blokken.push(
     <div key="status" className={`plan-papier-status${vast ? "" : " concept"}`}>
       Status: {PLANSTATUS_TEKST[doc.status]}{!vast && " · concept, niet vastgesteld"} · {u.bron}
+      {doc.model && <> · gegenereerd uit {doc.model.bestandsnaam} ({datumKort(doc.model.op)})</>}
     </div>,
   );
   const aandacht = u.meldingen.filter((m) => m.niveau !== "info");

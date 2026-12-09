@@ -1,9 +1,9 @@
 # Rapporttemplates (Requirements)
 
-De bladen van de extensie [Requirements](requirements.md) komen uit de bibliotheek
-**Rapporttemplates** in het projectpaneel, tussen de gewichtenbibliotheek en de Library. Een
-template is een kant-en-klaar begin: één blad met een voorinstelling, of meer bladen tegelijk.
-Het lint heeft hier geen knoppen voor.
+De bladen van de extensie [Requirements](requirements.md) komen uit de bibliotheek met
+rapporten, die opent met **Rapport toevoegen** op de linttab **Rapporten en Requirements**.
+Een template is een kant-en-klaar begin: één blad met een voorinstelling, of meer bladen
+tegelijk. Het lint heeft geen knop per rapportsoort.
 
 Niet te verwarren met de **rapportopzet** (voorblad, huisstijl, hoofdstukken van het
 afgedrukte rapport, `store/rapportTemplates.ts`): die gaat over
@@ -11,8 +11,8 @@ hoe het rapport eruitziet, een rapporttemplate over welke bladen erin staan.
 
 ## Rapport toevoegen
 
-**Rapport toevoegen** (in het lint bij Bladen en onder de bladen in het projectpaneel) opent
-de bibliotheek met alle rapporten: het tabblad **Rapporten** van het scherm Module toevoegen.
+**Rapport toevoegen** (in het lint op de tab **Rapporten en Requirements** en onder de bladen
+in het projectpaneel) opent de bibliotheek met alle rapporten: het tabblad **Rapporten** van het scherm Module toevoegen.
 Zoek op naam, kies het **land** (standaard het land van het project; een rapport zonder land
 hoort bij elk land) en klik op een rapport: bovenaan staan de uitleg en de bladen die het in
 het project zet. **Toevoegen**, dubbelklikken of Enter zet ze erin. Een rapport met het merk
@@ -23,22 +23,19 @@ rekentekst staat dan in het template, en het blad heeft invoervelden, uitwerking
 zoals elk ander rekenblad. Een nieuw soort rapport toevoegen is zo een stuk rekentekst
 schrijven; er is geen eigen bladsoort of scherm voor nodig.
 
-## De bibliotheek in het projectpaneel
+Eén keer **ongedaan maken** haalt alle bladen van een rapport weer weg.
 
-1. Klap in het projectpaneel **Rapporttemplates** open. De templates staan in groepen;
-   **Rapporten** (de samengestelde) en **Eigen** staan open, de rest klapt u open met een klik
-   op de groep.
-2. Klik op een template. Er opent een vak met de uitleg en de bladen die het maakt, in
-   volgorde.
-3. **Toevoegen** zet de bladen achteraan in het project en opent het eerste. Dubbelklikken op
-   de rij doet hetzelfde.
-4. Eén keer **ongedaan maken** haalt alle bladen van het template weer weg.
+## De tab Rapporten en Requirements
 
-Dezelfde templates staan in **Rapport toevoegen** (hierboven).
+De extensie heeft één tab in het lint, met één knop voor rapporten: **Rapport toevoegen**.
+Er is geen knop per rapportsoort en geen aparte lijst in het projectpaneel: welk rapport het
+wordt (een V&G-plan, een bestek, een Bbl-toets), kiest u in de bibliotheek die dan opent.
+Daarnaast staat **Normpakketten** (het venster, zie [normen.md](normen.md)), omdat die voor
+het hele project gelden. Het model staat in het projectpaneel onder **Model**.
 
-Onder **Project** staan twee rijen die geen blad maken: **Model en bouwplaats** (het scherm
-met het IFC-model en de bouwplaats, zie [plannen.md](plannen.md#model-en-bouwplaats)) en
-**Normpakketten** (het venster, zie [normen.md](normen.md)).
+Eigen templates beheert u in dezelfde bibliotheek: kies een eigen template om het een naam
+te geven, te exporteren of te verwijderen; onderaan staan **Rapport bewaren als template**
+en **Templates importeren**.
 
 ## Ingebouwde templates
 
@@ -81,6 +78,41 @@ alleen nieuwbouw woonfunctie dekt.
 In een samengesteld template wijzen een PvE en een Bbl-toets naar de oppervlakteberekening van
 hetzelfde template, ook als er al een andere in het project staat. De stikstof-quickscan in
 de omgevingstoets heeft geen sjabloon: de kern kiest dan zelf op grond van de projectgegevens.
+
+## Genereren uit het model
+
+Een template met `uitModel` is geen leeg formulier: het rapport wordt gemaakt uit het
+IFC-model van het project en blijft eraan gekoppeld. In de bibliotheek heeft zo'n rapport het
+merk **uit model**. Nu geldt dit voor de **Bbl-toets, nieuwbouw woonfunctie**.
+
+Bij het toevoegen gebeurt in één stap (één keer Ongedaan maken):
+
+- de ruimten (IfcSpace) gaan naar de oppervlakteberekening waaraan de toets toetst, met naam,
+  bouwlaag, oppervlakte, hoogte en verblijfsobject. Is er nog geen oppervlakteberekening, dan
+  komt die erbij;
+- de toets krijgt de **breedte** van elke ruimte die in het model een rechthoek langs de assen
+  is. Bij een andere vorm blijft het veld leeg;
+- de toets krijgt de **ramen** in de buitengevel van elke ruimte, met de kozijnmaat boven
+  0,6 m. De factoren C_b en C_u blijven leeg: het daglicht is "niet te bepalen" tot u het
+  glasoppervlak hebt nagekeken en de factoren volgens NEN 2057 hebt ingevuld;
+- het blad onthoudt uit welk bestand het komt, wanneer, en hoe de ruimten toen waren.
+
+Boven de tabel van de toets staat die herkomst. Verandert het model, dan meldt het blad dat,
+met de ruimten die nieuw, gewijzigd of vervallen zijn, en werkt **Bijwerken uit model** de
+toets bij. Wat u zelf hebt ingevuld of aangepast, blijft daarbij staan: een veld volgt het
+model alleen zolang het nog de waarde heeft die er uit het model kwam. Verandert er iets aan
+een vastgestelde toets, dan is hij weer een concept.
+
+Per ruimte springt **in model** naar het scherm Model met die ruimte gekozen; **Bbl-toets
+openen** daar brengt u terug bij dezelfde regel.
+
+Heeft het project nog geen model, of een model zonder ruimten, dan komt het blad er leeg en
+biedt het zelf **Genereren uit model** aan. Dat kan ook bij een Bbl-toets die u eerder met
+de hand hebt gemaakt.
+
+Wat (nog) niet uit het model komt: het equivalent daglichtoppervlak zelf, de
+luchtverversing en de doorgang. Een eigen template neemt de herkomst niet mee.
+`scripts/fixtures/ruimten-ramen.ifc` is een klein model om dit mee te proberen.
 
 ## Eigen templates
 
@@ -155,6 +187,7 @@ vervangen.
 | `bladen` | 1 tot 20 bladen, in de volgorde waarin ze in het project komen. Eén blad: enkel; meer: samengesteld. |
 | `land` | optioneel: het land waar het rapport bij hoort, als code uit de projectgegevens (`NL`, `BE`, `DE`, …). Zonder: elk land. |
 | `status` | optioneel: `concept`, voor een rapport waarvan de inhoud nog niet is nagekeken. |
+| `uitModel` | optioneel: `true`, voor een rapport dat uit het IFC-model wordt gegenereerd (zie hieronder). Vraagt een Bbl-toets in `bladen`. |
 
 Een blad:
 
@@ -183,8 +216,8 @@ voorbereid, en kan één ervan niet, dan komt er niets in het project.
   rapport in het project**: aan komen de bladen in een nieuw rapport met de naam van het
   gekozen rapport als titel, uit komen ze achteraan in het rapport dat open staat. De keuze
   staat standaard aan als het open rapport al bladen heeft. Het is in beide gevallen één
-  stap in de geschiedenis. De bibliotheek in het projectpaneel en de MCP-tool zetten de
-  bladen in het open rapport. **Leeg rapport toevoegen**, onder de rapporten in het
+  stap in de geschiedenis. De MCP-tool zet de bladen in het open
+  rapport. **Leeg rapport toevoegen**, onder de rapporten in het
   projectpaneel, maakt een rapport zonder bladen.
 - **Gebundeld, niet opgehaald.** De ingebouwde templates zitten in de app
   (`requirements/templates/ingebouwd/*.json`, ingelezen in `ingebouwd.ts`). Ze verwijzen naar
