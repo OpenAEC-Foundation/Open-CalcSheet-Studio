@@ -1,0 +1,110 @@
+/* Een blok van een hoofdstuk op het canvas bewerken (PlekBewerker.tsx): typen in de tekst zelf. */
+
+.plek-bewerker {
+  /* Het vel is licht, ook in een donkere app. */
+  --theme-text: #1f2937;
+  --theme-bg-lighter: #fff;
+  --theme-bg-hover: rgba(217, 119, 6, 0.1);
+  --theme-border-subtle: rgba(217, 119, 6, 0.45);
+  --theme-text-faint: rgba(0, 0, 0, 0.4);
+  position: relative;
+  outline: 1px solid var(--oa-accent, #d97706);
+  outline-offset: 2px;
+  background: #fff;
+}
+
+/* Het veld staat in de regels van het rapport: dezelfde letter, dezelfde regelhoogte, dezelfde marge. */
+.plek-bewerker .opmaak-veld {
+  /* Niet zelf het ankerpunt: de balk zweeft boven het hele blok, niet over de kop erboven. */
+  position: static;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  outline: 1px dashed var(--theme-border-subtle);
+  outline-offset: -1px;
+}
+
+.plek-bewerker .opmaak-veld:focus-within {
+  outline: 1px solid var(--oa-accent, #d97706);
+}
+
+.plek-bewerker .opmaak-tekst.plek-tekst {
+  min-height: var(--rpa-rij);
+  margin: 0 -0.5mm 0 0;
+  padding: 0 0 0 var(--rpa-cel);
+  font: inherit;
+  line-height: var(--rpa-rij);
+  color: inherit;
+}
+
+.plek-bewerker .plek-tekst p,
+.plek-bewerker .plek-tekst h4,
+.plek-bewerker .plek-tekst li {
+  min-height: var(--rpa-rij);
+  line-height: var(--rpa-rij);
+}
+
+/* Een punt of een nummer springt één kolom in, met het teken ervoor in de tekst. */
+.plek-bewerker .plek-tekst ul,
+.plek-bewerker .plek-tekst ol {
+  padding-left: var(--rpa-kolom);
+  list-style-position: inside;
+}
+
+.plek-bewerker .plek-tekst[data-leeg][data-placeholder]::before {
+  inset: 0 0 auto var(--rpa-cel);
+}
+
+/* De balk hoort bij het veld waar je in typt, en zweeft erboven: de tekst verschuift niet. */
+.plek-bewerker .opmaak-balk {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  bottom: 100%;
+  left: 0;
+  margin-bottom: 3px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  font-family: var(--oa-font-sans, system-ui, sans-serif);
+  font-size: 12px;
+  font-weight: 400;
+  background: #fff;
+  border: 1px solid var(--theme-border-subtle);
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.plek-bewerker .opmaak-veld:focus-within .opmaak-balk {
+  display: flex;
+}
+
+.plek-klaar {
+  margin-left: 6px;
+  color: #fff;
+  background: var(--oa-accent, #d97706);
+}
+
+.plek-klaar:hover {
+  background: var(--oa-accent, #d97706);
+  filter: brightness(0.93);
+}
+
+.plek-geen-tekst {
+  position: absolute;
+  z-index: 5;
+  bottom: 100%;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+  padding: 3px 6px;
+  font-family: var(--oa-font-sans, system-ui, sans-serif);
+  font-size: 12px;
+  color: #1f2937;
+  white-space: nowrap;
+  background: #fff;
+  border: 1px solid var(--theme-border-subtle);
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}

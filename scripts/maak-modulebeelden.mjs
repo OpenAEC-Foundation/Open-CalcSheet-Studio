@@ -402,7 +402,110 @@ function meerpaalspoer() {
   return b.svg();
 }
 
+/** Hoeklassen: een staande plaat op een grondplaat, met de hoeklas als driehoekige rups langs de aansluiting. */
+function hoeklassen() {
+  const b = beeld();
+  b.schaduw(-110, -70, 220, 140, 30);
+  // de grondplaat
+  b.blok(-110, -70, 0, 220, 140, 16, LEI);
+  // de las aan de achterzijde, alleen de kop is te zien
+  const z = 16;
+  const s = 15;
+  b.vlak([[90, -9, z], [90, -9 - s, z], [90, -9, z + s]], TURKOOIS.rechts);
+  // de staande plaat
+  b.blok(-90, -9, z, 180, 18, 96, LICHT);
+  // de las aan de voorzijde: het schuine vlak en de kop
+  b.vlak([[-90, 9 + s, z], [90, 9 + s, z], [90, 9, z + s], [-90, 9, z + s]], TURKOOIS.boven);
+  b.vlak([[90, 9, z], [90, 9 + s, z], [90, 9, z + s]], TURKOOIS.rechts);
+  pijlOmlaag(b, 0, 0, 190, 126);
+  return b.svg();
+}
+
+/** Geboute trekverbinding: een strip met zes bouten op een schetsplaat, plat op de grond. */
+function trekstaafBouten() {
+  const b = beeld();
+  b.schaduw(-130, -75, 190, 150, 26);
+  // de schetsplaat
+  b.blok(-130, -75, 0, 190, 150, 12, LEI);
+  // de strip erop, naar rechtsvoor door
+  b.blok(-70, -34, 12, 250, 68, 10, LICHT);
+  // de bouten: twee lijnen van drie
+  for (const x of [-46, -6, 34]) for (const y of [-17, 17]) b.schijf(x, y, 22, 9, TURKOOIS.boven, 6, TURKOOIS.rechts);
+  // de trekkracht: een pijl langs de strip
+  b.vlak([[112, -5, 22.4], [150, -5, 22.4], [150, -13, 22.4], [172, 0, 22.4], [150, 13, 22.4], [150, 5, 22.4], [112, 5, 22.4]], TURKOOIS.boven);
+  return b.svg();
+}
+
+/** Een I-profiel langs x, uit drie blokken: onderflens, lijf en bovenflens. */
+function iLigger(b, x, y, z, lengte, hoogte, breedte, flens = 8, lijf = 8, kleuren = LICHT) {
+  b.blok(x, y - breedte / 2, z, lengte, breedte, flens, kleuren);
+  b.blok(x, y - lijf / 2, z + flens, lengte, lijf, hoogte - 2 * flens, kleuren);
+  b.blok(x, y - breedte / 2, z + hoogte - flens, lengte, breedte, flens, kleuren);
+}
+
+/** Liggeraansluiting op dwarskracht: een ligger met een korte kopplaat en bouten aan een kolom. */
+function liggerDwarskracht() {
+  const b = beeld();
+  b.schaduw(-30, -30, 60, 60, 46);
+  // de kolom
+  b.blok(-30, -30, 0, 60, 60, 240, LEI);
+  // de korte kopplaat tegen de kolom, met drie bouten naast het lijf
+  b.blok(30, -36, 78, 6, 72, 104, TURKOOIS);
+  for (const z of [92, 124, 156]) b.vlak([[36.3, 16, z], [36.3, 26, z], [36.3, 26, z + 10], [36.3, 16, z + 10]], LEI.rechts);
+  // de ligger
+  iLigger(b, 36, 0, 62, 176, 136, 56);
+  pijlOmlaag(b, 132, 0, 262, 204);
+  return b.svg();
+}
+
+/** Kolomvoetplaat: een kolomstuk op een voetplaat met vier ankers, op een betonblok. */
+function kolomvoetplaat() {
+  const b = beeld();
+  const BETON = { boven: PAPIER, links: PAPIER_LINKS, rechts: PAPIER_RECHTS };
+  b.schaduw(-110, -100, 220, 200, 40);
+  // het betonblok en de voetplaat
+  b.blok(-110, -100, 0, 220, 200, 70, BETON);
+  b.blok(-82, -62, 70, 164, 124, 12, LEI);
+  const z = 82;
+  // de ankers achter de kolom
+  for (const y of [-40, 40]) b.schijf(-64, y, z, 9, TURKOOIS.boven, 9, TURKOOIS.rechts);
+  // de kolom: flens, lijf, flens, van achter naar voren
+  b.blok(-42, -42, z, 10, 84, 150, LICHT);
+  b.blok(-32, -4, z, 64, 8, 150, LICHT);
+  b.blok(32, -42, z, 10, 84, 150, LICHT);
+  // de ankers voor de kolom
+  for (const y of [-40, 40]) b.schijf(64, y, z, 9, TURKOOIS.boven, 9, TURKOOIS.rechts);
+  pijlOmlaag(b, 0, 0, 300, 244);
+  return b.svg();
+}
+
+/** Kopplaatverbinding ligger-kolom: een ligger met een uitstekende kopplaat aan een kolom, bouten boven en onder de flens. */
+function kopplaatMoment() {
+  const b = beeld();
+  b.schaduw(-30, -30, 60, 60, 46);
+  // de kolom
+  b.blok(-30, -30, 0, 60, 60, 286, LEI);
+  // de kopplaat steekt boven de ligger uit
+  b.blok(30, -38, 52, 7, 76, 212, TURKOOIS);
+  // de bouten: twee boven de flens, en naast het lijf onder de flens en bij de drukflens
+  for (const [y, z] of [[-27, 234], [17, 234], [17, 184], [17, 84]]) b.vlak([[37.3, y, z], [37.3, y + 10, z], [37.3, y + 10, z + 10], [37.3, y, z + 10]], LEI.rechts);
+  // de ligger
+  iLigger(b, 37, 0, 62, 176, 158, 58);
+  // het moment: een boog met een pijlpunt boven het einde van de ligger
+  const boog = [];
+  for (let a = 215; a >= -35; a -= 12.5) boog.push([26 * Math.cos(a * Math.PI / 180), -26 * Math.sin(a * Math.PI / 180)]);
+  b.schermLijn([150, 0, 262], boog, TURKOOIS.boven, 7);
+  const [ex, ey] = boog[boog.length - 1];
+  b.schermLijn([150, 0, 262], [[ex - 14, ey - 2], [ex, ey], [ex + 3, ey - 14]], TURKOOIS.boven, 7);
+  return b.svg();
+}
+
 const BEELDEN = {
+  "kopplaat-moment": kopplaatMoment,
+  kolomvoetplaat,
+  "ligger-dwarskracht": liggerDwarskracht,
+  hoeklassen,
+  "trekstaaf-bouten": trekstaafBouten,
   meerpaalspoer,
   "doorsnede-spanningen": doorsnedeSpanningen,
   tekenblad,

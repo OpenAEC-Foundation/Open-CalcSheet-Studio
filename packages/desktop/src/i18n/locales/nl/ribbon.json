@@ -11,7 +11,8 @@
     "rekentaal": "Rekentaal",
     "tekenen": "Tekenen",
     "spreadsheet": "Spreadsheet",
-    "pdf": "PDF"
+    "pdf": "PDF",
+    "rapporten": "Rapporten en Requirements"
   },
   "spreadsheet": {
     "groep": {
@@ -145,7 +146,8 @@
     "start": "Aan de slag",
     "extensions": "Uitbreidingen",
     "marimo": "Marimo",
-    "vergelijken": "Vergelijken"
+    "vergelijken": "Vergelijken",
+    "addReport": "Rapport toevoegen"
   },
   "insert": {
     "elements": "Elementen",
@@ -257,5 +259,12 @@
     "sectionContent": "Inhoud",
     "sectionAppendices": "Bijlagen",
     "sectionBackcover": "Achterblad"
+  },
+  "rapporten": {
+    "rapport": "Rapport",
+    "project": "Project",
+    "normpakketten": "Normpakketten",
+    "toevoegenUitleg": "Kies een rapport uit de bibliotheek: een bestek, een plan, een quickscan, een toets of een berekening. Het komt als bladen in het project.",
+    "normpakkettenUitleg": "De normpakketten waarmee de toetsen van dit project rekenen"
   }
 }

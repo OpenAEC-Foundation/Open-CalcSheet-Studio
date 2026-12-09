@@ -59,6 +59,43 @@
                 }
               },
               "optional": true
+            },
+            "rapporten": {
+              "dataType": "Object",
+              "objectRestrictions": {
+                "values": {
+                  "actief": {
+                    "dataType": "String"
+                  },
+                  "lijst": {
+                    "dataType": "Array",
+                    "arrayRestrictions": {
+                      "value": {
+                        "dataType": "Object"
+                      }
+                    }
+                  }
+                }
+              },
+              "optional": true
+            },
+            "modellen": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "value": {
+                  "dataType": "Object"
+                }
+              },
+              "optional": true
+            },
+            "aanzichten": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "value": {
+                  "dataType": "Object"
+                }
+              },
+              "optional": true
             }
           }
         }
@@ -90,7 +127,14 @@
                   "tekenblad",
                   "jupyter",
                   "marimo",
-                  "eisen"
+                  "eisen",
+                  "plan",
+                  "oppervlakte",
+                  "pve",
+                  "oplevering",
+                  "quickscan",
+                  "bbl",
+                  "energie"
                 ]
               }
             },

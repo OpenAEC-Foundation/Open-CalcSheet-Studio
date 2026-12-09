@@ -96,7 +96,7 @@ jobs:
         run: npm ci
 
       - name: Build core package
-        run: npm run build --workspace=@ifc-calc/core
+        run: npm run build --workspace=@ifc-calc/core && npm run build --workspace=@openaec/energie
 
       # De server van Open FEM Studio voor de normtoetsingen (fem-studio/versie.json),
       # uit de openbare release fem-server-<versie>, met de vermeldingen van derden.
@@ -207,7 +207,7 @@ jobs:
         run: npm ci
 
       - name: Build core package
-        run: npm run build --workspace=@ifc-calc/core
+        run: npm run build --workspace=@ifc-calc/core && npm run build --workspace=@openaec/energie
 
       # De server van Open FEM Studio voor de normtoetsingen (fem-studio/versie.json),
       # uit de openbare release fem-server-<versie>, met de vermeldingen van derden.
@@ -325,7 +325,7 @@ jobs:
         run: npm ci
 
       - name: Build core package
-        run: npm run build --workspace=@ifc-calc/core
+        run: npm run build --workspace=@ifc-calc/core && npm run build --workspace=@openaec/energie
 
       # De server van Open FEM Studio voor de normtoetsingen (fem-studio/versie.json),
       # uit de openbare release fem-server-<versie>, met de vermeldingen van derden.

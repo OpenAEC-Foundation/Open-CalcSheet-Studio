@@ -1,0 +1,113 @@
+/* Het plekbeeld van een blad op papier: het model klein, met ernaast welke elementen het zijn. */
+.print-plek {
+  display: flex;
+  align-items: flex-start;
+  gap: 4mm;
+  margin: 2mm 0 3mm;
+  break-inside: avoid;
+}
+
+.print-plek:empty {
+  display: none;
+}
+
+.print-plek img {
+  display: block;
+  width: 64mm;
+  height: 44mm;
+  border: 0.2mm solid #d6d3d1;
+}
+
+.print-plek figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6mm;
+  font-size: 8pt;
+  color: #44403c;
+}
+
+.print-plek-kop {
+  font-weight: 600;
+  color: #1c1917;
+}
+
+/* De aanzichten van een blad op papier: elk beeld met zijn naam eronder, naast elkaar als het past. */
+.print-aanzichten {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 3mm 4mm;
+  margin: 2mm 0 3mm;
+}
+
+.print-aanzichten:empty {
+  display: none;
+}
+
+.print-aanzicht {
+  display: flex;
+  flex-direction: column;
+  gap: 1mm;
+  margin: 0;
+  break-inside: avoid;
+}
+
+.print-aanzicht:empty {
+  display: none;
+}
+
+.print-aanzicht img {
+  display: block;
+  width: 82mm;
+  height: 56mm;
+  border: 0.2mm solid #d6d3d1;
+}
+
+.print-aanzicht figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4mm;
+  max-width: 82mm;
+  font-size: 8pt;
+  color: #44403c;
+}
+
+/* Een aanzicht in de tekst van een blad (`@aanzicht`, aanzichtBlok.ts): op het scherm en op
+   papier. Het vak heeft zijn maat al voordat het beeld er is. */
+.calc-aanzicht {
+  display: flex;
+  flex-direction: column;
+  gap: 1mm;
+  max-width: 100%;
+  margin: 3mm 0;
+  break-inside: avoid;
+}
+
+.calc-aanzicht-beeld {
+  aspect-ratio: 3 / 2;
+  width: 100%;
+  border: 0.2mm solid #d6d3d1;
+  background: #fafaf9;
+}
+
+.calc-aanzicht-beeld img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.calc-aanzicht figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4mm;
+  font-size: 8pt;
+  color: #44403c;
+}
+
+.calc-aanzicht-melding {
+  margin: 0;
+  padding: 2mm 3mm;
+  border: 0.2mm dashed #a8a29e;
+  font-size: 9pt;
+  color: #78716c;
+}

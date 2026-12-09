@@ -1,0 +1,285 @@
+/*
+ * Het energieblad: de vaste kleuren van de energieschermen en de gedeelde opmaak van de
+ * dialogen, knoppen en panelen, in de themakleuren van deze app (themes.css). De opmaak
+ * per scherm staat naast het scherm in components/.
+ */
+
+/* De vaste kleuren voor energiegegevens: grafiekreeksen, de labelschaal, de vlakken in 3D
+   en de materialen. Ze zijn in elk thema dezelfde (zie theme-tokens.ts). */
+:root {
+  /* ─── Chart series — energy demand ─── */
+  --domain-chart-heating: #EF4444;
+  --domain-chart-cooling: #3B82F6;
+  --domain-chart-hotwater: #06B6D4;
+  --domain-chart-ventilation: #8B5CF6;
+  --domain-chart-lighting: #F59E0B;
+  --domain-chart-auxiliary: #A855F7;
+  --domain-chart-pv: #22C55E;
+  --domain-chart-solar-thermal: #10B981;
+
+  /* ─── Chart series — heat balance ─── */
+  --domain-chart-transmission-loss: #EF4444;
+  --domain-chart-ventilation-loss: #F97316;
+  --domain-chart-infiltration-loss: #F59E0B;
+  --domain-chart-solar-gain: #EAB308;
+  --domain-chart-internal-gain: #84CC16;
+
+  /* ─── Pass / fail indicators ─── */
+  --domain-pass: #16A34A;
+  --domain-fail: #DC2626;
+
+  /* ─── Energy label scale ─── */
+  --domain-label-aplus5: #004D2A; /* A+++++ — darker than A++++, so the two top classes stay distinguishable */
+  --domain-label-app: #006837;    /* A++++ */
+  --domain-label-aplus3: #1a9641; /* A+++ */
+  --domain-label-aplus2: #66bd63; /* A++ */
+  --domain-label-aplus1: #a6d96a; /* A+ */
+  --domain-label-a: #d9ef8b;
+  --domain-label-b: #fee08b;
+  --domain-label-c: #fdae61;
+  --domain-label-d: #f46d43;
+  --domain-label-e: #d73027;
+  --domain-label-f: #a50026;
+  --domain-label-g: #67001f;
+
+  /* ─── 3D viewer surfaces ─── */
+  --domain-3d-wall: #6B8EC2;
+  --domain-3d-roof: #C2756B;
+  --domain-3d-floor: #8BC27A;
+  --domain-3d-window: #7DD3FC;
+  --domain-3d-pv: #3B82F6;
+  --domain-3d-frame: #94A3B8;
+  --domain-3d-ground: #44403C;
+
+  /* ─── 3D viewer hover highlight ─── */
+  --domain-3d-hover: #FCD34D;
+  --domain-3d-hover-label: #92400E;
+
+  /* ─── U-value calculator — material swatches ─── */
+  --domain-material-concrete: #7A7A7A;
+  --domain-material-brick: #B85C38;
+  --domain-material-sand-lime: #D4C9A8;
+  --domain-material-plasterboard: #E8E0D0;
+  --domain-material-wood: #C4955A;
+  --domain-material-plywood: #A0845C;
+  --domain-material-osb: #B89A60;
+  --domain-material-mineral-wool: #E6D950;
+  --domain-material-glass-wool: #EDD75A;
+  --domain-material-rock-wool: #A8A050;
+  --domain-material-pur-pir: #F0C040;
+  --domain-material-eps: #F0F0F0;
+  --domain-material-xps: #80B8E0;
+  --domain-material-cellulose: #A0A070;
+  --domain-material-air-cavity-still: #C8E8FF;
+  --domain-material-air-cavity-vent: #A0D0F0;
+  --domain-material-steel-sheet: #A0A8B0;
+  --domain-material-fallback: #888888;
+
+  /* ─── Thermal bridge calculator — detail drawing ─── */
+  --domain-tb-canvas-bg: #0F1419;
+  --domain-tb-material-brick: #B91C1C;
+  --domain-tb-material-brick-dark: #7F1D1D;
+  --domain-tb-material-concrete: #9CA3AF;
+  --domain-tb-material-concrete-dark: #6B7280;
+  --domain-tb-material-insulation: #FACC15;
+  --domain-tb-material-insulation-dark: #CA8A04;
+  --domain-tb-material-wood: #92400E;
+  --domain-tb-material-wood-light: #B45309;
+  --domain-tb-material-steel: #475569;
+  --domain-tb-material-steel-dark: #334155;
+  --domain-tb-material-ground: #78716C;
+  --domain-tb-material-ground-dark: #57534E;
+  --domain-tb-material-interior: #DBEAFE;
+  --domain-tb-material-exterior: #BFDBFE;
+  --domain-tb-material-plastic: #E5E7EB;
+  --domain-tb-ground-line: #22C55E;
+  --domain-tb-thermal-break: #F97316;
+}
+
+/* ── Het blad: boom, werkvlak en paneel naast elkaar ── */
+.energie-blad {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--theme-bg);
+  color: var(--theme-text);
+  font-size: 12px;
+}
+.energie-blad *, .energie-blad *::before, .energie-blad *::after { box-sizing: border-box; }
+.energie-blad h1, .energie-blad h2, .energie-blad h3, .energie-blad h4, .energie-blad p { margin: 0; }
+.energie-werkvlak {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.energie-kop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--theme-border);
+  background: var(--theme-bg-lighter);
+}
+.energie-kop h2 { font-size: 14px; font-weight: 600; }
+.energie-kop .energie-sub { color: var(--theme-text-secondary); }
+.energie-kop .energie-ruimte { flex: 1; }
+.energie-melding {
+  margin: 6px 12px 0;
+  padding: 6px 10px;
+  border: 1px solid var(--theme-border);
+  border-left: 3px solid var(--theme-accent);
+  background: var(--theme-bg-lighter);
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.energie-melding.fout { border-left-color: var(--theme-danger-color); }
+.energie-melding span { flex: 1; white-space: pre-line; }
+
+/* ── Paneelgrepen ── */
+.energie-blad .panel-resize-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  cursor: col-resize;
+  z-index: 10;
+}
+.energie-blad .panel-resize-handle:hover,
+.energie-blad .panel-resize-handle:active { background: var(--theme-accent); opacity: 0.4; }
+.energie-blad .panel-resize-handle-right { right: 0; }
+.energie-blad .panel-resize-handle-left { left: 0; }
+
+/* ── Dialogen ── */
+.energie-blad .dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--theme-dialog-overlay, rgba(0, 0, 0, 0.45));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100;
+}
+.energie-blad .dialog-shake { animation: energie-dialoog-tik 0.15s ease; }
+@keyframes energie-dialoog-tik {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.01); }
+  100% { transform: scale(1); }
+}
+.energie-blad .dialog {
+  background: var(--theme-dialog-content-bg, var(--theme-content-bg));
+  color: var(--theme-dialog-content-text, var(--theme-text));
+  border: 1px solid var(--theme-dialog-border, var(--theme-border));
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  min-width: 400px;
+  max-width: 640px;
+  max-height: 80vh;
+  box-shadow: var(--theme-dialog-shadow, 0 10px 15px -3px rgba(0, 0, 0, 0.2));
+}
+.energie-blad .dialog.energie-dialoog-breed { max-width: 860px; }
+.energie-blad .dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-inline-start: 12px;
+  border-bottom: 1px solid var(--theme-dialog-section-border, var(--theme-border));
+  background: var(--theme-dialog-header-bg, var(--theme-bg-lighter));
+  color: var(--theme-dialog-header-text, var(--theme-text));
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 6px 6px 0 0;
+  cursor: move;
+}
+.energie-blad .dialog-header-title { font-size: 12px; font-weight: 600; }
+.energie-blad .dialog-close-btn {
+  background: none;
+  border: none;
+  font-size: 15px;
+  color: inherit;
+  cursor: pointer;
+  width: 32px;
+  height: 100%;
+  border-radius: 0 6px 0 0;
+}
+.energie-blad .dialog-close-btn:hover { background: var(--theme-danger-color); color: #fff; }
+.energie-blad .dialog-body { padding: 16px; flex: 1; overflow-y: auto; }
+.energie-blad .dialog-title { font-size: 13px; font-weight: 600; margin-bottom: 16px; }
+.energie-blad .dialog-field { margin-bottom: 12px; }
+.energie-blad .dialog-field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--theme-dialog-content-secondary, var(--theme-text-secondary));
+  margin-bottom: 4px;
+}
+.energie-blad .dialog-field input,
+.energie-blad .dialog-field select,
+.energie-blad .dialog-field textarea {
+  width: 100%;
+  padding: 5px 8px;
+  background: var(--theme-dialog-input-bg);
+  border: 1px solid var(--theme-dialog-input-border);
+  border-radius: 3px;
+  color: var(--theme-dialog-input-text);
+  font: inherit;
+  outline: none;
+}
+.energie-blad .dialog-field input[type="checkbox"] { width: auto; }
+.energie-blad .dialog-field input:focus,
+.energie-blad .dialog-field select:focus,
+.energie-blad .dialog-field textarea:focus { border-color: var(--theme-focus-color, var(--theme-accent)); }
+.energie-blad .dialog-field .field-error { border-color: var(--theme-danger-color) !important; }
+.energie-blad .dialog-field-hint { display: block; font-size: 10px; color: var(--theme-text-secondary); margin-top: 3px; }
+.energie-blad .field-error-text { display: block; font-size: 10px; color: var(--theme-danger-color); margin-top: 2px; }
+.energie-blad .dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--theme-dialog-section-border, var(--theme-border));
+  background: var(--theme-dialog-bg, var(--theme-bg-lighter));
+  flex-shrink: 0;
+  border-radius: 0 0 6px 6px;
+}
+.energie-blad .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+
+/* ── Knoppen ── */
+.energie-blad .btn {
+  padding: 5px 16px;
+  border: 1px solid var(--theme-border);
+  border-radius: 3px;
+  font: inherit;
+  cursor: pointer;
+  min-width: 75px;
+  background: var(--theme-btn-secondary-bg, var(--theme-surface));
+  color: var(--theme-btn-secondary-text, var(--theme-text));
+}
+.energie-blad .btn:hover { background: var(--theme-btn-secondary-hover-bg, var(--theme-hover)); }
+.energie-blad .btn:disabled { opacity: 0.5; cursor: default; }
+.energie-blad .btn-primary {
+  background: var(--theme-btn-primary-bg, var(--theme-accent));
+  border-color: var(--theme-btn-primary-border, var(--theme-accent));
+  color: var(--theme-btn-primary-text, #fff);
+}
+.energie-blad .btn-primary:hover { background: var(--theme-btn-primary-hover-bg, var(--theme-accent-hover)); }
+.energie-blad .btn-danger { background: var(--theme-danger-color); border-color: var(--theme-danger-color); color: #fff; }
+.energie-blad .btn-sm { padding: 3px 10px; min-width: 0; }
+
+/* ── Zones uit de oppervlakteberekening ── */
+.energie-zones-tabel { width: 100%; border-collapse: collapse; margin: 8px 0; }
+.energie-zones-tabel th, .energie-zones-tabel td { border-bottom: 1px solid var(--theme-border-subtle); padding: 4px 6px; text-align: left; }
+.energie-zones-tabel td.getal, .energie-zones-tabel th.getal { text-align: right; font-variant-numeric: tabular-nums; }
+.energie-zones-hoogte { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+.energie-zones-hoogte input { width: 80px; }
+
+/* ── Afdruk ── */
+.energie-papier-label { display: inline-block; min-width: 28mm; padding: 0.6mm 2mm; font-weight: 700; color: #fff; text-align: center; }
+.energie-papier-balk { display: flex; height: 5mm; margin: 0 0 1mm; break-inside: avoid; }
+.energie-papier-balk span { display: block; height: 100%; }
+.energie-papier-legenda { font-size: 8pt; margin: 0 0 3mm; }
+.energie-papier-legenda i { display: inline-block; width: 3mm; height: 3mm; margin: 0 1mm 0 3mm; vertical-align: middle; }

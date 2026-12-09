@@ -12,8 +12,12 @@ import { usePrintStore } from "./store/printStore";
 import { useBureauStore } from "./store/bureauProfiel";
 import { leesProjectBestand } from "./store/projectBestand";
 import { wachtOpDrukbeelden, wachtOpVellen, zetDrukvellenKlaar } from "./components/rapport/afdruk/drukvellen";
+import { laadKernOpAfroep } from "./requirements/kernOpAfroep";
 import "./themes.css";
 import "./App.css";
+
+// De extensie Requirements: de kern laadt op de achtergrond zodra het project hem nodig heeft.
+laadKernOpAfroep();
 
 // Alleen tijdens ontwikkeling: de stores op `window`, voor scripts/rapport-pdf.mjs.
 // Dat script stuurt een headless browser aan en moet dezelfde stores raken als

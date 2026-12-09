@@ -385,3 +385,6 @@ div.rtf-melding {
   font-size: 8.5pt;
   color: #555;
 }
+
+/* Schaal de letters van een gekoppeld bereik mee met de beschikbare breedte. */
+.md-tekst:has(.werkmap-tabel) { container-type: inline-size; }

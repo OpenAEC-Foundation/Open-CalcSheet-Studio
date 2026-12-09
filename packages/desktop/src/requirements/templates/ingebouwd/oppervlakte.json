@@ -1,0 +1,19 @@
+{
+  "formaat": 1,
+  "id": "oppervlakte",
+  "groep": "gebouw",
+  "land": "NL",
+  "naam": {
+    "nl": "Oppervlakteberekening",
+    "en": "Floor area calculation",
+    "lt": "Plotų skaičiavimas"
+  },
+  "uitleg": {
+    "nl": "BVO, GO en NVO per ruimte, bouwlaag, gebruiksfunctie en verblijfsobject. De ruimten komen uit het IFC-model of voert u zelf in.",
+    "en": "Gross, usable and net floor area per space, storey, use and dwelling unit. The spaces come from the IFC model or you enter them yourself.",
+    "lt": "Bendrasis, naudingasis ir grynasis plotas pagal patalpą, aukštą, paskirtį ir objektą. Patalpos imamos iš IFC modelio arba įvedamos rankiniu būdu."
+  },
+  "bladen": [
+    { "soort": "oppervlakte" }
+  ]
+}

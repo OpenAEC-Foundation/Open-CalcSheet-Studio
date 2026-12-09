@@ -1,0 +1,124 @@
+/**
+ * Rapporttemplates in de app: toepassen op het open project en een blad of het rapport als
+ * eigen template bewaren. De regels staan in rapporttemplates.ts; dit is alleen de koppeling met
+ * de projectstore, de kern en de eigen templates.
+ */
+import i18next from "../../i18n/config";
+import { useProjectStore } from "../../store/projectStore";
+import { isRequirementsBlad } from "../../store/spreadsheetBlad";
+import { kernApi, laadKern } from "../kern";
+import type { Context } from "../typen";
+import { bereidGenererenVoor, genereerBblBladNu } from "../genereren/inApp";
+import { useEigenTemplates } from "./eigenTemplates";
+import { eigenTemplateUit, pasTemplateToe, type AangemaaktBlad, type RapportTemplate, type TemplateDoel } from "./rapporttemplates";
+
+/**
+ * Voert `doe` uit als één stap in de geschiedenis: elke store-actie zet een eigen stap, maar een
+ * samengesteld template hoort in één keer ongedaan te maken. Alleen de eerste nieuwe stap (de
+ * stand van vóór het template) blijft.
+ */
+export function inEenStap<T>(doe: () => T): T {
+  const voor = new Set(useProjectStore.getState().verleden);
+  try {
+    return doe();
+  } finally {
+    useProjectStore.setState((s) => {
+      const eerste = s.verleden.findIndex((p) => !voor.has(p));
+      return eerste < 0 ? {} : { verleden: s.verleden.filter((p, i) => voor.has(p) || i === eerste) };
+    });
+  }
+}
+
+/** De projectstore als doel van een template. */
+function storeDoel(): TemplateDoel {
+  const s = () => useProjectStore.getState();
+  return {
+    kern: kernApi,
+    voegPlanToe: (bibliotheek, naam) => s().voegPlanToe(bibliotheek, naam),
+    zetPlan: (id, plan) => s().zetPlan(id, plan),
+    voegOppervlakteToe: (naam) => s().voegOppervlakteToe(naam),
+    zetOppervlakte: (id, doc) => s().zetOppervlakte(id, doc),
+    voegPveToe: (naam, pve) => s().voegPveToe(naam, pve),
+    zetPve: (id, pve) => s().zetPve(id, pve),
+    voegBblToe: (naam, bbl) => s().voegBblToe(naam, bbl),
+    zetBbl: (id, bbl) => s().zetBbl(id, bbl),
+    voegEnergieToe: (naam, model) => s().voegEnergieToe(naam, model),
+    voegOpleveringToe: (naam, dossier) => s().voegOpleveringToe(naam, dossier),
+    voegQuickscanToe: (thema, naam, doc) => s().voegQuickscanToe(thema, naam, doc),
+    voegRekenbladToe: (naam, bron) => {
+      const id = s().voegToe("leeg", naam, bron);
+      // Precies de naam van het rapport, zonder volgnummer erachter als hij nog vrij is.
+      if (!s().exemplaren.some((e) => e.id !== id && e.naam === naam)) s().hernoem(id, naam);
+      return id;
+    },
+  };
+}
+
+/** De projectgegevens en de feiten uit het model, zoals de editors ze aan de kern geven. */
+function projectContext(): Context {
+  const s = useProjectStore.getState();
+  return { gegevens: s.gegevens as unknown as Record<string, string>, feiten: s.bouwmodel?.feiten ?? null };
+}
+
+/**
+ * Zet de bladen van een template achteraan in het open rapport, als één stap, en opent het
+ * eerste. Met `alsRapport` (een titel) komen ze in een nieuw rapport in het project, dat dan
+ * open staat (store: voegRapportToe). Laadt eerst de kern. Gooit met de reden als het template
+ * niet kan; het project is dan niet veranderd.
+ *
+ * Een template met `uitModel` vult zijn Bbl-toets in dezelfde stap uit het IFC-model van het
+ * project. Is er geen model (of geen ruimten erin), dan komen de bladen er leeg en biedt het
+ * blad zelf het genereren aan.
+ */
+export async function voegTemplateToe(t: RapportTemplate, alsRapport?: string): Promise<AangemaaktBlad[]> {
+  await laadKern();
+  const model = t.uitModel ? (await bereidGenererenVoor()).model : null;
+  let nieuw: AangemaaktBlad[];
+  try {
+    nieuw = inEenStap(() => {
+      if (alsRapport) useProjectStore.getState().voegRapportToe(alsRapport);
+      const bladen = pasTemplateToe(t, storeDoel(), projectContext(), i18next.language);
+      if (model) for (const b of bladen) if (b.soort === "bbl") genereerBblBladNu(b.id, model);
+      return bladen;
+    });
+  } catch (err) {
+    // Het nieuwe rapport stond er al; zonder bladen heeft het geen zin.
+    if (alsRapport) useProjectStore.getState().ongedaan();
+    throw err;
+  }
+  if (nieuw.length > 1) useProjectStore.getState().selecteer(nieuw[0].id);
+  return nieuw;
+}
+
+/**
+ * Genereert een Bbl-blad (opnieuw) uit het model, als één stap. Geeft het aantal ruimten uit het
+ * model; gooit met de reden als er niets te genereren valt.
+ */
+export async function genereerBblBlad(id: string): Promise<number> {
+  const v = await bereidGenererenVoor();
+  if (!v.model) throw new Error(v.fout);
+  const model = v.model;
+  return inEenStap(() => genereerBblBladNu(id, model));
+}
+
+/** Bewaart één Requirements-blad als eigen template, met de naam van het blad. */
+export function bewaarBladAlsTemplate(id: string): RapportTemplate | null {
+  const ex = useProjectStore.getState().exemplaren.find((e) => e.id === id);
+  if (!ex || !isRequirementsBlad(ex)) return null;
+  return bewaar([ex], ex.naam);
+}
+
+/** Bewaart alle Requirements-bladen van het project, in hun volgorde, als één samengesteld template. */
+export function bewaarRapportAlsTemplate(naam: string): RapportTemplate | null {
+  return bewaar(useProjectStore.getState().exemplaren.filter(isRequirementsBlad), naam);
+}
+
+/** Of het project Requirements-bladen heeft om als template te bewaren. */
+export const heeftRequirementsBladen = (exemplaren: readonly { templateId?: string }[]) => exemplaren.some(isRequirementsBlad);
+
+function bewaar(bladen: Parameters<typeof eigenTemplateUit>[0], naam: string): RapportTemplate | null {
+  const eigen = useEigenTemplates.getState();
+  const t = eigenTemplateUit(bladen, naam, eigen.lijst.map((x) => x.id));
+  if (t) eigen.bewaar(t);
+  return t;
+}

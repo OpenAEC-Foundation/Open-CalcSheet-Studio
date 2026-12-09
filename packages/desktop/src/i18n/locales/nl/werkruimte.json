@@ -113,6 +113,7 @@
       "cat-algemeen": "Algemeen",
       "cat-hout": "Hout",
       "cat-beton": "Beton",
+      "cat-staal": "Staal",
       "rekentaal-samples": "Voorbeelden",
       "cat-rapport": "Rapport"
     },
@@ -123,6 +124,11 @@
       "tweepaalspoer": "Tweepaalspoer (gewapend beton)",
       "meerpaalspoer": "Poer op drie of vier palen (gewapend beton)",
       "doorsnede-spanningen": "Spanningen in een doorsnede",
+      "ligger-dwarskracht": "Liggeraansluiting op dwarskracht (kopplaat of hoekstalen)",
+      "kolomvoetplaat": "Kolomvoetplaat (voetplaat met ankers)",
+      "kopplaat-moment": "Kopplaatverbinding ligger-kolom (momentverbinding)",
+      "trekstaaf-bouten": "Geboute trekverbinding (trekstaaf aan schetsplaat)",
+      "hoeklassen": "Hoeklassen (gelaste verbinding)",
       "rekentaal-demo": "Open CalcSheet Studio demo",
       "rapport-h1": "H1 Inleiding",
       "rapport-h2": "H2 Projectgegevens",
@@ -142,19 +148,22 @@
       "modules": "Modules",
       "bibliotheek": "Bibliotheek",
       "normbestanden": "Normbestanden",
-      "online": "Online bibliotheek"
+      "online": "Online bibliotheek",
+      "rapporten": "Rapporten"
     },
     "zoekLabel": {
       "modules": "Zoek een module",
       "bibliotheek": "Zoek in de bibliotheek",
       "normbestanden": "Zoek een lokaal normbestand",
-      "online": "Zoek in de online bibliotheek"
+      "online": "Zoek in de online bibliotheek",
+      "rapporten": "Zoek een rapport"
     },
     "zoekPlaceholder": {
       "modules": "Zoek een module…",
       "bibliotheek": "Zoek in de bibliotheek…",
       "normbestanden": "Zoek een lokaal normbestand…",
-      "online": "Zoek modules, normen…"
+      "online": "Zoek modules, normen…",
+      "rapporten": "Zoek een rapport…"
     },
     "nietsGevonden": "Niets gevonden voor \"{{zoek}}\".",
     "nietBeschikbaar": "{{naam}} — nog niet beschikbaar",
@@ -188,7 +197,13 @@
       "fem": "Open FEM Studio-project toevoegen",
       "femLater": "Komt later",
       "femUitleg": "Een project uit Open FEM Studio aan dit rapport toevoegen. Dit komt later; nu kan het nog niet."
-    }
+    },
+    "titelRapport": "Rapport toevoegen",
+    "land": "Land",
+    "alleLanden": "Alle landen",
+    "geenRapporten": "Voor dit land zijn er nog geen rapporten. Kies Alle landen.",
+    "alsRapport": "Als nieuw rapport in het project",
+    "alsRapportUitleg": "Zet de bladen in een nieuw rapport, met de naam van het gekozen rapport als titel. Uit: de bladen komen achteraan in het rapport dat open staat"
   },
   "normen": {
     "terug": "← Normbestanden",
@@ -1147,6 +1162,16 @@
     "plekUitleg": "Plek en maat op papier. Wat er in de view staat, verandert hierdoor niet.",
     "uitleg": "Klik op een view om hem te kiezen, sleep om te verplaatsen, en dubbelklik om erin te tekenen."
   },
+  "requirements": {
+    "tabPlan": "Plan",
+    "tabBestek": "Bestek",
+    "tabOppervlakte": "Oppervlakteberekening",
+    "tabPve": "Programma van eisen",
+    "tabBbl": "Bbl-toets",
+    "tabEnergie": "Energie",
+    "tabOplevering": "Opleverdossier",
+    "tabQuickscan": "Quickscan"
+  },
   "marimo": {
     "toevoegenUitleg": "Voeg een reactief Python-notebook toe aan het project als blad: verander een waarde en alles wat daarvan afhangt volgt. Het notebook staat in het project, en de laatste uitvoer gaat mee op papier.",
     "importerenUitleg": "Voeg een bestaand Marimo-notebook (.py) toe als nieuw blad.",
@@ -1168,10 +1193,154 @@
       "uitleg": "Druk op Run om te starten. Verschuif daarna een schuif: elke cel die de waarde gebruikt, volgt. Numpy, scipy, pandas en matplotlib staan klaar."
     }
   },
+  "model": {
+    "browser": "Model",
+    "browserUitleg": "De 3D-modellen van het project: een IFC-model koppelen en bekijken",
+    "modellen": "Modellen",
+    "koppelen": "Model koppelen",
+    "koppelenUitleg": "Een IFC-bestand (.ifc of .ifcx) aan het project koppelen. Het bestand blijft op zijn plek; het project onthoudt waar het staat",
+    "kies": "Kies een IFC-model",
+    "filter": "IFC-model",
+    "geenModel": "{{naam}} is geen IFC-model. Kies een bestand dat eindigt op .ifc of .ifcx.",
+    "leeg": "Nog geen model in beeld",
+    "leegUitleg": "Koppel een IFC-model van het project. Het geldt voor alle rapporten.",
+    "nietsInBeeld": "Zet een model aan, of kies het bestand opnieuw.",
+    "laden": "Bestand lezen…",
+    "geenBron": "Het bestand staat niet meer op zijn plek.",
+    "geenBronBrowser": "In de browser moet je het bestand na het openen opnieuw kiezen.",
+    "fout": "Lezen is niet gelukt: {{fout}}",
+    "kiesBestand": "Bestand kiezen",
+    "verwijderen": "Model uit het project halen",
+    "verwijderenVraag": "Model {{naam}} uit het project halen? Het bestand zelf blijft staan.",
+    "stramien": "Stramien",
+    "peilen": "Peilen",
+    "bouwlagen": "Bouwlagen",
+    "zonderBouwlaag": "Zonder bouwlaag",
+    "weergave": "Weergave",
+    "categorieen": "Categorieën",
+    "eigenschappen": "Eigenschappen",
+    "geenKeuze": "Klik op een element in het model.",
+    "naam": "Naam",
+    "soort": "Categorie",
+    "bouwlaag": "Bouwlaag",
+    "inModel": "Model",
+    "kenmerk": "IFC-id",
+    "bladen": "Rekenbladen",
+    "geenBladen": "Nog geen blad gekoppeld.",
+    "koppelBlad": "Blad koppelen…",
+    "openBlad": "Dit blad openen",
+    "ontkoppel": "Koppeling met dit blad verwijderen",
+    "kleurBladen": "Elementen met een rekenblad kleuren",
+    "overnemen": "Maat overnemen",
+    "geenVelden": "Het gekoppelde blad heeft geen invoerveld met een lengte (m, cm of mm).",
+    "naarBlad": "Blad",
+    "welkeMaat": "Maat",
+    "naarVeld": "Invoerveld",
+    "neemOver": "{{veld}} = {{waarde}} zetten",
+    "nuWaarde": "Nu in het blad: {{waarde}}",
+    "maat": {
+      "lengte": "Lengte",
+      "breedte": "Breedte",
+      "hoogte": "Hoogte",
+      "onderkant": "Onderkant",
+      "bovenkant": "Bovenkant",
+      "volume": "Volume"
+    },
+    "kubus": {
+      "top": "Boven",
+      "bottom": "Onder",
+      "front": "Voor",
+      "back": "Achter",
+      "left": "Links",
+      "right": "Rechts",
+      "home": "Standaardaanzicht",
+      "hint": "Klik op een vlak, rand of hoek om het aanzicht te kiezen"
+    },
+    "klasse": {
+      "IfcBeam": "Liggers",
+      "IfcColumn": "Kolommen",
+      "IfcSlab": "Vloeren",
+      "IfcWall": "Wanden",
+      "IfcFooting": "Funderingen",
+      "IfcPile": "Palen",
+      "IfcMember": "Staven",
+      "IfcPlate": "Platen",
+      "IfcRoof": "Daken",
+      "IfcStair": "Trappen",
+      "IfcRamp": "Hellingbanen",
+      "IfcDoor": "Deuren",
+      "IfcWindow": "Ramen",
+      "IfcCovering": "Afwerkingen",
+      "IfcRailing": "Leuningen",
+      "IfcCurtainWall": "Vliesgevels",
+      "IfcReinforcingBar": "Wapening",
+      "IfcFurnishingElement": "Inrichting",
+      "IfcSpace": "Ruimten",
+      "IfcBuildingElementProxy": "Overig"
+    },
+    "aanzicht": {
+      "titel": "Aanzichten",
+      "doos": "Doorsnededoos",
+      "snijden": "Beeld afsnijden op de doos",
+      "omSelectie": "Om de selectie",
+      "omModel": "Om het model",
+      "van": "Van",
+      "tot": "Tot",
+      "eenheid": "In meters, in de coördinaten van het model.",
+      "doosOngeldig": "Vul zes getallen in, met elke 'van' kleiner dan de 'tot' ernaast.",
+      "naam": "Naam",
+      "soort": "Soort",
+      "richting": "Kijkrichting",
+      "soorten": {
+        "3d": "3D",
+        "plattegrond": "Plattegrond",
+        "aanzicht": "Aanzicht van opzij"
+      },
+      "richtingen": {
+        "voor": "Voorzijde",
+        "achter": "Achterzijde",
+        "links": "Linkerzijde",
+        "rechts": "Rechterzijde"
+      },
+      "bewaar": "Bewaar als aanzicht",
+      "bewaarUitleg": "Bewaart wat nu in beeld is: de soort, de doos als die aan staat, en welke modellen, bouwlagen en categorieën aan staan. Bij 3D ook de stand van de camera",
+      "naamloos": "Aanzicht {{nr}}",
+      "geen": "Nog geen aanzicht bewaard.",
+      "toon": "Dit aanzicht tonen",
+      "verwijderen": "Aanzicht verwijderen",
+      "verwijderenVraag": "Aanzicht {{naam}} verwijderen? Het verdwijnt ook uit de uitdraai van de bladen die het tonen.",
+      "inUitdraai": "In de uitdraai van",
+      "geenBladen": "Nog bij geen blad. Zet het aanzicht bij een rekenblad om het in de uitdraai te tonen.",
+      "bijBlad": "Bij een blad zetten…",
+      "vanBlad": "Aanzicht uit de uitdraai van dit blad halen",
+      "inTekst": "In de tekst van een blad zetten…",
+      "inTekstUitleg": "Zet onderaan de rekentekst van het blad de regel @aanzicht met de naam van dit aanzicht. Verplaats de regel naar de plek waar de figuur moet staan"
+    },
+    "geenWebgl": "Dit apparaat kan geen 3D-beeld tonen.",
+    "tab": {
+      "model": "Model",
+      "modelUitleg": "De gekoppelde modellen in 3D: stramien en peilen, elementen en hun maten, rekenbladen koppelen en aanzichten bewaren",
+      "bouwplaats": "Bouwplaats",
+      "bouwplaatsUitleg": "Het model met de inrichting van de bouwplaats, het programma van eisen in 3D en de toetsing van de bouwplaats"
+    }
+  },
+  "rapporten": {
+    "ref": "Waarden uit een blad van dit rapport in een ander rapport: #{{id}}_1.naam, met na het liggend streepje het kenmerk van het blad",
+    "naamloos": "Rapport {{nr}}",
+    "toevoegen": "Leeg rapport toevoegen",
+    "toevoegenUitleg": "Nog een rapport in dit project, over een ander onderwerp: een eigen titel, revisies, belastingen en bladen. De projectgegevens gelden voor alle rapporten",
+    "openen": "{{naam}} openen",
+    "klappen": "{{naam}}: bladen in- of uitklappen",
+    "hernoemen": "Titel wijzigen",
+    "verwijderen": "Rapport verwijderen",
+    "verwijderenVraag": "Rapport \"{{naam}}\" en zijn bladen ({{aantal}}) uit het project verwijderen?"
+  },
   "project": {
     "nieuweNaam": "Nieuw project",
     "leegBladNaam": "Blad",
-    "leegBladTitel": "Nieuw blad"
+    "leegBladTitel": "Nieuw blad",
+    "rapportToevoegen": "Rapport toevoegen",
+    "rapportToevoegenUitleg": "Kies een rapport uit de bibliotheek: een bestek, een plan, een quickscan of een berekening. Het komt in het open rapport, of als nieuw rapport in het project."
   },
   "belastingsgevallen": {
     "titel": "Belastingsgevallen",
@@ -1517,5 +1686,27 @@
     "rolHoofdstuk": "Hoofdstuk",
     "rolParagraaf": "Paragraaf",
     "rolBijlage": "Bijlage A"
+  },
+  "tekstblok": {
+    "balk": "Tekst en tabel bewerken",
+    "label": "Tekst van dit blok",
+    "vet": "Vet (Ctrl+B)",
+    "cursief": "Cursief (Ctrl+I)",
+    "onderstreept": "Onderstreept (Ctrl+U)",
+    "laag": "Laag: een index",
+    "hoog": "Hoog: een macht",
+    "tabelErbij": "Een tabel invoegen onder de aanwijzer",
+    "tabelKnop": "+ Tabel",
+    "rijErbij": "Een rij onder deze rij (Tab in de laatste cel doet dat ook)",
+    "rijErbijKnop": "+ Rij",
+    "rijWeg": "Deze rij verwijderen",
+    "rijWegKnop": "− Rij",
+    "kolomErbij": "Een kolom rechts van deze kolom",
+    "kolomErbijKnop": "+ Kolom",
+    "kolomWeg": "Deze kolom verwijderen",
+    "kolomWegKnop": "− Kolom",
+    "alsTekst": "De html van dit blok als rekentekst bewerken",
+    "alsTekstKnop": "Als tekst",
+    "klaar": "Klaar"
   }
 }

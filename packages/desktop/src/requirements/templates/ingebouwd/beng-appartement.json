@@ -1,0 +1,19 @@
+{
+  "formaat": 1,
+  "id": "beng-appartement",
+  "groep": "energie",
+  "land": "NL",
+  "naam": {
+    "nl": "BENG, appartementengebouw",
+    "en": "BENG, apartment building",
+    "lt": "BENG, daugiabutis pastatas"
+  },
+  "uitleg": {
+    "nl": "BENG 1, 2 en 3, TOjuli en het energielabel volgens NTA 8800, met de gebouwfunctie appartementengebouw. Zones, vlakken en installaties vult u in het blad in.",
+    "en": "BENG 1, 2 and 3, TOjuli and the energy label under NTA 8800, with the building function apartment building. You enter zones, surfaces and systems in the sheet.",
+    "lt": "BENG 1, 2 ir 3, TOjuli ir energinio naudingumo klasė pagal NTA 8800, pastato paskirtis – daugiabutis. Zonas, paviršius ir sistemas įvedate lape."
+  },
+  "bladen": [
+    { "soort": "energie", "gebouwfunctie": "residential_apartment" }
+  ]
+}

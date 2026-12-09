@@ -24,6 +24,7 @@ interface Exemplaar {
   source: string;                      // eigen kopie van de rekentekst
   waarden: Record<string, string>;     // eigen invoer
   elementen?: ElementRef[];            // elementen in een bronmodel; leeg = losstaand
+  aanzichten?: string[];               // aanzichten op het model die het blad op papier toont
 }
 ```
 
@@ -131,13 +132,14 @@ bestand. De opbouw staat in [ifc-export.md](ifc-export.md).
 |---|---|---|
 | Identiteit van het project (UUID) | het pad van het project, ook in `header.id` | bron |
 | Projectnaam | `bsi::ifc::prop::Name` op het project | bron |
-| Projectgegevens (ook de normen met editie en NB), verborgen onderdelen | `ocss::project` | bron |
+| Projectgegevens (ook de normen met editie en NB), verborgen onderdelen, de gekoppelde modellen en de aanzichten erop | `ocss::project` | bron |
 | Constructierapport | `ocss::rapport` | bron |
 | Naam van een blad | `bsi::ifc::prop::Name` op het blad | bron |
 | Id, volgorde, `templateId`, `bronVersie`, `ref` | `ocss::blad` | bron |
 | Rekentekst | `ocss::blad::rekentekst` | bron |
 | Invoer | `ocss::blad::invoer` | bron |
 | Elementen uit een bronmodel | `ocss::blad::elementen` | bron |
+| Aanzichten op het model die het blad op papier toont (ids) | `ocss::blad::aanzichten` | bron |
 | PDF | `ocss::blad::pdf` | bron |
 | Werkmap | `ocss::blad::xlsx` | bron |
 | Markdown-tekst, met de afbeeldingen die naast het bestand stonden | `ocss::blad::markdown` | bron |
@@ -160,6 +162,283 @@ met `project` als eigen veld, een los blad, of een `.cpd`. Een bestand zonder
 `project` wordt geopend als een project met één exemplaar, zodat er nooit werk
 verloren gaat. Het eerste opslaan over een oud bestand laat in de app een kopie
 `<naam>.v1.bak` achter.
+
+## Meerdere rapporten
+
+Een project heeft één of meer rapporten (`store/rapporten.ts`). Elk rapport heeft zijn eigen
+titel, kenmerk, revisies, teksten, uitgangspunten, belastingen en bladen. De
+projectgegevens zijn van het project en gelden voor alle rapporten.
+
+Eén rapport staat open. `rapport`, `exemplaren` en `activeId` in de store zijn die van het
+open rapport. Alles wat met een rapport werkt (de werkruimte, de afdruk, de inhoudsopgave,
+de nummering, de export, MCP) werkt daardoor met het open rapport en hoeft van de andere
+niets te weten. De andere staan in `rapporten`, op de volgorde van de projectbrowser. Het
+open rapport heeft daar ook een regel, maar alleen voor zijn plek: lees de lijst met
+`rapportenVan`.
+
+| handeling | in de store | geschiedenis |
+|---|---|---|
+| Rapport toevoegen | `voegRapportToe(titel)`: leeg, staat meteen open | één stap |
+| Ander rapport openen | `kiesRapport(id, bladId?)` | geen stap, geen wijziging van het project |
+| Titel wijzigen | `hernoemRapport(id, titel)`, ook van een rapport dat niet open staat | één stap |
+| Rapport verwijderen | `verwijderRapport(id)`, met zijn bladen; het laatste blijft | één stap |
+
+Ongedaan maken gaat over een wissel heen: de stap gaat terug in het rapport waar hij gezet
+is, en dat rapport staat daarna open.
+
+In de projectbrowser staan de bladen van een project met één rapport direct onder het
+project. Vanaf het tweede rapport staan de rapporten onder elkaar, met de bladen onder het
+open rapport; een klik op een ander rapport opent het, een klik op het open rapport klapt
+zijn bladen in of uit.
+
+In het bestand staat het open rapport zoals altijd: het rapport en zijn bladen als knopen,
+met hun uitkomsten. De andere staan in `ocss::project` onder `rapporten`: `actief` (het id
+van het open rapport) en `lijst`, op volgorde, met per rapport zijn `rapport` en zijn
+`bladen`. Die hebben geen uitkomsten in het bestand; de app rekent ze bij het openen. Een
+project met één rapport schrijft de lijst niet, en zijn bestand is hetzelfde als voorheen.
+
+### Verwijzen naar een ander rapport
+
+Een blad neemt een waarde uit een blad in een ander rapport met het id van dat rapport voor
+het kenmerk van het blad: `#r2_1.R_paal` is `R_paal` uit blad 1 van rapport r2. Het id staat
+in de projectbrowser achter de titel van het rapport. Het werkt in een formule en in een
+invoerveld, ook voor een cel uit een spreadsheet-blad (`#r2_3.Blad1!B4`).
+
+Het blad uit het andere rapport rekent zoals in zijn eigen rapport: met de belastingen uit
+hoofdstuk 5 en de `#global` van dat rapport, en zijn eigen verwijzingen (`#1.x`) blijven
+naar zijn eigen rapport wijzen. Een kenmerk dat in het eigen rapport bestaat, gaat voor. Een
+kring over rapporten heen rekent niet rond, net als binnen één rapport.
+
+De store zet de bladen van alle rapporten klaar voor `rekenen/verwijzingen.ts`
+(`zetRapportBladen`); bij één rapport is die lijst leeg. Het venster met het 3D-projectmodel
+en de rekendienst kennen de andere rapporten niet: een verwijzing naar een ander rapport
+geeft daar geen waarde.
+
+Wat nog niet kan:
+
+- Een blad verhuist niet van het ene rapport naar het andere.
+- Een andere lezer van het bestand, en een versie van de app van vóór de rapporten, ziet
+  alleen het open rapport.
+- Een ander land of een ander template past alleen het open rapport aan.
+- MCP en de REST-API werken met het open rapport; er is nog geen tool om van rapport te
+  wisselen. De rekendienst bewaart de andere rapporten ongewijzigd.
+
+## 3D-modellen van het project
+
+Een project kan één of meer IFC-modellen hebben (`store/modellen.ts`): een `.ifc` of een
+`.ifcx`. Een model is van het project en geldt voor alle rapporten. Het staat in de
+projectbrowser onder **Model**; dat scherm toont de modellen in de standaard 3D-weergave
+van de OpenAEC Blueprint, met de kubus rechtsboven voor het aanzicht.
+
+Een model wordt gekoppeld, niet ingesloten. Het project bewaart:
+
+- waar het bestand staat: absoluut, en relatief tot het projectbestand, zodat een
+  verplaatste projectmap met het model erin blijft werken;
+- wanneer het laatst gelezen is, en de hash van die lezing;
+- of het model in beeld staat;
+- de peilen (de bouwlagen met hun hoogte) en het stramien uit het model, in meters.
+
+De geometrie staat niet in het project. De app leest haar uit het bestand als het scherm
+Model opent, eerst op de plek naast het project en dan op het absolute pad, en opnieuw als
+het bestand gewijzigd is (bekeken bij focus van het venster). Staat het bestand er niet,
+dan zegt het scherm dat en kun je het opnieuw aanwijzen. In de browser is er geen
+bestandstoegang: daar kies je het bestand na het openen van het project opnieuw.
+
+Rechts in het scherm staat een paneel in secties. Daarin staat wat er aan en uit kan:
+
+| wat | bewaard |
+|---|---|
+| een model | in het project (`zichtbaar`), één stap ongedaan maken |
+| het stramien en de peilen | alleen zolang de app open is |
+| een bouwlaag, een categorie (liggers, kolommen, …) | alleen zolang de app open is |
+| de doorsnededoos | alleen zolang de app open is; in een bewaard aanzicht in het project |
+
+Een klik op een element selecteert het: het kleurt in de accentkleur en de sectie
+Eigenschappen toont de naam, de categorie, de bouwlaag, het model en de GlobalId. Een klik
+naast het model of Escape heft de selectie op. Een categorie is de IFC-klasse met een
+leesbare naam; varianten van dezelfde soort vallen samen (`categorie` in
+`components/model/ModelPaneel.tsx`).
+
+Het lezen staat in `model/ifcLezen.ts` en loopt in een worker (`model/ifcWorker.ts`). Een
+`.ifc` gaat door web-ifc, een `.ifcx` door de lezer van de kern. Alles komt eruit in meters
+met z omhoog. Per element: de GlobalId (bij IFCX het pad), de naam, de klasse, de bouwlaag
+en de vorm in driehoeken. De bouwlaag komt uit `IfcRelContainedInSpatialStructure`, ook
+voor een deel van een geheel (`IfcRelAggregates`). De peilen komen uit `IfcBuildingStorey`,
+het stramien uit `IfcGrid` met zijn plaatsing. De weergave staat in `model/modelKijker.ts`
+(camera, besturing, belichting en grondraster van de Blueprint) en `model/ViewCube.ts`
+(de kubus, ongewijzigd overgenomen). De weergave heeft y omhoog; de inhoud van het model
+staat in een gedraaide groep.
+
+### Eén model, twee tabs
+
+Het scherm **Model** heeft twee tabs (`components/model/ModelScherm.tsx`):
+
+| Tab | Wat |
+|---|---|
+| **Model** | de gekoppelde modellen in 3D, stramien en peilen, elementen en hun maten, rekenbladen koppelen en aanzichten bewaren (dit hoofdstuk) |
+| **Bouwplaats** | het model met de inrichting van de bouwplaats, het programma van eisen en de Bbl-toets in 3D, en de toetsing van de bouwplaats ([plannen.md](plannen.md#model-en-bouwplaats)) |
+
+Beide tabs werken met hetzelfde model: je haalt het één keer binnen, met **Model koppelen** in
+een van beide tabs (`model/modelEnBouwplaats.ts`).
+
+- De tab Model leest een gekoppeld model uit zijn bestand op schijf. De tab Bouwplaats en de
+  toetsen van Requirements (hoogte, contour, bouwlagen, ruimten) werken met een kopie van één
+  IFC-model in het project zelf, zodat het projectbestand overdraagbaar blijft en de feiten
+  er ook zonder het bestand zijn.
+- Het eerste IFC-model dat je koppelt, wordt vanzelf het model van de bouwplaats. Verandert
+  het bestand, dan volgt de kopie bij de volgende lezing. Een model groter dan 40 MB wordt
+  niet vanzelf overgenomen, omdat de kopie het projectbestand zoveel groter maakt: kies het
+  dan zelf in de tab Bouwplaats (**Een gekoppeld model gebruiken**). Daar wissel je ook naar
+  een ander gekoppeld model, of zet je het gebruik uit (**Niet gebruiken**; het model blijft
+  gekoppeld).
+- Een project met alleen de kopie (van vóór deze samenvoeging, of uit de losse
+  Requirements-app) krijgt die bij het openen van het scherm Model als gekoppeld model.
+- Staat het bestand van een gekoppeld model nergens meer, dan leest de tab Model de kopie in
+  het project, als dat hetzelfde bestand is. Zo opent een project met zijn model op een
+  andere computer.
+- Een `.ifcx`-model kan gekoppeld worden, maar niet het model van de bouwplaats zijn.
+
+De twee tabs hebben elk nog hun eigen 3D-beeld: de aanzichten en de doorsnededoos zitten in
+de tab Model, de bouwplaatsobjecten en de zones in de tab Bouwplaats.
+
+### Een blad bij een element
+
+Bij een gekozen element staat de sectie **Rekenbladen**: de bladen die over dat element
+gaan. Daar koppel je een rekenblad aan het element en haal je de koppeling weer weg; een
+klik op de naam opent het blad. De koppeling staat op het blad, in `elementen` (zie
+hieronder): de GlobalId of het IFCX-pad, met de naam ter herkenning. Eén blad kan bij
+meer elementen horen, en één element bij meer bladen. Koppelen is één stap ongedaan maken.
+
+Op papier krijgt een gekoppeld blad onder zijn kop een **plekbeeld**
+(`components/model/Plekbeeld.tsx`, getekend door `model/plekbeeld.ts`): de modellen van
+het project in grijs, de elementen van het blad in de accentkleur, met ernaast hun namen.
+Dat geldt voor de losse uitdraai en voor bijlage A van het rapport. Het beeld is 64 × 44 mm
+en heeft het standaardaanzicht van het scherm Model. Staat geen van de elementen in een
+gelezen model (het bestand is weg, of de app draait in de browser en het bestand is nog
+niet gekozen), dan staat er geen beeld. Zolang een model gelezen wordt, wacht het
+afdrukken (`data-afdruk-laadt`).
+
+### Een maat uit het model als invoer
+
+De sectie Eigenschappen toont ook de maten van het gekozen element, uit zijn vorm
+(`model/elementMaten.ts`): lengte, breedte, hoogte, onderkant, bovenkant en volume, in
+meters. De lengte loopt langs de hoofdrichting van het element, dus ook een schuine ligger
+krijgt zijn eigen lengte. Dwars daarop is de hoogte de verticale maat en de breedte de
+horizontale; bij een staand element is de hoogte de grootste van de twee.
+
+Is er een blad aan het element gekoppeld, dan staat er de sectie **Maat overnemen**: kies
+een maat (lengte, breedte of hoogte) en een invoerveld van het blad, en de knop zet de
+waarde in dat veld, omgerekend naar de eenheid van het veld (m, cm of mm) en afgerond op
+een tiende millimeter. Alleen invoervelden met zo'n eenheid staan in de lijst. Het is een
+gewone wijziging van de invoer: één stap ongedaan maken, en het blad rekent opnieuw. De
+waarde staat daarna in het blad zelf; verandert het model, dan verandert het blad niet mee.
+
+Elementen waar een rekenblad over gaat, hebben in het beeld een lichte accentkleur; dat
+staat uit te zetten onder Weergave.
+
+### Aanzichten
+
+Een aanzicht is een bewaarde blik op het model, om bij een rekenblad op papier te zetten:
+welk deel van het gebouw, welke ruimte, welke kant. Zo is bij een berekening te zien waar ze
+over gaat en hoe ze tot stand kwam. Een aanzicht is van het project en geldt voor alle
+rapporten (`store/aanzichten.ts`).
+
+```ts
+interface Aanzicht {
+  id: string;                          // a1, a2, …
+  naam: string;
+  soort: "3d" | "plattegrond" | "aanzicht";
+  richting?: "voor" | "achter" | "links" | "rechts";   // alleen bij een aanzicht van opzij
+  camera?: { positie: Punt3; doel: Punt3 };            // alleen bij 3d
+  doos?: { min: Punt3; max: Punt3 };   // de doorsnededoos; ontbreekt = het hele model
+  modellen?: string[];                 // de modellen die meedoen; ontbreekt = alle
+  lagenUit?: string[];                 // bouwlagen die uit staan
+  soortenUit?: string[];               // categorieën die uit staan
+}
+```
+
+Alle punten staan in de coördinaten van het model: meters, z omhoog.
+
+| soort | camera |
+|---|---|
+| `3d` | perspectief, in de kijkrichting van de bewaarde stand |
+| `plattegrond` | orthografisch, recht van boven, met +y boven in het beeld |
+| `aanzicht` | orthografisch, horizontaal, met z boven; de voorkant is de kant van −y, zoals op de kubus |
+
+**De doos.** Onder **Aanzichten** in het paneel zet je de doorsnededoos aan. Hij begint om het
+gekozen element met een halve meter marge, of zonder selectie om het hele model; de knoppen
+*Om de selectie* en *Om het model* zetten hem opnieuw. De zes getallen (van en tot langs x,
+y en z, in meters) pas je met de hand aan. De doos staat als draadmodel in het beeld. Met
+*Beeld afsnijden* is alleen wat binnen de doos valt nog te zien, en is wat is afgesneden
+ook niet aan te klikken. De doos snijdt alleen de elementen af, niet het raster, het
+stramien en de peilen.
+
+**Bewaren.** *Bewaar als aanzicht* legt vast wat nu in beeld is: de naam, de soort (en bij
+een aanzicht van opzij de kijkrichting), de doos als die aan staat, welke modellen in beeld
+staan, en welke bouwlagen en categorieën uit staan. Bij 3D ook de stand van de camera. De
+lijst eronder toont de bewaarde aanzichten. Een klik zet het scherm in die stand: de doos,
+wat er aan staat, en de camera. Het scherm heeft altijd perspectief: een plattegrond of
+een aanzicht van opzij zie je daar vanuit de goede richting, en pas op papier
+orthografisch. Onder de lijst hernoem je het gekozen aanzicht; de prullenbak verwijdert
+het, ook bij de bladen die het tonen. Bewaren, hernoemen en verwijderen zijn elk één stap
+ongedaan maken.
+
+**In het rapport.** Bij het gekozen aanzicht staat *In de uitdraai van*: daar zet je het
+bij een rekenblad en haal je het weer weg. De koppeling staat op het blad, in `aanzichten`
+(de ids, op volgorde), zoals `elementen`. Een blad kan meer aanzichten hebben, bijvoorbeeld
+een 3D-beeld en een plattegrond, en één aanzicht kan bij meer bladen staan. Op papier staan
+ze onder de kop van het blad, direct na het plekbeeld
+(`components/model/Aanzichtbeeld.tsx`): elk 82 × 56 mm, twee naast elkaar, met eronder de
+naam van het aanzicht, de soort en de naam van het model. Dat geldt voor de losse uitdraai
+en voor bijlage A van het rapport. Gaat het blad over elementen, dan zijn die in het
+aanzicht gekleurd en is de rest doorschijnend grijs, zoals in het plekbeeld; anders is het
+model egaal grijs met zijn randen.
+
+Het beeld wordt buiten het scherm getekend door `model/plekbeeld.ts`, dezelfde tekenaar als
+het plekbeeld: `modelbeeld(modellen, ids, breedte, hoogte, aanzicht)`. De camera komt uit
+`aanzichtStand` en past het kader in het beeld: het deel van het model binnen de doos
+(`kaderVan`). Een 3D-aanzicht houdt dus zijn kijkrichting, maar niet zijn afstand: het
+beeld op papier heeft een andere verhouding dan het scherm. De doos snijdt af met zes
+vlakken (`doosVlakken`), dezelfde als in het scherm Model. De meetkunde staat in
+`store/aanzichten.ts` in gewone getallen, zonder three.js, en wordt zo getoetst
+(`scripts/check-model.mjs`).
+
+**Op een plek in de tekst.** *In de tekst van een blad zetten…* bij het gekozen aanzicht zet
+onderaan de rekentekst van dat blad de regel `@aanzicht "Naam"`. De figuur staat dan op die
+plek in de uitwerking, op het scherm en op papier, zo breed als de tekst of met `breedte=` in
+mm ([rekentaal.md](rekentaal.md#een-view-uit-het-3d-model-aanzicht)). Dat kan in elk blad met
+rekentekst, ook in een blad in de opmaak van het rapport. De regel noemt het aanzicht bij zijn
+naam; de koppeling hierboven (onder de kop van het blad) staat daar los van.
+
+Een aanzicht waarvan geen model gelezen is, staat niet op papier, net als het plekbeeld. Een
+blad dat een aanzicht noemt dat niet meer bestaat, toont het niet.
+
+In het bestand staan de modellen in `ocss::project` onder `modellen` en de aanzichten onder
+`aanzichten`; een blad noemt zijn aanzichten in `ocss::blad::aanzichten`. Een project zonder
+modellen of zonder aanzichten schrijft die lijsten niet.
+
+Wat nog niet kan:
+
+- Een overgenomen maat volgt het model niet: na een wijziging van het model neem je hem
+  opnieuw over. Eigenschappen uit het model (materiaal, profiel, property sets) worden niet
+  gelezen; alleen de maten uit de vorm.
+- Het plekbeeld heeft één vast aanzicht en één vaste maat; een blad in de opmaak van het
+  rapport (H1 … H6) en een canvasblad in die opmaak krijgen er geen, en ook geen aanzichten.
+- Een aanzicht heeft geen gevulde snijvlakken: waar de doos een element doorsnijdt, kijk je
+  erin. Er is geen maatvoering, geen schaal en geen noordpijl, en het stramien en de peilen
+  staan niet in het beeld op papier. De maat van het beeld ligt vast.
+- De doos stel je in met getallen; slepen in het beeld kan niet. Hij ligt langs de assen
+  van het model en kan niet draaien.
+- Een aanzicht kijkt naar de geometrie van een gekoppeld model, een `.ifc` of een `.ifcx`.
+  Het wordt niet als view in een IFCX-document geschreven dat een ander programma kan
+  openen, en het scherm Model is geen volledige 3D-viewer: er is geen orthografische
+  weergave op het scherm en geen doorsnede langs een vrij vlak.
+- Een aanzicht tonen zet geen model aan of uit: dat is een wijziging van het project.
+- Een stramienlijn die een boog is, wordt overgeslagen. Een IFCX-document levert geen
+  peilen of stramien.
+- Elk element is een eigen vorm in het beeld. Bij een model met tienduizenden elementen
+  wordt draaien traag.
+- MCP en de REST-API kennen de modellen niet; de rekendienst bewaart ze ongewijzigd.
 
 ## Koppeling met een model
 

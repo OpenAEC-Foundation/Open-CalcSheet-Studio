@@ -113,6 +113,7 @@
       "cat-algemeen": "General",
       "cat-hout": "Timber",
       "cat-beton": "Concrete",
+      "cat-staal": "Steel",
       "rekentaal-samples": "Examples",
       "cat-rapport": "Report"
     },
@@ -123,6 +124,11 @@
       "tweepaalspoer": "Two-pile cap (reinforced concrete)",
       "meerpaalspoer": "Cap on three or four piles (reinforced concrete)",
       "doorsnede-spanningen": "Section stresses",
+      "ligger-dwarskracht": "Beam shear connection (end plate or angle cleats)",
+      "kolomvoetplaat": "Column base plate (with anchor bolts)",
+      "kopplaat-moment": "End plate beam-to-column joint (moment connection)",
+      "trekstaaf-bouten": "Bolted tension connection (member to gusset plate)",
+      "hoeklassen": "Fillet welds (welded connection)",
       "rekentaal-demo": "Open CalcSheet Studio demo",
       "rapport-h1": "H1 Introduction",
       "rapport-h2": "H2 Project details",
@@ -142,19 +148,22 @@
       "modules": "Modules",
       "bibliotheek": "Library",
       "normbestanden": "Standard files",
-      "online": "Online library"
+      "online": "Online library",
+      "rapporten": "Reports"
     },
     "zoekLabel": {
       "modules": "Search for a module",
       "bibliotheek": "Search the library",
       "normbestanden": "Search for a local standard file",
-      "online": "Search the online library"
+      "online": "Search the online library",
+      "rapporten": "Search for a report"
     },
     "zoekPlaceholder": {
       "modules": "Search for a module…",
       "bibliotheek": "Search the library…",
       "normbestanden": "Search for a local standard file…",
-      "online": "Search modules, standards…"
+      "online": "Search modules, standards…",
+      "rapporten": "Search for a report…"
     },
     "nietsGevonden": "Nothing found for \"{{zoek}}\".",
     "nietBeschikbaar": "{{naam}} — not available yet",
@@ -188,7 +197,13 @@
       "fem": "Add Open FEM Studio project",
       "femLater": "Coming later",
       "femUitleg": "Add a project from Open FEM Studio to this report. This is coming later; it is not available yet."
-    }
+    },
+    "titelRapport": "Add report",
+    "land": "Country",
+    "alleLanden": "All countries",
+    "geenRapporten": "There are no reports for this country yet. Choose All countries.",
+    "alsRapport": "As a new report in the project",
+    "alsRapportUitleg": "Puts the sheets in a new report, titled after the chosen report. Off: the sheets go at the end of the report that is open"
   },
   "normen": {
     "terug": "← Standard files",
@@ -1147,6 +1162,16 @@
     "plekUitleg": "Place and size on paper. This does not change what is in the view.",
     "uitleg": "Click a view to select it, drag to move it, and double-click to draw in it."
   },
+  "requirements": {
+    "tabPlan": "Plan",
+    "tabBestek": "Specification",
+    "tabOppervlakte": "Area calculation",
+    "tabPve": "Design brief",
+    "tabBbl": "Building code check",
+    "tabEnergie": "Energy",
+    "tabOplevering": "Handover file",
+    "tabQuickscan": "Quick scan"
+  },
   "marimo": {
     "toevoegenUitleg": "Add a reactive Python notebook to the project as a sheet: change a value and everything that depends on it follows. The notebook is stored in the project, and its last output goes on paper.",
     "importerenUitleg": "Add an existing Marimo notebook (.py) as a new sheet.",
@@ -1168,10 +1193,154 @@
       "uitleg": "Press Run to start. Then move a slider: every cell that uses its value follows. Numpy, scipy, pandas and matplotlib are ready."
     }
   },
+  "model": {
+    "browser": "Model",
+    "browserUitleg": "The 3D models of the project: link and view an IFC model",
+    "modellen": "Models",
+    "koppelen": "Link model",
+    "koppelenUitleg": "Link an IFC file (.ifc or .ifcx) to the project. The file stays where it is; the project remembers its location",
+    "kies": "Choose an IFC model",
+    "filter": "IFC model",
+    "geenModel": "{{naam}} is not an IFC model. Choose a file ending in .ifc or .ifcx.",
+    "leeg": "No model in view yet",
+    "leegUitleg": "Link an IFC model of the project. It applies to all reports.",
+    "nietsInBeeld": "Switch a model on, or choose its file again.",
+    "laden": "Reading file…",
+    "geenBron": "The file is no longer in its place.",
+    "geenBronBrowser": "In the browser you have to choose the file again after opening the project.",
+    "fout": "Reading failed: {{fout}}",
+    "kiesBestand": "Choose file",
+    "verwijderen": "Remove model from the project",
+    "verwijderenVraag": "Remove model {{naam}} from the project? The file itself stays.",
+    "stramien": "Grid",
+    "peilen": "Levels",
+    "bouwlagen": "Storeys",
+    "zonderBouwlaag": "No storey",
+    "weergave": "Display",
+    "categorieen": "Categories",
+    "eigenschappen": "Properties",
+    "geenKeuze": "Click an element in the model.",
+    "naam": "Name",
+    "soort": "Category",
+    "bouwlaag": "Storey",
+    "inModel": "Model",
+    "kenmerk": "IFC id",
+    "bladen": "Sheets",
+    "geenBladen": "No sheet linked yet.",
+    "koppelBlad": "Link a sheet…",
+    "openBlad": "Open this sheet",
+    "ontkoppel": "Remove the link to this sheet",
+    "kleurBladen": "Colour elements that have a sheet",
+    "overnemen": "Take a dimension",
+    "geenVelden": "The linked sheet has no input field for a length (m, cm or mm).",
+    "naarBlad": "Sheet",
+    "welkeMaat": "Dimension",
+    "naarVeld": "Input field",
+    "neemOver": "Set {{veld}} = {{waarde}}",
+    "nuWaarde": "Now in the sheet: {{waarde}}",
+    "maat": {
+      "lengte": "Length",
+      "breedte": "Width",
+      "hoogte": "Height",
+      "onderkant": "Bottom",
+      "bovenkant": "Top",
+      "volume": "Volume"
+    },
+    "kubus": {
+      "top": "Top",
+      "bottom": "Bottom",
+      "front": "Front",
+      "back": "Back",
+      "left": "Left",
+      "right": "Right",
+      "home": "Home view",
+      "hint": "Click a face, edge or corner to choose the view"
+    },
+    "klasse": {
+      "IfcBeam": "Beams",
+      "IfcColumn": "Columns",
+      "IfcSlab": "Slabs",
+      "IfcWall": "Walls",
+      "IfcFooting": "Footings",
+      "IfcPile": "Piles",
+      "IfcMember": "Members",
+      "IfcPlate": "Plates",
+      "IfcRoof": "Roofs",
+      "IfcStair": "Stairs",
+      "IfcRamp": "Ramps",
+      "IfcDoor": "Doors",
+      "IfcWindow": "Windows",
+      "IfcCovering": "Coverings",
+      "IfcRailing": "Railings",
+      "IfcCurtainWall": "Curtain walls",
+      "IfcReinforcingBar": "Reinforcement",
+      "IfcFurnishingElement": "Furnishing",
+      "IfcSpace": "Spaces",
+      "IfcBuildingElementProxy": "Other"
+    },
+    "aanzicht": {
+      "titel": "Views",
+      "doos": "Section box",
+      "snijden": "Clip the view to the box",
+      "omSelectie": "Around the selection",
+      "omModel": "Around the model",
+      "van": "From",
+      "tot": "To",
+      "eenheid": "In metres, in the coordinates of the model.",
+      "doosOngeldig": "Enter six numbers, each 'from' smaller than the 'to' next to it.",
+      "naam": "Name",
+      "soort": "Type",
+      "richting": "Viewing direction",
+      "soorten": {
+        "3d": "3D",
+        "plattegrond": "Floor plan",
+        "aanzicht": "Elevation"
+      },
+      "richtingen": {
+        "voor": "Front",
+        "achter": "Back",
+        "links": "Left",
+        "rechts": "Right"
+      },
+      "bewaar": "Save as view",
+      "bewaarUitleg": "Saves what is shown now: the type, the box if it is on, and which models, storeys and categories are on. For 3D also the camera position",
+      "naamloos": "View {{nr}}",
+      "geen": "No view saved yet.",
+      "toon": "Show this view",
+      "verwijderen": "Delete view",
+      "verwijderenVraag": "Delete view {{naam}}? It also disappears from the printout of the sheets that show it.",
+      "inUitdraai": "In the printout of",
+      "geenBladen": "Not on a sheet yet. Add the view to a calculation sheet to show it in the printout.",
+      "bijBlad": "Add to a sheet…",
+      "vanBlad": "Remove the view from the printout of this sheet",
+      "inTekst": "Put in the text of a sheet…",
+      "inTekstUitleg": "Adds the line @aanzicht with the name of this view at the end of the calculation text of the sheet. Move the line to where the figure should be"
+    },
+    "geenWebgl": "This device cannot show a 3D view.",
+    "tab": {
+      "model": "Model",
+      "modelUitleg": "The linked models in 3D: grid and levels, elements and their dimensions, linking calculation sheets and saving views",
+      "bouwplaats": "Site",
+      "bouwplaatsUitleg": "The model with the site layout, the programme of requirements in 3D and the check of the site"
+    }
+  },
+  "rapporten": {
+    "ref": "Values from a sheet of this report in another report: #{{id}}_1.name, where the part after the underscore is the reference of the sheet",
+    "naamloos": "Report {{nr}}",
+    "toevoegen": "Add empty report",
+    "toevoegenUitleg": "A further report in this project, on another subject: its own title, revisions, loads and sheets. The project data applies to every report",
+    "openen": "Open {{naam}}",
+    "klappen": "{{naam}}: show or hide the sheets",
+    "hernoemen": "Change title",
+    "verwijderen": "Remove report",
+    "verwijderenVraag": "Remove report \"{{naam}}\" and its sheets ({{aantal}}) from the project?"
+  },
   "project": {
     "nieuweNaam": "New project",
     "leegBladNaam": "Sheet",
-    "leegBladTitel": "New sheet"
+    "leegBladTitel": "New sheet",
+    "rapportToevoegen": "Add report",
+    "rapportToevoegenUitleg": "Choose a report from the library: a specification, a plan, a quick scan or a calculation. It goes into the open report, or becomes a new report in the project."
   },
   "belastingsgevallen": {
     "titel": "Load cases",
@@ -1517,5 +1686,27 @@
     "rolHoofdstuk": "Chapter",
     "rolParagraaf": "Section",
     "rolBijlage": "Appendix A"
+  },
+  "tekstblok": {
+    "balk": "Edit text and table",
+    "label": "Text of this block",
+    "vet": "Bold (Ctrl+B)",
+    "cursief": "Italic (Ctrl+I)",
+    "onderstreept": "Underline (Ctrl+U)",
+    "laag": "Subscript: an index",
+    "hoog": "Superscript: a power",
+    "tabelErbij": "Insert a table below the cursor",
+    "tabelKnop": "+ Table",
+    "rijErbij": "A row below this row (Tab in the last cell does the same)",
+    "rijErbijKnop": "+ Row",
+    "rijWeg": "Delete this row",
+    "rijWegKnop": "− Row",
+    "kolomErbij": "A column to the right of this column",
+    "kolomErbijKnop": "+ Column",
+    "kolomWeg": "Delete this column",
+    "kolomWegKnop": "− Column",
+    "alsTekst": "Edit the html of this block as calculation text",
+    "alsTekstKnop": "As text",
+    "klaar": "Done"
   }
 }

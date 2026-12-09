@@ -1,0 +1,116 @@
+.beng-indicator {
+  background: var(--theme-content-bg);
+  border: 1px solid var(--theme-border);
+  border-radius: 8px;
+  padding: 20px;
+  transition: border-color 0.15s;
+}
+
+.beng-indicator.beng-pass {
+  border-color: rgba(34, 197, 94, 0.3);
+}
+
+.beng-indicator.beng-fail {
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+/* No BENG requirement for this building function: neutral, not pass/fail. */
+.beng-indicator.beng-none {
+  border-color: var(--theme-border);
+}
+
+.beng-indicator-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.beng-indicator-title {
+  font-size: 16px;
+  font-weight: 700;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  color: var(--theme-text);
+  letter-spacing: -0.02em;
+}
+
+.beng-indicator-badge {
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.beng-indicator-badge.pass {
+  background: rgba(34, 197, 94, 0.15);
+  color: var(--domain-pass);
+}
+
+.beng-indicator-badge.fail {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--domain-fail);
+}
+
+.beng-indicator-badge.none {
+  background: var(--theme-surface);
+  color: var(--theme-text-secondary);
+}
+
+.beng-indicator-subtitle {
+  font-size: 12px;
+  color: var(--theme-text-secondary);
+  margin-bottom: 12px;
+}
+
+.beng-indicator-value {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--theme-text);
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 12px;
+}
+
+.beng-indicator-unit {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--theme-text-secondary);
+}
+
+.beng-indicator-bar-container {
+  height: 8px;
+  background: var(--theme-surface);
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.beng-indicator-bar {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+.beng-indicator-bar.bar-pass {
+  background: var(--domain-pass);
+}
+
+.beng-indicator-bar.bar-fail {
+  background: var(--domain-fail);
+}
+
+.beng-indicator-limit-line {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--theme-text-secondary);
+  border-radius: 1px;
+}
+
+.beng-indicator-limit {
+  font-size: 11px;
+  color: var(--theme-text-muted);
+}

@@ -1,0 +1,86 @@
+diff --git a/node_modules/wmf-emf-renderer/index.js b/node_modules/wmf-emf-renderer/index.js
+--- a/node_modules/wmf-emf-renderer/index.js
++++ b/node_modules/wmf-emf-renderer/index.js
+@@ -6758,7 +6758,8 @@
+         }
+         if (faceName === "") faceName = "Arial";
+         __wmfEmfRendererLog("CreateFontIndirect: height=", height, "width=", width, "weight=", weight, "charset=", charset, "faceName=", faceName);
+-        this.gdiObjectManager.createFont(height, width, weight, italic, underline, strikeOut, faceName, charset);
++        const id = this.gdiObjectManager.createFont(height, width, weight, italic, underline, strikeOut, faceName, charset);
++        this.gdiObjectManager.objectTable.get(id).escapement = this.readShortFromData(data, 4);
+       }
+       processSelectClipRgn(data) {
+         if (data.length < 2) return;
+@@ -6787,7 +6788,7 @@
+         } else if (obj.type === "font") {
+           let fontSize = Math.abs(obj.height) || 12;
+           const scale = this.coordinateTransformer.getScale();
+-          fontSize = Math.max(1, Math.round(fontSize * scale.y));
++          fontSize = Math.max(1, Math.round(fontSize * Math.abs(scale.y)));
+           __wmfEmfRendererLog("Font size conversion:", obj.height, "logical units ->", fontSize, "pixels (scale:", scale.y, ")");
+           const fontWeight = obj.weight >= 700 ? "bold" : "normal";
+           const fontStyle = obj.italic ? "italic" : "normal";
+@@ -7236,6 +7237,10 @@
+           this.ctx.stroke();
+         }
+       }
++      wmfTekst(text, x, y) {
++        const hoek = this.gdiObjectManager._currentFont?.escapement || 0;
++        this.ctx.fillText(text, x, y, hoek ? { rotate: -hoek / 10, escapement: hoek } : undefined);
++      }
+       processTextOut(data) {
+         if (data.length < 2) return;
+         const textLength = this.readWordFromData(data, 0);
+@@ -7243,8 +7248,10 @@
+         let text = this.readStringFromData(data, 2, textLength);
+         text = this.mapMathTypeString(text, textLength);
+         text = this.mapSymbolString(text);
+-        const y = this.readShortFromData(data, 2 + textLength);
+-        const x = this.readShortFromData(data, 4 + textLength);
++        const paddedLength = textLength + (textLength % 2);
++        if (data.length < paddedLength + 6) return;
++        const y = this.readShortFromData(data, 2 + paddedLength);
++        const x = this.readShortFromData(data, 4 + paddedLength);
+         let finalX;
+         let finalY;
+         if (this.textUpdateCp && this.hasValidPosition) {
+@@ -7261,7 +7268,7 @@
+           finalY = transformed.y;
+         }
+         __wmfEmfRendererLog("TextOut:", text, "at", x, y, "->", finalX, finalY);
+-        this.ctx.fillText(text, finalX, finalY);
++        this.wmfTekst(text, finalX, finalY);
+         if (this.textUpdateCp) {
+           this.updateCurrentPositionByText(text);
+         }
+@@ -7352,16 +7359,18 @@
+         if (dxList) {
+           const drawChars = chars || Array.from(text);
+           const drawDx = charDx || dxList;
++          const rad = (this.gdiObjectManager._currentFont?.escapement || 0) * Math.PI / 1800;
++          const scale = this.coordinateTransformer.getScale();
+           let advance = 0;
+           for (let i = 0; i < drawChars.length; i++) {
+             const ch = drawChars[i];
+             const transformed = this.coordinateTransformer.transform(
+-              logicalX + advance,
+-              logicalY,
++              logicalX + advance * Math.cos(rad),
++              logicalY - advance * Math.sin(rad) * Math.sign(scale.y / scale.x || 1),
+               this.ctx.canvas.width,
+               this.ctx.canvas.height
+             );
+-            this.ctx.fillText(ch, transformed.x, transformed.y);
++            this.wmfTekst(ch, transformed.x, transformed.y);
+             advance += drawDx[i] || 0;
+           }
+           if (this.textUpdateCp) {
+@@ -7376,7 +7385,7 @@
+             this.ctx.canvas.width,
+             this.ctx.canvas.height
+           );
+-          this.ctx.fillText(text, transformed.x, transformed.y);
++          this.wmfTekst(text, transformed.x, transformed.y);
+           if (this.textUpdateCp) {
+             this.updateCurrentPositionByText(text);
+           }

@@ -1,0 +1,30 @@
+.norm-bieb { display: grid; grid-template-columns: minmax(260px, 1fr) 2fr; gap: 16px; height: 100%; min-height: 0; font-size: 13px; color: var(--theme-text); }
+.norm-lijst, .norm-detail { overflow-y: auto; min-height: 0; padding-right: 4px; }
+.norm-lijst h4 { margin: 12px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--theme-text-secondary); }
+.norm-rij { display: grid; gap: 2px; width: 100%; text-align: left; padding: 6px 8px; margin: 2px 0; border: 1px solid var(--theme-border); border-radius: 3px; background: var(--theme-bg); color: var(--theme-text); cursor: pointer; font: inherit; }
+.norm-rij span { color: var(--theme-text-secondary); font-size: 11px; }
+.norm-rij.gekozen { border-color: var(--theme-accent); background: color-mix(in srgb, var(--theme-accent) 12%, transparent); }
+.norm-uitleg { color: var(--theme-text-secondary); font-size: 12px; line-height: 1.45; margin: 4px 0 8px; }
+.norm-fout { color: #c62828; font-size: 12px; }
+.norm-knoppen { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; align-items: center; }
+.norm-knoppen button, .norm-keuze select { font: inherit; font-size: 12px; padding: 4px 9px; border: 1px solid var(--theme-border); border-radius: 3px; background: var(--theme-bg); color: var(--theme-text); cursor: pointer; }
+.norm-actief { font-size: 12px; color: #2e7d32; font-weight: 600; }
+.norm-detail h3 { margin: 0 0 4px; font-size: 15px; }
+.norm-kop { display: grid; grid-template-columns: 90px 1fr; gap: 3px 10px; font-size: 12px; margin: 6px 0; }
+.norm-kop dt { color: var(--theme-text-secondary); }
+.norm-kop dd { margin: 0; }
+.norm-tabel { border-collapse: collapse; width: 100%; font-size: 12px; margin: 6px 0; }
+.norm-tabel th, .norm-tabel td { border-bottom: 1px solid var(--theme-border); padding: 3px 6px; text-align: left; vertical-align: top; }
+.norm-tabel th { color: var(--theme-text-secondary); font-weight: 600; }
+.norm-tabel .getal { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.norm-tabel code { font-size: 10px; color: var(--theme-text-secondary); }
+.norm-tabel-blok summary { cursor: pointer; font-size: 12px; margin: 6px 0; }
+.norm-bronnen { font-size: 11px; color: var(--theme-text-secondary); padding-left: 16px; }
+.norm-keuze h2 { display: flex; align-items: baseline; gap: 6px; }
+.norm-keuze h2 small { font-size: 12px; font-weight: normal; color: var(--theme-text-secondary); }
+.norm-kopknop { font: inherit; background: none; border: none; padding: 0; cursor: pointer; color: inherit; }
+.norm-keuze-rij { display: grid; grid-template-columns: 220px 1fr; gap: 8px; align-items: center; margin: 6px 0; font-size: 12px; }
+.norm-keuze-rij span { color: var(--theme-text-secondary); }
+.norm-bieb-kop { font-size: 15px; margin: 16px 0 6px; }
+.norm-zoek { font: inherit; font-size: 12px; padding: 4px 8px; margin-bottom: 8px; width: 260px; border: 1px solid var(--theme-border); border-radius: 3px; background: var(--theme-bg); color: var(--theme-text); }
+.norm-link { font: inherit; background: none; border: none; padding: 0; color: var(--theme-accent); cursor: pointer; text-decoration: underline; }

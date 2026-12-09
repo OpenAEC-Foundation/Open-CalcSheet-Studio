@@ -1,0 +1,25 @@
+{
+  "name": "@openaec/energie",
+  "version": "2026.45.3",
+  "private": true,
+  "description": "BENG-rekenkern volgens NTA 8800 (maandmethode): BENG 1, 2 en 3, TOjuli en energielabel.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "exports": {
+    ".": { "import": "./dist/index.js", "types": "./dist/index.d.ts" }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "fflate": "0.8.3"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.0",
+    "typescript": "^5.4.0",
+    "vitest": "^4.1.0"
+  }
+}

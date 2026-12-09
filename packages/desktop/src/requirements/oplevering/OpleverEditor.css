@@ -1,0 +1,34 @@
+.dos-voortgang { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--theme-border) 70%, transparent); overflow: hidden; margin: 6px 0 2px; max-width: 420px; }
+.dos-voortgang > span { display: block; height: 100%; background: #43a047; }
+.dos-vragen { border: 1px solid var(--theme-border); border-left: 3px solid var(--theme-accent); border-radius: 3px; padding: 6px 10px; margin: 0 0 12px; }
+.dos-vragen h3 { margin: 0 0 6px !important; font-size: 13px !important; }
+.dos-vraag { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 0; font-size: 12px; }
+.dos-vraag span { flex: 1; min-width: 220px; }
+.dos-deel h3 { display: flex; gap: 8px; align-items: baseline; }
+.dos-deel h3 small { font-weight: normal; color: var(--theme-text-secondary); font-size: 12px; }
+.dos-tabel td { vertical-align: top !important; }
+.dos-tabel tr.nee td { opacity: 0.55; }
+.dos-tabel tr.onbekend td:first-child { border-left: 3px solid #f9a825; }
+.dos-titel { font-weight: 600; cursor: pointer; }
+.dos-titel small { display: block; font-weight: normal; color: var(--theme-text-secondary); font-size: 11px; }
+.dos-labels { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
+.dos-label { font-size: 10px; padding: 0 5px; border-radius: 8px; border: 1px solid var(--theme-border); color: var(--theme-text-secondary); white-space: nowrap; }
+.dos-label.verplicht { border-color: color-mix(in srgb, var(--theme-accent) 60%, transparent); color: var(--theme-text); }
+.dos-status.ontbreekt { border-color: #e53935 !important; }
+.dos-status.gecontroleerd { border-color: #43a047 !important; }
+.dos-uitslag.afgekeurd { border-color: #e53935 !important; color: #b71c1c !important; }
+.dos-bewijs { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.dos-bewijs .dos-label { cursor: pointer; }
+.dos-detail td { background: color-mix(in srgb, var(--theme-border) 18%, transparent); }
+.dos-detailvelden { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 12px; margin: 4px 0; }
+.dos-detailvelden label { display: grid; gap: 2px; font-size: 11px; color: var(--theme-text-secondary); }
+.dos-detailvelden label.breed { grid-column: 1 / -1; }
+.dos-reden { font-size: 11px; color: var(--theme-text-secondary); margin: 2px 0 6px; }
+.dos-ontvangers { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--theme-text-secondary); margin: 2px 0 8px; }
+.dos-tabel { table-layout: fixed; }
+.dos-tabel th:nth-child(2) { width: 110px; }
+.dos-tabel th:nth-child(3) { width: 130px; }
+.dos-tabel th:nth-child(4) { width: 130px; }
+.dos-tabel th:nth-child(5) { width: 180px; }
+.dos-tabel th:nth-child(6) { width: 36px; }
+.dos-tabel select { width: 100%; }

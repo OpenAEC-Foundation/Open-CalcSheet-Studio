@@ -1,0 +1,19 @@
+.plan-papier-status { font-size: 9pt; color: #37474f; margin: 0 0 3mm; }
+.plan-papier-status.concept { color: #b71c1c; font-weight: 600; }
+.plan-papier-open { border: 0.3mm solid #f9a825; background: #fff8e1; padding: 2mm 3mm; margin: 0 0 4mm; font-size: 9pt; }
+.plan-papier-open p { margin: 1mm 0 0; }
+.plan-papier-kop { font-size: 11pt; margin: 5mm 0 2mm; padding-bottom: 1mm; border-bottom: 0.3mm solid #999; }
+.plan-papier-inleiding { font-size: 9pt; color: #444; margin: 0 0 2mm; }
+.plan-papier-comp { font-size: 9.5pt; margin: 0 0 2.5mm; break-inside: avoid; }
+.plan-papier-comp p { margin: 0.6mm 0 0; line-height: 1.4; white-space: pre-line; }
+.plan-papier-label { color: #b26a00; font-size: 8pt; }
+.plan-papier-wie { color: #555; font-size: 8.5pt; }
+.plan-papier-nvt { font-size: 8.5pt; color: #555; margin: 3mm 0; }
+.plan-papier-risico { width: 100%; border-collapse: collapse; font-size: 8pt; margin: 0 0 3mm; }
+.plan-papier-risico th, .plan-papier-risico td { border: 0.2mm solid #bbb; padding: 1mm 1.5mm; vertical-align: top; text-align: left; }
+.plan-papier-risico th { background: #eceff1; }
+.plan-papier-tekening { margin: 0 0 3mm; break-inside: avoid; }
+
+.bestek-papier-paragraaf { margin: 0 0 3mm; break-inside: avoid; }
+.bestek-papier-paragraaf h4 { margin: 2mm 0 1mm; font-size: 10pt; }
+.bestek-papier-paragraaf p { margin: 0 0 1mm; line-height: 1.4; }
