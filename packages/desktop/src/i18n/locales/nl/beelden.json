@@ -721,6 +721,29 @@
       "kleuren": "kleuren"
     },
     "aanzichtSchaal": "schaal 1:{{schaal}}",
+    "modelTabel": {
+      "veld": {
+        "naam": "Naam",
+        "bouwlaag": "Bouwlaag",
+        "klasse": "Klasse",
+        "oppervlakte": "Oppervlakte",
+        "hoogte": "Hoogte",
+        "breedte": "Breedte",
+        "lengte": "Lengte",
+        "onderkant": "Onderkant",
+        "bovenkant": "Bovenkant",
+        "peil": "Peil"
+      },
+      "eis": "Eis",
+      "oordeel": "Oordeel",
+      "voldoet": "voldoet",
+      "voldoetNiet": "voldoet niet",
+      "totaal": "Totaal",
+      "geenModel": "@tabel: er is geen model aan het project gekoppeld.",
+      "laadt": "De tabel wordt uit het model gelezen…",
+      "geenBron": "@tabel: noem wat er in de tabel staat, zoals ruimten, wanden of bouwlagen.",
+      "leeg": "Het model heeft hiervoor geen rijen."
+    },
     "aanzichtNoot": {
       "geenRuimten": "Het model heeft in dit beeld geen ruimten (IfcSpace) om te bematen.",
       "element": "Er is in dit beeld geen element met de naam {{naam}}.",

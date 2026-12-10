@@ -105,6 +105,51 @@
   height: 100%;
 }
 
+/* Een tabel uit het model (`@tabel`, modelTabelBlok.ts): de opmaak van de andere tabellen
+   van een blad, met het oordeel van een toets in kleur. */
+.calc-modeltabel {
+  margin: 2mm 0 3mm;
+  break-inside: avoid;
+}
+
+.calc-modeltabel table {
+  border-collapse: collapse;
+  font-size: 0.92em;
+}
+
+.calc-modeltabel th,
+.calc-modeltabel td {
+  padding: 0.6mm 2.4mm;
+  border-bottom: 0.2mm solid #d6d3d1;
+  text-align: left;
+  vertical-align: top;
+}
+
+.calc-modeltabel th {
+  border-bottom: 0.3mm solid #57534e;
+  font-weight: 600;
+}
+
+.calc-modeltabel .getal {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-modeltabel tr.som td {
+  border-top: 0.3mm solid #57534e;
+  border-bottom: none;
+  font-weight: 600;
+}
+
+.calc-modeltabel-goed {
+  color: #2e7d32;
+}
+
+.calc-modeltabel-fout {
+  color: #c62828;
+  font-weight: 600;
+}
+
 .calc-aanzicht figcaption {
   display: flex;
   flex-direction: column;

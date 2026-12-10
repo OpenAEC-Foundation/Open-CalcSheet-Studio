@@ -5,6 +5,7 @@ import { useIfcxAfdruk } from "./ifcxBlok";
 import { useIframeAfdruk } from "./iframeBlok";
 import { useJsAfdruk } from "./jsBlok";
 import { useAanzichtBlokken } from "../model/aanzichtBlok";
+import { useModelTabellen } from "../model/modelTabelBlok";
 import { metDecimaalKomma, taalMetKomma } from "@ifc-calc/core";
 import { schoonUitwerking } from "./uitwerkingOpschonen";
 import { useAfdrukTaal } from "./afdrukTaal";
@@ -28,6 +29,8 @@ export function UitwerkingHtml({ html, bladId }: { html: string; bladId?: string
   useJsAfdruk(ref, html, bladId);
   // Een aanzicht op het model in de tekst van het blad (`@aanzicht`, components/model/aanzichtBlok.ts).
   useAanzichtBlokken(ref, html, bladId);
+  // Een tabel uit het model (`@tabel`, components/model/modelTabelBlok.ts).
+  useModelTabellen(ref, html);
   // Hetzelfde object zolang de html gelijk blijft: React 19 zet de html bij
   // elk nieuw object opnieuw neer, en dan was de afbeelding weer weg.
   // Op papier in een taal met een komma staan de getallen met een komma; de rekentaal en

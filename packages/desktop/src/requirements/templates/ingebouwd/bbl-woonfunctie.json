@@ -9,12 +9,14 @@
     "lt": "Bbl patikra, naujas gyvenamasis pastatas"
   },
   "uitleg": {
-    "nl": "Toetst de ruimten van een oppervlakteberekening aan het Bbl: verblijfsgebied, verblijfsruimten, daglicht, luchtverversing en doorgang. Het ingebouwde normpakket dekt alleen nieuwbouw van een woonfunctie.",
-    "en": "Checks the spaces of a floor area calculation against the Dutch building regulations (Bbl): habitable area, habitable rooms, daylight, ventilation and passage. The built-in norm package covers new dwellings only.",
-    "lt": "Tikrina plotų skaičiavimo patalpas pagal Nyderlandų statybos taisykles (Bbl): gyvenamąjį plotą, gyvenamąsias patalpas, dienos šviesą, vėdinimą ir praėjimus. Įdiegtas normų paketas apima tik naujus gyvenamuosius pastatus."
+    "nl": "Een rapport dat uit het IFC-model wordt gegenereerd: de uitgangspunten, per bouwlaag een plattegrond met de ruimten, hun oppervlakte en maten, een doorsnede met de peilen, en de toets van de ruimten aan het Bbl (verblijfsgebied, verblijfsruimten, daglicht, luchtverversing en doorgang). De plattegronden en tabellen volgen het model. Het ingebouwde normpakket dekt alleen nieuwbouw van een woonfunctie.",
+    "en": "A report generated from the IFC model: the basis, a floor plan per storey with the spaces, their area and dimensions, a section with the levels, and the check of the spaces against the Dutch building regulations (Bbl): habitable area, habitable rooms, daylight, ventilation and passage. The floor plans and tables follow the model. The built-in norm package covers new dwellings only.",
+    "lt": "Ataskaita, sugeneruojama iš IFC modelio: pradiniai duomenys, kiekvieno aukšto planas su patalpomis, jų plotu ir matmenimis, pjūvis su altitudėmis ir patalpų patikra pagal Nyderlandų statybos taisykles (Bbl): gyvenamasis plotas, gyvenamosios patalpos, dienos šviesa, vėdinimas ir praėjimai. Planai ir lentelės seka modelį. Įdiegtas normų paketas apima tik naujus gyvenamuosius pastatus."
   },
   "uitModel": true,
   "bladen": [
-    { "soort": "bbl" }
+    {
+      "soort": "bbl"
+    }
   ]
 }

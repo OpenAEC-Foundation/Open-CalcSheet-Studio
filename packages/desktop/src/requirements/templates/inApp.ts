@@ -8,7 +8,9 @@ import { useProjectStore } from "../../store/projectStore";
 import { isRequirementsBlad } from "../../store/spreadsheetBlad";
 import { kernApi, laadKern } from "../kern";
 import type { Context } from "../typen";
-import { bereidGenererenVoor, genereerBblBladNu } from "../genereren/inApp";
+import { bereidGenererenVoor, genereerBblBladNu, rapportInvoer } from "../genereren/inApp";
+import { bblRapportBladen } from "../genereren/bblRapport";
+import { koppelIngeslotenModel } from "../../model/modelEnBouwplaats";
 import { useEigenTemplates } from "./eigenTemplates";
 import { eigenTemplateUit, pasTemplateToe, type AangemaaktBlad, type RapportTemplate, type TemplateDoel } from "./rapporttemplates";
 
@@ -66,9 +68,11 @@ function projectContext(): Context {
  * open staat (store: voegRapportToe). Laadt eerst de kern. Gooit met de reden als het template
  * niet kan; het project is dan niet veranderd.
  *
- * Een template met `uitModel` vult zijn Bbl-toets in dezelfde stap uit het IFC-model van het
- * project. Is er geen model (of geen ruimten erin), dan komen de bladen er leeg en biedt het
- * blad zelf het genereren aan.
+ * Een template met `uitModel` wordt in dezelfde stap uit het IFC-model van het project
+ * gegenereerd: vóór de bladen van het template komen rekenbladen met de uitgangspunten, een
+ * plattegrond per bouwlaag en een doorsnede (genereren/bblRapport.ts), en de Bbl-toets vult zich
+ * uit het model. Is er geen model (of geen ruimten erin), dan komen alleen de bladen van het
+ * template, leeg, en biedt de Bbl-toets zelf het genereren aan.
  */
 export async function voegTemplateToe(t: RapportTemplate, alsRapport?: string): Promise<AangemaaktBlad[]> {
   await laadKern();
@@ -77,9 +81,14 @@ export async function voegTemplateToe(t: RapportTemplate, alsRapport?: string): 
   try {
     nieuw = inEenStap(() => {
       if (alsRapport) useProjectStore.getState().voegRapportToe(alsRapport);
-      const bladen = pasTemplateToe(t, storeDoel(), projectContext(), i18next.language);
+      const taal = i18next.language;
+      // De rekenbladen van het rapport: tekst, plattegronden en tabellen die het model volgen.
+      const vooraf: AangemaaktBlad[] = !model ? [] : bblRapportBladen({
+        bestandsnaam: model.bestandsnaam, datum: new Date().toLocaleDateString(taal), taal, ...rapportInvoer(model),
+      }).map((b) => ({ id: storeDoel().voegRekenbladToe(b.naam, b.bron), soort: "rekenblad" as const }));
+      const bladen = pasTemplateToe(t, storeDoel(), projectContext(), taal);
       if (model) for (const b of bladen) if (b.soort === "bbl") genereerBblBladNu(b.id, model);
-      return bladen;
+      return [...vooraf, ...bladen];
     });
   } catch (err) {
     // Het nieuwe rapport stond er al; zonder bladen heeft het geen zin.
@@ -87,6 +96,9 @@ export async function voegTemplateToe(t: RapportTemplate, alsRapport?: string): 
     throw err;
   }
   if (nieuw.length > 1) useProjectStore.getState().selecteer(nieuw[0].id);
+  // De plattegronden lezen het model van het scherm Model: staat het model alleen in het project
+  // zelf, dan wordt het daar ook gekoppeld.
+  if (model) void koppelIngeslotenModel().catch((err) => console.warn("Het model koppelen voor de aanzichten mislukt:", err));
   return nieuw;
 }
 

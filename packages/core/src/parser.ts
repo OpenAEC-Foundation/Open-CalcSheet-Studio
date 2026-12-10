@@ -10,6 +10,7 @@ import { voegIncludesIn, type IncludeMelding, type IncludeStaat } from './includ
 import { IFRAME_RE, leesIframe } from './iframeBlok.js';
 import { BRON_RE, bronHtml, leesBron } from './bronBlok.js';
 import { AANZICHT_RE, AANZICHT_VERVOLG_RE, aanzichtHtml, leesAanzicht } from './aanzichtBlok.js';
+import { MODELTABEL_RE, MODELTABEL_VERVOLG_RE, leesModelTabel, modelTabelHtml } from './modelTabelBlok.js';
 import { BEELD_RE, leesBeeldRegel } from './bladBeeld.js';
 import { FEM_BEELD_START_RE, leesFemBeeldBlok } from './femBeeldBlok.js';
 import { IFCX_RE, leesIfcxBlok } from './ifcxBlok.js';
@@ -265,6 +266,7 @@ function alleenInCode(source: string, fn: (code: string) => string, inLastBlok?:
   let in3d = false;
   let inLast = false;
   let inAanzicht = false;
+  let inTabel = false;
   return source
     .split('\n')
     .map((regel) => {
@@ -276,8 +278,18 @@ function alleenInCode(source: string, fn: (code: string) => string, inLastBlok?:
         inAanzicht = false;
         if (/^@end\b/.test(t)) return regel;
       }
+      // Idem voor `@tabel` (modelTabelBlok.ts): `hoogte >= 2,6 m` is daar geen formule.
+      if (inTabel && !inSelect && !inLast && !in3d) {
+        if (MODELTABEL_VERVOLG_RE.test(regel)) return regel;
+        inTabel = false;
+        if (/^@end\b/.test(t)) return regel;
+      }
       if (!inSelect && !inLast && !in3d && AANZICHT_RE.test(t)) {
         inAanzicht = true;
+        return regel;
+      }
+      if (!inSelect && !inLast && !in3d && MODELTABEL_RE.test(t)) {
+        inTabel = true;
         return regel;
       }
       if (inSelect) {
@@ -1476,6 +1488,17 @@ function parseLines(
       while (i < end && AANZICHT_VERVOLG_RE.test(lines[i])) vervolg.push(lines[i++]);
       if (vervolg.length > 0 && i < end && BLOCK_END_RE.test(lines[i].trim())) i++;
       nodes.push(markHidden({ type: 'text', text: aanzichtHtml(leesAanzicht(aanzichtMatch[1] ?? '', vervolg)), html: true }, state));
+      continue;
+    }
+
+    // @tabel ruimten … (modelTabelBlok.ts): een lege plek; de app vult de tabel uit het model.
+    const tabelMatch = trimmed.match(MODELTABEL_RE);
+    if (tabelMatch) {
+      const vervolg: string[] = [];
+      i++;
+      while (i < end && MODELTABEL_VERVOLG_RE.test(lines[i])) vervolg.push(lines[i++]);
+      if (vervolg.length > 0 && i < end && BLOCK_END_RE.test(lines[i].trim())) i++;
+      nodes.push(markHidden({ type: 'text', text: modelTabelHtml(leesModelTabel(tabelMatch[1] ?? '', vervolg)), html: true }, state));
       continue;
     }
 
