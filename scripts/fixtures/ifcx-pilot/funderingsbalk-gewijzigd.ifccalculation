@@ -470,6 +470,10 @@
               "waarde": "blad"
             },
             {
+              "naam": "papierformaat",
+              "waarde": "a4"
+            },
+            {
               "naam": "rekenwijze",
               "waarde": "1"
             },

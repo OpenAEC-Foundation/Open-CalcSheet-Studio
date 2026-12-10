@@ -274,6 +274,7 @@
     "eigenLeeg": "Click an empty spot to add something, for example ψ_0 = 0.7 or h_floor = ?{3} m",
     "groepen": {
       "eenheden": "Units",
+      "papier": "Paper",
       "rekenwijze": "Calculation method",
       "project": "Project",
       "grondslagen": "Basis of design (NEN-EN 1990 + NB)",
@@ -282,6 +283,14 @@
       "grondslagenAlgemeen": "Basis of design"
     },
     "velden": {
+      "papierformaat": {
+        "label": "Paper size",
+        "hint": "The paper of calculation sheets and the report, in the preview and on paper. A drawing sheet has its own size.",
+        "opties": {
+          "a4": "A4 (210 × 297 mm)",
+          "letter": "US Letter (8.5 × 11 in)"
+        }
+      },
       "eenheden": {
         "label": "Unit system",
         "hint": "Every value is shown in the unit of its quantity, also in the bundled modules and on paper. Only the display changes: results and unity checks stay the same.",

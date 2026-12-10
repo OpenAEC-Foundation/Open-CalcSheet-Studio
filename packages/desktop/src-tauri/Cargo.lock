@@ -3184,6 +3184,10 @@ version = "2026.49.1"
 dependencies = [
  "gtk",
  "keyring",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-foundation",
+ "objc2-web-kit",
  "ocss-fem-brug",
  "openaec-core",
  "serde",

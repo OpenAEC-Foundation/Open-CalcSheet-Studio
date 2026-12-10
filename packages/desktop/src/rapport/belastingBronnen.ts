@@ -44,7 +44,7 @@ export interface Belastingbron {
 const VOORVOEGSEL: Record<Brongroep, string> = { vloerenDaken: "g_v", wanden: "g_w", klassen: "q_k" };
 
 /** Namen die het project zelf al aan elk blad geeft: die mag een belasting niet overschrijven. */
-const BEZET = new Set(["CC", "RC", "K_FI", "DesignLife", "windgebied", "terreincategorie", "rekenwijze", "eenheden"]);
+const BEZET = new Set(["CC", "RC", "K_FI", "DesignLife", "windgebied", "terreincategorie", "rekenwijze", "eenheden", "papierformaat"]);
 
 /**
  * Is dit een bruikbaar symbool? Een letter, daarna letters en cijfers, en hooguit één deel

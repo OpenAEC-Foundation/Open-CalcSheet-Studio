@@ -13,6 +13,21 @@
 /** A4 staand, in millimeter. */
 export const A4 = { breedte: 210, hoogte: 297 } as const;
 
+/** US Letter staand, in millimeter (8,5 × 11 inch). */
+export const LETTER = { breedte: 215.9, hoogte: 279.4 } as const;
+
+/**
+ * Het papier van de uitdraai: de projectinstelling `papierformaat` (store/projectGegevens.ts).
+ * Een tekenblad heeft zijn eigen formaat (store/tekenBlad.ts) en doet hier niet aan mee.
+ */
+export type Papiersoort = "a4" | "letter";
+
+/** Het papier in millimeter, en zoals CSS het in `@page { size }` noemt. */
+export const PAPIER: Record<Papiersoort, { breedte: number; hoogte: number; css: string }> = {
+  a4: { ...A4, css: "A4" },
+  letter: { ...LETTER, css: "letter" },
+};
+
 /** Paginamarges, gelijk aan de `@page`-regel in PrintDocument.css. */
 export const MARGE = { boven: 24, rechts: 16, onder: 20, links: 16 } as const;
 
@@ -53,13 +68,81 @@ export interface Maten {
  *   raster zonder samenklappende marges, dus die speling is daar niet nodig.
  *   Rekenbladen in bijlage A houden hem wel (zie AfdrukVoorbeeld).
  */
-export const MATEN = {
+const MATEN_A4 = {
   bladen: { marge: MARGE, inhoud: INHOUD },
   rapport: {
     marge: { boven: 6.6, rechts: 9.9, onder: 19.8, links: 9.85 },
     inhoud: { breedte: 190.25, hoogte: 270.6, vulhoogte: 270.6 },
   },
 } as const satisfies Record<string, Maten>;
+
+/**
+ * De maten op Letter, met dezelfde marges.
+ *
+ * - `bladen`: 215,9 − 16 − 16 = 183,9 mm breed, 279,4 − 24 − 20 = 235,4 mm hoog, met
+ *   dezelfde speling als op A4 (231,4 mm om op te verdelen).
+ * - `rapport`: het raster van 6,6 mm blijft. 38 regels is 38 × 6,6 = 250,8 mm; boven 6,6 mm
+ *   en rechts en links als op A4, en de ondermarge neemt de rest: 279,4 − 6,6 − 250,8 =
+ *   22,0 mm. Breed: 215,9 − 9,9 − 9,85 = 196,15 mm.
+ */
+const MATEN_LETTER = {
+  bladen: {
+    marge: MARGE,
+    inhoud: {
+      breedte: LETTER.breedte - MARGE.links - MARGE.rechts,
+      hoogte: LETTER.hoogte - MARGE.boven - MARGE.onder,
+      vulhoogte: LETTER.hoogte - MARGE.boven - MARGE.onder - SPELING,
+    },
+  },
+  rapport: {
+    marge: { boven: 6.6, rechts: 9.9, onder: 22, links: 9.85 },
+    inhoud: { breedte: LETTER.breedte - 9.9 - 9.85, hoogte: 38 * 6.6, vulhoogte: 38 * 6.6 },
+  },
+} as const satisfies Record<string, Maten>;
+
+/** De maten van een uitdraai op dit papier. Dezelfde objecten bij elke aanroep. */
+export function matenVoor(papier: Papiersoort): { readonly bladen: Maten; readonly rapport: Maten } {
+  return papier === "letter" ? MATEN_LETTER : MATEN_A4;
+}
+
+let actiefPapier: Papiersoort = "a4";
+
+/** Het papier van het open project; zet `store/papierKoppeling.ts` bij elke wijziging. */
+export function zetPapier(papier: Papiersoort): void {
+  actiefPapier = papier;
+}
+
+export const papierNu = (): Papiersoort => actiefPapier;
+
+/**
+ * De `@page`-regels voor dit papier, of niets bij A4: dan gelden de regels in de opmaakbestanden
+ * (PrintDocument.css, RapportAfdruk.css). Voor Letter komen ze als stijlblad achter die regels en
+ * overschrijven ze het papier; het rapport krijgt zijn eigen marges (`MATEN_LETTER`).
+ */
+export function paginaRegels(papier: Papiersoort): string {
+  if (papier === "a4") return "";
+  const { css } = PAPIER[papier];
+  const marge = matenVoor(papier).rapport.marge;
+  const mm = (n: number) => `${Math.round(n * 100) / 100}mm`;
+  return [
+    `@page { size: ${css} portrait; }`,
+    `@page rapport { size: ${css} portrait; margin: ${mm(marge.boven)} ${mm(marge.rechts)} ${mm(marge.onder)} ${mm(marge.links)}; }`,
+    `@page rapportvel { size: ${css} portrait; }`,
+  ].join("\n");
+}
+
+/**
+ * De maten voor het papier van het open project. Wie dit leest, krijgt dus bij elke lezing
+ * de huidige keuze; bewaar het resultaat niet in een constante op moduleniveau.
+ */
+export const MATEN: { readonly bladen: Maten; readonly rapport: Maten } = {
+  get bladen() {
+    return matenVoor(actiefPapier).bladen;
+  },
+  get rapport() {
+    return matenVoor(actiefPapier).rapport;
+  },
+};
 
 export interface Blok {
   el: HTMLElement;

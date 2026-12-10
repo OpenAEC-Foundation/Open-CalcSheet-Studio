@@ -491,6 +491,8 @@
     "zoom": "Mastelis",
     "afdrukken": "PDF / spausdinti…",
     "femBeeldenOphalen": "Vaizdus gauti iš naujo",
+    "pdfOpslaan": "Įrašyti kaip PDF (eksperimentinis)",
+    "pdfOpslaanUitleg": "Įrašo PDF tiesiai į failą su projekto pavadinimu, be spausdinimo lango.",
     "femBeeldenOphalenUitleg": "Iš naujo gauna šio lapo vaizdus iš Open FEM Studio",
     "sluiten": "Uždaryti",
     "paginaVan": "Puslapis {{nummer}} iš {{totaal}}",
