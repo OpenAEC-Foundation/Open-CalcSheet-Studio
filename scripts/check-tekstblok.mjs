@@ -12,6 +12,8 @@
  */
 import { JSDOM } from "jsdom";
 import { blokHtml, isTekstBlok, nieuweTabelHtml, regelsUitHtml, UITDRUKKING } from "../packages/desktop/src/store/tekstBlok.ts";
+import { deelOp, isGemengdBlok, kopRegel, leesKop, voegSamen } from "../packages/desktop/src/store/gemengdBlok.ts";
+import { readFileSync } from "node:fs";
 
 let fouten = 0;
 const meld = (ok, wat, detail = "") => {
@@ -112,6 +114,34 @@ console.log("Een nieuwe tabel");
   el.innerHTML = nieuweTabelHtml();
   gelijk("twee bij twee, met een koprij", [...el.querySelectorAll("tr")].map((r) => [...r.children].map((c) => c.localName).join()), ["th,th", "td,td"]);
   meld(isTekstBlok(regelsUitHtml(el)), "als rekentekst een tekstblok");
+}
+
+console.log("Een gemengd blok: tekst en rekenregels door elkaar");
+{
+  const BLAD = ["# Toets vrije hoogte", "'Zin een.", "'Zin <b>twee</b> met 'a:F1' erin.", "", "h_eis = ?{2,6} m", "", "@tabel ruimten \"Hoogte\"", "  kolom naam", "", "'De laagste ruimte:", "UC_max = h_eis/h_min"].join("\n");
+  const delen = deelOp(BLAD);
+  gelijk("een kop, tekst, rekenregels, tekst en rekenregels", delen.map((d) => d.soort), ["kop", "tekst", "code", "tekst", "code"]);
+  gelijk("de rekenregels lopen over een lege regel heen", delen[2].tekst, "h_eis = ?{2,6} m\n\n@tabel ruimten \"Hoogte\"\n  kolom naam");
+  gelijk("ongewijzigd komt dezelfde rekentekst terug", voegSamen(delen), BLAD);
+  gelijk("regeleinden van elders worden gewone", voegSamen(deelOp(BLAD.replace(/\n/g, "\r\n"))), BLAD);
+  const anders = delen.map((d, i) => (i === 1 ? { ...d, tekst: "'Zin <i>een</i>." } : i === 3 ? { ...d, tekst: "" } : d));
+  gelijk("een gewijzigd deel komt op zijn plek, een leeg deel valt weg", voegSamen(anders), ["# Toets vrije hoogte", "'Zin <i>een</i>.", "", "h_eis = ?{2,6} m", "", "@tabel ruimten \"Hoogte\"", "  kolom naam", "", "UC_max = h_eis/h_min"].join("\n"));
+  meld(isGemengdBlok(BLAD), "een blad met kop, tekst en formules is een gemengd blok");
+  meld(isGemengdBlok("# Kop\n'Alleen tekst"), "een kop met tekst ook");
+  meld(!isGemengdBlok("a = 2 m\nb = a*3"), "alleen formules: rekentekst om te typen");
+  meld(!isGemengdBlok("'Alleen tekst"), "alleen tekst: het tekstblok");
+  meld(!isGemengdBlok("'<div data-hoofdstuk=\"h1\"></div>\na = 2"), "de plek van een hoofdstuk niet");
+  gelijk("tekst met iets wat de bewerker niet kent, blijft rekentekst", deelOp("'<svg></svg>\n'Gewoon").map((d) => d.soort), ["code", "tekst"]);
+  gelijk("een kop: het teken ervoor, het niveau en de tekst", [leesKop("## 2. Geometrie"), leesKop('"Titel'), leesKop("# met 'a' erin"), leesKop("#hide"), leesKop("# <b>vet</b>")], [{ voor: "## ", niveau: 2, tekst: "2. Geometrie" }, { voor: '"', niveau: 1, tekst: "Titel" }, null, null, null]);
+  gelijk("een getypte kop is één regel zonder html of apostrof", kopRegel("## ", " Nieuwe\n kop <b>'x' "), "## Nieuwe kop bx");
+  const vlak = readFileSync(new URL("../packages/desktop/src/components/calc/CanvasBladWeergave.tsx", import.meta.url), "utf8");
+  meld(vlak.includes("isGemengdBlok(eenheid.tekst)") && vlak.includes("<GemengdBlokBewerker"), "het canvas opent een gemengd blok in de bewerker met opmaak");
+  const bew = readFileSync(new URL("../packages/desktop/src/components/calc/GemengdBlokBewerker.tsx", import.meta.url), "utf8");
+  meld(["bold", "italic", "underline", "subscript", "superscript"].every((o) => bew.includes(`opmaak("${o}")`)) && bew.includes("onAlsTekst"), "met vet, cursief, onderstreept, laag en hoog, en Als tekst");
+  for (const taal of ["nl", "en", "lt"]) {
+    const w = JSON.parse(readFileSync(new URL(`../packages/desktop/src/i18n/locales/${taal}/werkruimte.json`, import.meta.url), "utf8")).tekstblok;
+    meld(!!w.kopLabel && !!w.codeLabel, `${taal}: de teksten van de bewerker`);
+  }
 }
 
 console.log(fouten === 0 ? "\nAlles in orde." : `\n${fouten} fout(en).`);

@@ -1781,6 +1781,8 @@
   "tekstblok": {
     "balk": "Edit text and table",
     "label": "Text of this block",
+    "kopLabel": "Heading of this block",
+    "codeLabel": "Calculation lines: formulas and blocks of the calculation language",
     "vet": "Bold (Ctrl+B)",
     "cursief": "Italic (Ctrl+I)",
     "onderstreept": "Underline (Ctrl+U)",

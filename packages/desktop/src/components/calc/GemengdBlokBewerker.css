@@ -1,0 +1,45 @@
+/* Een blok met tekst en rekenregels door elkaar op het canvas bewerken (GemengdBlokBewerker.tsx). */
+
+.gemengd-bewerker {
+  min-width: 90mm;
+}
+
+/* Een kop zoals op het vel, om in te typen. */
+.gemengd-kop > * {
+  outline: none;
+}
+
+.gemengd-kop > *:empty::before {
+  content: "\200b";
+}
+
+.gemengd-tekst {
+  margin: 0 0 1.5mm;
+}
+
+/* De rekenregels tussen de tekst: rekentekst, herkenbaar als code. */
+.gemengd-code {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 6mm;
+  margin: 1mm 0 2mm;
+  padding: 2px 6px;
+  field-sizing: content;
+  resize: none;
+  font-family: var(--oa-font-mono, "Consolas", monospace);
+  font-size: 9pt;
+  line-height: 1.4;
+  color: #1f2937;
+  white-space: pre;
+  overflow-x: auto;
+  background: #f6f6f4;
+  border: 0;
+  border-left: 2px solid #d97706;
+  border-radius: 0 3px 3px 0;
+  outline: none;
+}
+
+.gemengd-code:focus {
+  background: #fff8eb;
+}

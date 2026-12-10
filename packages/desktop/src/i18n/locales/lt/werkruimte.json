@@ -1827,6 +1827,8 @@
   "tekstblok": {
     "balk": "Redaguoti tekstą ir lentelę",
     "label": "Šio bloko tekstas",
+    "kopLabel": "Šio bloko antraštė",
+    "codeLabel": "Skaičiavimo eilutės: formulės ir skaičiavimo kalbos blokai",
     "vet": "Paryškintas (Ctrl+B)",
     "cursief": "Kursyvas (Ctrl+I)",
     "onderstreept": "Pabrauktas (Ctrl+U)",

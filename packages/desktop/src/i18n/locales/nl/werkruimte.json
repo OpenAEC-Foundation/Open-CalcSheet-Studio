@@ -1781,6 +1781,8 @@
   "tekstblok": {
     "balk": "Tekst en tabel bewerken",
     "label": "Tekst van dit blok",
+    "kopLabel": "Kop van dit blok",
+    "codeLabel": "Rekenregels: formules en blokken van de rekentaal",
     "vet": "Vet (Ctrl+B)",
     "cursief": "Cursief (Ctrl+I)",
     "onderstreept": "Onderstreept (Ctrl+U)",
