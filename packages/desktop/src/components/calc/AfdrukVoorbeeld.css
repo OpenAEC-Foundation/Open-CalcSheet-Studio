@@ -105,8 +105,9 @@
 
 .av-pagina {
   position: relative;
-  width: 210mm;
-  height: 297mm;
+  /* Het papier van het project (store/papierKoppeling.ts); zonder keuze A4. */
+  width: var(--vel-breedte, 210mm);
+  height: var(--vel-hoogte, 297mm);
   flex: none;
   background: #fff;
   color: #000;
@@ -189,7 +190,7 @@
      zelf (AfdrukVoorbeeld.tsx). De kopie voor de printer staat hier buiten
      (drukvellen.ts) en wordt gewoon helemaal opgemaakt. */
   content-visibility: auto;
-  contain-intrinsic-size: auto 210mm auto calc(297mm + 24px);
+  contain-intrinsic-size: auto var(--vel-breedte, 210mm) auto calc(var(--vel-hoogte, 297mm) + 24px);
 }
 
 /* Een regel van een inhoudsopgave op een vel: klikken springt naar die kop

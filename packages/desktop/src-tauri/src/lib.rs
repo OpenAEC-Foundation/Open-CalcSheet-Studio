@@ -208,6 +208,8 @@ pub fn run() {
             toon_werkvenster,
             rapport_pdf::rapport_pdf_beschikbaar,
             rapport_pdf::rapport_pdf_schrijven,
+            rapport_pdf::systeem_afdrukken_beschikbaar,
+            rapport_pdf::systeem_afdrukken,
             mcp_bridge::mcp_bridge_start,
             mcp_bridge::mcp_bridge_stop,
             jupyter_omgeving::jupyter_omgeving_start,

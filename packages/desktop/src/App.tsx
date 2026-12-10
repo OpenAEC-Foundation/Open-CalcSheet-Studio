@@ -9,6 +9,7 @@ import Backstage from "./components/backstage/Backstage";
 import SettingsDialog, { leesLetters, pasLettersToe, applyTheme, applyTextSize } from "./components/settings/SettingsDialog";
 import Modal from "./components/Modal";
 import HelpPanel from "./components/calc/HelpPanel";
+import { papierNu } from "./components/calc/paginering";
 import Welkom, { welkomBijStart } from "./components/Welkom";
 import Editor from "./components/calc/Editor";
 import Preview from "./components/calc/Preview";
@@ -22,7 +23,7 @@ import RapportPanel from "./components/rapport/RapportPanel";
 import RapportPlek from "./components/calc/RapportPlek";
 import { klaargezetteKoppen, vellenNaarPdf, wachtOpDrukbeelden, wachtOpVellen, zetDrukvellenKlaar } from "./components/rapport/afdruk/drukvellen";
 import { maakRapportDocument } from "./tauri/rapportDocument";
-import { schrijfRapportPdf } from "./tauri/rapportPdf";
+import { naSysteemDialoog, schrijfRapportPdf, systeemAfdrukken } from "./tauri/rapportPdf";
 import { useFemBeeldenWacht } from "./rekenen/femBeelden";
 import AfdrukVoorbeeld from "./components/calc/AfdrukVoorbeeld";
 import ModuleKiezer from "./components/calc/ModuleKiezer";
@@ -239,6 +240,8 @@ export default function App() {
           return;
         }
         const opruimen = zetDrukvellenKlaar(vellen);
+        // De dialoog van macOS meldt niet wanneer hij sluit: dan blijven de vellen staan.
+        let naDialoog = false;
         try {
           await wachtOpDrukbeelden();
           const { pdfPad, stil, meldPdfGeschreven, meldPdfFout } = usePrintStore.getState();
@@ -250,11 +253,16 @@ export default function App() {
               meldPdfFout(String(err));
             }
           } else if (pdfPad && (await vellenNaarPdf(pdfPad))) meldPdfGeschreven(pdfPad);
+          else if (await systeemAfdrukken(papierNu())) naDialoog = true;
           else window.print();
         } finally {
-          opruimen();
-          printKlaar();
-          if (!rapport && !alOpen) sluitVoorbeeld();
+          const ruimOp = () => {
+            opruimen();
+            printKlaar();
+            if (!rapport && !alOpen) sluitVoorbeeld();
+          };
+          if (naDialoog) naSysteemDialoog(ruimOp);
+          else ruimOp();
         }
       })
       .catch((err) => {

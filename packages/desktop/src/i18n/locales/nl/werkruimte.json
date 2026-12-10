@@ -274,6 +274,7 @@
     "eigenLeeg": "Klik op een lege plek om iets toe te voegen, bijvoorbeeld ψ_0 = 0,7 of h_verd = ?{3} m",
     "groepen": {
       "eenheden": "Eenheden",
+      "papier": "Papier",
       "rekenwijze": "Rekenwijze",
       "project": "Project",
       "grondslagen": "Grondslagen (NEN-EN 1990 + NB)",
@@ -282,6 +283,14 @@
       "grondslagenAlgemeen": "Grondslagen"
     },
     "velden": {
+      "papierformaat": {
+        "label": "Papierformaat",
+        "hint": "Het papier van de rekenbladen en het rapport, in het voorbeeld en op papier. Een tekenblad heeft zijn eigen formaat.",
+        "opties": {
+          "a4": "A4 (210 × 297 mm)",
+          "letter": "US Letter (8,5 × 11 inch)"
+        }
+      },
       "eenheden": {
         "label": "Eenhedenstelsel",
         "hint": "Elke waarde staat in de eenheid van zijn grootheid, ook in de meegeleverde modules en op papier. Alleen de weergave verandert: uitkomsten en unity checks blijven gelijk.",

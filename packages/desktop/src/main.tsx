@@ -10,6 +10,7 @@ import { IN_WERKPLEK, zetPopupOmweg, zetWorkerOmweg } from "./werkplek/werkplek"
 import { useProjectStore } from "./store/projectStore";
 import { usePrintStore } from "./store/printStore";
 import { useBureauStore } from "./store/bureauProfiel";
+import "./store/papierKoppeling";
 import { leesProjectBestand } from "./store/projectBestand";
 import { wachtOpDrukbeelden, wachtOpVellen, zetDrukvellenKlaar } from "./components/rapport/afdruk/drukvellen";
 import { laadKernOpAfroep } from "./requirements/kernOpAfroep";
