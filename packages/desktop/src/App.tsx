@@ -22,7 +22,7 @@ import RapportPanel from "./components/rapport/RapportPanel";
 import RapportPlek from "./components/calc/RapportPlek";
 import { klaargezetteKoppen, vellenNaarPdf, wachtOpDrukbeelden, wachtOpVellen, zetDrukvellenKlaar } from "./components/rapport/afdruk/drukvellen";
 import { maakRapportDocument } from "./tauri/rapportDocument";
-import { schrijfRapportPdf } from "./tauri/rapportPdf";
+import { naSysteemDialoog, schrijfRapportPdf, systeemAfdrukken } from "./tauri/rapportPdf";
 import { useFemBeeldenWacht } from "./rekenen/femBeelden";
 import AfdrukVoorbeeld from "./components/calc/AfdrukVoorbeeld";
 import ModuleKiezer from "./components/calc/ModuleKiezer";
@@ -239,6 +239,8 @@ export default function App() {
           return;
         }
         const opruimen = zetDrukvellenKlaar(vellen);
+        // De dialoog van macOS meldt niet wanneer hij sluit: dan blijven de vellen staan.
+        let naDialoog = false;
         try {
           await wachtOpDrukbeelden();
           const { pdfPad, stil, meldPdfGeschreven, meldPdfFout } = usePrintStore.getState();
@@ -250,11 +252,16 @@ export default function App() {
               meldPdfFout(String(err));
             }
           } else if (pdfPad && (await vellenNaarPdf(pdfPad))) meldPdfGeschreven(pdfPad);
+          else if (await systeemAfdrukken("a4")) naDialoog = true;
           else window.print();
         } finally {
-          opruimen();
-          printKlaar();
-          if (!rapport && !alOpen) sluitVoorbeeld();
+          const ruimOp = () => {
+            opruimen();
+            printKlaar();
+            if (!rapport && !alOpen) sluitVoorbeeld();
+          };
+          if (naDialoog) naSysteemDialoog(ruimOp);
+          else ruimOp();
         }
       })
       .catch((err) => {

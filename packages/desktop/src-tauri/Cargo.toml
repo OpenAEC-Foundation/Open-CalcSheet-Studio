@@ -80,3 +80,10 @@ tempfile = "3"
 lto = "thin"
 codegen-units = 16
 strip = "debuginfo"
+
+# Afdrukdialoog van macOS (src/rapport_pdf.rs): zelf geopend, met papierformaat en schaal.
+# Dezelfde versies als tauri/wry al gebruiken, dus geen extra code in de boom.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSPrintInfo", "NSPrintOperation", "NSPrintPanel", "NSView", "NSWindow", "NSResponder"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSGeometry"] }
+objc2-web-kit = { version = "0.3", default-features = false, features = ["std", "WKWebView"] }

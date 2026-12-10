@@ -81,3 +81,74 @@ export async function rapportAlsPdf(): Promise<void> {
   // Het hele project is het rapport: voorblad, hoofdstukken en bijlage A.
   afdrukken(null, "rapport");
 }
+
+const PAGINA_STIJL = "data-afdruk-pagina";
+
+/**
+ * De web view van macOS kent geen benoemde pagina's: elk vel valt onder de algemene `@page`
+ * (PrintDocument.css, marges van 24 en 20 mm). Dan past een vel niet op zijn pagina en komt
+ * er na elk vel een lege pagina. Zolang de dialoog open is, geldt daarom een algemene
+ * `@page` zonder marges en op het papier van de dialoog. De vellen dragen hun eigen marges.
+ * De vellen zijn daarbij een halve millimeter lager dan het papier, zodat afronding ze niet
+ * over de rand duwt.
+ */
+function zetPaginaStijl(): void {
+  const stijl = document.createElement("style");
+  stijl.setAttribute(PAGINA_STIJL, "");
+  stijl.textContent =
+    "@page { size: auto; margin: 0; }" +
+    // Een tekenvel heeft zijn eigen hoogte in de stijl van het vel: dat blijft zoals het is.
+    "html.rapportdruk .rpa-drukvellen .av-pagina:not([style*=\"height\"]) { height: 296.5mm !important; }";
+  document.head.appendChild(stijl);
+}
+
+function haalPaginaStijlWeg(): void {
+  document.querySelectorAll(`style[${PAGINA_STIJL}]`).forEach((el) => el.remove());
+}
+
+/**
+ * Opent de afdrukdialoog van macOS (src-tauri/src/rapport_pdf.rs). `false` als dat niet
+ * kan: dan is `window.print()` aan de beurt. De dialoog meldt niet wanneer hij sluit.
+ */
+export async function systeemAfdrukken(papier: "letter" | "a4"): Promise<boolean> {
+  if (!isTauri()) return false;
+  const { invoke } = await import("@tauri-apps/api/core");
+  try {
+    if (!(await invoke<boolean>("systeem_afdrukken_beschikbaar"))) return false;
+    zetPaginaStijl();
+    await invoke("systeem_afdrukken", { papier });
+    return true;
+  } catch (err) {
+    haalPaginaStijlWeg();
+    console.warn("De afdrukdialoog van het systeem opende niet:", err);
+    return false;
+  }
+}
+
+/**
+ * Wacht tot de gebruiker weer in het venster werkt na een dialoog die niet meldt dat hij
+ * sluit: de eerste klik of toets, ruim na het openen, en dan nog even voor het wegschrijven.
+ * Zo blijven de vellen staan zolang de dialoog ze nodig heeft.
+ */
+export function naSysteemDialoog(klaar: () => void): void {
+  const NA_OPENEN_MS = 1500;
+  const NA_KLIK_MS = 3000;
+  const MAX_MS = 10 * 60 * 1000;
+  const begin = Date.now();
+  let gedaan = false;
+  const stop = () => {
+    if (gedaan) return;
+    gedaan = true;
+    window.removeEventListener("pointerdown", bijInvoer, true);
+    window.removeEventListener("keydown", bijInvoer, true);
+    haalPaginaStijlWeg();
+    klaar();
+  };
+  const bijInvoer = () => {
+    if (Date.now() - begin < NA_OPENEN_MS) return;
+    window.setTimeout(stop, NA_KLIK_MS);
+  };
+  window.addEventListener("pointerdown", bijInvoer, true);
+  window.addEventListener("keydown", bijInvoer, true);
+  window.setTimeout(stop, MAX_MS);
+}
