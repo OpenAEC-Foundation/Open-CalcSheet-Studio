@@ -266,11 +266,19 @@ daaronder, ingesprongen, de snede en wat er te zien is:
   | `maat totaal` | de buitenmaten van wat in beeld is, liggend en staand |
   | `maat peilen` | in een aanzicht of doorsnede: de peilen van de bouwlagen, met de maat ertussen |
   | `maat (2,3; 0) tot (4,7; 0)` | tussen twee punten in het model, in m. In een plattegrond (x; y), in een aanzicht (langs het beeld; z), of met drie getallen (x; y; z) |
+  | `maat ruimten` | in elke ruimte (IfcSpace) haar breedte en diepte, in de ruimte zelf |
+  | `maat element "Tafel"` | de maten van de elementen met die naam (of die GlobalId), hooguit zes |
 
   De waarden staan in mm, zoals op een bouwtekening. Liggende maten staan onder de tekening,
   staande links ervan, elke regel in een eigen rij, in de volgorde van het blad. Het beeld
   wordt kleiner zodat de maatlijnen eromheen passen. De maten zijn lijnen over het beeld
   heen, geen deel van de afbeelding: op papier blijven ze scherp.
+- **`label ruimten`** zet in elke ruimte haar naam, en in een plattegrond haar vloeroppervlak
+  eronder. Liggen er ruimten achter elkaar, dan krijgt alleen de voorste een naam en een maat:
+  in een doorsnede de doorgesneden ruimte, in een plattegrond de bovenste.
+- **Ruimten in beeld:** het model toont zijn ruimten niet, behalve als het blad ze noemt.
+  `toon wanden, ramen, ruimten` tekent ze als lichtblauwe volumes over de bouwdelen heen; in
+  een lijntekening alleen hun randen. Labels en maten aan ruimten werken ook zonder.
 - **`schaal 1:100`** zet het beeld op die schaal; het bijschrift noemt hem. Past het model bij
   die schaal niet in de figuur, kies dan een kleinere schaal of een grotere `breedte`. Zonder
   de regel vult het model de figuur, en staat er geen schaal bij.
@@ -295,8 +303,12 @@ daaronder, ingesprongen, de snede en wat er te zien is:
   Een stramienlijn die schuin loopt, kan geen snede zijn: een snede ligt langs x of y.
 - **Bijschrift:** de soort, de snede, de schaal, de weergave als het niet de standaard is, en
   het model.
-- Het beeld zelf is een afbeelding van het 3D-beeld, met open snijvlakken: een doorgesneden
-  wand is hol, niet gearceerd.
+- **De snede is gevuld:** wat doorgesneden wordt (een wand, een vloer, een meubel) is op het
+  snijvlak donker ingekleurd. Dat vraagt gesloten vormen in het model; een vorm met een gat
+  kan verkeerd gevuld worden. Bij een draadmodel en bij een heel groot model blijft de snede
+  open. Een bewaard aanzicht met alleen een doorsnededoos blijft open, zoals het was.
+- **3D opengesneden:** onder `@aanzicht 3d` snijdt een verticale snede het model open naar de
+  kijker toe; het blijft een 3D-beeld. Met `@aanzicht doorsnede` kijkt u recht op de snede.
 - **Waar:** de schrijfwijze in `packages/core/src/aanzichtBlok.ts`, de vertaling naar een
   aanzicht in `packages/desktop/src/store/aanzichtDefinitie.ts`, de maatvoering in
   `packages/desktop/src/store/aanzichtMaten.ts`. Controle:

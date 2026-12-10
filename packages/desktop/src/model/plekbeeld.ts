@@ -67,7 +67,7 @@ function cameraVoor(inhoud: THREE.Object3D, elementen: readonly ModelElement[], 
 }
 
 function teken(modellen: readonly PlekModel[], ids: ReadonlySet<string>, breedte: number, hoogte: number, schaal: number, aanzicht?: Aanzicht): string {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, stencil: true });
   const vormen: THREE.BufferGeometry[] = [];
   const accent = getComputedStyle(document.documentElement).getPropertyValue("--oa-accent").trim() || "#d97706";
   // Met uitgelichte elementen is de rest doorschijnend; zonder is het model zelf het onderwerp.
@@ -97,16 +97,30 @@ function teken(modellen: readonly PlekModel[], ids: ReadonlySet<string>, breedte
         transparent: doorschijnend, opacity: doorschijnend ? e.opaciteit : 1, depthWrite: !doorschijnend,
         polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
       });
+      gesneden(m);
       eigen.set(sleutel, m);
     }
     return m;
   };
   const vlak = (e: ModelElement) => (weergave === "verborgen" ? wit : weergave === "draad" ? niets : weergave === "kleuren" ? eigenKleur(e) : grijs);
   const rand = weergave === "geschaduwd" ? lijn : zwart;
+  // Een ruimte is lucht: een doorschijnend volume, dat niets afdekt. In een lijntekening alleen haar randen.
+  const lucht = new THREE.MeshBasicMaterial({ color: "#7dd3fc", transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide });
+  const luchtRand = new THREE.LineBasicMaterial({ color: "#0284c7", transparent: true, opacity: 0.55 });
+  const los: (THREE.Material | THREE.BufferGeometry)[] = [];
+  // De doos snijdt het beeld af: alleen wat erbinnen valt, wordt getekend. De vlakken gelden per
+  // materiaal, zodat het vullen van de snede (hieronder) er zijn eigen keuze uit kan maken.
+  const snijvlakken = aanzicht && geldigeDoos(aanzicht.doos) ? doosVlakken(aanzicht.doos).map(([nx, ny, nz, c]) => new THREE.Plane(naarBeeld([nx, ny, nz]), c)) : [];
+  const gesneden = <M extends THREE.Material>(m: M): M => {
+    m.clippingPlanes = snijvlakken;
+    return m;
+  };
+  for (const m of [grijs, kleur, lijn, lijnKleur, wit, niets, zwart, lucht, luchtRand]) gesneden(m);
   try {
     renderer.setPixelRatio(1);
     renderer.setSize(Math.round(breedte * schaal), Math.round(hoogte * schaal), false);
     renderer.setClearColor("#ffffff", 1);
+    renderer.localClippingEnabled = true;
     const wereld = new THREE.Scene();
     wereld.add(new THREE.AmbientLight(0xffffff, 0.75));
     const zon = new THREE.DirectionalLight(0xffffff, 0.8);
@@ -123,7 +137,7 @@ function teken(modellen: readonly PlekModel[], ids: ReadonlySet<string>, breedte
       vormen.push(g);
       const gekozen = ids.has(e.id);
       const mesh = new THREE.Mesh(g, gekozen ? kleur : vlak(e));
-      mesh.renderOrder = gekozen ? 2 : 1;
+      mesh.renderOrder = gekozen ? 12 : 11;
       // Een lijntekening bestaat uit haar randen: die komen er altijd, ook bij een groot model.
       if (gekozen || weergave === "verborgen" || weergave === "draad" || driehoeken <= 400_000) {
         const randen = new THREE.EdgesGeometry(g, 30);
@@ -132,16 +146,67 @@ function teken(modellen: readonly PlekModel[], ids: ReadonlySet<string>, breedte
       }
       inhoud.add(mesh);
     }
-    inhoud.updateMatrixWorld(true);
-    // De doos snijdt het beeld af: alleen wat erbinnen valt, wordt getekend.
-    if (aanzicht && geldigeDoos(aanzicht.doos)) {
-      renderer.clippingPlanes = doosVlakken(aanzicht.doos).map(([nx, ny, nz, c]) => new THREE.Plane(naarBeeld([nx, ny, nz]), c));
+    // De ruimten, als het aanzicht erom vraagt: na de bouwdelen, zodat ze er doorschijnend overheen liggen.
+    if (aanzicht?.ruimten) {
+      for (const r of modellen.flatMap((m) => m.model.ruimten ?? [])) {
+        if (aanzicht.lagenUit?.includes(r.bouwlaag ?? "")) continue;
+        const g = vorm(r);
+        const randen = new THREE.EdgesGeometry(g, 30);
+        vormen.push(g, randen);
+        const mesh = new THREE.Mesh(g, weergave === "verborgen" || weergave === "draad" ? niets : lucht);
+        mesh.renderOrder = 20;
+        mesh.add(new THREE.LineSegments(randen, luchtRand));
+        inhoud.add(mesh);
+      }
     }
+    // Een snede vullen: per snijvlak tellen waar de kijker in een bouwdeel kijkt (meer achter- dan
+    // voorvlakken aan de bewaarde kant), en daar het snijvlak inkleuren. Dat vraagt gesloten
+    // vormen; bij een heel groot model blijft de snede open.
+    if (aanzicht?.gevuld && snijvlakken.length > 0 && weergave !== "draad" && driehoeken <= 400_000) {
+      const massief = inhoud.children.filter((k): k is THREE.Mesh => k instanceof THREE.Mesh && k.material !== lucht && k.renderOrder < 20).map((k) => k.geometry as THREE.BufferGeometry);
+      const maat = new THREE.Box3().setFromObject(inhoud).getBoundingSphere(new THREE.Sphere()).radius * 4 + 10;
+      const plaatVorm = new THREE.PlaneGeometry(maat, maat);
+      los.push(plaatVorm);
+      snijvlakken.forEach((snijvlak, i) => {
+        const tel = (zijde: THREE.Side, op: THREE.StencilOp) => {
+          const m = new THREE.MeshBasicMaterial({
+            side: zijde, clippingPlanes: [snijvlak], depthWrite: false, depthTest: false, colorWrite: false,
+            stencilWrite: true, stencilFunc: THREE.AlwaysStencilFunc, stencilFail: op, stencilZFail: op, stencilZPass: op,
+          });
+          los.push(m);
+          return m;
+        };
+        const achter = tel(THREE.BackSide, THREE.IncrementWrapStencilOp);
+        const voor = tel(THREE.FrontSide, THREE.DecrementWrapStencilOp);
+        for (const g of massief) {
+          for (const m of [achter, voor]) {
+            const teller = new THREE.Mesh(g, m);
+            teller.renderOrder = i + 1;
+            inhoud.add(teller);
+          }
+        }
+        const vulling = new THREE.MeshBasicMaterial({
+          color: weergave === "verborgen" ? "#44403c" : "#6b6661", side: THREE.DoubleSide,
+          clippingPlanes: snijvlakken.filter((v) => v !== snijvlak),
+          stencilWrite: true, stencilRef: 0, stencilFunc: THREE.NotEqualStencilFunc,
+          stencilFail: THREE.ReplaceStencilOp, stencilZFail: THREE.ReplaceStencilOp, stencilZPass: THREE.ReplaceStencilOp,
+        });
+        los.push(vulling);
+        const plaat = new THREE.Mesh(plaatVorm, vulling);
+        snijvlak.coplanarPoint(plaat.position);
+        plaat.lookAt(plaat.position.x - snijvlak.normal.x, plaat.position.y - snijvlak.normal.y, plaat.position.z - snijvlak.normal.z);
+        plaat.renderOrder = i + 1.5;
+        // Het volgende snijvlak telt opnieuw.
+        plaat.onAfterRender = (r) => r.clearStencil();
+        wereld.add(plaat);
+      });
+    }
+    inhoud.updateMatrixWorld(true);
     renderer.render(wereld, cameraVoor(inhoud, elementen, aanzicht, breedte / hoogte));
     return renderer.domElement.toDataURL("image/png");
   } finally {
     for (const g of vormen) g.dispose();
-    for (const m of [grijs, kleur, lijn, lijnKleur, wit, niets, zwart, ...eigen.values()]) m.dispose();
+    for (const m of [grijs, kleur, lijn, lijnKleur, wit, niets, zwart, lucht, luchtRand, ...eigen.values(), ...los]) m.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
   }

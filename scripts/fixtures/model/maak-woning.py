@@ -3,7 +3,7 @@
 Maten in m. Plattegrond 10 x 5 m binnenwerks, buitenwanden 0,3 m, bouwlagen op 0 en 2,8 m.
 Begane grond: woonkamer (x 0..7) en hal (x 7..10), met twee ramen en een voordeur in de
 voorgevel (y = 0) en een tafel. Verdieping: drie kamers, binnenwanden op x = 4 en x = 7.
-Stramien: A, B, C op x = 0, 7, 10 en 1, 2 op y = 0, 5.
+Stramien: A, B, C op x = 0, 7, 10 en 1, 2 op y = 0, 5. Elke kamer is ook een ruimte (IfcSpace).
 
 Draaien:  python scripts/fixtures/model/maak-woning.py
 """
@@ -91,6 +91,15 @@ for naam, peil, binnen in (("00 begane grond", 0.0, [7.0]), ("01 verdieping", 2.
         delen.append(blok("IFCWINDOW", "Raam slaapkamer 1", pl, 1.0, -0.2, 0.9, 1.8, 0.1, 1.5, ",1.5,1.8,.WINDOW.,.NOTDEFINED.,$"))
         delen.append(blok("IFCWINDOW", "Raam slaapkamer 2", pl, 4.6, -0.2, 0.9, 1.8, 0.1, 1.5, ",1.5,1.8,.WINDOW.,.NOTDEFINED.,$"))
     n("IFCRELCONTAINEDINSPATIALSTRUCTURE(%s,$,$,$,(%s),#%d)" % (g(), ','.join('#%d' % d for d in delen), laag))
+    # De ruimten: van wand tot wand, zo hoog als de bouwlaag vrij is.
+    randen = [0.0] + binnen + [B]
+    namen = ["Woonkamer", "Hal"] if peil == 0 else ["Slaapkamer 1", "Slaapkamer 2", "Badkamer"]
+    ruimten = []
+    for k, naam in enumerate(namen):
+        x0 = randen[k] + (0.05 if k > 0 else 0)
+        x1 = randen[k + 1] - (0.05 if k + 1 < len(randen) - 1 else 0)
+        ruimten.append(blok("IFCSPACE", naam, pl, x0, 0, 0, x1 - x0, D, H, ",'%s',.ELEMENT.,.INTERNAL.,$" % naam))
+    n("IFCRELAGGREGATES(%s,$,$,$,#%d,(%s))" % (g(), laag, ','.join('#%d' % r for r in ruimten)))
     lagen.append(laag)
 n("IFCRELAGGREGATES(%s,$,$,$,#%d,(%s))" % (g(), gebouw, ','.join('#%d' % l for l in lagen)))
 

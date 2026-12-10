@@ -28,7 +28,47 @@ export type MaatMelding =
   | { soort: "peilenInPlattegrond" }
   | { soort: "geenPeilen" }
   | { soort: "punt" }
+  | { soort: "geenRuimten" }
+  | { soort: "element"; naam: string }
   | { soort: "pastNiet" };
+
+/** Een ruimte of een element om te bematen of te benoemen: de naam en de omhullende doos. */
+export interface MaatVorm {
+  /** De GlobalId, of het pad in een IFCX-document. */
+  id: string;
+  naam: string;
+  doos: Doos;
+  /** Bij een ruimte: de tweede regel van het label, zoals `34,5 m²`. */
+  onder?: string;
+}
+
+/** De omhullende doos van een vorm; null zonder punten. */
+export function doosVan(posities: ArrayLike<number>): Doos | null {
+  if (posities.length < 3) return null;
+  const min: Punt3 = [Infinity, Infinity, Infinity];
+  const max: Punt3 = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i + 2 < posities.length; i += 3) {
+    for (let k = 0; k < 3; k++) {
+      min[k] = Math.min(min[k], posities[i + k]);
+      max[k] = Math.max(max[k], posities[i + k]);
+    }
+  }
+  return { min, max };
+}
+
+/** Het vloeroppervlak van een ruimte in m²: de driehoeken die op haar onderkant liggen. */
+export function vloerOppervlak(posities: ArrayLike<number>, indices: ArrayLike<number>): number {
+  const doos = doosVan(posities);
+  if (!doos) return 0;
+  const onder = doos.min[2] + 0.001;
+  let som = 0;
+  for (let i = 0; i + 2 < indices.length; i += 3) {
+    const [a, b, c] = [indices[i] * 3, indices[i + 1] * 3, indices[i + 2] * 3];
+    if (posities[a + 2] > onder || posities[b + 2] > onder || posities[c + 2] > onder) continue;
+    som += Math.abs((posities[b] - posities[a]) * (posities[c + 1] - posities[a + 1]) - (posities[c] - posities[a]) * (posities[b + 1] - posities[a + 1])) / 2;
+  }
+  return som;
+}
 
 export interface MaatTekst {
   x: number;
@@ -62,6 +102,12 @@ export interface MaatInvoer {
   inhoud: Doos;
   peilen: readonly ModelPeil[];
   stramien: readonly ModelAs[];
+  /** De ruimten in beeld, voor `maat ruimten` en `label ruimten`. */
+  ruimten?: readonly MaatVorm[];
+  /** De elementen in beeld, voor `maat element "naam"`. */
+  elementen?: readonly MaatVorm[];
+  /** Wat er een label krijgt. */
+  labels?: readonly "ruimten"[];
 }
 
 /** Afstanden op papier, in mm. */
@@ -76,6 +122,11 @@ export const MAAT = {
   tekst: 0.9,
   /** De straal van een stramienbol. */
   bol: 2.6,
+  /** Een maat in een ruimte ligt dit stuk binnen haar rand; een ruimte die kleiner is dan `kleinste` krijgt er geen. */
+  binnen: 4,
+  kleinste: 12,
+  /** Hoeveel elementen met dezelfde naam hooguit een maat krijgen. */
+  meeste: 6,
   /** Twee plekken die dichter bij elkaar liggen, zijn dezelfde plek. */
   gelijk: 0.2,
 } as const;
@@ -143,7 +194,7 @@ function geordend(plekken: Plek[]): Plek[] {
 
 export function maatTekening(inv: MaatInvoer): Maattekening {
   const t: Maattekening = { lijnen: [], assen: [], teksten: [], bollen: [], meldingen: [] };
-  if (inv.maten.length === 0) return t;
+  if (inv.maten.length === 0 && !inv.labels?.length) return t;
   if (!inv.stand.orthografisch || !(inv.stand.halveHoogte > 0)) {
     t.meldingen.push({ soort: "maat3d" });
     return t;
@@ -161,6 +212,38 @@ export function maatTekening(inv: MaatInvoer): Maattekening {
     vak.y0 = Math.min(vak.y0, v);
     vak.y1 = Math.max(vak.y1, v);
   }
+
+  /** Het vak van een doos op het vel. */
+  const opVel = (d: Doos) => {
+    const r = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
+    for (const x of [d.min[0], d.max[0]]) for (const y of [d.min[1], d.max[1]]) for (const z of [d.min[2], d.max[2]]) {
+      const [u, v] = naarVel([x, y, z]);
+      r.x0 = Math.min(r.x0, u);
+      r.x1 = Math.max(r.x1, u);
+      r.y0 = Math.min(r.y0, v);
+      r.y1 = Math.max(r.y1, v);
+    }
+    return r;
+  };
+  // De ruimten die de kijker ziet: van voor naar achter, en een ruimte waarvan het midden achter
+  // een nadere ruimte valt, doet niet mee. Zo krijgt in een doorsnede alleen de doorgesneden
+  // ruimte een naam, en in een plattegrond niet ook de ruimte eronder.
+  const kijk = norm(min(inv.stand.doel, inv.stand.positie));
+  const hart = (d: Doos): Punt3 => [(d.min[0] + d.max[0]) / 2, (d.min[1] + d.max[1]) / 2, (d.min[2] + d.max[2]) / 2];
+  const ruimtenInBeeld: { vorm: MaatVorm; v: ReturnType<typeof opVel> }[] = [];
+  // De afstand tot de kijker op de mm, zodat ruimten op dezelfde diepte hun volgorde houden.
+  const diepte = (d: Doos) => Math.round((inp(min(d.min, inv.stand.positie), kijk) + inp(min(d.max, inv.stand.positie), kijk)) * 500);
+  const opDiepte = (inv.ruimten ?? []).map((vorm, nr) => ({ vorm, nr, d: diepte(vorm.doos) })).sort((a, b) => a.d - b.d || a.nr - b.nr);
+  for (const { vorm } of opDiepte) {
+    const v = opVel(vorm.doos);
+    const [x, y] = naarVel(hart(vorm.doos));
+    if (ruimtenInBeeld.some((r) => x > r.v.x0 && x < r.v.x1 && y > r.v.y0 && y < r.v.y1)) continue;
+    ruimtenInBeeld.push({ vorm, v });
+  }
+
+  // De stramienbollen komen pas na alle maatrijen, zodat geen hulplijn erdoorheen loopt.
+  const bollenOnder: Plek[] = [];
+  const bollenLinks: Plek[] = [];
 
   // Maatlijnen onder de tekening (liggend) en links ervan (staand), elk in een eigen rij.
   let liggend = 0;
@@ -225,27 +308,14 @@ export function maatTekening(inv: MaatInvoer): Maattekening {
       if (s.length >= 2) {
         const y = rijOnder();
         kettingLiggend(s, y);
-        const totaal = s.length > 2 ? rijOnder() : y;
-        if (s.length > 2) kettingLiggend([s[0], s[s.length - 1]], totaal);
-        const bolY = totaal + MAAT.over + MAAT.bol + 1;
-        for (const p of s) {
-          t.assen.push([p.op, vak.y0 - 2, p.op, bolY - MAAT.bol]);
-          t.bollen.push({ x: p.op, y: bolY, r: MAAT.bol, tekst: p.naam });
-        }
-        // De rij van de bollen is bezet.
-        liggend += Math.ceil((2 * MAAT.bol + 2) / MAAT.rij);
+        if (s.length > 2) kettingLiggend([s[0], s[s.length - 1]], rijOnder());
+        for (const p of s) if (!bollenOnder.some((b) => Math.abs(b.op - p.op) < MAAT.gelijk)) bollenOnder.push(p);
       }
       if (l.length >= 2) {
         const x = rijLinks();
         kettingStaand(l, x);
-        const totaal = l.length > 2 ? rijLinks() : x;
-        if (l.length > 2) kettingStaand([l[0], l[l.length - 1]], totaal);
-        const bolX = totaal - MAAT.over - MAAT.bol - 1;
-        for (const p of l) {
-          t.assen.push([bolX + MAAT.bol, p.op, vak.x1 + 2, p.op]);
-          t.bollen.push({ x: bolX, y: p.op, r: MAAT.bol, tekst: p.naam });
-        }
-        staand += Math.ceil((2 * MAAT.bol + 2) / MAAT.rij);
+        if (l.length > 2) kettingStaand([l[0], l[l.length - 1]], rijLinks());
+        for (const p of l) if (!bollenLinks.some((b) => Math.abs(b.op - p.op) < MAAT.gelijk)) bollenLinks.push(p);
       }
     } else if (maat.soort === "assen") {
       const a = vindAs(maat.van);
@@ -282,6 +352,40 @@ export function maatTekening(inv: MaatInvoer): Maattekening {
       for (const p of plekken) {
         t.lijnen.push([vak.x1 + 1, p.op, vak.x1 + 6, p.op]);
         t.teksten.push({ x: vak.x1 + 7, y: p.op + 0.9, tekst: p.naam, hoek: 0, anker: "start" });
+      }
+    } else if (maat.soort === "ruimten") {
+      if (ruimtenInBeeld.length === 0) {
+        t.meldingen.push({ soort: "geenRuimten" });
+        continue;
+      }
+      // In de ruimte zelf: de breedte langs haar onderrand, de diepte langs haar linkerrand.
+      for (const { v } of ruimtenInBeeld) {
+        if (v.x1 - v.x0 >= MAAT.kleinste) {
+          const y = v.y1 - MAAT.binnen;
+          t.lijnen.push([v.x0, y, v.x1, y]);
+          streepje(v.x0, y);
+          streepje(v.x1, y);
+          t.teksten.push({ x: (v.x0 + v.x1) / 2, y: y - MAAT.tekst, tekst: maatTekst((v.x1 - v.x0) / mmPerMeter), hoek: 0, anker: "middle" });
+        }
+        if (v.y1 - v.y0 >= MAAT.kleinste) {
+          const x = v.x0 + MAAT.binnen;
+          t.lijnen.push([x, v.y0, x, v.y1]);
+          streepje(x, v.y0);
+          streepje(x, v.y1);
+          t.teksten.push({ x: x - MAAT.tekst, y: (v.y0 + v.y1) / 2, tekst: maatTekst((v.y1 - v.y0) / mmPerMeter), hoek: -90, anker: "middle" });
+        }
+      }
+    } else if (maat.soort === "element") {
+      const zoek = maat.naam.trim().toLowerCase();
+      const gevonden = (inv.elementen ?? []).filter((e) => e.naam.trim().toLowerCase() === zoek || e.id === maat.naam.trim());
+      if (gevonden.length === 0) {
+        t.meldingen.push({ soort: "element", naam: maat.naam });
+        continue;
+      }
+      for (const e of gevonden.slice(0, MAAT.meeste)) {
+        const v = opVel(e.doos);
+        if (v.x1 - v.x0 > MAAT.gelijk) kettingLiggend([{ op: v.x0, naam: "" }, { op: v.x1, naam: "" }], rijOnder());
+        if (v.y1 - v.y0 > MAAT.gelijk) kettingStaand([{ op: v.y0, naam: "" }, { op: v.y1, naam: "" }], rijLinks());
       }
     } else {
       // Twee punten: (x; y) in een plattegrond, (langs; z) in een aanzicht, of (x; y; z).
@@ -338,6 +442,33 @@ export function maatTekening(inv: MaatInvoer): Maattekening {
       });
     }
   }
+
+  // De bollen, voorbij de laatste maatrij; de stramienlijn loopt er over de tekening heen naartoe.
+  if (bollenOnder.length > 0) {
+    const y = vak.y1 + MAAT.eerste + MAAT.rij * Math.max(liggend - 1, 0) + MAAT.over + MAAT.bol + 1;
+    for (const p of bollenOnder) {
+      t.assen.push([p.op, vak.y0 - 2, p.op, y - MAAT.bol]);
+      t.bollen.push({ x: p.op, y, r: MAAT.bol, tekst: p.naam });
+    }
+  }
+  if (bollenLinks.length > 0) {
+    const x = vak.x0 - MAAT.eerste - MAAT.rij * Math.max(staand - 1, 0) - MAAT.over - MAAT.bol - 1;
+    for (const p of bollenLinks) {
+      t.assen.push([x + MAAT.bol, p.op, vak.x1 + 2, p.op]);
+      t.bollen.push({ x, y: p.op, r: MAAT.bol, tekst: p.naam });
+    }
+  }
+
+  // De labels: midden in de ruimte haar naam, en eronder wat de aanroeper meegeeft (de oppervlakte).
+  if (inv.labels?.includes("ruimten")) {
+    for (const { vorm: r, v } of ruimtenInBeeld) {
+      if (v.x1 - v.x0 < MAAT.kleinste / 2 || v.y1 - v.y0 < MAAT.kleinste / 2) continue;
+      const x = (v.x0 + v.x1) / 2;
+      const y = (v.y0 + v.y1) / 2;
+      t.teksten.push({ x, y: r.onder ? y - 0.4 : y + 0.9, tekst: r.naam, hoek: 0, anker: "middle" });
+      if (r.onder) t.teksten.push({ x, y: y + 2.9, tekst: r.onder, hoek: 0, anker: "middle" });
+    }
+  }
   return t;
 }
 
@@ -373,7 +504,7 @@ export function omvang(t: Maattekening, inv: Pick<MaatInvoer, "stand" | "verhoud
  */
 export function ingepast(inv: MaatInvoer): { tekening: Maattekening; midden: Punt3; past: boolean } {
   const eerste = maatTekening(inv);
-  if (!inv.stand.orthografisch || inv.maten.length === 0) return { tekening: eerste, midden: inv.stand.doel, past: true };
+  if (!inv.stand.orthografisch || (inv.maten.length === 0 && !inv.labels?.length)) return { tekening: eerste, midden: inv.stand.doel, past: true };
   const hoogteMm = inv.breedteMm / inv.verhouding;
   const v = omvang(eerste, inv);
   const { mmPerMeter, rechts, boven } = projectie(inv.stand, inv.verhouding, inv.breedteMm);

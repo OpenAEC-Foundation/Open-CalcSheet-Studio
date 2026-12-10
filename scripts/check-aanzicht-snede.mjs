@@ -6,7 +6,8 @@
  *   3. de beschrijving wordt met het model een aanzicht: de doos van de snede en wat er uit staat;
  *   4. wat niet in het model staat, komt als melding en verandert het beeld niet;
  *   5. het proefmodel scripts/fixtures/model/woning.ifc heeft wat de voorbeelden noemen;
- *   6. maatvoering en schaal: de maten komen uit het model en staan op de goede plek op het vel.
+ *   6. maatvoering en schaal: de maten komen uit het model en staan op de goede plek op het vel;
+ *   7. ruimten en elementen: in beeld met `toon ruimten`, een gevulde snede, labels en maten.
  *
  * Draaien:  node scripts/check-aanzicht-snede.mjs   (na npm run build --workspace=@ifc-calc/core)
  */
@@ -15,7 +16,7 @@ import { readFileSync } from "node:fs";
 import { parse, evaluate, render, leesAanzicht, leesSnede, leesMaat, leesWeergave, leesMaatregel, leesSchaal, SOORTWOORDEN } from "../packages/core/dist/index.js";
 import { aanzichtUitDefinitie, ONDER_PEIL } from "../packages/desktop/src/store/aanzichtDefinitie.ts";
 import { aanzichtStand } from "../packages/desktop/src/store/aanzichten.ts";
-import { halveHoogteBijSchaal, ingepast, maatSvg, maatTekening, maatTekst, omvang, peilTekst, projectie, schaalVan } from "../packages/desktop/src/store/aanzichtMaten.ts";
+import { doosVan, halveHoogteBijSchaal, ingepast, maatSvg, maatTekening, maatTekst, omvang, peilTekst, projectie, schaalVan, vloerOppervlak } from "../packages/desktop/src/store/aanzichtMaten.ts";
 
 let stappen = 0;
 const ok = (tekst) => {
@@ -45,7 +46,7 @@ const bijna = (a, b, wat) => assert(Math.abs(a - b) < 1e-9, `${wat}: ${a} ≠ ${
   assert.deepEqual(a.definitie.toon, [{ klasse: "IfcWall" }, { klasse: "IfcWindow" }, { klasse: "IfcDoor" }, { bouwlaag: "00, links" }]);
   assert.deepEqual(a.definitie.verberg, [{ klasse: SOORTWOORDEN.meubels }]);
   assert.deepEqual(a.definitie.onbekend, ["iets raars"]);
-  assert.deepEqual(leesAanzicht("links").definitie, { soort: "aanzicht", kant: "links", snede: null, toon: null, verberg: [], weergave: null, maten: [], schaal: null, onbekend: [] });
+  assert.deepEqual(leesAanzicht("links").definitie, { soort: "aanzicht", kant: "links", snede: null, toon: null, verberg: [], weergave: null, maten: [], schaal: null, labels: [], onbekend: [] });
   assert.equal(leesAanzicht("section").definitie.soort, "doorsnede");
   assert.equal(leesAanzicht("3d", ["  toon wanden", "  toon alles"]).definitie.toon, null, "toon alles zet alles weer aan");
   assert.equal(leesWeergave("verborgen lijnen"), "verborgen");
@@ -257,6 +258,80 @@ const maak = (kop, regels, basis) => aanzichtUitDefinitie(leesAanzicht(kop, rege
   const op50 = aanzichtStand({ soort: "plattegrond", halveHoogte: halveHoogteBijSchaal(50, V, B) }, inhoud, V);
   assert.equal(ingepast({ ...invoer, stand: op50 }).past, false, "op 1:50 past het niet: dan komt er een melding");
   ok("maatvoering: de waarden uit het model, op schaal, elk in een eigen rij buiten de tekening, samen ingepast; meldingen waar het niet kan");
+}
+
+// ── 7. Ruimten en elementen ────────────────────────────────────────────────
+{
+  assert.deepEqual(leesMaatregel("ruimten"), { soort: "ruimten" });
+  assert.deepEqual(leesMaatregel('element "Tafel 1"'), { soort: "element", naam: "Tafel 1" });
+  const def = leesAanzicht("plattegrond", ["  toon wanden, ruimten", "  label ruimten", "  maat ruimten", "  label wanden"]).definitie;
+  assert.deepEqual(def.labels, ["ruimten"]);
+  assert.deepEqual(def.onbekend, ["label wanden"]);
+
+  // Ruimten zijn geen bouwdeel: ze komen in beeld als het blad ze noemt, en een snede is gevuld.
+  const kennis = { ...MODEL, categorieen: [...MODEL.categorieen, "IfcSpace"] };
+  const metRuimten = aanzichtUitDefinitie(def, undefined, kennis).aanzicht;
+  assert.equal(metRuimten.ruimten, true);
+  assert.deepEqual(metRuimten.soortenUit, ["IfcSlab", "IfcWindow", "IfcDoor", "IfcFurniture"], "naast de ruimten alleen de wanden");
+  const alleenRuimten = aanzichtUitDefinitie(leesAanzicht("plattegrond", ["  toon ruimten"]).definitie, undefined, kennis).aanzicht;
+  assert.equal(alleenRuimten.soortenUit, undefined, "alleen ruimten noemen laat de bouwdelen zoals ze waren");
+  assert.equal(aanzichtUitDefinitie(leesAanzicht("plattegrond").definitie, undefined, kennis).aanzicht.ruimten, undefined, "zonder ze te noemen: geen ruimten");
+  assert.equal(maak("plattegrond", ['snede 1,2 m boven "00 begane grond"']).aanzicht.gevuld, true, "een snede is gevuld");
+  assert.equal(maak("plattegrond", []).aanzicht.gevuld, undefined);
+  const open3d = maak("3d", ["snede x = 5 m"]).aanzicht;
+  assert.equal(open3d.soort, "3d", "een 3D-beeld met een snede blijft 3D");
+  bijna(open3d.doos.max[0], 5, "en is van rechts opengesneden, naar de kijker toe");
+  ok("toon ruimten, een gevulde snede, en 3D opengesneden");
+
+  // De vorm van een ruimte: een blok van 6,95 x 5 m, 2,6 m hoog, als twaalf driehoeken.
+  const blok = (x0, y0, z0, x1, y1, z1) => {
+    const p = [];
+    for (const z of [z0, z1]) for (const [x, y] of [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]) p.push(x, y, z);
+    return { posities: new Float32Array(p), indices: new Uint32Array([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7]) };
+  };
+  const woon = blok(0, 0, 0, 6.95, 5, 2.6);
+  assert.deepEqual(doosVan(woon.posities), { min: [0, 0, 0], max: [6.949999809265137, 5, 2.5999999046325684] });
+  bijna(Math.round(vloerOppervlak(woon.posities, woon.indices) * 100) / 100, 34.75, "het vloeroppervlak is dat van de onderkant");
+
+  const inhoud = { min: [-0.3, -0.3, -0.2], max: [10.3, 5.3, 1.2] };
+  const V = 3 / 2;
+  const B = 160;
+  const stand = aanzichtStand({ soort: "plattegrond", halveHoogte: halveHoogteBijSchaal(100, V, B) }, inhoud, V);
+  const ruimten = [
+    { id: "r1", naam: "Woonkamer", doos: { min: [0, 0, 0], max: [6.95, 5, 2.6] }, onder: "34,8 m²" },
+    { id: "r2", naam: "Hal", doos: { min: [7.05, 0, 0], max: [10, 5, 2.6] }, onder: "14,8 m²" },
+    // Een ruimte recht onder de woonkamer: de kijker ziet haar niet.
+    { id: "r0", naam: "Kelder", doos: { min: [0, 0, -2.8], max: [6.95, 5, -0.2] }, onder: "34,8 m²" },
+    // Te klein voor een maat of een label.
+    { id: "r3", naam: "Meterkast", doos: { min: [9.5, 5.05, 0], max: [9.9, 5.25, 2.6] } },
+  ];
+  const elementen = [{ id: "g-tafel", naam: "Tafel", doos: { min: [2.5, 2, 0], max: [4.3, 2.9, 0.75] } }];
+  const basis = { stand, verhouding: V, breedteMm: B, inhoud, peilen: [], stramien: [], ruimten, elementen };
+  const t = maatTekening({ ...basis, maten: [{ soort: "ruimten" }, { soort: "element", naam: "tafel" }, { soort: "element", naam: "Kast" }], labels: ["ruimten"] });
+  assert.deepEqual(t.teksten.map((x) => x.tekst), ["6950", "5000", "2950", "5000", "1800", "900", "Woonkamer", "34,8 m²", "Hal", "14,8 m²"], "de maten in de ruimten, de tafel, en de namen met de oppervlakte");
+  assert.deepEqual(t.meldingen, [{ soort: "element", naam: "Kast" }]);
+  const p = projectie(stand, V, B);
+  const [wx0, wy1] = p.naarVel([0, 0, 0]);
+  const [wx1, wy0] = p.naarVel([6.95, 5, 0]);
+  const breedte = t.teksten[0];
+  assert(breedte.x > wx0 && breedte.x < wx1 && breedte.y > wy0 && breedte.y < wy1, "de maat van een ruimte staat in de ruimte zelf");
+  const naam = t.teksten.find((x) => x.tekst === "Woonkamer");
+  bijna(Math.round(naam.x * 10), Math.round(((wx0 + wx1) / 2) * 10), "en haar naam in het midden");
+  assert.deepEqual(maatTekening({ ...basis, ruimten: [], maten: [{ soort: "ruimten" }] }).meldingen, [{ soort: "geenRuimten" }]);
+  assert.deepEqual(maatTekening({ ...basis, maten: [], labels: ["ruimten"] }).teksten.map((x) => x.tekst), ["Woonkamer", "34,8 m²", "Hal", "14,8 m²"], "labels zonder maten");
+
+  // De stramienbollen staan voorbij de laatste maatrij: geen hulplijn loopt erdoor.
+  const stramien = [{ naam: "A", van: [0, -1.5], naar: [0, 6.5] }, { naam: "B", van: [7, -1.5], naar: [7, 6.5] }, { naam: "C", van: [10, -1.5], naar: [10, 6.5] }];
+  const metBollen = maatTekening({ ...basis, stramien, maten: [{ soort: "stramien" }, { soort: "totaal" }, { soort: "element", naam: "Tafel" }] });
+  const bolY = metBollen.bollen[0].y;
+  const onderste = Math.max(...metBollen.teksten.filter((x) => x.hoek === 0).map((x) => x.y));
+  assert(bolY - metBollen.bollen[0].r > onderste, "de bollen liggen onder alle liggende maten");
+  const hulplijnen = metBollen.lijnen.filter((l) => l[0] === l[2]);
+  assert(hulplijnen.every((l) => Math.max(l[1], l[3]) < bolY - metBollen.bollen[0].r), "en geen staande hulplijn reikt tot in een bol");
+  ok("ruimten en elementen: oppervlakte, maten in de ruimte, labels, alleen wat de kijker ziet, en de bollen voorbij de maatrijen");
+
+  const ifc = readFileSync(new URL("./fixtures/model/woning.ifc", import.meta.url), "utf8");
+  assert.equal((ifc.match(/IFCSPACE\(/g) ?? []).length, 5, "woning.ifc heeft vijf ruimten");
 }
 
 console.log(`@aanzicht met snede en zichtbaarheid: ${stappen} controles geslaagd.`);

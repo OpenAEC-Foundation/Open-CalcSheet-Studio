@@ -113,7 +113,9 @@ export function aanzichtUitDefinitie(def: AanzichtDefinitie, basis: Aanzicht | u
       } else vlak = { as: snede.vlak === "x" ? 0 : 1, op: snede.op };
       if (vlak) {
         // Zonder `vanaf` geldt de kant van `@aanzicht links` als die bij het vlak past, anders de standaard.
-        let kant = snede.vanaf ?? (def.kant && KANT_BIJ_AS[vlak.as].includes(def.kant) ? def.kant : STANDAARD_KANT[vlak.as]);
+        // In 3D staat de kijker rechtsvoor: daar is een snede loodrecht op x van rechts te zien.
+        const standaard = soort === "3d" && def.soort !== "doorsnede" && vlak.as === 0 ? "rechts" : STANDAARD_KANT[vlak.as];
+        let kant = snede.vanaf ?? (def.kant && KANT_BIJ_AS[vlak.as].includes(def.kant) ? def.kant : standaard);
         if (!KANT_BIJ_AS[vlak.as].includes(kant)) {
           meldingen.push({ soort: "kant", kant });
           kant = STANDAARD_KANT[vlak.as];
@@ -127,8 +129,11 @@ export function aanzichtUitDefinitie(def: AanzichtDefinitie, basis: Aanzicht | u
           doos.max[vlak.as] = vlak.op;
           if (snede.diepte !== null) doos.min[vlak.as] = vlak.op - snede.diepte;
         }
-        soort = "aanzicht";
-        richting = kant;
+        // Een 3D-beeld met een snede blijft 3D: een opengesneden model.
+        if (soort !== "3d" || def.soort === "doorsnede") {
+          soort = "aanzicht";
+          richting = kant;
+        }
       }
     }
   }
@@ -148,12 +153,14 @@ export function aanzichtUitDefinitie(def: AanzichtDefinitie, basis: Aanzicht | u
   let lagenUit = new Set(basis?.lagenUit ?? []);
   if (def.toon) {
     const wel = klassen(def.toon);
-    if (wel.length > 0) soortenUit = new Set(model.categorieen.filter((c) => !wel.includes(c.toLowerCase())));
+    // Staan er alleen ruimten in de lijst, dan blijven de bouwdelen zoals ze waren.
+    const bouwdelen = wel.filter((k) => k !== "ifcspace");
+    if (bouwdelen.length > 0) soortenUit = new Set(model.categorieen.filter((c) => c.toLowerCase() !== "ifcspace" && !bouwdelen.includes(c.toLowerCase())));
     const welLagen = lagen(def.toon);
     if (welLagen.length > 0) lagenUit = new Set(model.bouwlagen.filter((b) => !welLagen.includes(b)));
   }
   const niet = klassen(def.verberg);
-  for (const c of model.categorieen) if (niet.includes(c.toLowerCase())) soortenUit.add(c);
+  for (const c of model.categorieen) if (c.toLowerCase() !== "ifcspace" && niet.includes(c.toLowerCase())) soortenUit.add(c);
   for (const b of lagen(def.verberg)) lagenUit.add(b);
 
   const aanzicht: Aanzicht = { id: basis?.id ?? "", naam: basis?.naam ?? "", soort };
@@ -161,6 +168,11 @@ export function aanzichtUitDefinitie(def: AanzichtDefinitie, basis: Aanzicht | u
   if (soort === "3d" && basis?.camera) aanzicht.camera = basis.camera;
   if (doos) aanzicht.doos = doos;
   if (basis?.modellen) aanzicht.modellen = basis.modellen;
+  // Ruimten zijn geen bouwdeel: ze komen alleen in beeld als het blad ze noemt.
+  if (def.toon && klassen(def.toon).includes("ifcspace")) aanzicht.ruimten = true;
+  else if (!def.toon && basis?.ruimten) aanzicht.ruimten = true;
+  if (niet.includes("ifcspace")) delete aanzicht.ruimten;
+  if (snede && doos) aanzicht.gevuld = true;
   // Geschaduwd is de standaard en staat er daarom niet bij.
   const weergave = def.weergave ?? basis?.weergave;
   if (weergave && weergave !== "geschaduwd") aanzicht.weergave = weergave;
