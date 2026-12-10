@@ -48,8 +48,8 @@ export function aanzichtMetNaam(aanzichten: readonly Aanzicht[], naam: string): 
   return aanzichten.find((a) => a.naam === n) ?? aanzichten.find((a) => a.naam.toLowerCase() === n.toLowerCase()) ?? aanzichten.find((a) => a.id === n);
 }
 
-/** De regel voor de rekentekst die dit aanzicht toont. */
-export const aanzichtRegel = (naam: string) => `@aanzicht "${naam.replace(/"/g, "'")}"`;
+/** De regel voor de rekentekst die dit aanzicht toont, in de taal van de app: `@aanzicht` of `@view`. */
+export const aanzichtRegel = (naam: string, taal = "nl") => `${taal.toLowerCase().startsWith("nl") ? "@aanzicht" : "@view"} "${naam.replace(/"/g, "'")}"`;
 
 /** De beschrijving in `data-def`, of null als de figuur er geen heeft of ze niet te lezen is. */
 function leesDefinitie(blok: HTMLElement): AanzichtDefinitie | null {

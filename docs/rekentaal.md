@@ -216,6 +216,32 @@ plek in het blad, op het scherm en op papier:
 - **Waar:** `packages/core/src/aanzichtBlok.ts` (lezen en de lege figuur), in de app
   `components/model/aanzichtBlok.ts` (het beeld tekenen). Controle: `scripts/check-model.mjs`.
 
+### Nederlands en Engels
+
+Elke regel van `@aanzicht` en `@tabel` heeft een Engelse schrijfwijze, en de rekentaal leest
+beide door elkaar. Wat de app zelf schrijft (een gegenereerd rapport, *In de tekst van een blad
+zetten…*), volgt de taal van de app: Nederlands bij een Nederlandse app, anders Engels. Namen
+uit het model (een bouwlaag, een ruimte, een stramienlijn) blijven zoals ze in het model staan.
+
+| Nederlands | Engels |
+|---|---|
+| `@aanzicht`, `@tabel` | `@view`, `@table` |
+| `plattegrond`, `doorsnede`, `voor`, `achter`, `links`, `rechts` | `plan`, `section`, `front`, `back`, `left`, `right` |
+| `breedte=160` | `width=160` |
+| `snede 1,2 m boven "…"`, `snede door as B`, `snede y = 2 m` | `section 1.2 m above "…"`, `section through axis B`, `section at y = 2 m` |
+| `vanaf links`, `diepte 1,5 m` | `from left`, `depth 1.5 m` |
+| `toon wanden, ramen`, `verberg meubels`, `toon alles` | `show walls, windows`, `hide furniture`, `show all` |
+| `bouwlaag "…"` | `storey "…"` |
+| `weergave draadmodel`, `verborgen lijnen`, `geschaduwd`, `kleuren` | `style wireframe`, `hidden line`, `shaded`, `colours` |
+| `maat stramien`, `maat as A tot as C`, `maat totaal`, `maat peilen` | `dimension grid`, `dimension axis A to axis C`, `dimension overall`, `dimension levels` |
+| `maat ruimten`, `maat element "…"`, `label ruimten` | `dimension spaces`, `dimension element "…"`, `label spaces` |
+| `schaal 1:100` | `scale 1:100` |
+| `waar bouwlaag = "…"`, `kolom "Kop" = naam`, `toets hoogte >= 2,6 m`, `totaal oppervlakte` | `where storey = "…"`, `column "Header" = name`, `check height >= 2.6 m`, `total area` |
+| `ruimten`, `bouwlagen` | `spaces`, `storeys` |
+| `naam`, `bouwlaag`, `klasse`, `oppervlakte`, `hoogte`, `breedte`, `lengte`, `onderkant`, `bovenkant`, `peil` | `name`, `storey`, `class`, `area`, `height`, `width`, `length`, `bottom`, `top`, `elevation` |
+
+Een getal mag met een komma of met een punt.
+
 ### Een aanzicht in het blad zelf beschrijven
 
 Een aanzicht hoeft niet eerst bewaard te zijn. Noem in plaats van een naam de soort, en zet

@@ -632,7 +632,7 @@ export default function ModelPaneel() {
                     onChange={(e) => {
                       const blad = bladen.find((b) => b.id === e.target.value);
                       if (!blad) return;
-                      zetBron(blad.id, `${blad.source.replace(/\s+$/, "")}\n\n${aanzichtRegel(aanzichtNu.naam)}\n`);
+                      zetBron(blad.id, `${blad.source.replace(/\s+$/, "")}\n\n${aanzichtRegel(aanzichtNu.naam, i18n.language)}\n`);
                       selecteer(blad.id);
                     }}>
                     <option value="" disabled>{t("model.aanzicht.inTekst")}</option>
