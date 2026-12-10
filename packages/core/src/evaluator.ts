@@ -1531,7 +1531,11 @@ function werkEigenSleutelBij(): void {
  * gaat alleen de eenheid uit de tabel, en een volgend blad zet hem terug.
  */
 const basisEenheden = new Map<string, unknown>();
-const eenhedenTabel = math.Unit as unknown as { UNITS: Record<string, unknown>; deleteUnit(naam: string): void };
+const eenhedenTabel = math.Unit as unknown as {
+  UNITS: Record<string, unknown>;
+  UNIT_SYSTEMS: Record<string, Record<string, { unit?: { name?: string } }>>;
+  deleteUnit(naam: string): void;
+};
 
 export interface Scope {
   [key: string]: unknown;
@@ -1816,6 +1820,12 @@ function ruimEenhedenOp(stand: Stand): void {
   // `deleteUnit` bestaat in mathjs 13, maar staat niet in de typen.
   for (const naam of stand.eenheden.reverse()) {
     eenhedenTabel.deleteUnit(naam);
+    // mathjs onthoudt een nieuwe eenheid ook als voorkeurseenheid van zijn grootheid
+    // (bij `.mph = 1 mi/h`: snelheid). `deleteUnit` haalt die niet weg, en dan toont
+    // `1 mi/h` zich bij de volgende doorrekening als een eenheid die niet meer bestaat.
+    for (const stelsel of Object.values(eenhedenTabel.UNIT_SYSTEMS))
+      for (const [grootheid, eenheid] of Object.entries(stelsel))
+        if (eenheid.unit?.name === naam) delete stelsel[grootheid];
     actieveEigen.delete(naam);
   }
   stand.eenheden = [];
