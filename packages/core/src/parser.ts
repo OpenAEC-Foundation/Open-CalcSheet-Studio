@@ -9,7 +9,7 @@ import { PROCENT_IN_NAAM, naamMetProcent } from './naam.js';
 import { voegIncludesIn, type IncludeMelding, type IncludeStaat } from './include.js';
 import { IFRAME_RE, leesIframe } from './iframeBlok.js';
 import { BRON_RE, bronHtml, leesBron } from './bronBlok.js';
-import { AANZICHT_RE, aanzichtHtml, leesAanzicht } from './aanzichtBlok.js';
+import { AANZICHT_RE, AANZICHT_VERVOLG_RE, aanzichtHtml, leesAanzicht } from './aanzichtBlok.js';
 import { BEELD_RE, leesBeeldRegel } from './bladBeeld.js';
 import { FEM_BEELD_START_RE, leesFemBeeldBlok } from './femBeeldBlok.js';
 import { IFCX_RE, leesIfcxBlok } from './ifcxBlok.js';
@@ -264,10 +264,22 @@ function alleenInCode(source: string, fn: (code: string) => string, inLastBlok?:
   let inSelect = false;
   let in3d = false;
   let inLast = false;
+  let inAanzicht = false;
   return source
     .split('\n')
     .map((regel) => {
       const t = regel.trim();
+      // `@aanzicht` en de ingesprongen regels eronder (aanzichtBlok.ts) zijn geen rekenwerk:
+      // `1,2 m boven "00 begane grond"` en `3d` blijven zoals ze er staan.
+      if (inAanzicht && !inSelect && !inLast && !in3d) {
+        if (AANZICHT_VERVOLG_RE.test(regel)) return regel;
+        inAanzicht = false;
+        if (/^@end\b/.test(t)) return regel;
+      }
+      if (!inSelect && !inLast && !in3d && AANZICHT_RE.test(t)) {
+        inAanzicht = true;
+        return regel;
+      }
       if (inSelect) {
         if (/^@end\b/.test(t)) inSelect = false;
         return regel;
@@ -1457,8 +1469,13 @@ function parseLines(
     // @aanzicht "Begane grond" (aanzichtBlok.ts): een lege figuur; de app tekent het beeld uit het model.
     const aanzichtMatch = trimmed.match(AANZICHT_RE);
     if (aanzichtMatch) {
-      nodes.push(markHidden({ type: 'text', text: aanzichtHtml(leesAanzicht(aanzichtMatch[1] ?? '')), html: true }, state));
+      // De ingesprongen regels eronder horen erbij: de snede en wat er te zien is. Een `@end`
+      // direct daarna mag, en sluit het blok.
+      const vervolg: string[] = [];
       i++;
+      while (i < end && AANZICHT_VERVOLG_RE.test(lines[i])) vervolg.push(lines[i++]);
+      if (vervolg.length > 0 && i < end && BLOCK_END_RE.test(lines[i].trim())) i++;
+      nodes.push(markHidden({ type: 'text', text: aanzichtHtml(leesAanzicht(aanzichtMatch[1] ?? '', vervolg)), html: true }, state));
       continue;
     }
 

@@ -708,6 +708,33 @@
       "rechts": "Right elevation"
     },
     "plekMeer": "and {{aantal}} more",
+    "aanzichtUitBlad": "the view of this sheet",
+    "aanzichtSnede": {
+      "boven": "section {{hoogte}} m above {{laag}}",
+      "op": "section at {{as}} = {{maat}} m",
+      "as": "section through axis {{as}}"
+    },
+    "aanzichtWeergave": {
+      "draad": "wireframe",
+      "verborgen": "hidden line",
+      "geschaduwd": "shaded",
+      "kleuren": "colours"
+    },
+    "aanzichtSchaal": "scale 1:{{schaal}}",
+    "aanzichtNoot": {
+      "pastNiet": "The drawing with its dimension lines does not fit in the figure. Choose a smaller scale or a larger width.",
+      "maat3d": "Dimensions and a scale only work on a floor plan, an elevation or a section.",
+      "assenKruisen": "No dimension can be placed between grid lines {{van}} and {{naar}}: they are not parallel, or not straight in this view.",
+      "geenStramien": "The model has no two grid lines to dimension in this view.",
+      "peilenInPlattegrond": "Levels belong in an elevation or section, not in a floor plan.",
+      "geenPeilen": "The model has no storeys with a level.",
+      "punt": "A dimension between two points: the points coincide or could not be read.",
+      "bouwlaag": "Storey {{naam}} is not in the model.",
+      "as": "Grid line {{naam}} is not in the model.",
+      "schuineAs": "Grid line {{naam}} is skewed; a section can only run along x or y.",
+      "kant": "{{kant}} does not fit this section; the default side was used.",
+      "onbekend": "Not understood: {{tekst}}"
+    },
     "aanzichtZonderNaam": "@aanzicht: name a view from the Model screen.",
     "aanzichtGeenModel": "View {{naam}}: no model is linked to the project.",
     "aanzichtOnbekend": "View {{naam}} does not exist. Save it in the Model screen, or change the name.",

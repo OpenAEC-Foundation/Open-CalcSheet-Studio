@@ -77,6 +77,32 @@ function teken(modellen: readonly PlekModel[], ids: ReadonlySet<string>, breedte
   const kleur = new THREE.MeshStandardMaterial({ color: accent, roughness: 0.5, side: THREE.DoubleSide });
   const lijn = new THREE.LineBasicMaterial({ color: ids.size > 0 ? "#8a8a86" : "#57534e", transparent: true, opacity: ids.size > 0 ? 0.6 : 0.8 });
   const lijnKleur = new THREE.LineBasicMaterial({ color: "#3a2a10" });
+  // De stijlen van een aanzicht (store/aanzichten.ts): zonder is het geschaduwd, zoals hierboven.
+  const weergave = aanzicht?.weergave ?? "geschaduwd";
+  // Verborgen lijnen: witte vlakken zonder licht, die alleen afdekken wat erachter ligt; het
+  // vlak ligt een fractie achter zijn eigen randen, zodat die scherp blijven.
+  const wit = new THREE.MeshBasicMaterial({ color: "#ffffff", side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  // Draadmodel: het vlak tekent niets en dekt niets af.
+  const niets = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+  const zwart = new THREE.LineBasicMaterial({ color: "#1c1917" });
+  // Kleuren: elk element in de kleur die het in het model heeft; één materiaal per kleur.
+  const eigen = new Map<string, THREE.MeshStandardMaterial>();
+  const eigenKleur = (e: ModelElement) => {
+    const sleutel = `${e.kleur.map((v) => Math.round(v * 255)).join(",")},${Math.round(e.opaciteit * 100)}`;
+    let m = eigen.get(sleutel);
+    if (!m) {
+      const doorschijnend = e.opaciteit < 0.99;
+      m = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(e.kleur[0], e.kleur[1], e.kleur[2]), roughness: 0.8, side: THREE.DoubleSide,
+        transparent: doorschijnend, opacity: doorschijnend ? e.opaciteit : 1, depthWrite: !doorschijnend,
+        polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+      });
+      eigen.set(sleutel, m);
+    }
+    return m;
+  };
+  const vlak = (e: ModelElement) => (weergave === "verborgen" ? wit : weergave === "draad" ? niets : weergave === "kleuren" ? eigenKleur(e) : grijs);
+  const rand = weergave === "geschaduwd" ? lijn : zwart;
   try {
     renderer.setPixelRatio(1);
     renderer.setSize(Math.round(breedte * schaal), Math.round(hoogte * schaal), false);
@@ -96,12 +122,13 @@ function teken(modellen: readonly PlekModel[], ids: ReadonlySet<string>, breedte
       const g = vorm(e);
       vormen.push(g);
       const gekozen = ids.has(e.id);
-      const mesh = new THREE.Mesh(g, gekozen ? kleur : grijs);
+      const mesh = new THREE.Mesh(g, gekozen ? kleur : vlak(e));
       mesh.renderOrder = gekozen ? 2 : 1;
-      if (gekozen || driehoeken <= 400_000) {
+      // Een lijntekening bestaat uit haar randen: die komen er altijd, ook bij een groot model.
+      if (gekozen || weergave === "verborgen" || weergave === "draad" || driehoeken <= 400_000) {
         const randen = new THREE.EdgesGeometry(g, 30);
         vormen.push(randen);
-        mesh.add(new THREE.LineSegments(randen, gekozen ? lijnKleur : lijn));
+        mesh.add(new THREE.LineSegments(randen, gekozen ? lijnKleur : rand));
       }
       inhoud.add(mesh);
     }
@@ -114,7 +141,7 @@ function teken(modellen: readonly PlekModel[], ids: ReadonlySet<string>, breedte
     return renderer.domElement.toDataURL("image/png");
   } finally {
     for (const g of vormen) g.dispose();
-    for (const m of [grijs, kleur, lijn, lijnKleur]) m.dispose();
+    for (const m of [grijs, kleur, lijn, lijnKleur, wit, niets, zwart, ...eigen.values()]) m.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
   }

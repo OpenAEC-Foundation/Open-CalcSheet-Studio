@@ -84,6 +84,7 @@
 }
 
 .calc-aanzicht-beeld {
+  position: relative;
   aspect-ratio: 3 / 2;
   width: 100%;
   border: 0.2mm solid #d6d3d1;
@@ -92,6 +93,14 @@
 
 .calc-aanzicht-beeld img {
   display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* De maatvoering (store/aanzichtMaten.ts): een vectorlaag precies over het beeld. */
+.calc-aanzicht-maten {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
 }

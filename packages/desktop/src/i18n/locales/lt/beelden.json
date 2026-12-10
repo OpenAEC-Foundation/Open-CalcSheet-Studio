@@ -603,6 +603,33 @@
       "rechts": "Vaizdas iš dešinės"
     },
     "plekMeer": "ir dar {{aantal}}",
+    "aanzichtUitBlad": "šio lapo vaizdas",
+    "aanzichtSnede": {
+      "boven": "pjūvis {{hoogte}} m virš {{laag}}",
+      "op": "pjūvis ties {{as}} = {{maat}} m",
+      "as": "pjūvis per ašį {{as}}"
+    },
+    "aanzichtWeergave": {
+      "draad": "vielinis modelis",
+      "verborgen": "paslėptos linijos",
+      "geschaduwd": "šešėliuotas",
+      "kleuren": "spalvos"
+    },
+    "aanzichtSchaal": "mastelis 1:{{schaal}}",
+    "aanzichtNoot": {
+      "pastNiet": "Brėžinys su matmenų linijomis netelpa į paveikslą. Pasirinkite mažesnį mastelį arba didesnį plotį.",
+      "maat3d": "Matmenys ir mastelis galimi tik plane, fasade arba pjūvyje.",
+      "assenKruisen": "Tarp ašių {{van}} ir {{naar}} matmens padėti negalima: jos nelygiagrečios arba šiame vaizde nėra tiesios.",
+      "geenStramien": "Modelyje šiame vaizde nėra dviejų ašių, kurias būtų galima išmatuoti.",
+      "peilenInPlattegrond": "Altitudės rodomos fasade arba pjūvyje, ne plane.",
+      "geenPeilen": "Modelyje nėra aukštų su altitude.",
+      "punt": "Matmuo tarp dviejų taškų: taškai sutampa arba jų nepavyko perskaityti.",
+      "bouwlaag": "Aukšto {{naam}} modelyje nėra.",
+      "as": "Ašies {{naam}} modelyje nėra.",
+      "schuineAs": "Ašis {{naam}} yra įstriža; pjūvis galimas tik išilgai x arba y.",
+      "kant": "{{kant}} netinka šiam pjūviui; panaudota numatytoji pusė.",
+      "onbekend": "Nesuprasta: {{tekst}}"
+    },
     "aanzichtZonderNaam": "@aanzicht: nurodykite vaizdo iš ekrano „Modelis“ pavadinimą.",
     "aanzichtGeenModel": "Vaizdas {{naam}}: prie projekto nėra prijungto modelio.",
     "aanzichtOnbekend": "Vaizdo {{naam}} nėra. Išsaugokite jį ekrane „Modelis“ arba pakeiskite pavadinimą.",
