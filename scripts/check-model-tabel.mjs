@@ -14,7 +14,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parse, evaluate, render, leesModelTabel } from "../packages/core/dist/index.js";
 import { maakTabel, tabelHtml, veldWaarde } from "../packages/desktop/src/store/modelTabel.ts";
-import { bblRapportBladen, SNEDEHOOGTE } from "../packages/desktop/src/requirements/genereren/bblRapport.ts";
+import { bblRapportBladen } from "../packages/desktop/src/requirements/genereren/bblRapport.ts";
 
 let stappen = 0;
 const ok = (tekst) => {
@@ -126,13 +126,32 @@ const PEILEN = [{ naam: "00 begane grond", peil: 0 }, { naam: "01 verdieping", p
     }
   }
   const plan = bladen[1].bron;
-  assert(plan.includes(`snede ${SNEDEHOOGTE} boven "00 begane grond"`) && plan.includes("label ruimten") && plan.includes("maat ruimten") && plan.includes('waar bouwlaag = "00 begane grond"'));
+  assert(plan.includes('snede 1,2 m boven "00 begane grond"') && plan.includes("label ruimten") && plan.includes("maat ruimten") && plan.includes('waar bouwlaag = "00 begane grond"'));
   assert(bladen[3].bron.includes("snede y = 2,5 m") && bladen[3].bron.includes("maat peilen"));
   assert(bladen[0].bron.includes("woning’s.ifc") && bladen[0].bron.includes("@tabel bouwlagen"));
   assert(!bladen.some((b) => /toets /.test(b.bron.replace(/^'.*$/gm, ""))), "het rapport zet zelf geen grenswaarde in een tabel");
   assert.equal(bblRapportBladen({ bestandsnaam: "x.ifc", datum: "d", bouwlagen: [], snedeY: null, taal: "nl" }).length, 1, "zonder bouwlagen en zonder snede: alleen de uitgangspunten");
-  assert.deepEqual(bblRapportBladen({ bestandsnaam: "x.ifc", datum: "d", bouwlagen: ["L0"], snedeY: 1, taal: "en" }).map((b) => b.naam), ["Basis", "Floor plan L0", "Section"]);
-  ok("het rapport: uitgangspunten, een plattegrond per bouwlaag en een doorsnede, in nl en en, zonder eigen grenswaarden");
+  // In een andere taal dan Nederlands staat ook de rekentekst zelf in het Engels, en leest de kern hetzelfde.
+  const nl = bblRapportBladen({ bestandsnaam: "x.ifc", datum: "d", bouwlagen: ["L0"], snedeY: 2.5, taal: "nl-NL" });
+  const en = bblRapportBladen({ bestandsnaam: "x.ifc", datum: "d", bouwlagen: ["L0"], snedeY: 2.5, taal: "en" });
+  assert.deepEqual(en.map((b) => b.naam), ["Basis", "Floor plan L0", "Section"]);
+  assert.deepEqual(bblRapportBladen({ bestandsnaam: "x.ifc", datum: "d", bouwlagen: ["L0"], snedeY: 2.5, taal: "lt" }).map((b) => b.bron), en.map((b) => b.bron), "een andere taal dan Nederlands krijgt Engels");
+  const code = (b) => b.bron.split("\n").filter((r) => r && !r.startsWith("'") && !r.startsWith("#")).join("\n");
+  const NEDERLANDS = /@aanzicht|@tabel|\b(snede|boven|weergave|verborgen|ruimten|maat|totaal|peilen|bouwlagen|bouwlaag|waar|kolom|naam|oppervlakte|hoogte|breedte|lengte|plattegrond|doorsnede)\b/;
+  for (const b of en) assert(!NEDERLANDS.test(code(b).replace(/"[^"]*"/g, '""')), `${b.naam}: geen Nederlands woord in de Engelse rekentekst\n${code(b)}`);
+  assert(en[1].bron.includes('@view plan width=170') && en[1].bron.includes('section 1.2 m above "L0"') && en[1].bron.includes('where storey = "L0"') && en[2].bron.includes("section at y = 2.5 m"));
+  const defs = (bladen) => bladen.flatMap((b) => {
+    const boom = evaluate(parse(b.bron));
+    assert.deepEqual(boom.errors ?? [], [], `${b.naam}: leest zonder fout`);
+    return [...render(boom.nodes ?? boom).matchAll(/data-def="([^"]*)"/g)].map((m) => {
+      const def = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&"));
+      // De titel en de koppen zijn tekst voor de lezer en verschillen per taal; de rest is de beschrijving.
+      return { ...def, titel: "", kolommen: def.kolommen?.map((k) => ({ ...k, kop: null })), toetsen: undefined };
+    });
+  });
+  assert.deepEqual(defs(en), defs(nl), "de Engelse en de Nederlandse rekentekst beschrijven dezelfde aanzichten en tabellen");
+  assert.equal(defs(en).length, 6);
+  ok("het rapport: uitgangspunten, een plattegrond per bouwlaag en een doorsnede, zonder eigen grenswaarden; in het Engels is ook de rekentekst Engels");
 }
 
 // ── 5. De aansluiting in de app ────────────────────────────────────────────
@@ -141,6 +160,8 @@ const PEILEN = [{ naam: "00 begane grond", peil: 0 }, { naam: "01 verdieping", p
   for (const p of [`${D}/components/calc/Preview.tsx`, `${D}/components/calc/UitwerkingHtml.tsx`]) assert(/useModelTabellen\(/.test(lees(p)), `${p} vult de tabellen`);
   const blok = lees(`${D}/components/model/modelTabelBlok.ts`);
   assert(blok.includes("data-afdruk-laadt") && blok.includes("m.model.ruimten"), "de tabel houdt het afdrukken tegen zolang het model laadt, en leest de ruimten");
+  const regel = lees(`${D}/components/model/aanzichtBlok.ts`);
+  assert(regel.includes('"@aanzicht" : "@view"') && lees(`${D}/components/model/ModelPaneel.tsx`).includes("aanzichtRegel(aanzichtNu.naam, i18n.language)"), "het scherm Model zet een aanzicht in de taal van de app in de tekst");
   const inApp = lees(`${D}/requirements/templates/inApp.ts`);
   assert(inApp.includes("bblRapportBladen(") && inApp.includes("koppelIngeslotenModel()"), "Rapport toevoegen genereert de bladen en koppelt het model voor de aanzichten");
   const sleutels = (o, voor = "") => Object.entries(o).flatMap(([k, v]) => (typeof v === "object" ? sleutels(v, `${voor}${k}.`) : [`${voor}${k}`]));

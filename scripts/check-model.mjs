@@ -441,7 +441,7 @@ for (const taal of ["nl", "en", "lt"]) {
   meld(blok.includes("data-afdruk-laadt") && !/from "three"/.test(blok) && blok.includes('import("../../model/plekbeeld")'), "de figuur houdt het afdrukken tegen zolang hij laadt, en laadt three.js pas als het nodig is");
   meld(lees("packages/desktop/src/components/calc/UitwerkingHtml.tsx").includes("useAanzichtBlokken(ref, html, bladId)") && lees("packages/desktop/src/components/calc/Preview.tsx").includes("useAanzichtBlokken(containerRef, html, bladId)"),
     "de figuur wordt getekend op papier en op het scherm");
-  meld(/zetBron\(blad\.id, `[^`]*aanzichtRegel\(aanzichtNu\.naam\)/.test(paneel), "het scherm Model zet de regel in de tekst van een blad");
+  meld(/zetBron\(blad\.id, `[^`]*aanzichtRegel\(aanzichtNu\.naam, i18n\.language\)/.test(paneel), "het scherm Model zet de regel in de tekst van een blad");
   for (const taal of ["nl", "en", "lt"]) {
     const afdruk = JSON.parse(lees(`packages/desktop/src/i18n/locales/${taal}/beelden.json`)).afdruk ?? {};
     meld(["aanzichtZonderNaam", "aanzichtGeenModel", "aanzichtOnbekend", "aanzichtMislukt"].every((k) => typeof afdruk[k] === "string"), `de meldingen van een aanzicht in de tekst in ${taal}`);
