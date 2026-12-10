@@ -5,15 +5,16 @@
  *   1. de rekenkern leest de bron, `waar`, `kolom`, `toets` en `totaal`, en laat de rest van het blad met rust;
  *   2. de tabel: de waarden uit de vorm van de elementen, een filter, eenheden, een toets per rij en een som;
  *   3. wat niet kan, komt als melding;
- *   4. het rapport: uitgangspunten, een plattegrond per bouwlaag en een doorsnede, als rekentekst die de kern leest;
- *   5. de aansluiting in de app.
+ *   4. het rapport: uitgangspunten, een plattegrond per bouwlaag, een doorsnede en de toets van de vrije hoogte, als rekentekst die de kern leest;
+ *   5. de aansluiting in de app;
+ *   6. rekenen met het model: namen uit de tabel in formules, een grens uit het blad, en de UC en het oordeel van de toets.
  *
  * Draaien:  node scripts/check-model-tabel.mjs   (na npm run build --workspace=@ifc-calc/core)
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { parse, evaluate, render, leesModelTabel } from "../packages/core/dist/index.js";
-import { maakTabel, tabelHtml, veldWaarde } from "../packages/desktop/src/store/modelTabel.ts";
+import { parse, evaluate, render, leesModelTabel, rekenModelTabel } from "../packages/core/dist/index.js";
+import { alsModelRij, maakTabel, tabelHtml, veldWaarde } from "../packages/desktop/src/store/modelTabel.ts";
 import { bblRapportBladen } from "../packages/desktop/src/requirements/genereren/bblRapport.ts";
 
 let stappen = 0;
@@ -64,7 +65,7 @@ const lees = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 // ── 2. De tabel ────────────────────────────────────────────────────────────
 const W = {
   veld: { naam: "Naam", bouwlaag: "Bouwlaag", klasse: "Klasse", oppervlakte: "Oppervlakte", hoogte: "Hoogte", breedte: "Breedte", lengte: "Lengte", onderkant: "Onderkant", bovenkant: "Bovenkant", peil: "Peil" },
-  eis: "Eis", oordeel: "Oordeel", voldoet: "voldoet", voldoetNiet: "voldoet niet", totaal: "Totaal",
+  eis: "Eis", oordeel: "Oordeel", voldoet: "voldoet", voldoetNiet: "voldoet niet", nietGetoetst: "niet getoetst", totaal: "Totaal",
   getal: (n, d) => n.toFixed(d).replace(".", ","),
 };
 const ruimte = (naam, bouwlaag, x0, x1, hoogte, z = 0) => ({ id: `g-${naam}`, naam, bouwlaag, klasse: "IfcSpace", doos: { min: [x0, 0, z], max: [x1, 5, z + hoogte] }, oppervlakte: (x1 - x0) * 5 });
@@ -115,7 +116,7 @@ const PEILEN = [{ naam: "00 begane grond", peil: 0 }, { naam: "01 verdieping", p
 // ── 4. Het rapport ─────────────────────────────────────────────────────────
 {
   const bladen = bblRapportBladen({ bestandsnaam: "woning's.ifc", datum: "10-12-2026", bouwlagen: ["00 begane grond", '01 "verdieping"'], snedeY: 2.5, taal: "nl" });
-  assert.deepEqual(bladen.map((b) => b.naam), ["Uitgangspunten", "Plattegrond 00 begane grond", "Plattegrond 01 ’verdieping’", "Doorsnede"]);
+  assert.deepEqual(bladen.map((b) => b.naam), ["Uitgangspunten", "Plattegrond 00 begane grond", "Plattegrond 01 ’verdieping’", "Doorsnede", "Toets vrije hoogte"]);
   for (const b of bladen) {
     const boom = evaluate(parse(b.bron));
     const html = render(boom.nodes ?? boom);
@@ -129,12 +130,19 @@ const PEILEN = [{ naam: "00 begane grond", peil: 0 }, { naam: "01 verdieping", p
   assert(plan.includes('snede 1,2 m boven "00 begane grond"') && plan.includes("label ruimten") && plan.includes("maat ruimten") && plan.includes('waar bouwlaag = "00 begane grond"'));
   assert(bladen[3].bron.includes("snede y = 2,5 m") && bladen[3].bron.includes("maat peilen"));
   assert(bladen[0].bron.includes("woning’s.ifc") && bladen[0].bron.includes("@tabel bouwlagen"));
-  assert(!bladen.some((b) => /toets /.test(b.bron.replace(/^'.*$/gm, ""))), "het rapport zet zelf geen grenswaarde in een tabel");
-  assert.equal(bblRapportBladen({ bestandsnaam: "x.ifc", datum: "d", bouwlagen: [], snedeY: null, taal: "nl" }).length, 1, "zonder bouwlagen en zonder snede: alleen de uitgangspunten");
+  // De toets: de grens is een invoerveld. Zonder normpakket staat hij op 0 (niet getoetst); met een
+  // pakket staat de waarde van het pakket er, met zijn bron. Een getal staat nooit in de tabel zelf.
+  assert(!bladen.some((b) => /^\s+(toets|check) \S+ *[<>]=? *\d/m.test(b.bron)), "het rapport zet zelf geen grenswaarde in een tabel");
+  const toets = bladen[4].bron;
+  assert(toets.includes("h_eis = ?{0} m") && toets.includes("  toets hoogte >= h_eis") && toets.includes("  kleinste h_min = hoogte") && toets.includes("UC_max = h_eis/h_min") && toets.includes("Met 0 is er niet getoetst"));
+  const metEis = bblRapportBladen({ bestandsnaam: "x.ifc", datum: "d", bouwlagen: [], snedeY: null, taal: "nl", hoogteEis: { waarde: 2.6, bron: "Pakket, art. 1" } })[1].bron;
+  assert(metEis.includes("h_eis = ?{2,6} m") && metEis.includes("(Pakket, art. 1)") && !metEis.includes("Met 0"), "de grens uit het normpakket staat in het invoerveld, met zijn bron");
+  assert.equal(bblRapportBladen({ bestandsnaam: "x.ifc", datum: "d", bouwlagen: [], snedeY: null, taal: "nl" }).length, 2, "zonder bouwlagen en zonder snede: de uitgangspunten en de toets");
   // In een andere taal dan Nederlands staat ook de rekentekst zelf in het Engels, en leest de kern hetzelfde.
   const nl = bblRapportBladen({ bestandsnaam: "x.ifc", datum: "d", bouwlagen: ["L0"], snedeY: 2.5, taal: "nl-NL" });
   const en = bblRapportBladen({ bestandsnaam: "x.ifc", datum: "d", bouwlagen: ["L0"], snedeY: 2.5, taal: "en" });
-  assert.deepEqual(en.map((b) => b.naam), ["Basis", "Floor plan L0", "Section"]);
+  assert.deepEqual(en.map((b) => b.naam), ["Basis", "Floor plan L0", "Section", "Check clear height"]);
+  assert(en[3].bron.includes("  check height >= h_eis") && en[3].bron.includes("  smallest h_min = height"));
   assert.deepEqual(bblRapportBladen({ bestandsnaam: "x.ifc", datum: "d", bouwlagen: ["L0"], snedeY: 2.5, taal: "lt" }).map((b) => b.bron), en.map((b) => b.bron), "een andere taal dan Nederlands krijgt Engels");
   const code = (b) => b.bron.split("\n").filter((r) => r && !r.startsWith("'") && !r.startsWith("#")).join("\n");
   const NEDERLANDS = /@aanzicht|@tabel|\b(snede|boven|weergave|verborgen|ruimten|maat|totaal|peilen|bouwlagen|bouwlaag|waar|kolom|naam|oppervlakte|hoogte|breedte|lengte|plattegrond|doorsnede)\b/;
@@ -150,8 +158,8 @@ const PEILEN = [{ naam: "00 begane grond", peil: 0 }, { naam: "01 verdieping", p
     });
   });
   assert.deepEqual(defs(en), defs(nl), "de Engelse en de Nederlandse rekentekst beschrijven dezelfde aanzichten en tabellen");
-  assert.equal(defs(en).length, 6);
-  ok("het rapport: uitgangspunten, een plattegrond per bouwlaag en een doorsnede, zonder eigen grenswaarden; in het Engels is ook de rekentekst Engels");
+  assert.equal(defs(en).length, 7);
+  ok("het rapport: uitgangspunten, een plattegrond per bouwlaag, een doorsnede en de toets van de vrije hoogte, zonder eigen grenswaarden; in het Engels is ook de rekentekst Engels");
 }
 
 // ── 5. De aansluiting in de app ────────────────────────────────────────────
@@ -169,6 +177,59 @@ const PEILEN = [{ naam: "00 begane grond", peil: 0 }, { naam: "01 verdieping", p
   for (const taal of ["en", "lt"]) assert.deepEqual(sleutels(JSON.parse(lees(`${D}/i18n/locales/${taal}/beelden.json`)).afdruk.modelTabel).sort(), nl, `${taal}: dezelfde teksten als nl`);
   for (const [, sleutel] of blok.matchAll(/t\("afdruk\.modelTabel\.([a-zA-Z.]+)"\)/g)) assert(nl.includes(sleutel), `vertaling ${sleutel}`);
   ok("de app vult de tabellen op het scherm en op papier; teksten in nl, en en lt");
+}
+
+// ── 6. Rekenen met het model ───────────────────────────────────────────────
+{
+  const MODEL = { ruimten: RUIMTEN.map((r) => alsModelRij(r, "IfcSpace")), bouwdelen: [], peilen: PEILEN };
+  assert.deepEqual(MODEL.ruimten[0], { naam: "Woonkamer", bouwlaag: "00 begane grond", klasse: "IfcSpace", soort: "IfcSpace", oppervlakte: 34.75, hoogte: 2.6, breedte: 5, lengte: 6.95, onderkant: 0, bovenkant: 2.6 });
+
+  const def = leesModelTabel("ruimten", ["  toets hoogte >= h_eis", "  totaal A_tot = oppervlakte", "  aantal n", "  kleinste h_min = hoogte", "  grootste h_max = hoogte", "  aantal 3x", "  kleinste q = naam"]);
+  assert.deepEqual(def.toetsen, [{ veld: "hoogte", op: ">=", grens: null, tekst: "h_eis", expr: "h_eis" }], "een grens die geen getal is, is een uitdrukking van het blad");
+  assert.deepEqual(def.namen, [{ naam: "A_tot", soort: "som", veld: "oppervlakte" }, { naam: "n", soort: "aantal", veld: null }, { naam: "h_min", soort: "kleinste", veld: "hoogte" }, { naam: "h_max", soort: "grootste", veld: "hoogte" }]);
+  assert.deepEqual(def.totalen, ["oppervlakte"], "een totaal met een naam staat ook onder de tabel");
+  assert.deepEqual(def.onbekend, ["aantal 3x", "kleinste q = naam"]);
+  assert.deepEqual(leesModelTabel("spaces", ["  check height >= h_eis", "  total A_tot = area", "  count n", "  smallest h_min = height", "  largest h_max = height"]).namen, def.namen, "in het Engels hetzelfde");
+
+  const reken = (bron, model, waarden = {}) => {
+    const boom = evaluate(parse(bron), waarden, {}, { model, taal: "nl" });
+    return { boom, tabel: boom.find((n) => n.type === "modeltabel"), html: render(boom) };
+  };
+  const BLAD = ["h_eis = ?{2,6} m", "@tabel ruimten", '  waar bouwlaag = "00 begane grond"', "  toets hoogte >= h_eis", "  totaal A_tot = oppervlakte", "  aantal n", "  kleinste h_min = hoogte", "A_gem = A_tot/n", "UC_h = h_eis/h_min"].join("\n");
+  const a = reken(BLAD, MODEL);
+  assert.equal(a.tabel.status, "klaar");
+  assert.deepEqual(a.tabel.namen, [{ naam: "A_tot", waarde: 56.5 }, { naam: "n", waarde: 3 }, { naam: "h_min", waarde: 2.2 }]);
+  assert.equal(a.tabel.def.toetsen[0].grens, 2.6, "de grens uit het invoerveld staat uitgerekend in de beschrijving");
+  assert(Math.abs(a.tabel.uc - 2.6 / 2.2) < 1e-9 && a.tabel.voldoet === false, "de berging van 2,2 m is maatgevend: UC = 2,6/2,2");
+  assert(!/Undefined symbol|Error/.test(a.html) && /18[.,]83/.test(a.html) && /1[.,]182/.test(a.html), "de namen uit de tabel rekenen door in de formules eronder");
+  const plek = JSON.parse(/data-def="([^"]*)"/.exec(a.html)[1].replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"));
+  assert.equal(plek.toetsen[0].grens, 2.6, "de app tekent de tabel met de uitgerekende grens");
+  assert.equal(maakTabel(plek, RUIMTEN, PEILEN, W).rijen[2].cellen.at(-1), "voldoet niet");
+
+  const lager = reken(BLAD, MODEL, { h_eis: "2,2" }).tabel;
+  assert(lager.voldoet === true && Math.abs(lager.uc - 1) < 1e-9, "met een grens van 2,2 m voldoet elke ruimte: UC = 1");
+  const nul = reken(BLAD, MODEL, { h_eis: "0" });
+  assert(nul.tabel.voldoet === null && nul.tabel.uc === null && nul.tabel.def.toetsen[0].grens === null, "een grens van 0: niet getoetst");
+  assert.deepEqual(maakTabel(nul.tabel.def, RUIMTEN, PEILEN, W).rijen[0].oordelen, [null]);
+  assert.equal(maakTabel(nul.tabel.def, RUIMTEN, PEILEN, W).rijen[0].cellen.at(-1), "niet getoetst");
+  const zonder = reken(BLAD, undefined);
+  assert(zonder.tabel.status === "geenModel" && zonder.tabel.rekent && zonder.tabel.namen.length === 0 && /Undefined symbol/.test(zonder.html), "zonder model rekent de tabel niet en bestaan zijn namen niet");
+
+  const kleiner = rekenModelTabel(leesModelTabel("ruimten", ["  toets oppervlakte <= 20 m²"]), MODEL, { reken: () => 0, getal: String });
+  assert(Math.abs(kleiner.uc - 34.75 / 20) < 1e-9 && kleiner.voldoet === false, "bij <= is de UC de waarde gedeeld door de grens");
+  const leeg = rekenModelTabel(leesModelTabel("ruimten", ['  waar bouwlaag = "zolder"', "  toets hoogte >= 2,6 m", "  kleinste h_min = hoogte", "  totaal A = oppervlakte"]), MODEL, { reken: () => 0, getal: String });
+  assert(leeg.voldoet === null && leeg.uc === null && leeg.namen.length === 1 && leeg.namen[0].naam === "A", "zonder rijen: geen oordeel en geen kleinste, de som is 0");
+  const verborgen = evaluate(parse(["#hide", "@tabel ruimten", "  aantal n", "#show", "m = n + 1"].join("\n")), {}, {}, { model: MODEL });
+  assert(!verborgen.some((n) => n.type === "modeltabel") && /5/.test(render(verborgen)), "een verborgen tabel zet zijn namen wel");
+
+  const D = "packages/desktop/src";
+  const lezen = lees(`${D}/components/calc/bladLezen.ts`);
+  assert(lezen.includes('n.type === "modeltabel"') && lezen.includes('t.status === "geenModel"') && lezen.includes("t.voldoet === false"), "de toets van een tabel telt mee in de UC en het oordeel van het blad");
+  assert(lees(`${D}/rekenen/toetsCache.ts`).includes("model: modelNu()") && lees(`${D}/rekenen/toetsCache.ts`).includes("abonneerOpModel(meld)"), "elke doorrekening krijgt het model mee, en een ander model rekent opnieuw");
+  const door = lees(`${D}/rekenen/doorrekening.ts`);
+  assert(door.includes("HEEFT_MODELTABEL.test(source)") && door.includes("zorgVoorModel()"), "een blad met een tabel laat het model lezen; een blad zonder krijgt het niet mee naar de worker");
+  assert(lees(`${D}/requirements/templates/inApp.ts`).includes('"verblijfsgebied_hoogte_m"'), "de grens van de vrije hoogte komt uit het normpakket");
+  ok("rekenen met het model: namen in formules, een grens uit het blad, UC en oordeel; zonder model niet getoetst");
 }
 
 console.log(`@tabel en het Bbl-rapport: ${stappen} controles geslaagd.`);

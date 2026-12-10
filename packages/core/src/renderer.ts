@@ -1,3 +1,4 @@
+import { modelTabelHtml } from './modelTabelBlok.js';
 import katex from 'katex';
 import type { EvaluatedNode, InStelsel, MatrixUitkomst } from './types.js';
 import { exprToLatex, matrixResultToLatex, metWeergaveNamen, nameToLatex, resultToLatex, weergaveNaam } from './latex.js';
@@ -418,6 +419,9 @@ function renderNode(node: EvaluatedNode): string {
 
     case 'kosten':
       return renderKosten(node);
+
+    case 'modeltabel':
+      return modelTabelHtml(node.def);
 
     case 'js':
       return renderJsBlok(node);

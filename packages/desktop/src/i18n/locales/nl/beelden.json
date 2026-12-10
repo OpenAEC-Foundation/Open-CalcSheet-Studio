@@ -738,6 +738,7 @@
       "oordeel": "Oordeel",
       "voldoet": "voldoet",
       "voldoetNiet": "voldoet niet",
+      "nietGetoetst": "niet getoetst",
       "totaal": "Totaal",
       "geenModel": "@tabel: er is geen model aan het project gekoppeld.",
       "laadt": "De tabel wordt uit het model gelezen…",

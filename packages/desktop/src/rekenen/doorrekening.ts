@@ -27,6 +27,8 @@ import { globaleSleutel } from "./globalen";
 import { metToetsingen } from "./toetsCache";
 import { kenFemStudio, legToetsingenVast, useToetsVersie, vraagToetsingen } from "./femToetsing";
 import { vraagFemBeelden } from "./femBeelden";
+import { HEEFT_MODELTABEL, abonneerOpModel, modelSleutel } from "./modelCache";
+import { zorgVoorModel } from "../model/modelVoorRekenen";
 
 export interface RekenVerzoek {
   sleutel: string;
@@ -195,8 +197,22 @@ export function useDoorrekening(
   // Een nieuw antwoord van FEM Studio maakt elke doorrekening verouderd; de antwoorden
   // zelf staan niet in de sleutel (ze zijn groot), hun versie wel.
   const toetsV = useToetsVersie();
-  const evalOpties = useMemo(() => metToetsingen(basisOpties, "vragen", taal), [basisOpties, toetsV, taal]);
-  const optiesSleutel = JSON.stringify(basisOpties) + "|t" + toetsV;
+  // Een blad met een tabel uit het model rekent met de gelezen modellen: die worden dan gelezen,
+  // en een ander model geeft een nieuwe sleutel. Een blad zonder tabel krijgt het model niet mee:
+  // de opties gaan naar de worker, en het model is groot.
+  const metModel = HEEFT_MODELTABEL.test(source);
+  const heeftModellen = useProjectStore((s) => s.modellen.length > 0);
+  const modelV = useSyncExternalStore(abonneerOpModel, modelSleutel);
+  useEffect(() => {
+    if (metModel && heeftModellen) zorgVoorModel();
+  }, [metModel, heeftModellen]);
+  const evalOpties = useMemo(() => {
+    const { model, ...zonder } = metToetsingen(basisOpties, "vragen", taal);
+    return metModel && model ? { ...zonder, model } : zonder;
+    // modelV: een ander model geeft andere opties
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [basisOpties, toetsV, taal, metModel, modelV]);
+  const optiesSleutel = JSON.stringify(basisOpties) + "|t" + toetsV + (metModel ? "|m" + modelV : "");
   // De bladen waarnaar dit blad verwijst gaan mee, en horen in de sleutel: verandert
   // de invoer van blad 1, dan rekent een blad met #1.R_paal opnieuw.
   const verwijzingen = useMemo(() => verwezenBladen(source, waarden, exemplaren), [source, waarden, exemplaren]);

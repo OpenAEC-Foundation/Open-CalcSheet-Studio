@@ -633,6 +633,7 @@
       "oordeel": "Išvada",
       "voldoet": "atitinka",
       "voldoetNiet": "neatitinka",
+      "nietGetoetst": "netikrinta",
       "totaal": "Iš viso",
       "geenModel": "@tabel: prie projekto nepridėtas modelis.",
       "laadt": "Lentelė skaitoma iš modelio…",
