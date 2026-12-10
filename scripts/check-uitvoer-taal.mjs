@@ -451,8 +451,10 @@ console.log("\n4. In beide talen dezelfde uitkomsten");
   meld(/Timber joist floor/.test(r.titel) && /EN 1995/.test(r.norm), "de kop van het blad in het Engels", `${r.titel} / ${r.norm}`);
   // De namen in beeld, de naam in de code gelijk.
   const html = render(evaluate(parse(u.bron), { ...BALKLAAG_BASIS, schema: "4", b_sparing: "2400", l_staart: "1800" }, PROJECT), { namen: u.namen });
-  meld(/data-prompt="b_sparing"/.test(html) && />b_opening =<\/label>/.test(html), "een invoerveld: b_opening in beeld, b_sparing als sleutel");
-  meld(!/>b_sparing =<\/label>/.test(html), "b_sparing staat nergens in beeld");
+  // De naam bij een invoerveld staat als formule (renderer.ts, renderInputPrompt): de TeX is b met subscript opening.
+  const labels = html.match(/<label class="calc-input-label">[\s\S]*?<\/label>/g) ?? [];
+  meld(/data-prompt="b_sparing"/.test(html) && labels.some((l) => /x-tex">\{b_\{\\text\{opening\}\}\} =<\/annotation>/.test(l)), "een invoerveld: b_opening in beeld, b_sparing als sleutel");
+  meld(!labels.some((l) => /sparing/.test(l)), "b_sparing staat nergens in beeld");
   meld(/\\text\{opening\}/.test(html) || /opening/.test(html), "de naam in een formule");
   // De Nederlandse uitvoer blijft precies wat hij was.
   const zelfde = bronVoorUitvoer(MODULES[0].bron, "nl");
