@@ -10,7 +10,7 @@ import { voegIncludesIn, type IncludeMelding, type IncludeStaat } from './includ
 import { IFRAME_RE, leesIframe } from './iframeBlok.js';
 import { BRON_RE, bronHtml, leesBron } from './bronBlok.js';
 import { AANZICHT_RE, AANZICHT_VERVOLG_RE, aanzichtHtml, leesAanzicht } from './aanzichtBlok.js';
-import { MODELTABEL_RE, MODELTABEL_VERVOLG_RE, leesModelTabel, modelTabelHtml } from './modelTabelBlok.js';
+import { MODELTABEL_RE, MODELTABEL_VERVOLG_RE, leesModelTabel } from './modelTabelBlok.js';
 import { BEELD_RE, leesBeeldRegel } from './bladBeeld.js';
 import { FEM_BEELD_START_RE, leesFemBeeldBlok } from './femBeeldBlok.js';
 import { IFCX_RE, leesIfcxBlok } from './ifcxBlok.js';
@@ -1491,14 +1491,14 @@ function parseLines(
       continue;
     }
 
-    // @tabel ruimten … (modelTabelBlok.ts): een lege plek; de app vult de tabel uit het model.
+    // @tabel ruimten … (modelTabelBlok.ts): de rekenkern rekent de namen en de toets, de app tekent de tabel.
     const tabelMatch = trimmed.match(MODELTABEL_RE);
     if (tabelMatch) {
       const vervolg: string[] = [];
       i++;
       while (i < end && MODELTABEL_VERVOLG_RE.test(lines[i])) vervolg.push(lines[i++]);
       if (vervolg.length > 0 && i < end && BLOCK_END_RE.test(lines[i].trim())) i++;
-      nodes.push(markHidden({ type: 'text', text: modelTabelHtml(leesModelTabel(tabelMatch[1] ?? '', vervolg)), html: true }, state));
+      nodes.push(markHidden({ type: 'modeltabel', def: leesModelTabel(tabelMatch[1] ?? '', vervolg) }, state));
       continue;
     }
 

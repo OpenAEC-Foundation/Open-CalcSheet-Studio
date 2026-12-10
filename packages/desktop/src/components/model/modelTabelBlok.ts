@@ -12,10 +12,9 @@ import { useLayoutEffect, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import type { ModelTabel, TabelVeld } from "@ifc-calc/core";
 import { useProjectStore } from "../../store/projectStore";
-import { doosVan, vloerOppervlak } from "../../store/aanzichtMaten";
-import { maakTabel, tabelHtml, type TabelBron, type TabelMelding, type TabelWoorden } from "../../store/modelTabel";
+import { maakTabel, tabelHtml, type TabelMelding, type TabelWoorden } from "../../store/modelTabel";
 import { categorie } from "../../model/categorie";
-import type { ModelElement } from "../../model/ifcLezen";
+import { alsTabelBron } from "../../model/modelVoorRekenen";
 import { useGelezenModellen } from "./useGelezenModellen";
 import "./Plekbeeld.css";
 
@@ -24,16 +23,10 @@ const VELDEN: readonly TabelVeld[] = ["naam", "bouwlaag", "klasse", "oppervlakte
 function leesDefinitie(blok: HTMLElement): ModelTabel | null {
   try {
     const d = JSON.parse(blok.dataset.def ?? "") as ModelTabel;
-    return d && typeof d === "object" && Array.isArray(d.kolommen) && Array.isArray(d.onbekend) ? d : null;
+    return d && typeof d === "object" && Array.isArray(d.kolommen) && Array.isArray(d.onbekend) ? { ...d, namen: d.namen ?? [] } : null;
   } catch {
     return null;
   }
-}
-
-/** Een element als rij van een tabel; null zonder vorm. */
-export function alsTabelBron(e: ModelElement): TabelBron | null {
-  const doos = doosVan(e.posities);
-  return doos ? { id: e.id, naam: e.naam, bouwlaag: e.bouwlaag ?? "", klasse: e.klasse, doos, oppervlakte: vloerOppervlak(e.posities, e.indices) } : null;
 }
 
 function regel(tekst: string): HTMLElement {
@@ -60,6 +53,7 @@ export function useModelTabellen(ref: RefObject<HTMLElement | null>, html: strin
       oordeel: t("afdruk.modelTabel.oordeel"),
       voldoet: t("afdruk.modelTabel.voldoet"),
       voldoetNiet: t("afdruk.modelTabel.voldoetNiet"),
+      nietGetoetst: t("afdruk.modelTabel.nietGetoetst"),
       totaal: t("afdruk.modelTabel.totaal"),
       getal: (n, d) => n.toLocaleString(taal, { minimumFractionDigits: d, maximumFractionDigits: d }),
     };
@@ -99,3 +93,5 @@ export function useModelTabellen(ref: RefObject<HTMLElement | null>, html: strin
     // andere redenen opnieuw neergezet, en dan is de plek weer leeg.
   });
 }
+
+export { alsTabelBron };

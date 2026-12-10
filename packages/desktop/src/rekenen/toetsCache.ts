@@ -25,6 +25,7 @@ import {
   type ToetsVerzoek,
   type VastgelegdeToets,
 } from "@ifc-calc/core";
+import { abonneerOpModel, modelNu } from "./modelCache.ts";
 
 type Toetsingen = Record<string, VastgelegdeToets>;
 
@@ -43,6 +44,10 @@ function meld() {
   versie++;
   for (const l of luisteraars) l();
 }
+
+// Een ander model maakt elke doorrekening verouderd, net als een nieuw antwoord: de afdruk, het
+// rapport en de werkruimte rekenen dan opnieuw (ze volgen allemaal deze versie).
+abonneerOpModel(meld);
 
 /** Alle antwoorden, voor `EvalOpties.toetsingen`. */
 export function toetsingenNu(): Record<string, ToetsAntwoord> {
@@ -164,6 +169,8 @@ export function metToetsingen(opties: EvalOpties, modus: "vragen" | "lezen", taa
     toetsModus: modus,
     ...(modus === "vragen" && fem ? { fem } : {}),
     ...(taal ? { taal } : {}),
+    // Het 3D-model van het project, voor `@tabel` (modelCache.ts); niets zolang er geen gelezen is.
+    ...(modelNu() ? { model: modelNu() } : {}),
   };
 }
 

@@ -1,3 +1,4 @@
+import { rekenModelTabel, type ModelGegevens } from './modelTabelBlok.js';
 import type { MathNode } from 'mathjs';
 import { math, isEenheidNaam, geldigeEenheidNaam } from './eenheden.js';
 import { decimalenNa, doelInStelsel, toonInvoer, type Stelsel } from './eenheidstelsel.js';
@@ -1633,6 +1634,11 @@ export interface EvalOpties {
    * gaan ook naar de rekenworker.
    */
   prijzen?: PrijsArtikel[];
+  /**
+   * De ruimten, de bouwdelen en de bouwlagen uit het 3D-model van het project, voor `@tabel`
+   * (modelTabelBlok.ts). Gegevens, geen functie: de opties gaan ook naar de rekenworker.
+   */
+  model?: ModelGegevens;
 }
 
 /**
@@ -2319,6 +2325,27 @@ function evaluateNodes(nodes: AstNode[], scope: Scope, selectValues: SelectValue
           getal: (n) => formatGetal(n, opmaakVan(stand)),
         }));
         break;
+
+      case 'modeltabel': {
+        // De tabel rekent ook verborgen: zijn namen gelden voor wat eronder staat.
+        const uit = rekenModelTabel(node.def, stand.opties.model, {
+          reken: (expr) => reken(expr, scope),
+          getal: (n) => formatGetal(Math.round(n * 1000) / 1000, opmaakVan(stand)),
+        });
+        for (const n of uit.namen) scope[n.naam] = n.waarde;
+        if (node.hidden) break;
+        result.push({
+          type: 'modeltabel',
+          def: uit.def,
+          status: uit.status,
+          aantal: uit.aantal,
+          namen: uit.namen.map((n) => ({ naam: n.naam, waarde: isUnit(n.waarde) ? getNumericValue(n.waarde) : Number(n.waarde) })),
+          uc: uit.uc,
+          voldoet: uit.voldoet,
+          rekent: node.def.toetsen.length > 0 || node.def.namen.length > 0,
+        });
+        break;
+      }
 
       case 'ifcx':
         // Verborgen telt alleen het IFC-stuk: zonder `ifc=` is er dan niets te doen.

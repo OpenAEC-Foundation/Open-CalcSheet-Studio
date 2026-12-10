@@ -237,6 +237,7 @@ uit het model (een bouwlaag, een ruimte, een stramienlijn) blijven zoals ze in h
 | `maat ruimten`, `maat element "…"`, `label ruimten` | `dimension spaces`, `dimension element "…"`, `label spaces` |
 | `schaal 1:100` | `scale 1:100` |
 | `waar bouwlaag = "…"`, `kolom "Kop" = naam`, `toets hoogte >= 2,6 m`, `totaal oppervlakte` | `where storey = "…"`, `column "Header" = name`, `check height >= 2.6 m`, `total area` |
+| `totaal A = oppervlakte`, `aantal n`, `kleinste h_min = hoogte`, `grootste h_max = hoogte` | `total A = area`, `count n`, `smallest h_min = height`, `largest h_max = height` |
 | `ruimten`, `bouwlagen` | `spaces`, `storeys` |
 | `naam`, `bouwlaag`, `klasse`, `oppervlakte`, `hoogte`, `breedte`, `lengte`, `onderkant`, `bovenkant`, `peil` | `name`, `storey`, `class`, `area`, `height`, `width`, `length`, `bottom`, `top`, `elevation` |
 
@@ -371,8 +372,41 @@ wordt bij het tonen uit het model gelezen: verandert het model, dan verandert de
   naam, de bouwlaag en de oppervlakte.
 - **`toets veld >= maat`** stelt een eis aan elke rij (`>=`, `<=`, `>`, `<`). Er komen twee
   kolommen bij: de eis en het oordeel, voldoet in groen of voldoet niet in rood. De grenswaarde
-  schrijft u zelf op; het blad kiest er geen.
+  schrijft u zelf op; het blad kiest er geen. De grens mag ook een uitdrukking van het blad
+  zijn, zoals een invoerveld: `toets hoogte >= h_eis`.
 - **`totaal veld`** zet onderaan de som van dat veld.
+- **`totaal A = veld`**, **`aantal n`**, **`kleinste h_min = veld`** en **`grootste h_max = veld`**
+  geven een uitkomst van de tabel een naam. Die naam rekent door in de formules eronder.
+
+### Rekenen met de tabel
+
+```text
+h_eis = ?{2,6} m
+
+@tabel ruimten "Vrije hoogte per ruimte"
+  kolom "Ruimte" = naam
+  kolom "Vrije hoogte" = hoogte
+  toets hoogte >= h_eis
+  totaal A_tot = oppervlakte
+  aantal n
+  kleinste h_min = hoogte
+
+A_gem = A_tot/n
+UC_max = h_eis/h_min
+```
+
+- **Namen.** Een som en een kleinste of grootste waarde hebben de eenheid van het veld (m of
+  m²), een aantal is een getal. Zonder rijen is er geen kleinste of grootste: die naam bestaat
+  dan niet.
+- **UC en oordeel.** Een toets telt mee in het oordeel van het blad, in de projectboom en op
+  papier. Per rij is de UC de eis gedeeld door de waarde (bij `>=` en `>`) of de waarde gedeeld
+  door de eis (bij `<=` en `<`); de hoogste telt. Eén rij die niet voldoet, keurt het blad af,
+  ook als de formules van het blad wel voldoen.
+- **Niet getoetst.** Rekent de grens niet, of is hij 0 of kleiner, dan staat er *niet getoetst*
+  in de tabel en heeft het blad geen oordeel. Zo ook zonder model, en zolang het model nog
+  gelezen wordt: de namen bestaan dan niet en de formules eronder geven een fout.
+- **Elke rij telt.** De toets geldt voor elke rij van de tabel. Wie een deel wil toetsen, kiest
+  de rijen met `waar`.
 
 De velden:
 
@@ -390,13 +424,13 @@ tekenpakket erbij zette. Voor een ruimte met rechte wanden langs de assen is dat
 bij een schuin dak is de hoogte die van het hoogste punt, en bij een ruimte die schuin ligt
 is de breedte die van de omhullende rechthoek.
 
-- De waarden uit een tabel zijn nog niet te gebruiken in een formule van het blad, en een
-  toets in een tabel telt nog niet mee in het oordeel van het blad.
 - Wat niet te lezen is (een onbekend veld, een bron die niet bestaat), staat als regel onder
   de tabel. Zonder model staat er een regel met die melding.
-- **Waar:** de schrijfwijze in `packages/core/src/modelTabelBlok.ts`, het rekenwerk in
-  `packages/desktop/src/store/modelTabel.ts`, het vullen in
-  `components/model/modelTabelBlok.ts`. Controle: `scripts/check-model-tabel.mjs`.
+- **Waar:** de schrijfwijze, de namen en de toets in `packages/core/src/modelTabelBlok.ts`
+  (de app geeft het model mee als gegevens: `model/modelVoorRekenen.ts` en
+  `rekenen/modelCache.ts`), het tekenen van de tabel in `packages/desktop/src/store/modelTabel.ts`
+  en `components/model/modelTabelBlok.ts`, het oordeel van het blad in
+  `components/calc/bladLezen.ts`. Controle: `scripts/check-model-tabel.mjs`.
 
 ## De beelden van een blad: `beeld()`
 

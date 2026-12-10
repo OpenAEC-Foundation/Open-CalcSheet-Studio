@@ -738,6 +738,7 @@
       "oordeel": "Verdict",
       "voldoet": "complies",
       "voldoetNiet": "does not comply",
+      "nietGetoetst": "not checked",
       "totaal": "Total",
       "geenModel": "@tabel: no model is linked to the project.",
       "laadt": "Reading the table from the model…",

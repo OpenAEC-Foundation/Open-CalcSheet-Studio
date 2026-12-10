@@ -70,6 +70,8 @@ export function leesResultaat(nodes: EvaluatedNode[], naam: string): Resultaat {
   // Een invoerveld dat aan een spreadsheetcel hangt en niet rekende (rekenkern,
   // EvaluatedInputPrompt.koppeling): dan geen UC en geen oordeel, ook niet een oud.
   let koppelingFout = false;
+  // De tabellen uit het model die iets toetsen of een naam zetten (`@tabel`, core: modelTabelBlok.ts).
+  const tabellen: { status: "klaar" | "geenModel"; uc: number | null; voldoet: boolean | null; def: { toetsen: unknown[] } }[] = [];
   for (const n of knopen(nodes)) {
     if (n.type === "input-prompt" && n.koppeling?.fout !== undefined) koppelingFout = true;
     if (n.type === "text" && /^#[A-Za-z0-9_]+\..*?!\S+: (?:koppeling niet gerekend|link not calculated):/.test(n.text)) koppelingFout = true;
@@ -83,6 +85,7 @@ export function leesResultaat(nodes: EvaluatedNode[], naam: string): Resultaat {
       if (!Number.isNaN(w)) uc = w;
     }
     if (n.type === "text") tekstdelen.push(n.text);
+    if (n.type === "modeltabel" && n.rekent && !n.scherm) tabellen.push(n);
   }
   const tekst = tekstdelen.join(" ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   const slot = Math.max(tekst.lastIndexOf("Maatgevende UC"), tekst.lastIndexOf("Governing UC"));
@@ -100,6 +103,18 @@ export function leesResultaat(nodes: EvaluatedNode[], naam: string): Resultaat {
     voldoet = uc <= 1;
   }
   if (koppelingFout) return { titel, norm, uc: null, voldoet: null, nietGetoetst: true };
+  // Een tabel zonder model rekende niet: dan is het blad niet getoetst, ook niet met een oude UC.
+  if (tabellen.some((t) => t.status === "geenModel")) return { titel, norm, uc: null, voldoet: null, nietGetoetst: true };
+  // De toetsen van de tabellen tellen mee: de hoogste UC geldt, en één rij die niet voldoet
+  // keurt het blad af. Een grens die niet rekende, laat het blad zonder oordeel.
+  const toetsend = tabellen.filter((t) => t.def.toetsen.length > 0);
+  if (toetsend.length > 0) {
+    for (const t of toetsend) if (t.uc !== null) uc = Math.max(uc ?? 0, t.uc);
+    if (toetsend.some((t) => t.voldoet === false)) voldoet = false;
+    else if (toetsend.some((t) => t.voldoet === null)) {
+      if (voldoet !== false) return { titel, norm, uc, voldoet: null, nietGetoetst: true };
+    } else if (voldoet === null) voldoet = true;
+  }
   const r: Resultaat = { titel, norm, uc, voldoet };
   // Alleen zonder slotzin: "Maatgevende UC … voldoet niet" gaat altijd voor.
   if (slot < 0 && /Eindoordeel: (?:ongeldige invoer, )?niet getoetst|Overall result: (?:invalid input, )?not verified/.test(tekst)) {

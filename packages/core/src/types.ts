@@ -541,7 +541,8 @@ export type AstNode =
   | FemBeeldNode
   | KernNode
   | LastNode
-  | KostenNode;
+  | KostenNode
+  | ModelTabelNode;
 
 /** De kostensoort van een post in een `@kosten`-blok. */
 export type KostenSoort = 'materiaal' | 'arbeid' | 'materieel' | 'onderaannemer' | 'stelpost';
@@ -1409,7 +1410,8 @@ export type EvaluatedNode =
   | EvaluatedFemBeeld
   | EvaluatedKern
   | EvaluatedLast
-  | EvaluatedKosten;
+  | EvaluatedKosten
+  | EvaluatedModelTabel;
 
 /** Een doorgerekende post van een `@kosten`-blok. */
 export interface KostenRij {
@@ -1452,5 +1454,31 @@ export interface EvaluatedKosten {
   /** Achter `#hide`: rekent mee, staat niet op het blad. */
   verborgen?: boolean;
   /** Alleen op het scherm, niet op papier (`#pre`). */
+  scherm?: boolean;
+}
+
+/** Een `@tabel`: een tabel uit het 3D-model van het project (modelTabelBlok.ts). */
+export interface ModelTabelNode {
+  type: 'modeltabel';
+  def: import('./modelTabelBlok.js').ModelTabel;
+  hidden?: boolean;
+  /** Alleen op het scherm, niet op papier (`#pre`). */
+  scherm?: boolean;
+}
+
+/** Een doorgerekende `@tabel`: de beschrijving met de grenzen uitgerekend, en wat het model erover zegt. */
+export interface EvaluatedModelTabel {
+  type: 'modeltabel';
+  def: import('./modelTabelBlok.js').ModelTabel;
+  /** `geenModel`: de app gaf geen model mee, de tabel rekende niet. */
+  status: 'klaar' | 'geenModel';
+  aantal: number;
+  /** De namen die de tabel in het blad zet, met hun waarde als getal in m, m² of stuks. */
+  namen: { naam: string; waarde: number }[];
+  /** De hoogste UC van de toetsen; null zonder toets die rekende. */
+  uc: number | null;
+  voldoet: boolean | null;
+  /** Of de tabel iets toetst of een naam zet: zonder model is het blad dan niet getoetst. */
+  rekent: boolean;
   scherm?: boolean;
 }

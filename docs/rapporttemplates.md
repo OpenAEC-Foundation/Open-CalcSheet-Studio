@@ -94,11 +94,16 @@ tekst die u kunt aanpassen en met plattegronden en tabellen die het model volgen
 | Uitgangspunten | uit welk model en wanneer, een 3D-beeld, de bouwlagen en alle ruimten |
 | Plattegrond per bouwlaag | de bouwlaag gesneden op 1,2 m boven de vloer, met in elke ruimte haar naam, oppervlakte en maten, en de tabel van die ruimten |
 | Doorsnede | een doorsnede door het midden van het gebouw, met de ruimten en de peilen |
+| Toets vrije hoogte | een tabel die de vrije hoogte van elke ruimte toetst aan een grens in een invoerveld; het blad krijgt daarmee zijn UC en zijn oordeel |
 | Bbl-toets op ruimten | de toets met het normpakket van het project |
 | Oppervlakteberekening | de ruimten waaraan de toets toetst |
 
-De rekenbladen bevatten geen grenswaarden: de toets rekent met het normpakket. Wie in een
-tabel zelf wil toetsen, zet er een regel `toets` bij. Kies in Rapport toevoegen **Als nieuw
+De rekenbladen bevatten geen eigen grenswaarden. De grens van de vrije hoogte komt bij het
+genereren uit het normpakket van het project, met zijn bron op het blad; zonder zo'n pakket
+staat het veld op 0 en is er niet getoetst tot u de grens invult. De tabel toetst elke ruimte
+van het model, terwijl de grens voor het verblijfsgebied geldt: welke ruimten verblijfsgebied
+zijn, staat in de Bbl-toets op ruimten. Wie in een andere tabel wil toetsen, zet er een regel
+`toets` bij. Kies in Rapport toevoegen **Als nieuw
 rapport in het project** om de bladen bij elkaar in een eigen rapport te krijgen.
 
 Bij het toevoegen gebeurt in één stap (één keer Ongedaan maken):
