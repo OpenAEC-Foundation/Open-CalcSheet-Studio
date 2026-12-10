@@ -1,7 +1,7 @@
 import { modelTabelHtml } from './modelTabelBlok.js';
 import katex from 'katex';
 import type { EvaluatedNode, InStelsel, MatrixUitkomst } from './types.js';
-import { exprToLatex, matrixResultToLatex, metWeergaveNamen, nameToLatex, resultToLatex, weergaveNaam } from './latex.js';
+import { exprToLatex, matrixResultToLatex, metWeergaveNamen, nameToLatex, resultToLatex } from './latex.js';
 import { renderDrieD } from './drieD.js';
 import { renderIframe } from './iframeBlok.js';
 import { renderIfcxBlok } from './ifcxBlok.js';
@@ -506,8 +506,12 @@ function renderInputPrompt(node: {
   // "0." ongeldig en leest de waarde als leeg, zodat een getal met een komma of
   // punt niet in te typen was. inputmode="decimal" geeft op een tablet toch het
   // numerieke toetsenbord; de rekenkern leest een komma als decimaalteken.
+  // De naam als formule, zoals in de regel eronder: `L_x` staat als L met een subscript x, en
+  // `F_v,Rd` als F met subscript v,Rd. Inline, anders neemt het veld de ruimte van een formule
+  // op een eigen regel.
+  const naam = renderLatex(`${nameToLatex(node.name)} =`);
   return `<div class="calc-input-prompt">
-  <label class="calc-input-label">${escapeHtml(weergaveNaam(node.label))} =</label>
+  <label class="calc-input-label"><span class="calc-input-naam">${naam}</span></label>
   <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false"
     class="calc-input-value"
     data-prompt="${escapeHtml(node.name)}"
