@@ -276,6 +276,7 @@
     "eigenLeeg": "Spustelėkite tuščią vietą, kad ką nors pridėtumėte, pavyzdžiui, ψ_0 = 0,7 arba h_floor = ?{3} m",
     "groepen": {
       "eenheden": "Vienetai",
+      "papier": "Popierius",
       "rekenwijze": "Skaičiavimo būdas",
       "project": "Projektas",
       "grondslagen": "Projektavimo pagrindai (NEN-EN 1990 + NB)",
@@ -284,6 +285,14 @@
       "grondslagenAlgemeen": "Projektavimo pagrindai"
     },
     "velden": {
+      "papierformaat": {
+        "label": "Popieriaus formatas",
+        "hint": "Skaičiavimo lapų ir ataskaitos popierius, peržiūroje ir spausdinant. Brėžinio lapas turi savo formatą.",
+        "opties": {
+          "a4": "A4 (210 × 297 mm)",
+          "letter": "US Letter (8,5 × 11 colių)"
+        }
+      },
       "eenheden": {
         "label": "Vienetų sistema",
         "hint": "Kiekviena reikšmė rodoma jos dydžio vienetais, taip pat pridėtuose moduliuose ir popieriuje. Keičiasi tik rodymas: rezultatai ir išnaudojimo koeficientai lieka tie patys.",

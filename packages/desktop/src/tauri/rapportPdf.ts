@@ -98,7 +98,7 @@ function zetPaginaStijl(): void {
   stijl.textContent =
     "@page { size: auto; margin: 0; }" +
     // Een tekenvel heeft zijn eigen hoogte in de stijl van het vel: dat blijft zoals het is.
-    "html.rapportdruk .rpa-drukvellen .av-pagina:not([style*=\"height\"]) { height: 296.5mm !important; }";
+    "html.rapportdruk .rpa-drukvellen .av-pagina:not([style*=\"height\"]) { height: calc(var(--vel-hoogte, 297mm) - 0.5mm) !important; }";
   document.head.appendChild(stijl);
 }
 

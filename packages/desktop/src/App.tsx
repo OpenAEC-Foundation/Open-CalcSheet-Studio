@@ -9,6 +9,7 @@ import Backstage from "./components/backstage/Backstage";
 import SettingsDialog, { leesLetters, pasLettersToe, applyTheme, applyTextSize } from "./components/settings/SettingsDialog";
 import Modal from "./components/Modal";
 import HelpPanel from "./components/calc/HelpPanel";
+import { papierNu } from "./components/calc/paginering";
 import Welkom, { welkomBijStart } from "./components/Welkom";
 import Editor from "./components/calc/Editor";
 import Preview from "./components/calc/Preview";
@@ -252,7 +253,7 @@ export default function App() {
               meldPdfFout(String(err));
             }
           } else if (pdfPad && (await vellenNaarPdf(pdfPad))) meldPdfGeschreven(pdfPad);
-          else if (await systeemAfdrukken("a4")) naDialoog = true;
+          else if (await systeemAfdrukken(papierNu())) naDialoog = true;
           else window.print();
         } finally {
           const ruimOp = () => {

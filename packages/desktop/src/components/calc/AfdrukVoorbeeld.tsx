@@ -5,6 +5,7 @@ import { vulKopVoet } from "../../rapport/kopVoet";
 import { HUISSTIJL_BRONNEN } from "../../rapport/model";
 import { INHOUD_PLEK } from "../../rapport/inhoudVanBladen";
 import { useProjectStore } from "../../store/projectStore";
+import { papierVan } from "../../store/projectGegevens";
 import { usePrintStore, type AfdrukSoort } from "../../store/printStore";
 import { useRapportSprong } from "../../store/rapportSprong";
 import { useUitdraai, UitdraaiInhoud, loopkopLinks } from "./PrintDocument";
@@ -153,6 +154,8 @@ export default function AfdrukVoorbeeld({ ingebed }: {
   // het rapport: dezelfde bladspiegel, de voet van het bureau en het logo, geen loopkop.
   const eigenRapport = !rapport && alleBladen.some((ex) => ex.source.includes(INHOUD_PLEK));
   const rapportOpmaak = rapport || eigenRapport;
+  // Het papier is een projectinstelling; de maten volgen haar (store/papierKoppeling.ts).
+  const papier = useProjectStore((s) => papierVan(s.gegevens));
   const maten: Maten = MATEN[rapportOpmaak ? "rapport" : soort];
   // Het bureau voor de voet en het logo van de vellen.
   const bureau = useRapportBureau();
@@ -435,7 +438,7 @@ export default function AfdrukVoorbeeld({ ingebed }: {
     setOpgebouwdTeller((n) => n + 1);
     // paginaSleutel: de doorlopende paginanummers van een los blad (paginaVan).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [linksBoven, onderdeel, datum, rapport, rapportOpmaak, maten, voetafbeelding, bureaunaam, kopLogo, kopTekst, voetTekst, huisstijl, t, kopieVan, vervangLos, paginaSleutel]);
+  }, [linksBoven, onderdeel, datum, rapport, rapportOpmaak, maten, papier, voetafbeelding, bureaunaam, kopLogo, kopTekst, voetTekst, huisstijl, t, kopieVan, vervangLos, paginaSleutel]);
 
   /*
    * Opnieuw verdelen zodra de opmaak verandert.

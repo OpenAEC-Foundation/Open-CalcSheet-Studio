@@ -587,6 +587,27 @@ de instellingen, ook via `settings_set`. Het stelsel van het open project is het
 projectgegeven `eenheden`, ook via `project_data_set`. Zie
 [het ontwerp](superpowers/specs/2026-11-06-eenheden-design.md).
 
+## Papier
+
+Het projectgegeven `papierformaat` kiest het papier van de uitdraai: `a4` (de standaard) of
+`letter` (8,5 × 11 inch). Het geldt voor de rekenbladen en het rapport, in het
+afdrukvoorbeeld en op papier. Een tekenblad heeft zijn eigen formaat. Het is een keuzeveld in
+`PROJECT_VELDEN`, maar geen variabele in de bladen, en een project zonder dit veld staat op A4.
+
+- **Maten:** `matenVoor(papier)` in `components/calc/paginering.ts`. Letter geeft de rekenbladen
+  een bladspiegel van 183,9 × 235,4 mm. Het rapport houdt zijn raster van 6,6 mm: 38 regels,
+  met een ondermarge van 22 mm.
+- **Koppeling:** `store/papierKoppeling.ts` zet de keuze bij elke wijziging op alle plekken: de
+  maten van de paginering, de CSS-variabelen `--vel-breedte` en `--vel-hoogte` voor het vel, en
+  een stijlblad met `@page` dat de A4-regels overschrijft. Bij A4 staat er geen stijlblad bij,
+  zodat een bestaand project en de gouden rapportbestanden gelijk blijven.
+- **macOS:** de knop PDF / afdrukken opent de afdrukdialoog van het systeem met dit papier
+  (`systeem_afdrukken` in `src-tauri/src/rapport_pdf.rs`). De web view van macOS kent geen
+  benoemde pagina's en rekent een vel anders te hoog uit; zie `zetPaginaStijl` in
+  `tauri/rapportPdf.ts`.
+- **Nog niet:** de export naar Word en ODT (`rapport/document`) staat vast op A4.
+- **Controle:** `scripts/check-paginering.mjs`.
+
 ## Locatie
 
 De plek van het project voor de situatiekaart staat in de projectgegevens onder de sleutel
