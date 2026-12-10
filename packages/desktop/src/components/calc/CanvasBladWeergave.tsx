@@ -26,6 +26,8 @@ import { useHoofdstukPlekken } from "./HoofdstukBlad";
 import PlekBewerker from "./PlekBewerker";
 import TekstBlokBewerker from "./TekstBlokBewerker";
 import { isTekstBlok } from "../../store/tekstBlok";
+import GemengdBlokBewerker from "./GemengdBlokBewerker";
+import { isGemengdBlok } from "../../store/gemengdBlok";
 import { heeftHoofdstukPlek } from "../../rapport/hoofdstukPlek";
 import "./CanvasBladWeergave.css";
 
@@ -273,6 +275,10 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
   // je in de bewerker typt, maakt er geen ander soort blok van.
   const [tekstBlok, zetTekstBlok] = useState<string | null>(null);
   const tekstOpen = !!open && !formulier && !plekOpen && !alsTekst && tekstBlok === open.id;
+  // Een blok met tekst en rekenregels door elkaar: de koppen en de tekst met hun opmaak, de
+  // rekenregels ertussen als rekentekst (GemengdBlokBewerker.tsx). Ook bij het openen bepaald.
+  const [gemengdBlok, zetGemengdBlok] = useState<string | null>(null);
+  const gemengdOpen = !!open && !formulier && !plekOpen && !tekstOpen && !alsTekst && gemengdBlok === open.id;
   const sluitPlek = useCallback(() => {
     openRef.current = null;
     zetOpen(null);
@@ -347,6 +353,7 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
       if (eenheid.tekst.includes('data-inhoud="blijvend"') || /data-stuk="blijvend(?:-wanden)?"/.test(eenheid.tekst)) zetBlijvend(true);
       else {
         zetTekstBlok(isTekstBlok(eenheid.tekst) ? eenheid.id : null);
+        zetGemengdBlok(isGemengdBlok(eenheid.tekst) ? eenheid.id : null);
         zetOpen(eenheid);
       }
     }
@@ -460,7 +467,20 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
               <TekstBlokBewerker key={open.id} tekst={open.tekst} onWijzig={wijzigLast} onKlaar={sluitOpen} onAlsTekst={() => zetAlsTekst(true)} />
             </div>
           )}
-          {open && !formulier && !plekOpen && !tekstOpen && (
+          {open && gemengdOpen && (
+            <div
+              className="canvas-plek-bewerker"
+              style={{
+                left: `${Math.max(0, Math.min(open.x, VEL_BREEDTE - (maten[open.id]?.b ?? 0)))}mm`,
+                top: `${open.y}mm`,
+                width: `${Math.max(maten[open.id]?.b ?? 0, 90)}mm`,
+                maxWidth: `${maxBreedte(open.x)}mm`,
+              }}
+            >
+              <GemengdBlokBewerker key={open.id} tekst={open.tekst} onWijzig={wijzigLast} onKlaar={sluitOpen} onAlsTekst={() => zetAlsTekst(true)} />
+            </div>
+          )}
+          {open && !formulier && !plekOpen && !tekstOpen && !gemengdOpen && (
             <textarea
               className="canvas-invoer"
               autoFocus
