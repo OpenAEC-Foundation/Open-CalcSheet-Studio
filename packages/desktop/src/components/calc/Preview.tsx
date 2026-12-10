@@ -37,6 +37,7 @@ function klikOpBron(doel: EventTarget | null): boolean {
 import { DrieDBeelden } from "./drieDBlok";
 import { IfcxBeelden, ifcxTeksten } from "./ifcxBlok";
 import { useAanzichtBlokken } from "../model/aanzichtBlok";
+import { useModelTabellen } from "../model/modelTabelBlok";
 import { IframeBeelden } from "./iframeBlok";
 import { JsBeelden } from "./jsBlok";
 import { schoonUitwerking } from "./uitwerkingOpschonen";
@@ -184,6 +185,8 @@ export default function Preview() {
   const bladNaam = exemplaar?.naam ?? "";
   // Een aanzicht op het model in de tekst (`@aanzicht`, components/model/aanzichtBlok.ts).
   useAanzichtBlokken(containerRef, html, bladId);
+  // Een tabel uit het model (`@tabel`, components/model/modelTabelBlok.ts).
+  useModelTabellen(containerRef, html);
   useLayoutEffect(() => {
     const wortel = isEmpty ? null : containerRef.current;
     beelden.current?.koppel(wortel, bladId);

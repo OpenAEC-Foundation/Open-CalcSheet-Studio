@@ -616,6 +616,29 @@
       "kleuren": "spalvos"
     },
     "aanzichtSchaal": "mastelis 1:{{schaal}}",
+    "modelTabel": {
+      "veld": {
+        "naam": "Pavadinimas",
+        "bouwlaag": "Aukštas",
+        "klasse": "Klasė",
+        "oppervlakte": "Plotas",
+        "hoogte": "Aukštis",
+        "breedte": "Plotis",
+        "lengte": "Ilgis",
+        "onderkant": "Apačia",
+        "bovenkant": "Viršus",
+        "peil": "Altitudė"
+      },
+      "eis": "Reikalavimas",
+      "oordeel": "Išvada",
+      "voldoet": "atitinka",
+      "voldoetNiet": "neatitinka",
+      "totaal": "Iš viso",
+      "geenModel": "@tabel: prie projekto nepridėtas modelis.",
+      "laadt": "Lentelė skaitoma iš modelio…",
+      "geenBron": "@tabel: nurodykite, kas pateikiama lentelėje, pvz., patalpos, sienos ar aukštai.",
+      "leeg": "Modelyje tam eilučių nėra."
+    },
     "aanzichtNoot": {
       "geenRuimten": "Modelyje šiame vaizde nėra patalpų (IfcSpace), kurias būtų galima išmatuoti.",
       "element": "Šiame vaizde nėra elemento pavadinimu {{naam}}.",

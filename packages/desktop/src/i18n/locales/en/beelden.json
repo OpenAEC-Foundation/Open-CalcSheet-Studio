@@ -721,6 +721,29 @@
       "kleuren": "colours"
     },
     "aanzichtSchaal": "scale 1:{{schaal}}",
+    "modelTabel": {
+      "veld": {
+        "naam": "Name",
+        "bouwlaag": "Storey",
+        "klasse": "Class",
+        "oppervlakte": "Area",
+        "hoogte": "Height",
+        "breedte": "Width",
+        "lengte": "Length",
+        "onderkant": "Bottom",
+        "bovenkant": "Top",
+        "peil": "Level"
+      },
+      "eis": "Requirement",
+      "oordeel": "Verdict",
+      "voldoet": "complies",
+      "voldoetNiet": "does not comply",
+      "totaal": "Total",
+      "geenModel": "@tabel: no model is linked to the project.",
+      "laadt": "Reading the table from the model…",
+      "geenBron": "@tabel: name what the table lists, such as spaces, walls or storeys.",
+      "leeg": "The model has no rows for this."
+    },
     "aanzichtNoot": {
       "geenRuimten": "The model has no spaces (IfcSpace) to dimension in this view.",
       "element": "There is no element named {{naam}} in this view.",

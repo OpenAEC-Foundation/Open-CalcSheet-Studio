@@ -185,6 +185,7 @@ plaat van verschillende dikten, met veren, lijnsteunen en combinaties, rekent he
 - `@select var "Label" … @end` voor een keuzelijst, bijvoorbeeld een materiaal
 - `@bron #4 p. 57 "NEN-EN 1995-1-1, 6.1.7"` voor een verwijzing naar een pagina in een eigen PDF
 - `@aanzicht "Begane grond"` voor een bewaarde blik op het 3D-model van het project, als figuur op die plek
+- `@tabel ruimten` voor een tabel die uit het model komt, met een filter, kolommen, een toets en een som
 - `beeld("vl_mxx")` voor een beeld uit de beelden van het blad, met zijn onderschrift; `@fembeeld` haalt beelden van een plaatmodel uit Open FEM Studio
 
 ## Een view uit het 3D-model: `@aanzicht`
@@ -317,6 +318,59 @@ daaronder, ingesprongen, de snede en wat er te zien is:
 
 Zo haalt een rapport dat een rekenblad is zijn figuren uit het model: een toets van de
 regelgeving met de plattegrond erbij, of een berekening met het element in beeld.
+
+## Een tabel uit het model: `@tabel`
+
+Een regel `@tabel` zet een tabel op het blad die uit het model van het project komt. De tabel
+wordt bij het tonen uit het model gelezen: verandert het model, dan verandert de tabel mee.
+
+```text
+@tabel ruimten "Ruimten begane grond"
+  waar bouwlaag = "00 begane grond"
+  kolom "Ruimte" = naam
+  kolom oppervlakte
+  kolom "Vrije hoogte" = hoogte
+  toets hoogte >= 2,6 m
+  totaal oppervlakte
+```
+
+- **De eerste regel** noemt wat er in de tabel staat: `ruimten` (IfcSpace), een soort bouwdeel
+  (`wanden`, `vloeren`, `ramen`, `deuren`, `kolommen`, `balken`, … of een IFC-klasse zoals
+  `IfcWall`) of `bouwlagen`. Daarachter mag een titel tussen aanhalingstekens. `@table` doet
+  hetzelfde.
+- **`waar bouwlaag = "naam"`** laat alleen de rijen zien waar dat veld die tekst heeft. Het kan
+  op `naam`, `bouwlaag` en `klasse`; meer regels gelden samen. Hoofdletters maken niet uit.
+- **`kolom "Kop" = veld`** is een kolom; `kolom veld` neemt de naam van het veld als kop.
+  Achter een maat mag een eenheid: `kolom hoogte mm`. Zonder kolommen krijgt de tabel de
+  naam, de bouwlaag en de oppervlakte.
+- **`toets veld >= maat`** stelt een eis aan elke rij (`>=`, `<=`, `>`, `<`). Er komen twee
+  kolommen bij: de eis en het oordeel, voldoet in groen of voldoet niet in rood. De grenswaarde
+  schrijft u zelf op; het blad kiest er geen.
+- **`totaal veld`** zet onderaan de som van dat veld.
+
+De velden:
+
+| Veld | Wat |
+|---|---|
+| `naam`, `bouwlaag`, `klasse` | de naam van het element, zijn bouwlaag en zijn IFC-klasse |
+| `oppervlakte` | het grondvlak van de vorm, in m² |
+| `hoogte` | van onderkant tot bovenkant van de vorm |
+| `breedte`, `lengte` | de korte en de lange zijde van de omhullende rechthoek in het grondvlak |
+| `onderkant`, `bovenkant` | de hoogte in het model |
+| `peil` | bij `bouwlagen`: het peil van de bouwlaag |
+
+De getallen komen uit de vorm van het element in het model, niet uit hoeveelheden die het
+tekenpakket erbij zette. Voor een ruimte met rechte wanden langs de assen is dat hetzelfde;
+bij een schuin dak is de hoogte die van het hoogste punt, en bij een ruimte die schuin ligt
+is de breedte die van de omhullende rechthoek.
+
+- De waarden uit een tabel zijn nog niet te gebruiken in een formule van het blad, en een
+  toets in een tabel telt nog niet mee in het oordeel van het blad.
+- Wat niet te lezen is (een onbekend veld, een bron die niet bestaat), staat als regel onder
+  de tabel. Zonder model staat er een regel met die melding.
+- **Waar:** de schrijfwijze in `packages/core/src/modelTabelBlok.ts`, het rekenwerk in
+  `packages/desktop/src/store/modelTabel.ts`, het vullen in
+  `components/model/modelTabelBlok.ts`. Controle: `scripts/check-model-tabel.mjs`.
 
 ## De beelden van een blad: `beeld()`
 

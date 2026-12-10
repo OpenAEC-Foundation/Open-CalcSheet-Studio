@@ -15,6 +15,25 @@ import { genereerBbl, modelversie, type ModelInvoer } from "./bblUitModel";
 export interface GelezenModel extends ModelInvoer {
   vloeren: { bouwlaag: string; oppervlakte: number }[];
   bouwlagen: Bouwlaag[];
+  /** De verschuiving van het model naar zijn eigen coördinaten (x, y in m); [0, 0] zonder. */
+  oorsprong: [number, number];
+}
+
+/** Wat het rapport van het model moet weten: de bouwlagen met ruimten, van onder naar boven, en het midden langs y. */
+export function rapportInvoer(model: GelezenModel): { bouwlagen: string[]; snedeY: number | null } {
+  const metRuimten = new Set(model.ruimten.map((r) => r.bouwlaag ?? "").filter(Boolean));
+  const bekend = model.bouwlagen.map((b) => b.naam).filter((n) => metRuimten.has(n));
+  const bouwlagen = [...bekend, ...[...metRuimten].filter((n) => !bekend.includes(n))];
+  let min = Infinity;
+  let max = -Infinity;
+  for (const r of model.ruimten) {
+    min = Math.min(min, r.min[1]);
+    max = Math.max(max, r.max[1]);
+  }
+  // De ruimten staan hier verschoven naar een oorsprong dicht bij het model; het scherm Model
+  // houdt de coördinaten van het bestand.
+  const snedeY = Number.isFinite(min) && max > min ? Math.round(((min + max) / 2 + model.oorsprong[1]) * 10) / 10 : null;
+  return { bouwlagen, snedeY };
 }
 
 export type Voorbereid = { model: GelezenModel; fout: null } | { model: null; fout: string };
@@ -50,6 +69,7 @@ export async function bereidGenererenVoor(): Promise<Voorbereid> {
       elementen: g.elementen,
       vloeren: g.vloeren,
       bouwlagen: model.feiten?.bouwlagen_lijst ?? [],
+      oorsprong: model.ifc.oorsprong ?? [0, 0],
     },
     fout: null,
   };

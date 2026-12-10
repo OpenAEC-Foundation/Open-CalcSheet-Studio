@@ -85,6 +85,22 @@ Een template met `uitModel` is geen leeg formulier: het rapport wordt gemaakt ui
 IFC-model van het project en blijft eraan gekoppeld. In de bibliotheek heeft zo'n rapport het
 merk **uit model**. Nu geldt dit voor de **Bbl-toets, nieuwbouw woonfunctie**.
 
+Het is een rapport van meerdere bladen. Vóór de toets zelf komen gewone rekenbladen, met
+tekst die u kunt aanpassen en met plattegronden en tabellen die het model volgen
+(`@aanzicht` en `@tabel`, zie [rekentaal.md](rekentaal.md)):
+
+| Blad | Wat erin staat |
+|---|---|
+| Uitgangspunten | uit welk model en wanneer, een 3D-beeld, de bouwlagen en alle ruimten |
+| Plattegrond per bouwlaag | de bouwlaag gesneden op 1,2 m boven de vloer, met in elke ruimte haar naam, oppervlakte en maten, en de tabel van die ruimten |
+| Doorsnede | een doorsnede door het midden van het gebouw, met de ruimten en de peilen |
+| Bbl-toets op ruimten | de toets met het normpakket van het project |
+| Oppervlakteberekening | de ruimten waaraan de toets toetst |
+
+De rekenbladen bevatten geen grenswaarden: de toets rekent met het normpakket. Wie in een
+tabel zelf wil toetsen, zet er een regel `toets` bij. Kies in Rapport toevoegen **Als nieuw
+rapport in het project** om de bladen bij elkaar in een eigen rapport te krijgen.
+
 Bij het toevoegen gebeurt in één stap (één keer Ongedaan maken):
 
 - de ruimten (IfcSpace) gaan naar de oppervlakteberekening waaraan de toets toetst, met naam,
