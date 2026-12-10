@@ -617,6 +617,8 @@
     },
     "aanzichtSchaal": "mastelis 1:{{schaal}}",
     "aanzichtNoot": {
+      "geenRuimten": "Modelyje šiame vaizde nėra patalpų (IfcSpace), kurias būtų galima išmatuoti.",
+      "element": "Šiame vaizde nėra elemento pavadinimu {{naam}}.",
       "pastNiet": "Brėžinys su matmenų linijomis netelpa į paveikslą. Pasirinkite mažesnį mastelį arba didesnį plotį.",
       "maat3d": "Matmenys ir mastelis galimi tik plane, fasade arba pjūvyje.",
       "assenKruisen": "Tarp ašių {{van}} ir {{naar}} matmens padėti negalima: jos nelygiagrečios arba šiame vaizde nėra tiesios.",

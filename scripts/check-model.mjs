@@ -406,7 +406,7 @@ meld(/zetBladAanzichten\(blad\.id/.test(paneel) && /voegAanzichtToe\(aanzicht\)/
   const az = lees("packages/desktop/src/components/model/Aanzichtbeeld.tsx");
   meld(az.includes("data-afdruk-laadt") && !/from "three"/.test(az) && az.includes('import("../../model/plekbeeld")'), "het aanzicht houdt het afdrukken tegen zolang het laadt, en laadt three.js pas als het nodig is");
   const tekenaar = lees("packages/desktop/src/model/plekbeeld.ts");
-  meld(tekenaar.includes("OrthographicCamera") && tekenaar.includes("renderer.clippingPlanes = doosVlakken(") && /export function plekbeeld[^\n]*\n\s*return modelbeeld\(/.test(tekenaar),
+  meld(tekenaar.includes("OrthographicCamera") && tekenaar.includes("renderer.localClippingEnabled = true") && tekenaar.includes("doosVlakken(aanzicht.doos).map(") && tekenaar.includes("m.clippingPlanes = snijvlakken") && /export function plekbeeld[^\n]*\n\s*return modelbeeld\(/.test(tekenaar),
     "één tekenaar voor het plekbeeld en de aanzichten: orthografisch waar het aanzicht dat vraagt, afgesneden op de doos");
   const kijker = lees("packages/desktop/src/model/modelKijker.ts");
   meld(kijker.includes("localClippingEnabled = true") && kijker.includes("doosVlakken(doos)"), "het scherm Model snijdt met dezelfde vlakken af");

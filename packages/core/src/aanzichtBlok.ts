@@ -37,6 +37,9 @@
  *   maat totaal                           de buitenmaten van wat in beeld is
  *   maat peilen                           de peilen van de bouwlagen (aanzicht en doorsnede)
  *   maat (x; y) tot (x; y)                tussen twee punten in het model; in een aanzicht (langs; z)
+ *   maat ruimten                          in elke ruimte haar breedte en diepte
+ *   maat element "<naam>"                 de maten van het element met die naam
+ *   label ruimten                         in elke ruimte haar naam, en in een plattegrond haar oppervlakte
  *   schaal 1:100                          de schaal van het beeld op papier
  *   weergave <stijl>                      hoe het beeld getekend wordt: `draadmodel`, `verborgen lijnen`,
  *                                         `geschaduwd` (de standaard) of `kleuren` (elk element in zijn
@@ -59,7 +62,7 @@
 export const AANZICHT_RE = /^@(?:aanzicht|view)(?:\s+(.*))?$/i;
 
 /** Een ingesprongen regel onder `@aanzicht`: snede, zichtbaarheid. Een toekenning (`toon = 3`) is het niet. */
-export const AANZICHT_VERVOLG_RE = /^\s+(snede|toon|verberg|weergave|stijl|maat|schaal|section|show|hide|style|display|dimension|scale)(?:\s+(?!=)(.*))?$/i;
+export const AANZICHT_VERVOLG_RE = /^\s+(snede|toon|verberg|weergave|stijl|maat|schaal|label|labels|section|show|hide|style|display|dimension|scale)(?:\s+(?!=)(.*))?$/i;
 
 export type AanzichtKant = 'voor' | 'achter' | 'links' | 'rechts';
 export type AanzichtSoortWoord = 'plattegrond' | '3d' | 'doorsnede' | 'aanzicht';
@@ -103,6 +106,10 @@ export type AanzichtMaat =
   | { soort: 'assen'; van: string; naar: string }
   | { soort: 'totaal' }
   | { soort: 'peilen' }
+  /** In elke ruimte (IfcSpace) haar breedte en diepte. */
+  | { soort: 'ruimten' }
+  /** De maten van de elementen met deze naam of deze GlobalId. */
+  | { soort: 'element'; naam: string }
   /** Twee punten in het model, in m: twee of drie getallen elk. */
   | { soort: 'punten'; van: number[]; naar: number[] };
 
@@ -112,6 +119,9 @@ export function leesMaatregel(tekst: string): AanzichtMaat | null {
   if (/^(stramien|grid)$/i.test(s)) return { soort: 'stramien' };
   if (/^(totaal|buitenmaat|buitenmaten|overall|total)$/i.test(s)) return { soort: 'totaal' };
   if (/^(peil|peilen|level|levels)$/i.test(s)) return { soort: 'peilen' };
+  if (/^(ruimte|ruimten|ruimtes|space|spaces|rooms?)$/i.test(s)) return { soort: 'ruimten' };
+  const element = new RegExp(String.raw`^(?:element|elementen|elements?)\s+${NAAM}$`, 'i').exec(s);
+  if (element) return { soort: 'element', naam: element[1] ?? element[2] };
   const assen = new RegExp(String.raw`^(?:van\s+|from\s+)?(?:as|axis)\s+${NAAM}\s+(?:tot|to)\s+(?:(?:as|axis)\s+)?${NAAM}$`, 'i').exec(s);
   if (assen) return { soort: 'assen', van: assen[1] ?? assen[2], naar: assen[3] ?? assen[4] };
   const punten = /^(?:van\s+|from\s+)?\(([^)]*)\)\s*(?:tot|to)\s*\(([^)]*)\)$/i.exec(s);
@@ -147,6 +157,8 @@ export interface AanzichtDefinitie {
   maten: AanzichtMaat[];
   /** 1 op hoeveel; null: het beeld past zich aan de figuur aan. */
   schaal: number | null;
+  /** Wat er een label krijgt; nu alleen de ruimten. */
+  labels: 'ruimten'[];
   /** Regels of woorden die niet te lezen waren, letterlijk. */
   onbekend: string[];
 }
@@ -197,7 +209,7 @@ export const SOORTWOORDEN: Readonly<Record<string, string>> = {
   opening: 'IfcOpeningElement', openingen: 'IfcOpeningElement', sparing: 'IfcOpeningElement', sparingen: 'IfcOpeningElement',
 };
 
-const leeg = (): AanzichtDefinitie => ({ soort: null, kant: null, snede: null, toon: null, verberg: [], weergave: null, maten: [], schaal: null, onbekend: [] });
+const leeg = (): AanzichtDefinitie => ({ soort: null, kant: null, snede: null, toon: null, verberg: [], weergave: null, maten: [], schaal: null, labels: [], onbekend: [] });
 
 /** Een maat in meters: `1,2 m`, `1200 mm`, `120 cm`, of een kaal getal in m. Null als het geen maat is. */
 export function leesMaat(s: string): number | null {
@@ -309,6 +321,10 @@ export function leesAanzicht(rest: string, vervolg: readonly string[] = []): Aan
       const maat = leesMaatregel(tekst);
       if (maat) def.maten.push(maat);
       else def.onbekend.push(regel.trim());
+    } else if (woord === 'label' || woord === 'labels') {
+      if (/^(ruimte|ruimten|ruimtes|space|spaces|rooms?)$/i.test(tekst)) {
+        if (!def.labels.includes('ruimten')) def.labels.push('ruimten');
+      } else def.onbekend.push(regel.trim());
     } else if (woord === 'schaal' || woord === 'scale') {
       const schaal = leesSchaal(tekst);
       if (schaal !== null) def.schaal = schaal;

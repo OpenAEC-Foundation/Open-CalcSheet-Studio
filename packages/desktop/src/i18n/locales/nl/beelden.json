@@ -722,6 +722,8 @@
     },
     "aanzichtSchaal": "schaal 1:{{schaal}}",
     "aanzichtNoot": {
+      "geenRuimten": "Het model heeft in dit beeld geen ruimten (IfcSpace) om te bematen.",
+      "element": "Er is in dit beeld geen element met de naam {{naam}}.",
       "pastNiet": "De tekening met haar maatlijnen past niet in de figuur. Kies een kleinere schaal of een grotere breedte.",
       "maat3d": "Maten en een schaal kunnen alleen op een plattegrond, een aanzicht van opzij of een doorsnede.",
       "assenKruisen": "Tussen stramienlijn {{van}} en {{naar}} is geen maat te zetten: ze lopen niet evenwijdig, of niet recht in dit beeld.",

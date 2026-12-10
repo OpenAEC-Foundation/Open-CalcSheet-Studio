@@ -64,6 +64,13 @@ export interface Aanzicht {
    * een bewaard aanzicht legt hem nog niet vast.
    */
   weergave?: "draad" | "verborgen" | "geschaduwd" | "kleuren";
+  /** De ruimten (IfcSpace) doen mee in het beeld, als doorschijnende volumes. Komt uit de rekentekst (`toon ruimten`). */
+  ruimten?: boolean;
+  /**
+   * De doos is een snede: wat erdoor gesneden wordt, is op het snijvlak gevuld in plaats van hol.
+   * Komt uit de rekentekst (`snede`); een bewaard aanzicht met een doos blijft open.
+   */
+  gevuld?: boolean;
   /**
    * Plattegrond en aanzicht: de halve hoogte van het beeld in meters, in plaats van de maat die
    * het kader net vult. Voor een beeld op schaal, of met ruimte voor maatlijnen eromheen

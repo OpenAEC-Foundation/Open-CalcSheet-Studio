@@ -12,7 +12,7 @@
  * Wat niet gelezen wordt: een stramienlijn die geen rechte lijn of polylijn is (een boog),
  * en de bouwlaag van een element dat alleen via een ruimte aan een bouwlaag hangt.
  */
-import type { IfcAPI } from "web-ifc";
+import type { FlatMesh, IfcAPI } from "web-ifc";
 import { leesIfcx } from "@ifc-calc/core";
 import type { ModelAs, ModelPeil } from "../store/modellen.ts";
 
@@ -36,6 +36,11 @@ export interface ModelElement {
 
 export interface GelezenModel {
   elementen: ModelElement[];
+  /**
+   * De ruimten (IfcSpace), apart van de bouwdelen: het scherm Model toont ze niet, een aanzicht
+   * alleen als het erom vraagt (`toon ruimten`), en maten en labels hangen eraan.
+   */
+  ruimten: ModelElement[];
   peilen: ModelPeil[];
   stramien: ModelAs[];
   /** Wat niet te lezen was. */
@@ -77,7 +82,7 @@ const inp = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export function leesIfcModel(api: IfcAPI, bytes: Uint8Array): GelezenModel {
   const meldingen: string[] = [];
   const model = api.OpenModel(bytes, { COORDINATE_TO_ORIGIN: false });
-  if (model < 0) return { elementen: [], peilen: [], stramien: [], meldingen: ["Het bestand is geen leesbaar IFC-bestand."] };
+  if (model < 0) return { elementen: [], ruimten: [], peilen: [], stramien: [], meldingen: ["Het bestand is geen leesbaar IFC-bestand."] };
   try {
     const regel = (id: number | undefined): Regel | undefined => {
       if (id === undefined) return undefined;
@@ -226,7 +231,8 @@ export function leesIfcModel(api: IfcAPI, bytes: Uint8Array): GelezenModel {
 
     // ── Elementen met hun vorm ──
     const elementen: ModelElement[] = [];
-    api.StreamAllMeshes(model, (mesh) => {
+    const ruimten: ModelElement[] = [];
+    const verwerk = (doel: ModelElement[]) => (mesh: FlatMesh) => {
       const delen: { p: Float32Array; i: Uint32Array }[] = [];
       let punten = 0;
       let nummers = 0;
@@ -276,7 +282,7 @@ export function leesIfcModel(api: IfcAPI, bytes: Uint8Array): GelezenModel {
       }
       const r = regel(mesh.expressID);
       const soort = r && typeof r.type === "number" ? api.GetNameFromTypeCode(r.type) : "";
-      elementen.push({
+      doel.push({
         id: tekst(r?.GlobalId) || `#${mesh.expressID}`,
         naam: tekst(r?.Name),
         klasse: soort || "IfcProduct",
@@ -286,9 +292,16 @@ export function leesIfcModel(api: IfcAPI, bytes: Uint8Array): GelezenModel {
         kleur,
         opaciteit,
       });
-    });
+    };
+    api.StreamAllMeshes(model, verwerk(elementen));
+    // Ruimten slaat web-ifc daarbij over; ze worden apart gevraagd.
+    try {
+      api.StreamAllMeshesWithTypes(model, [api.GetTypeCodeFromName("IFCSPACE")], verwerk(ruimten));
+    } catch {
+      meldingen.push("De ruimten (IfcSpace) konden niet gelezen worden.");
+    }
     if (!elementen.length) meldingen.push("Het model heeft geen elementen met een vorm.");
-    return { elementen, peilen, stramien, meldingen };
+    return { elementen, ruimten, peilen, stramien, meldingen };
   } finally {
     api.CloseModel(model);
   }
@@ -300,7 +313,7 @@ export function leesIfcxModel(bytes: Uint8Array): GelezenModel {
   try {
     document = JSON.parse(new TextDecoder().decode(bytes));
   } catch {
-    return { elementen: [], peilen: [], stramien: [], meldingen: ["Het bestand is geen leesbaar IFCX-document."] };
+    return { elementen: [], ruimten: [], peilen: [], stramien: [], meldingen: ["Het bestand is geen leesbaar IFCX-document."] };
   }
   const gelezen = leesIfcx(document as Parameters<typeof leesIfcx>[0]);
   const elementen: ModelElement[] = [];
@@ -326,7 +339,7 @@ export function leesIfcxModel(bytes: Uint8Array): GelezenModel {
   }
   const meldingen = [...gelezen.meldingen];
   if (!elementen.length) meldingen.push("Het model heeft geen elementen met een vorm.");
-  return { elementen, peilen: [], stramien: [], meldingen };
+  return { elementen, ruimten: [], peilen: [], stramien: [], meldingen };
 }
 
 /** De grenzen van een gelezen model, of null zonder elementen. */

@@ -23,7 +23,7 @@ import type { TFunction } from "i18next";
 import type { AanzichtDefinitie } from "@ifc-calc/core";
 import { useProjectStore } from "../../store/projectStore";
 import { aanzichtStand, grenzenVan, inAanzicht, kaderVan, type Aanzicht } from "../../store/aanzichten";
-import { RUIMTE_VOOR_MATEN, halveHoogteBijSchaal, ingepast, maatSvg, type MaatMelding } from "../../store/aanzichtMaten";
+import { RUIMTE_VOOR_MATEN, doosVan, halveHoogteBijSchaal, ingepast, maatSvg, vloerOppervlak, type MaatMelding, type MaatVorm } from "../../store/aanzichtMaten";
 import { aanzichtUitDefinitie, type AanzichtMelding, type ModelKennis } from "../../store/aanzichtDefinitie";
 import { categorie } from "../../model/categorie";
 import type { PlekModel } from "../../model/plekbeeld";
@@ -70,7 +70,8 @@ export function modelKennis(modellen: readonly PlekModel[]): ModelKennis {
     grenzen: grenzenVan(elementen),
     peilen: modellen.flatMap((m) => m.model.peilen),
     stramien: modellen.flatMap((m) => m.model.stramien),
-    categorieen: [...new Set(elementen.map((e) => categorie(e.klasse)))],
+    // Ruimten zijn geen bouwdeel, maar een beschrijving kan ze wel noemen.
+    categorieen: [...new Set(elementen.map((e) => categorie(e.klasse))), ...(modellen.some((m) => m.model.ruimten?.length) ? ["IfcSpace"] : [])],
     bouwlagen: [...new Set(elementen.map((e) => e.bouwlaag ?? ""))],
   };
 }
@@ -97,6 +98,7 @@ const nootTekst = (m: AanzichtMelding, t: T) =>
 
 const maatNootTekst = (m: MaatMelding, t: T) =>
   m.soort === "as" ? t("afdruk.aanzichtNoot.as", { naam: m.naam })
+    : m.soort === "element" ? t("afdruk.aanzichtNoot.element", { naam: m.naam })
     : m.soort === "assenKruisen" ? t("afdruk.aanzichtNoot.assenKruisen", { van: m.van, naar: m.naar })
       : t(`afdruk.aanzichtNoot.${m.soort}`);
 
@@ -204,22 +206,40 @@ export function useAanzichtBlokken(ref: RefObject<HTMLElement | null>, html: str
       // Maten en schaal: het beeld krijgt de maat die bij de schaal hoort, of ruimte voor de maatlijnen.
       let maten = "";
       let schaal = "";
-      if (def && (def.maten.length > 0 || def.schaal !== null)) {
+      if (def && (def.maten.length > 0 || def.schaal !== null || def.labels.length > 0)) {
         const zichtbaar = eigen.flatMap((m) => m.model.elementen.filter((e) => inAanzicht(aanzicht, e.bouwlaag, categorie(e.klasse))));
         const kader = kaderVan(aanzicht.doos, grenzenVan(zichtbaar));
         if (aanzicht.soort === "3d" || !kader) {
-          if (def.maten.length > 0 || def.schaal !== null) noten.push(maatNootTekst({ soort: "maat3d" }, t));
+          noten.push(maatNootTekst({ soort: "maat3d" }, t));
         } else {
           const halveHoogte = def.schaal !== null
             ? halveHoogteBijSchaal(def.schaal, VERHOUDING, breedteMm)
-            : aanzichtStand(aanzicht, kader, VERHOUDING).halveHoogte * RUIMTE_VOOR_MATEN;
+            : aanzichtStand(aanzicht, kader, VERHOUDING).halveHoogte * (def.maten.some((m) => m.soort !== "ruimten") ? RUIMTE_VOOR_MATEN : 1);
           aanzicht = { ...aanzicht, halveHoogte };
           if (def.schaal !== null) schaal = t("afdruk.aanzichtSchaal", { schaal: def.schaal.toLocaleString(i18n.language) });
-          if (def.maten.length > 0) {
+          if (def.maten.length > 0 || def.labels.length > 0) {
+            // Wat van een doos in beeld is: zij overlapt het kader in alle drie de richtingen.
+            const inBeeld = (d: MaatVorm["doos"]) => d.min.every((v, i) => v < kader.max[i]) && d.max.every((v, i) => v > kader.min[i]);
+            const plattegrond = aanzicht.soort === "plattegrond";
+            const ruimten: MaatVorm[] = eigen.flatMap((m) => m.model.ruimten ?? []).flatMap((r) => {
+              const doos = doosVan(r.posities);
+              if (!doos || !inBeeld(doos) || aanzicht.lagenUit?.includes(r.bouwlaag ?? "")) return [];
+              const m2 = plattegrond ? vloerOppervlak(r.posities, r.indices) : 0;
+              const onder = m2 > 0 ? `${m2.toLocaleString(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m²` : undefined;
+              return [{ id: r.id, naam: r.naam, doos, ...(onder ? { onder } : {}) }];
+            });
+            // Alleen de elementen waar een maat om vraagt: bij een groot model is dat een handvol.
+            const namen = def.maten.flatMap((m) => (m.soort === "element" ? [m.naam.trim().toLowerCase()] : []));
+            const elementen: MaatVorm[] = namen.length === 0 ? [] : zichtbaar.flatMap((e) => {
+              if (!namen.includes(e.naam.trim().toLowerCase()) && !namen.includes(e.id.toLowerCase())) return [];
+              const doos = doosVan(e.posities);
+              return doos && inBeeld(doos) ? [{ id: e.id, naam: e.naam, doos }] : [];
+            });
             // De tekening schuift op zodat zij met haar maatlijnen midden in het beeld staat.
             const { tekening, midden, past } = ingepast({
               maten: def.maten, stand: aanzichtStand(aanzicht, kader, VERHOUDING), verhouding: VERHOUDING, breedteMm, inhoud: kader,
               peilen: eigen.flatMap((m) => m.model.peilen), stramien: eigen.flatMap((m) => m.model.stramien),
+              ruimten, elementen, labels: def.labels,
             });
             aanzicht = { ...aanzicht, midden };
             noten.push(...tekening.meldingen.map((m) => maatNootTekst(m, t)));

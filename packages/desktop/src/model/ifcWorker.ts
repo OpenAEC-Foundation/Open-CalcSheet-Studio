@@ -31,7 +31,7 @@ self.onmessage = async (e: MessageEvent<LeesVraag>) => {
   const { nr, soort, bytes } = e.data;
   try {
     const model = soort === "ifcx" ? leesIfcxModel(bytes) : leesIfcModel(await start(), bytes);
-    const over = model.elementen.flatMap((el) => [el.posities.buffer, el.indices.buffer]);
+    const over = [...model.elementen, ...model.ruimten].flatMap((el) => [el.posities.buffer, el.indices.buffer]);
     (self as unknown as Worker).postMessage({ nr, model } satisfies LeesAntwoord, over);
   } catch (err) {
     (self as unknown as Worker).postMessage({ nr, fout: (err as Error)?.message ?? String(err) } satisfies LeesAntwoord);

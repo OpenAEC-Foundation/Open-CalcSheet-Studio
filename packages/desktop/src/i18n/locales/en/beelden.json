@@ -722,6 +722,8 @@
     },
     "aanzichtSchaal": "scale 1:{{schaal}}",
     "aanzichtNoot": {
+      "geenRuimten": "The model has no spaces (IfcSpace) to dimension in this view.",
+      "element": "There is no element named {{naam}} in this view.",
       "pastNiet": "The drawing with its dimension lines does not fit in the figure. Choose a smaller scale or a larger width.",
       "maat3d": "Dimensions and a scale only work on a floor plan, an elevation or a section.",
       "assenKruisen": "No dimension can be placed between grid lines {{van}} and {{naar}}: they are not parallel, or not straight in this view.",
