@@ -600,6 +600,8 @@
     "zoom": "Zoom",
     "afdrukken": "PDF / afdrukken…",
     "femBeeldenOphalen": "Beelden opnieuw ophalen",
+    "pdfOpslaan": "Opslaan als PDF (experimenteel)",
+    "pdfOpslaanUitleg": "Schrijft de PDF direct naar een bestand, met de naam van het project; zonder afdrukdialoog.",
     "femBeeldenOphalenUitleg": "Haalt de beelden uit Open FEM Studio van dit blad opnieuw op",
     "sluiten": "Sluiten",
     "paginaVan": "Pagina {{nummer}} van {{totaal}}",

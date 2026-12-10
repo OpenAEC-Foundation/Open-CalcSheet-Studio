@@ -5,6 +5,7 @@ import { vulKopVoet } from "../../rapport/kopVoet";
 import { HUISSTIJL_BRONNEN } from "../../rapport/model";
 import { INHOUD_PLEK } from "../../rapport/inhoudVanBladen";
 import { useProjectStore } from "../../store/projectStore";
+import { afdrukAlsPdf, kanRapportPdfSchrijven } from "../../tauri/rapportPdf";
 import { papierVan } from "../../store/projectGegevens";
 import { usePrintStore, type AfdrukSoort } from "../../store/printStore";
 import { useRapportSprong } from "../../store/rapportSprong";
@@ -144,6 +145,9 @@ export default function AfdrukVoorbeeld({ ingebed }: {
   const sprong = useRapportSprong();
   const sluitVoorbeeld = usePrintStore((s) => s.sluitVoorbeeld);
   const afdrukken = usePrintStore((s) => s.afdrukken);
+  // Direct naar een PDF-bestand schrijven kan alleen in de app (src-tauri/src/rapport_pdf.rs).
+  const [kanPdf, zetKanPdf] = useState(false);
+  useEffect(() => { void kanRapportPdfSchrijven().then(zetKanPdf); }, []);
   const selectie = usePrintStore((s) => s.selectie);
   const kiesSelectie = usePrintStore((s) => s.kiesSelectie);
   // De keuzelijst kent twee soorten: het hele project, of één blad.
@@ -648,6 +652,12 @@ export default function AfdrukVoorbeeld({ ingebed }: {
         {metFemBeelden && actiefBlad && (
           <button type="button" title={t("afdruk.femBeeldenOphalenUitleg")} onClick={() => haalBeeldenOpnieuw(actiefBlad)}>
             {t("afdruk.femBeeldenOphalen")}
+          </button>
+        )}
+        {kanPdf && (
+          <button type="button" title={t("afdruk.pdfOpslaanUitleg")}
+            onClick={() => void (ingebed ? afdrukAlsPdf(null, ingebed) : markeerBlad ? afdrukAlsPdf(null, "rapport") : afdrukAlsPdf())}>
+            {t("afdruk.pdfOpslaan")}
           </button>
         )}
         <button className="av-primair" onClick={() => (ingebed ? afdrukken(null, ingebed) : markeerBlad ? afdrukken(null, "rapport") : afdrukken())}>{t("afdruk.afdrukken")}</button>

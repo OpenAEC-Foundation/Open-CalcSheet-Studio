@@ -600,6 +600,8 @@
     "zoom": "Zoom",
     "afdrukken": "PDF / print…",
     "femBeeldenOphalen": "Fetch images again",
+    "pdfOpslaan": "Save as PDF (experimental)",
+    "pdfOpslaanUitleg": "Writes the PDF straight to a file named after the project, without the print dialog.",
     "femBeeldenOphalenUitleg": "Fetches the images from Open FEM Studio for this sheet again",
     "sluiten": "Close",
     "paginaVan": "Page {{nummer}} of {{totaal}}",
