@@ -11,8 +11,17 @@ import type { Context } from "../typen";
 import { bereidGenererenVoor, genereerBblBladNu, rapportInvoer } from "../genereren/inApp";
 import { bblRapportBladen } from "../genereren/bblRapport";
 import { koppelIngeslotenModel } from "../../model/modelEnBouwplaats";
+import { ingebouwdeNormen, normpakketNu } from "../normen/normenBibliotheek";
 import { useEigenTemplates } from "./eigenTemplates";
 import { eigenTemplateUit, pasTemplateToe, type AangemaaktBlad, type RapportTemplate, type TemplateDoel } from "./rapporttemplates";
+
+/** De grens voor de vrije hoogte uit het normpakket voor de Bbl-toets op ruimten, met zijn bron; null zonder. */
+function hoogteEisUitPakket(): { waarde: number; bron: string } | null {
+  // Zonder keuze in het project rekent de Bbl-toets met het ingebouwde pakket; hier dus ook.
+  const pakket = normpakketNu("bbl-ruimten") ?? ingebouwdeNormen().find((p) => p.onderwerp === "bbl-ruimten");
+  const w = pakket?.waarden.find((x) => x.id === "verblijfsgebied_hoogte_m" && x.eenheid === "m");
+  return pakket && w ? { waarde: w.waarde, bron: [pakket.titel, w.bron].filter(Boolean).join(", ") } : null;
+}
 
 /**
  * Voert `doe` uit als één stap in de geschiedenis: elke store-actie zet een eigen stap, maar een
@@ -85,6 +94,7 @@ export async function voegTemplateToe(t: RapportTemplate, alsRapport?: string): 
       // De rekenbladen van het rapport: tekst, plattegronden en tabellen die het model volgen.
       const vooraf: AangemaaktBlad[] = !model ? [] : bblRapportBladen({
         bestandsnaam: model.bestandsnaam, datum: new Date().toLocaleDateString(taal), taal, ...rapportInvoer(model),
+        hoogteEis: hoogteEisUitPakket(),
       }).map((b) => ({ id: storeDoel().voegRekenbladToe(b.naam, b.bron), soort: "rekenblad" as const }));
       const bladen = pasTemplateToe(t, storeDoel(), projectContext(), taal);
       if (model) for (const b of bladen) if (b.soort === "bbl") genereerBblBladNu(b.id, model);

@@ -10,7 +10,7 @@
  *
  * Puur en zonder imports van waarde: de controlescripts laden dit bestand in Node.
  */
-import type { ModelTabel, TabelEenheid, TabelVeld } from "@ifc-calc/core";
+import type { ModelRij, ModelTabel, TabelEenheid, TabelVeld } from "@ifc-calc/core";
 import type { Doos } from "./aanzichten.ts";
 import type { ModelPeil } from "./modellen.ts";
 
@@ -30,7 +30,8 @@ export type TabelMelding = { soort: "onbekend"; tekst: string } | { soort: "geen
 export interface TabelUitkomst {
   titel: string;
   koppen: { tekst: string; getal: boolean }[];
-  rijen: { cellen: string[]; oordelen: boolean[] }[];
+  /** Per toets het oordeel; null als de grens niet rekende. */
+  rijen: { cellen: string[]; oordelen: (boolean | null)[] }[];
   /** De somrij, even lang als de koppen; leeg zonder `totaal`. */
   totaal: string[];
   meldingen: TabelMelding[];
@@ -43,6 +44,7 @@ export interface TabelWoorden {
   oordeel: string;
   voldoet: string;
   voldoetNiet: string;
+  nietGetoetst: string;
   totaal: string;
   /** Een getal met dit aantal decimalen. */
   getal: (n: number, decimalen: number) => string;
@@ -67,6 +69,15 @@ export function veldWaarde(b: TabelBron, veld: TabelVeld): string | number | nul
     case "bovenkant": return d.max[2];
     case "peil": return null;
   }
+}
+
+/** Een rij voor de rekenkern (`EvalOpties.model`): dezelfde maten als in de tabel. `soort`: de IFC-klasse zonder haar varianten. */
+export function alsModelRij(b: TabelBron, soort: string): ModelRij {
+  const maat = (veld: TabelVeld) => veldWaarde(b, veld) as number;
+  return {
+    naam: b.naam, bouwlaag: b.bouwlaag, klasse: b.klasse, soort,
+    oppervlakte: b.oppervlakte, hoogte: maat("hoogte"), breedte: maat("breedte"), lengte: maat("lengte"), onderkant: maat("onderkant"), bovenkant: maat("bovenkant"),
+  };
 }
 
 const standaardEenheid = (veld: TabelVeld): TabelEenheid => (veld === "oppervlakte" ? "m²" : "m");
@@ -111,12 +122,13 @@ export function maakTabel(def: ModelTabel, bronnen: readonly TabelBron[], peilen
   }
   for (const r of rijen) {
     const cellen = kolommen.map((k) => cel(r.waarde(k.veld), k.eenheid ?? standaardEenheid(k.veld)));
-    const oordelen: boolean[] = [];
+    const oordelen: (boolean | null)[] = [];
     for (const t of def.toetsen) {
       const waarde = r.waarde(t.veld);
-      const goed = typeof waarde === "number" && vergelijk(waarde, t.op, t.grens);
+      // Een grens die een uitdrukking van het blad is en niet rekende: niet getoetst.
+      const goed = t.grens === null ? null : typeof waarde === "number" && vergelijk(waarde, t.op, t.grens);
       oordelen.push(goed);
-      cellen.push(`${TEKEN[t.op]} ${t.tekst}`, goed ? w.voldoet : w.voldoetNiet);
+      cellen.push(`${TEKEN[t.op]} ${t.tekst}`, goed === null ? w.nietGetoetst : goed ? w.voldoet : w.voldoetNiet);
     }
     uit.rijen.push({ cellen, oordelen });
   }
@@ -150,7 +162,7 @@ export function tabelHtml(t: TabelUitkomst): string {
   const rijen = t.rijen.map((r) => `<tr>${r.cellen.map((c, i) => {
     // De cel met het oordeel krijgt zijn kleur.
     const nr = i >= eerste && (i - eerste) % 2 === 1 ? (i - eerste - 1) / 2 : -1;
-    const oordeel = nr >= 0 ? ` class="calc-modeltabel-${r.oordelen[nr] ? "goed" : "fout"}"` : klasse(i);
+    const oordeel = nr >= 0 ? (r.oordelen[nr] === null ? "" : ` class="calc-modeltabel-${r.oordelen[nr] ? "goed" : "fout"}"`) : klasse(i);
     return `<td${oordeel}>${veilig(c)}</td>`;
   }).join("")}</tr>`).join("");
   const som = t.totaal.length ? `<tr class="som">${t.totaal.map((c, i) => `<td${klasse(i)}>${veilig(c)}</td>`).join("")}</tr>` : "";

@@ -50,8 +50,8 @@ export {
   type AanzichtRegel, type AanzichtDefinitie, type AanzichtSnede, type AanzichtFilter, type AanzichtKant, type AanzichtSoortWoord, type AanzichtWeergave, type AanzichtMaat,
 } from './aanzichtBlok.js';
 export {
-  MODELTABEL_RE, MODELTABEL_VERVOLG_RE, TEKSTVELDEN, leesModelTabel, modelTabelHtml,
-  type ModelTabel, type TabelVeld, type TabelEenheid, type TabelVergelijking,
+  MODELTABEL_RE, MODELTABEL_VERVOLG_RE, TEKSTVELDEN, leesModelTabel, modelTabelHtml, rekenModelTabel, tabelRijen, vergelijkMaat, veldEenheid,
+  type ModelTabel, type TabelVeld, type TabelEenheid, type TabelVergelijking, type ModelRij, type ModelGegevens, type TabelRij, type ModelTabelUitkomst,
 } from './modelTabelBlok.js';
 export {
   BEELD_RE, BEELD_BREEDTE, BLAD_BEELD_BRONNEN, BLAD_BEELD_MAX_AANTAL, BLAD_BEELD_MAX_BYTES, BLAD_BEELD_MIMES, BLAD_BEELD_NAAM,
