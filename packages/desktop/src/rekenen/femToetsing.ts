@@ -24,6 +24,7 @@ import { useSyncExternalStore } from "react";
 import i18next from "i18next";
 import {
   alsAntwoord,
+  isGeoTool,
   femBewaar,
   femVerzoekArgumenten,
   kernAanroepen,
@@ -34,6 +35,7 @@ import {
   type VastgelegdeToets,
 } from "@ifc-calc/core";
 import { femStudioAanroep, femStudioStatus, femStudioTools, FemFout } from "./femStudio";
+import { geoStudioAanroep } from "./geoStudio";
 import {
   abonneerToetsingen,
   HEEFT_FEM_BLOK,
@@ -127,13 +129,15 @@ export function vraagToetsingen(verzoeken: readonly ToetsVerzoek[]): Promise<voi
         // argumenten, en het wordt met het antwoord compact bewaard, raster en al.
         // Een @kern-blok met een reeks doet zijn aanroepen na elkaar (kernBlok.ts); de
         // antwoorden gaan samen onder de ene hash van het blok.
-        const ruw = v.bewaar ? await femStudioAanroep(v.tool, femVerzoekArgumenten(v)) : await kernAanroepen(v, femStudioAanroep);
+        // Een tool van Open Geotechniek Studio (`studio_…`) gaat naar die app (geoStudio.ts).
+        const geo = isGeoTool(v.tool);
+        const ruw = v.bewaar ? await femStudioAanroep(v.tool, femVerzoekArgumenten(v)) : await kernAanroepen(v, geo ? geoStudioAanroep : femStudioAanroep);
         const vast: VastgelegdeToets = {
           tool: v.tool,
           verzoek: (v.bewaar as unknown as Record<string, unknown> | undefined) ?? kernVerzoekBewaard(v),
           uitkomst: v.bewaar ? femBewaar(v.bewaar, ruw) : ruw,
           datum: new Date().toISOString(),
-          herkomst: herkomstVoor(await femNu(), v.tool),
+          herkomst: geo ? {} : herkomstVoor(await femNu(), v.tool),
         };
         zetToetsAntwoord(v.hash, alsAntwoord(vast), vast);
       } catch (e) {

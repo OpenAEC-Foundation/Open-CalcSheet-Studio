@@ -1,0 +1,40 @@
+/* Het venster Kosten: het recept van een @kosten-blok als tabel die je invult. */
+.kv { display: flex; flex-direction: column; gap: 10px; padding: 10px 14px; }
+.kv-naam { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 8px; }
+.kv-naam span { color: var(--theme-text-muted); }
+.kv input,
+.kv select { font: inherit; padding: 4px 6px; border: 1px solid var(--theme-border); border-radius: 3px; background: var(--theme-surface); color: var(--theme-text); min-width: 0; }
+.kv input:focus-visible,
+.kv select:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: -1px; }
+.kv-uitleg { margin: 0; color: var(--theme-text-muted); line-height: 1.45; }
+.kv-tabel { border-collapse: collapse; width: 100%; }
+.kv-tabel th { text-align: left; font-weight: 600; padding: 4px 6px; border-bottom: 2px solid var(--theme-border); white-space: nowrap; }
+.kv-tabel td { padding: 3px 4px; border-bottom: 1px solid var(--theme-border); vertical-align: middle; }
+.kv-tabel td input,
+.kv-tabel td > select { width: 100%; box-sizing: border-box; }
+.kv-tabel th:nth-child(1) { width: 26%; }
+.kv-tabel th:nth-child(2) { width: 26%; }
+.kv-tabel th:nth-child(3) { width: 9%; }
+.kv-tabel th:nth-child(4) { width: 11%; }
+.kv-tabel th:nth-child(5) { width: 12%; }
+.kv-tabel .getal { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kv-formule { display: flex; gap: 4px; }
+.kv-formule input { flex: 1; font-family: var(--oa-font-mono, ui-monospace, Consolas, monospace); }
+.kv-formule select { flex: none; width: 38px; padding: 4px 2px; text-align: center; }
+.kv-tabel input[data-kv="prijs"],
+.kv-tabel input[data-kv="eenheid"] { font-family: var(--oa-font-mono, ui-monospace, Consolas, monospace); }
+.kv-vast { color: var(--theme-text-muted); padding: 0 6px; }
+.kv-niet-af td:first-child { box-shadow: inset 3px 0 0 var(--oa-warning, #b45309); }
+.kv-knoppen { white-space: nowrap; text-align: right; }
+.kv-knoppen .var-knop { padding: 2px 6px; }
+.kv-leeg { color: var(--theme-text-muted); padding: 14px 6px; text-align: center; }
+.kv-fout { margin: 0; color: var(--oa-danger, #b91c1c); }
+.kv-balk { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.kv-ruimte { flex: 1; }
+.kv-recept-naam { display: inline-flex; gap: 6px; align-items: center; }
+.kv-balk select[data-kv="recept-weg"] { width: 38px; padding: 4px 2px; }
+.kv-totaal { margin-right: auto; font-variant-numeric: tabular-nums; }
+.kv-totaal strong { font-size: 1.1em; margin-left: 6px; }
+
+/* In de uitwerking is het blok één regel: het bedrag en de knop. De tabel staat in het venster en op papier. */
+.calc-preview .calc-kosten:not(.calc-kosten-fout) .calc-kosten-tabel { display: none; }

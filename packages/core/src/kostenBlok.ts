@@ -407,12 +407,12 @@ export function bouwKosten(node: KostenNode, r: KostenRekenaar): EvaluatedKosten
 
 const WOORDEN = {
   nl: {
-    blok: 'Kosten', post: 'Post', hoeveelheid: 'Hoeveelheid', eenheid: 'Eenheid', prijs: 'Prijs', bedrag: 'Bedrag', totaal: 'Totaal',
+    blok: 'Kosten', post: 'Post', hoeveelheid: 'Hoeveelheid', eenheid: 'Eenheid', prijs: 'Prijs', bedrag: 'Bedrag', totaal: 'Totaal', open: 'Kosten openen',
     nietGerekend: 'NIET GEREKEND',
     soort: { materiaal: 'materiaal', arbeid: 'arbeid', materieel: 'materieel', onderaannemer: 'onderaannemer', stelpost: 'stelpost' },
   },
   en: {
-    blok: 'Costs', post: 'Item', hoeveelheid: 'Quantity', eenheid: 'Unit', prijs: 'Price', bedrag: 'Amount', totaal: 'Total',
+    blok: 'Costs', post: 'Item', hoeveelheid: 'Quantity', eenheid: 'Unit', prijs: 'Price', bedrag: 'Amount', totaal: 'Total', open: 'Open costs',
     nietGerekend: 'NOT CALCULATED',
     soort: { materiaal: 'material', arbeid: 'labour', materieel: 'equipment', onderaannemer: 'subcontractor', stelpost: 'provisional sum' },
   },
@@ -445,9 +445,11 @@ export function renderKosten(node: EvaluatedKosten): string {
   const symbool = SYMBOOL_RE.test(node.symbool) ? naamHtml(inScope(node.symbool)) : esc(node.symbool);
   const kop = `<p class="calc-kosten-kop"><strong>${node.naam ? esc(node.naam) : symbool || esc(w.blok)}</strong>${node.naam && symbool ? ` — ${symbool}` : ''}</p>`;
   const merk = ` data-kosten="${esc(node.symbool)}"`;
+  // Op het scherm is het blok één regel met het totaal en een knop: die opent het venster met het recept (KostenVenster.tsx).
+  const knop = SYMBOOL_RE.test(node.symbool) ? `<button type="button" class="calc-kosten-open alleen-scherm" data-kosten-open="${esc(node.symbool)}">${esc(w.open)}</button>` : '';
   if (node.status !== 'klaar' || !node.totaal) {
     const tekst = `${w.nietGerekend}${node.melding ? `: ${node.melding}` : ''}`;
-    return `<div class="calc-kosten calc-kosten-fout"${merk}>${kop}<p class="calc-kosten-melding">${esc(tekst)}</p></div>`;
+    return `<div class="calc-kosten calc-kosten-fout"${merk}>${kop}<p class="calc-kosten-melding">${esc(tekst)}</p>${knop ? `<p class="alleen-scherm">${knop}</p>` : ''}</div>`;
   }
   const rijen = node.rijen.map((rij) => {
     const soort = rij.soort === 'materiaal' ? '' : ` <span class="calc-kosten-soort">${esc(w.soort[rij.soort])}</span>`;
@@ -456,7 +458,8 @@ export function renderKosten(node: EvaluatedKosten): string {
       + `<td class="getal">${waarde(rij.prijsTekst)}</td><td class="getal" title="${esc(rij.naam)}">${waarde(rij.bedragTekst)}</td></tr>`;
   });
   const som = `<tr class="som"><td colspan="3"></td><td class="getal">${esc(w.totaal)}</td><td class="getal" title="${esc(node.totaal.naam)}">${waarde(node.totaal.tekst)}</td></tr>`;
-  return `<div class="calc-kosten"${merk}>${kop}<table class="calc-kosten-tabel">`
+  const regel = knop ? `<p class="calc-kosten-regel alleen-scherm"><span class="calc-kosten-som">€ ${waarde(node.totaal.tekst)}</span>${knop}</p>` : '';
+  return `<div class="calc-kosten"${merk}>${kop}${regel}<table class="calc-kosten-tabel">`
     + `<thead><tr><th>${esc(w.post)}</th><th class="getal">${esc(w.hoeveelheid)}</th><th>${esc(w.eenheid)}</th><th class="getal">${esc(w.prijs)} [€]</th><th class="getal">${esc(w.bedrag)} [€]</th></tr></thead>`
     + `<tbody>${rijen.join('')}</tbody><tfoot>${som}</tfoot></table></div>`;
 }
@@ -475,4 +478,8 @@ export const KOSTEN_CSS = `
 /* Het totaal staat onder het raster, zonder lijnen. */
 .calc-kosten-tabel tr.som td { border: none; font-weight: 600; }
 .calc-kosten-fout .calc-kosten-melding { color: #dc2626; font-weight: 600; }
+.calc-kosten-regel { display: flex; align-items: center; gap: 12px; margin: 2px 0 6px; }
+.calc-kosten-som { font-weight: 600; font-variant-numeric: tabular-nums; font-size: 1.1em; }
+.calc-kosten-open { font: inherit; padding: 3px 12px; border: 1px solid #b45309; border-radius: 4px; background: #d97706; color: #fff; cursor: pointer; }
+.calc-kosten-open:hover { background: #b45309; }
 `;

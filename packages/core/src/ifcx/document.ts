@@ -36,7 +36,7 @@ import type { IfcxBestand, IfcxKnoop, IfcxSchema } from './typen.js';
 import { afgeleideProjectId, isUuid, leesProjectId, padVanElement, uuidVan } from './identiteit.js';
 import { ATTR, IFCX_VERSIE, OCSS_SCHEMAS, beschrijfWaarde, ifcKlasse, importsVoor, isGeimporteerd } from './namespace.js';
 import { herken, type ElementSoort, type HerkendElement, type Herkenning } from './herkenning.js';
-import { leesFiguren, leesUitkomst, type UitkomstStatus } from './uitkomst.js';
+import { leesFiguren, leesKosten, leesUitkomst, type UitkomstStatus } from './uitkomst.js';
 
 const APP_NAAM = 'Open CalcSheet Studio';
 const PDF_SOORT = 'pdf';
@@ -485,6 +485,34 @@ export function bouwProjectIfcx(invoer: IfcxProjectInvoer, opties: IfcGeneration
           [ATTR.figuur]: figuur,
         },
       });
+    }
+
+    // Kosten: elk `@kosten`-blok als begroting (IfcCostSchedule) met een post per regel (IfcCostItem).
+    // Afgeleid, zoals de uitkomst: de app rekent bij het openen opnieuw uit de rekentekst.
+    for (const kosten of leesKosten(blad.nodes)) {
+      const kostenPad = uuidVan(`${pad}/kosten/${kosten.symbool}`);
+      const postKinderen: Record<string, string> = {};
+      const postNamen = new Set<string>();
+      for (const post of kosten.posten) {
+        const postPad = uuidVan(`${pad}/kosten/${kosten.symbool}/${post.volgnummer}`);
+        postKinderen[kindNaam(`Post_${post.volgnummer}`, postNamen)] = postPad;
+        const { omschrijving, ...waarde } = post;
+        bladKnopen.push({
+          path: postPad,
+          attributes: { [ATTR.klasse]: ifcKlasse('IfcCostItem'), [ATTR.naam]: omschrijving, [ATTR.kostenpost]: waarde },
+        });
+      }
+      figuurKinderen[kindNaam(`Kosten_${kosten.symbool}`, figuurNamen)] = kostenPad;
+      const begroting: IfcxKnoop = {
+        path: kostenPad,
+        attributes: {
+          [ATTR.klasse]: ifcKlasse('IfcCostSchedule'),
+          [ATTR.naam]: kosten.naam,
+          [ATTR.kosten]: { symbool: kosten.symbool, totaal: kosten.totaal, valuta: 'EUR', ...kosten.perSoort },
+        },
+      };
+      if (Object.keys(postKinderen).length > 0) begroting.children = postKinderen;
+      bladKnopen.push(begroting);
     }
 
     const knoop: IfcxKnoop = { path: pad, attributes };

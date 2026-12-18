@@ -773,8 +773,28 @@ K_vloer = K*A_vloer
 - **Controle:** past een hoeveelheid niet bij de eenheid van de post, is een naam
   onbekend of is de prijs geen getal, dan staat het blok als NIET GEREKEND met het
   regelnummer en de reden, en bestaan de uitkomsten niet.
-- **Op het blad:** een tabel met per post de omschrijving, de hoeveelheid, de eenheid, de
-  prijs en het bedrag, en eronder het totaal. De tabel staat ook op papier.
+- **Op het blad:** op het scherm één regel met het bedrag en de knop **Kosten openen**. Op
+  papier een tabel met per post de omschrijving, de hoeveelheid, de eenheid, de prijs en het
+  bedrag, en eronder het totaal.
+- **Het venster Kosten:** de knop opent het recept van het blok als tabel die je invult
+  (`components/calc/KostenVenster.tsx`). Per post de omschrijving, de hoeveelheid, de
+  eenheid, de prijs en de kostensoort. De hoeveelheid en de prijs zijn uitdrukkingen: met ƒ
+  zet je een invoerveld of een uitkomst van het blad in de hoeveelheid, of je typt zelf een
+  formule. **＋ Post** voegt een regel toe, **＋ Artikel uit prijslijst** een artikel van het
+  project. Elke wijziging gaat als gewone rekentekst naar het blad
+  (`store/kostenRecept.ts`, `zetKostenBlok`): het blad rekent mee, ongedaan maken werkt,
+  en de rest van de bladtekst blijft letter voor letter staan. Een post die nog niet af
+  is, staat alleen in het venster. Het bedrag per post en het totaal komen uit het blad.
+- **Een recept bewaren:** **Bewaren als recept…** bewaart de posten onder een naam op deze
+  computer; **Recept laden…** zet ze in het blok van een ander blad of project. De
+  formules rekenen met de namen van het blad waar het recept in komt: heet iets daar
+  anders, pas de formule dan aan.
+- **In het model:** elk blok dat rekent staat in het IFCX-document van het project als
+  begroting (`IfcCostSchedule`, attribuut `ocss::kosten`: het totaal in euro en het bedrag
+  per kostensoort) onder zijn blad, met een post per regel (`IfcCostItem`, attribuut
+  `ocss::kostenpost`: de hoeveelheid, de eenheid, de prijs, het bedrag en de naam uit het
+  blad). Afgeleid, zoals de uitkomst: bij het openen rekent de app opnieuw uit de tekst.
+  De controle: `scripts/check-kosten-venster.mjs`.
 - **In de modules:** de tweepaalspoer, de poer op drie of vier palen, de vloer op palen
   en de balklaag hebben een sectie Kosten met zo een blok. De hoeveelheden komen uit de
   invoer van het blad, de prijzen zijn invoervelden (`P_bet`, `P_wap`, `P_bek`, `P_paal`) met een
@@ -797,7 +817,7 @@ K_vloer = K*A_vloer
   `"Werkvloer"; l_poer*b_poer; m^2; 12`. Het blad rekent hem mee in `K`. Een blad uit een
   module blijft van die module, met zijn beeld en zijn invoer; het heet dan aangepast, en
   Bladen bijwerken slaat het standaard over, omdat bijwerken de eigen regel zou wegvagen.
-  Een knop die een post toevoegt zonder de code te openen, is er nog niet.
+  Zonder de code te openen gaat dat met **＋ Post** in het venster Kosten.
 - **Nog niet:** opslagen en btw, prijzen uit een prijsbibliotheek, en een recept dat
   meer bladen delen.
 - **Waar:** `packages/core/src/kostenBlok.ts`; `leesKostenBlok` en `schrijfKostenBlok`

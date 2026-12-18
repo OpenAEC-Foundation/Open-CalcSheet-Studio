@@ -7,6 +7,11 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Open Geotechniek Studio: een rekenblad leest een paalberekening uit de Geotechniek Studio die open staat. In de bedrijfsvloer op palen kies je bij Paaldraagvermogen *uit Open Geotechniek Studio*: `R_cd` is dan het netto draagvermogen uit de paalberekening daar, met het paalpuntniveau en de veerstijfheid erbij. Het antwoord wordt bij het blad bewaard; met **Opnieuw ophalen** haal je de stand van nu. In een eigen blad gaat het met `@kern naam = studio_get_calculation`. Een blad kan in Geotechniek Studio alleen lezen. Zie [geotechniek.md](geotechniek.md).
+
+- Kosten: een blad toont zijn kosten als één regel met het bedrag en de knop **Kosten openen**. Die opent het venster Kosten met het recept: per post een omschrijving, een hoeveelheid, een eenheid, een prijs en de kostensoort. De hoeveelheid is een formule met de namen van het blad; met ƒ kies je een invoerveld of een uitkomst. Je voegt posten toe, ook uit de prijslijst van het project, en het blad rekent direct mee. Een recept bewaar je onder een naam en laad je in een ander blad of project. Op papier staat de tabel met de posten, zoals voorheen.
+- IFC: elk kostenblok staat in het model van het project als begroting (IfcCostSchedule) met een kostenpost per regel (IfcCostItem): de hoeveelheid, de eenheid, de prijs en het bedrag.
+
 ## v2026.51.0 — 2026-12-18
 
 - Voorgespannen prefab betonpaal: een begroting in een nieuwe sectie Kosten, per paal. De paal met een prijs per meter bij de schacht (220, 250 of 290), het heien per meter en het snellen van de paalkop. De prijzen zijn voorbeelden die je vervangt door die van het werk. Het totaal `K` is te kiezen als doel bij Varianten: de goedkoopste paal die voldoet.

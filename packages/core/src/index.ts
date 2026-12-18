@@ -14,7 +14,7 @@ export { render, defaultStyles, type RenderOpties } from './renderer.js';
 export { metDecimaalKomma, taalMetKomma } from './decimaalteken.js';
 export {
   TOETS_START_RE, leesToetsBlok, naarSchema, canoniek, toetsHash, leesAntwoord, bouwToets, renderToets,
-  eenheidVanVeld, toetsToolToegestaan, TOETS_UITGESLOTEN, schemaHash, alsAntwoord, leesVastgelegdeToetsingen, type ToetsRekenaar,
+  eenheidVanVeld, toetsToolToegestaan, TOETS_UITGESLOTEN, GEO_TOOLS, isGeoTool, schemaHash, alsAntwoord, leesVastgelegdeToetsingen, type ToetsRekenaar,
 } from './toetsBlok.js';
 export { FEM_START_RE, FEM_TOOL, FEM_ENGELS, leesFemBlok, bouwFem, renderFem, femVerzoekArgumenten, femBewaar, type FemRekenaar } from './femBlok.js';
 export { KERN_START_RE, leesKernBlok, bouwKern, renderKern, naarKernSchema, kernAanroepen, kernVerzoekBewaard, type KernRekenaar } from './kernBlok.js';

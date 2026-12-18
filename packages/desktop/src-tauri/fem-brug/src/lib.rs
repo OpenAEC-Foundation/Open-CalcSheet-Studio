@@ -205,7 +205,14 @@ pub struct Proces {
 impl Proces {
     /// Start de server en doet `initialize`.
     pub fn start(pad: &Path) -> Result<Self, String> {
+        Self::start_met(pad, &[])
+    }
+
+    /// Als `start`, met argumenten voor het programma: een app die zijn server achter een
+    /// vlag heeft (`geo_studio.rs`).
+    pub fn start_met(pad: &Path, argumenten: &[&str]) -> Result<Self, String> {
         let mut opdracht = Command::new(pad);
+        opdracht.args(argumenten);
         opdracht.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
         #[cfg(windows)]
         {

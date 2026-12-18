@@ -19,6 +19,7 @@
 
 mod erpnext;
 mod fem_studio;
+mod geo_studio;
 mod jupyter_omgeving;
 mod mcp_bridge;
 mod bladwijzers;
@@ -259,6 +260,7 @@ pub fn run() {
             fem_studio::fem_studio_tools,
             fem_studio::fem_studio_aanroep,
             fem_studio::fem_studio_beelden,
+            geo_studio::geo_studio_aanroep,
         ])
         .build(context)
         .expect("error while building tauri application")

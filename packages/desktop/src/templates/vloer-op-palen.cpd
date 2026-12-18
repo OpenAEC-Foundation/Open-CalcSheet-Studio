@@ -1559,7 +1559,38 @@ paal_s = 0
 paal_a = 0
 #show
 #end if
+@select rcd_bron "Paaldraagvermogen"
+  invullen, uit het paalfunderingsadvies = 0
+  uit Open Geotechniek Studio = 1
+@end
+#if rcd_bron ≡ 1
+@kern geo = studio_get_calculation
+  // de paalberekening die in Open Geotechniek Studio open staat; een naam of een id mag ook
+  id = "actief"
+@end
+#hide
+'Is de berekening opgehaald? Zonder antwoord bestaat geo.result.summary.xi3 niet en is ger_geo geen 1.
+ger_geo = bool(geo.result.summary.xi3 > 0)
+#show
+#else
+#hide
+ger_geo = 0
+#show
+#end if
+#if ger_geo ≡ 1
+R_cd = geo.result.summary.rcNetD*kN', paaldraagvermogen, rekenwaarde R<sub>c;d</sub><span class="alleen-scherm">: het netto draagvermogen uit Open Geotechniek Studio, na aftrek van de negatieve kleef</span><span class="kolom-2"></span>'
+z_punt = geo.instance.input.pileToeNap*m', paalpuntniveau, NAP<span class="alleen-scherm">: uit de paalberekening</span><span class="kolom-2"></span>'
+k_geo = geo.result.spring.kSlsKnPerM*kN/m to MN/m', veerstijfheid van de paal bij de gebruiksbelasting<span class="alleen-scherm">: uit de paalberekening, ter vergelijking met de veer per paal van het rekenmodel</span><span class="kolom-2"></span>'
+#if R_cd ≤ 0 kN
+'<span style="color:#b91c1c">De paalberekening in Open Geotechniek Studio geeft geen netto draagvermogen: de negatieve kleef is groter dan wat de paal draagt. Kies daar een dieper paalpuntniveau of een grotere paal.</span>
+UC_geo = 99', geen netto draagvermogen: de paal voldoet niet<span class="kolom-2"></span>'
+#end if
+#else
+#if rcd_bron ≡ 1
+'<span class="alleen-scherm"><i>Het draagvermogen is nog niet opgehaald uit Open Geotechniek Studio: open daar het project met de paalberekening. Tot dan rekent het blad met de ingevulde waarde.</i></span>
+#end if
 R_cd = ?{1200}*(kN)', paaldraagvermogen, rekenwaarde R<sub>c;d</sub> (uit het paalfunderingsadvies)<span class="kolom-2"></span>'
+#end if
 #hide
 'Wat een prefab schacht als constructie-element draagt (indicatief, per maat); de kleinste die de reactie draagt.
 R_sch(b) = if(b ≤ 220; 550; if(b ≤ 250; 750; if(b ≤ 290; 1000; if(b ≤ 320; 1250; if(b ≤ 350; 1500; if(b ≤ 400; 1950; 2500))))))*kN

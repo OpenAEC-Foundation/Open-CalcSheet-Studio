@@ -1,5 +1,5 @@
 import { math } from './eenheden.js';
-import { eenheidVanVeld, toetsHash, toetsToolToegestaan } from './toetsBlok.js';
+import { eenheidVanVeld, isGeoTool, toetsHash, toetsToolToegestaan } from './toetsBlok.js';
 import type { EvaluatedKern, KernNode, KernPadDeel, KernRegel, ToetsAntwoord, ToetsVerzoek } from './types.js';
 
 /**
@@ -62,7 +62,7 @@ const MAX_RONDES = 10000;
 export function leesKernBlok(naam: string, tool: string, bron: string[], normaliseer: (expr: string) => string): Omit<KernNode, 'type'> {
   const fouten: string[] = [];
   const meld = (nr: number, tekst: string) => fouten.push(`regel ${nr}: ${tekst}`);
-  if (!toetsToolToegestaan(tool)) fouten.push(`de tool "${tool}" van FEM Studio is in een rekenblad niet toegestaan`);
+  if (!toetsToolToegestaan(tool)) fouten.push(`de tool "${tool}" van ${isGeoTool(tool) ? 'Open Geotechniek Studio' : 'FEM Studio'} is in een rekenblad niet toegestaan`);
   let per: KernNode['per'];
   let i = 0;
 
@@ -493,7 +493,7 @@ export function bouwKern(node: KernNode, r: KernRekenaar): EvaluatedKern {
 
   const antwoord = r.opties.toetsingen?.[hash];
   if (!antwoord) {
-    if (!vragen) return { ...basis, hash, status: 'niet-gerekend', melding: WOORDEN[taal].geenAntwoord, ...telling };
+    if (!vragen) return { ...basis, hash, status: 'niet-gerekend', melding: isGeoTool(node.tool) ? WOORDEN[taal].geo.geenAntwoord : WOORDEN[taal].geenAntwoord, ...telling };
     const verzoek: ToetsVerzoek = node.per
       ? { hash, tool: node.tool, argumenten: {}, reeks: aanroepen.map((a) => (a ? a.argumenten : null)) }
       : { hash, tool: node.tool, argumenten: eerste!.argumenten };
@@ -522,8 +522,11 @@ export function bouwKern(node: KernNode, r: KernRekenaar): EvaluatedKern {
     uitkomstNamen(antwoord.uitkomst, node.naam, namen);
   }
   if (namen.size > MAX_UITKOMSTEN) return mis(`het antwoord heeft meer dan ${MAX_UITKOMSTEN} uitkomsten`);
-  const verouderd = vragen ? verouderdVan(antwoord, node.tool, r.opties.fem) : undefined;
-  const opnieuw = vragen && (!!verouderd || !!antwoord.waarschuwing);
+  // Een antwoord van Geotechniek Studio is een momentopname van de berekening daar: de versie van FEM
+  // Studio zegt er niets over, en ophalen mag altijd opnieuw.
+  const geo = isGeoTool(node.tool);
+  const verouderd = vragen && !geo ? verouderdVan(antwoord, node.tool, r.opties.fem) : undefined;
+  const opnieuw = vragen && (geo || !!verouderd || !!antwoord.waarschuwing);
   return { ...basis, hash, status: 'klaar', ...telling, ...zet(namen), ...herkomst, ...(verouderd ? { verouderd } : {}), ...(opnieuw ? { opnieuw } : {}) };
 }
 
@@ -576,6 +579,11 @@ const WOORDEN = {
     details: 'Invoer en uitkomst', invoer: 'Invoer van de eerste aanroep', uitkomst: 'Uitkomst', meer: (n: number) => `… en nog ${n}`,
     verouderdVersie: (oud: string, nu: string) => `Gerekend met versie ${oud}; deze CalcSheet heeft FEM Studio ${nu}.`,
     verouderdSchema: (tool: string) => `Het schema van ${tool} is veranderd sinds deze berekening.`,
+    geo: {
+      kern: 'Berekening', door: 'Open Geotechniek Studio', wacht: 'Wordt opgehaald uit Open Geotechniek Studio…',
+      geenAntwoord: 'er is geen antwoord van Open Geotechniek Studio', nietGerekend: 'NIET OPGEHAALD',
+      opnieuw: 'Opnieuw ophalen', mislukt: 'Opnieuw ophalen lukte niet',
+    },
   },
   en: {
     kern: 'Calculation kernel', door: 'Open FEM Studio', versie: 'version',
@@ -586,6 +594,11 @@ const WOORDEN = {
     details: 'Input and result', invoer: 'Input of the first call', uitkomst: 'Result', meer: (n: number) => `… and ${n} more`,
     verouderdVersie: (oud: string, nu: string) => `Calculated with version ${oud}; this CalcSheet has FEM Studio ${nu}.`,
     verouderdSchema: (tool: string) => `The schema of ${tool} has changed since this calculation.`,
+    geo: {
+      kern: 'Calculation', door: 'Open Geotechniek Studio', wacht: 'Being fetched from Open Geotechniek Studio…',
+      geenAntwoord: 'there is no answer from Open Geotechniek Studio', nietGerekend: 'NOT FETCHED',
+      opnieuw: 'Fetch again', mislukt: 'Fetching again failed',
+    },
   },
 } as const;
 
@@ -606,7 +619,9 @@ function datumTekst(iso: string, taal: string): string {
  */
 export function renderKern(node: EvaluatedKern): string {
   if (node.verborgen) return '';
-  const w = WOORDEN[node.taal === 'en' ? 'en' : 'nl'];
+  const basis = WOORDEN[node.taal === 'en' ? 'en' : 'nl'];
+  // Een blok dat uit Geotechniek Studio leest, noemt dat programma en haalt op in plaats van rekent.
+  const w = isGeoTool(node.tool) ? { ...basis, ...basis.geo } : basis;
   const datum = node.datum ? datumTekst(node.datum, node.taal) : '';
   // Het aantal aanroepen staat achter de kop: op papier is het blok dan één regel.
   const telling = node.status === 'klaar' ? `<span class="calc-kern-telling"> · ${esc(w.telling(node.aanroepen ?? 1, node.overgeslagen ?? 0))}</span>` : '';

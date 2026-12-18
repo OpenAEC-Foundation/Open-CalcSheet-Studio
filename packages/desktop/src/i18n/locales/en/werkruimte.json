@@ -1818,5 +1818,49 @@
     "geenDesktop": "Images from Open FEM Studio are only available in the desktop app.",
     "geenBeeld": "Open FEM Studio returned no image {{naam}}: {{reden}}",
     "geenModel": "The results of the model {{model}} have not been stored; calculate the model first."
+  },
+  "kostenVenster": {
+    "titel": "Costs",
+    "geenBlok": "The block {{symbool}} is no longer in this sheet.",
+    "naam": "Name",
+    "uitleg": "Each item is a quantity times a price. The quantity is a formula with the names of the sheet: pick an input field or a result with ƒ, or type a formula such as h*1 m^2. The sheet recalculates straight away.",
+    "kolom": {
+      "post": "Item",
+      "hoeveelheid": "Quantity",
+      "eenheid": "Unit",
+      "prijs": "Price [€]",
+      "soort": "Type",
+      "bedrag": "Amount [€]"
+    },
+    "omschrijving": "description",
+    "kiesArtikel": "choose an article",
+    "invoegen": "Insert a value from the sheet",
+    "groepInvoer": "Inputs of the sheet",
+    "groepUitkomst": "Results of the sheet",
+    "geenPrijs": "no price",
+    "uitPrijslijst": "from the price list",
+    "soort": {
+      "materiaal": "material",
+      "arbeid": "labour",
+      "materieel": "equipment",
+      "onderaannemer": "subcontractor",
+      "stelpost": "provisional sum"
+    },
+    "omhoog": "Move up",
+    "omlaag": "Move down",
+    "verwijder": "Remove item",
+    "leeg": "No items yet. Add an item or load a recipe.",
+    "nietGerekend": "The sheet does not calculate these items yet: a name is unknown, a unit does not fit the quantity, or the sheet is waiting for its analysis model. The reason is shown in the sheet.",
+    "postErbij": "＋ Item",
+    "artikelErbij": "＋ Article from price list",
+    "geenPrijslijst": "The price list of the project is empty (Project, Price list).",
+    "receptBewaren": "Save as recipe…",
+    "bewaar": "Save",
+    "annuleer": "Cancel",
+    "receptLaden": "Load recipe…",
+    "geenRecepten": "No recipes",
+    "receptWeg": "Remove a saved recipe",
+    "totaal": "Total",
+    "klaar": "Done"
   }
 }

@@ -1864,5 +1864,49 @@
     "geenDesktop": "Open FEM Studio vaizdai prieinami tik darbalaukio programoje.",
     "geenBeeld": "Open FEM Studio negrąžino vaizdo {{naam}}: {{reden}}",
     "geenModel": "Modelio {{model}} rezultatai neišsaugoti; pirmiausia apskaičiuokite modelį."
+  },
+  "kostenVenster": {
+    "titel": "Išlaidos",
+    "geenBlok": "Bloko {{symbool}} šiame lape nebėra.",
+    "naam": "Pavadinimas",
+    "uitleg": "Kiekviena eilutė yra kiekis, padaugintas iš kainos. Kiekis yra formulė su lapo vardais: mygtuku ƒ pasirinkite įvesties lauką arba rezultatą, arba įrašykite formulę, pavyzdžiui h*1 m^2. Lapas perskaičiuojamas iš karto.",
+    "kolom": {
+      "post": "Eilutė",
+      "hoeveelheid": "Kiekis",
+      "eenheid": "Vienetas",
+      "prijs": "Kaina [€]",
+      "soort": "Rūšis",
+      "bedrag": "Suma [€]"
+    },
+    "omschrijving": "aprašymas",
+    "kiesArtikel": "pasirinkite prekę",
+    "invoegen": "Įterpti reikšmę iš lapo",
+    "groepInvoer": "Lapo įvestis",
+    "groepUitkomst": "Lapo rezultatai",
+    "geenPrijs": "nėra kainos",
+    "uitPrijslijst": "iš kainoraščio",
+    "soort": {
+      "materiaal": "medžiagos",
+      "arbeid": "darbas",
+      "materieel": "įranga",
+      "onderaannemer": "subrangovas",
+      "stelpost": "numatoma suma"
+    },
+    "omhoog": "Aukštyn",
+    "omlaag": "Žemyn",
+    "verwijder": "Pašalinti eilutę",
+    "leeg": "Eilučių dar nėra. Pridėkite eilutę arba įkelkite receptą.",
+    "nietGerekend": "Lapas šių eilučių dar neskaičiuoja: nežinomas vardas, vienetas netinka kiekiui arba lapas laukia skaičiavimo modelio. Priežastis nurodyta lape.",
+    "postErbij": "＋ Eilutė",
+    "artikelErbij": "＋ Prekė iš kainoraščio",
+    "geenPrijslijst": "Projekto kainoraštis tuščias (Projektas, Kainoraštis).",
+    "receptBewaren": "Išsaugoti kaip receptą…",
+    "bewaar": "Išsaugoti",
+    "annuleer": "Atšaukti",
+    "receptLaden": "Įkelti receptą…",
+    "geenRecepten": "Receptų nėra",
+    "receptWeg": "Pašalinti išsaugotą receptą",
+    "totaal": "Iš viso",
+    "klaar": "Baigta"
   }
 }

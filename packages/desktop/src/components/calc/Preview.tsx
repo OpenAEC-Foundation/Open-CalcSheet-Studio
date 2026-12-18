@@ -21,6 +21,7 @@ import { klikOpNode, useNodesInvullen } from "../../modules/nodes";
 import { klikOpInvulplek } from "../../modules/Invulplek";
 import { nummerKoppen, useRapportStijl } from "../rapport/advies/rapportStijl";
 import { klikOpArtikel } from "../../modules/ModuleLaag";
+import KostenVenster, { kostenKnop } from "./KostenVenster";
 import i18next from "i18next";
 
 /** Een klik op een verwijzing met `@bron`: de PDF op die pagina (bronnen.ts). */
@@ -307,6 +308,8 @@ export default function Preview() {
     };
   }, [html, selectValues, setSelectValue]);
 
+  // Het venster met het recept van een `@kosten`-blok (KostenVenster.tsx): het symbool van het blok dat open staat.
+  const [kostenOpen, setKostenOpen] = useState<string | null>(null);
   const { ref: zoomRef, zoom } = useZoom();
   const stijl = useRapportStijl(exemplaar?.id);
   // Het papier is breder dan een smal paneel: dan wordt het kleiner, zodat de tekst te lezen blijft.
@@ -338,9 +341,12 @@ export default function Preview() {
       ) : (
         <div className={`calc-preview-content${stijl ? " adv-voorbeeld" : ""}`}>
           <div className={stijl ? "adv-papier adv-bron print-opmaak" : undefined} style={stijl ? { ...stijl.variabelen, width: `${stijl.breedteMm}mm`, zoom: zoom * pasIn } : undefined}>
-          <div ref={containerRef} className={stijl?.klasse} dangerouslySetInnerHTML={inhoud} onClick={(e) => { if (!klikOpNode(e.target) && !klikOpInvulplek(e.target) && !klikOpArtikel(e.target) && !klikOpBron(e.target) && !klikOpFemBeeldKnop(e.target, exemplaar?.id)) klikOpToetsKnop(e.target); }} />
+          <div ref={containerRef} className={stijl?.klasse} dangerouslySetInnerHTML={inhoud} onClick={(e) => { const kosten = kostenKnop(e.target); if (kosten) { setKostenOpen(kosten); return; } if (!klikOpNode(e.target) && !klikOpInvulplek(e.target) && !klikOpArtikel(e.target) && !klikOpBron(e.target) && !klikOpFemBeeldKnop(e.target, exemplaar?.id)) klikOpToetsKnop(e.target); }} />
           </div>
           <div ref={laagRef} className="calc-iframe-laag" />
+          {kostenOpen && bladId && (
+            <KostenVenster key={`${bladId}:${kostenOpen}`} bladId={bladId} bron={source} symbool={kostenOpen} invoer={doorrekening?.invoer} getallen={doorrekening?.uitkomst?.getallen} onSluit={() => setKostenOpen(null)} />
+          )}
           <NbKeuzesTabel source={source} nb={doorrekening?.uitkomst?.resultaat.nb} />
         </div>
       )}

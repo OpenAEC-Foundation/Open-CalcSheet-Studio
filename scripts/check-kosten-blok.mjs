@@ -177,7 +177,7 @@ deel("De weergave", () => {
   meld(html.includes(">36.25<") && html.includes(">30.38<") && html.includes(">150.06<") && html.includes(">145.00<"), "de bedragen op centen, de prijs ook");
   meld(html.includes("<td>m³</td>") && html.includes("<td>st</td>"), "de eenheid in beeld: m³");
   meld(html.includes('Vlechten <span class="calc-kosten-soort">arbeid</span>') && !html.includes(">materiaal<"), "de kostensoort staat erbij als het geen materiaal is");
-  meld((html.match(/calc-waarde/g) ?? []).length === 13, "elk getal krijgt op papier het decimaalteken van de taal", String((html.match(/calc-waarde/g) ?? []).length));
+  meld((html.match(/calc-waarde/g) ?? []).length === 14, "elk getal krijgt het decimaalteken van de taal, ook het bedrag op de regel met de knop", String((html.match(/calc-waarde/g) ?? []).length));
   const en = blokHtml(render(reken(`${VOOR}${BLOK}`, { taal: "en" }).nodes));
   meld(["Item", "Quantity", "Unit", "Price [€]", "Amount [€]", "Total", ">labour<"].every((w) => en.includes(w)) && !en.includes("Hoeveelheid"), "Engels");
   const foutHtml = blokHtml(render(reken('@kosten K "Vloer"\n  "Beton"; 1 kg; m^3; 145\n@end').nodes));

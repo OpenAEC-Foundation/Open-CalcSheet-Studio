@@ -1818,5 +1818,49 @@
     "geenDesktop": "Beelden uit Open FEM Studio zijn alleen in de desktop-app beschikbaar.",
     "geenBeeld": "Open FEM Studio gaf geen beeld {{naam}}: {{reden}}",
     "geenModel": "De uitkomsten van het model {{model}} zijn niet vastgelegd; reken het model eerst."
+  },
+  "kostenVenster": {
+    "titel": "Kosten",
+    "geenBlok": "Het blok {{symbool}} staat niet meer in dit blad.",
+    "naam": "Naam",
+    "uitleg": "Elke post is een hoeveelheid maal een prijs. De hoeveelheid is een formule met de namen van het blad: kies met ƒ een invoerveld of een uitkomst, of typ zelf een formule zoals h*1 m^2. Het blad rekent direct mee.",
+    "kolom": {
+      "post": "Post",
+      "hoeveelheid": "Hoeveelheid",
+      "eenheid": "Eenheid",
+      "prijs": "Prijs [€]",
+      "soort": "Soort",
+      "bedrag": "Bedrag [€]"
+    },
+    "omschrijving": "omschrijving",
+    "kiesArtikel": "kies een artikel",
+    "invoegen": "Waarde uit het blad invoegen",
+    "groepInvoer": "Invoer van het blad",
+    "groepUitkomst": "Uitkomsten van het blad",
+    "geenPrijs": "geen prijs",
+    "uitPrijslijst": "uit de prijslijst",
+    "soort": {
+      "materiaal": "materiaal",
+      "arbeid": "arbeid",
+      "materieel": "materieel",
+      "onderaannemer": "onderaannemer",
+      "stelpost": "stelpost"
+    },
+    "omhoog": "Omhoog",
+    "omlaag": "Omlaag",
+    "verwijder": "Post verwijderen",
+    "leeg": "Nog geen posten. Voeg een post toe of laad een recept.",
+    "nietGerekend": "Het blad rekent deze posten nog niet: een naam is onbekend, een eenheid past niet bij de hoeveelheid, of het blad wacht op zijn rekenmodel. De reden staat in het blad.",
+    "postErbij": "＋ Post",
+    "artikelErbij": "＋ Artikel uit prijslijst",
+    "geenPrijslijst": "De prijslijst van het project is leeg (Project, Prijslijst).",
+    "receptBewaren": "Bewaren als recept…",
+    "bewaar": "Bewaren",
+    "annuleer": "Annuleren",
+    "receptLaden": "Recept laden…",
+    "geenRecepten": "Geen recepten",
+    "receptWeg": "Een bewaard recept verwijderen",
+    "totaal": "Totaal",
+    "klaar": "Klaar"
   }
 }

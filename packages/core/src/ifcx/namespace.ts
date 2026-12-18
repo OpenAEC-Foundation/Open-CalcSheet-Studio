@@ -67,6 +67,9 @@ export const ATTR = {
   normpakketten: 'ocss::normpakketten',
   uitkomst: 'ocss::blad::uitkomst',
   figuur: 'ocss::figuur',
+  // Een `@kosten`-blok als begroting (IfcCostSchedule) met zijn posten (IfcCostItem).
+  kosten: 'ocss::kosten',
+  kostenpost: 'ocss::kostenpost',
   element: 'ocss::element',
 } as const;
 
@@ -636,6 +639,30 @@ export const OCSS_SCHEMAS: Record<string, IfcxSchema> = {
         waarde: opt(GETAL),
         voldoet: opt(JANEE),
       })),
+    }),
+  },
+  [ATTR.kosten]: {
+    value: object({
+      symbool: TEKST,
+      totaal: GETAL,
+      valuta: TEKST,
+      materiaal: GETAL,
+      arbeid: GETAL,
+      materieel: GETAL,
+      onderaannemer: GETAL,
+      stelpost: GETAL,
+    }),
+  },
+  [ATTR.kostenpost]: {
+    value: object({
+      volgnummer: GEHEEL,
+      naam: TEKST,
+      soort: keuze('materiaal', 'arbeid', 'materieel', 'onderaannemer', 'stelpost'),
+      hoeveelheid: GETAL,
+      eenheid: TEKST,
+      prijs: GETAL,
+      bedrag: GETAL,
+      artikel: opt(TEKST),
     }),
   },
   [ATTR.figuur]: {
