@@ -36,18 +36,26 @@ export function beginVariabele(veld: Invoerveld, huidig: string | undefined): Op
 
 /**
  * De ontwerpvariabelen waarmee het eerste model van een module begint: de velden waar een
- * constructeur aan draait om de goedkoopste oplossing te vinden. Alleen voor modules met een
- * begroting; een veld dat het blad (nu) niet toont, valt weg. Een eigen blad begint zonder:
- * daar kiest de gebruiker ze zelf. Ook de bedrijfsvloer op palen begint zonder: elke
- * combinatie is daar een berekening door Open FEM Studio, dus het bereik kies je bewust.
+ * constructeur aan draait om de goedkoopste oplossing te vinden. Een naam alleen krijgt het
+ * gewone bereik (beginVariabele); een module kan een eigen bereik of eigen keuzes meegeven.
+ * Een veld dat het blad (nu) niet toont, valt weg. Een eigen blad begint zonder.
+ *
+ * De bedrijfsvloer op palen: de vloerdikte, het raster en de paalmaat, met een smal bereik.
+ * Elke combinatie is daar een berekening door Open FEM Studio; dit zijn er 256.
  */
-const VOORSTEL: Record<string, readonly string[]> = {
+const VOORSTEL: Record<string, readonly (string | OptVariabele)[]> = {
   "balklaag": ["profiel", "hoh", "sterkteklasse"],
   "voorgespannen-heipaal": ["profiel"],
+  "vloer-op-palen": [
+    { veld: "h", van: "200", tot: "350", stap: "50" },
+    { veld: "L_x", van: "3", tot: "3.9", stap: "0.3" },
+    { veld: "L_y", van: "3", tot: "3.9", stap: "0.3" },
+    { veld: "paal", keuzes: ["250", "290", "320", "350"] },
+  ],
 };
 
-/** De velden voor het eerste model: wat al in de tabel varieert, anders het voorstel van de module. */
-export function beginVelden(templateId: string | undefined, gekozen: readonly string[]): readonly string[] {
+/** De variabelen voor het eerste model: wat al in de tabel varieert, anders het voorstel van de module. */
+export function beginVelden(templateId: string | undefined, gekozen: readonly string[]): readonly (string | OptVariabele)[] {
   return gekozen.length ? gekozen : VOORSTEL[templateId ?? ""] ?? [];
 }
 
@@ -56,15 +64,16 @@ export function beginVelden(templateId: string | undefined, gekozen: readonly st
  * een naam met "kost"/"cost"), daarnaast CO₂ als Pareto-doel; de velden die al in de tabel
  * variëren als variabelen; elke deel-UC als randvoorwaarde ≤ 1.
  */
-export function beginModel(velden: readonly Invoerveld[], waarden: Record<string, string>, uitkomsten: readonly string[], gekozen: readonly string[]): OptModel {
+export function beginModel(velden: readonly Invoerveld[], waarden: Record<string, string>, uitkomsten: readonly string[], gekozen: readonly (string | OptVariabele)[]): OptModel {
   const m = leegModel();
   const kosten = uitkomsten.find((u) => u === "K") ?? uitkomsten.find((u) => /kost|cost/i.test(u));
   if (kosten) m.doelen.push({ uitkomst: kosten, richting: "min" });
   const co2 = uitkomsten.find((u) => /co2|co₂|mki|ghg/i.test(u));
   if (co2 && co2 !== kosten) m.doelen.push({ uitkomst: co2, richting: "min" });
-  for (const naam of gekozen) {
+  for (const keuze of gekozen) {
+    const naam = typeof keuze === "string" ? keuze : keuze.veld;
     const veld = velden.find((v) => v.naam === naam);
-    if (veld) m.variabelen.push(beginVariabele(veld, waarden[naam]));
+    if (veld) m.variabelen.push(typeof keuze === "string" ? beginVariabele(veld, waarden[naam]) : { ...keuze });
   }
   for (const u of uitkomsten) if (/^UC_/i.test(u) && u !== "UC_max") m.voorwaarden.push({ uitkomst: u, teken: "<=", grens: 1 });
   return m;

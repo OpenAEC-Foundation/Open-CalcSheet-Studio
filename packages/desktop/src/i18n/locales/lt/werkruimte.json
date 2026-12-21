@@ -2060,7 +2060,13 @@
     "perDoorsnede": "{{aantal}} pjūvyje",
     "besteDoorsnede": "Geriausias šiame pjūvyje",
     "paretoTweeNodig": "Pridėkite antrą tikslą Pareto frontui.",
-    "geenBeeld": "Šiame lape nėra brėžinio."
+    "geenBeeld": "Šiame lape nėra brėžinio.",
+    "zoektVan": "{{klaar}} iš {{totaal}} derinių",
+    "zoektGeldig": "{{aantal}} kol kas tenkina",
+    "zoektNu": "Dabar skaičiuoja",
+    "zoektLaatste": "Paskutinis",
+    "zoektBeste": "Geriausias iki šiol",
+    "zoektNogGeen": "dar nėra tenkinančio derinio"
   },
   "insluiten": {
     "invoer": "Įvestis",

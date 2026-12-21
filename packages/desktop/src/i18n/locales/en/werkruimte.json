@@ -2002,7 +2002,13 @@
     "perDoorsnede": "{{aantal}} per section",
     "besteDoorsnede": "Best in this section",
     "paretoTweeNodig": "Add a second objective for the Pareto front.",
-    "geenBeeld": "This sheet has no drawing."
+    "geenBeeld": "This sheet has no drawing.",
+    "zoektVan": "{{klaar}} of {{totaal}} combinations",
+    "zoektGeldig": "{{aantal}} pass so far",
+    "zoektNu": "Calculating now",
+    "zoektLaatste": "Last",
+    "zoektBeste": "Best so far",
+    "zoektNogGeen": "no combination that passes yet"
   },
   "insluiten": {
     "invoer": "Input",

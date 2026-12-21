@@ -2002,7 +2002,13 @@
     "perDoorsnede": "{{aantal}} per doorsnede",
     "besteDoorsnede": "Beste in deze doorsnede",
     "paretoTweeNodig": "Voeg een tweede doel toe voor het Pareto-front.",
-    "geenBeeld": "Dit blad heeft geen tekening."
+    "geenBeeld": "Dit blad heeft geen tekening.",
+    "zoektVan": "{{klaar}} van {{totaal}} combinaties",
+    "zoektGeldig": "{{aantal}} voldoen tot nu toe",
+    "zoektNu": "Rekent nu",
+    "zoektLaatste": "Laatste",
+    "zoektBeste": "Beste tot nu toe",
+    "zoektNogGeen": "nog geen combinatie die voldoet"
   },
   "insluiten": {
     "invoer": "Invoer",

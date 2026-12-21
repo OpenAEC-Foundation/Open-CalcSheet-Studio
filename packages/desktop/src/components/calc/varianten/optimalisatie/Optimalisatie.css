@@ -281,3 +281,17 @@
 .opt-eerst { color: var(--oa-accent-text); font-weight: 600; margin: 0; }
 /* De askeuzes en het aantal erachter mogen naar een tweede regel: anders valt de tekst buiten het vak. */
 .opt-ruimte-assen { flex-wrap: wrap; }
+
+/* Tijdens het zoeken: wat er nu rekent, de laatste uitkomst en de beste tot nu toe. */
+.opt-zoekt { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: var(--oa-radius-small, 4px);
+  background: color-mix(in oklab, var(--oa-info) 10%, transparent); border: 1px solid color-mix(in oklab, var(--oa-info) 40%, transparent); }
+.opt-zoekt-kop { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.opt-zoekt-blok { padding: 1px 8px; border-radius: var(--oa-radius-full); border: 1px solid var(--oa-border); font-size: 12px; }
+.opt-zoekt-tel { margin-left: auto; color: var(--oa-text-secondary); font-variant-numeric: tabular-nums; }
+.opt-zoekt-balk { height: 4px; border-radius: 2px; background: var(--oa-border-subtle); overflow: hidden; }
+.opt-zoekt-balk > i { display: block; height: 100%; background: var(--oa-accent); transition: width 0.2s; }
+.opt-zoekt-regels { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0; font-size: 13px; }
+.opt-zoekt-regels dt { color: var(--oa-text-secondary); }
+.opt-zoekt-regels dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.opt-zoekt .opt-goed { color: var(--oa-success); font-weight: 600; }
+.opt-zoekt .opt-fout { color: var(--oa-error); font-weight: 600; }

@@ -357,6 +357,18 @@ export interface OptStand {
   blok: number;
   berekeningen: number;
   beste: number | null;
+  /** De soort van het zoekblok dat loopt. */
+  soort?: OptBlok["soort"];
+  /** De grootte van de zoekruimte: bij een rooster het aantal dat er komt. */
+  ruimte?: number;
+  /** De combinatie die nu doorgerekend wordt; weg zodra haar uitkomst er is. */
+  nu?: Record<string, string>;
+  /** De laatste combinatie met een uitkomst. */
+  laatste?: OptPunt;
+  /** De beste combinatie tot nu toe, ook als die niet voldoet. */
+  bestePunt?: OptPunt;
+  /** Het aantal doorgerekende combinaties dat voldoet. */
+  geldig?: number;
 }
 
 /** Het hoofddoel als getal dat zo laag mogelijk moet; Infinity zonder getal. */
@@ -465,6 +477,8 @@ export async function optimaliseer(
       let i = index.get(k);
       if (i === undefined) {
         const waarden = waardenVan(g);
+        // Vóór het rekenen: wat er nu aan de beurt is. Een blad met Open FEM Studio rekent lang.
+        opties.voortgang?.({ ...stand(bi), nu: waarden });
         let b: Beoordeeld | null = null;
         try {
           b = await beoordeel(waarden);
@@ -489,9 +503,20 @@ export async function optimaliseer(
         besteGenoom = [...g];
       }
       su.verloop.push(beste !== undefined && punten[beste].geldig ? score(punten[beste], doel) * (doel?.richting === "max" ? -1 : 1) : null);
-      opties.voortgang?.({ strategie: si, blok: bi, berekeningen, beste: beste !== undefined && punten[beste].geldig ? punten[beste].getallen[doel?.uitkomst ?? ""] ?? null : null });
+      opties.voortgang?.({ ...stand(bi), laatste: p });
       return p;
     };
+    const stand = (bi: number): OptStand => ({
+      strategie: si,
+      blok: bi,
+      berekeningen,
+      beste: beste !== undefined && punten[beste].geldig ? punten[beste].getallen[doel?.uitkomst ?? ""] ?? null : null,
+      soort: blokken[bi]?.soort,
+      ruimte,
+      ...(beste !== undefined ? { bestePunt: punten[beste] } : {}),
+      geldig: geldigAantal(),
+    });
+    const geldigAantal = () => punten.reduce((n, q) => n + (q.geldig ? 1 : 0), 0);
 
     let verloop: BlokVerloop = { soort: "rooster", evaluaties: 0, nieuw: 0, beste: null };
     for (let bi = 0; bi < blokken.length && !afgebroken; bi++) {

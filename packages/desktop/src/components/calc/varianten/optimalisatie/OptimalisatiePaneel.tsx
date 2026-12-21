@@ -113,6 +113,9 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon, 
     const x = Number(w.replace(",", "."));
     return Number.isFinite(x) ? getalTekst(x, taal, Number.isInteger(x) ? 0 : Math.min(3, (String(x).split(".")[1] ?? "").length)) : w;
   };
+  /** Een combinatie in één regel: "Profiel 71×221 · h.o.h. 500". */
+  const comboTekst = (waarden: Record<string, string>) =>
+    model.variabelen.map((v) => `${label(v.veld)} ${waardeTekst(v.veld, waarden[v.veld] ?? "")}${veldVan(v.veld)?.eenheid ? ` ${veldVan(v.veld)!.eenheid}` : ""}`).join(" · ");
   const getal = (x: number | undefined) => (x === undefined || !Number.isFinite(x) ? "–" : getalTekst(x, taal, decimalenVoor(x)));
 
   const punt: OptPunt | undefined = uitkomst && gekozen !== undefined ? uitkomst.punten[gekozen] : undefined;
@@ -167,13 +170,43 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon, 
 
         <div className="opt-hoofd">
           {bezig && (
-            <div className="opt-bezig" role="status">
-              <span className="opt-draaier" aria-hidden />
-              {t("optimalisatie.rekent", {
-                strategie: LETTERS[stand!.strategie],
-                aantal: getalTekst(stand!.berekeningen, taal, 0),
-              })}
-              {stand!.beste !== null && <b>{` · ${toon(hoofddoel?.uitkomst ?? "")} ${getal(stand!.beste)}`}</b>}
+            <div className="opt-zoekt" role="status" aria-live="polite">
+              <div className="opt-zoekt-kop">
+                <span className="opt-draaier" aria-hidden />
+                <b>{t("optimalisatie.rekent", { strategie: LETTERS[stand!.strategie], aantal: getalTekst(stand!.berekeningen, taal, 0) })}</b>
+                {stand!.soort && <span className="opt-zoekt-blok">{t(`optimalisatie.blok.${stand!.soort}`)}</span>}
+                <span className="opt-zoekt-tel">
+                  {stand!.soort === "rooster" && stand!.ruimte
+                    ? t("optimalisatie.zoektVan", { klaar: getalTekst(stand!.berekeningen, taal, 0), totaal: getalTekst(stand!.ruimte, taal, 0) })
+                    : t("optimalisatie.zoektGeldig", { aantal: getalTekst(stand!.geldig ?? 0, taal, 0) })}
+                </span>
+              </div>
+              {stand!.soort === "rooster" && !!stand!.ruimte && (
+                <div className="opt-zoekt-balk" aria-hidden><i style={{ width: `${Math.min(100, (100 * stand!.berekeningen) / stand!.ruimte)}%` }} /></div>
+              )}
+              <dl className="opt-zoekt-regels">
+                {stand!.nu && (<><dt>{t("optimalisatie.zoektNu")}</dt><dd>{comboTekst(stand!.nu)}</dd></>)}
+                {stand!.laatste && (
+                  <>
+                    <dt>{t("optimalisatie.zoektLaatste")}</dt>
+                    <dd>
+                      {comboTekst(stand!.laatste.waarden)}
+                      {" → "}
+                      <span className={stand!.laatste.geldig ? "opt-goed" : "opt-fout"}>
+                        {stand!.laatste.geldig ? t("optimalisatie.voldoet") : t("optimalisatie.voldoetNiet")}
+                      </span>
+                      {hoofddoel && Number.isFinite(stand!.laatste.getallen[hoofddoel.uitkomst]) && ` · ${toon(hoofddoel.uitkomst)} ${getal(stand!.laatste.getallen[hoofddoel.uitkomst])}`}
+                      {stand!.laatste.uc !== null && ` · UC ${getalTekst(stand!.laatste.uc, taal, 2)}`}
+                    </dd>
+                  </>
+                )}
+                <dt>{t("optimalisatie.zoektBeste")}</dt>
+                <dd>
+                  {stand!.beste !== null && stand!.bestePunt
+                    ? <b>{`${toon(hoofddoel?.uitkomst ?? "")} ${getal(stand!.beste)} · ${comboTekst(stand!.bestePunt.waarden)}`}</b>
+                    : t("optimalisatie.zoektNogGeen")}
+                </dd>
+              </dl>
             </div>
           )}
           {melding && <div className="opt-melding">{melding}</div>}

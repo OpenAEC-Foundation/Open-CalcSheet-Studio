@@ -199,7 +199,14 @@ console.log("\nHet eerste model van een module");
   meld(beginVelden("balklaag", []).join() === "profiel,hoh,sterkteklasse", "balklaag: profiel, h.o.h. en sterkteklasse");
   meld(beginVelden("balklaag", ["hoh"]).join() === "hoh", "wat al in de tabel varieert, gaat voor");
   meld(beginVelden("leeg", []).length === 0 && beginVelden(undefined, []).length === 0, "een eigen blad begint zonder");
-  meld(beginVelden("vloer-op-palen", []).length === 0, "de bedrijfsvloer op palen begint zonder (elke combinatie is een FEM-berekening)");
+  const vop = beginVelden("vloer-op-palen", []);
+  meld(vop.map((v) => v.veld).join() === "h,L_x,L_y,paal", "de bedrijfsvloer op palen: dikte, raster en paalmaat, met een eigen bereik", json(vop));
+  {
+    const vv = [{ naam: "h", soort: "getal" }, { naam: "L_x", soort: "getal" }, { naam: "L_y", soort: "getal" }, { naam: "paal", soort: "keuze", keuzes: ["0", "220", "250", "290", "320", "350", "400", "450"].map((value) => ({ value, label: value })) }];
+    const mv = beginModel(vv, {}, ["K"], vop);
+    const ruimte = dimensies(mv, vv).reduce((n, d) => n * d.waarden.length, 1);
+    meld(ruimte === 256, "dat zijn 4 × 4 × 4 × 4 = 256 combinaties", String(ruimte));
+  }
   const velden = [{ naam: "profiel", soort: "keuze", keuzes: [{ value: "1" }, { value: "2" }] }, { naam: "hoh", soort: "getal", beginwaarde: "600" }];
   const m = beginModel(velden, {}, ["K", "UC_max", "UC_buiging"], beginVelden("balklaag", []));
   meld(m.variabelen.map((v) => v.veld).join() === "profiel,hoh", "een voorgesteld veld dat het blad niet heeft, valt weg", json(m.variabelen));
