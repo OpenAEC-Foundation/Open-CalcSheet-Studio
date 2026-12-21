@@ -35,6 +35,23 @@ export function beginVariabele(veld: Invoerveld, huidig: string | undefined): Op
 }
 
 /**
+ * De ontwerpvariabelen waarmee het eerste model van een module begint: de velden waar een
+ * constructeur aan draait om de goedkoopste oplossing te vinden. Alleen voor modules met een
+ * begroting; een veld dat het blad (nu) niet toont, valt weg. Een eigen blad begint zonder:
+ * daar kiest de gebruiker ze zelf. Ook de bedrijfsvloer op palen begint zonder: elke
+ * combinatie is daar een berekening door Open FEM Studio, dus het bereik kies je bewust.
+ */
+const VOORSTEL: Record<string, readonly string[]> = {
+  "balklaag": ["profiel", "hoh", "sterkteklasse"],
+  "voorgespannen-heipaal": ["profiel"],
+};
+
+/** De velden voor het eerste model: wat al in de tabel varieert, anders het voorstel van de module. */
+export function beginVelden(templateId: string | undefined, gekozen: readonly string[]): readonly string[] {
+  return gekozen.length ? gekozen : VOORSTEL[templateId ?? ""] ?? [];
+}
+
+/**
  * Het eerste model van een blad: de kosten als hoofddoel als het blad ze heeft (`K` of
  * een naam met "kost"/"cost"), daarnaast CO₂ als Pareto-doel; de velden die al in de tabel
  * variëren als variabelen; elke deel-UC als randvoorwaarde ≤ 1.

@@ -19,7 +19,7 @@ import { getalTekst } from "../grafiek";
 import ModelPaneel from "./ModelPaneel";
 import Beeld from "./Beeld";
 import { ParetoGrafiek, VerloopLijn, Zoekruimte } from "./Grafieken";
-import { LETTERS, beginModel, decimalenVoor, toetsNamen } from "./modelHulp";
+import { LETTERS, beginModel, decimalenVoor, toetsNamen, beginVelden } from "./modelHulp";
 import "./Optimalisatie.css";
 
 interface Props {
@@ -34,7 +34,7 @@ interface Props {
 /** Het model van het blad: de bewaarde tekst, of een eerste voorstel uit het blad. */
 function modelVan(vs: Varianten | undefined, velden: VariantVeld[], ex: Exemplaar, uitkomsten: string[]): OptModel {
   if (vs?.optimalisatie) return leesModel(vs.optimalisatie).model;
-  return beginModel(velden, ex.waarden, uitkomsten, vs?.velden ?? []);
+  return beginModel(velden, ex.waarden, uitkomsten, beginVelden(ex.templateId, vs?.velden ?? []));
 }
 
 /**
@@ -56,7 +56,7 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon, 
   useEffect(() => {
     if (voorgesteld.current || !uitkomstNamen.length) return;
     voorgesteld.current = true;
-    setModel(beginModel(velden, ex.waarden, uitkomstNamen, vs?.velden ?? []));
+    setModel(beginModel(velden, ex.waarden, uitkomstNamen, beginVelden(ex.templateId, vs?.velden ?? [])));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uitkomstNamen]);
 
@@ -145,7 +145,7 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon, 
           <h2>{t("optimalisatie.titel", { blad: ex.naam })}</h2>
           <p>{t("optimalisatie.ondertitel")}</p>
         </div>
-        <button className="opt-knop" onClick={() => bewaar(beginModel(velden, ex.waarden, uitkomstNamen, vs?.velden ?? []))}>↺ {t("optimalisatie.herstellen")}</button>
+        <button className="opt-knop" onClick={() => bewaar(beginModel(velden, ex.waarden, uitkomstNamen, beginVelden(ex.templateId, vs?.velden ?? [])))}>↺ {t("optimalisatie.herstellen")}</button>
       </div>
 
       <div className="opt-raster">

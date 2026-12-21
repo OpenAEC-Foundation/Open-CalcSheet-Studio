@@ -297,11 +297,12 @@ export default function ModelPaneel({ model, zet, velden, waarden, uitkomsten, t
         {bezig ? (
           <button className="opt-knop hoofd" onClick={onAfbreken}>■ {t("optimalisatie.afbreken")}</button>
         ) : (
-          <button className="opt-knop hoofd" disabled={!dims.length || !model.doelen.length} onClick={onStart}>▷ {t(model.strategieen.length > 1 ? "optimalisatie.vergelijken" : "optimalisatie.optimaliseren")}</button>
+          <button className="opt-knop hoofd" disabled={!dims.length || !model.doelen.length} onClick={onStart}
+            title={!model.doelen.length ? t("optimalisatie.eerstDoel") : !dims.length ? t("optimalisatie.eerstVariabele") : undefined}>▷ {t(model.strategieen.length > 1 ? "optimalisatie.vergelijken" : "optimalisatie.optimaliseren")}</button>
         )}
+        {!model.doelen.length && <p className="opt-uitleg opt-eerst" role="status">{t("optimalisatie.eerstDoel")}</p>}
+        {model.doelen.length > 0 && !dims.length && <p className="opt-uitleg opt-eerst" role="status">{t("optimalisatie.eerstVariabele")}</p>}
         <button className="opt-knop" onClick={onVerloop}>⟋ {t("optimalisatie.verloopBekijken")}</button>
-        {!model.doelen.length && <p className="opt-uitleg">{t("optimalisatie.eerstDoel")}</p>}
-        {model.doelen.length > 0 && !dims.length && <p className="opt-uitleg">{t("optimalisatie.eerstVariabele")}</p>}
       </div>
     </aside>
   );

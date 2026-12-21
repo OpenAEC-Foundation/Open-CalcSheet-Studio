@@ -192,5 +192,18 @@ console.log("\nAfbreken");
   meld(u.afgebroken && u.berekeningen === 100 && !u.strategieen[0].bewezen && u.strategieen[0].blokken[0].melding === "afgebroken", "na 100 berekeningen afgebroken, niet bewezen", json([u.berekeningen]));
 }
 
+// Het eerste model van een module begint met ontwerpvariabelen, zodat Optimaliseren meteen kan.
+console.log("\nHet eerste model van een module");
+{
+  const { beginVelden, beginModel } = await import("../packages/desktop/src/components/calc/varianten/optimalisatie/modelHulp.ts");
+  meld(beginVelden("balklaag", []).join() === "profiel,hoh,sterkteklasse", "balklaag: profiel, h.o.h. en sterkteklasse");
+  meld(beginVelden("balklaag", ["hoh"]).join() === "hoh", "wat al in de tabel varieert, gaat voor");
+  meld(beginVelden("leeg", []).length === 0 && beginVelden(undefined, []).length === 0, "een eigen blad begint zonder");
+  meld(beginVelden("vloer-op-palen", []).length === 0, "de bedrijfsvloer op palen begint zonder (elke combinatie is een FEM-berekening)");
+  const velden = [{ naam: "profiel", soort: "keuze", keuzes: [{ value: "1" }, { value: "2" }] }, { naam: "hoh", soort: "getal", beginwaarde: "600" }];
+  const m = beginModel(velden, {}, ["K", "UC_max", "UC_buiging"], beginVelden("balklaag", []));
+  meld(m.variabelen.map((v) => v.veld).join() === "profiel,hoh", "een voorgesteld veld dat het blad niet heeft, valt weg", json(m.variabelen));
+}
+
 console.log(fouten === 0 ? "\nAlle controles geslaagd." : `\n${fouten} controle(s) gezakt.`);
 process.exit(fouten === 0 ? 0 : 1);

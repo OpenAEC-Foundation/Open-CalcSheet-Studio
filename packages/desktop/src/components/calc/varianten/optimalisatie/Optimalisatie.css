@@ -246,7 +246,7 @@
 .opt-svg { width: 100%; height: auto; display: block; font-family: var(--oa-font-numbers, inherit); }
 .opt-as { stroke: var(--oa-text-secondary); stroke-width: 1; }
 .opt-raster { stroke: var(--oa-border-subtle, var(--oa-border)); stroke-width: 0.6; }
-.opt-as-tekst { fill: var(--oa-text-secondary); font-size: 9px; }
+.opt-as-tekst { fill: var(--oa-text); font-size: 10px; }
 .opt-svg text { fill-opacity: 1; }
 .opt-as-titel { fill: var(--oa-text); font-size: 10px; }
 .opt-cel { cursor: pointer; }
@@ -276,3 +276,8 @@
 @media (max-width: 1100px) { .opt-pareto { grid-template-columns: 1fr; } }
 .opt-pareto-lijst { max-height: 260px; overflow: auto; border: 1px solid var(--oa-border); border-radius: var(--oa-radius-small, 4px); }
 .opt-pareto-lijst thead th { position: sticky; top: 0; }
+
+/* Waarom Optimaliseren nog niet kan: direct onder de knop, in de accentkleur. */
+.opt-eerst { color: var(--oa-accent-text); font-weight: 600; margin: 0; }
+/* De askeuzes en het aantal erachter mogen naar een tweede regel: anders valt de tekst buiten het vak. */
+.opt-ruimte-assen { flex-wrap: wrap; }
