@@ -2,6 +2,8 @@ import { memo, useEffect, useId, useMemo, useRef, useState, type ComponentType }
 import { useTranslation } from "react-i18next";
 import { celVerwijzingTekst, eenheidInBeeld, invoerNaarBron, leesCelVerwijzing, leesVerwijzing, type CelVerwijzing } from "@ifc-calc/core";
 import ThemedSelect from "../../ThemedSelect";
+import Modal from "../../Modal";
+import KostenVenster from "../KostenVenster";
 import { Kop, UitkomstKop } from "../designerKit";
 import { useActiefExemplaar, useProjectScope } from "../../../store/actiefBlad";
 import { useProjectStore, type Exemplaar } from "../../../store/projectStore";
@@ -494,8 +496,20 @@ const KeuzeVeld = memo(function KeuzeVeld({ veld, opgeslagen, rij }: { veld: Pan
   );
 });
 
+/** Het eerste `@kosten`-blok van een blad: zijn symbool en zijn tekst, voor het subscherm Kostenrecept. */
+function kostenBlokIn(bron: string): { symbool: string; tekst: string; voor: string } | null {
+  const m = /^[ \t]*@kosten[ \t]+(\S+)[^\n]*\n([\s\S]*?)^[ \t]*@end/m.exec(bron);
+  return m ? { symbool: m[1], tekst: m[2], voor: bron.slice(0, m.index) } : null;
+}
+
+/** Komt deze naam als heel woord in de tekst voor? */
+const noemt = (tekst: string, naam: string) => new RegExp(`(^|[^\\p{L}\\p{N}_])${naam.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}\\p{N}_])`, "u").test(tekst);
+
+/** De velden van de koppeling met Open Geotechniek Studio in de bedrijfsvloer op palen (docs/geotechniek.md). */
+const GEO_VELDEN: readonly string[] = ["rcd_bron", "R_cd"];
+
 function Paneel({ exemplaar, Beeld }: { exemplaar: Exemplaar; Beeld?: ComponentType<BeeldProps> }) {
-  const { t } = useTranslation("beelden");
+  const { t, i18n } = useTranslation("beelden");
   const scope = useProjectScope();
   const { doorrekening, bezig } = useDoorrekening(exemplaar.id, exemplaar.source, exemplaar.waarden, scope, exemplaar.naam);
   // De spreadsheet-bladen van het project: daaruit kan een veld een cel nemen.
@@ -544,6 +558,28 @@ function Paneel({ exemplaar, Beeld }: { exemplaar: Exemplaar; Beeld?: ComponentT
   const rekent = rij.aantal === 0 && (bezig || !!invoer?.wachtOpFem);
 
   const lees = (naam: string) => rij.wacht(naam) ?? exemplaar.waarden[naam];
+
+  // Subschermen: het kostenrecept en de koppeling met Open Geotechniek Studio openen vanuit
+  // de invoer met een knop, in plaats van als velden tussen de rest.
+  const [sub, setSub] = useState<"kosten" | "geo" | null>(null);
+  const kosten = useMemo(() => kostenBlokIn(exemplaar.source), [exemplaar.source]);
+  // De groep met de prijzen: die waarvan een veld in het kostenblok genoemd wordt.
+  const kostenGroep = kosten && invoer ? invoer.groepen.find((g) => g.velden.some((v) => noemt(kosten.tekst, v.naam))) ?? null : null;
+  // In het venster: de velden van die groep die vóór het blok staan. Wat erna komt (een keuze
+  // die niets met de kosten te maken heeft), blijft in de invoer.
+  const kostenVelden = kosten && kostenGroep
+    ? kostenGroep.velden.filter((v) => noemt(kosten.voor, v.naam))
+    : [];
+  const geoVelden = invoer ? invoer.groepen.flatMap((g) => g.velden).filter((v) => GEO_VELDEN.includes(v.naam)) : [];
+  const heeftGeo = geoVelden.some((v) => v.naam === "rcd_bron");
+  const getallen = doorrekening?.uitkomst?.getallen;
+  const euro = (x: number | undefined) => (x === undefined || !Number.isFinite(x) ? null : x.toLocaleString(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  const toonVeld = (veld: PaneelVeld) =>
+    veld.soort === "keuze" ? (
+      <KeuzeVeld key={veld.naam} veld={veld} opgeslagen={exemplaar.waarden[veld.naam]} rij={rij} />
+    ) : (
+      <GetalVeld key={veld.naam} veld={veld} opgeslagen={exemplaar.waarden[veld.naam]} rij={rij} bronnen={bronnen} bladen={bladen} />
+    );
   const metBeeld = !!Beeld && toonBeeld;
 
   return (
@@ -564,22 +600,79 @@ function Paneel({ exemplaar, Beeld }: { exemplaar: Exemplaar; Beeld?: ComponentT
             <p className="ip-leeg">{t("invoer.geenVelden")}</p>
           ) : (
             <div className="ip-groepen">
-              {invoer.groepen.map((groep, i) => (
-                <section key={`${i}-${groep.kop}`} className="ip-groep">
-                  {groep.kop && <div className="vd-ctrl-h">{groep.kop}</div>}
-                  {groep.velden.map((veld) =>
-                    veld.soort === "keuze" ? (
-                      <KeuzeVeld key={veld.naam} veld={veld} opgeslagen={exemplaar.waarden[veld.naam]} rij={rij} />
-                    ) : (
-                      <GetalVeld key={veld.naam} veld={veld} opgeslagen={exemplaar.waarden[veld.naam]} rij={rij} bronnen={bronnen} bladen={bladen} />
-                    ),
-                  )}
-                </section>
-              ))}
+              {invoer.groepen.map((groep, i) => {
+                if (groep === kostenGroep) {
+                  return (
+                    <section key={`${i}-${groep.kop}`} className="ip-groep">
+                      {groep.kop && <div className="vd-ctrl-h">{groep.kop}</div>}
+                      <div className="ip-sub">
+                        <button type="button" className="settings-btn" onClick={() => setSub("kosten")}>{t("invoer.sub.kosten")}</button>
+                        <span className="ip-sub-waarde">{euro(getallen?.[kosten!.symbool]) ? `€ ${euro(getallen?.[kosten!.symbool])}` : t("invoer.sub.kostenNog")}</span>
+                      </div>
+                      {groep.velden.filter((v) => !kostenVelden.includes(v)).map(toonVeld)}
+                    </section>
+                  );
+                }
+                const velden = heeftGeo ? groep.velden.filter((v) => !GEO_VELDEN.includes(v.naam)) : groep.velden;
+                const metGeo = heeftGeo && velden.length !== groep.velden.length;
+                if (velden.length === 0 && !metGeo) return null;
+                return (
+                  <section key={`${i}-${groep.kop}`} className="ip-groep">
+                    {groep.kop && <div className="vd-ctrl-h">{groep.kop}</div>}
+                    {velden.map(toonVeld)}
+                    {metGeo && (
+                      <div className="ip-sub">
+                        <button type="button" className="settings-btn" onClick={() => setSub("geo")}>{t("invoer.sub.geo")}</button>
+                        <span className="ip-sub-waarde">
+                          {(() => {
+                            const veld = geoVelden.find((v) => v.naam === "R_cd");
+                            const w = getallen?.R_cd !== undefined ? String(Math.round(getallen.R_cd)) : veld ? inBeeld(veld, exemplaar.waarden.R_cd) : "";
+                            return w ? `${w} kN · ` : "";
+                          })()}
+                          {t(exemplaar.waarden.rcd_bron === "1" ? "invoer.sub.geoUit" : "invoer.sub.geoIngevuld")}
+                        </span>
+                      </div>
+                    )}
+                  </section>
+                );
+              })}
             </div>
           )}
         </div>
       </div>
+
+      {sub === "kosten" && kosten && (
+        <KostenVenster
+          bladId={exemplaar.id}
+          bron={exemplaar.source}
+          symbool={kosten.symbool}
+          invoer={invoer ?? undefined}
+          getallen={getallen}
+          onSluit={() => setSub(null)}
+          boven={kostenGroep ? (
+            <div className="ip-sub-velden">
+              <div className="vd-ctrl-h">{t("invoer.sub.prijzen")}</div>
+              {kostenVelden.map(toonVeld)}
+            </div>
+          ) : undefined}
+        />
+      )}
+      {sub === "geo" && (
+        <Modal open onClose={() => setSub(null)} title={t("invoer.sub.geoTitel")} width={620}
+          footer={<button className="settings-btn" onClick={() => setSub(null)}>{t("invoer.sub.klaar")}</button>}>
+          <div className="ip-sub-velden">
+            <p className="ip-kiezer-uitleg">{t("invoer.sub.geoUitleg")}</p>
+            {geoVelden.map(toonVeld)}
+            <dl className="ip-sub-uit">
+              {getallen?.R_cd !== undefined && (<><dt>{t("invoer.sub.geoRcd")}</dt><dd>{Math.round(getallen.R_cd)} kN</dd></>)}
+              {exemplaar.waarden.rcd_bron === "1" && getallen?.z_punt !== undefined && (<><dt>{t("invoer.sub.geoPunt")}</dt><dd>{`NAP ${getallen.z_punt.toLocaleString(i18n.language, { maximumFractionDigits: 2 })} m`}</dd></>)}
+              {exemplaar.waarden.rcd_bron === "1" && getallen?.k_geo !== undefined && (<><dt>{t("invoer.sub.geoVeer")}</dt><dd>{`${getallen.k_geo.toLocaleString(i18n.language, { maximumFractionDigits: 0 })} MN/m`}</dd></>)}
+              {getallen?.UC_Rcd !== undefined && (<><dt>{t("invoer.sub.geoUc")}</dt><dd>{getallen.UC_Rcd.toLocaleString(i18n.language, { maximumFractionDigits: 2 })}</dd></>)}
+            </dl>
+            {exemplaar.waarden.rcd_bron === "1" && getallen?.z_punt === undefined && <p className="ip-koppeling-fout">{t("invoer.sub.geoNiet")}</p>}
+          </div>
+        </Modal>
+      )}
 
       <div className="vd-foot ip-voet">
         <span title={t("invoer.uitleg")}>{t("invoer.uitleg")}</span>

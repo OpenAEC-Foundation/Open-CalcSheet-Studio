@@ -467,6 +467,7 @@ export async function optimaliseer(
     const bezocht = new Set<number>();
     let beste: number | undefined;
     let besteGenoom: number[] | undefined;
+    let laatste: OptPunt | undefined;
 
     const reken = async (g: number[], bi: number): Promise<OptPunt | null> => {
       if (afbreken()) {
@@ -503,7 +504,8 @@ export async function optimaliseer(
         besteGenoom = [...g];
       }
       su.verloop.push(beste !== undefined && punten[beste].geldig ? score(punten[beste], doel) * (doel?.richting === "max" ? -1 : 1) : null);
-      opties.voortgang?.({ ...stand(bi), laatste: p });
+      laatste = p;
+      opties.voortgang?.(stand(bi));
       return p;
     };
     const stand = (bi: number): OptStand => ({
@@ -514,6 +516,7 @@ export async function optimaliseer(
       soort: blokken[bi]?.soort,
       ruimte,
       ...(beste !== undefined ? { bestePunt: punten[beste] } : {}),
+      ...(laatste ? { laatste } : {}),
       geldig: geldigAantal(),
     });
     const geldigAantal = () => punten.reduce((n, q) => n + (q.geldig ? 1 : 0), 0);

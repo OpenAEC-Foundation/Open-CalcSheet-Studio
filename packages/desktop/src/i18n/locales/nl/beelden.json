@@ -590,6 +590,22 @@
       "soortBlad": "Uitkomst van een rekenblad",
       "soortCel": "Cel uit een spreadsheet",
       "geenBron": "Dit project heeft nog geen ander rekenblad en geen spreadsheet-blad."
+    },
+    "sub": {
+      "kosten": "Kostenrecept openen…",
+      "kostenNog": "nog niet gerekend",
+      "prijzen": "Prijzen en uitgangspunten",
+      "geo": "Funderingsadvies…",
+      "geoTitel": "Paaldraagvermogen uit het funderingsadvies",
+      "geoUit": "uit Open Geotechniek Studio",
+      "geoIngevuld": "ingevuld",
+      "geoUitleg": "Vul het draagvermogen in uit het paalfunderingsadvies, of laat het blad het ophalen uit de paalberekening die in Open Geotechniek Studio open staat. Na een wijziging daar klik je in het blad op Opnieuw ophalen.",
+      "geoRcd": "Paaldraagvermogen R_c;d",
+      "geoPunt": "Paalpuntniveau",
+      "geoVeer": "Veerstijfheid van de paal",
+      "geoUc": "Paalreactie tegen draagvermogen (UC)",
+      "geoNiet": "Nog niet opgehaald: open in Open Geotechniek Studio het project met de paalberekening. Tot dan rekent het blad met de ingevulde waarde.",
+      "klaar": "Klaar"
     }
   },
   "vloerOpPalen": {

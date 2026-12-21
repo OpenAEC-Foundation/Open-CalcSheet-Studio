@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { KOSTENSOORTEN, kostenNamen, type KostenRegel, type KostenSoort } from "@ifc-calc/core";
 import Modal from "../Modal";
@@ -27,7 +27,7 @@ const bedrag = (x: number | undefined, taal: string) =>
  * Elke wijziging gaat als gewone rekentekst naar het blad: het blad rekent mee en ongedaan
  * maken werkt. Een recept is te bewaren en in een ander blad te laden.
  */
-export default function KostenVenster({ bladId, bron, symbool, invoer, getallen, onSluit }: {
+export default function KostenVenster({ bladId, bron, symbool, invoer, getallen, boven, onSluit }: {
   bladId: string;
   bron: string;
   symbool: string;
@@ -35,6 +35,8 @@ export default function KostenVenster({ bladId, bron, symbool, invoer, getallen,
   invoer?: BladInvoer;
   /** De uitkomsten van het blad: de bedragen per post en de namen die er zijn. */
   getallen?: Record<string, number>;
+  /** Boven het recept: de prijzen en uitgangspunten van het blad, als het venster uit het invoerscherm opent. */
+  boven?: ReactNode;
   onSluit: () => void;
 }) {
   const { t, i18n } = useTranslation("werkruimte");
@@ -128,6 +130,7 @@ export default function KostenVenster({ bladId, bron, symbool, invoer, getallen,
           <span>{t("kostenVenster.naam")}</span>
           <input value={naam} onChange={(e) => setNaam(e.target.value)} />
         </label>
+        {boven}
         <p className="kv-uitleg">{t("kostenVenster.uitleg")}</p>
         <table className="kv-tabel">
           <thead>

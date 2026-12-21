@@ -442,3 +442,11 @@
   color: var(--oa-accent-text);
 }
 .ip-soort:focus-visible { outline: 2px solid var(--oa-accent); outline-offset: 1px; }
+
+/* Een subscherm dat vanuit de invoer opent: de knop met ernaast de uitkomst. */
+.ip-sub { display: flex; align-items: center; gap: 10px; padding: 6px 0; flex-wrap: wrap; }
+.ip-sub-waarde { color: var(--oa-text-secondary); font-variant-numeric: tabular-nums; }
+.ip-sub-velden { display: flex; flex-direction: column; gap: 2px; margin: 0 0 12px; }
+.ip-sub-uit { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 10px 0 0; }
+.ip-sub-uit dt { color: var(--oa-text-secondary); }
+.ip-sub-uit dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
