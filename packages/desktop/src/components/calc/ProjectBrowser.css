@@ -499,12 +499,11 @@
 }
 .pb-rij.pb-hoofd:not(.gekozen, :hover) { background-color: color-mix(in srgb, var(--theme-text) 5%, transparent); }
 .pb-rij.pb-laag {
-  background-image: repeating-linear-gradient(to right, transparent 0 17px, var(--oa-border-strong) 17px 18px);
+  background-image: repeating-linear-gradient(to right, transparent 0 17px, var(--oa-border) 17px 18px);
   background-size: calc(var(--pb-diepte) * 18px) 100%;
   background-repeat: no-repeat;
 }
 .pb-rij.pb-laag:not(.pb-tussen, .gekozen) { color: var(--theme-text-secondary); }
-.pb-laag .pb-stip { width: 6px; height: 6px; margin: 0 5px; }
 /* Het aantal bladen onder een berekening. */
 .pb-aantal {
   flex-shrink: 0;
@@ -531,3 +530,12 @@
 .pb-uc:not(.voldoet, .voldoet-niet) { color: var(--oa-text-secondary); }
 /* De ruimte is smal: het kenmerk staat er alleen bij het gekozen blad. */
 .project-browser .pb-blad:not(.gekozen) .pb-ref { display: none; }
+
+/* Wat voor onderdeel het is (modules/onderdeelIcoon.ts), met de status van de module als stip op de hoek. */
+.pb-soort { position: relative; flex: none; display: inline-flex; color: var(--theme-text); }
+.pb-soort .pb-stip {
+  position: absolute; right: -3px; bottom: -2px; margin: 0;
+  border: 1.5px solid var(--theme-surface, var(--oa-panel)); box-sizing: content-box; width: 5px; height: 5px;
+}
+.pb-rij.pb-laag .pb-soort { color: var(--theme-text-secondary); }
+.pb-rij.pb-tussen .pb-soort { color: var(--theme-text); }

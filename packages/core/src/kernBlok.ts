@@ -1,5 +1,5 @@
 import { math } from './eenheden.js';
-import { eenheidVanVeld, isGeoTool, toetsHash, toetsToolToegestaan } from './toetsBlok.js';
+import { PAAL_TOOL, eenheidVanVeld, isGeoTool, toetsHash, toetsToolToegestaan } from './toetsBlok.js';
 import type { EvaluatedKern, KernNode, KernPadDeel, KernRegel, ToetsAntwoord, ToetsVerzoek } from './types.js';
 
 /**
@@ -493,7 +493,7 @@ export function bouwKern(node: KernNode, r: KernRekenaar): EvaluatedKern {
 
   const antwoord = r.opties.toetsingen?.[hash];
   if (!antwoord) {
-    if (!vragen) return { ...basis, hash, status: 'niet-gerekend', melding: isGeoTool(node.tool) ? WOORDEN[taal].geo.geenAntwoord : WOORDEN[taal].geenAntwoord, ...telling };
+    if (!vragen) return { ...basis, hash, status: 'niet-gerekend', melding: (isGeoTool(node.tool) ? WOORDEN[taal].geo : node.tool === PAAL_TOOL ? WOORDEN[taal].paal : WOORDEN[taal]).geenAntwoord, ...telling };
     const verzoek: ToetsVerzoek = node.per
       ? { hash, tool: node.tool, argumenten: {}, reeks: aanroepen.map((a) => (a ? a.argumenten : null)) }
       : { hash, tool: node.tool, argumenten: eerste!.argumenten };
@@ -524,8 +524,9 @@ export function bouwKern(node: KernNode, r: KernRekenaar): EvaluatedKern {
   if (namen.size > MAX_UITKOMSTEN) return mis(`het antwoord heeft meer dan ${MAX_UITKOMSTEN} uitkomsten`);
   // Een antwoord van Geotechniek Studio is een momentopname van de berekening daar: de versie van FEM
   // Studio zegt er niets over, en ophalen mag altijd opnieuw.
-  const geo = isGeoTool(node.tool);
-  const verouderd = vragen && !geo ? verouderdVan(antwoord, node.tool, r.opties.fem) : undefined;
+  // De paalkern in CalcSheet leest ook een momentopname als zijn sonderingen uit die app komen.
+  const geo = isGeoTool(node.tool) || (node.tool === PAAL_TOOL && eerste?.argumenten.source === 'studio');
+  const verouderd = vragen && !geo && node.tool !== PAAL_TOOL ? verouderdVan(antwoord, node.tool, r.opties.fem) : undefined;
   const opnieuw = vragen && (geo || !!verouderd || !!antwoord.waarschuwing);
   return { ...basis, hash, status: 'klaar', ...telling, ...zet(namen), ...herkomst, ...(verouderd ? { verouderd } : {}), ...(opnieuw ? { opnieuw } : {}) };
 }
@@ -584,6 +585,10 @@ const WOORDEN = {
       geenAntwoord: 'er is geen antwoord van Open Geotechniek Studio', nietGerekend: 'NIET OPGEHAALD',
       opnieuw: 'Opnieuw ophalen', mislukt: 'Opnieuw ophalen lukte niet',
     },
+    paal: {
+      kern: 'Paalberekening', door: 'paalkern van Open Geotechniek Studio', wacht: 'Wordt gerekend door de paalkern…',
+      geenAntwoord: 'de paalkern heeft nog niet gerekend',
+    },
   },
   en: {
     kern: 'Calculation kernel', door: 'Open FEM Studio', versie: 'version',
@@ -598,6 +603,10 @@ const WOORDEN = {
       kern: 'Calculation', door: 'Open Geotechniek Studio', wacht: 'Being fetched from Open Geotechniek Studio…',
       geenAntwoord: 'there is no answer from Open Geotechniek Studio', nietGerekend: 'NOT FETCHED',
       opnieuw: 'Fetch again', mislukt: 'Fetching again failed',
+    },
+    paal: {
+      kern: 'Pile calculation', door: 'pile kernel of Open Geotechniek Studio', wacht: 'Being calculated by the pile kernel…',
+      geenAntwoord: 'the pile kernel has not calculated yet',
     },
   },
 } as const;
@@ -621,7 +630,7 @@ export function renderKern(node: EvaluatedKern): string {
   if (node.verborgen) return '';
   const basis = WOORDEN[node.taal === 'en' ? 'en' : 'nl'];
   // Een blok dat uit Geotechniek Studio leest, noemt dat programma en haalt op in plaats van rekent.
-  const w = isGeoTool(node.tool) ? { ...basis, ...basis.geo } : basis;
+  const w = isGeoTool(node.tool) ? { ...basis, ...basis.geo } : node.tool === PAAL_TOOL ? { ...basis, ...basis.paal } : basis;
   const datum = node.datum ? datumTekst(node.datum, node.taal) : '';
   // Het aantal aanroepen staat achter de kop: op papier is het blok dan één regel.
   const telling = node.status === 'klaar' ? `<span class="calc-kern-telling"> · ${esc(w.telling(node.aanroepen ?? 1, node.overgeslagen ?? 0))}</span>` : '';

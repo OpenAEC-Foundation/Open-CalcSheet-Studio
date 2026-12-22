@@ -389,6 +389,9 @@ console.log("\nDe vloer op palen: het model");
   meld(model({ L_x: "0" }) === null && model({ h: "-250" }) === null && model({ L_y: "abc" }) === null, "zonder positieve maten is er geen model");
   meld(model({ h: "" })?.h === 250 && model({ h: "  " })?.h === 250, "een leeggemaakt veld telt als zijn standaardwaarde, zoals in het blad");
   // De eenheid komt uit het blad: schrijft het blad de paalafstand in mm, dan is het model gelijk.
+  const echt = standaardInvoer(readFileSync(join(SRC, "templates/vloer-op-palen.cpd"), "utf8"));
+  const hsp = (w) => vloerModel(vloerInvoer(echt, (n) => ({ paaltype: "5", ...w })[n]))?.dKop;
+  meld(hsp({ paal_h: "220" }) === 220 && hsp({}) === 180, "een HSP-paal heeft geen verbrede kop: de buis zelf staat in beeld", json([hsp({ paal_h: "220" }), hsp({})]));
   const inMm = vloerModel(vloerInvoer({ ...st, L_x: { beginwaarde: "3600", eenheid: "mm" } }, () => undefined));
   meld(inMm?.Bx === 15000 && inMm.Lx === 3600, "de eenheid van een maat komt uit het blad");
 }

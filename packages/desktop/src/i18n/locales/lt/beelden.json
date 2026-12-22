@@ -506,7 +506,13 @@
       "geoBezig": "Skaičiuojama…",
       "voldoet": "Tenkina.",
       "voldoetNiet": "Netenkina.",
-      "geoOordeel": "Polio reakcija {{reactie}}, UC {{uc}}."
+      "geoOordeel": "Polio reakcija {{reactie}}, UC {{uc}}.",
+      "geoKeuzeKern": "Polių branduolys programoje",
+      "geoKeuzeKernUitleg": "Skaičiuoja polius iš įvestų grunto sluoksnių",
+      "geoKeuzeAdvies": "Pamatų rekomendacija",
+      "geoKeuzeAdviesUitleg": "Rekomendacijos poliai iš Open Geotechniek Studio",
+      "geoMaat": "Polio matmuo",
+      "geoKernNiet": "Polių branduolys neranda polio arba plokštė dar neapskaičiuota."
     }
   },
   "bladBeeld": {

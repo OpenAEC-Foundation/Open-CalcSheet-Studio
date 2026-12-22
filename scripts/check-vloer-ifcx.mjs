@@ -51,7 +51,7 @@ const FIXTURE = join(hier, "fixtures/fem/vloer-op-palen-ifc.json.gz");
 const PARSE = { includes: rekentaalIncludes, includeStaat: rekentaalIncludeStaat, imageUrls: rekentaalImageUrls };
 
 /** Het geval met vastgelegde antwoorden: het kleinste model (3 × 3 velden), een vlakke plaat zonder heftruck. */
-const MET_FEM = { n_v: "3", ifc_geometrie: "1" };
+const MET_FEM = { n_v: "3", ifc_geometrie: "1", h: "250", betonklasse: "30", "ø_bb": "12", rcd_bron: "0" };
 
 // ── Vastleggen met FEM Studio ────────────────────────────────────────────────
 if (process.argv.includes("--schrijf")) {
@@ -151,7 +151,7 @@ for (const [naam, w] of Object.entries(GEVALLEN)) {
   waar(`${naam}: wat de standaard niet kent, staat onder openaec::calcsheet:: met een schema`, [...eigen].every((x) => x.startsWith("openaec::calcsheet::") && VLOER_IFCX_SCHEMAS[x]), [...eigen].join(" "));
 }
 if (fixture) {
-  const { blok } = reken(fixture.waarden, { metFem: true });
+  const { blok } = reken({ ...MET_FEM, ...fixture.waarden }, { metFem: true });
   const a = afwijkingen(kopie(blok.document));
   waar("met de antwoorden van FEM Studio: volgens de specificatie", a.length === 0, a.slice(0, 3).join(" | "));
 }
@@ -159,7 +159,7 @@ if (fixture) {
 // ── 3. Raster, maten en belastingen, zonder FEM-antwoorden ───────────────────
 console.log("\n3. Het raster en de maten, zonder FEM-antwoorden");
 {
-  const w = { ponskop: "1", stroken: "1", heftruck: "3", L_x: "4.2", L_y: "3.6", n_v: "4", a_r: "0.4", h: "260", t_k: "450", b_k: "1100", t_s: "380", b_s: "900", L_paal: "16" };
+  const w = { h: "260", betonklasse: "30", "ø_bb": "12", rcd_bron: "0", ponskop: "1", stroken: "1", heftruck: "3", L_x: "4.2", L_y: "3.6", n_v: "4", a_r: "0.4", t_k: "450", b_k: "1100", t_s: "380", b_s: "900", L_paal: "16" };
   const { blok, scope } = reken({ ...w, ifc_geometrie: "1" });
   const els = leesIfcx(kopie(blok.document)).elementen;
   const nr = 4, Lx = 4.2, Ly = 3.6, ar = 0.4, h = 0.26;
@@ -233,7 +233,7 @@ console.log("\n4. Met de vastgelegde antwoorden van FEM Studio");
 if (!fixture) {
   waar(`de antwoorden staan in ${FIXTURE}`, false, "maak ze met --schrijf");
 } else {
-  const { blok, scope } = reken(fixture.waarden, { metFem: true });
+  const { blok, scope } = reken({ ...MET_FEM, ...fixture.waarden }, { metFem: true });
   waar("het blad is gerekend", getal(scope.gerekend) === 1 && getal(scope.alles) === 1);
   const els = leesIfcx(kopie(blok.document)).elementen;
   const plaat = els.find((e) => e.naam === "Vloerplaat");
@@ -275,7 +275,7 @@ if (!fixture) {
 // ── 5. De IFC van het project ────────────────────────────────────────────────
 console.log("\n5. De IFC van het project");
 {
-  const waarden = fixture ? fixture.waarden : MET_FEM;
+  const waarden = { ...MET_FEM, ...fixture?.waarden };
   if (fixture) cache.zetVastgelegd([fixture.toetsingen]);
   const ex = { id: "ex-vloer", naam: "Vloer hal 1", templateId: "vloer-op-palen", source: VLOER, waarden, toetsingen: fixture?.toetsingen };
   const project = { versie: 2, naam: "Verzonnen project", gegevens: { CC: "2" }, exemplaren: [ex] };

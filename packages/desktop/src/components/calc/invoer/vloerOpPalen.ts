@@ -30,7 +30,7 @@ export const moduleVan = (ex: { templateId?: string; source: string }): string |
 export const VLOER_VEREIST: readonly string[] = ["L_x", "L_y", "a_r", "h"];
 
 const LENGTES = ["L_x", "L_y", "a_r", "h", "d_kop", "b_k", "t_k", "b_s", "t_s"];
-const GETALLEN = ["n_v", "ponskop", "stroken", "paaltype", "paal"];
+const GETALLEN = ["n_v", "ponskop", "stroken", "paaltype", "paal", "paal_h"];
 
 /** Een invoer van het blad als getal, in de eenheid van het blad. Geen getal: NaN. */
 export interface Invoerwaarde {
@@ -163,7 +163,9 @@ export function vloerModel(invoer: VloerInvoer): VloerModel | null {
       stroken.push({ x: x0, y: 0, b: x1 - x0, h: By });
     }
   }
-  const dKop = positief(inMm(invoer.d_kop));
+  // Een HSP-paal heeft geen verbrede kop: de buis zelf, een keuze en geen maat om te typen.
+  const hsp = Math.round(invoer.paaltype?.waarde ?? 0) === 5;
+  const dKop = positief(hsp ? invoer.paal_h?.waarde || 180 : inMm(invoer.d_kop));
   const vierkant = Math.round(invoer.paaltype?.waarde ?? 0) === 1;
   // Op "automatisch" (0) volgt de maat pas uit de berekening: dan de paalkop.
   const paalMaat = (vierkant && positief(invoer.paal?.waarde ?? 0)) || dKop;
@@ -378,7 +380,7 @@ export function tekenDoorsnede(m: VloerModel, invoer: VloerInvoer, breedte: numb
   }
   const paalOnder = paal.y + paal.h;
   if (m.dKop > 0) lijnen.push({ ligt: true, van: paal.x, tot: paal.x + paal.b, op: paalOnder + 9, ext: paalOnder });
-  maten.push(maatVan(invoer, "d_kop", cx, paalOnder + 22));
+  if (Math.round(invoer.paaltype?.waarde ?? 0) !== 5) maten.push(maatVan(invoer, "d_kop", cx, paalOnder + 22));
 
   return {
     breedte,

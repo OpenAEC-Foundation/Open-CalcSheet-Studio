@@ -38,6 +38,8 @@ export function bronVeld<T extends MetInvoer>(bladen: readonly T[], blad: T, naa
       naam = verwijzing.naam;
       continue;
     }
+    // Een keuzelijst is ook ingevuld: `#1.betonklasse`.
+    if (new RegExp(`^[ \\t]*@select[ \\t]+${veilig(naam)}(?=[ \\t"]|$)`, "mu").test(blad.source)) return { blad, naam };
     const zetten = [...blad.source.matchAll(new RegExp(`^[ \\t]*${veilig(naam)}[ \\t]*=[ \\t]*(.*)$`, "gmu"))].map((m) => m[1]);
     if (zetten.some((r) => r.startsWith("?"))) return { blad, naam };
     // Meer dan één toekenning hangt van een voorwaarde af: dan is niet te zeggen welke geldt.

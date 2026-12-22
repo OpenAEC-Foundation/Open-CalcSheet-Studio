@@ -67,6 +67,17 @@ try {
   assert.deepEqual([vind(1, "L"), vind(2, "x"), vind(3, "k"), vind(4, "a"), vind(6, "a"), vind(7, "a")], ["1.B", null, null, null, "1.B", null]);
   ok("een maat in de tekening van een onderdeel vindt het blad waar hij is ingevuld");
 
+  // Een tekening rekent met het getal achter een koppeling, in de eenheid van het veld, en niet
+  // met zijn eigen beginwaarde; een getypte maat gaat terug naar het blad waar hij is ingevuld.
+  const { ingevuldeWaarden, doelVanInvoer } = await server.ssrLoadModule("/src/components/calc/invoer/gekoppeld.ts");
+  const paar = [los("1", "B = ?{3.6}*(m)\nk = B/2\n@select soort \"Soort\"\n  a = 1\n  b = 2\n@end\n", { soort: "2" }), los("2", "L = ?{5000}*(mm)\nw = ?{9}*(mm)\nn = ?{4}\nsoort = ?{1}\n", { L: "#1.B", w: "#1.k", n: "7", soort: "#1.soort" })];
+  assert.deepEqual(ingevuldeWaarden(paar, paar[1], { w: 1800 }), { L: "3600", w: "1800", n: "7", soort: "2" });
+  assert.deepEqual(ingevuldeWaarden(paar, paar[1], undefined), { L: "3600", n: "7", soort: "2" });
+  assert.deepEqual(doelVanInvoer(paar, paar[1], "L", "4200"), { id: "1", naam: "B", waarde: "4.2" });
+  assert.deepEqual(doelVanInvoer(paar, paar[1], "n", "8"), { id: "2", naam: "n", waarde: "8" });
+  assert.equal(doelVanInvoer(paar, paar[1], "w", "8"), null);
+  ok("een tekening toont een gekoppelde maat in zijn eigen eenheid en schrijft hem terug bij de bron");
+
   const { leesResultaat } = await server.ssrLoadModule("/src/components/calc/bladLezen.ts");
   const uitkomst = (tekst) => leesResultaat(kern.evaluateMetScope(kern.parse(tekst), {}, {}, {}).nodes, "x");
   assert.equal(uitkomst("\"Gording\n'Eindoordeel: vervalt: geen gording.\n").vervalt, true);

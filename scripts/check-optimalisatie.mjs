@@ -200,16 +200,68 @@ console.log("\nHet eerste model van een module");
   meld(beginVelden("balklaag", ["hoh"]).join() === "hoh", "wat al in de tabel varieert, gaat voor");
   meld(beginVelden("leeg", []).length === 0 && beginVelden(undefined, []).length === 0, "een eigen blad begint zonder");
   const vop = beginVelden("vloer-op-palen", []);
-  meld(vop.map((v) => v.veld).join() === "h,L_x,L_y,paal", "de bedrijfsvloer op palen: dikte, raster en paalmaat, met een eigen bereik", json(vop));
+  meld(vop.slice(0, 5).map((v) => v.veld).join() === "h,L_x,L_y,paaltype,ponskop" && vop.find((v) => v.veld === "L_y").gelijk === "L_x", "de bedrijfsvloer op palen: dikte, raster (y gekoppeld aan x), paaltype en ponskop", json(vop));
+  meld(vop.find((v) => v.veld === "betonklasse").keuzes.join() === "20,25", "beton: C20/25 en C25/30, de rest is aan te vinken");
   {
-    const vv = [{ naam: "h", soort: "getal" }, { naam: "L_x", soort: "getal" }, { naam: "L_y", soort: "getal" }, { naam: "paal", soort: "keuze", keuzes: ["0", "220", "250", "290", "320", "350", "400", "450"].map((value) => ({ value, label: value })) }];
+    const vv = [{ naam: "h", soort: "getal" }, { naam: "L_x", soort: "getal" }, { naam: "L_y", soort: "getal" }, { naam: "paaltype", soort: "keuze", keuzes: ["1", "2", "3", "4", "5", "6", "7"].map((value) => ({ value, label: value })) }];
     const mv = beginModel(vv, {}, ["K"], vop);
     const ruimte = dimensies(mv, vv).reduce((n, d) => n * d.waarden.length, 1);
-    meld(ruimte === 256, "dat zijn 4 × 4 × 4 × 4 = 256 combinaties", String(ruimte));
+    meld(ruimte === 245, "5 diktes × 7 rasters × 7 paaltypes = 245: een gekoppelde maat telt niet mee", String(ruimte));
   }
   const velden = [{ naam: "profiel", soort: "keuze", keuzes: [{ value: "1" }, { value: "2" }] }, { naam: "hoh", soort: "getal", beginwaarde: "600" }];
   const m = beginModel(velden, {}, ["K", "UC_max", "UC_buiging"], beginVelden("balklaag", []));
   meld(m.variabelen.map((v) => v.veld).join() === "profiel,hoh", "een voorgesteld veld dat het blad niet heeft, valt weg", json(m.variabelen));
+}
+
+// Gelaagd: de buitenste maten bepalen het dure rekenmodel, de binnenste (wapening) niet.
+console.log("\nGelaagd zoeken, met afvallen op een ondergrens");
+{
+  const { voegSamen } = await import("../packages/desktop/src/rekenen/optimalisatie.ts");
+  const { telStand, oorzaakVan } = await import("../packages/desktop/src/components/calc/varianten/optimalisatie/zoekTelling.ts");
+  const { metToetsen } = await import("../packages/desktop/src/components/calc/varianten/optimalisatie/modelHulp.ts");
+  const vv = [{ naam: "h", soort: "getal", beginwaarde: "300" }, { naam: "s", soort: "getal", beginwaarde: "4" }, { naam: "d", soort: "getal", beginwaarde: "16" }];
+  const tekst = 'doel min K\nvariabele h van 200 tot 400 stap 50\nvariabele s van 3 tot 6 stap 0.5\nvariabele d binnen van 8 tot 20 stap 2\ngrens 1\nstrategie "Gelaagd"\n  gelaagd buiten 60 binnen 10 zaad 1';
+  const { model, fouten: regels } = leesModel(tekst);
+  meld(regels.length === 0 && json(leesModel(modelTekst(model)).model) === json(model), "gelaagd en binnen: tekst heen en terug", json(regels));
+  // K = 0,3·h + 400/s + 2·d; UC = 0,4·(s/4)²·(300/h)·(16/d). De ondergrens laat de wapening weg.
+  const K = (w) => 0.3 * w.h + 400 / w.s + 2 * w.d;
+  const UC = (w) => 0.4 * (w.s / 4) ** 2 * (300 / w.h) * (16 / w.d);
+  let duur = 0;
+  const reken = async (tekstwaarden, stop) => {
+    const w = Object.fromEntries(Object.entries(tekstwaarden).map(([k, x]) => [k, Number(x)]));
+    const ondergrenzen = { K_ogr: K(w) - 1, K_buiten_ogr: K({ ...w, d: 8 }) - 1 };
+    if (stop(ondergrenzen)) return { resultaat: { uc: null, voldoet: null }, getallen: {}, ondergrenzen, afgevallen: true };
+    duur++;
+    const uc = UC(w);
+    return { resultaat: { uc, voldoet: uc <= 1 }, getallen: { K: K(w), UC_max: uc, UC_pons: uc }, ondergrenzen };
+  };
+  let optimum = Infinity;
+  for (let h = 200; h <= 400; h += 50) for (let s = 3; s <= 6; s += 0.5) for (let d = 8; d <= 20; d += 2) if (UC({ h, s, d }) <= 1) optimum = Math.min(optimum, K({ h, s, d }));
+  const u = await optimaliseer(model, vv, reken);
+  meld(u.beste !== undefined && dichtbij(u.punten[u.beste].getallen.K, optimum, 1e-9), "vindt het optimum van alle 245 combinaties", json([optimum, u.punten[u.beste]?.getallen]));
+  const st = u.stappen;
+  const t = telStand(u.punten, st, st.length, model);
+  meld(t.duurder > 0 && t.gerekend === duur && t.bekeken === t.duurder + t.zeker + t.gerekend, "wat duurder is dan de beste valt af vóór het rekenmodel, en de telling klopt", json([t, duur]));
+  meld(t.gerekend === t.geldig + t.nietGeldig && (t.nietGeldig === 0 || t.oorzaak === "UC_pons"), "doorgerekend = voldoet + voldoet niet, met de toets die tegenhoudt", json(t));
+  meld(u.punten.filter((p) => p.reden === "duurder").every((p) => K(Object.fromEntries(Object.entries(p.waarden).map(([k, x]) => [k, Number(x)]))) > optimum - 1), "geen afgevallen combinatie was beter dan de beste");
+  const dun = await optimaliseer(leesModel(tekst.replace("tot 400 stap 50", "tot 200 stap 50")).model, vv, reken);
+  const samen = voegSamen(dun, u, model.doelen);
+  meld(samen.punten.length === dun.punten.length + u.punten.length && dichtbij(samen.punten[samen.beste].getallen.K, optimum, 1e-9), "twee zoektochten samen: de beste van beide");
+  meld(oorzaakVan({ getallen: { UC_max: 1.4, UC_a: 1.1, UC_b: 1.4 } }, model) === "UC_b", "de toets die het verst over de grens gaat, telt");
+  const g = metToetsen("vloer-op-palen", { K: 1 }, { UC_pons: 0.8, UC_p1: 1.3 });
+  meld(g.UC_pons === 0.8 && !("UC_p1" in g) && json(metToetsen("balklaag", { K: 1 }, { UC_x: 2 })) === json({ K: 1 }), "pons zonder ponswapening is een tussenstap, geen randvoorwaarde", json(g));
+}
+
+// Het icoon in het projectpaneel zegt wat een blad rekent.
+console.log("\nHet icoon per onderdeel");
+{
+  const { onderdeelIcoon } = await import("../packages/desktop/src/modules/onderdeelIcoon.ts");
+  const { readFileSync } = await import("node:fs");
+  const sprite = readFileSync(new URL("../packages/desktop/public/icons/rapport.svg", import.meta.url), "utf8");
+  const op = (naam, source = "", templateId = "") => onderdeelIcoon({ naam, source, templateId });
+  for (const [naam, soort] of [["Balklaag plat dak", "balklaag"], ["Houttoets opvangbalk", "toets"], ["Bedrijfsvloer op palen 1", "vloer"], ["Funderingspaal", "paal"], ["Ponstoets binnenpaal", "toets"], ["Iets anders", "rekenblad"]])
+    meld(op(naam) === `onderdeel.${soort}` && sprite.includes(`onderdeel.${soort}"`), `${naam}: ${soort}`, op(naam));
+  meld(op("Dak", "# Balklaag\nh = 1") === "onderdeel.balklaag", "zegt de naam niets, dan telt de titel in de tekst");
 }
 
 console.log(fouten === 0 ? "\nAlle controles geslaagd." : `\n${fouten} controle(s) gezakt.`);

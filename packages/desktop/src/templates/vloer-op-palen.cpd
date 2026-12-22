@@ -10,20 +10,42 @@ L_x = ?{3.6}*(m)', paalafstand x<span class="kolom-3"></span>'
 L_y = ?{3.6}*(m)', paalafstand y<span class="kolom-3"></span>'
 n_v = ?{4}', velden per richting in het model (3 tot 5)<span class="kolom-3"></span>'
 a_r = ?{0.3}*(m)', buitenste paalrij tot de vloerrand<span class="kolom-3"></span>'
-h = ?{250}*(mm)', vloerdikte<span class="kolom-3"></span>'
+h = ?{300}*(mm)', vloerdikte<span class="kolom-3"></span>'
 c_nom = ?{30}*(mm)', dekking<span class="kolom-3"></span>'
 @select paaltype "Paaltype"
   prefab betonpaal (vierkant) = 1
   vibropaal (in de grond gevormd) = 2
   grondverdringende schroefpaal (in de grond gevormd) = 3
   boorpaal met avegaar = 4
+  HSP-paal (hogesnelheidspaal, ingetrilde buis) = 5
+  stalen buispaal (gesloten punt, geheid) = 6
+  houten paal met betonopzetter = 7
 @end
+#if paaltype ≡ 5
+@select paal_h "HSP-paal, diameter van de buis"
+  Ø 180 mm = 180
+  Ø 220 mm = 220
+  Ø 273 mm = 273
+@end
+d_kop = paal_h*mm', paalkop (diameter)<span class="alleen-scherm">: een HSP-paal heeft geen verbrede kop, dus de buis zelf</span><span class="kolom-3"></span>'
+#else
+#hide
+paal_h = 180
+#show
+#if paaltype ≡ 6
+d_kop = ?{300}*(mm)', paalkop (diameter)<span class="alleen-scherm">: de kopplaat of de betonnen kop op de buis</span><span class="kolom-3"></span>'
+#else if paaltype ≡ 7
+d_kop = ?{280}*(mm)', paalkop (diameter)<span class="alleen-scherm">: de betonopzetter, rond</span><span class="kolom-3"></span>'
+#else
 d_kop = ?{400}*(mm)', paalkop (diameter)<span class="kolom-3"></span>'
+#end if
+#end if
 k_paal = ?{150}*(MN/m)', veer per paal<span class="kolom-3"></span>'
 @select betonklasse "Betonsterkteklasse"
-  C30/37 = 30
   C25/30 = 25
+  C20/25 = 20
   C28/35 = 28
+  C30/37 = 30
   C35/45 = 35
 @end
 '<details class="alleen-scherm" style="margin:2px 0 8px"><summary style="cursor:pointer; color:#64748b; font-size:0.9em">Toelichting: het model en de veer per paal</summary><i>Het model is een vloer van n × n velden met de vloerrand rondom: hoekvelden, randvelden en binnenvelden. Voor een grotere vloer gelden de binnenvelden voor het binnengebied. De veer per paal is de stijfheid van paal en grond samen, uit het funderingsadvies: een stijve paal geeft grotere steunmomenten, een slappe paal grotere veldmomenten.</i></details><span class="alleen-scherm"></span>
@@ -82,10 +104,20 @@ n_r = round(min(max(n_v; 3); 5))
 B_x = n_r*L_x + 2*a_r
 B_y = n_r*L_y + 2*a_r
 kop = bool(ponskop ≡ 1)
-p_naam = if(paaltype ≡ 1; "prefab betonpaal"; if(paaltype ≡ 2; "vibropaal"; if(paaltype ≡ 3; "schroefpaal"; "boorpaal")))
+'Komt de paal uit het funderingsadvies, en is dat opgehaald? Zie de paalreactie. adv_goed: 0 als het advies ontbreekt.
+ger_adv = 0
+ger_krn = 0
+ger_opt = 0
+o_n = 0
+adv_goed = 1
+ger_geo = 0
+k_adv = 0
+UC_pa = 0
+p_naam = if(paaltype ≡ 1; "prefab betonpaal"; if(paaltype ≡ 2; "vibropaal"; if(paaltype ≡ 3; "schroefpaal"; if(paaltype ≡ 4; "boorpaal"; if(paaltype ≡ 5; "HSP-paal"; if(paaltype ≡ 6; "stalen buispaal"; "houten paal"))))))
 'Voor een blad dat de paal toetst: de regel in tabel 7.c van NEN 9997-1 (een vibropaal als getrilde mantelbuis, met de
-'lagere factor voor de schacht) en de vorm (2 vierkant, 1 rond); verderop de maat van de schacht, pt_maat.
-pt_7c = if(paaltype ≡ 1; 1; if(paaltype ≡ 2; 3; if(paaltype ≡ 3; 4; 5)))
+'lagere factor voor de schacht) en de vorm (2 vierkant, 1 rond); verderop de maat van de schacht, pt_maat. Een HSP-paal
+'is ook een in de grond gevormde paal in een getrilde, weer getrokken mantelbuis, en rekent dus met dezelfde regel.
+pt_7c = if(paaltype ≡ 1; 1; if(Or(paaltype ≡ 2; paaltype ≡ 5); 3; if(paaltype ≡ 3; 4; if(paaltype ≡ 4; 5; if(paaltype ≡ 6; 7; 11)))))
 pt_vorm = if(paaltype ≡ 1; 2; 1)
 pt_maat = 220 mm
 'Tot de vloer gerekend is, bestaan ook de reacties en de maten voor een blad dat de pons of de paal toetst: met een
@@ -305,6 +337,343 @@ w_pt(p) = if(K_pt(p) ≡ 1; " ponskop"; if(SS_pt(p) ≡ 1; " strook"; ""))
 #loop
 '  <circle cx="'p_X(B_x) + 13'" cy="'p_Y(B_y) + 104'" r="6" style="fill:#fff; stroke:#b91c1c; stroke-width:1.1"/><text x="'p_X(B_x) + 13'" y="'p_Y(B_y) + 107'" text-anchor="middle" style="fill:#b91c1c; font-size:8px; font-weight:700">1</text><text x="'p_X(B_x) + 22'" y="'p_Y(B_y) + 107'" style="fill:#334155">punt van de wapening</text>
 '</svg>'
+#show
+
+'<a id="vop-grond"></a><span class="alleen-scherm"></span>
+# Paal en grond
+
+#hide
+'De rekenwaarde van de vloerbelasting (6.10a), en wat een binnenveld dus ongeveer op zijn paal zet.
+q_Ed = γ_Gd*(25 kN/m^3*h + g_afw) + γ_Q*q_k to kN/m^2
+#show
+N_veld = q_Ed*L_x*L_y to kN', belasting op één veld (rekenwaarde), dus ongeveer op één binnenpaal<span class="kolom-2"></span>'
+#if paaltype ≡ 1
+@select paal "Paal, prefab beton (schacht)"
+  automatisch: de kleinste die de reactie draagt = 0
+  220 × 220 mm = 220
+  250 × 250 mm = 250
+  290 × 290 mm = 290
+  320 × 320 mm = 320
+  350 × 350 mm = 350
+  400 × 400 mm = 400
+  450 × 450 mm = 450
+@end
+#else
+#hide
+paal = 0
+#show
+#end if
+#if paaltype ≡ 2
+@select paal_v "Vibropaal, diameter van de buis (schacht)"
+  automatisch: de kleinste die de reactie draagt = 0
+  Ø 356 mm = 356
+  Ø 406 mm = 406
+  Ø 457 mm = 457
+  Ø 508 mm = 508
+  Ø 559 mm = 559
+  Ø 610 mm = 610
+@end
+#else
+#hide
+paal_v = 0
+#show
+#end if
+#if paaltype ≡ 3
+@select paal_s "Schroefpaal, diameter van de schacht"
+  automatisch: de kleinste die de reactie draagt = 0
+  Ø 300 mm = 300
+  Ø 350 mm = 350
+  Ø 400 mm = 400
+  Ø 450 mm = 450
+  Ø 500 mm = 500
+  Ø 550 mm = 550
+@end
+#else
+#hide
+paal_s = 0
+#show
+#end if
+#if paaltype ≡ 4
+@select paal_a "Boorpaal, diameter"
+  automatisch: de kleinste die de reactie draagt = 0
+  Ø 300 mm = 300
+  Ø 350 mm = 350
+  Ø 400 mm = 400
+  Ø 450 mm = 450
+  Ø 500 mm = 500
+  Ø 600 mm = 600
+@end
+#else
+#hide
+paal_a = 0
+#show
+#end if
+#if paaltype ≡ 6
+@select paal_b "Stalen buispaal, diameter van de buis"
+  automatisch: de goedkoopste die de reactie draagt = 0
+  Ø 168,3 mm = 168.3
+  Ø 193,7 mm = 193.7
+  Ø 219,1 mm = 219.1
+  Ø 244,5 mm = 244.5
+  Ø 273 mm = 273
+  Ø 323,9 mm = 323.9
+@end
+t_bw = ?{8}*(mm)', wanddikte van de buis (S235, na aftrek van corrosie)<span class="kolom-3"></span>'
+#else
+#hide
+paal_b = 0
+t_bw = 8 mm
+#show
+#end if
+#if paaltype ≡ 7
+@select paal_ho "Houten paal, diameter bij de opzetter"
+  automatisch: de goedkoopste die de reactie draagt = 0
+  Ø 160 mm = 160
+  Ø 180 mm = 180
+  Ø 200 mm = 200
+  Ø 220 mm = 220
+  Ø 240 mm = 240
+  Ø 260 mm = 260
+@end
+@select houtklasse "Sterkteklasse van het hout (NEN-EN 338)"
+  C18 = 18
+  C24 = 24
+  C30 = 30
+@end
+#else
+#hide
+paal_ho = 0
+houtklasse = 18
+#show
+#end if
+@select rcd_bron "Paaldraagvermogen"
+  berekend uit de sondering, met de paalkern van Open Geotechniek Studio = 4
+  invullen, uit het paalfunderingsadvies = 0
+  uit Open Geotechniek Studio = 1
+  getoetst in een eigen blad voor de paal = 2
+  uit het funderingsadvies: de goedkoopste paal die draagt = 3
+@end
+#if rcd_bron ≡ 4
+@select pk_bron "Sondering en grondlagen"
+  lagen invullen = 0
+  sonderingen uit Open Geotechniek Studio = 1
+@end
+#hide
+grond = bool(pk_bron ≡ 0)
+#show
+#else
+#hide
+pk_bron = 0
+#show
+#if Or(rcd_bron ≡ 0; rcd_bron ≡ 2)
+@select grond "Grondlagen en sondering"
+  niet getekend = 0
+  lagen invullen = 1
+@end
+#else
+#hide
+grond = 0
+#show
+#end if
+#end if
+#if Or(grond ≡ 1; rcd_bron ≡ 0; rcd_bron ≡ 2)
+z_vl = ?{0}*(m)', bovenkant vloer, NAP<span class="kolom-3"></span>'
+#else
+#hide
+z_vl = 0 m
+#show
+#end if
+#if grond ≡ 1
+z_w = ?{-1.5}*(m)', grondwaterstand, NAP<span class="kolom-3"></span>'
+'<span class="alleen-scherm"><i>De lagen hieronder zijn een voorbeeld. Vul de lagen van de eigen sondering in.</i></span>
+@select g_s1 "Laag 1, grondsoort"
+  zand = 1
+  klei = 2
+  veen = 3
+  leem = 4
+@end
+g_z1 = ?{-3}*(m)', laag 1, onderkant NAP<span class="kolom-2"></span>'
+g_q1 = ?{6}', laag 1, conusweerstand q<sub>c</sub>, MPa<span class="kolom-2"></span>'
+@select g_s2 "Laag 2, grondsoort"
+  klei = 2
+  zand = 1
+  veen = 3
+  leem = 4
+@end
+g_z2 = ?{-9}*(m)', laag 2, onderkant NAP<span class="kolom-2"></span>'
+g_q2 = ?{0.8}', laag 2, conusweerstand q<sub>c</sub>, MPa<span class="kolom-2"></span>'
+@select g_s3 "Laag 3, grondsoort"
+  veen = 3
+  zand = 1
+  klei = 2
+  leem = 4
+@end
+g_z3 = ?{-14}*(m)', laag 3, onderkant NAP<span class="kolom-2"></span>'
+g_q3 = ?{0.4}', laag 3, conusweerstand q<sub>c</sub>, MPa<span class="kolom-2"></span>'
+@select g_s4 "Laag 4, grondsoort"
+  zand = 1
+  klei = 2
+  veen = 3
+  leem = 4
+@end
+g_z4 = ?{-22}*(m)', laag 4, onderkant NAP<span class="kolom-2"></span>'
+g_q4 = ?{16}', laag 4, conusweerstand q<sub>c</sub>, MPa<span class="kolom-2"></span>'
+#else
+#hide
+z_w = -1.5 m
+#show
+#end if
+#if rcd_bron ≡ 1
+@kern geo = studio_get_calculation
+  // de paalberekening die in Open Geotechniek Studio open staat; een naam of een id mag ook
+  id = "actief"
+@end
+#hide
+'Is de berekening opgehaald? Zonder antwoord bestaat geo.result.summary.xi3 niet en is ger_geo geen 1.
+ger_geo = bool(geo.result.summary.xi3 > 0)
+#show
+#else
+#hide
+ger_geo = 0
+#show
+#end if
+#if rcd_bron ≡ 2
+'<i class="ook-afdruk">Het draagvermogen van de paal wordt getoetst in het blad van de funderingspaal, met de paalreactie en de schacht van dit blad.</i>
+#else if ger_geo ≡ 1
+R_cd = geo.result.summary.rcNetD*kN', paaldraagvermogen, rekenwaarde R<sub>c;d</sub><span class="alleen-scherm">: het netto draagvermogen uit Open Geotechniek Studio, na aftrek van de negatieve kleef</span><span class="kolom-2"></span>'
+z_punt = geo.instance.input.pileToeNap*m', paalpuntniveau, NAP<span class="alleen-scherm">: uit de paalberekening</span><span class="kolom-2"></span>'
+k_geo = geo.result.spring.kSlsKnPerM*kN/m to MN/m', veerstijfheid van de paal bij de gebruiksbelasting<span class="alleen-scherm">: uit de paalberekening, ter vergelijking met de veer per paal van het rekenmodel</span><span class="kolom-2"></span>'
+#if R_cd ≤ 0 kN
+'<span style="color:#b91c1c">De paalberekening in Open Geotechniek Studio geeft geen netto draagvermogen: de negatieve kleef is groter dan wat de paal draagt. Kies daar een dieper paalpuntniveau of een grotere paal.</span>
+UC_geo = 99', geen netto draagvermogen: de paal voldoet niet<span class="kolom-2"></span>'
+#end if
+#else
+#if rcd_bron ≡ 3
+@kern adv = studio_get_foundation_advice
+  // het funderingsadvies in Open Geotechniek Studio; een naam of een id mag ook
+  id = "actief"
+@end
+@select z_bron "Paalpuntniveau"
+  automatisch: de goedkoopste paal die de reactie draagt = 0
+  opgeven = 1
+@end
+#if z_bron ≡ 1
+z_opg = ?{-18}*(m)', paalpuntniveau, NAP<span class="alleen-scherm">: een niveau uit het advies</span><span class="kolom-2"></span>'
+#else
+#hide
+z_opg = 0 m
+#show
+#end if
+#hide
+'Is het advies opgehaald? Zonder antwoord bestaat adv.count niet en is ger_adv geen 1.
+ger_adv = bool(adv.count ≥ 0)
+adv_goed = bool(ger_adv ≡ 1)
+ger_opt = adv_goed
+#if ger_adv ≡ 1
+o_n = adv.count
+O_d = adv.options.sizeMm
+O_z = adv.options.toeNap
+O_R = adv.options.rcNetD
+O_L = adv.options.lengthM
+#end if
+#show
+#if adv_goed ≡ 0
+'<b style="color:#b91c1c">Het funderingsadvies is niet opgehaald.</b> Open in Open Geotechniek Studio het project met het funderingsadvies. Tot dan is de paal niet getoetst.
+#end if
+#else if rcd_bron ≡ 4
+@select z_bron "Paalpuntniveau"
+  automatisch: de goedkoopste paal die de reactie draagt = 0
+  opgeven = 1
+@end
+#if z_bron ≡ 1
+z_opg = ?{-18}*(m)', paalpuntniveau, NAP<span class="kolom-2"></span>'
+#else
+#hide
+z_opg = 0 m
+#show
+#end if
+@select kleef "Negatieve kleef"
+  ja, tot de bovenkant van het draagkrachtige zand = 1
+  nee, de grond zakt niet meer = 0
+@end
+#hide
+k_id = if(paaltype ≡ 1; "concrete-prefab-prestressed-driven"; if(Or(paaltype ≡ 2; paaltype ≡ 5); "concrete-driven-casing-vibrated"; if(paaltype ≡ 3; "concrete-screw-displacement"; if(paaltype ≡ 4; "concrete-auger"; if(paaltype ≡ 6; "steel-pipe-driven-closed-2017"; "timber-uniform")))))
+k_kz = if(paaltype ≡ 1; paal; if(paaltype ≡ 2; paal_v; if(paaltype ≡ 3; paal_s; if(paaltype ≡ 4; paal_a; if(paaltype ≡ 5; paal_h; if(paaltype ≡ 6; paal_b; paal_ho))))))
+K_m = if(paaltype ≡ 1; [220; 250; 290; 320; 350; 400; 450]; if(paaltype ≡ 2; [356; 406; 457; 508; 559; 610]; if(paaltype ≡ 3; [300; 350; 400; 450; 500; 550]; if(paaltype ≡ 4; [300; 350; 400; 450; 500; 600]; if(paaltype ≡ 6; [168.3; 193.7; 219.1; 244.5; 273; 323.9]; [160; 180; 200; 220; 240; 260])))))
+#show
+@kern krn = pile_options
+  // per maat en puntniveau het netto draagvermogen (NEN 9997-1, tabel 7.c), rekenwaarde
+  pileTypeId = k_id
+  #if k_kz ≡ 0
+  sizesMm = K_m
+  #else
+  sizesMm = [k_kz]
+  #end if
+  #if z_bron ≡ 1
+  toeNaps = [z_opg/(1 m)]
+  #end if
+  negativeFriction = kleef
+  wallThicknessMm = t_bw/(1 mm)
+  timberClass = if(houtklasse ≡ 18; "C18"; if(houtklasse ≡ 24; "C24"; "C30"))
+  headSizeMm = d_kop/(1 mm)
+  #if pk_bron ≡ 1
+  source = "studio"
+  // de paalberekening die daar open staat, met haar sonderingen; een naam of een id mag ook
+  id = "actief"
+  #else
+  headNap = (z_vl - t_p)/(1 m)
+  waterNap = z_w/(1 m)
+  layers.topNap = [z_vl/(1 m); g_z1/(1 m); g_z2/(1 m); g_z3/(1 m)]
+  layers.bottomNap = [g_z1/(1 m); g_z2/(1 m); g_z3/(1 m); g_z4/(1 m)]
+  layers.soil = [g_s1; g_s2; g_s3; g_s4]
+  layers.qc = [g_q1; g_q2; g_q3; g_q4]
+  #end if
+@end
+#hide
+'Heeft de paalkern gerekend? Zonder antwoord bestaat krn.count niet en is ger_krn geen 1.
+ger_krn = bool(krn.count ≥ 0)
+adv_goed = bool(ger_krn ≡ 1)
+ger_opt = adv_goed
+o_n = 0
+#if ger_krn ≡ 1
+o_n = krn.count
+#end if
+#if o_n > 0
+O_d = krn.options.sizeMm
+O_z = krn.options.toeNap
+O_R = krn.options.rcNetD
+O_L = krn.options.lengthM
+O_F = krn.options.fnkD
+O_S = krn.options.shaftRdKn
+#end if
+#show
+#if adv_goed ≡ 0
+'<b style="color:#b91c1c">De paalkern heeft nog niet gerekend.</b> Tot dan is de paal niet getoetst.
+#else if o_n ≡ 0
+'<span style="color:#b91c1c">De paalkern vindt geen paal: 'krn.message'</span>
+#else
+'De paalkern rekende <b>'o_n'</b> palen door<span class="alleen-scherm">: elke maat op elk puntniveau in het zand, met een halve meter ertussen</span>. Netto draagvermogen van 'round(min(O_R))' tot 'round(max(O_R))' kN.
+#end if
+'<details class="alleen-scherm" style="margin:2px 0 8px"><summary style="cursor:pointer; color:#64748b; font-size:0.9em">Toelichting: de paalkern</summary><i>Dit is de rekenkern van Open Geotechniek Studio, die in deze app zit. Hij rekent punt en schacht met de factoren van tabel 7.c van NEN 9997-1, uit de conusweerstand langs de paal, met ξ = 1,39 (één sondering) en γ<sub>R</sub> = 1,2. Negatieve kleef gaat eraf tot de bovenkant van het zandpakket waar de punt in staat. Leem rekent als klei. Bij meer sonderingen telt per paal het laagste draagvermogen. Een paal die dieper staat maar niet meer draagt, doet niet mee. Een ingevulde laag heeft één conusweerstand over de hele dikte; de uitkomst is dan een schatting voor het ontwerp, geen funderingsadvies.</i></details><span class="alleen-scherm"></span>
+#else
+#if rcd_bron ≡ 1
+'<span class="alleen-scherm"><i>Het draagvermogen is nog niet opgehaald uit Open Geotechniek Studio: open daar het project met de paalberekening. Tot dan rekent het blad met de ingevulde waarde.</i></span>
+#end if
+R_cd = ?{1200}*(kN)', paaldraagvermogen, rekenwaarde R<sub>c;d</sub> (uit het paalfunderingsadvies)<span class="kolom-2"></span>'
+#end if
+#end if
+#hide
+'De prijs van de paal per meter, naar type en maat; ook voor de begroting onderaan.
+p_pf(b) = if(b ≡ 220; 26; if(b ≡ 250; 31; if(b ≡ 290; 39; if(b ≡ 320; 46; if(b ≡ 350; 54; if(b ≡ 400; 68; 85))))))
+p_vb(d) = if(d ≤ 356; 32; if(d ≤ 406; 38; if(d ≤ 457; 45; if(d ≤ 508; 53; if(d ≤ 559; 61; 70)))))
+p_sp(d) = if(d ≤ 300; 38; if(d ≤ 350; 44; if(d ≤ 400; 51; if(d ≤ 450; 59; if(d ≤ 500; 67; 76)))))
+p_bo(d) = if(d ≤ 300; 34; if(d ≤ 350; 40; if(d ≤ 400; 47; if(d ≤ 450; 55; if(d ≤ 500; 63; 80)))))
+p_hs(d) = if(d ≤ 180; 20; if(d ≤ 220; 25; 33))
+'Een stalen buis naar gewicht, 2 € per kg en 3 € per meter voor de betonvulling; een houten paal 12 € per meter bij Ø200, met een opzetter van 85 €.
+p_ste(d) = π*(d - t_bw/mm)*(t_bw/mm)*0.00785*2 + 3
+p_hou(d) = 12*(d/200)^2
+p_ext = if(paaltype ≡ 7; 85; 0)
+p_pm(d) = if(paaltype ≡ 1; p_pf(d); if(paaltype ≡ 2; p_vb(d); if(paaltype ≡ 3; p_sp(d); if(paaltype ≡ 4; p_bo(d); if(paaltype ≡ 5; p_hs(d); if(paaltype ≡ 6; p_ste(d); p_hou(d)))))))
 #show
 
 '<a id="vop-model"></a><span class="alleen-scherm"></span>
@@ -661,14 +1030,14 @@ fb_U = if(heftruck ≥ 1; "UGT_vol|UGT_sb1|UGT_sb2|UGT_ht1|UGT_ht2"; "UGT_vol|UG
 # Wapening
 
 ø_o = ?{12}*(mm)', net onder, Ø<span class="kolom-4"></span>'
-s_o = ?{150}*(mm)', h.o.h.<span class="kolom-4"></span>'
+s_o = ?{150}*(mm)', net onder, h.o.h.<span class="kolom-4"></span>'
 ø_b = ?{10}*(mm)', net boven, Ø<span class="kolom-4"></span>'
-s_b = ?{150}*(mm)', h.o.h.<span class="kolom-4"></span>'
-ø_bb = ?{12}*(mm)', bijleg boven de palen, Ø<span class="kolom-4"></span>'
-s_bb = ?{150}*(mm)', h.o.h.<span class="kolom-4"></span>'
+s_b = ?{150}*(mm)', net boven, h.o.h.<span class="kolom-4"></span>'
+ø_bb = ?{16}*(mm)', bijleg boven de palen, Ø<span class="kolom-4"></span>'
+s_bb = ?{150}*(mm)', bijleg boven de palen, h.o.h.<span class="kolom-4"></span>'
 #if stroken > 0
 ø_bs = ?{16}*(mm)', bijleg onder in de stroken, Ø<span class="kolom-4"></span>'
-s_bs = ?{150}*(mm)', h.o.h.<span class="kolom-4"></span>'
+s_bs = ?{150}*(mm)', bijleg onder in de stroken, h.o.h.<span class="kolom-4"></span>'
 #else
 #hide
 ø_bs = 16 mm
@@ -1528,102 +1897,6 @@ R_binnen', binnenpaal<span class="kolom-3"></span>'
 R_rand', randpaal<span class="kolom-3"></span>'
 R_hoek', hoekpaal<span class="kolom-3"></span>'
 R_paal = max(R_binnen; R_rand; R_hoek)', grootste paalreactie (rekenwaarde)<span class="kolom-2"></span><span class="alleen-scherm"></span>'
-#if paaltype ≡ 1
-@select paal "Paal, prefab beton (schacht)"
-  automatisch: de kleinste die de reactie draagt = 0
-  220 × 220 mm = 220
-  250 × 250 mm = 250
-  290 × 290 mm = 290
-  320 × 320 mm = 320
-  350 × 350 mm = 350
-  400 × 400 mm = 400
-  450 × 450 mm = 450
-@end
-#else
-#hide
-paal = 0
-#show
-#end if
-#if paaltype ≡ 2
-@select paal_v "Vibropaal, diameter van de buis (schacht)"
-  automatisch: de kleinste die de reactie draagt = 0
-  Ø 356 mm = 356
-  Ø 406 mm = 406
-  Ø 457 mm = 457
-  Ø 508 mm = 508
-  Ø 559 mm = 559
-  Ø 610 mm = 610
-@end
-#else
-#hide
-paal_v = 0
-#show
-#end if
-#if paaltype ≡ 3
-@select paal_s "Schroefpaal, diameter van de schacht"
-  automatisch: de kleinste die de reactie draagt = 0
-  Ø 300 mm = 300
-  Ø 350 mm = 350
-  Ø 400 mm = 400
-  Ø 450 mm = 450
-  Ø 500 mm = 500
-  Ø 550 mm = 550
-@end
-#else
-#hide
-paal_s = 0
-#show
-#end if
-#if paaltype ≡ 4
-@select paal_a "Boorpaal, diameter"
-  automatisch: de kleinste die de reactie draagt = 0
-  Ø 300 mm = 300
-  Ø 350 mm = 350
-  Ø 400 mm = 400
-  Ø 450 mm = 450
-  Ø 500 mm = 500
-  Ø 600 mm = 600
-@end
-#else
-#hide
-paal_a = 0
-#show
-#end if
-@select rcd_bron "Paaldraagvermogen"
-  invullen, uit het paalfunderingsadvies = 0
-  uit Open Geotechniek Studio = 1
-  getoetst in een eigen blad voor de paal = 2
-@end
-#if rcd_bron ≡ 1
-@kern geo = studio_get_calculation
-  // de paalberekening die in Open Geotechniek Studio open staat; een naam of een id mag ook
-  id = "actief"
-@end
-#hide
-'Is de berekening opgehaald? Zonder antwoord bestaat geo.result.summary.xi3 niet en is ger_geo geen 1.
-ger_geo = bool(geo.result.summary.xi3 > 0)
-#show
-#else
-#hide
-ger_geo = 0
-#show
-#end if
-#if rcd_bron ≡ 2
-'<i class="ook-afdruk">Het draagvermogen van de paal wordt getoetst in het blad van de funderingspaal, met de paalreactie en de schacht van dit blad.</i>
-#else if ger_geo ≡ 1
-R_cd = geo.result.summary.rcNetD*kN', paaldraagvermogen, rekenwaarde R<sub>c;d</sub><span class="alleen-scherm">: het netto draagvermogen uit Open Geotechniek Studio, na aftrek van de negatieve kleef</span><span class="kolom-2"></span>'
-z_punt = geo.instance.input.pileToeNap*m', paalpuntniveau, NAP<span class="alleen-scherm">: uit de paalberekening</span><span class="kolom-2"></span>'
-k_geo = geo.result.spring.kSlsKnPerM*kN/m to MN/m', veerstijfheid van de paal bij de gebruiksbelasting<span class="alleen-scherm">: uit de paalberekening, ter vergelijking met de veer per paal van het rekenmodel</span><span class="kolom-2"></span>'
-#if R_cd ≤ 0 kN
-'<span style="color:#b91c1c">De paalberekening in Open Geotechniek Studio geeft geen netto draagvermogen: de negatieve kleef is groter dan wat de paal draagt. Kies daar een dieper paalpuntniveau of een grotere paal.</span>
-UC_geo = 99', geen netto draagvermogen: de paal voldoet niet<span class="kolom-2"></span>'
-#end if
-#else
-#if rcd_bron ≡ 1
-'<span class="alleen-scherm"><i>Het draagvermogen is nog niet opgehaald uit Open Geotechniek Studio: open daar het project met de paalberekening. Tot dan rekent het blad met de ingevulde waarde.</i></span>
-#end if
-R_cd = ?{1200}*(kN)', paaldraagvermogen, rekenwaarde R<sub>c;d</sub> (uit het paalfunderingsadvies)<span class="kolom-2"></span>'
-#end if
 #hide
 'Wat een prefab schacht als constructie-element draagt (indicatief, per maat); de kleinste die de reactie draagt.
 R_sch(b) = if(b ≤ 220; 550; if(b ≤ 250; 750; if(b ≤ 290; 1000; if(b ≤ 320; 1250; if(b ≤ 350; 1500; if(b ≤ 400; 1950; 2500))))))*kN
@@ -1634,31 +1907,152 @@ b_p = if(paal ≡ 0; b_auto; paal)
 'van klein naar groot; de kleinste die de reactie draagt.
 d_ef(d) = if(d < 400; d - 20; 0.95*d)*mm
 R_ro(d) = 0.8*25 N/mm^2/(1.5*1.1)*π*d_ef(d)^2/4 to kN
-D_k(k) = if(paaltype ≡ 2; take(k; [356; 406; 457; 508; 559; 610]); if(paaltype ≡ 3; take(k; [300; 350; 400; 450; 500; 550]); take(k; [300; 350; 400; 450; 500; 600])))
+D_k(k) = if(paaltype ≡ 2; take(k; [356; 406; 457; 508; 559; 610]); if(paaltype ≡ 3; take(k; [300; 350; 400; 450; 500; 550]); if(paaltype ≡ 4; take(k; [300; 350; 400; 450; 500; 600]); if(paaltype ≡ 5; take(k; [180; 180; 180; 220; 220; 273]); if(paaltype ≡ 6; take(k; [168.3; 193.7; 219.1; 244.5; 273; 323.9]); take(k; [160; 180; 200; 220; 240; 260]))))))
+'Een stalen buis: de staaldoorsnede met S235. Een houten paal: de doorsnede bij de punt, Ø150, met k_mod = 0,5 en γ_M = 1,3.
+R_ste(d) = π*(d*mm - t_bw)*t_bw*235 N/mm^2 to kN
+R_hou(d) = 0.5*houtklasse*N/mm^2/1.3*π*(150 mm)^2/4 to kN
+R_sd(d) = if(paaltype ≡ 6; R_ste(d); if(paaltype ≡ 7; R_hou(d); R_ro(d)))
 d_auto = D_k(6)
 #for k = 1 : 6
-d_auto = if(R_ro(D_k(7 - k)) ≥ R_paal; D_k(7 - k); d_auto)
+d_auto = if(R_sd(D_k(7 - k)) ≥ R_paal; D_k(7 - k); d_auto)
 #loop
-p_kz = if(paaltype ≡ 2; paal_v; if(paaltype ≡ 3; paal_s; paal_a))
+p_kz = if(paaltype ≡ 2; paal_v; if(paaltype ≡ 3; paal_s; if(paaltype ≡ 4; paal_a; if(paaltype ≡ 5; paal_h; if(paaltype ≡ 6; paal_b; paal_ho)))))
 d_pl = if(paaltype ≡ 1; 0; if(p_kz ≡ 0; d_auto; p_kz))
-R_pl = if(paaltype ≡ 1; R_sch(b_p); R_ro(d_pl))
-R_plmax = if(paaltype ≡ 1; R_sch(450); R_ro(D_k(6)))
-pt_maat = if(paaltype ≡ 1; b_p; d_pl)*mm
+R_pl = if(paaltype ≡ 1; R_sch(b_p); R_sd(d_pl))
+R_plmax = if(paaltype ≡ 1; R_sch(450); R_sd(D_k(6)))
 #show
+#if ger_opt ≡ 1
+#hide
+'De keuze uit het advies of uit de paalkern. Mee doen de keuzes van dit paaltype met een maat die dit blad kent, en met de gekozen maat en
+'het gekozen niveau als die zijn opgegeven. Draagt een keuze de reactie, in de grond en in de schacht, dan telt de prijs:
+'per meter maal de lengte. De laagste wint; bij gelijke prijs de eerste, de kortste. Draagt er geen, dan de keuze die het
+'meest draagt: UC_Rcd of UC_sch is dan groter dan 1.
+adv_t(s) = if(paaltype ≡ 1; equalText(s; "concrete-prefab-prestressed-driven")*1; if(Or(paaltype ≡ 2; paaltype ≡ 5); if(paaltype ≡ 2; equalText(s; "concrete-driven-casing-hammered")*1; 0) + equalText(s; "concrete-driven-casing-vibrated"); if(paaltype ≡ 3; equalText(s; "concrete-screw-displacement") + equalText(s; "concrete-screw-soil-displacing"); if(paaltype ≡ 4; equalText(s; "concrete-auger") + equalText(s; "concrete-auger-cased"); if(paaltype ≡ 6; equalText(s; "steel-pipe-driven-closed-2017") + equalText(s; "steel-pipe-driven-closed"); equalText(s; "timber-uniform")*1)))))
+adv_m(d) = if(paaltype ≡ 1; bool(d ≡ 220) + bool(d ≡ 250) + bool(d ≡ 290) + bool(d ≡ 320) + bool(d ≡ 350) + bool(d ≡ 400) + bool(d ≡ 450); if(paaltype ≡ 2; bool(d > 273); 1)*bool(d ≤ D_k(6) + 1))
+adv_kz = if(paaltype ≡ 1; paal; p_kz)
+i_adv = 0
+i_res = 0
+P_adv = 0
+R_res = 0
+S_res = 0
+S_adv = 0
+#for i = 1 : o_n
+d_i = take(i; O_d)
+z_i = take(i; O_z)
+R_i = take(i; O_R)
+#if ger_krn ≡ 1
+t_i = 1
+F_i = take(i; O_F)
+#else
+t_i = adv_t(take(i; adv.options.pileTypeId))*adv_m(d_i)
+F_i = 0
+#end if
+'Wat de schacht draagt, na aftrek van de negatieve kleef die er ook doorheen gaat; staal en hout toetst de paalkern zelf.
+#if And(ger_krn ≡ 1; paaltype ≥ 6)
+S_i = take(i; O_S)
+#else
+S_i = if(paaltype ≡ 1; R_sch(d_i); R_sd(d_i))/(1 kN) - F_i
+#end if
+P_i = p_pm(d_i)*take(i; O_L) + p_ext
+mee_i = t_i*if(adv_kz ≡ 0; 1; bool(abs(d_i - adv_kz) ≤ 2))*if(z_bron ≡ 1; bool(abs(z_i - z_opg/(1 m)) ≤ 0.01); 1)
+draagt_i = mee_i*bool(min(R_i; S_i) ≥ R_paal/(1 kN))
+nu_i = draagt_i*if(i_adv ≡ 0; 1; bool(P_i < P_adv))
+P_adv = if(nu_i ≡ 1; P_i; P_adv)
+i_adv = if(nu_i ≡ 1; i; i_adv)
+res_i = mee_i*bool(Or(i_res ≡ 0; min(R_i; S_i) > R_res))
+R_res = if(res_i ≡ 1; min(R_i; S_i); R_res)
+S_res = if(res_i ≡ 1; S_i; S_res)
+S_adv = if(nu_i ≡ 1; S_i; S_adv)
+i_res = if(res_i ≡ 1; i; i_res)
+#loop
+k_adv = if(i_adv > 0; i_adv; i_res)
+#show
+#if k_adv > 0
+#hide
+d_adv = take(k_adv; O_d)
+b_p = if(paaltype ≡ 1; d_adv; b_p)
+d_pl = if(paaltype ≡ 1; 0; d_adv)
+R_pl = max(if(i_adv > 0; S_adv; S_res); 1)*kN
+#show
+#if ger_krn ≡ 1
+'Uit 'o_n' doorgerekende palen: de goedkoopste die de reactie draagt, in de grond en in de schacht.
+#else
+'Uit het funderingsadvies <b>'adv.advice.name'</b> 'adv.advice.reference'<span class="alleen-scherm">: per paaltype, maat en paalpuntniveau het laagste draagvermogen over alle sonderingen van het advies</span>. Maatgevende sondering: 'take(k_adv; adv.options.governingCptId)'.
+#end if
+R_cd = take(k_adv; O_R)*kN', paaldraagvermogen, rekenwaarde R<sub>c;d</sub><span class="alleen-scherm">: het netto draagvermogen, na aftrek van de negatieve kleef</span><span class="kolom-2"></span>'
+z_punt = take(k_adv; O_z)*m', paalpuntniveau, NAP<span class="kolom-2"></span>'
+L_adv = take(k_adv; O_L)*m', paallengte, van de paalkop tot de paalpunt<span class="kolom-2"></span>'
+#if i_adv ≡ 0
+'<span style="color:#b91c1c">Geen paal draagt de paalreactie bij dit paaltype en deze keuzes. Getoond is de paal die het meest draagt. Kies een kleiner raster, een andere maat of een ander niveau.</span>
+#end if
+#else
+#hide
+R_cd = R_paal/99
+L_adv = 0 m
+UC_pa = 99
+#show
+#if ger_krn ≡ 1
+'<span style="color:#b91c1c">De paalkern vindt geen paal voor dit paaltype: 'krn.message'</span>
+#else
+'<span style="color:#b91c1c">Het funderingsadvies heeft geen paal voor dit paaltype en deze keuzes. Vul de draagvermogentabel in Open Geotechniek Studio aan met dit paaltype, deze maat of dit niveau.</span>
+#end if
+UC_pa', geen paal in het advies: de paal voldoet niet<span class="kolom-2"></span>'
+#end if
+#end if
+#if ger_krn*bool(o_n > 0) ≡ 1
+#hide
+stap_o = max(1; ceiling(o_n/20))
+q_per = R_paal/(L_x*L_y)/(1 kN/m^2)
+#show
+#pre
+'<details style="margin:4px 0 8px"><summary style="cursor:pointer">Vanuit de paal gedacht: welk raster past bij welke paal</summary>
+'<b><span style="display:inline-block; width:15.5%">maat, mm</span><span style="display:inline-block; width:15.5%">punt, m NAP</span><span style="display:inline-block; width:15.5%">lengte, m</span><span style="display:inline-block; width:15.5%">draagt, kN</span><span style="display:inline-block; width:15.5%">raster, m</span><span style="display:inline-block; width:15.5%">paal, € per m²</span></b>
+#for k = 1 : ceiling(o_n/stap_o)
+#hide
+i = (k - 1)*stap_o + 1
+R_i = if(paaltype ≥ 6; min(take(i; O_R); take(i; O_S)); take(i; O_R))
+L_i = sqrt(max(R_i; 0)/q_per)
+P_i = p_pm(take(i; O_d))*take(i; O_L) + p_ext
+#show
+#pre
+'<span style="display:inline-block; width:15.5%">'take(i; O_d)'</span><span style="display:inline-block; width:15.5%">'round(take(i; O_z)*10)/10'</span><span style="display:inline-block; width:15.5%">'round(take(i; O_L)*10)/10'</span><span style="display:inline-block; width:15.5%">'round(R_i)'</span><span style="display:inline-block; width:15.5%">'round(L_i*10)/10' × 'round(L_i*10)/10'</span><span style="display:inline-block; width:15.5%">'round(P_i/max(L_i^2; 0.01)*100)/100'</span>
+#loop
+'<i>Een greep van hoogstens twintig uit de doorgerekende palen. Het raster is de afstand waarbij de paal precies vol belast is, met de paalreactie per m² van nu; de vloer zelf is daar niet bij getoetst.</i></details>
+#post
+#end if
 #if paaltype ≡ 1
 b_p', schacht van de paal, mm<span class="alleen-scherm">: gekozen, of de kleinste die de grootste paalreactie draagt</span><span class="kolom-2"></span>'
 #else
 d_pl', diameter van de schacht, mm<span class="alleen-scherm">: gekozen, of de kleinste die de grootste paalreactie draagt</span><span class="kolom-2"></span>'
 #end if
-#if rcd_bron ≡ 2
 #hide
+pt_maat = if(paaltype ≡ 1; b_p; d_pl)*mm
+UC_gr = 0
+#if rcd_bron ≡ 2
 UC_Rcd = 0
+#end if
 #show
-#else
+#if And(rcd_bron ≠ 2; adv_goed ≡ 1)
 UC_Rcd = R_paal/R_cd', paalreactie tegen het draagvermogen van de paal<span class="kolom-2"></span>'
+#hide
+'Zonder netto draagvermogen voldoet de paal niet.
+UC_gr = if(R_cd > 0 kN; UC_Rcd; 99)
+#show
 #end if
 UC_sch = R_paal/R_pl', paalreactie tegen wat de schacht draagt, R = 'round(R_pl/kN)' kN (indicatief)<span class="kolom-2"></span>'
-#if paaltype > 1
+#if paaltype ≡ 5
+#if min(L_x; L_y) < 1 m
+'<b style="color:#b91c1c">Let op:</b> de palen staan dichter bij elkaar dan 1,0 m, de kleinste hart-op-hartafstand die voor een HSP-paal is opgegeven.
+#end if
+'<details class="alleen-scherm" style="margin:2px 0 8px"><summary style="cursor:pointer; color:#64748b; font-size:0.9em">Toelichting: de HSP-paal en zijn rekenwijze</summary><i>Een HSP-paal (hogesnelheidspaal) is een grondverdringende, in de grond gevormde betonpaal: een stalen buis met een gesloten voet wordt ingetrild en onder betondruk weer getrokken. Het draagvermogen in de grond volgt uit de sondering met NEN 9997-1, 7.6.2.3: punt en schacht met de paalklassefactoren van tabel 7.c. De tabel noemt de HSP-paal niet bij naam. Dit blad rekent met de regel voor een getrilde, weer getrokken mantelbuis: α<sub>p</sub> = 0,70 en α<sub>s</sub> = 0,012 in zand. Laat de leverancier of de geotechnisch adviseur die indeling bevestigen. De schacht rekent als ongewapend beton: Ø 180 draagt zo 244 kN, passend bij de bovengrens van ongeveer 250 kN die voor deze maat wordt opgegeven. De paal heeft gewoonlijk alleen een kopstaaf en is geen trekpaal. Lengte tot ongeveer 17 m. Door het kleine draagvermogen past hij bij een dicht raster van rond 2 m.</i></details><span class="alleen-scherm"></span>
+#end if
+#if paaltype ≡ 6
+'<details class="alleen-scherm" style="margin:2px 0 8px"><summary style="cursor:pointer; color:#64748b; font-size:0.9em">Toelichting: de stalen buispaal</summary><i>Een geheide stalen buis met gesloten punt. De buis draagt met zijn staaldoorsnede, S235 en γ<sub>M0</sub> = 1,0; de betonvulling telt niet mee. Vul de wanddikte in na aftrek van de corrosie over de levensduur. Knik is niet getoetst.</i></details><span class="alleen-scherm"></span>
+#end if
+#if paaltype ≡ 7
+'<details class="alleen-scherm" style="margin:2px 0 8px"><summary style="cursor:pointer; color:#64748b; font-size:0.9em">Toelichting: de houten paal met betonopzetter</summary><i>Een ronde houten heipaal met een betonnen opzetter. Het hout loopt taps toe naar Ø 150 bij de punt en blijft onder water: de las ligt een halve meter onder de grondwaterstand, minstens een meter onder de paalkop. Reken met de laagste stand die te verwachten is. Het hout toetst op druk langs de vezel met k<sub>mod</sub> = 0,5 en γ<sub>M</sub> = 1,3, met de negatieve kleef erbij. De opzetter zelf is niet getoetst.</i></details><span class="alleen-scherm"></span>
+#end if
+#if And(paaltype > 1; paaltype ≤ 5)
 '<details class="alleen-scherm" style="margin:2px 0 8px"><summary style="cursor:pointer; color:#64748b; font-size:0.9em">Toelichting: de schacht van een paal die in de grond gevormd wordt</summary><i>Wat de schacht draagt is het beton alleen: C25/30 ongewapend, f<sub>cd</sub> met α<sub>cc,pl</sub> = 0,8 (12.3.1) en γ<sub>c</sub> maal k<sub>f</sub> = 1,5 × 1,1 (2.4.2.5(2)), over een diameter die volgens 2.3.4.2(2) verminderd is voor de maatafwijking zonder buis: d − 20 mm onder 400 mm, anders 0,95·d. Indicatief: het draagvermogen in de grond (R<sub>c;d</sub>) komt uit het paalfunderingsadvies, en een wapeningskorf, een hogere sterkteklasse of een verbrede voet vallen buiten deze toets.</i></details><span class="alleen-scherm"></span>
 #end if
 #hide
@@ -1727,7 +2121,7 @@ UC_zf = 0
 #else
 #hide
 'De betonklasse als tekst, en de paalkop als vierkant met dezelfde oppervlakte.
-n_bk = if(betonklasse ≡ 25; "C25/30"; if(betonklasse ≡ 28; "C28/35"; if(betonklasse ≡ 35; "C35/45"; "C30/37")))
+n_bk = if(betonklasse ≡ 20; "C20/25"; if(betonklasse ≡ 25; "C25/30"; if(betonklasse ≡ 28; "C28/35"; if(betonklasse ≡ 35; "C35/45"; "C30/37"))))
 b_pk = sqrt(π)/2*d_kop
 'De bijleg boven: in beide richtingen over de kolomstrook boven elke paal, een half veld breed, binnen de vloer.
 x_z0(i) = max(a_r + i*L_x - L_x/4; 0 m)
@@ -2099,7 +2493,7 @@ UC_pons = if(UC_p1 ≤ 1; UC_p1; if(ponswap ≡ 1; UC_pw; UC_p1))
 '</table>
 '<i class="ook-afdruk">u<sub>1</sub> op 2d van 'if(kop ≡ 1; "de ponskop (6.4.2(9))"; "de paalkop")', d = 'round(d_1/mm)' mm; ρ<sub>l</sub> gemiddeld over c + 6d = 'round((c_p + 6*d_1)/mm)' mm (6.4.4(1)); β figuur 6.21N.</i>
 UC_p0', bij de paalkop: v<sub>Ed</sub> = 'round(v_0/(N/mm^2); 2)' tegen v<sub>Rd,max</sub> = 'round(v_Rmax/(N/mm^2); 2)' N/mm² (6.4.5(3))<span class="kolom-2"></span><span class="alleen-scherm"></span>'
-UC_p1', op u<sub>1</sub> zonder ponswapening (6.4.4)<span class="kolom-2"></span><span class="alleen-scherm"></span>'
+UC_pons', op u<sub>1</sub>, zonder ponswapening 'round(UC_p1; 2)' (6.4.4)<span class="kolom-2"></span><span class="alleen-scherm"></span>'
 #if in_k ≡ 1
 'Ook in de ponskop getoetst, op 2d van de paalkop met d = 'round(d_k/mm)' mm: UC = 'round(UC_pk1; 2)'.
 #end if
@@ -2199,7 +2593,7 @@ UC_Amin = if(krimp_verh ≡ 2; A_s,min/(A_o + A_b); 0)
 
 #hide
 'Alles gerekend? Dan pas een maatgevende UC en een oordeel.
-alles = bool(gerekend*ger_3*ger_w*if(fnl_aan ≡ 1; ger_fnl; 1) ≡ 1)
+alles = bool(gerekend*ger_3*ger_w*if(fnl_aan ≡ 1; ger_fnl; 1)*adv_goed ≡ 1)
 #show
 '<table style="width:100%; border-collapse:collapse; font-size:0.85em;">
 '<tr style="border-bottom:2px solid #374151;"><th style="text-align:left; padding:1px 8px;">Toets</th><th style="text-align:right; padding:1px 8px;">UC</th><th style="text-align:left; padding:1px 8px;"></th></tr>
@@ -2257,7 +2651,7 @@ UC_ht = max(UC_hm; UC_hp0; UC_hp1)
 #else
 UC_ht = 0
 #end if
-UC_max = max(UC_pt; UC_bt; UC_w; UC_o; UC_b; UC_pk; UC_p0; UC_pons; UC_Amin; UC_krimp; UC_fnl; UC_σs; UC_zf; UC_ht; UC_Rcd; UC_sch)
+UC_max = max(UC_pt; UC_bt; UC_w; UC_o; UC_b; UC_pk; UC_p0; UC_pons; UC_Amin; UC_krimp; UC_fnl; UC_σs; UC_zf; UC_ht; UC_gr; UC_sch; UC_pa)
 #show
 UC_max', de grootste van de toetsen hierboven'
 #if UC_max ≤ 1
@@ -2267,39 +2661,82 @@ UC_max', de grootste van de toetsen hierboven'
 #end if
 #else
 '<span class="oordeel" style="color: red"><b>Eindoordeel: niet getoetst</b></span>: de berekening door Open FEM Studio ontbreekt of is niet af.
+#if adv_goed ≡ 0
+'Het funderingsadvies is niet opgehaald: de paal is niet getoetst.
+#end if
 #end if
 '<span class="alleen-scherm">De wapening volgt uit de lineaire krachtsverdeling; met de controle fysisch niet-lineair ook het draagvermogen en de wapening per zone van de gescheurde vloer (zie het rekenmodel). </span>Buiten dit blad: stellingpoten en andere puntlasten, de horizontale krachten van een heftruck, dwarskracht buiten de pons, detaillering, vermoeiing, temperatuur, de paal zelf en de voegen.
 
 '<a id="vop-kosten"></a><span class="alleen-scherm"></span>
 # Kosten
 
-P_bet = ?{165}', beton, € per m³<span class="alleen-scherm">, geleverd en gestort</span><span class="kolom-4"></span>'
-P_vl = ?{11}', storten en afwerken, € per m²<span class="alleen-scherm">, verdichten, monolithisch afwerken en nabehandelen</span><span class="kolom-4"></span>'
-P_wap = ?{1.65}', wapening, € per kg<span class="alleen-scherm">, geleverd en gevlochten</span><span class="kolom-4"></span>'
+P_uur = ?{55}', uurtarief, € per uur<span class="kolom-4"></span>'
+P_bet = ?{165}', beton C25/30, € per m³<span class="alleen-scherm">, geleverd en gestort</span><span class="kolom-4"></span>'
+P_kl = ?{5}', toeslag per stap in de betonklasse, € per m³<span class="alleen-scherm">: C20/25 gaat er een stap af</span><span class="kolom-4"></span>'
+u_vl = ?{0.2}', storten en afwerken, uur per m²<span class="alleen-scherm">: verdichten, monolithisch afwerken en nabehandelen</span><span class="kolom-4"></span>'
+P_wap = ?{1.1}', wapening, € per kg<span class="alleen-scherm">, geknipt en gebogen geleverd</span><span class="kolom-4"></span>'
+u_wap = ?{0.01}', wapening vlechten, uur per kg<span class="kolom-4"></span>'
 f_wap = ?{10}', toeslag op de wapening, %<span class="alleen-scherm">, voor overlappingen, stoelen en snijverlies</span><span class="kolom-4"></span>'
+#if And(ger_opt ≡ 1; gerekend ≡ 1)
+L_paal = L_adv', paallengte<span class="alleen-scherm">, van de gekozen paal</span><span class="kolom-4"></span>'
+#else
 L_paal = ?{18}*(m)', paallengte<span class="kolom-4"></span>'
-P_hei = ?{185}', aanbrengen en koppensnellen, € per paal<span class="alleen-scherm">: heien, trillen, schroeven of boren</span><span class="kolom-4"></span>'
-#if gerekend ≡ 1
+#end if
+P_hei = ?{130}', aanbrengen, € per paal<span class="alleen-scherm">: heien, trillen, schroeven of boren</span><span class="kolom-4"></span>'
+u_snel = ?{1}', paalkop snellen, uur per paal<span class="kolom-4"></span>'
+#if ponskop ≡ 1
+P_ont = ?{25}', ponskop ontgraven, materieel, € per m³<span class="kolom-4"></span>'
+P_bek = ?{18}', ponskop, randbekisting, € per m²<span class="kolom-4"></span>'
+u_ont = ?{0.6}', ponskop ontgraven en afwerken, uur per m³<span class="kolom-4"></span>'
+u_bek = ?{0.6}', ponskop bekisten, uur per m²<span class="kolom-4"></span>'
+#else
+#hide
+P_ont = 25
+P_bek = 18
+u_ont = 0.6
+u_bek = 0.6
+#show
+#end if
+#if ponswap ≡ 1
+P_dv = ?{6}', ponswapening, € per deuvel<span class="alleen-scherm">, op rails geleverd en gesteld</span><span class="kolom-4"></span>'
+#else
+#hide
+P_dv = 6
+#show
+#end if
 #hide
 'Per m² vloer, voor een binnenveld L_x bij L_y met één paal. Het beton: de vloer, plus wat de ponskop en de stroken
 'dikker zijn dan de vloer. Het staal: de netten in twee richtingen, de bijleg boven een half veld breed, de bijleg
 'onder in de stroken over de breedte van de strook.
 ρ_st = 7850 kg/m^3
 A_veld = L_x*L_y
+n_pv = 1 m^2/A_veld
 V_kop = if(kop ≡ 1; b_k^2*max(t_k - h; 0 mm); 0 m^3)
 V_str = b_s*max(t_s - h; 0 mm)*(st_x*L_x + st_y*L_y)
-t_bet = h + (V_kop + V_str)/A_veld
+t_bet = h + V_str/A_veld
+'De ponskop, per stuk: de put onder de vloer met rondom een halve kopdikte extra (talud 1:1, gemiddeld), de rand als
+'bekisting, en onderin een net van U-staven zoals het 3D-beeld van de wapening dat tekent.
+dt_k = if(kop ≡ 1; max(t_k - h; 0 mm); 0 mm)
+V_ont = dt_k*(b_k + dt_k)^2
+A_bek = 4*b_k*dt_k
+n_ks = if(dt_k > 0 mm; 2*floor((b_k/2 - c_nom)/s_o) + 1; 0)
+L_ks = 2*(b_k - 2*c_nom) - 2*ø_o + 4*max(t_k - 2*c_nom - 2*ø_b - ø_o; 0 mm)
+m_k1 = n_ks*L_ks*π*ø_o^2/4*ρ_st*(1 + f_wap/100) to kg
+m_kop = m_k1/(1 kg)*n_pv
+n_dv = if(ponswap ≡ 1; n_rr*n_p1; 0)
+u_kop = (u_ont*V_ont/(1 m^3) + u_bek*A_bek/(1 m^2) + u_wap*m_k1/(1 kg))
+P_bt = P_bet + P_kl*if(betonklasse ≡ 20; -1; if(betonklasse ≡ 25; 0; if(betonklasse ≡ 28; 1; if(betonklasse ≡ 30; 2; 3))))
+n_p = 1 m^2/A_veld
+K_kop = if(kop ≡ 1; V_kop/(1 m^3)*P_bt + m_k1/(1 kg)*P_wap + V_ont/(1 m^3)*P_ont + A_bek/(1 m^2)*P_bek + u_kop*P_uur; 0)
+#show
+#if gerekend*adv_goed ≡ 1
+#hide
 V_bb = π*ø_bb^2/4/s_bb*(L_y/2*l_bx + L_x/2*l_by)
 V_bs = π*ø_bs^2/4/s_bs*b_s*(st_x*L_x + st_y*L_y)
 t_wap = 2*π*ø_o^2/4/s_o + 2*π*ø_b^2/4/s_b + (V_bb + V_bs)/A_veld
 'De paal: de paal van de paalreactie hierboven (gekozen of de kleinste die draagt), met de prijs per meter bij die maat.
 R_p = R_paal
-p_pf(b) = if(b ≡ 220; 26; if(b ≡ 250; 31; if(b ≡ 290; 39; if(b ≡ 320; 46; if(b ≡ 350; 54; if(b ≡ 400; 68; 85))))))
-p_vb(d) = if(d ≤ 356; 32; if(d ≤ 406; 38; if(d ≤ 457; 45; if(d ≤ 508; 53; if(d ≤ 559; 61; 70)))))
-p_sp(d) = if(d ≤ 300; 38; if(d ≤ 350; 44; if(d ≤ 400; 51; if(d ≤ 450; 59; if(d ≤ 500; 67; 76)))))
-p_bo(d) = if(d ≤ 300; 34; if(d ≤ 350; 40; if(d ≤ 400; 47; if(d ≤ 450; 55; if(d ≤ 500; 63; 80)))))
-p_m = if(paaltype ≡ 1; p_pf(b_p); if(paaltype ≡ 2; p_vb(d_pl); if(paaltype ≡ 3; p_sp(d_pl); p_bo(d_pl))))
-n_p = 1 m^2/A_veld
+p_m = p_pm(if(paaltype ≡ 1; b_p; d_pl))
 #show
 m_wap = t_wap*(1 m^2)*ρ_st*(1 + f_wap/100) to kg', wapening per m² vloer<span class="alleen-scherm">: de staven maal hun doorsnede en 7850 kg/m³, met de toeslag</span><span class="kolom-2"></span>'
 R_p', paalbelasting<span class="alleen-scherm">: de grootste rekenwaarde van de paalreactie</span><span class="kolom-2"></span>'
@@ -2308,26 +2745,77 @@ b_p', schacht van de prefab betonpaal, mm<span class="alleen-scherm">: zie de pa
 #else
 d_pl', diameter van de schacht, mm<span class="alleen-scherm">: zie de paalreactie</span><span class="kolom-2"></span>'
 #end if
-P_paal = p_m*L_paal/(1 m)', paal, € per stuk<span class="alleen-scherm">: de prijs per meter bij deze schacht maal de paallengte</span><span class="kolom-2"></span>'
+P_paal = p_m*L_paal/(1 m) + p_ext', paal, € per stuk<span class="alleen-scherm">: de prijs per meter bij deze schacht maal de paallengte</span><span class="kolom-2"></span>'
 n_1000 = 1000*n_p', palen per 1000 m² vloer<span class="kolom-2"></span>'
 #if paaltype ≡ 1
 #if R_p > 2500 kN
 '<span style="color:#b91c1c">De paalbelasting is groter dan een prefab paal van 450 mm draagt (2500 kN): kies een kleiner raster of een ander paaltype.</span>
 #end if
 #else
+#if And(paaltype ≡ 5; L_paal > 17 m)
+'<span style="color:#b91c1c">De paal is langer dan 17 m, de grootste lengte die voor een HSP-paal is opgegeven: kies een hoger puntniveau of een ander paaltype.</span>
+#end if
 #if R_p > R_plmax
 '<span style="color:#b91c1c">De paalbelasting is groter dan de schacht van de grootste 'p_naam' in de lijst draagt ('round(R_plmax/kN)' kN): kies een kleiner raster of een ander paaltype.</span>
 #end if
 #end if
+U_tot = u_vl + u_wap*m_wap/(1 kg) + n_p*(u_snel + u_kop)', uren per m² vloer<span class="alleen-scherm">: storten, vlechten, koppensnellen en de ponskop samen</span><span class="kolom-2"></span>'
+#if kop ≡ 1
+u_kop', uren per ponskop<span class="alleen-scherm">: ontgraven, bekisten en vlechten</span><span class="kolom-2"></span>'
+K_kop', kosten van één ponskop, €<span class="kolom-2"></span>'
+#end if
 @kosten K "Vloer op palen, per m² vloer"
-  "Beton"; t_bet*(1 m^2); m^3; P_bet
-  "Storten en afwerken"; 1 m^2; m^2; P_vl
-  "Wapening"; m_wap; kg; P_wap
+  "Beton"; t_bet*(1 m^2); m^3; P_bt
+  "Storten en afwerken, uren"; u_vl; uur; P_uur; arbeid
+  "Wapening, geleverd"; m_wap; kg; P_wap
+  "Wapening vlechten, uren"; u_wap*m_wap/(1 kg); uur; P_uur; arbeid
   "Paal, geleverd"; n_p; st; P_paal
-  "Paal, aanbrengen en koppensnellen"; n_p; st; P_hei
+  "Paal, aanbrengen"; n_p; st; P_hei; onderaannemer
+  "Paalkop snellen, uren"; n_p*u_snel; uur; P_uur; arbeid
+  "Ponskop, extra beton"; V_kop/A_veld*(1 m^2); m^3; P_bt
+  "Ponskop, wapening"; m_kop*(1 kg); kg; P_wap
+  "Ponskop, ontgraven"; V_ont/A_veld*(1 m^2); m^3; P_ont; materieel
+  "Ponskop, randbekisting"; A_bek/A_veld*(1 m^2); m^2; P_bek
+  "Ponskop, uren"; n_p*u_kop; uur; P_uur; arbeid
+  "Ponswapening, deuvels"; n_p*n_dv; st; P_dv
 @end
-'<span class="alleen-scherm"><i>De begroting geldt voor een binnenveld met één paal en staat per m² vloer. Het beton is de vloer, plus wat een ponskop en de stroken dikker zijn; waar ze elkaar kruisen telt dat dubbel. De wapening is het net onder en het net boven in twee richtingen, de bijleg boven de paal en de bijleg onder in de stroken. Een prefab betonpaal: schacht 220 tot 550 kN, 250 tot 750 kN, 290 tot 1000 kN, 320 tot 1250 kN, 350 tot 1500 kN, 400 tot 1950 kN en 450 tot 2500 kN, voor 26, 31, 39, 46, 54, 68 en 85 € per meter. Een paal die in de grond gevormd wordt (vibro-, schroef- of boorpaal) draagt wat zijn schacht van ongewapend beton draagt (zie de paalreactie), voor 32 tot 80 € per meter naar type en diameter. Een groter raster vraagt minder palen, maar een zwaardere paal, meer wapening en eerder een dikkere vloer; de begroting weegt dat tegen elkaar af. De prijzen en de grenzen per schacht zijn richtwaarden: vul de prijzen van het werk in, en toets de paal zelf aan de sondering. Ponswapening, de bekisting van een ponskop, voegen, de vloerrand en het grondwerk zitten er niet in. Het totaal K is als doel te kiezen bij Optimaliseren in Varianten: de goedkoopste vloer die voldoet.</i></span>
+#hide
+K_ogr = K
+K_buiten_ogr = K - m_wap/(1 kg)*(P_wap + u_wap*P_uur) - n_p*n_dv*P_dv
+#show
+'<span class="alleen-scherm"><i>De begroting geldt voor een binnenveld met één paal en staat per m² vloer. Het beton is de vloer, plus wat de stroken dikker zijn; waar ze elkaar kruisen telt dat dubbel. Een ponskop heeft eigen posten: het extra beton, een net van U-staven onderin, de put (rondom een halve kopdikte ruimer), de randbekisting en de uren. Zonder ponskop staan die op nul. De uren zijn normen per m², kg, m³ of paal maal het uurtarief. De wapening is het net onder en het net boven in twee richtingen, de bijleg boven de paal en de bijleg onder in de stroken. Een prefab betonpaal: schacht 220 tot 550 kN, 250 tot 750 kN, 290 tot 1000 kN, 320 tot 1250 kN, 350 tot 1500 kN, 400 tot 1950 kN en 450 tot 2500 kN, voor 26, 31, 39, 46, 54, 68 en 85 € per meter. Een paal die in de grond gevormd wordt (vibro-, schroef-, boor- of HSP-paal) draagt wat zijn schacht van ongewapend beton draagt (zie de paalreactie), voor 20 tot 80 € per meter naar type en diameter; de prijs van de HSP-paal (20, 25 en 33 € per meter) is een aanname zonder openbare bron. Ook voor staal en hout zijn het aannamen: de stalen buispaal 2 € per kg en 3 € per meter vulling, de houten paal 12 € per meter bij Ø 200 (naar de doorsnede) en 85 € voor de opzetter. Een groter raster vraagt minder palen, maar een zwaardere paal, meer wapening en eerder een dikkere vloer; de begroting weegt dat tegen elkaar af. De prijzen, de urennormen en de grenzen per schacht zijn richtwaarden: vul die van het werk in, en toets de paal zelf aan de sondering. Ponswapening telt per deuvel, met een aangenomen prijs. Voegen, de vloerrand en het grondwerk zitten er niet in. Het totaal K is als doel te kiezen bij Optimaliseren in Varianten: de goedkoopste vloer die voldoet.</i></span>
 #else
+#hide
+'Een ondergrens van de kosten, zonder het rekenmodel: het beton, de uren, de netten zonder bijleg, de ponskop en de goedkoopste
+'paal die de gemiddelde reactie draagt (de hele belasting over alle palen; de grootste reactie is nooit kleiner). Optimaliseren
+'slaat er een combinatie mee over die al duurder is dan de beste. UC_max_ogr: draagt geen paal dat gemiddelde, dan voldoet hij zeker niet.
+R_gem = q_Ed*B_x*B_y/(n_r + 1)^2 to kN
+P_og = 0
+UC_max_ogr = 0
+#if ger_opt ≡ 1
+R_mx = 0.001
+#for i = 1 : o_n
+#if And(ger_krn ≡ 1; paaltype ≥ 6)
+S_i = take(i; O_S)
+#else
+S_i = if(paaltype ≡ 1; 2500; 99999)
+#end if
+T_i = if(ger_krn ≡ 1; min(take(i; O_R); S_i); take(i; O_R))
+R_mx = max(R_mx; T_i)
+P_i = p_pm(take(i; O_d))*take(i; O_L) + p_ext
+P_og = if(And(T_i ≥ R_gem/(1 kN); Or(P_og ≡ 0; P_i < P_og)); P_i; P_og)
+#loop
+UC_max_ogr = if(And(ger_krn ≡ 1; o_n > 0; P_og ≡ 0); R_gem/(1 kN)/R_mx; 0)
+#end if
+t_w0 = 2*π*ø_o^2/4/s_o + 2*π*ø_b^2/4/s_b
+m_w0 = t_w0*(1 m^2)*ρ_st*(1 + f_wap/100)/(1 kg)
+K_ogr = t_bet/(1 m)*P_bt + u_vl*P_uur + m_w0*(P_wap + u_wap*P_uur) + n_p*(P_og + P_hei + u_snel*P_uur + K_kop + n_dv*P_dv)
+'Bij elke wapening: zonder een kilo staal. Is dat al duurder dan de beste, dan is deze vloer met dit raster klaar.
+K_buiten_ogr = K_ogr - m_w0*(P_wap + u_wap*P_uur) - n_p*n_dv*P_dv
+#show
+#if adv_goed ≡ 0
+'De begroting volgt zodra de paal bekend is.
+#end if
 'De begroting volgt zodra de vloer gerekend is: de lengte van de bijleg boven de palen komt uit de krachtsverdeling.
 #end if
 
@@ -2342,3 +2830,144 @@ n_1000 = 1000*n_p', palen per 1000 m² vloer<span class="kolom-2"></span>'
 @ifcx vloer-op-palen ifc=ja hoogte=360
 #end if
 #post
+
+'<a id="vop-doorsnede"></a><span class="alleen-scherm"></span>
+# Paal in de grond
+
+#hide
+g_bron = if(And(rcd_bron ≡ 1; ger_geo ≡ 1); 1; if(And(ger_opt ≡ 1; o_n > 0; grond ≡ 0); 2; 0))
+ger_cpt = 0
+g_aan = 0
+g_n = 0
+g_np = 0
+#show
+#if g_bron ≡ 0
+#if grond ≡ 1
+#hide
+g_aan = 1
+g_n = 4
+g_np = 8
+G_b = [z_vl/(1 m); g_z1/(1 m); g_z2/(1 m); g_z3/(1 m)]
+G_o = [g_z1/(1 m); g_z2/(1 m); g_z3/(1 m); g_z4/(1 m)]
+G_s = [g_s1; g_s2; g_s3; g_s4]
+G_pz = [z_vl/(1 m); g_z1/(1 m); g_z1/(1 m); g_z2/(1 m); g_z2/(1 m); g_z3/(1 m); g_z3/(1 m); g_z4/(1 m)]
+G_pq = [g_q1; g_q1; g_q2; g_q2; g_q3; g_q3; g_q4; g_q4]
+#show
+#end if
+#hide
+z_kp = z_vl - t_p
+z_pn = z_kp - L_paal
+#show
+#else
+#hide
+#if g_bron ≡ 1
+g_id = geo.instance.input.cptId
+z_kp = geo.instance.input.pileTopNap*m
+z_pn = geo.instance.input.pileToeNap*m
+#else
+k_g = max(k_adv; 1)
+#if ger_krn ≡ 1
+g_id = take(k_g; krn.options.governingCptId)
+z_kp = take(k_g; krn.options.headNap)*m
+#else
+g_id = take(k_g; adv.options.governingCptId)
+z_kp = take(k_g; adv.options.headNap)*m
+#end if
+z_pn = take(k_g; O_z)*m
+#end if
+z_vl = z_kp + t_p
+#show
+@kern cpt = studio_get_cpt
+  // de maatgevende sondering van de paal, in lagen en stappen
+  id = g_id
+@end
+#hide
+ger_cpt = bool(cpt.layerCount > 0)
+#if ger_cpt ≡ 1
+g_aan = 1
+g_n = cpt.layerCount
+g_np = cpt.pointCount
+G_b = take(1 : g_n; cpt.layers.topNap)
+G_o = take(1 : g_n; cpt.layers.bottomNap)
+G_s = take(1 : g_n; cpt.layers.soil)
+G_pz = take(1 : g_np; cpt.points.nap)
+G_pq = take(1 : g_np; cpt.points.qc)
+#end if
+#show
+#if ger_cpt ≡ 1
+'Sondering <b>'cpt.name'</b> uit Open Geotechniek Studio<span class="alleen-scherm">: de conusweerstand in stappen, en de lagen met de grondsoort uit conusweerstand en wrijvingsgetal (indeling van Robertson)</span>.
+#else
+'<span class="alleen-scherm"><i>De sondering is nog niet opgehaald: het beeld toont tot dan alleen de vloer en de palen.</i></span>
+#end if
+#end if
+#hide
+'Het beeld, in m: drie palen op rij, de grond erachter als doorsnede, de conusweerstand op het snijvlak (30 MPa is 0,7·L_x).
+g_L = L_x/(1 m)
+g_y = L_y/(1 m)
+g_h = h/(1000 mm)
+g_t = t_p/(1000 mm)
+g_zv = z_vl/(1 m)
+g_zk = g_zv - g_t
+g_zp = z_pn/(1 m)
+g_D = pt_maat/(1000 mm)
+g_b = b_k/(1000 mm)
+g_f = max(g_b/2; g_D)
+g_y0 = if(kop ≡ 1; g_b/2; g_D) + 0.1
+g_x0 = -0.6*g_L
+g_xs = 0.15*g_L
+g_qs = 0.7*g_L/30
+g_nm(s) = if(s ≡ 1; "zand"; if(s ≡ 2; "klei"; if(s ≡ 3; "veen"; "leem")))
+#show
+@3d
+eenheid m
+camera iso
+hoogte 520
+raster uit
+assen uit
+// de vloer: afgesneden op de paalrij, zodat de kop en de paal in zicht blijven
+plaat {{g_x0}} 0 {{g_zv - g_h}} {{3.2*g_L}} {{g_y0 + 0.75*g_y}} {{g_h}} beton
+#for i = 0 : 2
+#if kop ≡ 1
+doos {{i*g_L - g_b/2}} {{-g_b/2}} {{g_zk}} {{g_b}} {{g_b}} {{g_t - g_h}} beton
+#end if
+#if paaltype ≡ 1
+kolom {{i*g_L}} 0 {{g_zp}} {{g_zk}} {{g_D}} {{g_D}} beton
+#else
+buis {{i*g_L}} 0 {{g_zp}} {{i*g_L}} 0 {{g_zk}} {{g_D}} beton
+#end if
+#loop
+#if g_aan ≡ 1
+#for i = 1 : g_n
+#if min(take(i; G_b); g_zv - g_h) > take(i; G_o)
+#if take(i; G_s) ≡ 1
+doos {{g_x0}} {{g_y0}} {{take(i; G_o)}} {{3.2*g_L}} {{0.75*g_y}} {{min(take(i; G_b); g_zv - g_h) - take(i; G_o)}} #e8c872
+#end if
+#if take(i; G_s) ≡ 2
+doos {{g_x0}} {{g_y0}} {{take(i; G_o)}} {{3.2*g_L}} {{0.75*g_y}} {{min(take(i; G_b); g_zv - g_h) - take(i; G_o)}} #8fae8b
+#end if
+#if take(i; G_s) ≡ 3
+doos {{g_x0}} {{g_y0}} {{take(i; G_o)}} {{3.2*g_L}} {{0.75*g_y}} {{min(take(i; G_b); g_zv - g_h) - take(i; G_o)}} #8a6a4f
+#end if
+#if take(i; G_s) ≡ 4
+doos {{g_x0}} {{g_y0}} {{take(i; G_o)}} {{3.2*g_L}} {{0.75*g_y}} {{min(take(i; G_b); g_zv - g_h) - take(i; G_o)}} #c2b59b
+#end if
+tekst {{g_x0 - 0.35*g_L}} {{g_y0}} {{(min(take(i; G_b); g_zv - g_h) + take(i; G_o))/2}} "{{g_nm(take(i; G_s))}}"
+#end if
+#loop
+// de sondering op het snijvlak, tussen de eerste twee palen
+staaf {{g_xs}} {{g_y0 - 0.03}} {{min(take(1; G_pz); g_zv - g_h)}} {{g_xs}} {{g_y0 - 0.03}} {{take(g_np; G_pz)}} zwart
+#for i = 2 : g_np
+#if take(i - 1; G_pz) ≤ g_zv - g_h
+buis {{g_xs + g_qs*min(take(i - 1; G_pq); 30)}} {{g_y0 - 0.03}} {{take(i - 1; G_pz)}} {{g_xs + g_qs*min(take(i; G_pq); 30)}} {{g_y0 - 0.03}} {{take(i; G_pz)}} 0.05 rood
+#end if
+#loop
+#end if
+maat 0 {{-g_y0 - 0.3}} {{g_zp}} {{g_L}} {{-g_y0 - 0.3}} {{g_zp}} L_x
+tekst {{2*g_L + 0.4*g_L}} 0 {{g_zp}} "NAP {{round(g_zp; 1)}} m"
+@end
+z_pn', paalpunt, NAP<span class="kolom-3"></span>'
+b_schacht = pt_maat', schacht van de paal<span class="kolom-3"></span>'
+L_x', hart-op-hart<span class="kolom-3"></span>'
+#if g_aan ≡ 1
+'<span class="ook-afdruk">De rode lijn is de conusweerstand q<sub>c</sub>; op het vlak achter de palen, van 0 tot 30 MPa.</span>
+#end if

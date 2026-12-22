@@ -19,6 +19,18 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 - API (MCP en REST): `sheet_add` geeft bij een component ook de bladen eronder, `sheets_list` noemt bij elk blad het blad erboven, en `sheet_remove` meldt hoeveel bladen er weg zijn.
 - Projectlijst: een berekening met bladen eronder staat als kop in de lijst, vet op een eigen vlak, met het aantal bladen erbij. De bladen eronder springen in langs een lijn.
 - Projectbestand: de namen volgen het gedeelde IFCX-schema van OpenAEC, zodat andere programma's de projectgegevens, de kosten en de ingesloten bestanden kunnen lezen. Het bestand noemt de versie van dat schema. Bestaande bestanden openen zoals voorheen en krijgen de nieuwe namen bij opslaan; een versie tot en met 2026.52 opent zo een nieuw bestand niet. Zie docs/ifc-export.md
+- Bedrijfsvloer op palen: de paal uit het funderingsadvies van Open Geotechniek Studio. Kies bij Paaldraagvermogen *uit het funderingsadvies*: het blad kiest per paalreactie de goedkoopste maat met het paalpuntniveau dat draagt, over alle sonderingen van het advies. De paallengte en de kosten volgen mee. In *Varianten* zoekt Optimaliseren zo het raster, de vloerdikte en de paal samen uit. Maat en niveau zijn ook zelf te kiezen. Dit vraagt een Geotechniek Studio met de leestool `studio_get_foundation_advice`.
+- Bedrijfsvloer op palen: het eindoordeel in het blad telt een paal zonder netto draagvermogen nu ook mee als *voldoet niet*.
+- Bedrijfsvloer op palen: de paal komt uit de paalkern van Open Geotechniek Studio, die nu in de app zit. Uit de grondlagen rekent het blad zelf elke maat op elk puntniveau en neemt het de goedkoopste die de paalreactie draagt. Paaltypes: prefab betonpaal, vibropaal, grondverdringende schroefpaal, boorpaal met avegaar, HSP-paal, stalen buispaal en houten paal met betonopzetter.
+- Bedrijfsvloer op palen: een 3D-beeld met de sondering, de grondlagen en de palen op hun hart-op-hartafstand, en een tabel van de palen die passen.
+- Bedrijfsvloer op palen: de ponskop staat in de begroting met beton, wapening, bekisting en uren. Ponswapening telt per deuvel. De betonsterkteklasse C20/25 is erbij.
+- Optimalisatie: het zoekverloop is live te volgen: hoeveel combinaties er bekeken, afgevallen en doorgerekend zijn, waar de zoeker zit, hoe de beste verbetert en waarom een ontwerp afvalt. Achteraf speel je het af.
+- Optimalisatie: gelaagd zoeken. Eerst de maten die een nieuw rekenmodel vragen (vloerdikte, paalafstand, ponskop, paaltype), daarbinnen de lichtste wapening. Wat al zeker duurder is dan de beste, rekent niet door.
+- Optimalisatie: ontwerpvariabelen koppelen, zoals de paalafstand in y aan die in x, en de ontwerpen naast elkaar, zoals het beste ontwerp per paaltype.
+- Optimalisatie: eenheden bij elk getal, variabelen per onderdeel gegroepeerd en toetsen in gewone woorden.
+- Het venster Funderingsadvies toont ook de paalkern in de app en het funderingsadvies als bron.
+- Projectpaneel: een icoon per soort onderdeel, zoals een balklaag, een paal of een ponstoets.
+- De tekening van een blad toont een gekoppelde maat met de waarde waarmee het blad rekent, ook in de afdruk. Een maat die je in de tekening wijzigt, gaat naar het blad waar hij is ingevuld.
 
 ## v2026.52.0 — 2026-12-21
 

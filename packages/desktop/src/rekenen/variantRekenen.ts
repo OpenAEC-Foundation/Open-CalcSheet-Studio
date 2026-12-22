@@ -14,7 +14,7 @@
  */
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import i18next from "i18next";
-import type { EvalOpties, IncludeStaat, ToetsAntwoord } from "@ifc-calc/core";
+import { PAAL_TOOL, type EvalOpties, type IncludeStaat, type ToetsAntwoord } from "@ifc-calc/core";
 import { useProjectStore, type Exemplaar } from "../store/projectStore";
 import { evalOptiesVan } from "../store/projectEenheden";
 import { projectTekstVan } from "../store/projectBlad";
@@ -124,7 +124,8 @@ function klaar(a: VariantAntwoord) {
   while (bewaard.size > BEWAARD) bewaard.delete(bewaard.keys().next().value!);
   for (const w of wachters.get(a.sleutel) ?? []) w(a);
   wachters.delete(a.sleutel);
-  if (a.uitkomst?.verzoeken.length) void vraagToetsingen(a.uitkomst.verzoeken);
+  // Optimaliseren vraagt zelf, en alleen als de combinatie niet al op haar ondergrens afvalt.
+  if (a.uitkomst?.verzoeken.length && !was?.vast) void vraagToetsingen(a.uitkomst.verzoeken);
   pomp();
   meld();
   // Na het tonen: de antwoorden bij het blad vastleggen, net als de werkruimte. Niet bij
@@ -292,8 +293,17 @@ const MAX_RONDES = 10;
  * Het blad met deze invoer, voor optimaliseren: via dezelfde rij, en met de antwoorden
  * van FEM Studio. Een `@toets`-blok zonder antwoord wacht op FEM Studio en rekent dan
  * opnieuw, hoogstens tien rondes. Het blad weg of niet door te rekenen: null.
+ *
+ * Zolang er nog antwoorden ontbreken, zegt `stop` bij de ondergrenzen van het blad of het
+ * wachten nog zin heeft; zo niet, dan komt het blad terug met `afgevallen`. De paalkern
+ * rekent in de app zelf en gaat voor: zijn antwoord maakt de ondergrens scherper.
  */
-export async function rekenEenmalig(exId: string, waarden: Record<string, string>): Promise<VariantUitkomst | null> {
+export async function rekenEenmalig(
+  exId: string,
+  waarden: Record<string, string>,
+  stop?: (ondergrenzen: Record<string, number>) => boolean,
+): Promise<(VariantUitkomst & { afgevallen?: boolean }) | null> {
+  let eerste: Record<string, number> = {};
   for (let ronde = 0; ronde < MAX_RONDES; ronde++) {
     const { exemplaren, gegevens } = useProjectStore.getState();
     const ex = exemplaren.find((e) => e.id === exId);
@@ -302,8 +312,11 @@ export async function rekenEenmalig(exId: string, waarden: Record<string, string
     const omg = { gegevens, exemplaren, taal: i18next.language ?? "", belastingen, rapportTaal };
     // Eén verzoek per ronde: na een antwoord van FEM Studio een nieuwe ronde.
     const a = await vraagEen(verzoekVoor(ex, waarden, omg, `t${toetsVersie()}`), ex.id);
-    if (!a.uitkomst?.verzoeken.length) return a.uitkomst;
-    await vraagToetsingen(a.uitkomst.verzoeken);
+    if (!a.uitkomst?.verzoeken.length) return a.uitkomst && { ...a.uitkomst, ondergrenzen: { ...a.uitkomst.ondergrenzen, ...eerste } };
+    if (Object.keys(a.uitkomst.ondergrenzen).length) eerste = a.uitkomst.ondergrenzen;
+    if (stop?.(eerste)) return { ...a.uitkomst, ondergrenzen: eerste, afgevallen: true };
+    const paal = stop ? a.uitkomst.verzoeken.filter((v) => v.tool === PAAL_TOOL) : [];
+    await vraagToetsingen(paal.length ? paal : a.uitkomst.verzoeken);
   }
   return null;
 }

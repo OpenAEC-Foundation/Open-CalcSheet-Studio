@@ -85,7 +85,7 @@ export const VLOER_MAX_STAVEN = 400;
 const PAAL_AANZET = 1000;
 const ZIJDEN_ROND = 24;
 
-const BETONKLASSEN: Readonly<Record<number, string>> = { 25: 'C25/30', 28: 'C28/35', 30: 'C30/37', 35: 'C35/45' };
+const BETONKLASSEN: Readonly<Record<number, string>> = { 20: 'C20/25', 25: 'C25/30', 28: 'C28/35', 30: 'C30/37', 35: 'C35/45' };
 
 const ATTR = {
   klasse: 'bsi::ifc::class',

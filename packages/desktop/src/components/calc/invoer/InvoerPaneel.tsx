@@ -526,10 +526,13 @@ const GEO_VELDEN: readonly string[] = ["rcd_bron", "R_cd"];
 
 /** De keuze waarbij een eigen blad de paal toetst (de paal onder de vloer in een component). */
 const GEO_IN_BLAD = "2";
+/** De bronnen die zelf rekenen of ophalen: de paalberekening, het funderingsadvies en de paalkern in de app. */
+const GEO_BRONNEN = ["4", "3", "1"];
+const GEO_TEKST: Record<string, string> = { "4": "Kern", "3": "Advies", "1": "Studio" };
 
 /** Het blok in de uitwerking dat uit Open Geotechniek Studio leest: zijn hash en of het nog wacht. */
 function geoBlokIn(html: string): { hash: string; wacht: boolean } | null {
-  const m = /<div class="calc-kern([^"]*)" data-kern="([^"]*)"><p class="calc-kern-kop"><strong>[^<]*<\/strong> — <code>studio_/.exec(html);
+  const m = /<div class="calc-kern([^"]*)" data-kern="([^"]*)"><p class="calc-kern-kop"><strong>[^<]*<\/strong> — <code>(?:studio_|pile_options)/.exec(html);
   return m && m[2] ? { hash: m[2], wacht: m[1].includes("calc-kern-wacht") } : null;
 }
 
@@ -551,9 +554,10 @@ function GeoVenster({ velden, bron, kiesBron, veld, getallen, html, bezig, onSlu
   const { t, i18n } = useTranslation("beelden");
   const keuze = velden.find((v) => v.naam === "rcd_bron");
   const rcd = velden.find((v) => v.naam === "R_cd");
-  const uitGeo = (bron ?? keuze?.standaard) === "1";
-  const inBlad = (bron ?? keuze?.standaard) === GEO_IN_BLAD;
-  const zelf = keuze?.keuzes.find((k) => k.waarde !== "1" && k.waarde !== GEO_IN_BLAD)?.waarde ?? "0";
+  const nu = bron ?? keuze?.standaard ?? "0";
+  const uitGeo = GEO_BRONNEN.includes(nu);
+  const inBlad = nu === GEO_IN_BLAD;
+  const zelf = keuze?.keuzes.find((k) => !GEO_BRONNEN.includes(k.waarde) && k.waarde !== GEO_IN_BLAD)?.waarde ?? "0";
   const blok = geoBlokIn(html);
   const opgehaald = uitGeo && getallen?.z_punt !== undefined;
   const wacht = uitGeo && (bezig || !!blok?.wacht);
@@ -562,7 +566,8 @@ function GeoVenster({ velden, bron, kiesBron, veld, getallen, html, bezig, onSlu
   const uc = getallen?.UC_Rcd;
   const soort = inBlad ? "info" : wacht ? "info" : uitGeo && !opgehaald ? "warning" : uc === undefined ? "info" : uc <= 1 ? "success" : "error";
   const tegels = [
-    { waarde: "1", aan: uitGeo, titel: t("invoer.sub.geoKeuzeStudio"), uitleg: t("invoer.sub.geoKeuzeStudioUitleg") },
+    ...GEO_BRONNEN.filter((w) => keuze?.keuzes.some((k) => k.waarde === w))
+      .map((w) => ({ waarde: w, aan: nu === w, titel: t(`invoer.sub.geoKeuze${GEO_TEKST[w]}`), uitleg: t(`invoer.sub.geoKeuze${GEO_TEKST[w]}Uitleg`) })),
     { waarde: zelf, aan: !uitGeo && !inBlad, titel: t("invoer.sub.geoKeuzeZelf"), uitleg: t("invoer.sub.geoKeuzeZelfUitleg") },
     ...(keuze?.keuzes.some((k) => k.waarde === GEO_IN_BLAD) ? [{ waarde: GEO_IN_BLAD, aan: inBlad, titel: t("invoer.sub.geoKeuzeBlad"), uitleg: t("invoer.sub.geoKeuzeBladUitleg") }] : []),
   ];
@@ -589,7 +594,9 @@ function GeoVenster({ velden, bron, kiesBron, veld, getallen, html, bezig, onSlu
             </div>
             <div className="oa-property"><span>{t("invoer.sub.geoPunt")}</span><span>{opgehaald ? `NAP ${getal(getallen?.z_punt, "m", 2)}` : "–"}</span></div>
             <div className="oa-property"><span>{t("invoer.sub.geoRcd")}</span><span>{getal(opgehaald ? getallen?.R_cd : undefined, "kN")}</span></div>
-            <div className="oa-property"><span>{t("invoer.sub.geoVeer")}</span><span>{getal(opgehaald ? getallen?.k_geo : undefined, "MN/m")}</span></div>
+            {nu === "1"
+              ? <div className="oa-property"><span>{t("invoer.sub.geoVeer")}</span><span>{getal(opgehaald ? getallen?.k_geo : undefined, "MN/m")}</span></div>
+              : <div className="oa-property"><span>{t("invoer.sub.geoMaat")}</span><span>{getal(opgehaald ? getallen?.b_p || getallen?.d_pl : undefined, "mm")}</span></div>}
           </div>
           <div className={uitGeo || inBlad ? "ip-geo-uit" : undefined} aria-hidden={uitGeo || inBlad}>
             <div className="ip-geo-kop"><span className="oa-mono-label">{t("invoer.sub.geoKeuzeZelf")}</span></div>
@@ -599,7 +606,7 @@ function GeoVenster({ velden, bron, kiesBron, veld, getallen, html, bezig, onSlu
         <div className={`oa-banner oa-banner--${soort} ip-geo-oordeel`} role="status">
           <Icoon id={`status.${soort}`} />
           <span>
-            {inBlad ? t("invoer.sub.geoInBlad") : wacht ? t("invoer.sub.geoBezig") : uitGeo && !opgehaald ? t("invoer.sub.geoNiet") : uc === undefined ? t("invoer.sub.kostenNog") : (
+            {inBlad ? t("invoer.sub.geoInBlad") : wacht ? t("invoer.sub.geoBezig") : uitGeo && !opgehaald ? t(nu === "4" ? "invoer.sub.geoKernNiet" : "invoer.sub.geoNiet") : uc === undefined ? t("invoer.sub.kostenNog") : (
               <><b>{t(uc <= 1 ? "invoer.sub.voldoet" : "invoer.sub.voldoetNiet")}</b> {t("invoer.sub.geoOordeel", { reactie: getal(getallen?.R_paal, "kN"), uc: getal(uc, "", 2) })}</>
             )}
           </span>
@@ -659,6 +666,9 @@ function Paneel({ exemplaar, Beeld }: { exemplaar: Exemplaar; Beeld?: ComponentT
   const rekent = rij.aantal === 0 && (bezig || !!invoer?.wachtOpFem);
 
   const lees = (naam: string) => rij.wacht(naam) ?? exemplaar.waarden[naam];
+  // Een veld dat per keuze een andere beginwaarde heeft (de paalkop per paaltype): die van het
+  // veld dat er nu staat, niet van het eerste in de tekst.
+  const leesInBeeld = (naam: string) => lees(naam) || invoer?.groepen.flatMap((g) => g.velden).find((v) => v.naam === naam && v.toonEenheid === v.eenheid)?.standaard;
 
   // Subschermen: het kostenrecept en de koppeling met Open Geotechniek Studio openen vanuit
   // de invoer met een knop, in plaats van als velden tussen de rest.
@@ -676,6 +686,7 @@ function Paneel({ exemplaar, Beeld }: { exemplaar: Exemplaar; Beeld?: ComponentT
     ? kostenGroep.velden.filter((v) => noemt(kosten.voor, v.naam))
     : [];
   const geoVelden = invoer ? invoer.groepen.flatMap((g) => g.velden).filter((v) => GEO_VELDEN.includes(v.naam)) : [];
+  const geoBron = exemplaar.waarden.rcd_bron ?? geoVelden.find((v) => v.naam === "rcd_bron")?.standaard ?? "0";
   const heeftGeo = geoVelden.some((v) => v.naam === "rcd_bron");
   const getallen = doorrekening?.uitkomst?.getallen;
   const euro = (x: number | undefined) => (x === undefined || !Number.isFinite(x) ? null : x.toLocaleString(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
@@ -703,7 +714,7 @@ function Paneel({ exemplaar, Beeld }: { exemplaar: Exemplaar; Beeld?: ComponentT
         {metBeeld && (
           <div className="ip-beeld" style={breed ? undefined : { flexBasis: beeldHoogte(maat, bladBeeld) }}>
             {Beeld
-              ? <Beeld source={exemplaar.source} lees={lees} zet={(naam, waarde) => rij.zetNu(naam, waarde)} />
+              ? <Beeld source={exemplaar.source} lees={leesInBeeld} zet={(naam, waarde) => rij.zetNu(naam, waarde)} />
               : <BladBeeld bladId={exemplaar.id} source={exemplaar.source} html={laatsteHtml.current} velden={veldNamen} lees={lees} zet={(naam, waarde) => rij.zetNu(naam, waarde)} />}
           </div>
         )}
@@ -740,9 +751,9 @@ function Paneel({ exemplaar, Beeld }: { exemplaar: Exemplaar; Beeld?: ComponentT
                     {velden.map(toonVeld)}
                     {metGeo && (
                       <button type="button" className="oa-tile ip-open" data-sub="geo" onClick={() => setSub("geo")}>
-                        <span><b>{t("invoer.sub.geo")}</b><small>{t(exemplaar.waarden.rcd_bron === "1" ? "invoer.sub.geoUit" : exemplaar.waarden.rcd_bron === GEO_IN_BLAD ? "invoer.sub.geoKeuzeBladUitleg" : "invoer.sub.geoIngevuld")}</small></span>
+                        <span><b>{t("invoer.sub.geo")}</b><small>{t(geoBron === "4" ? "invoer.sub.geoKeuzeKern" : GEO_BRONNEN.includes(geoBron) ? "invoer.sub.geoUit" : geoBron === GEO_IN_BLAD ? "invoer.sub.geoKeuzeBladUitleg" : "invoer.sub.geoIngevuld")}</small></span>
                         <span className="ip-open-waarde">
-                          {exemplaar.waarden.rcd_bron === GEO_IN_BLAD ? "" : (() => {
+                          {geoBron === GEO_IN_BLAD ? "" : (() => {
                             const veld = geoVelden.find((v) => v.naam === "R_cd");
                             const w = getallen?.R_cd !== undefined ? String(Math.round(getallen.R_cd)) : veld ? inBeeld(veld, exemplaar.waarden.R_cd) : "";
                             return w ? `${w} kN` : "–";

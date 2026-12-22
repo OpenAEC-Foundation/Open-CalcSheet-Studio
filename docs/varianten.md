@@ -349,6 +349,32 @@ combinatie mee (`groepVan` in `rekenen/varianten.ts`). Hun uitkomsten staan erbi
 van de groep, en hij voldoet alleen als elk onderdeel voldoet. Een onderdeel dat vervalt, telt
 niet mee. De ontwerpvariabelen zijn invoervelden van het bovenste blad.
 
+### Gelaagd zoeken
+
+Een nieuw rekenmodel kost tijd, een andere wapening niet. Een variabele met `binnen` (de
+wapening) vraagt geen nieuw model; de andere zijn de buitenste. Het blok `gelaagd` spreidt
+eerst over de buitenste variabelen, volgt dan vanuit de beste de richting die helpt (één maat
+tegelijk, daarna twee) en zoekt bij elk ontwerp de lichtste wapening die voldoet:
+
+```
+variabele h van 250 tot 350 stap 25
+variabele L_y gelijk L_x
+variabele s_o binnen van 100 tot 200 stap 25
+strategie "Gelaagd"
+  gelaagd buiten 40 binnen 24 zaad 1
+```
+
+`gelijk` koppelt een variabele aan een andere: hij krijgt dezelfde waarde en telt niet mee in
+het aantal combinaties.
+
+Een blad kan ondergrenzen geven vóór het rekenmodel, in namen op `_ogr`: `K_ogr` is nooit
+groter dan `K`, `K_buiten_ogr` ook niet bij een andere wapening, en met `UC_max_ogr` boven de
+grens voldoet het blad zeker niet. Een combinatie die daarop afvalt, rekent niet door. Het is
+geen bewijs van het optimum: dat geeft alleen het blok `rooster`.
+
+Het *zoekverloop* toont dit live. *Elke keuze apart zoeken* zoekt per waarde van een
+variabele, zoals elk paaltype, zodat de ontwerpen eerlijk naast elkaar staan.
+
 De rekenkern van de optimalisatie staat in `packages/desktop/src/rekenen/optimalisatie.ts`,
 zonder React; de tab in `components/calc/varianten/optimalisatie/`.
 

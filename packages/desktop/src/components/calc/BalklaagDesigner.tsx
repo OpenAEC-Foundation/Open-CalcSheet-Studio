@@ -12,6 +12,7 @@ import { leesBlad, rekenBladDoor, useBladUitkomst } from "./bladResultaat";
 import { belastinggevallen, helften, lijnen, omhullende, wisselOmhullende, type Ligger, type Lijnen } from "./balklaagLijnen";
 import { balklaagKent, kdefUitKlimaat } from "./balklaagBlad";
 import { hoortBij, weergaveNaamVoor } from "../../templates/vertalingen";
+import { useGekoppeldeInvoer } from "./useGekoppeldeInvoer";
 import "./VoetplaatDesigner.css"; // hergebruik vd-* stijlen
 
 /**
@@ -221,13 +222,9 @@ export default function BalklaagDesigner() {
   const exemplaar = useActiefExemplaar();
   const alleenLezen = useAlleenLezen();
   const activeId = alleenLezen ? "" : (exemplaar?.id ?? "");
-  const zetWaarde = useProjectStore((s) => s.zetWaarde);
   const seedWaarden = useProjectStore((s) => s.seedWaarden);
   const source = exemplaar?.source ?? "";
-  const zetBladWaarde = useCallback(
-    (naam: string, waarde: string) => zetWaarde(activeId, naam, waarde),
-    [activeId, zetWaarde],
-  );
+  const { waarden: vals, zet: zetBladWaarde, vast } = useGekoppeldeInvoer();
   const seedBladWaarden = useCallback(
     (defaults: Record<string, string>) => seedWaarden(activeId, defaults),
     [activeId, seedWaarden],
@@ -293,7 +290,6 @@ export default function BalklaagDesigner() {
 
   if (!isBalklaag) return null;
 
-  const vals = exemplaar?.waarden ?? {};
   const num = (name: string, def: number): number => {
     const raw = vals[name];
     if (raw === undefined || raw === "") return def;
@@ -617,7 +613,7 @@ export default function BalklaagDesigner() {
               if (e.key === "Escape") setEditing(null);
             }} />
         ) : (
-          <button className="vd-dim-num" title={t("kit.klikWijzig", { naam: weergaveNaamVoor(source, i18n.language, name) })} onClick={() => setEditing(name)}>
+          <button className="vd-dim-num" title={t("kit.klikWijzig", { naam: weergaveNaamVoor(source, i18n.language, name) })} onClick={() => { if (!vast(name)) setEditing(name); }}>
             {omgerekend
               ? <>{tg(value, "mm", 0)}<small>{eenheden.eenheid("mm")}</small></>
               : Number.isInteger(value) ? value : value.toFixed(0)}

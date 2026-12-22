@@ -185,4 +185,6 @@ export function metRefNamen(getallen: Record<string, number>, bron: string): Rec
 export interface BladUitkomst {
   resultaat: Resultaat;
   getallen: Record<string, number>;
+  /** De velden die aan een ander blad of een cel gekoppeld zijn: het getal waarmee het blad rekende. */
+  gekoppeld?: Record<string, number>;
 }

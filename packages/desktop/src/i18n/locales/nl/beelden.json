@@ -619,7 +619,13 @@
       "geoBezig": "Bezig met rekenen…",
       "voldoet": "Voldoet.",
       "voldoetNiet": "Voldoet niet.",
-      "geoOordeel": "Paalreactie {{reactie}}, UC {{uc}}."
+      "geoOordeel": "Paalreactie {{reactie}}, UC {{uc}}.",
+      "geoKeuzeKern": "Paalkern in de app",
+      "geoKeuzeKernUitleg": "Rekent de palen uit de ingevulde grondlagen",
+      "geoKeuzeAdvies": "Funderingsadvies",
+      "geoKeuzeAdviesUitleg": "De palen van het advies in Open Geotechniek Studio",
+      "geoMaat": "Paalmaat",
+      "geoKernNiet": "De paalkern vindt geen paal, of de vloer is nog niet gerekend."
     }
   },
   "bladBeeld": {

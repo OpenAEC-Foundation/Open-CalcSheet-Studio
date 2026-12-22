@@ -1057,12 +1057,80 @@ function mooieStap(ruw: number): number {
 }
 
 type P2 = [number, number];
-type Stuk =
+type Stuk = { rang?: number } & (
   | { vorm: 'vlak'; laag: number; diepte: number; punten: P2[]; vul: string; lijn: string; dekking: number }
   | { vorm: 'lijn'; laag: number; diepte: number; punten: [P2, P2]; kleur: string; dikte: number }
   | { vorm: 'pijl'; laag: number; diepte: number; punten: [P2, P2]; kleur: string }
   | { vorm: 'bol'; laag: number; diepte: number; punten: [P2]; r: number; kleur: string }
-  | { vorm: 'tekst'; laag: number; diepte: number; punten: [P2]; tekst: string; kleur: string };
+  | { vorm: 'tekst'; laag: number; diepte: number; punten: [P2]; tekst: string; kleur: string }
+);
+
+const kleinste = (l: readonly number[]) => l.reduce((m, x) => Math.min(m, x), Infinity);
+
+/** Tot zoveel elementen bepaalt de ligging welke voor welke staat; daarboven alleen de diepte per vlak. */
+const MAX_ORDENEN = 400;
+
+interface Ligging {
+  min: Punt3D;
+  max: Punt3D;
+  /** Het vak op het beeldvlak: x0, y0, x1, y1. */
+  vak: [number, number, number, number];
+  diepte: number;
+}
+
+/**
+ * De volgorde van elementen van achter naar voren. De diepte van het midden van een vlak is
+ * niet genoeg: een lange paal vóór een groot grondvlak zou er half achter verdwijnen. Ligt een
+ * element langs een as helemaal aan de kant van de camera, dan komt het ná het andere. Zeggen
+ * twee assen het tegengestelde, of overlappen ze op het beeld niet, dan maakt het niet uit.
+ * Waar de ligging niets zegt, beslist de diepte.
+ */
+function vanAchterNaarVoren(lijst: readonly Ligging[], naarCamera: Punt3D): number[] {
+  const n = lijst.length;
+  const eps = 1e-6;
+  /** Elementen die ná i moeten, en hoeveel er vóór i nog moeten. */
+  const na: number[][] = lijst.map(() => []);
+  const wacht = new Array<number>(n).fill(0);
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      const a = lijst[i];
+      const b = lijst[j];
+      if (a.vak[2] < b.vak[0] || b.vak[2] < a.vak[0] || a.vak[3] < b.vak[1] || b.vak[3] < a.vak[1]) continue;
+      let aAchter = false;
+      let bAchter = false;
+      for (let k = 0; k < 3; k++) {
+        if (Math.abs(naarCamera[k]) < 1e-9) continue;
+        const aLager = a.max[k] <= b.min[k] + eps;
+        const bLager = b.max[k] <= a.min[k] + eps;
+        if (aLager === bLager) continue;
+        if (aLager === naarCamera[k] > 0) aAchter = true;
+        else bAchter = true;
+      }
+      if (aAchter === bAchter) continue;
+      const [achter, voor] = aAchter ? [i, j] : [j, i];
+      na[achter].push(voor);
+      wacht[voor]++;
+    }
+  }
+  const over = new Set(lijst.keys());
+  const uit: number[] = [];
+  while (over.size) {
+    let kies = -1;
+    let vrij = false;
+    for (const i of over) {
+      const isVrij = wacht[i] === 0;
+      // Een kring (elementen door elkaar heen): dan het verste.
+      if (kies < 0 || (isVrij && !vrij) || (isVrij === vrij && lijst[i].diepte < lijst[kies].diepte)) {
+        kies = i;
+        vrij = isVrij;
+      }
+    }
+    over.delete(kies);
+    uit.push(kies);
+    for (const j of na[kies]) wacht[j]--;
+  }
+  return uit;
+}
 
 /**
  * De scène als stilstaande projectie: dezelfde kijkrichting als het eerste
@@ -1077,7 +1145,26 @@ export function drieDSvg(scene: DrieDScene): string {
   const S = drieDGrootte(scene);
   const stukken: Stuk[] = [];
 
+  const ordenen = scene.elementen.length <= MAX_ORDENEN;
+  /** Per getekend element de stukken en de ligging, om ze op volgorde te zetten. */
+  const groepen: { stukken: Stuk[]; ligging: Ligging }[] = [];
+  const legVast = (el: DrieDElement, eerste: number) => {
+    const eigen = stukken.slice(eerste).filter((s) => s.laag === 1);
+    const grenzen = ordenen && eigen.length ? drieDGrenzen({ ...scene, elementen: [el] }) : null;
+    if (!grenzen) return;
+    const xs = eigen.flatMap((s) => s.punten.map((q) => q[0]));
+    const ys = eigen.flatMap((s) => s.punten.map((q) => q[1]));
+    groepen.push({
+      stukken: eigen,
+      ligging: {
+        min: grenzen.min, max: grenzen.max,
+        vak: [kleinste(xs), kleinste(ys), -kleinste(xs.map((x) => -x)), -kleinste(ys.map((y) => -y))],
+        diepte: eigen.reduce((t, s) => t + s.diepte, 0) / eigen.length,
+      },
+    });
+  };
   for (const el of scene.elementen) {
+    const eerste = stukken.length;
     switch (el.soort) {
       case 'staaf':
         stukken.push({ vorm: 'lijn', laag: 1, diepte: diepte(midden([el.van, el.naar])), punten: [proj(el.van), proj(el.naar)], kleur: el.kleur, dikte: 1.6 });
@@ -1122,7 +1209,11 @@ export function drieDSvg(scene: DrieDScene): string {
           });
         }
     }
+    legVast(el, eerste);
   }
+  vanAchterNaarVoren(groepen.map((g) => g.ligging), naarCamera).forEach((i, rang) => {
+    for (const s of groepen[i].stukken) s.rang = rang;
+  });
 
   // Het raster op het grondvlak; van voren of opzij gezien is dat een streep.
   const g = drieDGrenzen(scene) ?? { min: [0, 0, 0] as Punt3D, max: [S, S, 0] as Punt3D };
@@ -1169,7 +1260,7 @@ export function drieDSvg(scene: DrieDScene): string {
   const f = (n: number) => String(Math.round(n * 10) / 10);
   const pt = (q: P2) => `${f(q[0])},${f(q[1])}`;
 
-  stukken.sort((a, b) => a.laag - b.laag || a.diepte - b.diepte);
+  stukken.sort((a, b) => a.laag - b.laag || (a.rang ?? 0) - (b.rang ?? 0) || a.diepte - b.diepte);
   const uit: string[] = [];
   for (const s of stukken) {
     if (!s.punten.every(([x, y]) => Number.isFinite(x) && Number.isFinite(y))) continue;

@@ -37,6 +37,13 @@ export interface OptVariabele {
   stap?: string;
   /** Bij een keuzelijst: de waarden van de keuzes die meedoen. */
   keuzes?: string[];
+  /**
+   * Een binnenste variabele, zoals de wapening: een andere waarde vraagt geen nieuw duur
+   * rekenmodel. Het blok `gelaagd` zoekt hem apart uit bij elke keuze van de andere.
+   */
+  binnen?: boolean;
+  /** Gekoppeld: krijgt altijd de waarde van dit andere veld, zoals L_y die van L_x. Dan geen eigen bereik. */
+  gelijk?: string;
 }
 
 export interface OptVoorwaarde {
@@ -51,7 +58,8 @@ export type OptBlok =
   | { soort: "rooster" }
   | { soort: "verkennen"; aantal: number; zaad: number }
   | { soort: "genetisch"; populatie: number; generaties: number; zaad: number }
-  | { soort: "patroon"; max: number };
+  | { soort: "patroon"; max: number }
+  | { soort: "gelaagd"; buiten: number; binnen: number; zaad: number };
 
 export interface OptStrategie {
   naam: string;
@@ -81,6 +89,7 @@ export const BLOK_STANDAARD: Record<OptBlok["soort"], OptBlok> = {
   verkennen: { soort: "verkennen", aantal: 40, zaad: 1 },
   genetisch: { soort: "genetisch", populatie: 16, generaties: 12, zaad: 1 },
   patroon: { soort: "patroon", max: 80 },
+  gelaagd: { soort: "gelaagd", buiten: 40, binnen: 24, zaad: 1 },
 };
 
 export function leegModel(): OptModel {
@@ -99,6 +108,8 @@ const metAanhalingstekens = (t: string) => `"${t.replace(/"/g, "'")}"`;
  *     doel min CO2
  *     variabele h van 150 tot 400 stap 25
  *     variabele d keuzes 300 | 350 | 400
+ *     variabele s_o binnen van 100 tot 200 stap 25
+ *     variabele L_y gelijk aan L_x
  *     voorwaarde UC_pons <= 1
  *     voorwaarde UC_doorbuiging <= 1 uit
  *     grens 1
@@ -106,6 +117,8 @@ const metAanhalingstekens = (t: string) => `"${t.replace(/"/g, "'")}"`;
  *     strategie "Genetisch algoritme"
  *       genetisch populatie 16 generaties 12 zaad 1
  *       patroon max 80
+ *     strategie "Gelaagd"
+ *       gelaagd buiten 40 binnen 24 zaad 1
  */
 export function modelTekst(m: OptModel, taal = "nl"): string {
   const nl = modelTekstNl(m);
@@ -121,6 +134,7 @@ const NAAR_EN: Record<string, string> = {
   voorwaarde: "constraint", uit: "off", grens: "limit", strategie: "strategy", automatisch: "automatic",
   rooster: "grid", verkennen: "explore", genetisch: "genetic", patroon: "pattern",
   aantal: "count", zaad: "seed", populatie: "population", generaties: "generations", max: "max",
+  gelaagd: "layered", buiten: "outer", binnen: "inner", gelijk: "equal",
 };
 const NAAR_NL: Record<string, string> = Object.fromEntries(Object.entries(NAAR_EN).map(([a, b]) => [b, a]));
 
@@ -142,13 +156,19 @@ function zetWoorden(regel: string, kaart: Record<string, string>): string {
   const delen = romp.split(/\s+/);
   delen[0] = opdracht;
   if (nl === "variabele") {
-    if (["keuzes", "choices"].includes(delen[2] ?? "")) {
-      const na = romp.replace(/^\S+\s+\S+\s+\S+/, "");
-      return `${inspring}${opdracht} ${delen[1]} ${w(delen[2])}${na}`;
+    if (["gelijk", "equal"].includes(delen[2] ?? "") && delen.length === 5) {
+      const naarEn = kaart === NAAR_EN;
+      return `${inspring}${opdracht} ${delen[1]} ${naarEn ? "equal to" : "gelijk aan"} ${delen[4]}`;
     }
-    for (const i of [2, 4, 6]) delen[i] = w(delen[i])!;
+    // `binnen` staat vóór het bereik en schuift de rest een plaats op.
+    const o = ["binnen", "inner"].includes(delen[2] ?? "") ? 1 : 0;
+    if (["keuzes", "choices"].includes(delen[2 + o] ?? "")) {
+      const na = romp.replace(o ? /^\S+\s+\S+\s+\S+\s+\S+/ : /^\S+\s+\S+\s+\S+/, "");
+      return `${inspring}${opdracht} ${delen[1]} ${o ? `${w(delen[2])} ` : ""}${w(delen[2 + o])}${na}`;
+    }
+    for (const i of o ? [2, 3, 5, 7] : [2, 4, 6]) delen[i] = w(delen[i])!;
   } else if (nl === "voorwaarde") delen[4] = w(delen[4])!;
-  else if (["rooster", "verkennen", "genetisch", "patroon"].includes(nl)) for (let i = 1; i < delen.length; i += 2) delen[i] = w(delen[i])!;
+  else if (["rooster", "verkennen", "genetisch", "patroon", "gelaagd"].includes(nl)) for (let i = 1; i < delen.length; i += 2) delen[i] = w(delen[i])!;
   return inspring + delen.filter((d) => d !== undefined).join(" ");
 }
 
@@ -156,8 +176,9 @@ function modelTekstNl(m: OptModel): string {
   const r: string[] = [];
   for (const d of m.doelen) r.push(`doel ${d.richting} ${d.uitkomst}`);
   for (const v of m.variabelen) {
-    if (v.keuzes) r.push(`variabele ${v.veld} keuzes ${v.keuzes.join(" | ")}`);
-    else r.push(`variabele ${v.veld} van ${v.van ?? ""} tot ${v.tot ?? ""} stap ${v.stap ?? ""}`.replace(/\s+/g, " ").trim());
+    if (v.gelijk) r.push(`variabele ${v.veld} gelijk aan ${v.gelijk}`);
+    else if (v.keuzes) r.push(`variabele ${v.veld}${v.binnen ? " binnen" : ""} keuzes ${v.keuzes.join(" | ")}`);
+    else r.push(`variabele ${v.veld}${v.binnen ? " binnen" : ""} van ${v.van ?? ""} tot ${v.tot ?? ""} stap ${v.stap ?? ""}`.replace(/\s+/g, " ").trim());
   }
   for (const c of m.voorwaarden) r.push(`voorwaarde ${c.uitkomst} ${c.teken} ${c.grens}${c.uit ? " uit" : ""}`);
   r.push(`grens ${m.grens}`);
@@ -168,6 +189,7 @@ function modelTekstNl(m: OptModel): string {
       if (b.soort === "rooster") r.push("  rooster");
       else if (b.soort === "verkennen") r.push(`  verkennen aantal ${b.aantal} zaad ${b.zaad}`);
       else if (b.soort === "genetisch") r.push(`  genetisch populatie ${b.populatie} generaties ${b.generaties} zaad ${b.zaad}`);
+      else if (b.soort === "gelaagd") r.push(`  gelaagd buiten ${b.buiten} binnen ${b.binnen} zaad ${b.zaad}`);
       else r.push(`  patroon max ${b.max}`);
     }
   }
@@ -213,14 +235,21 @@ export function leesModel(tekst: string): { model: OptModel; fouten: TekstFout[]
       const veld = delen[1];
       if (!veld) return fout("variabele");
       if (model.variabelen.some((v) => v.veld === veld)) return fout("dubbel");
+      if (delen[2] === "gelijk") {
+        if (delen[3] !== "aan" || !delen[4] || delen.length !== 5 || delen[4] === veld) return fout("variabele");
+        model.variabelen.push({ veld, gelijk: delen[4] });
+        return;
+      }
+      const binnen = delen[2] === "binnen" ? { binnen: true } : {};
+      if (delen[2] === "binnen") delen.splice(2, 1);
       if (delen[2] === "keuzes") {
         const keuzes = regel.slice(regel.indexOf("keuzes") + 6).split("|").map((k) => k.trim()).filter(Boolean);
         if (!keuzes.length) return fout("variabele");
-        model.variabelen.push({ veld, keuzes });
+        model.variabelen.push({ veld, keuzes, ...binnen });
       } else {
         const p = paren(delen.slice(2));
         if (p.van === undefined || p.tot === undefined) return fout("variabele");
-        model.variabelen.push({ veld, van: p.van, tot: p.tot, ...(p.stap !== undefined ? { stap: p.stap } : {}) });
+        model.variabelen.push({ veld, van: p.van, tot: p.tot, ...(p.stap !== undefined ? { stap: p.stap } : {}), ...binnen });
       }
     } else if (opdracht === "voorwaarde") {
       const [, uitkomst, teken, grens, extra] = delen;
@@ -235,7 +264,7 @@ export function leesModel(tekst: string): { model: OptModel; fouten: TekstFout[]
       const m = /^strategie\s+"([^"]*)"\s*(automatisch)?\s*$/.exec(regel);
       if (!m) return fout("strategie");
       model.strategieen.push({ naam: m[1], ...(m[2] ? { automatisch: true } : {}), blokken: [] });
-    } else if (opdracht === "rooster" || opdracht === "verkennen" || opdracht === "genetisch" || opdracht === "patroon") {
+    } else if (opdracht === "rooster" || opdracht === "verkennen" || opdracht === "genetisch" || opdracht === "patroon" || opdracht === "gelaagd") {
       const s = model.strategieen[model.strategieen.length - 1];
       if (!s) return fout("zonderStrategie");
       if (s.automatisch) return fout("automatisch");
@@ -244,6 +273,8 @@ export function leesModel(tekst: string): { model: OptModel; fouten: TekstFout[]
       else if (opdracht === "verkennen") s.blokken.push({ soort: "verkennen", aantal: heelGetal(p.aantal, 40, 1, 2000), zaad: heelGetal(p.zaad, 1, 0, 2 ** 31) });
       else if (opdracht === "genetisch") {
         s.blokken.push({ soort: "genetisch", populatie: heelGetal(p.populatie, 16, 4, 200), generaties: heelGetal(p.generaties, 12, 1, 200), zaad: heelGetal(p.zaad, 1, 0, 2 ** 31) });
+      } else if (opdracht === "gelaagd") {
+        s.blokken.push({ soort: "gelaagd", buiten: heelGetal(p.buiten, 40, 1, 2000), binnen: heelGetal(p.binnen, 24, 1, 500), zaad: heelGetal(p.zaad, 1, 0, 2 ** 31) });
       } else s.blokken.push({ soort: "patroon", max: heelGetal(p.max, 80, 1, 2000) });
     } else fout("onbekend");
   });
@@ -259,29 +290,57 @@ export interface Dimensie {
   waarden: string[];
   /** Een getal: buren liggen naast elkaar. Een keuzelijst: alleen bij een geordende lijst. */
   geordend: boolean;
+  /** Zie `OptVariabele.binnen`. */
+  binnen?: boolean;
+  /** Doet alleen mee bij deze keuze van een ander veld, zoals de maat van een ponskop bij "ja". */
+  voorwaarde?: { veld: string; waarde: string };
 }
 
-export function dimensies(model: OptModel, velden: readonly Invoerveld[]): Dimensie[] {
+/** Een invoerveld, met de keuze waaronder het meedoet als het blad die heeft (varianten/velden.ts). */
+export type OptVeld = Invoerveld & { voorwaarde?: { veld: string; waarde: string } };
+
+export function dimensies(model: OptModel, velden: readonly OptVeld[]): Dimensie[] {
   const uit: Dimensie[] = [];
   for (const v of model.variabelen) {
     const veld = velden.find((x) => x.naam === v.veld);
-    if (!veld) continue;
+    if (!veld || v.gelijk) continue;
     const waarden = veld.soort === "keuze"
       ? kandidaten(veld, { van: "", tot: "", keuzes: v.keuzes ?? veld.keuzes.map((k) => k.value) })
       : kandidaten(veld, { van: v.van ?? "", tot: v.tot ?? "", stap: v.stap ?? "" }, MAX_WAARDEN);
-    if (waarden.length) uit.push({ veld: v.veld, waarden, geordend: veld.soort !== "keuze" || waarden.every((w) => Number.isFinite(getal(w))) });
+    if (waarden.length) uit.push({ veld: v.veld, waarden, geordend: veld.soort !== "keuze" || waarden.every((w) => Number.isFinite(getal(w))), ...(v.binnen ? { binnen: true } : {}), ...(veld.voorwaarde ? { voorwaarde: veld.voorwaarde } : {}) });
   }
   return uit;
 }
 
-/** Het aantal combinaties: het product van het aantal waarden per variabele. */
-export function ruimteVan(dims: readonly Dimensie[]): number {
-  return dims.length ? dims.reduce((n, d) => n * d.waarden.length, 1) : 0;
+/** De gekoppelde velden met het veld waarvan ze de waarde krijgen; alleen als dat veld zelf varieert. */
+export function koppelingen(model: OptModel, dims: readonly Pick<Dimensie, "veld">[]): { veld: string; van: string }[] {
+  return model.variabelen.flatMap((v) => (v.gelijk && dims.some((d) => d.veld === v.gelijk) ? [{ veld: v.veld, van: v.gelijk }] : []));
 }
 
-/** De blokken van een automatische strategie: alles doorrekenen als dat kan, anders verkennen, genetisch en verfijnen. */
-export function automatischeBlokken(ruimte: number): OptBlok[] {
+/**
+ * Het aantal verschillende combinaties: het product van het aantal waarden per variabele,
+ * waarbij een variabele onder een keuze alleen bij die keuze telt.
+ */
+export function ruimteVan(dims: readonly Dimensie[]): number {
+  if (!dims.length) return 0;
+  const onder = (d: Dimensie) => dims.filter((x) => x.voorwaarde?.veld === d.veld && x !== d);
+  const vrij = dims.filter((d) => !dims.some((x) => x !== d && x.veld === d.voorwaarde?.veld));
+  return vrij.reduce((n, d) => n * d.waarden.reduce((som, w) => som + onder(d).reduce((m, x) => m * (x.voorwaarde!.waarde === w ? x.waarden.length : 1), 1), 0), 1);
+}
+
+/** Doet deze variabele mee bij deze waarden? Een maat van de ponskop niet als er geen kop is. */
+export function doetMee(d: Pick<Dimensie, "voorwaarde">, waarden: Readonly<Record<string, string | undefined>>): boolean {
+  const w = d.voorwaarde ? waarden[d.voorwaarde.veld] : undefined;
+  return w === undefined || w.trim() === d.voorwaarde!.waarde;
+}
+
+/**
+ * De blokken van een automatische strategie: alles doorrekenen als dat kan. Anders met
+ * binnenste variabelen (`gelaagd`) in twee lagen, en zonder verkennen, genetisch en verfijnen.
+ */
+export function automatischeBlokken(ruimte: number, gelaagd = false): OptBlok[] {
   if (ruimte <= AUTOMATISCH_ROOSTER) return [{ soort: "rooster" }];
+  if (gelaagd) return [BLOK_STANDAARD.gelaagd, { soort: "patroon", max: 160 }];
   return [{ soort: "verkennen", aantal: 40, zaad: 1 }, { soort: "genetisch", populatie: 20, generaties: 12, zaad: 1 }, { soort: "patroon", max: 120 }];
 }
 
@@ -292,9 +351,20 @@ export interface Beoordeeld {
   resultaat: { uc: number | null; voldoet: boolean | null; nietGetoetst?: boolean };
   getallen: Record<string, number>;
   fout?: string;
+  /**
+   * De ondergrenzen die het blad gaf vóór het dure rekenmodel (varianten.ts): `K_ogr` is nooit
+   * groter dan `K`, `K_buiten_ogr` ook niet bij een andere keuze van de binnenste variabelen.
+   */
+  ondergrenzen?: Record<string, number>;
+  /** Niet doorgerekend: de ondergrens was al genoeg om hem te laten afvallen (`stop`). */
+  afgevallen?: boolean;
 }
 
-export type Reden = "fout" | "blad" | "voorwaarde" | "doel" | null;
+/**
+ * Waarom een combinatie niet telt. `duurder`: de ondergrens van het hoofddoel was al niet beter
+ * dan de beste. `zeker`: een ondergrens van een UC was al te hoog. Beide zonder het rekenmodel.
+ */
+export type Reden = "fout" | "blad" | "voorwaarde" | "doel" | "duurder" | "zeker" | null;
 
 export interface OptPunt {
   /** De waarden van de variabelen. */
@@ -309,7 +379,25 @@ export interface OptPunt {
   /** De strategie die hem als eerste doorrekende, en het blok daarin. */
   strategie: number;
   blok: number;
+  ondergrenzen?: Record<string, number>;
 }
+
+/** Eén stap van het zoeken: welk punt, en waarom daar gekeken is. */
+export interface OptStap {
+  /** Index in de punten. */
+  p: number;
+  strategie: number;
+  blok: number;
+  fase: Fase;
+  /** Het beste punt van de strategie na deze stap; ontbreekt zolang niets voldoet. */
+  beste?: number;
+}
+
+/**
+ * De fasen van het zoeken: gespreid verkennen, vanaf de beste naar de buren (richting), met twee
+ * variabelen tegelijk (sprong), de binnenste variabelen bij één keuze (binnen), of alles op een rij.
+ */
+export type Fase = "start" | "spreiden" | "richting" | "sprong" | "binnen" | "alles" | "generatie";
 
 export interface BlokVerloop {
   soort: OptBlok["soort"];
@@ -349,6 +437,12 @@ export interface OptUitkomst {
   ruimte: number;
   /** Zoveel keer rekende het blad echt. */
   berekeningen: number;
+  /** Zoveel combinaties vielen af op hun ondergrens, zonder het rekenmodel. */
+  afgevallen: number;
+  /** De ondergrens van het blad bleek hoger dan de uitkomst: daarna viel niets meer af op prijs. */
+  ondergrensFout?: boolean;
+  /** Elke stap in volgorde, om het zoeken terug te kijken. */
+  stappen: OptStap[];
   afgebroken: boolean;
 }
 
@@ -369,6 +463,11 @@ export interface OptStand {
   bestePunt?: OptPunt;
   /** Het aantal doorgerekende combinaties dat voldoet. */
   geldig?: number;
+  /** Zie `OptUitkomst`; tijdens het zoeken groeien deze lijsten door. */
+  afgevallen?: number;
+  fase?: Fase;
+  punten?: readonly OptPunt[];
+  stappen?: readonly OptStap[];
 }
 
 /** Het hoofddoel als getal dat zo laag mogelijk moet; Infinity zonder getal. */
@@ -382,6 +481,7 @@ export function score(p: Pick<OptPunt, "getallen">, doel: OptDoel | undefined): 
 /** Wat een combinatie waard is; `null` als het blad niet doorrekent. */
 export function beoordeelPunt(b: Beoordeeld | null, model: OptModel): { geldig: boolean; reden: Reden } {
   if (!b || b.fout) return { geldig: false, reden: "fout" };
+  if (b.afgevallen) return { geldig: false, reden: (b.ondergrenzen?.UC_max_ogr ?? 0) > model.grens ? "zeker" : "duurder" };
   if (!voldoetAan(b.resultaat, model.grens)) return { geldig: false, reden: "blad" };
   for (const c of model.voorwaarden) {
     if (c.uit) continue;
@@ -406,7 +506,10 @@ export function vergelijkPunten(a: OptPunt, b: OptPunt, doel: OptDoel | undefine
   if (a.geldig) return score(a, doel) - score(b, doel);
   const uc = (p: OptPunt) => (p.uc !== null && Number.isFinite(p.uc) ? p.uc : Infinity);
   const d = uc(a) - uc(b);
-  return Number.isNaN(d) ? 0 : d;
+  if (d && !Number.isNaN(d)) return d;
+  // Twee die op prijs afvielen: de laagste ondergrens is het dichtst bij de beste.
+  const g = (p: OptPunt) => p.ondergrenzen?.[`${doel?.uitkomst}_ogr`];
+  return a.reden === "duurder" && b.reden === "duurder" ? (g(a) ?? 0) - (g(b) ?? 0) : 0;
 }
 
 /** Het Pareto-front: de geldige punten waarvan geen ander op elk doel minstens zo goed en op één beter is. */
@@ -445,8 +548,9 @@ export interface OptOpties {
  */
 export async function optimaliseer(
   model: OptModel,
-  velden: readonly Invoerveld[],
-  beoordeel: (waarden: Record<string, string>) => Promise<Beoordeeld | null>,
+  velden: readonly OptVeld[],
+  /** `stop` zegt bij de ondergrenzen van het blad of het dure rekenmodel nog zin heeft. */
+  beoordeel: (waarden: Record<string, string>, stop: (ondergrenzen: Record<string, number>) => boolean) => Promise<Beoordeeld | null>,
   opties: OptOpties = {},
 ): Promise<OptUitkomst> {
   const dims = dimensies(model, velden);
@@ -455,43 +559,79 @@ export async function optimaliseer(
   const afbreken = opties.afbreken ?? (() => false);
   const punten: OptPunt[] = [];
   const index = new Map<string, number>();
+  const koppels = koppelingen(model, dims);
+  const stappen: OptStap[] = [];
   let berekeningen = 0;
+  let afgevallen = 0;
   let afgebroken = false;
+  let ondergrensFout = false;
   const sleutel = (g: readonly number[]) => g.join(",");
-  const waardenVan = (g: readonly number[]) => Object.fromEntries(dims.map((d, k) => [d.veld, d.waarden[g[k]]]));
+  /** Een variabele die niet meedoet krijgt zijn eerste waarde: zo rekent dezelfde vloer maar één keer. */
+  const normaal = (g: readonly number[]) => {
+    const w: Record<string, string | undefined> = { ...opties.start, ...waardenVan(g) };
+    return g.map((x, k) => (doetMee(dims[k], w) ? x : 0));
+  };
+  const waardenVan = (g: readonly number[]) => {
+    const w: Record<string, string> = Object.fromEntries(dims.map((d, k) => [d.veld, d.waarden[g[k]]]));
+    for (const { veld, van } of koppels) w[veld] = w[van];
+    return w;
+  };
+  /** De waarden van een punt, zonder wat bij deze keuzes niet meedoet: de maat van een ponskop die er niet is. */
+  const puntWaarden = (g: readonly number[]) => {
+    const w = waardenVan(g);
+    const samen = { ...opties.start, ...w };
+    return Object.fromEntries(Object.entries(w).filter(([veld]) => { const d = dims.find((x) => x.veld === veld); return !d || doetMee(d, samen); }));
+  };
   const strategieen: StrategieUitkomst[] = [];
   /** Combinaties van een rooster die alvast rekenen; `reken` haalt ze op volgorde op. */
   const vooruit = new Map<string, Promise<Beoordeeld | null>>();
-  const oordeel = (g: readonly number[]) => Promise.resolve().then(() => beoordeel(waardenVan(g))).catch(() => null);
+  const oordeel = (g: readonly number[]) => Promise.resolve().then(() => beoordeel(puntWaarden(g), (o) => valtAf(o))).catch(() => null);
+  /** Het laagste hoofddoel van de strategie die loopt, als er iets voldoet. */
+  let drempel = Infinity;
+  const teDuur = (o: Record<string, number> | undefined, naam: string) =>
+    !ondergrensFout && model.doelen.length === 1 && doel.richting === "min" && (o?.[naam] ?? -Infinity) >= drempel;
+  /** Alleen bij één doel: met een tweede doel kan een duurdere combinatie op het front liggen. */
+  const valtAf = (o: Record<string, number>) => (o.UC_max_ogr ?? 0) > model.grens || teDuur(o, `${doel?.uitkomst}_ogr`);
 
   for (let si = 0; si < model.strategieen.length && dims.length; si++) {
     const s = model.strategieen[si];
-    const blokken = s.automatisch ? automatischeBlokken(ruimte) : s.blokken;
+    const blokken = s.automatisch ? automatischeBlokken(ruimte, dims.some((d) => d.binnen)) : s.blokken;
     const su: StrategieUitkomst = { naam: s.naam, automatisch: !!s.automatisch, blokken: [], bezocht: [], verloop: [], bewezen: false };
     strategieen.push(su);
     const bezocht = new Set<number>();
+    let fase: Fase = "start";
+    drempel = Infinity;
     let beste: number | undefined;
     let besteGenoom: number[] | undefined;
     let laatste: OptPunt | undefined;
 
-    const reken = async (g: number[], bi: number): Promise<OptPunt | null> => {
+    const reken = async (ruw: number[], bi: number): Promise<OptPunt | null> => {
+      const g = normaal(ruw);
       if (afbreken()) {
         afgebroken = true;
         return null;
       }
       const k = sleutel(g);
       let i = index.get(k);
-      if (i === undefined) {
-        const waarden = waardenVan(g);
+      // Op prijs afgevallen bij een eerdere strategie, maar hier nog niet te duur: dan alsnog rekenen.
+      const opnieuw = i !== undefined && punten[i].reden === "duurder" && !valtAf(punten[i].ondergrenzen ?? {});
+      if (i === undefined || opnieuw) {
+        const waarden = puntWaarden(g);
         // Vóór het rekenen: wat er nu aan de beurt is. Een blad met Open FEM Studio rekent lang.
         opties.voortgang?.({ ...stand(bi), nu: waarden });
         const b = await (vooruit.get(k) ?? oordeel(g));
         vooruit.delete(k);
-        berekeningen++;
+        if (b?.afgevallen) afgevallen++;
+        else berekeningen++;
         const o = beoordeelPunt(b, model);
-        i = punten.length;
-        punten.push({ waarden, getallen: b?.getallen ?? {}, uc: b?.resultaat.uc ?? null, ...o, strategie: si, blok: bi });
-        index.set(k, i);
+        const grens = b?.ondergrenzen?.[`${doel?.uitkomst}_ogr`];
+        if (!b?.afgevallen && doel && grens !== undefined && grens > (b?.getallen[doel.uitkomst] ?? Infinity) + 0.01) ondergrensFout = true;
+        const punt: OptPunt = { waarden, getallen: b?.afgevallen ? {} : b?.getallen ?? {}, uc: b?.afgevallen ? null : b?.resultaat.uc ?? null, ...o, strategie: si, blok: bi, ...(b?.ondergrenzen ? { ondergrenzen: b.ondergrenzen } : {}) };
+        if (i === undefined) {
+          i = punten.length;
+          punten.push(punt);
+          index.set(k, i);
+        } else punten[i] = punt;
       }
       const p = punten[i];
       if (!bezocht.has(i)) {
@@ -503,7 +643,9 @@ export async function optimaliseer(
       if (beste === undefined || vergelijkPunten(p, punten[beste], doel) < 0) {
         beste = i;
         besteGenoom = [...g];
+        if (p.geldig) drempel = score(p, doel);
       }
+      stappen.push({ p: i, strategie: si, blok: bi, fase, ...(beste !== undefined && punten[beste].geldig ? { beste } : {}) });
       su.verloop.push(beste !== undefined && punten[beste].geldig ? score(punten[beste], doel) * (doel?.richting === "max" ? -1 : 1) : null);
       laatste = p;
       opties.voortgang?.(stand(bi));
@@ -519,6 +661,10 @@ export async function optimaliseer(
       ...(beste !== undefined ? { bestePunt: punten[beste] } : {}),
       ...(laatste ? { laatste } : {}),
       geldig: geldigAantal(),
+      afgevallen,
+      fase,
+      punten,
+      stappen,
     });
     const geldigAantal = () => punten.reduce((n, q) => n + (q.geldig ? 1 : 0), 0);
 
@@ -531,7 +677,9 @@ export async function optimaliseer(
       const willekeurig = () => dims.map((d) => Math.min(d.waarden.length - 1, Math.floor(toeval() * d.waarden.length)));
 
       if (blok.soort === "rooster") {
-        if (ruimte > MAX_ROOSTER_OPT) verloop.melding = "teGroot";
+        fase = "alles";
+        const vol = dims.reduce((n, d) => n * d.waarden.length, 1);
+        if (vol > MAX_ROOSTER_OPT) verloop.melding = "teGroot";
         else {
           /** De n-de combinatie: de laatste variabele loopt het snelst. */
           const combinatie = (n: number) => {
@@ -544,14 +692,16 @@ export async function optimaliseer(
           };
           const tegelijk = Math.max(1, opties.tegelijk ?? 1);
           let compleet = true;
-          for (let n = 0; n < ruimte; n++) {
+          for (let n = 0; n < vol; n++) {
             // Alvast de volgende: `reken` wacht op volgorde. Zonder `tegelijk` is er niets vooruit te rekenen.
-            if (tegelijk > 1 && !afbreken()) for (let j = n; j < Math.min(ruimte, n + tegelijk); j++) {
-              const h = combinatie(j);
+            if (tegelijk > 1 && !afbreken()) for (let j = n; j < Math.min(vol, n + tegelijk); j++) {
+              const h = normaal(combinatie(j));
               const k = sleutel(h);
               if (!index.has(k) && !vooruit.has(k)) vooruit.set(k, oordeel(h));
             }
-            if (!(await reken(combinatie(n), bi))) {
+            const c = combinatie(n);
+            if (sleutel(c) !== sleutel(normaal(c))) continue;
+            if (!(await reken(c, bi))) {
               compleet = false;
               break;
             }
@@ -559,13 +709,26 @@ export async function optimaliseer(
           if (compleet) su.bewezen = true;
         }
       } else if (blok.soort === "verkennen") {
+        fase = "spreiden";
         for (let n = 0; n < blok.aantal; n++) if (!(await reken(willekeurig(), bi))) break;
       } else if (blok.soort === "genetisch") {
+        fase = "generatie";
         await genetisch(blok, dims, toeval, () => besteGenoom, (g) => reken(g, bi), doel, (g) => {
           const i = index.get(sleutel(g));
           return i !== undefined && bezocht.has(i);
         });
+      } else if (blok.soort === "gelaagd") {
+        const tegelijk = Math.max(1, opties.tegelijk ?? 1);
+        await gelaagd(blok, dims, toeval, besteGenoom ?? startGenoom(dims, opties.start), normaal, (g) => reken(g, bi), doel, (lijst) => {
+          if (tegelijk === 1 || afbreken()) return;
+          for (const ruw of lijst.slice(0, tegelijk)) {
+            const g = normaal(ruw);
+            const k = sleutel(g);
+            if (!index.has(k) && !vooruit.has(k)) vooruit.set(k, oordeel(g));
+          }
+        }, (f) => { fase = f; }, (p) => p.reden === "zeker" || teDuur(p.ondergrenzen, `${doel?.uitkomst}_buiten_ogr`));
       } else {
+        fase = "richting";
         await patroon(blok, dims, besteGenoom ?? startGenoom(dims, opties.start), (g) => reken(g, bi), doel, () => afgebroken);
       }
       if (afgebroken) verloop.melding = "afgebroken";
@@ -585,7 +748,33 @@ export async function optimaliseer(
     });
     return b;
   });
-  return { punten, strategieen, ...(beste !== undefined ? { beste } : {}), pareto: paretoFront(punten, model.doelen), uitersten, ruimte, berekeningen, afgebroken };
+  return { punten, strategieen, ...(beste !== undefined ? { beste } : {}), pareto: paretoFront(punten, model.doelen), uitersten, ruimte, berekeningen, afgevallen, ...(ondergrensFout ? { ondergrensFout } : {}), stappen, afgebroken };
+}
+
+/**
+ * Twee zoektochten op hetzelfde blad als één uitkomst: de punten en de stappen van `b` achter die
+ * van `a`. Voor het zoeken per keuze (per paaltype): elke keuze houdt zo zijn beste ontwerp.
+ */
+export function voegSamen(a: OptUitkomst, b: OptUitkomst, doelen: readonly OptDoel[]): OptUitkomst {
+  const n = a.punten.length;
+  const s = a.strategieen.length;
+  const punten = [...a.punten, ...b.punten.map((p) => ({ ...p, strategie: p.strategie + s }))];
+  const op = (i: number | undefined) => (i === undefined ? undefined : i + n);
+  const besten = [a.beste, op(b.beste)].filter((i): i is number => i !== undefined);
+  const beste = besten.sort((x, y) => vergelijkPunten(punten[x], punten[y], doelen[0]))[0];
+  return {
+    punten,
+    strategieen: [...a.strategieen, ...b.strategieen.map((x) => ({ ...x, bezocht: x.bezocht.map((i) => i + n), ...(x.beste !== undefined ? { beste: x.beste + n } : {}) }))],
+    ...(beste !== undefined ? { beste } : {}),
+    pareto: paretoFront(punten, doelen),
+    uitersten: doelen.map((d, k) => [a.uitersten[k], op(b.uitersten[k])].filter((i): i is number => i !== undefined).sort((x, y) => score(punten[x], d) - score(punten[y], d))[0]),
+    ruimte: Math.max(a.ruimte, b.ruimte),
+    berekeningen: a.berekeningen + b.berekeningen,
+    afgevallen: a.afgevallen + b.afgevallen,
+    ...(a.ondergrensFout || b.ondergrensFout ? { ondergrensFout: true } : {}),
+    stappen: [...a.stappen, ...b.stappen.map((x) => ({ ...x, p: x.p + n, strategie: x.strategie + s, ...(x.beste !== undefined ? { beste: x.beste + n } : {}) }))],
+    afgebroken: a.afgebroken || b.afgebroken,
+  };
 }
 
 /** Het genoom van de invoer van het blad: per variabele de dichtstbijzijnde waarde, anders de middelste. */
@@ -658,6 +847,141 @@ async function genetisch(
       volgende.push({ g, p });
     }
     populatie = volgende;
+  }
+}
+
+/**
+ * Zoeken in twee lagen, voor een blad met een duur rekenmodel. De buitenste variabelen (het
+ * raster, de dikte, de ponskop, de paal) bepalen dat model; de binnenste (de wapening) niet.
+ * Elke buitenste combinatie krijgt daarom eerst haar eigen goedkoopste wapening die voldoet,
+ * per variabele een stap op of neer vanaf de beste wapening tot dan. Pas die uitkomst telt
+ * bij het vergelijken van de buitenste combinaties.
+ *
+ * De buitenste laag: past alles in het budget, dan alles. Anders een derde van het budget
+ * gelijkmatig gespreid (elke waarde van elke variabele even vaak), en daarna vanaf de beste
+ * de buren, met één variabele tegelijk en met twee; loopt dat vast, dan vanaf de volgende.
+ */
+async function gelaagd(
+  blok: Extract<OptBlok, { soort: "gelaagd" }>,
+  dims: readonly Dimensie[],
+  toeval: () => number,
+  start: number[],
+  normaal: (g: readonly number[]) => number[],
+  reken: (g: number[]) => Promise<OptPunt | null>,
+  doel: OptDoel | undefined,
+  /** Deze combinaties komen eraan: ze mogen alvast rekenen. */
+  alvast: (lijst: number[][]) => void,
+  zetFase: (f: Fase) => void,
+  /** Deze buitenste keuze kan niet meer winnen, welke wapening er ook in komt. */
+  kansloos: (p: OptPunt) => boolean,
+): Promise<void> {
+  const binnen = dims.flatMap((d, k) => (d.binnen ? [k] : []));
+  const buiten = dims.flatMap((d, k) => (d.binnen ? [] : [k]));
+  type Vondst = { g: number[]; p: OptPunt };
+  const bekend = new Map<string, Vondst>();
+  const sleutel = (g: readonly number[]) => { const n = normaal(g); return buiten.map((k) => n[k]).join(","); };
+  const beter = (a: OptPunt, b: OptPunt) => vergelijkPunten(a, b, doel) < 0;
+  let beste: Vondst | undefined;
+  /** De buitenste keuze van `g` met de beste wapening tot nu toe. */
+  const samen = (g: readonly number[]) => g.map((x, k) => (dims[k].binnen ? (beste?.g ?? start)[k] : x));
+
+  let fase: Fase = "start";
+  const vraag = async (ruw: readonly number[]): Promise<Vondst | null> => {
+    zetFase(fase);
+    const k0 = sleutel(ruw);
+    const al = bekend.get(k0);
+    if (al) return al;
+    let g = samen(ruw);
+    let p = await reken(g);
+    if (!p) return null;
+    let teller = kansloos(p) ? blok.binnen : 1;
+    zetFase("binnen");
+    for (let verbeterd = true; verbeterd && teller < blok.binnen;) {
+      verbeterd = false;
+      for (const k of binnen) {
+        for (const richting of [-1, 1]) {
+          // In een richting die helpt, meteen verder.
+          while (teller < blok.binnen) {
+            const h = [...g];
+            h[k] += richting;
+            if (h[k] < 0 || h[k] >= dims[k].waarden.length) break;
+            const q = await reken(h);
+            if (!q) return null;
+            teller++;
+            if (!beter(q, p)) break;
+            g = h;
+            p = q;
+            verbeterd = true;
+          }
+        }
+      }
+    }
+    const v = { g, p };
+    bekend.set(k0, v);
+    if (!beste || beter(p, beste.p)) beste = v;
+    return v;
+  };
+  const reeks = async (lijst: number[][], stop?: (v: Vondst) => boolean): Promise<Vondst | null | undefined> => {
+    for (let i = 0; i < lijst.length && bekend.size < blok.buiten; i++) {
+      alvast(lijst.slice(i).filter((g) => !bekend.has(sleutel(g))).map(samen));
+      const v = await vraag(lijst[i]);
+      if (!v) return null;
+      if (stop?.(v)) return v;
+    }
+    return undefined;
+  };
+
+  if (ruimteVan(buiten.map((k) => dims[k])) <= blok.buiten) {
+    let alle: number[][] = [[...start]];
+    for (const k of buiten) alle = alle.flatMap((g) => dims[k].waarden.map((_, i) => g.map((x, j) => (j === k ? i : x))));
+    fase = "alles";
+    await reeks([start, ...alle]);
+    return;
+  }
+  const n = Math.max(1, Math.ceil(blok.buiten / 3) - 1);
+  const gespreid = Array.from({ length: n }, () => [...start]);
+  for (const k of buiten) {
+    const volgorde = Array.from({ length: n }, (_, i) => i);
+    for (let i = n - 1; i > 0; i--) {
+      const j = Math.min(i, Math.floor(toeval() * (i + 1)));
+      [volgorde[i], volgorde[j]] = [volgorde[j], volgorde[i]];
+    }
+    volgorde.forEach((v, i) => { gespreid[i][k] = Math.min(dims[k].waarden.length - 1, Math.floor(((v + 0.5) / n) * dims[k].waarden.length)); });
+  }
+  if ((await reeks([start], () => true)) === null) return;
+  fase = "spreiden";
+  if ((await reeks(gespreid)) === null) return;
+
+  const verlaten = new Set<Vondst>();
+  while (bekend.size < blok.buiten) {
+    let hier = [...bekend.values()].filter((v) => !verlaten.has(v)).sort((a, b) => vergelijkPunten(a.p, b.p, doel))[0];
+    if (!hier) return;
+    for (let verder = true; verder && bekend.size < blok.buiten;) {
+      verder = false;
+      const buur = (stappen: [number, number][]) => {
+        const g = [...hier.g];
+        for (const [k, s] of stappen) {
+          g[k] += s;
+          if (g[k] < 0 || g[k] >= dims[k].waarden.length) return [];
+        }
+        return bekend.has(sleutel(g)) ? [] : [g];
+      };
+      /** Een keuzelijst heeft geen buren: daar doet elke andere waarde mee. */
+      const stappen = (k: number) => (dims[k].geordend && dims[k].waarden.length > 2 ? [-1, 1] : dims[k].waarden.map((_, i) => i - hier.g[k]).filter((s) => s !== 0));
+      const een = buiten.flatMap((k) => stappen(k).flatMap((s) => buur([[k, s]])));
+      const twee = () => buiten.flatMap((k, i) => buiten.slice(i + 1).flatMap((l) => stappen(k).flatMap((s) => stappen(l).flatMap((r) => buur([[k, s], [l, r]])))));
+      verlaten.add(hier);
+      for (const lijst of [een, twee]) {
+        fase = lijst === een ? "richting" : "sprong";
+        const v = await reeks(typeof lijst === "function" ? lijst() : lijst, (x) => beter(x.p, hier.p));
+        if (v === null) return;
+        if (v) {
+          hier = v;
+          verder = true;
+          break;
+        }
+      }
+    }
   }
 }
 

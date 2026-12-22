@@ -13,11 +13,16 @@ import {
 } from "../../../../rekenen/optimalisatie";
 import type { VariantVeld } from "../velden";
 import { getalTekst } from "../grafiek";
-import { LETTERS, beginVariabele } from "./modelHulp";
+import Icoon from "../../../Icoon";
+import { LETTERS, beginVariabele, groepenVan } from "./modelHulp";
 
 interface Props {
   model: OptModel;
   zet: (m: OptModel) => void;
+  /** De module van het blad: die bepaalt de groepen van de variabelen. */
+  module: string | undefined;
+  eenheden: Record<string, string>;
+  doelNaam: (naam: string) => string;
   velden: VariantVeld[];
   waarden: Record<string, string>;
   /** De uitkomsten van het blad die een getal zijn. */
@@ -58,7 +63,7 @@ function Sectie({ icoon, titel, samenvatting, open, wissel, children }: {
  * zoekstrategieën. *Visueel* en *Code* bewerken hetzelfde model; de code is de tekstvorm
  * uit rekenen/optimalisatie.ts.
  */
-export default function ModelPaneel({ model, zet, velden, waarden, uitkomsten, toon, bezig, onStart, onAfbreken, onVerloop }: Props) {
+export default function ModelPaneel({ model, zet, module, eenheden, doelNaam, velden, waarden, uitkomsten, toon, bezig, onStart, onAfbreken, onVerloop }: Props) {
   const { t, i18n } = useTranslation("werkruimte");
   const [weergave, setWeergave] = useState<"visueel" | "code">("visueel");
   const [open, setOpen] = useState<Record<string, boolean>>({ doelen: true, variabelen: true, voorwaarden: false, strategieen: false });
@@ -67,6 +72,8 @@ export default function ModelPaneel({ model, zet, velden, waarden, uitkomsten, t
 
   const dims = dimensies(model, velden);
   const ruimte = ruimteVan(dims);
+  const gelaagd = dims.some((d) => d.binnen);
+  const SOORTEN: OptBlok["soort"][] = ["rooster", "verkennen", "genetisch", "patroon", "gelaagd"];
   const aantal = (n: number) => getalTekst(n, i18n.language, 0);
   const veldVan = (naam: string) => velden.find((v) => v.naam === naam);
   const label = (naam: string) => {
@@ -76,18 +83,81 @@ export default function ModelPaneel({ model, zet, velden, waarden, uitkomsten, t
 
   // ── Doelen ──
   const vrijeDoelen = uitkomsten.filter((u) => !model.doelen.some((d) => d.uitkomst === u));
-  const doelSamenvatting = model.doelen.length ? model.doelen.map((d) => toon(d.uitkomst)).join(" · ") : t("optimalisatie.geenDoel");
+  const doelSamenvatting = model.doelen.length ? model.doelen.map((d) => `${doelNaam(d.uitkomst)}${eenheden[d.uitkomst] ? ` (${eenheden[d.uitkomst]})` : ""}`).join(" · ") : t("optimalisatie.geenDoel");
 
   // ── Variabelen ──
   const zetVariabele = (i: number, v: OptVariabele) => zet({ ...model, variabelen: model.variabelen.map((x, j) => (j === i ? v : x)) });
   const vrijeVelden = velden.filter((v) => !model.variabelen.some((x) => x.veld === v.naam));
+
+  const leden = model.variabelen.map((v, i) => ({ v, i }));
+  const vast = groepenVan(module).map((g) => ({ id: g.id, icoon: g.icoon, naam: t(`optimalisatie.groep.${g.id}`), leden: leden.filter((x) => g.velden.includes(x.v.veld)) }));
+  const rest = leden.filter((x) => !vast.some((g) => g.leden.includes(x)));
+  const groepen = [...vast, ...(rest.length ? [{ id: "overig", icoon: "", naam: vast.length ? t("optimalisatie.groep.overig") : "", leden: rest }] : [])].filter((g) => g.leden.length);
+
+  /** Eén variabele: naam, bereik met eenheid, en of hij aan een ander veld vastzit. */
+  const variabele = (v: OptVariabele, i: number, groep?: { icoon: string; naam: string }) => {
+    const veld = veldVan(v.veld);
+    const dim = dims.find((d) => d.veld === v.veld);
+    // Koppelen kan aan een getal in dezelfde eenheid dat zelf varieert.
+    const koppelbaar = veld && veld.soort !== "keuze"
+      ? model.variabelen.filter((x) => x.veld !== v.veld && !x.gelijk && !x.keuzes && veldVan(x.veld)?.eenheid === veld.eenheid)
+      : [];
+    const heeftVolgers = model.variabelen.some((x) => x.gelijk === v.veld);
+    return (
+      <div key={v.veld} className="opt-var">
+        <div className="opt-rij">
+          {groep?.icoon && <Icoon id={groep.icoon} uit="rapport" />}
+          <span className={`opt-var-naam${groep?.icoon ? " kop" : ""}`} title={v.veld}>{groep?.icoon ? groep.naam : label(v.veld)}</span>
+          {v.gelijk
+            ? <span className="opt-gelijk">= {label(v.gelijk)}</span>
+            : <span className="opt-teller" title={t("optimalisatie.aantalWaarden")}>{dim ? dim.waarden.length : 0}</span>}
+          {!heeftVolgers && (v.gelijk || koppelbaar.length > 0) && (
+            <select className={`opt-koppel${v.gelijk ? " aan" : ""}`} value={v.gelijk ?? ""} title={t("optimalisatie.koppelen")} aria-label={t("optimalisatie.koppelen")}
+              onChange={(e) => zetVariabele(i, e.target.value ? { veld: v.veld, gelijk: e.target.value } : (veld ? beginVariabele(veld, waarden[veld.naam]) : { veld: v.veld }))}>
+              <option value="">{t("optimalisatie.los")}</option>
+              {(v.gelijk && !koppelbaar.some((k) => k.veld === v.gelijk) ? [{ veld: v.gelijk }, ...koppelbaar] : koppelbaar).map((k) => <option key={k.veld} value={k.veld}>⛓ {label(k.veld)}</option>)}
+            </select>
+          )}
+          <button className="oa-icon-button oa-icon-button--small opt-icoonknop" title={t("optimalisatie.weg")}
+            onClick={() => zet({ ...model, variabelen: model.variabelen.filter((x, j) => j !== i && x.gelijk !== v.veld) })}>×</button>
+        </div>
+        {!veld ? (
+          <p className="opt-fout">{t("optimalisatie.veldWeg")}</p>
+        ) : v.gelijk ? null : veld.soort === "keuze" ? (
+          <div className="opt-chips">
+            {veld.keuzes.map((k) => {
+              const aan = (v.keuzes ?? []).includes(k.value);
+              return (
+                <button key={k.value} className={`opt-chip${aan ? " aan" : ""}`} aria-pressed={aan}
+                  onClick={() => zetVariabele(i, { ...v, keuzes: veld.keuzes.map((x) => x.value).filter((w) => (w === k.value ? !aan : (v.keuzes ?? []).includes(w))) })}>
+                  {k.text}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="opt-bereik">
+            {(["van", "tot", "stap"] as const).map((k) => (
+              <label key={k}>
+                <span>{t(`optimalisatie.${k}`)}</span>
+                <span className="opt-met-eenheid">
+                  <input inputMode="decimal" value={v[k] ?? ""} onChange={(e) => zetVariabele(i, { ...v, [k]: e.target.value })} />
+                  {veld.eenheid && <em>{veld.eenheid}</em>}
+                </span>
+              </label>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   // ── Randvoorwaarden ──
   const actief = model.voorwaarden.filter((c) => !c.uit).length;
   const vrijeToetsen = uitkomsten.filter((u) => !model.voorwaarden.some((c) => c.uitkomst === u));
 
   // ── Strategieën ──
-  const blokken = model.strategieen.reduce((n, s) => n + (s.automatisch ? automatischeBlokken(ruimte).length : s.blokken.length), 0);
+  const blokken = model.strategieen.reduce((n, s) => n + (s.automatisch ? automatischeBlokken(ruimte, gelaagd).length : s.blokken.length), 0);
   const zetBlokken = (si: number, b: OptBlok[]) => zet({ ...model, strategieen: model.strategieen.map((s, j) => (j === si ? { ...s, blokken: b } : s)) });
 
   return (
@@ -120,7 +190,7 @@ export default function ModelPaneel({ model, zet, velden, waarden, uitkomsten, t
                 </span>
                 <div className="opt-rij">
                   <select value={d.uitkomst} onChange={(e) => zet({ ...model, doelen: model.doelen.map((x, j) => (j === i ? { ...x, uitkomst: e.target.value } : x)) })}>
-                    {[d.uitkomst, ...vrijeDoelen].map((u) => <option key={u} value={u}>{toon(u)}</option>)}
+                    {[d.uitkomst, ...vrijeDoelen].map((u) => <option key={u} value={u}>{doelNaam(u) === toon(u) ? toon(u) : `${doelNaam(u)} (${toon(u)})`}{eenheden[u] ? `, ${eenheden[u]}` : ""}</option>)}
                   </select>
                   {i > 0 && (
                     <button className="oa-icon-button oa-icon-button--small opt-icoonknop" title={t("optimalisatie.omhoog")} onClick={() => {
@@ -143,44 +213,18 @@ export default function ModelPaneel({ model, zet, velden, waarden, uitkomsten, t
           </Sectie>
 
           <Sectie icoon="⬡" titel={t("optimalisatie.variabelen")} samenvatting={t("optimalisatie.combinaties", { aantal: aantal(ruimte) })} open={!!open.variabelen} wissel={() => wissel("variabelen")}>
-            {model.variabelen.map((v, i) => {
-              const veld = veldVan(v.veld);
-              const dim = dims.find((d) => d.veld === v.veld);
-              return (
-                <div key={v.veld} className="opt-var">
-                  <div className="opt-rij">
-                    <b className="opt-var-naam" title={v.veld}>{label(v.veld)}</b>
-                    {veld?.eenheid && <em className="opt-eenheid">{veld.eenheid}</em>}
-                    <span className="opt-teller">{dim ? dim.waarden.length : 0}</span>
-                    <button className="oa-icon-button oa-icon-button--small opt-icoonknop" title={t("optimalisatie.weg")} onClick={() => zet({ ...model, variabelen: model.variabelen.filter((_, j) => j !== i) })}>×</button>
+            {groepen.map((g) => (
+              <div key={g.id} className="opt-groep">
+                {g.naam && (g.leden.length > 1 || !g.icoon) && (
+                  <div className="opt-groep-kop">
+                    {g.icoon && <Icoon id={g.icoon} uit="rapport" />}
+                    <b>{g.naam}</b>
                   </div>
-                  {!veld ? (
-                    <p className="opt-fout">{t("optimalisatie.veldWeg")}</p>
-                  ) : veld.soort === "keuze" ? (
-                    <div className="opt-chips">
-                      {veld.keuzes.map((k) => {
-                        const aan = (v.keuzes ?? []).includes(k.value);
-                        return (
-                          <button key={k.value} className={`opt-chip${aan ? " aan" : ""}`} aria-pressed={aan}
-                            onClick={() => zetVariabele(i, { veld: v.veld, keuzes: veld.keuzes.map((x) => x.value).filter((w) => (w === k.value ? !aan : (v.keuzes ?? []).includes(w))) })}>
-                            {k.text}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <div className="opt-bereik">
-                      {(["van", "tot", "stap"] as const).map((k) => (
-                        <label key={k}>
-                          <span>{t(`optimalisatie.${k}`)}</span>
-                          <input inputMode="decimal" value={v[k] ?? ""} onChange={(e) => zetVariabele(i, { ...v, [k]: e.target.value })} />
-                        </label>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                )}
+                {g.leden.map(({ v, i }) => variabele(v, i, g.leden.length === 1 ? g : undefined))}
+                {g.id === "paal" && <p className="opt-uitleg">{t("optimalisatie.paalUitleg")}</p>}
+              </div>
+            ))}
             {vrijeVelden.length > 0 && (
               <select className="opt-toevoegen" value="" onChange={(e) => {
                 const veld = veldVan(e.target.value);
@@ -231,7 +275,7 @@ export default function ModelPaneel({ model, zet, velden, waarden, uitkomsten, t
             samenvatting={t("optimalisatie.strategieAantal", { count: model.strategieen.length, blokken })}
             open={!!open.strategieen} wissel={() => wissel("strategieen")}>
             {model.strategieen.map((s, si) => {
-              const getoond = s.automatisch ? automatischeBlokken(ruimte) : s.blokken;
+              const getoond = s.automatisch ? automatischeBlokken(ruimte, gelaagd) : s.blokken;
               return (
                 <div key={si} className="opt-strategie">
                   <div className="opt-rij">
@@ -240,7 +284,7 @@ export default function ModelPaneel({ model, zet, velden, waarden, uitkomsten, t
                       onChange={(e) => zet({ ...model, strategieen: model.strategieen.map((x, j) => (j === si ? { ...x, naam: e.target.value } : x)) })} />
                     <label className="opt-auto" title={t("optimalisatie.automatischUitleg")}>
                       <input type="checkbox" checked={!!s.automatisch}
-                        onChange={(e) => zet({ ...model, strategieen: model.strategieen.map((x, j) => (j === si ? { ...x, automatisch: e.target.checked || undefined, blokken: e.target.checked ? [] : automatischeBlokken(ruimte) } : x)) })} />
+                        onChange={(e) => zet({ ...model, strategieen: model.strategieen.map((x, j) => (j === si ? { ...x, automatisch: e.target.checked || undefined, blokken: e.target.checked ? [] : automatischeBlokken(ruimte, gelaagd) } : x)) })} />
                       {t("optimalisatie.auto")}
                     </label>
                     {model.strategieen.length > 1 && (
@@ -268,7 +312,7 @@ export default function ModelPaneel({ model, zet, velden, waarden, uitkomsten, t
                   {!s.automatisch && (
                     <select className="opt-toevoegen klein" value="" onChange={(e) => e.target.value && zetBlokken(si, [...s.blokken, BLOK_STANDAARD[e.target.value as OptBlok["soort"]]])}>
                       <option value="">＋ {t("optimalisatie.blokToevoegen")}</option>
-                      {(["rooster", "verkennen", "genetisch", "patroon"] as const).map((k) => <option key={k} value={k}>{t(`optimalisatie.blok.${k}`)}</option>)}
+                      {SOORTEN.map((k) => <option key={k} value={k}>{t(`optimalisatie.blok.${k}`)}</option>)}
                     </select>
                   )}
                 </div>
@@ -285,7 +329,7 @@ export default function ModelPaneel({ model, zet, velden, waarden, uitkomsten, t
               }}>
                 <option value="">＋ {t("optimalisatie.strategieToevoegen")}</option>
                 <option value="automatisch">{t("optimalisatie.automatisch")}</option>
-                {(["rooster", "verkennen", "genetisch", "patroon"] as const).map((k) => <option key={k} value={k}>{t(`optimalisatie.blok.${k}`)}</option>)}
+                {SOORTEN.map((k) => <option key={k} value={k}>{t(`optimalisatie.blok.${k}`)}</option>)}
               </select>
             )}
             <p className="opt-uitleg">{t("optimalisatie.strategieUitleg")}</p>
@@ -322,6 +366,7 @@ function BlokInstellingen({ blok, zet }: { blok: OptBlok; zet: (b: OptBlok) => v
   );
   if (blok.soort === "verkennen") return <span className="opt-blok-instellingen">{veld("aantal", blok.aantal)}{veld("zaad", blok.zaad)}</span>;
   if (blok.soort === "genetisch") return <span className="opt-blok-instellingen">{veld("populatie", blok.populatie)}{veld("generaties", blok.generaties)}{veld("zaad", blok.zaad)}</span>;
+  if (blok.soort === "gelaagd") return <span className="opt-blok-instellingen">{veld("buiten", blok.buiten)}{veld("binnen", blok.binnen)}{veld("zaad", blok.zaad)}</span>;
   if (blok.soort === "patroon") return <span className="opt-blok-instellingen">{veld("max", blok.max)}</span>;
   return null;
 }

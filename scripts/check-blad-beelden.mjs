@@ -522,7 +522,7 @@ console.log("\n7. De vloer op palen");
   else {
     const fixture = JSON.parse(gunzipSync(readFileSync(FIXTURE)));
     const toetsingen = Object.fromEntries(Object.entries(fixture.toetsingen).map(([h, v]) => [h, alsAntwoord(v)]));
-    const waarden = { ...fixture.waarden, fembeelden: "1" };
+    const waarden = { h: "250", betonklasse: "30", "ø_bb": "12", rcd_bron: "0", ...fixture.waarden, fembeelden: "1" };
     const rekenBlok = (bron, taal) => vlak(evaluate(parse(bron, PARSE), waarden, SCOPE, { toetsModus: "vragen", toetsingen, ...(taal ? { taal } : {}) })).find((n) => n.type === "fembeeld");
     const nl = rekenBlok(VLOER);
     const namen = nl?.beelden.map((b) => b.naam) ?? [];

@@ -1,5 +1,6 @@
 import { useState, type CSSProperties, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
 import { icoonVanBlad } from "../../modules/rapportIcoon";
+import { onderdeelIcoon } from "../../modules/onderdeelIcoon";
 import { browserVoorkeur } from "../../werkplek/werkplek";
 import { Trans, useTranslation } from "react-i18next";
 import { modulesPerTemplate } from "./projectTree";
@@ -173,7 +174,12 @@ function ExemplaarRij({
     ? <Icoon id="data.chart" />
     : rapportIcoon
     ? <Icoon id={rapportIcoon.id} uit={rapportIcoon.uit} />
-    : <span className={`pb-stip${status ? ` pb-status-${status}` : ""}`} aria-hidden="true" />;
+    : (
+      <span className="pb-soort">
+        <Icoon id={onderdeelIcoon(ex)} uit="rapport" />
+        {status && <i className={`pb-stip pb-status-${status}`} aria-hidden="true" />}
+      </span>
+    );
   const uitleg = requirements
     ? `${ex.naam}\n${tw(requirementsTabSleutel(ex))}\n${tw("browser.dubbelklik")}`
     : pdf

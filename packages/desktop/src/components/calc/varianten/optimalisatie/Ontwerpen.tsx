@@ -1,0 +1,95 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { vergelijkPunten, type Dimensie, type OptModel, type OptUitkomst } from "../../../../rekenen/optimalisatie";
+import { getalTekst } from "../grafiek";
+import { oorzaakVan } from "./zoekTelling";
+
+interface Props {
+  uitkomst: OptUitkomst;
+  model: OptModel;
+  dims: Dimensie[];
+  bezig: boolean;
+  gekozen: number | undefined;
+  kies: (i: number) => void;
+  /** Zoekt voor elke keuze van dit veld apart het beste ontwerp. */
+  zoekPer: (veld: string) => void;
+  label: (naam: string) => string;
+  toon: (naam: string) => string;
+  waardeTekst: (veld: string, w: string) => string;
+  eenheidVeld: (veld: string) => string;
+  metEenheid: (naam: string, x: number | undefined) => string;
+  afgeleid: (g: Record<string, number>) => { id: string; naam: string; tekst: string; eenheid: string }[];
+}
+
+/**
+ * De ontwerpen naast elkaar: van elke keuze van één variabele, zoals het paaltype, het beste
+ * ontwerp dat gevonden is. Voldoet er geen, dan staat er waar het op stukloopt.
+ */
+export default function Ontwerpen({ uitkomst, model, dims, bezig, gekozen, kies, zoekPer, label, toon, waardeTekst, eenheidVeld, metEenheid, afgeleid }: Props) {
+  const { t, i18n } = useTranslation("werkruimte");
+  const [gekozenVeld, setVeld] = useState("");
+  // Een veld met keuzes, en anders een getal met een paar waarden.
+  const mogelijk = dims.filter((d) => !d.binnen && d.waarden.length > 1 && d.waarden.length <= 12);
+  const keuze = model.variabelen.filter((v) => v.keuzes).map((v) => v.veld);
+  const dim = mogelijk.find((d) => d.veld === gekozenVeld) ?? [...mogelijk].sort((a, b) => Number(keuze.includes(b.veld)) - Number(keuze.includes(a.veld)) || b.waarden.length - a.waarden.length)[0];
+  if (!dim) return null;
+  const doel = model.doelen[0];
+  const rijen = dim.waarden.map((w) => {
+    const lijst = uitkomst.punten.map((p, i) => ({ p, i })).filter((x) => x.p.waarden[dim.veld] === w);
+    const beste = lijst.reduce<(typeof lijst)[number] | undefined>((b, x) => (!b || vergelijkPunten(x.p, b.p, doel) < 0 ? x : b), undefined);
+    return { w, n: lijst.length, beste };
+  }).sort((a, b) => (a.beste && b.beste ? vergelijkPunten(a.beste.p, b.beste.p, doel) : a.beste ? -1 : b.beste ? 1 : 0));
+  const top = rijen[0]?.beste?.p.geldig ? rijen[0].beste.p.getallen[doel?.uitkomst ?? ""] : NaN;
+  const velden = dims.filter((d) => d !== dim && !d.binnen);
+  const af = rijen.map((r) => (r.beste ? afgeleid(r.beste.p.getallen) : []));
+  const kolommen = [...new Map(af.flat().map((a) => [a.id, a])).values()];
+  const max = Math.max(...rijen.map((r) => (r.beste?.p.geldig ? r.beste.p.getallen[doel?.uitkomst ?? ""] : 0)));
+  return (
+    <section className="opt-kaart">
+      <div className="opt-kaart-kop">
+        <h3>{t("optimalisatie.naastElkaar")}
+          <select className="opt-per" value={dim.veld} aria-label={t("optimalisatie.per")} onChange={(e) => setVeld(e.target.value)}>
+            {mogelijk.map((d) => <option key={d.veld} value={d.veld}>{t("optimalisatie.per")} {label(d.veld)}</option>)}
+          </select>
+        </h3>
+        <button className="oa-button opt-knop" disabled={bezig || !keuze.includes(dim.veld)} onClick={() => zoekPer(dim.veld)} title={t("optimalisatie.zoekPerUitleg")}>▷ {t("optimalisatie.zoekPer")}</button>
+      </div>
+      <div className="opt-tabel-wikkel">
+        <table className="opt-tabel opt-ontwerpen">
+          <thead>
+            <tr>
+              <th>{label(dim.veld)}</th>
+              <th>{metEenheid(doel?.uitkomst ?? "", undefined)}</th>
+              {kolommen.map((k) => <th key={k.id}>{k.naam} <em>{k.eenheid}</em></th>)}
+              {velden.map((d) => <th key={d.veld}>{label(d.veld)} <em>{eenheidVeld(d.veld)}</em></th>)}
+              <th>UC</th>
+              <th>{t("optimalisatie.status")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rijen.map(({ w, n, beste }, r) => {
+              const p = beste?.p;
+              const x = p?.geldig ? p.getallen[doel?.uitkomst ?? ""] : undefined;
+              const oorzaak = p && !p.geldig ? oorzaakVan(p, model) : undefined;
+              return (
+                <tr key={w} className={beste && beste.i === gekozen ? "gekozen" : "keus"} onClick={() => beste && kies(beste.i)}>
+                  <th>{waardeTekst(dim.veld, w)}</th>
+                  <td className={r === 0 && p?.geldig ? "beste" : ""}>
+                    {x !== undefined ? <>{metEenheid(doel?.uitkomst ?? "", x)}{r > 0 && Number.isFinite(top) && <small> +{getalTekst(((x - top) / Math.abs(top)) * 100, i18n.language, 0)} %</small>}<i className="opt-kostenbalk" style={{ width: `${(100 * x) / (max || 1)}%` }} /></> : "–"}
+                  </td>
+                  {kolommen.map((k) => <td key={k.id}>{af[r].find((a) => a.id === k.id)?.tekst ?? "–"}</td>)}
+                  {velden.map((d) => <td key={d.veld}>{p?.waarden[d.veld] !== undefined ? waardeTekst(d.veld, p.waarden[d.veld]) : "–"}</td>)}
+                  <td>{p?.uc != null && Number.isFinite(p.uc) ? getalTekst(p.uc, i18n.language, 2) : "–"}</td>
+                  <td className={p?.geldig ? "goed" : p ? "fout" : ""}>
+                    {!n ? t("optimalisatie.nietBekeken") : p!.geldig ? t("optimalisatie.voldoet") : p!.reden === "duurder" ? t("optimalisatie.zoek.duurder") : p!.reden === "zeker" ? t("optimalisatie.zoek.zeker") : oorzaak ? `${toon(oorzaak)} ${getalTekst(p!.getallen[oorzaak], i18n.language, 2)}` : t("optimalisatie.voldoetNiet")}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="opt-uitleg">{t("optimalisatie.naastElkaarUitleg")}</p>
+    </section>
+  );
+}

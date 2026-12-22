@@ -619,7 +619,13 @@
       "geoBezig": "Calculating…",
       "voldoet": "Passes.",
       "voldoetNiet": "Does not pass.",
-      "geoOordeel": "Pile reaction {{reactie}}, UC {{uc}}."
+      "geoOordeel": "Pile reaction {{reactie}}, UC {{uc}}.",
+      "geoKeuzeKern": "Pile engine in the app",
+      "geoKeuzeKernUitleg": "Calculates the piles from the soil layers entered",
+      "geoKeuzeAdvies": "Foundation advice",
+      "geoKeuzeAdviesUitleg": "The piles of the advice in Open Geotechniek Studio",
+      "geoMaat": "Pile size",
+      "geoKernNiet": "The pile engine finds no pile, or the slab has not been calculated yet."
     }
   },
   "bladBeeld": {
