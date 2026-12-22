@@ -490,9 +490,13 @@ async function hoofd() {
     if (o.vellen) {
       const vellen = await evalueer(`[...document.querySelectorAll(".rpa-drukvellen .av-pagina")].map((vel) => {
         const inhoud = vel.querySelector(".av-pagina-inhoud");
+        // Op papier staat van een keuzelijst alleen de gekozen optie; textContent geeft ze allemaal.
+        const papier = inhoud?.cloneNode(true);
+        const keuzes = inhoud ? [...inhoud.querySelectorAll("select")] : [];
+        papier?.querySelectorAll("select").forEach((s, i) => { s.textContent = keuzes[i].selectedOptions[0]?.text ?? ""; });
         return {
           nummer: vel.querySelector(".av-rapport-nummer")?.textContent ?? "",
-          tekst: inhoud?.textContent ?? "",
+          tekst: papier?.textContent ?? "",
           formules: inhoud?.querySelector(".katex") !== null,
           loopt: inhoud ? inhoud.scrollHeight - inhoud.clientHeight : 0,
           // Hoeveel px een formule rechts buiten de bladspiegel steekt (0: niets).
