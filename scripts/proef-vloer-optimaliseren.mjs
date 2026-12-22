@@ -12,8 +12,10 @@
  * de zoeker. Zo is te zien waarom het optimum ligt waar het ligt: een groter raster kost
  * minder palen per m², maar vraagt een zwaardere paal en meer van de vloer.
  *
- * Draaien:  node scripts/proef-vloer-optimaliseren.mjs [--snel]
+ * Draaien:  node scripts/proef-vloer-optimaliseren.mjs [--snel | --advies]
  *   --snel   alleen de paalafstand, bij de standaardvloer
+ *   --advies alleen de paalafstand met de paal uit een funderingsadvies: per combinatie kiest
+ *            het blad de maat en het paalpuntniveau (een verzonnen advies, hieronder)
  * Zonder --snel ook de paalafstand samen met de vloerdikte (twee velden).
  *
  * Waar de server staat: OCSS_FEM_SERVER, of de geïnstalleerde FEM Studio. Zonder server
@@ -90,8 +92,16 @@ const toetsingen = {};
 let sommen = 0;
 let rekentijd = 0;
 
+/** Een verzonnen funderingsadvies, in de vorm van `studio_get_foundation_advice`: draagvermogen groeit met maat en diepte. */
+const keuzes = [250, 290, 320, 350, 400].flatMap((maat) => [-16, -17, -18, -19, -20].map((z) => ({
+  calculation: "Paal", pileTypeId: "concrete-prefab-prestressed-driven", sizeMm: maat, sideBMm: maat, headNap: -0.5, toeNap: z,
+  lengthM: -0.5 - z, rcNetD: Math.round((maat / 290) ** 2 * (650 + 130 * (-16 - z))), governingCptId: "S01",
+})));
+const ADVIES = { advice: { id: "a", name: "Proef", reference: "", version: "1.0", status: "concept" }, cptIds: ["S01"], count: keuzes.length, options: keuzes, notComputed: [] };
+
 /** Eén aanroep van een tool van de server; een fout van de server is een fout hier. */
 async function aanroep(tool, argumenten) {
+  if (tool === "studio_get_foundation_advice") return ADVIES;
   const r = await fem.roep("tools/call", { name: tool, arguments: argumenten });
   sommen++;
   if (r.error || r.result?.isError) throw new Error(r.error?.message ?? r.result.content?.[0]?.text ?? "fout van de server");
@@ -135,7 +145,29 @@ async function tabel(titel, combinaties) {
   return rijen;
 }
 
+async function metAdvies() {
+  const afstanden = ["3", "4.2"];
+  const invoer = (w) => ({ ...w, L_y: w.L_x, h: "300", rcd_bron: "3" });
+  const rijen = await tabel("De paalafstand, vloer 300 mm, met de paal uit het funderingsadvies", afstanden.map((L) => invoer({ L_x: L })));
+  for (const { w } of rijen) {
+    const g = (await beoordeel(w))?.getallen ?? {};
+    console.log(`  ${w.L_x} m: schacht ${g.b_p} mm, paalpunt NAP ${g.z_punt} m, ${g.L_paal} m lang, R_cd ${g.R_cd} kN tegen ${Math.round(g.R_p)} kN`);
+    // De goedkoopste keuze die de reactie draagt, los van het blad gezocht.
+    const schacht = { 250: 750, 290: 1000, 320: 1250, 350: 1500, 400: 1950 };
+    const prijs = { 250: 31, 290: 39, 320: 46, 350: 54, 400: 68 };
+    const best = keuzes.filter((k) => Math.min(k.rcNetD, schacht[k.sizeMm]) >= g.R_p).sort((a, b) => prijs[a.sizeMm] * a.lengthM - prijs[b.sizeMm] * b.lengthM)[0];
+    if (best && (best.sizeMm !== g.b_p || best.toeNap !== g.z_punt)) {
+      console.log(`  FOUT: de goedkoopste paal die draagt is ${best.sizeMm} mm op ${best.toeNap} m.`);
+      process.exitCode = 1;
+    }
+  }
+  const uit = await zoekLaagste(rooster({ veld: "L_x", waarden: afstanden }), (w) => beoordeel(invoer(w)), 1, "K");
+  console.log(uit.waarden ? `  → Optimaliseren kiest ${uit.waarden.L_x} m: ${uit.doel.toFixed(2)} €/m².` : "  → Optimaliseren vindt geen afstand die voldoet.");
+}
+
 try {
+  if (process.argv.includes("--advies")) await metAdvies();
+  else {
   // ── 1. Alleen de paalafstand, vierkant raster, bij de standaardvloer ──────────
   const afstanden = ["2.7", "3", "3.3", "3.6", "3.9", "4.2", "4.5", "4.8"];
   const vierkant = (w) => ({ ...w, L_y: w.L_x });
@@ -161,6 +193,7 @@ try {
     console.log(uit2.waarden
       ? `  → Optimaliseren kiest ${uit2.waarden.L_x} m bij ${uit2.waarden.h} mm: ${uit2.doel.toFixed(2)} €/m² (${goed2.length} van de ${rijen2.length} combinaties voldoen).`
       : `  → Optimaliseren vindt geen combinatie die voldoet.`);
+  }
   }
   console.log(`\n${sommen} aanroepen van FEM Studio, ${(rekentijd / 1000).toFixed(1)} s rekentijd.`);
 } finally {

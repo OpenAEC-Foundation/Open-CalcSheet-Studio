@@ -6,7 +6,7 @@
 //! open, dan zegt dat proces dat. Elke aanroep start het opnieuw: het is klein, en zo
 //! volgt het een Geotechniek Studio die intussen opnieuw gestart is.
 //!
-//! Alleen lezen: de drie tools in `GEO_TOOLS`. Een rekenblad kan in Geotechniek Studio
+//! Alleen lezen: de vier tools in `GEO_TOOLS`. Een rekenblad kan in Geotechniek Studio
 //! niets openen, wijzigen, opslaan of exporteren. Dezelfde lijst staat in de rekenkern
 //! (`GEO_TOOLS` in packages/core/src/toetsBlok.ts); scripts/check-geo-koppeling.mjs
 //! vergelijkt ze.
@@ -19,7 +19,8 @@ use serde_json::{json, Value};
 
 use ocss_fem_brug::{argumenten_toegestaan, toolresultaat, Proces, TIJD_AANROEP};
 
-pub const GEO_TOOLS: [&str; 3] = ["studio_get_state", "studio_get_calculation", "studio_get_capacity_table"];
+pub const GEO_TOOLS: [&str; 4] =
+    ["studio_get_state", "studio_get_calculation", "studio_get_capacity_table", "studio_get_foundation_advice"];
 
 const PROGRAMMA: &str = if cfg!(windows) { "open-geo-studio.exe" } else { "open-geo-studio" };
 

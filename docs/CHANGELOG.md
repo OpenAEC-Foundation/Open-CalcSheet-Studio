@@ -19,6 +19,8 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 - API (MCP en REST): `sheet_add` geeft bij een component ook de bladen eronder, `sheets_list` noemt bij elk blad het blad erboven, en `sheet_remove` meldt hoeveel bladen er weg zijn.
 - Projectlijst: een berekening met bladen eronder staat als kop in de lijst, vet op een eigen vlak, met het aantal bladen erbij. De bladen eronder springen in langs een lijn.
 - Projectbestand: de namen volgen het gedeelde IFCX-schema van OpenAEC, zodat andere programma's de projectgegevens, de kosten en de ingesloten bestanden kunnen lezen. Het bestand noemt de versie van dat schema. Bestaande bestanden openen zoals voorheen en krijgen de nieuwe namen bij opslaan; een versie tot en met 2026.52 opent zo een nieuw bestand niet. Zie docs/ifc-export.md
+- Bedrijfsvloer op palen: de paal uit het funderingsadvies van Open Geotechniek Studio. Kies bij Paaldraagvermogen *uit het funderingsadvies*: het blad kiest per paalreactie de goedkoopste maat met het paalpuntniveau dat draagt, over alle sonderingen van het advies. De paallengte en de kosten volgen mee. In *Varianten* zoekt Optimaliseren zo het raster, de vloerdikte en de paal samen uit. Maat en niveau zijn ook zelf te kiezen. Dit vraagt een Geotechniek Studio met de leestool `studio_get_foundation_advice`.
+- Bedrijfsvloer op palen: het eindoordeel in het blad telt een paal zonder netto draagvermogen nu ook mee als *voldoet niet*.
 
 ## v2026.52.0 — 2026-12-21
 

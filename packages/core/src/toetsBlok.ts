@@ -49,7 +49,7 @@ export const TOETS_UITGESLOTEN = {
  * wijzigen, opslaan of exporteren. Dezelfde lijst als de app
  * (`GEO_TOOLS` in packages/desktop/src-tauri/src/geo_studio.rs).
  */
-export const GEO_TOOLS = ['studio_get_state', 'studio_get_calculation', 'studio_get_capacity_table'] as const;
+export const GEO_TOOLS = ['studio_get_state', 'studio_get_calculation', 'studio_get_capacity_table', 'studio_get_foundation_advice'] as const;
 
 /** Hoort deze tool bij Open Geotechniek Studio? Zijn tools beginnen met `studio_`; FEM Studio heeft die niet. */
 export function isGeoTool(tool: string): boolean {

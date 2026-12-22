@@ -10,15 +10,22 @@
  * van de berekening daar, of `actief`: de berekening die daar open staat als dat een
  * paaldraagvermogen is, en anders het paaldraagvermogen dat het laatst gewijzigd is.
  *
+ * Voor een funderingsadvies (`studio_get_foundation_advice`) is `actief` het advies: dat open staat,
+ * of het laatst gewijzigde. Is er geen advies, dan het paaldraagvermogen, zoals hierboven.
+ *
  * Buiten de desktop-app is er geen Geotechniek Studio: dan gooit een aanroep een `FemFout`.
  */
 import { FemFout } from "./femStudio.ts";
 
 /** De module van Geotechniek Studio waar `actief` naar zoekt. */
 export const PAALMODULE = "pile-bearing-capacity";
+/** De module van het funderingsadvies: de paalberekeningen en sonderingen van een project samen. */
+export const ADVIESMODULE = "foundation-advice";
 
 /** Een lijst langer dan dit gaat niet mee in het antwoord: krommen en profielen horen in Geotechniek Studio. */
 export const MAX_LIJST = 40;
+/** Voor een funderingsadvies: een keuze per paaltype, maat en puntniveau. Daarboven is het antwoord een fout, geen kale lijst. */
+export const MAX_KEUZES = 400;
 
 export interface GeoBerekening {
   id: string;
@@ -33,13 +40,15 @@ export interface GeoStand {
 
 /**
  * Het id van de berekening die het blad bedoelt, of de reden waarom die er niet is.
- * `vraag`: een id, een naam, of `actief` (ook leeg). Puur: de controles laden dit in Node.
+ * `vraag`: een id, een naam, of `actief` (ook leeg). `modules`: waar `actief` naar zoekt, de eerste die er is.
+ * Puur: de controles laden dit in Node.
  */
-export function kiesBerekening(stand: GeoStand, vraag: string): { id: string } | { fout: string } {
+export function kiesBerekening(stand: GeoStand, vraag: string, modules: readonly string[] = [PAALMODULE]): { id: string } | { fout: string } {
   const lijst = stand.calculations ?? [];
   const kaal = vraag.trim();
   if (kaal === "" || kaal.toLowerCase() === "actief" || kaal.toLowerCase() === "active") {
-    const palen = lijst.filter((c) => c.moduleId === PAALMODULE);
+    const module = modules.find((m) => lijst.some((c) => c.moduleId === m));
+    const palen = lijst.filter((c) => c.moduleId === module);
     const open = palen.find((c) => c.id === stand.activeCalculationId);
     if (open) return { id: open.id };
     if (palen.length === 0) return { fout: "In Open Geotechniek Studio staat geen berekening van het paaldraagvermogen open." };
@@ -55,12 +64,12 @@ export function kiesBerekening(stand: GeoStand, vraag: string): { id: string } |
 }
 
 /** Het antwoord zonder de lange lijsten (de sondeerkromme, de last-zakkingslijn): het blad rekent met de getallen. */
-export function zonderLangeLijsten(x: unknown): unknown {
-  if (Array.isArray(x)) return x.length > MAX_LIJST ? undefined : x.map(zonderLangeLijsten).filter((v) => v !== undefined);
+export function zonderLangeLijsten(x: unknown, max = MAX_LIJST): unknown {
+  if (Array.isArray(x)) return x.length > max ? undefined : x.map((v) => zonderLangeLijsten(v, max)).filter((v) => v !== undefined);
   if (x && typeof x === "object") {
     const uit: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(x)) {
-      const w = zonderLangeLijsten(v);
+      const w = zonderLangeLijsten(v, max);
       if (w !== undefined) uit[k] = w;
     }
     return uit;
@@ -86,11 +95,18 @@ async function roep(tool: string, argumenten: unknown): Promise<unknown> {
 export async function geoStudioAanroep(tool: string, argumenten: unknown): Promise<unknown> {
   if (!inDesktop()) throw new FemFout("no desktop app", undefined, "geenDesktop");
   let args = (argumenten ?? {}) as Record<string, unknown>;
+  const advies = tool === "studio_get_foundation_advice";
   if (tool !== "studio_get_state" && typeof args.id === "string") {
     const stand = (await roep("studio_get_state", {})) as GeoStand;
-    const keuze = kiesBerekening(stand, args.id);
+    const keuze = kiesBerekening(stand, args.id, advies ? [ADVIESMODULE, PAALMODULE] : [PAALMODULE]);
     if ("fout" in keuze) throw new FemFout(keuze.fout);
     args = { ...args, id: keuze.id };
   }
-  return zonderLangeLijsten(await roep(tool, args));
+  const antwoord = await roep(tool, args);
+  if (!advies) return zonderLangeLijsten(antwoord);
+  const keuzes = (antwoord as { options?: unknown } | null)?.options;
+  if (Array.isArray(keuzes) && keuzes.length > MAX_KEUZES) {
+    throw new FemFout(`Het funderingsadvies geeft ${keuzes.length} paalkeuzes; een blad rekent met hoogstens ${MAX_KEUZES}. Kies in Open Geotechniek Studio minder maten of niveaus.`);
+  }
+  return zonderLangeLijsten(antwoord, MAX_KEUZES);
 }

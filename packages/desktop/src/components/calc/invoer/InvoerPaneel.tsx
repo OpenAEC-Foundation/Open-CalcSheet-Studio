@@ -563,7 +563,7 @@ function GeoVenster({ velden, bron, kiesBron, veld, getallen, html, bezig, onSlu
   const soort = inBlad ? "info" : wacht ? "info" : uitGeo && !opgehaald ? "warning" : uc === undefined ? "info" : uc <= 1 ? "success" : "error";
   const tegels = [
     { waarde: "1", aan: uitGeo, titel: t("invoer.sub.geoKeuzeStudio"), uitleg: t("invoer.sub.geoKeuzeStudioUitleg") },
-    { waarde: zelf, aan: !uitGeo && !inBlad, titel: t("invoer.sub.geoKeuzeZelf"), uitleg: t("invoer.sub.geoKeuzeZelfUitleg") },
+    { waarde: zelf, aan: (bron ?? keuze?.standaard) === zelf, titel: t("invoer.sub.geoKeuzeZelf"), uitleg: t("invoer.sub.geoKeuzeZelfUitleg") },
     ...(keuze?.keuzes.some((k) => k.waarde === GEO_IN_BLAD) ? [{ waarde: GEO_IN_BLAD, aan: inBlad, titel: t("invoer.sub.geoKeuzeBlad"), uitleg: t("invoer.sub.geoKeuzeBladUitleg") }] : []),
   ];
   return (

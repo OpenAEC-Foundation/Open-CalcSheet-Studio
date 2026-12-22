@@ -13,11 +13,52 @@ Bij de paalreactie staat de keuze **Paaldraagvermogen**:
 - *uit Open Geotechniek Studio*: het blad vraagt de paalberekening op die daar open staat.
   `R_cd` is dan het netto draagvermogen (`rcNetD`, na aftrek van de negatieve kleef), en
   het blad toont het paalpuntniveau en de veerstijfheid van de paal uit dezelfde
-  berekening. De toets `UC_Rcd` rekent met die waarde.
+  berekening. De toets `UC_Rcd` rekent met die waarde;
+- *uit het funderingsadvies*: het blad haalt alle paalkeuzes van het advies op en kiest er
+  zelf een. Zie hieronder.
 
 Staat Geotechniek Studio niet open, of heeft het project daar geen berekening van het
 paaldraagvermogen, dan zegt het blad dat en rekent het met de ingevulde waarde tot het
 antwoord er is.
+
+## De paal uit het funderingsadvies
+
+Het funderingsadvies in Geotechniek Studio bundelt sonderingen en paalberekeningen. De
+tool `studio_get_foundation_advice` geeft daaruit per paaltype, maat en paalpuntniveau de
+paallengte en het laagste netto draagvermogen over alle sonderingen van het advies. Een
+niveau waar één sondering geen uitkomst geeft, zit er niet bij. De maten, niveaus en extra
+paaltypen zijn die van de draagvermogentabel daar.
+
+De bedrijfsvloer kiest uit die lijst:
+
+- alleen keuzes van het gekozen paaltype tellen mee, met een maat die het blad kent;
+- de paal moet de grootste paalreactie dragen, in de grond (`UC_Rcd`) en in de schacht
+  (`UC_sch`);
+- van wat draagt wint de laagste prijs: de prijs per meter bij die maat maal de lengte. Een
+  dikkere, kortere paal kan dus winnen van een dunne, lange;
+- draagt geen enkele paal, dan staat de sterkste er met een UC boven 1.
+
+De maat ligt vast als je die bij de paal kiest, het niveau met *Paalpuntniveau: opgeven*.
+Staat de keuze niet in het advies, dan voldoet de paal niet. Zolang het advies niet is
+opgehaald, is de paal niet getoetst en heeft het blad geen eindoordeel en geen begroting.
+
+**Optimaliseren.** Het advies is één antwoord dat voor elke combinatie geldt. Varieer in de
+tab Varianten het raster en de vloerdikte met de kosten `K` als doel: elke combinatie
+krijgt zijn eigen goedkoopste paal. Ook de maat, het paaltype en het niveau (`z_opg`) zijn
+ontwerpvariabelen.
+
+**Wat niet meebeweegt.** De veer per paal `k_paal` van het rekenmodel blijft de ingevulde
+waarde: het advies geeft geen stijfheid per keuze. Controleer die voor de gekozen paal. De
+paalkop is die van de paalberekening.
+
+Welk paaltype hoort bij welk type van het blad:
+
+| Blad | Geotechniek Studio |
+|---|---|
+| prefab betonpaal | prefab beton, vierkant |
+| vibropaal | mantelbuis, terugheiend of trillend getrokken |
+| schroefpaal | betonschroefpaal, grondverdringende schroefpaal |
+| boorpaal met avegaar | avegaarpaal, verbuisde avegaarpaal |
 
 ## In een eigen blad
 
@@ -42,8 +83,10 @@ Het blok is een `@kern`-blok ([rekentaal.md](rekentaal.md)): de uitkomsten staan
   (`rbCalMax`), `shaft` (`rsCalMax`) en `spring` (`kSlsKnPerM`, `kUlsKnPerM`). Krachten in
   kN, niveaus in m NAP. Lijsten langer dan veertig waarden (de sondeerkromme, de
   last-zakkingslijn) gaan niet mee: die horen in Geotechniek Studio.
-- **Andere tools:** `studio_get_state` (wat er open staat) en `studio_get_capacity_table`
-  (het draagvermogen per paalmaat en paalpuntniveau). Meer mag een blad niet: het kan in
+- **Andere tools:** `studio_get_state` (wat er open staat), `studio_get_capacity_table`
+  (het draagvermogen per paalmaat en paalpuntniveau) en `studio_get_foundation_advice` (de
+  paalkeuzes van een advies; `actief` is hier het advies dat open staat, of het laatst
+  gewijzigde). Meer mag een blad niet: het kan in
   Geotechniek Studio niets openen, wijzigen, opslaan of exporteren.
 
 ## Een momentopname

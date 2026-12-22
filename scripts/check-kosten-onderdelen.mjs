@@ -147,15 +147,17 @@ console.log("\n3. Vloer op palen, per m² vloer: veld 3,6×3,6 m, dik 250, nette
   // die zij uit het blad gebruikt als gegeven; dat die namen in het blad bestaan, staat eronder.
   const begin = VLOER.indexOf("\n# Kosten\n");
   meld(begin > 0 && VLOER.indexOf("# Samenvatting") < begin, "de sectie Kosten staat in het blad, na de samenvatting");
-  const sectie = VLOER.slice(begin);
+  // De prijzen per meter staan bij de paalreactie: de keuze uit het funderingsadvies rekent er ook mee.
+  const prijzen = VLOER.slice(VLOER.indexOf("\np_pf(b) = "), VLOER.indexOf("\n#show", VLOER.indexOf("\np_pm(d) = ")));
+  const sectie = `${prijzen}\n${VLOER.slice(begin)}`;
   const gegeven = (extra = {}) => Object.entries({
     gerekend: "1", L_x: "3.6 m", L_y: "3.6 m", h: "250 mm", kop: "0", st_x: "0", st_y: "0",
     b_k: "1000 mm", t_k: "400 mm", b_s: "800 mm", t_s: "350 mm",
     "ø_o": "12 mm", s_o: "150 mm", "ø_b": "10 mm", s_b: "150 mm", "ø_bb": "12 mm", s_bb: "150 mm", "ø_bs": "16 mm", s_bs: "150 mm",
-    l_bx: "1.8 m", l_by: "1.8 m", R_paal: "900 kN", b_p: "290", paaltype: "1", d_pl: "0", ...extra,
+    l_bx: "1.8 m", l_by: "1.8 m", R_paal: "900 kN", b_p: "290", paaltype: "1", d_pl: "0", ger_adv: "0", adv_goed: "1", ...extra,
   }).map(([n, w]) => `${n} = ${w}`).join("\n") + "\n";
   const voor = VLOER.slice(0, begin);
-  const mist = ["gerekend", "L_x", "L_y", "h", "kop", "st_x", "st_y", "b_k", "t_k", "b_s", "t_s", "ø_o", "s_o", "ø_b", "s_b", "ø_bb", "s_bb", "ø_bs", "s_bs", "l_bx", "l_by", "R_paal", "b_p", "d_pl"]
+  const mist = ["gerekend", "L_x", "L_y", "h", "kop", "st_x", "st_y", "b_k", "t_k", "b_s", "t_s", "ø_o", "s_o", "ø_b", "s_b", "ø_bb", "s_bb", "ø_bs", "s_bs", "l_bx", "l_by", "R_paal", "b_p", "d_pl", "ger_adv", "adv_goed"]
     .filter((n) => !new RegExp(`^\\s*${n} = `, "m").test(voor));
   meld(mist.length === 0, "elke naam die de sectie gebruikt, krijgt eerder in het blad een waarde", mist.join(", "));
   meld(/^@select paaltype /m.test(voor), "het paaltype is eerder in het blad te kiezen");
@@ -215,6 +217,10 @@ console.log("\n3. Vloer op palen, per m² vloer: veld 3,6×3,6 m, dik 250, nette
   ).uit;
   meld(JSON.stringify([1000, 1100, 1416, 1417, 5000].map((kN) => kiesRond(kN).d_pl)) === "[356,406,406,457,610]", "vibropaal: de buis bij 1000, 1100, 1416, 1417 en 5000 kN", JSON.stringify([1000, 1100, 1416, 1417, 5000].map((kN) => kiesRond(kN))));
   meld(kiesRond(1416).R_pl > 1415 && kiesRond(1416).R_pl < 1417, "Ø406: de schacht draagt 1416 kN", String(kiesRond(1416).R_pl));
+
+  // De paallengte uit het funderingsadvies: 290 van 17,5 m, 39 · 17,5 = 682,50; niet opgehaald: geen begroting.
+  toets(doorreken(gegeven({ ger_adv: "1", L_adv: "17.5 m" }) + sectie), { P_paal: 682.5 });
+  meld(doorreken(gegeven({ adv_goed: "0" }) + sectie).uit.K === undefined, "het funderingsadvies niet opgehaald: geen begroting");
 
   const zonder = doorreken(gegeven({ gerekend: "0" }) + sectie);
   meld(zonder.uit.K === undefined && zonder.tekst.includes("De begroting volgt zodra de vloer gerekend is"), "nog niet gerekend: geen begroting, wel de reden");
