@@ -82,8 +82,13 @@ const KOP_VERTAALD: Readonly<Record<string, string>> = {
   "Spanningen in een doorsnede": "Section stresses",
 };
 
-/** Hoort deze bladtekst bij het beeld met dit herkenningspunt? Ook als de kop in de vertaling is aangepast. */
+/**
+ * Hoort deze bladtekst bij het beeld met dit herkenningspunt? Ook als de kop in de vertaling is aangepast.
+ * Een blad met een eigen tekening om in te typen heeft dat beeld niet nodig: een blad "Balklaag plat dak" van
+ * een component is niet de module Balklaag.
+ */
 export function hoortBij(bron: string, marker: string): boolean {
+  if (bron.includes('data-invoer="')) return false;
   if (bron.includes(marker)) return true;
   const vertaald = KOP_VERTAALD[marker];
   return vertaald !== undefined && bron.includes(vertaald);

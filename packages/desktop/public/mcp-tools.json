@@ -215,7 +215,7 @@
   },
   {
     "name": "calcsheet_sheets_list",
-    "description": "List the sheets of the project in order (id, name, kind calculation/pdf/spreadsheet/markdown/graph/drawing/jupyter/marimo/requirements, module, active, UC and verdict when known). UC is reported for sheets evaluated through this API with their current input; pass evaluate=true to compute every sheet now.",
+    "description": "List the sheets of the project in order (id, ref, parent, name, kind calculation/pdf/spreadsheet/markdown/graph/drawing/jupyter/marimo/requirements, module, active, UC and verdict when known). parent is the ref of the sheet above it: a component such as a dormer is a tree of sheets. UC is reported for sheets evaluated through this API with their current input; pass evaluate=true to compute every sheet now.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -229,7 +229,7 @@
   },
   {
     "name": "calcsheet_sheet_add",
-    "description": "Add a calculation sheet to the project and open it. Either pass templateId (from modules_list) to insert that module, templateId \"canvas\" for a canvas sheet (formulas as free-standing units, see units), or omit it to add an empty sheet, optionally with your own calculation text in source. name sets the sheet name (default: the module name with a number). Returns the new sheet id and its input fields.",
+    "description": "Add a calculation sheet to the project and open it. Either pass templateId (from modules_list) to insert that module, templateId \"canvas\" for a canvas sheet (formulas as free-standing units, see units), or omit it to add an empty sheet, optionally with your own calculation text in source. name sets the sheet name (default: the module name with a number). A component module (a dormer, for example) adds several linked sheets at once: the top sheet is returned, the ones below it in children. Returns the new sheet id and its input fields.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -620,7 +620,7 @@
   },
   {
     "name": "calcsheet_sheet_remove",
-    "description": "Remove a sheet from the project. Undoable (undo).",
+    "description": "Remove a sheet from the project, with every sheet below it in the tree (see parent in sheets_list). removedCount says how many went. Undoable (undo).",
     "inputSchema": {
       "type": "object",
       "properties": {

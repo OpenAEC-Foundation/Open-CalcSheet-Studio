@@ -52,7 +52,7 @@ export function EchteProjecten({ noxKg, overnemen }: { noxKg: number; overnemen:
               <td className="getal">{v.omvang ? nl(v.noxKg / v.omvang, v.noxKg / v.omvang < 1 ? 3 : 1) : "–"}</td>
               <td className="getal">{nl(v.nh3Kg, 1)}</td>
               <td><small>{v.werktuigen.length ? v.werktuigen.map((w) => `${w.soort} ${nl(w.draaiuren)} uur`).join(", ") : "alleen het totaal"}</small></td>
-              <td>{v.werktuigen.length > 0 && <button title="Vervangt de regels uit de bibliotheek; eigen en gewijzigde regels blijven" onClick={() => overnemen(v.id, v.omvang && v.eenheid === gekozen?.eenheid && omvang > 0 ? omvang : undefined)}>Overnemen</button>}</td>
+              <td>{v.werktuigen.length > 0 && <button className="oa-button" title="Vervangt de regels uit de bibliotheek; eigen en gewijzigde regels blijven" onClick={() => overnemen(v.id, v.omvang && v.eenheid === gekozen?.eenheid && omvang > 0 ? omvang : undefined)}>Overnemen</button>}</td>
             </tr>
           ))}
         </tbody>

@@ -20,14 +20,14 @@
   top: 0;
   z-index: 2;
 }
-.vd-head strong { font-size: 13px; }
+.vd-head strong { font-size: var(--oa-size-panel-heading); }
 
 .vd-uc {
   margin-left: auto;
-  font-size: 13px;
+  font-size: var(--oa-size-panel-heading);
   font-weight: 700;
   padding: 3px 10px;
-  border-radius: 12px;
+  border-radius: var(--oa-radius-full);
 }
 .vd-uc.ok { color: var(--oa-success); background: var(--oa-success-tint); }
 .vd-uc.bad { color: var(--oa-error); background: var(--oa-error-tint); }
@@ -53,38 +53,38 @@
 .vd-controls label {
   display: flex;
   flex-direction: column;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   font-weight: 600;
-  color: var(--theme-text-muted, #6b7280);
+  color: var(--theme-text-muted);
   gap: 3px;
 }
 .vd-controls select,
 .vd-controls input {
-  font-size: 13px;
-  padding: 5px 6px;
-  border: 1px solid var(--theme-border);
-  border-radius: 5px;
-  background: var(--theme-bg-lighter);
-  color: var(--theme-text);
+  
+  
+  
+  
+  
+  
   width: 100%;
   box-sizing: border-box;
 }
 .vd-preview {
   border: 1px solid var(--theme-border);
-  border-radius: 6px;
+  border-radius: var(--oa-radius-medium);
   background: var(--theme-content-bg);
   padding: 4px;
   line-height: 0;
   align-self: center;
 }
 .vd-ctrl-h {
-  font-size: 10px;
+  font-size: var(--oa-size-label);
   font-weight: 700;
   text-transform: none;
   letter-spacing: 0.06em;
-  color: var(--theme-accent, #d97706);
+  color: var(--theme-accent);
   margin-top: 14px;
-  border-bottom: 1.5px solid var(--theme-accent, #d97706);
+  border-bottom: 1.5px solid var(--theme-accent);
   padding-bottom: 3px;
 }
 .vd-ctrl-h:first-child { margin-top: 0; }
@@ -106,10 +106,10 @@
   flex-wrap: nowrap;
   align-items: center;
   gap: 0;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   line-height: 1.3;
   padding: 4px 0;
-  border-bottom: 1px solid var(--theme-border-subtle, rgba(0, 0, 0, 0.05));
+  border-bottom: 1px solid var(--theme-border-subtle);
 }
 .vd-compact label:last-child {
   border-bottom: none;
@@ -119,14 +119,8 @@
   margin-left: auto;
   flex: 0 0 96px;
   width: 96px;
-  font-size: 11.5px;
+  font-size: var(--oa-size-label);
   padding: 4px 6px;
-}
-.vd-compact label > select:focus,
-.vd-compact label > input:focus {
-  outline: none;
-  border-color: var(--theme-accent, #d97706);
-  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.15);
 }
 /* De ja/nee-schakelaar deelt de tweede kolom met de invoervelden, zodat
  * schakelaars en velden op dezelfde lijn beginnen. */
@@ -134,9 +128,9 @@
   display: flex;
   align-items: center;
   gap: 0;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   padding: 4px 0;
-  border-bottom: 1px solid var(--theme-border-subtle, rgba(0, 0, 0, 0.05));
+  border-bottom: 1px solid var(--theme-border-subtle);
 }
 .vd-compact .vd-toggle-veld {
   display: flex;
@@ -152,18 +146,18 @@
 .gd-tab {
   flex: 1 1 0;
   padding: 4px 2px;
-  font-size: 10.5px;
+  font-size: var(--oa-size-label);
   border: 1px solid var(--theme-border);
   border-bottom: none;
   background: var(--theme-bg);
-  color: var(--theme-text-muted, #6b7280);
-  border-radius: 5px 5px 0 0;
+  color: var(--theme-text-muted);
+  border-radius: var(--oa-radius-medium) var(--oa-radius-medium) 0 0;
   cursor: pointer;
   white-space: nowrap;
 }
 .gd-tab.active {
   background: var(--theme-bg-lighter);
-  color: var(--theme-text, #111827);
+  color: var(--theme-text);
   font-weight: 600;
 }
 .gd-tabbody {
@@ -174,7 +168,7 @@
   gap: 5px;
   margin-bottom: 4px;
 }
-.gd-note { font-size: 10px; color: var(--theme-text-muted, #6b7280); line-height: 1.3; }
+.gd-note { font-size: var(--oa-size-label); color: var(--theme-text-muted); line-height: 1.3; }
 
 /* radio-rij (referentie-look: n = 2 / 3 / 4) */
 .mw-radios { display: flex; gap: 9px; align-items: center; flex: 0 0 auto; }
@@ -182,7 +176,7 @@
   flex-direction: row;
   align-items: center;
   gap: 3px;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   font-weight: 600;
 }
 .vd-controls .mw-radios input[type="radio"] { width: auto; flex: 0 0 auto; margin: 0; }
@@ -197,7 +191,7 @@
   border-bottom: 1px solid var(--theme-border);
 }
 .vd-layouts-title {
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   font-weight: 700;
   color: var(--theme-text-muted);
   text-transform: none;
@@ -209,26 +203,26 @@
   padding: 3px;
   background: var(--theme-content-bg);
   border: 2px solid var(--theme-border);
-  border-radius: 8px;
+  border-radius: var(--oa-radius-large);
   cursor: pointer;
   line-height: 0;
 }
-.vd-layout-thumb:hover { border-color: #93c5fd; }
+.vd-layout-thumb:hover { border-color: var(--oa-accent); }
 .vd-layout-thumb.active {
-  border-color: #1e40af;
-  box-shadow: 0 0 0 2px rgba(30, 64, 175, 0.2);
+  border-color: var(--oa-selected-bar);
+  box-shadow: 0 0 0 2px var(--oa-selected);
 }
 .vd-layout-num {
   position: absolute;
   top: 3px;
   left: 5px;
-  font-size: 9px;
+  font-size: var(--oa-size-label);
   font-weight: 700;
   color: var(--oa-info);
   line-height: 1;
 }
 .vd-layouts-active {
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   font-weight: 600;
   color: var(--theme-text-secondary);
 }
@@ -262,7 +256,7 @@
 .vd-caption {
   max-width: 100%;
   text-align: center;
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   font-weight: 700;
   color: var(--theme-text-muted);
   margin-bottom: 6px;
@@ -273,7 +267,7 @@
   position: relative;
   background: var(--theme-content-bg);
   border: 1px solid var(--theme-border);
-  border-radius: 8px;
+  border-radius: var(--oa-radius-large);
 }
 .vd-svg { position: absolute; inset: 0; }
 /* De tekening van de tweepaalspoer past zich aan het vak aan als de kolom smaller is dan
@@ -297,24 +291,24 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 700 11px/16px Arial, Helvetica, sans-serif;
+  font: 700 var(--oa-size-label) / 1.4 Arial, Helvetica, sans-serif;
   color: var(--theme-text);
 }
 .vd-3d-beeld {
   position: relative;
-  background: #fafaf9;
-  border: 1px solid #e7e5e4;
-  border-radius: 6px;
+  background: #fff;
+  border: 1px solid var(--oa-border);
+  border-radius: var(--oa-radius-medium);
   overflow: hidden;
 }
 .vd-3d-beeld > svg { display: block; width: 100%; height: 100%; }
-.vd-3d-beeld.actief { border-color: #d97706; }
+.vd-3d-beeld.actief { border-color: var(--oa-accent); }
 /* In een smal vak mogen de knoppen naar een tweede regel. */
 .vd-3d-beeld .calc-3d-knoppen { left: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .vd-3d-noot {
   margin-left: 8px;
   font-weight: 400;
-  color: var(--oa-warning, #b45309);
+  color: var(--oa-warning);
 }
 
 /* tekening-elementen */
@@ -354,9 +348,9 @@
   font: inherit;
   font-weight: 600;
   color: var(--oa-text-on-accent);
-  background: var(--theme-accent, #d97706);
+  background: var(--theme-accent);
   border: none;
-  border-radius: 4px;
+  border-radius: var(--oa-radius-medium);
   cursor: pointer;
 }
 
@@ -370,15 +364,15 @@
 }
 
 .vd-ontwerp span {
-  font-size: 11px;
-  color: var(--theme-text-muted, #6b7280);
+  font-size: var(--oa-size-label);
+  color: var(--theme-text-muted);
 }
 
 .vd-ontwerp-melding {
   margin: 6px 0 0;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   line-height: 1.4;
-  color: var(--theme-text-secondary, #475569);
+  color: var(--theme-text-secondary);
 }
 
 /* Kleurverklaring onder een tekening: een streepje in de kleur van de lijn,
@@ -396,9 +390,9 @@
   box-sizing: border-box;
   min-height: 30px;
   padding: 2px 4px 0;
-  font-size: 10.5px;
+  font-size: var(--oa-size-label);
   line-height: 1.35;
-  color: var(--theme-text-secondary, #475569);
+  color: var(--theme-text-secondary);
 }
 
 .vd-legenda span {
@@ -420,7 +414,7 @@
 .vd-dim-ro {
   position: absolute;
   transform: translate(-50%, -50%);
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   font-weight: 700;
   color: var(--oa-info);
   background: var(--theme-bg-lighter);
@@ -432,17 +426,17 @@
 /* compacte, klikbare maatgetallen — alleen het getal */
 .vd-dim { position: absolute; transform: translate(-50%, -50%); z-index: 1; }
 .vd-dim-num {
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   font-weight: 700;
   color: var(--oa-info);
   background: var(--theme-bg-lighter);
   border: none;
   padding: 0 3px;
-  border-radius: 3px;
+  border-radius: var(--oa-radius-small);
   cursor: pointer;
   font-variant-numeric: tabular-nums;
 }
-.vd-dim-num:hover { background: var(--oa-info-tint); outline: 1px solid #93c5fd; }
+.vd-dim-num:hover { background: var(--oa-info-tint); outline: 1px solid var(--oa-info); }
 
 /* sleepgreep op het eind van een maatlijn */
 .vd-greep {
@@ -462,27 +456,27 @@
 .vd-greep:active { background: var(--oa-info); }
 .vd-dim-input {
   width: 58px;
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   padding: 2px 4px;
-  border: 1px solid #2563eb;
-  border-radius: 6px;
+  border: 1px solid var(--oa-info);
+  border-radius: var(--oa-radius-medium);
 }
 
 /* bewerkbare krachtlabels (rood) */
 .vd-force { position: absolute; transform: translate(-50%, -50%); z-index: 1; }
 .vd-force-num {
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   font-weight: 800;
   color: var(--oa-error);
   background: var(--theme-bg-lighter);
   border: none;
   padding: 0 4px;
-  border-radius: 3px;
+  border-radius: var(--oa-radius-small);
   cursor: pointer;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.vd-force-num small { font-size: 9px; margin-left: 1px; font-weight: 700; }
+.vd-force-num small { font-size: var(--oa-size-label); margin-left: 1px; font-weight: 700; }
 .vd-force-num:hover { background: var(--oa-error-tint); outline: 1px solid color-mix(in srgb, var(--oa-error) 45%, transparent); }
 
 .vd-foot {
@@ -493,7 +487,7 @@
   align-items: center;
   padding: 10px 16px;
   border-top: 1px solid var(--theme-border);
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-muted);
 }
 .vd-live { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--theme-text-secondary); }
@@ -517,20 +511,20 @@
   height: 19px;
   padding: 0;
   flex: none;
-  border: 1px solid var(--theme-border-subtle, #c7cbd1);
-  border-radius: 999px;
+  border: 1px solid var(--theme-border-subtle);
+  border-radius: var(--oa-radius-full);
   background: var(--theme-bg);
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .vd-toggle:hover {
-  border-color: var(--theme-accent, #d97706);
+  border-color: var(--theme-accent);
 }
 
 .vd-toggle.aan {
-  background: var(--theme-accent, #d97706);
-  border-color: var(--theme-accent, #d97706);
+  background: var(--theme-accent);
+  border-color: var(--theme-accent);
 }
 
 .vd-toggle-knop {
@@ -541,7 +535,7 @@
   height: 13px;
   border-radius: 50%;
   background: var(--theme-bg-lighter);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--oa-shadow-panel);
   transition: transform 0.15s ease;
 }
 
@@ -550,14 +544,14 @@
 }
 
 .vd-toggle:focus-visible {
-  outline: 2px solid var(--theme-accent, #d97706);
+  outline: 2px solid var(--theme-accent);
   outline-offset: 2px;
 }
 
 .vd-toggle-stand {
   min-width: 24px;
-  font-size: 11px;
-  color: var(--theme-text-secondary, var(--theme-text-muted, #6b7280));
+  font-size: var(--oa-size-label);
+  color: var(--theme-text-secondary);
 }
 
 /* ── Unity checks in de voetregel ─────────────────────────────────── */
@@ -571,8 +565,8 @@
 
 .vd-uc-chip {
   padding: 2px 8px;
-  border-radius: 10px;
-  font-size: 11px;
+  border-radius: var(--oa-radius-large);
+  font-size: var(--oa-size-label);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -585,15 +579,15 @@
 .vd-uc-chip.bad { color: var(--oa-error); background: var(--oa-error-tint); }
 
 .vd-uc-nvt {
-  font-size: 11px;
-  color: var(--theme-text-muted, #9ca3af);
+  font-size: var(--oa-size-label);
+  color: var(--theme-text-muted);
   font-style: italic;
 }
 
 /* Label met uitleg achter een tooltip — de stippellijn maakt zichtbaar dat
  * er iets te lezen valt, anders vindt niemand hem. */
 .vd-help {
-  border-bottom: 1px dotted var(--theme-text-muted, #9ca3af);
+  border-bottom: 1px dotted var(--theme-text-muted);
   cursor: help;
 }
 
@@ -602,7 +596,7 @@
 .vd-noot {
   box-sizing: border-box;
   padding: 2px 8px 0;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   line-height: 1.35;
   color: var(--theme-text-muted);
   text-align: center;
@@ -623,8 +617,8 @@
   flex-direction: column;
   gap: 6px;
   padding: 4px 0 8px;
-  font-size: 11px;
-  border-bottom: 1px solid var(--theme-border-subtle, rgba(0, 0, 0, 0.05));
+  font-size: var(--oa-size-label);
+  border-bottom: 1px solid var(--theme-border-subtle);
   container-type: inline-size;
 }
 
@@ -650,11 +644,11 @@
   min-width: 0;
   padding: 6px 4px 5px;
   border: 1px solid var(--theme-border);
-  border-radius: 6px;
+  border-radius: var(--oa-radius-medium);
   background: var(--theme-bg-lighter);
-  color: var(--theme-text-secondary, var(--theme-text-muted, #4b5563));
+  color: var(--theme-text-secondary);
   font: inherit;
-  font-size: 10.5px;
+  font-size: var(--oa-size-label);
   line-height: 1.2;
   text-align: center;
   cursor: pointer;
@@ -668,17 +662,17 @@
 }
 
 .vd-iconkeuze-optie:hover {
-  border-color: var(--theme-accent, #d97706);
+  border-color: var(--theme-accent);
 }
 
 .vd-iconkeuze-optie.actief {
-  border-color: var(--theme-accent, #d97706);
-  background: color-mix(in srgb, var(--theme-accent, #d97706) 10%, transparent);
-  color: var(--theme-accent, #d97706);
+  border-color: var(--theme-accent);
+  background: color-mix(in srgb, var(--theme-accent) 10%, transparent);
+  color: var(--theme-accent);
   font-weight: 600;
 }
 
 .vd-iconkeuze-optie:focus-visible {
-  outline: 2px solid var(--theme-accent, #d97706);
+  outline: 2px solid var(--theme-accent);
   outline-offset: 1px;
 }

@@ -1,7 +1,7 @@
 .beng-indicator {
   background: var(--theme-content-bg);
   border: 1px solid var(--theme-border);
-  border-radius: 8px;
+  border-radius: var(--oa-radius-large);
   padding: 20px;
   transition: border-color 0.15s;
 }
@@ -27,7 +27,7 @@
 }
 
 .beng-indicator-title {
-  font-size: 16px;
+  font-size: var(--oa-size-dialog-heading);
   font-weight: 700;
   font-family: 'Space Grotesk', system-ui, sans-serif;
   color: var(--theme-text);
@@ -36,8 +36,8 @@
 
 .beng-indicator-badge {
   padding: 2px 10px;
-  border-radius: 9999px;
-  font-size: 10px;
+  border-radius: var(--oa-radius-full);
+  font-size: var(--oa-size-label);
   font-weight: 600;
   text-transform: none;
   letter-spacing: 0.05em;
@@ -59,13 +59,13 @@
 }
 
 .beng-indicator-subtitle {
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   color: var(--theme-text-secondary);
   margin-bottom: 12px;
 }
 
 .beng-indicator-value {
-  font-size: 32px;
+  font-size: var(--oa-size-page-heading);
   font-weight: 800;
   color: var(--theme-text);
   font-family: 'JetBrains Mono', monospace;
@@ -73,7 +73,7 @@
 }
 
 .beng-indicator-unit {
-  font-size: 14px;
+  font-size: var(--oa-size-panel-heading);
   font-weight: 500;
   color: var(--theme-text-secondary);
 }
@@ -81,7 +81,7 @@
 .beng-indicator-bar-container {
   height: 8px;
   background: var(--theme-surface);
-  border-radius: 4px;
+  border-radius: var(--oa-radius-small);
   position: relative;
   overflow: hidden;
   margin-bottom: 8px;
@@ -89,7 +89,7 @@
 
 .beng-indicator-bar {
   height: 100%;
-  border-radius: 4px;
+  border-radius: var(--oa-radius-small);
   transition: width 0.5s ease;
 }
 
@@ -107,10 +107,10 @@
   bottom: -2px;
   width: 2px;
   background: var(--theme-text-secondary);
-  border-radius: 1px;
+  border-radius: var(--oa-radius-small);
 }
 
 .beng-indicator-limit {
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-muted);
 }

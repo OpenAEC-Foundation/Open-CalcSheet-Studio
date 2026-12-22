@@ -29,6 +29,11 @@ export interface Resultaat {
    * dat te onderscheiden van een blad dat gewoon geen oordeel kent.
    */
   nietGetoetst?: boolean;
+  /**
+   * Het onderdeel is bij deze keuzes niet nodig ("Eindoordeel: vervalt"): een gording in een
+   * sporenkap. Het telt dan niet mee in het oordeel van de groep.
+   */
+  vervalt?: boolean;
   /** De gemerkte keuzes uit de nationale bijlage (`//@nb`, nbKeuzes.ts); ontbreekt zonder merkteken. */
   nb?: NbKeuze[];
 }
@@ -120,6 +125,7 @@ export function leesResultaat(nodes: EvaluatedNode[], naam: string): Resultaat {
   if (slot < 0 && /Eindoordeel: (?:ongeldige invoer, )?niet getoetst|Overall result: (?:invalid input, )?not verified/.test(tekst)) {
     r.nietGetoetst = true;
   }
+  if (slot < 0 && /Eindoordeel: vervalt|Overall result: not applicable/.test(tekst)) r.vervalt = true;
   return r;
 }
 

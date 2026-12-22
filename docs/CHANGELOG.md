@@ -7,6 +7,14 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Bladen in lagen: een rekenblad kan onder een ander blad hangen. Het project toont de lagen als boom, die je per groep in- en uitklapt, met bij elke groep de hoogste UC van alles eronder. Het bovenste blad toont zijn onderdelen in een tabel met hun UC, op het scherm en op papier. Verplaatsen, dupliceren en verwijderen neemt de hele groep mee.
+- Componenten: een module kan uit meer bladen bestaan die al aan elkaar gekoppeld zijn. Je voegt hem in één keer toe; een maat op het bovenste blad werkt door tot de toets van elk onderdeel.
+- Een maat die van een ander blad komt, typ je ook in de tekening: de waarde gaat naar het blad waar hij vandaan komt, en alle bladen die hem gebruiken rekenen mee.
+- Een blad van een component kan vervallen door een keuze op een blad erboven, zoals de gording bij een sporenkap. Het staat dan als vervallen in de groep en telt niet mee in de hoogste UC.
+- Een blad met een eigen tekening houdt die tekening, ook als in de titel de naam van een ingebouwde module staat, zoals "Balklaag plat dak".
+- Module toevoegen: met *Module van schijf…* lees je een modulebestand (`.ocsmodule`) in.
+- API (MCP en REST): `sheet_add` geeft bij een component ook de bladen eronder, `sheets_list` noemt bij elk blad het blad erboven, en `sheet_remove` meldt hoeveel bladen er weg zijn.
+
 ## v2026.52.0 — 2026-12-21
 
 - Een rekenblad insluiten met één regel HTML: het component `<ocs-blad voorbeeld="drijvende-woning" taal="nl">`, na het script `ocs-blad.js` van de webversie. Bij elke release staat nu ook de webversie als zip (`*_web.zip`), om zelf te hosten op bijvoorbeeld de site van een academy: uitpakken in een map, en het component wijst vanzelf naar die kopie. Zie docs/insluiten.md

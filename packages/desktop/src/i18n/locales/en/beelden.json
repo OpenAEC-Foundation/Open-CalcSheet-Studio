@@ -592,21 +592,35 @@
       "geenBron": "This project has no other calculation sheet and no spreadsheet sheet yet."
     },
     "sub": {
-      "kosten": "Open cost recipe…",
+      "kosten": "Cost recipe",
       "kostenNog": "not calculated yet",
       "prijzen": "Prices and assumptions",
-      "geo": "Foundation advice…",
-      "geoTitel": "Pile bearing capacity from the foundation advice",
-      "geoUit": "from Open Geotechniek Studio",
-      "geoIngevuld": "entered",
-      "geoUitleg": "Enter the bearing capacity from the pile foundation advice, or let the sheet fetch it from the pile calculation that is open in Open Geotechniek Studio. After a change there, click Fetch again in the sheet.",
-      "geoRcd": "Pile bearing capacity R_c;d",
+      "geo": "Foundation advice",
+      "geoTitel": "Foundation advice",
+      "geoUit": "From Open Geotechniek Studio",
+      "geoIngevuld": "Entered by hand",
+      "geoRcd": "Bearing capacity R_c;d",
       "geoPunt": "Pile toe level",
-      "geoVeer": "Spring stiffness of the pile",
-      "geoUc": "Pile reaction against capacity (UC)",
-      "geoNiet": "Not fetched yet: open the project with the pile calculation in Open Geotechniek Studio. Until then the sheet calculates with the entered value.",
-      "klaar": "Done"
+      "geoVeer": "Spring stiffness",
+      "geoNiet": "Not fetched yet. Open the pile calculation in Open Geotechniek Studio and fetch again.",
+      "klaar": "Close",
+      "kostenUitleg": "Concrete, reinforcement and piles",
+      "geoKeuzeStudio": "Geotechniek Studio",
+      "geoKeuzeStudioUitleg": "From the open pile calculation",
+      "geoKeuzeZelf": "Enter by hand",
+      "geoKeuzeZelfUitleg": "From a pile foundation report",
+      "geoBerekening": "Pile calculation",
+      "geoOpnieuw": "Fetch again",
+      "geoBezig": "Calculating…",
+      "voldoet": "Passes.",
+      "voldoetNiet": "Does not pass.",
+      "geoOordeel": "Pile reaction {{reactie}}, UC {{uc}}."
     }
+  },
+  "bladBeeld": {
+    "ookIn": "Changes the dimension in “{{blad}}”; the other parts follow",
+    "drieD": "3D",
+    "tekening": "Drawing"
   },
   "vloerOpPalen": {
     "plattegrond": "Plan",
@@ -796,5 +810,11 @@
     "aanzichtGeenModel": "View {{naam}}: no model is linked to the project.",
     "aanzichtOnbekend": "View {{naam}} does not exist. Save it in the Model screen, or change the name.",
     "aanzichtMislukt": "View {{naam}} could not be drawn."
+  },
+  "groep": {
+    "vervalt": "not applicable",
+    "onderdelen": "Parts",
+    "pad": "Place in the project",
+    "rekent": "calculating…"
   }
 }

@@ -117,7 +117,7 @@ export default function TekstVeld({ id, kop, hint, placeholder }: {
         <div className="rapport-tekst-knoppen" ref={knoppenRef}>
           <button
             type="button"
-            className="rapport-knop"
+            className="oa-button rapport-knop"
             aria-haspopup="menu"
             aria-expanded={menuOpen}
             onClick={() => {
@@ -129,7 +129,7 @@ export default function TekstVeld({ id, kop, hint, placeholder }: {
           </button>
           <button
             type="button"
-            className="rapport-knop"
+            className="oa-button rapport-knop"
             disabled={tekst.trim() === ""}
             title={t("tekstveld.bewaarTitel")}
             onClick={() => {
@@ -195,13 +195,13 @@ export default function TekstVeld({ id, kop, hint, placeholder }: {
           />
           <button
             type="button"
-            className="rapport-knop rapport-knop-primair"
+            className="oa-button rapport-knop oa-button--primary rapport-knop-primair"
             disabled={variantNaam.trim() === ""}
             onClick={bewaar}
           >
             {t("algemeen.bewaar")}
           </button>
-          <button type="button" className="rapport-knop" onClick={() => setVariantNaam(null)}>
+          <button type="button" className="oa-button rapport-knop" onClick={() => setVariantNaam(null)}>
             {t("algemeen.annuleer")}
           </button>
         </div>

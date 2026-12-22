@@ -146,7 +146,7 @@
   padding: 0;
   margin: 0;
   outline: none;
-  border-radius: 2px;
+  border-radius: var(--oa-radius-medium);
   transition: all 0.15s ease;
 }
 

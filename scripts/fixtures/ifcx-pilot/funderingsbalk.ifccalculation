@@ -149,6 +149,10 @@
             "ref": {
               "dataType": "String",
               "optional": true
+            },
+            "ouder": {
+              "dataType": "String",
+              "optional": true
             }
           }
         }

@@ -115,7 +115,12 @@
       "sjabloon": "Taikyti darbaknygės šabloną…"
     },
     "inhoud": "Turinys",
-    "inhoudZonderPaginas": "Puslapių numeriai atsiras, kai atidarysite ataskaitos spaudinio peržiūrą."
+    "inhoudZonderPaginas": "Puslapių numeriai atsiras, kai atidarysite ataskaitos spaudinio peržiūrą.",
+    "groepDeels": "Didžiausias UC iki šiol {{uc}}; patikrintos ne visos dalys",
+    "groepOpen": "Dar ne visos dalys apskaičiuotos",
+    "groepUit": "Rodyti dalis",
+    "groepDicht": "Slėpti dalis",
+    "verwijderenGroep": "Ištrinti „{{naam}}“ ir jo dalis ({{aantal}})?"
   },
   "catalogus": {
     "groepen": {
@@ -223,7 +228,10 @@
       "filter": "Rodyti tik modulius pagal {{norm}}",
       "wis": "Vėl rodyti visus modulius",
       "uitleg": "Standartai, kuriuos naudoja šis modulis"
-    }
+    },
+    "vanSchijf": "Modulis iš disko…",
+    "vanSchijfUitleg": "Pridėti modulio failą (.ocsmodule) prie modulių ir prie šio projekto",
+    "vanSchijfFout": "Netinkamas modulio failas: {{fout}}"
   },
   "normen": {
     "terug": "← Standartų failai",
@@ -1728,54 +1736,6 @@
     "webpagina": "Tinklalapis lape",
     "script": "Scenarijus lape"
   },
-  "controle": {
-    "tab": "Patikra",
-    "titel": "Šio lapo patikra (keturių akių principas)",
-    "uitleg": "Antrasis konstruktorius užfiksuoja, kas patikrino lapą, kada, kokiu rezultatu ir su kokiomis pastabomis. Kiekviena patikra išsaugo skaičiavimo teksto, įvesties ir rezultato SHA-256 maišos reikšmę. Jei lapas po patvirtinimo pasikeičia, patvirtinimas nebegalioja.",
-    "standGeen": "Dar nepatikrinta.",
-    "standVrijgegeven": "Patvirtino {{naam}} {{datum}}; lapas nuo to laiko nepasikeitė (maiša {{hash}}).",
-    "standVervallen": "Patvirtino {{naam}} {{datum}}, bet patvirtinimas nebegalioja: nuo to laiko pasikeitė: {{delen}}.",
-    "standGecontroleerd": "Patikrino {{naam}} {{datum}}: {{uitkomst}}; nepatvirtinta.",
-    "standGecontroleerdGewijzigd": "Patikrino {{naam}} {{datum}}: {{uitkomst}}; nepatvirtinta, ir nuo to laiko pasikeitė: {{delen}}.",
-    "deel": {
-      "rekentekst": "skaičiavimo tekstas",
-      "invoer": "įvestis",
-      "uitkomst": "rezultatas"
-    },
-    "hashNu": "Dabartinio lapo maiša: {{hash}}",
-    "rekentNiet": "Lapas dabar neapskaičiuojamas, todėl nėra ką užfiksuoti.",
-    "nieuw": "Užfiksuoti patikrą",
-    "controleur": "Tikrintojas",
-    "datum": "Data",
-    "uitkomst": "Rezultatas",
-    "uitkomsten": {
-      "akkoord": "pritarta",
-      "opmerkingen": "pritarta su pastabomis",
-      "afgekeurd": "atmesta"
-    },
-    "opmerkingen": "Pastabos",
-    "vrijgeven": "Patvirtinti lapą (užfiksuoja dabartinę būseną su jos maiša)",
-    "vastleggen": "Užfiksuoti",
-    "vastgelegd": "Patikra užfiksuota.",
-    "eerder": "Ankstesnės patikros",
-    "geenEerder": "Šiam lapui patikra dar neužfiksuota.",
-    "vrijgave": "Patvirtinta",
-    "hash": "Maiša",
-    "ja": "taip",
-    "nee": "ne",
-    "zelfde": "= dabar",
-    "zelfdeUitleg": "Ši patikra taikoma dabartiniam lapui",
-    "exporteren": "Eksportuoti",
-    "exportUitleg": "Visos visų šio projekto lapų patikros, nurodant, ar patvirtinimas tebegalioja.",
-    "exportCsv": "Eksportuoti kaip CSV",
-    "exportJson": "Eksportuoti kaip JSON",
-    "exportTitel": "Eksportuoti patikras",
-    "geexporteerd": "Eksportuota.",
-    "labelVrijgegeven": "Patvirtinta",
-    "labelVervallen": "Patvirtinimas nebegalioja",
-    "labelGecontroleerd": "Patikrinta",
-    "labelUitleg": "Šio lapo patikra: žr. skirtuką „Patikra“"
-  },
   "bron": {
     "venster": "Šaltinis: {{naam}}",
     "vorige": "Ankstesnis",
@@ -1868,7 +1828,7 @@
     "geenModel": "Modelio {{model}} rezultatai neišsaugoti; pirmiausia apskaičiuokite modelį."
   },
   "kostenVenster": {
-    "titel": "Išlaidos",
+    "titel": "Sąnaudų receptas",
     "geenBlok": "Bloko {{symbool}} šiame lape nebėra.",
     "naam": "Pavadinimas",
     "uitleg": "Kiekviena eilutė yra kiekis, padaugintas iš kainos. Kiekis yra formulė su lapo vardais: mygtuku ƒ pasirinkite įvesties lauką arba rezultatą, arba įrašykite formulę, pavyzdžiui h*1 m^2. Lapas perskaičiuojamas iš karto.",
@@ -1909,7 +1869,7 @@
     "geenRecepten": "Receptų nėra",
     "receptWeg": "Pašalinti išsaugotą receptą",
     "totaal": "Iš viso",
-    "klaar": "Baigta"
+    "klaar": "Uždaryti"
   },
   "optimalisatie": {
     "titel": "Optimizavimas · {{blad}}",

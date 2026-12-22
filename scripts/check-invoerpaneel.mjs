@@ -47,6 +47,7 @@ import {
   standaardInvoer,
   tekstDelen,
 } from "../packages/desktop/src/components/calc/invoer/velden.ts";
+import { decimalenVan, schuifUit } from "../packages/desktop/src/components/calc/invoer/bladTekeningen.ts";
 import { InvoerWachtrij } from "../packages/desktop/src/components/calc/invoer/wachtrij.ts";
 import {
   VLOER_OP_PALEN,
@@ -392,6 +393,31 @@ console.log("\nDe vloer op palen: het model");
   meld(inMm?.Bx === 15000 && inMm.Lx === 3600, "de eenheid van een maat komt uit het blad");
 }
 
+console.log("\nDe vloer op palen: de paal op de plattegrond");
+{
+  const st = { ...standaardInvoer(VLOER), paaltype: { beginwaarde: "1", eenheid: "" }, paal: { beginwaarde: "0", eenheid: "" } };
+  const teken = (waarden) => {
+    const invoer = vloerInvoer(st, (naam) => waarden[naam]);
+    const m = vloerModel(invoer);
+    return { m, p: tekenPlattegrond(m, invoer, 900, 900) };
+  };
+  const prefab = teken({ paal: "220" });
+  meld(prefab.p.vierkant && Math.abs(2 * prefab.p.palen[0].r - 220 * prefab.p.schaal) < 1e-9, "prefab 220 × 220: een vierkant van 220 mm op schaal");
+  const auto = teken({});
+  meld(auto.p.vierkant && auto.m.paalMaat === auto.m.dKop, "prefab, maat automatisch: een vierkant ter grootte van de paalkop");
+  const vibro = teken({ paaltype: "2", paal: "220" });
+  meld(!vibro.p.vierkant && vibro.m.paalMaat === vibro.m.dKop, "een vibropaal blijft rond, met de diameter van de paalkop");
+}
+
+console.log("\nMaten in een tekening van het blad");
+{
+  const p = (invoer, x, y) => ({ invoer, tekst: `${invoer} = 8 m`, x, y });
+  const uit = schuifUit([p("a", 50, 50), p("b", 52, 52), p("c", 50, 500), p("d", -20, 90)], { b: 200, h: 120 });
+  meld(uit.every((q, i) => uit.every((r, j) => i === j || Math.abs(q.y - r.y) >= 17 || Math.abs(q.x - r.x) > 60)), "maten schuiven uit elkaar", json(uit));
+  meld(uit.every((q) => q.x > 0 && q.x < 200 && q.y > 0 && q.y < 120), "maten blijven binnen het beeld", json(uit));
+  meld(decimalenVan("0,60") === 2 && decimalenVan("8") === 0 && decimalenVan("1.23456") === 3, "de decimalen van het blad, hooguit drie");
+}
+
 console.log("\nDe vloer op palen: de tekening");
 {
   const st = standaardInvoer(VLOER);
@@ -583,6 +609,14 @@ console.log("\nHet scherm zelf, in jsdom");
     && json([...gewoon.plek.querySelectorAll(".ip-groep > .vd-ctrl-h")].map((k) => k.textContent)) === json(["Maten", "Belasting"]),
     "een blad zonder eigen beeld: het formulier uit zijn velden, zonder tekening", String(gewoon.plek.querySelectorAll(".ip-veld").length));
   gewoon.sluit();
+
+  // Een blad met een eigen tekening: de maat erin is het invoerveld.
+  const id3 = store.getState().voegToe("proef-tekening", "Tekening", '"T\nL = ?{8.0}*(m)\', lengte\'\nn_L = L/(1 m)\n@svg\n<svg viewBox="0 0 100 40"><text data-invoer="L" x="10" y="20">L = {{n_L}} m</text><text data-invoer="h" x="10" y="30">h</text></svg>\n@end\n');
+  store.getState().selecteer(id3);
+  const getekend = app.teken(store.getState().exemplaren.find((e) => e.id === id3));
+  const chips = () => [...getekend.plek.querySelectorAll(".ip-blad-vak .vd-dim-num")];
+  meld(await tot(() => chips().length === 1) && chips()[0].textContent === "L=8,0 m", "een tekening van het blad: alleen de maat van een invoerveld is aan te klikken", chips().map((c) => c.textContent).join(" | "));
+  getekend.sluit();
 
   await wacht(100);
   app.herstelConsole();

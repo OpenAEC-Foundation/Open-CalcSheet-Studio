@@ -23,15 +23,15 @@
 
 .help-panel-title {
   margin: 0 0 6px;
-  font-size: 18px;
+  font-size: var(--oa-size-dialog-heading);
   font-weight: 600;
   color: var(--theme-accent);
 }
 
 .help-panel-subtitle {
   margin: 0;
-  font-size: 12px;
-  color: var(--theme-text-secondary, var(--theme-text-muted, #888));
+  font-size: var(--oa-size-body);
+  color: var(--theme-text-secondary);
 }
 
 .help-panel-body {
@@ -41,7 +41,7 @@
 }
 
 .help-section {
-  border-radius: 6px;
+  border-radius: var(--oa-radius-medium);
 }
 
 .help-section-header {
@@ -52,9 +52,9 @@
   padding: 8px 10px;
   background: transparent;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--oa-radius-small);
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--oa-size-panel-heading);
   font-weight: 600;
   color: var(--theme-text);
   cursor: default;
@@ -77,8 +77,8 @@
   width: 16px;
   height: 16px;
   border: 1px solid var(--theme-border-subtle);
-  border-radius: 3px;
-  font-size: 13px;
+  border-radius: var(--oa-radius-small);
+  font-size: var(--oa-size-panel-heading);
   font-weight: 700;
   color: var(--theme-accent);
   font-family: var(--font-mono, monospace);
@@ -91,8 +91,8 @@
 
 .help-section-desc {
   margin: 0 0 6px;
-  font-size: 12px;
-  color: var(--theme-text-secondary, var(--theme-text-muted, #888));
+  font-size: var(--oa-size-body);
+  color: var(--theme-text-secondary);
 }
 
 .help-section-inline {
@@ -115,9 +115,9 @@
   padding: 3px 9px;
   background: var(--theme-accent-soft);
   border: 1px solid var(--theme-border-subtle);
-  border-radius: 999px;
+  border-radius: var(--oa-radius-full);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   color: var(--theme-text);
   cursor: pointer;
   transition: background 0.1s, border-color 0.1s;
@@ -138,9 +138,9 @@
   padding: 4px 8px;
   background: transparent;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--oa-radius-small);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   color: var(--theme-text);
   cursor: pointer;
   text-align: left;
@@ -158,6 +158,6 @@
 }
 
 .help-item-desc {
-  color: var(--theme-text-secondary, var(--theme-text-muted, #888));
+  color: var(--theme-text-secondary);
   font-family: inherit;
 }

@@ -4,7 +4,7 @@
 }
 
 .envelope-view h2 {
-  font-size: 18px;
+  font-size: var(--oa-size-dialog-heading);
   font-weight: 700;
   font-family: 'Space Grotesk', system-ui, sans-serif;
   letter-spacing: -0.02em;
@@ -21,7 +21,7 @@
 .envelope-zone-card {
   background: var(--theme-content-bg);
   border: 1px solid var(--theme-border);
-  border-radius: 8px;
+  border-radius: var(--oa-radius-large);
   margin-bottom: 16px;
   overflow: hidden;
 }
@@ -36,14 +36,14 @@
 }
 
 .envelope-zone-header h3 {
-  font-size: 14px;
+  font-size: var(--oa-size-panel-heading);
   font-weight: 600;
   color: var(--theme-text);
   flex: 1;
 }
 
 .envelope-zone-meta {
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   color: var(--theme-text-secondary);
   font-family: 'JetBrains Mono', monospace;
 }
@@ -58,17 +58,17 @@
 }
 
 .envelope-section h4 {
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   font-weight: 500;
-  font-family: 'JetBrains Mono', monospace;
-  color: var(--theme-accent);
-  text-transform: none;
-  letter-spacing: 0.1em;
+  font-family: var(--oa-font-mono);
+  color: var(--oa-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: var(--oa-letter-spacing-mono-label);
   margin-bottom: 8px;
 }
 
 .envelope-meta {
-  font-size: 13px;
+  font-size: var(--oa-size-panel-heading);
   color: var(--theme-text);
   font-family: 'JetBrains Mono', monospace;
 }
@@ -76,7 +76,7 @@
 .envelope-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: var(--oa-size-body);
 }
 
 .envelope-table th {

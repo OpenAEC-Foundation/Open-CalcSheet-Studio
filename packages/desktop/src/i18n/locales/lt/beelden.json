@@ -479,21 +479,35 @@
       "geenBron": "Šiame projekte dar nėra kito skaičiavimo lapo ir skaičiuoklės lapo."
     },
     "sub": {
-      "kosten": "Atidaryti sąnaudų receptą…",
+      "kosten": "Sąnaudų receptas",
       "kostenNog": "dar neapskaičiuota",
       "prijzen": "Kainos ir prielaidos",
-      "geo": "Pamatų rekomendacija…",
-      "geoTitel": "Polio laikomoji galia iš pamatų rekomendacijos",
-      "geoUit": "iš Open Geotechniek Studio",
-      "geoIngevuld": "įvesta",
-      "geoUitleg": "Įveskite laikomąją galią iš polinių pamatų rekomendacijos arba leiskite lapui ją paimti iš polio skaičiavimo, atidaryto Open Geotechniek Studio. Po pakeitimo ten lape spustelėkite Paimti iš naujo.",
-      "geoRcd": "Polio laikomoji galia R_c;d",
+      "geo": "Pamatų rekomendacija",
+      "geoTitel": "Pamatų rekomendacija",
+      "geoUit": "Iš Open Geotechniek Studio",
+      "geoIngevuld": "Įvesta ranka",
+      "geoRcd": "Laikomoji galia R_c;d",
       "geoPunt": "Polio galo lygis",
-      "geoVeer": "Polio spyruoklės standumas",
-      "geoUc": "Polio reakcija ir laikomoji galia (UC)",
-      "geoNiet": "Dar nepaimta: atidarykite Open Geotechniek Studio projektą su polio skaičiavimu. Iki tol lapas skaičiuoja su įvesta reikšme.",
-      "klaar": "Baigta"
+      "geoVeer": "Spyruoklės standumas",
+      "geoNiet": "Dar nepaimta. Atidarykite polio skaičiavimą Open Geotechniek Studio ir paimkite iš naujo.",
+      "klaar": "Uždaryti",
+      "kostenUitleg": "Betonas, armatūra ir poliai",
+      "geoKeuzeStudio": "Geotechniek Studio",
+      "geoKeuzeStudioUitleg": "Iš atidaryto polio skaičiavimo",
+      "geoKeuzeZelf": "Įvesti ranka",
+      "geoKeuzeZelfUitleg": "Iš polinių pamatų ataskaitos",
+      "geoBerekening": "Polio skaičiavimas",
+      "geoOpnieuw": "Paimti iš naujo",
+      "geoBezig": "Skaičiuojama…",
+      "voldoet": "Tenkina.",
+      "voldoetNiet": "Netenkina.",
+      "geoOordeel": "Polio reakcija {{reactie}}, UC {{uc}}."
     }
+  },
+  "bladBeeld": {
+    "ookIn": "Keičia matmenį lape „{{blad}}“; kitos dalys prisitaiko",
+    "drieD": "3D",
+    "tekening": "Brėžinys"
   },
   "vloerOpPalen": {
     "plattegrond": "Planas",
@@ -808,5 +822,11 @@
       "ongelijkePalen": "Poliai nevienodo dydžio; lapas skaičiuoja su didžiausiu.",
       "kolomMidden": "Kolona nėra polių centre; lapas ją ten pastato."
     }
+  },
+  "groep": {
+    "vervalt": "netaikoma",
+    "onderdelen": "Dalys",
+    "pad": "Vieta projekte",
+    "rekent": "skaičiuojama…"
   }
 }

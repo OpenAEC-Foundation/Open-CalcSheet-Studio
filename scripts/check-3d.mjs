@@ -18,7 +18,7 @@
  * Draaien:  node scripts/check-3d.mjs
  * Vereist een gebouwde core:  npm --prefix packages/core run build
  */
-import { parse, evaluate, render } from "../packages/core/dist/index.js";
+import { parse, evaluate, render, drieDVlakken } from "../packages/core/dist/index.js";
 
 let fouten = 0;
 const meld = (ok, wat, detail = "") => {
@@ -249,6 +249,25 @@ balk 0 0 0 2000 0 0 100 200
   meld(inIf.drieD.length === 1 && inIf.drieD[0].scene.elementen[0]?.naar[0] === 2000,
     "een #if in een blok binnen een #if van het blad kiest goed");
   meld(/binnen/.test(tekst) && !/buiten/.test(tekst) && /\bna\b/.test(tekst), "de #if van het blad blijft heel");
+}
+
+// ── Maten van invoervelden en een gedraaide doorsnede ───────────────────────
+console.log("\nMaten van invoervelden");
+{
+  const kop = '"T\nL = ?{8.0}*(m)\nα = ?{30}*(deg)\n';
+  const r = doorreken(`${kop}@3d\neenheid m\nbalk 0 0 0 {{L}} 0 0 0.1 0.4 {{-α/(1 deg)}} hout\nmaat 0 -1 0 {{L}} -1 0 L\nveld 1 0 0 α\n@end\n`, { L: "6" });
+  const [balk, maat, veld] = r.drieD[0].scene.elementen;
+  meld(maat?.soort === "maat" && maat.invoer === "L" && maat.naar[0] === 6 && maat.tekst === "L = 6 m", "een maatlijn volgt de invoer en kent zijn veld", JSON.stringify(maat));
+  meld(veld?.invoer === "α" && veld.tekst === "α = 30°" && veld.van[0] === veld.naar[0], "een los veld staat op één punt", JSON.stringify(veld));
+  meld(r.html.includes("L = 6 m</text>"), "de maat staat ook in de stilstaande projectie");
+  // Bovenkant van de doorsnede (0; 0,2) om de x-as gedraaid over −30°: y = −0,2·sin 30°, z = 0,2·cos 30°.
+  const boven = drieDVlakken(balk).flatMap((v) => v.punten).filter((q) => q[0] === 0).map((q) => q);
+  const top = boven.sort((x, y) => y[2] - x[2]).slice(0, 1)[0];
+  const [u, v] = [0.05, 0.2];
+  const hoogste = v * Math.cos(Math.PI / 6) + u * Math.sin(Math.PI / 6);
+  meld(balk.draai === -30 && Math.abs(top[2] - hoogste) < 1e-9, "een balk draait om zijn as", JSON.stringify([top, hoogste]));
+  const fout = doorreken(`${kop}@3d\nmaat 0 0 L\nmaat 0 0 0 1 0 0 bestaatniet\n@end\n`);
+  meld(fout.drieD[0].meldingen.length === 2, "een onvolledige maat of een onbekende naam geeft een melding", fout.drieD[0].meldingen.join(" | "));
 }
 
 console.log(fouten === 0 ? "\nAlle 3D-controles groen." : `\n${fouten} 3D-controle(s) gezakt.`);

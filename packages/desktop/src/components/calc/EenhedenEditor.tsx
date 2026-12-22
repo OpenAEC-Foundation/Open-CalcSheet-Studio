@@ -65,7 +65,7 @@ export default function EenhedenEditor() {
               value={r.uitdrukking}
               onChange={(e) => zetLijst(ruw.map((x, j) => (j === i ? { ...x, uitdrukking: e.target.value } : x)))}
             />
-            <button type="button" onClick={() => zetLijst(ruw.filter((_, j) => j !== i))}>
+            <button className="oa-button" type="button" onClick={() => zetLijst(ruw.filter((_, j) => j !== i))}>
               {t("gegevens.eenheden.verwijder")}
             </button>
             {fouten.has(i) && <span className="pg-eenheid-fout">{fouten.get(i)!.replace(/^Error:\s*/, "")}</span>}

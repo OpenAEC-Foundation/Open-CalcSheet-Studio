@@ -1,23 +1,23 @@
 /*
- * De schil als de app is ingesloten (InsluitSchil.tsx): dezelfde donkere kop en het grijze
- * bureau als de app (schil.css), maar zonder lint en projectpaneel. Alles uit de tokens.
+ * De schil als de app is ingesloten (InsluitSchil.tsx): dezelfde kop en hetzelfde
+ * bureau als de app, maar zonder lint en projectpaneel. Alles uit de tokens.
  */
 .ins-schil {
   display: flex;
   flex-direction: column;
   height: 100vh;
   min-height: 0;
-  background: var(--schil-bureau);
+  background: var(--oa-workspace);
   font-family: var(--oa-font-body);
 }
 
 .ins-kop {
   display: flex;
   align-items: center;
-  gap: var(--oa-space-sm, 8px);
+  gap: var(--oa-space-sm);
   padding: 6px 10px;
-  background: var(--schil-kop);
-  color: var(--schil-kop-tekst);
+  background: var(--oa-frame);
+  color: var(--oa-text);
   flex: none;
 }
 
@@ -32,7 +32,7 @@
 .ins-naam {
   margin: 0;
   font-family: var(--oa-font-heading);
-  font-size: 15px;
+  font-size: var(--oa-size-dialog-heading);
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -47,37 +47,13 @@
   flex: none;
 }
 
-.ins-knop {
-  font: inherit;
-  font-size: 13px;
-  line-height: 1;
-  padding: 6px 10px;
-  border-radius: var(--oa-radius-medium);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: transparent;
-  color: var(--schil-kop-tekst);
-  cursor: pointer;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.ins-knop:hover { background: var(--schil-kop-hover); }
-.ins-knop[aria-pressed="true"] { border-color: var(--schil-kop-accent); color: var(--schil-kop-accent); }
-.ins-knop:focus-visible { outline: 2px solid var(--oa-accent); outline-offset: 2px; }
-.ins-knop-hoofd {
-  background: var(--oa-accent);
-  border-color: var(--oa-accent);
-  color: var(--oa-text-on-accent);
-  font-weight: 600;
-}
-.ins-knop-hoofd:hover { background: var(--oa-accent-hover); }
-
 .ins-melding {
   margin: 0;
   padding: 8px 12px;
-  background: #fef2f2;
-  color: #991b1b;
-  border-bottom: 1px solid #fecaca;
-  font-size: 13px;
+  background: var(--oa-error-tint);
+  color: var(--oa-error);
+  border-bottom: 1px solid var(--oa-error-tint);
+  font-size: var(--oa-size-panel-heading);
 }
 
 .ins-lijf {
@@ -101,5 +77,4 @@
   .ins-schil { height: auto; min-height: 100vh; }
   .ins-lijf { grid-template-columns: 1fr; }
   .ins-vak { min-height: 420px; }
-  .ins-knop { padding: 6px 8px; }
 }

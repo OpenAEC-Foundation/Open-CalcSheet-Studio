@@ -254,6 +254,8 @@ export const OCSS_SCHEMAS: Record<string, IfcxSchema> = {
       module: opt(TEKST),
       bronVersie: opt(TEKST),
       ref: opt(TEKST),
+      // Het kenmerk van het blad waar dit blad onder hangt.
+      ouder: opt(TEKST),
     }),
   },
   [ATTR.rekentekst]: { value: TEKST },

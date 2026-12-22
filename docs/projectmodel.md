@@ -147,7 +147,7 @@ bestand. De opbouw staat in [ifc-export.md](ifc-export.md).
 | Antwoorden van Open FEM Studio op `@toets`-blokken, met verzoek, datum en herkomst | `ocss::blad::toetsing` | bron |
 | Beelden van het blad op naam: PNG, JPEG of SVG als data-URL met base64, titel, bron (`fem-studio`, `api` of `gebruiker`), sleutel, datum en de versie van FEM Studio ([rekentaal.md](rekentaal.md#de-beelden-van-een-blad-beeld)) | `ocss::blad::beelden` | bron |
 | Varianten: andere invoer naast die van het blad ([varianten.md](varianten.md)) | `ocss::blad::varianten` | bron |
-| Toetsregistratie (vier ogen): controleur, datum, uitkomst, opmerkingen, vrijgave met sha256 | `ocss::blad::controle` | bron |
+| Controles uit een eerdere versie van de app: controleur, datum, uitkomst, opmerkingen, vrijgave met sha256; de app toont ze niet, maar bewaart ze | `ocss::blad::controle` | bron |
 | Bestanden op schijf die het blad met `#include` invoegt: sleutel, pad en een kopie van de laatst gelezen tekst ([rekentaal.md](rekentaal.md#include-van-een-bestand-op-schijf)) | `ocss::blad::includes` | bron |
 | Uitkomsten, oordeel, unity checks | `ocss::blad::uitkomst` | afgeleid |
 | Tekeningen en 3D-beelden | `ocss::figuur` op een kind van het blad | afgeleid |
@@ -502,33 +502,6 @@ doorgerekend, nooit geopend of veranderd.
   `components/calc/VergelijkVenster.tsx`. Controle: `scripts/check-vergelijken.mjs`.
 - **Nog niet:** twee bladen binnen hetzelfde project naast elkaar zetten, of een versie uit
   de geschiedenis van ongedaan maken; vergelijken gaat altijd tegen een bestand.
-
-## Toetsregistratie (vier ogen)
-
-Elk blad met rekentekst heeft een tab **Controle**. Een tweede constructeur legt daar een
-controle vast: controleur, datum, uitkomst (*akkoord*, *akkoord met opmerkingen* of
-*afgekeurd*) en opmerkingen, en of het blad daarmee is **vrijgegeven**. Een afgekeurd blad
-wordt nooit vrijgegeven. Eerdere controles blijven staan; de laatste telt.
-
-- **De hash:** elke controle bewaart de sha256 van de rekentekst (met `\n` als regeleinde),
-  de invoer (op naam gesorteerd), de uitkomst (de UC, het oordeel en elk getal van de
-  uitwerking op 12 significante cijfers) en van die drie samen (`store/controle.ts`). De app
-  rekent het blad daarvoor door zoals de uitwerking, met de projectgegevens, de belastingen
-  van het rapport, de bladen waarnaar het verwijst en de vastgelegde antwoorden van FEM
-  Studio, altijd op de bron (de Nederlandse rekentekst): in elke taal dezelfde hash.
-- **Vergrendelen** gebeurt met die hash, niet door het blad dicht te zetten. Verandert na
-  een vrijgave de rekentekst, de invoer of de uitkomst (ook door een andere gevolgklasse in
-  de projectgegevens), dan zegt de tab Controle, het label in de tabbalk en de kop op
-  papier dat de vrijgave niet meer geldt, en wat er veranderd is. Het label in de tabbalk
-  vergelijkt alleen rekentekst en invoer (snel, bij elke toetsaanslag); de tab en de kop op
-  papier rekenen ook de uitkomst na.
-- **Op papier:** in de kop van het blad wie het controleerde, wanneer, en of de vrijgave
-  nog geldt, met de eerste 12 tekens van de hash. Alleen bij een blad met een controle.
-- **Exporteren:** de tab Controle exporteert alle controles van het project als CSV
-  (puntkomma, UTF-8 met BOM) of JSON, met per blad of de vrijgave nog geldt.
-- **In het bestand:** `ocss::blad::controle`. Een kopie van een blad (dupliceren, een
-  variant als blad) neemt de controle niet mee.
-- **Controle:** `scripts/check-controle.mjs` (ook de sha256 tegen `node:crypto`).
 
 ## Normen en nationale bijlagen
 

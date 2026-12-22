@@ -43,8 +43,8 @@ export default function FormuleVenster({ open, onSluit }: { open: boolean; onSlu
     <>
       <span className="fv-aantal">{t("formules.aantal", { count: lijst.length })}</span>
       <div className="settings-footer-right">
-        <button className="settings-btn settings-btn-secondary" onClick={onSluit}>{tc("cancel")}</button>
-        <button className="settings-btn settings-btn-primary" disabled={!gekozen} onClick={() => invoegen(gekozen)}>
+        <button className="oa-button settings-btn settings-btn-secondary" onClick={onSluit}>{tc("cancel")}</button>
+        <button className="oa-button settings-btn oa-button--primary settings-btn-primary" disabled={!gekozen} onClick={() => invoegen(gekozen)}>
           {t("formules.invoegen")}
         </button>
       </div>

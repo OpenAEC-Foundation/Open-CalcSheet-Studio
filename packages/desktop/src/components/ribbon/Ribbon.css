@@ -30,7 +30,7 @@
   position: absolute;
   border: 1px solid var(--theme-accent);
   border-bottom: none;
-  border-radius: 4px 4px 0 0;
+  border-radius: var(--oa-radius-small) var(--oa-radius-small) 0 0;
   transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1), top 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s cubic-bezier(0.4, 0, 0.2, 1), height 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
   pointer-events: none;
   z-index: 2;
@@ -55,7 +55,7 @@
   border-bottom: 1px solid transparent;
   color: var(--theme-text);
   font-weight: 500;
-  border-radius: 4px 4px 0 0;
+  border-radius: var(--oa-radius-small) var(--oa-radius-small) 0 0;
   cursor: default;
   transition: background 0.15s ease, color 0.15s ease;
   box-shadow: none;
@@ -209,7 +209,7 @@
   padding: 3px 3px 1px 3px;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 2px;
+  border-radius: var(--oa-radius-medium);
   cursor: default;
   transition: all 0.15s ease;
   min-width: 44px;
@@ -308,7 +308,7 @@
   padding: 2px 6px;
   gap: 6px;
   justify-content: flex-start;
-  border-radius: 1px;
+  border-radius: var(--oa-radius-small);
 }
 
 .ribbon-btn.small .ribbon-btn-icon {
@@ -336,7 +336,7 @@
   padding: 2px 6px;
   gap: 6px;
   justify-content: flex-start;
-  border-radius: 1px;
+  border-radius: var(--oa-radius-small);
 }
 
 .ribbon-btn.medium .ribbon-btn-icon {
@@ -369,7 +369,7 @@
   min-width: 24px;
   height: 24px;
   font-family: var(--oa-font-mono);
-  font-size: 15px;
+  font-size: var(--oa-size-dialog-heading);
   line-height: 1;
   color: var(--theme-accent);
   white-space: nowrap;
@@ -378,7 +378,7 @@
 .ribbon-btn.small .rekentaal-glyph {
   min-width: 16px;
   height: 16px;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
 }
 
 .ribbon-btn:disabled .rekentaal-glyph {
@@ -424,7 +424,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  height: var(--oa-row, 24px);
+  height: var(--oa-row);
   padding: 0 8px;
   background: transparent;
   border: none;
@@ -464,7 +464,7 @@
   border: none;
   border-radius: var(--oa-radius-small);
   color: var(--theme-text);
-  font-size: 15px;
+  font-size: var(--oa-size-dialog-heading);
   cursor: default;
 }
 

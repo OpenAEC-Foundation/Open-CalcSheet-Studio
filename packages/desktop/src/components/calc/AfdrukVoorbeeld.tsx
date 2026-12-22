@@ -681,12 +681,12 @@ export default function AfdrukVoorbeeld({ ingebed }: {
         {/* In het afdrukvoorbeeld staat de knop onder een @fembeeld-blok niet (die is alleen voor
             het scherm): hier dezelfde vraag voor het blad dat openstaat (rekenen/femBeelden.ts). */}
         {metFemBeelden && actiefBlad && (
-          <button type="button" title={t("afdruk.femBeeldenOphalenUitleg")} onClick={() => haalBeeldenOpnieuw(actiefBlad)}>
+          <button className="oa-button" type="button" title={t("afdruk.femBeeldenOphalenUitleg")} onClick={() => haalBeeldenOpnieuw(actiefBlad)}>
             {t("afdruk.femBeeldenOphalen")}
           </button>
         )}
         <button className="av-primair" onClick={() => (ingebed ? afdrukken(null, ingebed) : markeerBlad ? afdrukken(null, "rapport") : afdrukken())}>{t("afdruk.afdrukken")}</button>
-        {!ingebed && <button onClick={sluitVoorbeeld}>{t("afdruk.sluiten")}</button>}
+        {!ingebed && <button className="oa-button" onClick={sluitVoorbeeld}>{t("afdruk.sluiten")}</button>}
       </div>
 
       <div className="av-vellen" ref={schuifRef}>

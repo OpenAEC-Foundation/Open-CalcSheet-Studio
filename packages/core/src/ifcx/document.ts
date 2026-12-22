@@ -141,6 +141,8 @@ export interface IfcxGelezenBlad {
   bronVersie?: string;
   /** Het kenmerk voor verwijzingen uit andere bladen (#1.R_paal, verwijzing.ts). */
   ref?: string;
+  /** Het kenmerk van het blad waar dit blad onder hangt. */
+  ouder?: string;
   /** `aantekeningen` en `opPapier` beheert de app (store/pdfAantekeningen.ts); hier gaan ze ongezien door. */
   pdf?: { bestandsnaam: string; data: string; aantekeningen?: unknown[]; opPapier?: boolean };
   xlsx?: { bestandsnaam: string; data: string };
@@ -404,6 +406,7 @@ export function bouwProjectIfcx(invoer: IfcxProjectInvoer, opties: IfcGeneration
         ...(blad.module ? { module: blad.module } : {}),
         ...(blad.bronVersie ? { bronVersie: blad.bronVersie } : {}),
         ...(blad.ref ? { ref: blad.ref } : {}),
+        ...(blad.ouder ? { ouder: blad.ouder } : {}),
       },
     };
     if (uitkomst.norm) attributes[ATTR.omschrijving] = uitkomst.norm;
@@ -821,7 +824,7 @@ export function leesProjectIfcx(doc: IfcxBestand): IfcxGelezenProject {
 
   const exemplaren = bladKnopen.map((k): IfcxGelezenBlad => {
     const a = k.attributes!;
-    const b = a[ATTR.blad] as { id?: unknown; templateId?: unknown; bronVersie?: unknown; ref?: unknown };
+    const b = a[ATTR.blad] as { id?: unknown; templateId?: unknown; bronVersie?: unknown; ref?: unknown; ouder?: unknown };
     const pdf = a[ATTR.pdf] as { bestandsnaam?: unknown; data?: unknown; aantekeningen?: unknown; opPapier?: unknown } | undefined;
     const xlsx = a[ATTR.xlsx] as { bestandsnaam?: unknown; data?: unknown } | undefined;
     const md = a[ATTR.markdown] as { bestandsnaam?: unknown; tekst?: unknown; beelden?: unknown; koppenUit?: unknown; koppeling?: unknown } | undefined;
@@ -841,6 +844,7 @@ export function leesProjectIfcx(doc: IfcxBestand): IfcxGelezenProject {
     if (typeof b.bronVersie === 'string') blad.bronVersie = b.bronVersie;
     if (Array.isArray(a[ATTR.aanzichten])) blad.aanzichten = (a[ATTR.aanzichten] as unknown[]).filter((x): x is string => typeof x === 'string');
     if (typeof b.ref === 'string' && /^[A-Za-z0-9_]+$/.test(b.ref)) blad.ref = b.ref;
+    if (typeof b.ouder === 'string' && /^[A-Za-z0-9_]+$/.test(b.ouder)) blad.ouder = b.ouder;
     if (pdf && typeof pdf.data === 'string') {
       blad.pdf = {
         bestandsnaam: tekstVan(pdf.bestandsnaam),

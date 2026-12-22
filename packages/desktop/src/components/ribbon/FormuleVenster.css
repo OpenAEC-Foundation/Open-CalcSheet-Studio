@@ -160,7 +160,7 @@
 }
 
 .fb-i {
-  font-size: 8px;
+  font-size: var(--oa-size-label);
 }
 
 .fv-kop {

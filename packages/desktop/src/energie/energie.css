@@ -104,7 +104,7 @@
   min-height: 0;
   background: var(--theme-bg);
   color: var(--theme-text);
-  font-size: 12px;
+  font-size: var(--oa-size-body);
 }
 .energie-blad *, .energie-blad *::before, .energie-blad *::after { box-sizing: border-box; }
 .energie-blad h1, .energie-blad h2, .energie-blad h3, .energie-blad h4, .energie-blad p { margin: 0; }
@@ -122,7 +122,7 @@
   border-bottom: 1px solid var(--theme-border);
   background: var(--theme-bg-lighter);
 }
-.energie-kop h2 { font-size: 14px; font-weight: 600; }
+.energie-kop h2 { font-size: var(--oa-size-panel-heading); font-weight: 600; }
 .energie-kop .energie-sub { color: var(--theme-text-secondary); }
 .energie-kop .energie-ruimte { flex: 1; }
 .energie-melding {
@@ -156,7 +156,7 @@
 .energie-blad .dialog-overlay {
   position: fixed;
   inset: 0;
-  background: var(--theme-dialog-overlay, rgba(0, 0, 0, 0.45));
+  background: var(--theme-dialog-overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -169,16 +169,16 @@
   100% { transform: scale(1); }
 }
 .energie-blad .dialog {
-  background: var(--theme-dialog-content-bg, var(--theme-content-bg));
-  color: var(--theme-dialog-content-text, var(--theme-text));
-  border: 1px solid var(--theme-dialog-border, var(--theme-border));
-  border-radius: 6px;
+  background: var(--theme-dialog-content-bg);
+  color: var(--theme-dialog-content-text);
+  border: 1px solid var(--theme-dialog-border);
+  border-radius: var(--oa-radius-medium);
   display: flex;
   flex-direction: column;
   min-width: 400px;
   max-width: 640px;
   max-height: 80vh;
-  box-shadow: var(--theme-dialog-shadow, 0 10px 15px -3px rgba(0, 0, 0, 0.2));
+  box-shadow: var(--oa-shadow-dialog);
 }
 .energie-blad .dialog.energie-dialoog-breed { max-width: 860px; }
 .energie-blad .dialog-header {
@@ -186,54 +186,51 @@
   justify-content: space-between;
   align-items: center;
   padding-inline-start: 12px;
-  border-bottom: 1px solid var(--theme-dialog-section-border, var(--theme-border));
-  background: var(--theme-dialog-header-bg, var(--theme-bg-lighter));
-  color: var(--theme-dialog-header-text, var(--theme-text));
+  border-bottom: 1px solid var(--theme-dialog-section-border);
+  background: var(--theme-dialog-header-bg);
+  color: var(--theme-dialog-header-text);
   height: 32px;
   flex-shrink: 0;
-  border-radius: 6px 6px 0 0;
+  border-radius: var(--oa-radius-medium) var(--oa-radius-medium) 0 0;
   cursor: move;
 }
-.energie-blad .dialog-header-title { font-size: 12px; font-weight: 600; }
+.energie-blad .dialog-header-title { font-size: var(--oa-size-body); font-weight: 600; }
 .energie-blad .dialog-close-btn {
   background: none;
   border: none;
-  font-size: 15px;
+  font-size: var(--oa-size-dialog-heading);
   color: inherit;
   cursor: pointer;
   width: 32px;
   height: 100%;
-  border-radius: 0 6px 0 0;
+  border-radius: 0 var(--oa-radius-medium) 0 0;
 }
 .energie-blad .dialog-close-btn:hover { background: var(--theme-danger-color); color: #fff; }
 .energie-blad .dialog-body { padding: 16px; flex: 1; overflow-y: auto; }
-.energie-blad .dialog-title { font-size: 13px; font-weight: 600; margin-bottom: 16px; }
+.energie-blad .dialog-title { font-size: var(--oa-size-panel-heading); font-weight: 600; margin-bottom: 16px; }
 .energie-blad .dialog-field { margin-bottom: 12px; }
 .energie-blad .dialog-field label {
   display: block;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   font-weight: 500;
-  color: var(--theme-dialog-content-secondary, var(--theme-text-secondary));
+  color: var(--theme-dialog-content-secondary);
   margin-bottom: 4px;
 }
 .energie-blad .dialog-field input,
 .energie-blad .dialog-field select,
 .energie-blad .dialog-field textarea {
   width: 100%;
-  padding: 5px 8px;
-  background: var(--theme-dialog-input-bg);
-  border: 1px solid var(--theme-dialog-input-border);
-  border-radius: 3px;
-  color: var(--theme-dialog-input-text);
-  font: inherit;
-  outline: none;
+  
+  
+  
+  
+  
+  
+  
 }
 .energie-blad .dialog-field input[type="checkbox"] { width: auto; }
-.energie-blad .dialog-field input:focus,
-.energie-blad .dialog-field select:focus,
-.energie-blad .dialog-field textarea:focus { border-color: var(--theme-focus-color, var(--theme-accent)); }
 .energie-blad .dialog-field .field-error { border-color: var(--theme-danger-color) !important; }
-.energie-blad .dialog-field-hint { display: block; font-size: 10px; color: var(--theme-text-secondary); margin-top: 3px; }
+.energie-blad .dialog-field-hint { display: block; font-size: var(--oa-size-label); color: var(--theme-text-secondary); margin-top: 3px; }
 .energie-blad .field-error-text { display: block; font-size: 10px; color: var(--theme-danger-color); margin-top: 2px; }
 .energie-blad .dialog-footer {
   display: flex;
@@ -241,34 +238,12 @@
   align-items: center;
   gap: 8px;
   padding: 10px 16px;
-  border-top: 1px solid var(--theme-dialog-section-border, var(--theme-border));
-  background: var(--theme-dialog-bg, var(--theme-bg-lighter));
+  border-top: 1px solid var(--theme-dialog-section-border);
+  background: var(--theme-dialog-bg);
   flex-shrink: 0;
-  border-radius: 0 0 6px 6px;
+  border-radius: 0 0 var(--oa-radius-medium) var(--oa-radius-medium);
 }
 .energie-blad .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
-
-/* ── Knoppen ── */
-.energie-blad .btn {
-  padding: 5px 16px;
-  border: 1px solid var(--theme-border);
-  border-radius: 3px;
-  font: inherit;
-  cursor: pointer;
-  min-width: 75px;
-  background: var(--theme-btn-secondary-bg, var(--theme-surface));
-  color: var(--theme-btn-secondary-text, var(--theme-text));
-}
-.energie-blad .btn:hover { background: var(--theme-btn-secondary-hover-bg, var(--theme-hover)); }
-.energie-blad .btn:disabled { opacity: 0.5; cursor: default; }
-.energie-blad .btn-primary {
-  background: var(--theme-btn-primary-bg, var(--theme-accent));
-  border-color: var(--theme-btn-primary-border, var(--theme-accent));
-  color: var(--theme-btn-primary-text, #fff);
-}
-.energie-blad .btn-primary:hover { background: var(--theme-btn-primary-hover-bg, var(--theme-accent-hover)); }
-.energie-blad .btn-danger { background: var(--theme-danger-color); border-color: var(--theme-danger-color); color: #fff; }
-.energie-blad .btn-sm { padding: 3px 10px; min-width: 0; }
 
 /* ── Zones uit de oppervlakteberekening ── */
 .energie-zones-tabel { width: 100%; border-collapse: collapse; margin: 8px 0; }

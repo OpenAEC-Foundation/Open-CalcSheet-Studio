@@ -51,22 +51,22 @@ export const kopplaatMoment = `"Kopplaatverbinding ligger-kolom — momentverbin
   <text x="20" y="122" text-anchor="middle" style="fill:#334155">3</text>
   <path d="M61 16H110M72 34H110M61 52H110M72 84H110M72 118H110M61 196H86M61 220H86" style="stroke:#cbd5e1; stroke-width:0.7"/>
   <path d="M82 16V34M79 16h6M79 34h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="86" y="29" style="fill:#b45309">e<tspan dy="3" font-size="8">x</tspan></text>
+  <text data-invoer="e_x" x="86" y="29" style="fill:#b45309">e<tspan dy="3" font-size="8">x</tspan></text>
   <path d="M106 34V52M103 34h6M103 52h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="110" y="47" style="fill:#b45309">x<tspan dy="3" font-size="8">1</tspan></text>
+  <text data-invoer="x_1" x="110" y="47" style="fill:#b45309">x<tspan dy="3" font-size="8">1</tspan></text>
   <path d="M82 52V84M79 52h6M79 84h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="86" y="72" style="fill:#b45309">x<tspan dy="3" font-size="8">2</tspan></text>
+  <text data-invoer="x_2" x="86" y="72" style="fill:#b45309">x<tspan dy="3" font-size="8">2</tspan></text>
   <path d="M106 84V118M103 84h6M103 118h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="110" y="105" style="fill:#b45309">p<tspan dy="3" font-size="8">23</tspan></text>
+  <text data-invoer="p_23" x="110" y="105" style="fill:#b45309">p<tspan dy="3" font-size="8">23</tspan></text>
   <path d="M82 196V220M79 196h6M79 220h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="86" y="212" style="fill:#b45309">u<tspan dy="3" font-size="8">o</tspan></text>
+  <text data-invoer="u_o" x="86" y="212" style="fill:#b45309">u<tspan dy="3" font-size="8">o</tspan></text>
   <path d="M232 52V196M229 52h6M229 196h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="236" y="128" style="fill:#b45309">h<tspan dy="3" font-size="8">b</tspan></text>
+  <text data-invoer="h_b" x="236" y="128" style="fill:#b45309">h<tspan dy="3" font-size="8">b</tspan></text>
   <path d="M176 100a26 26 0 1 1 0 48" style="stroke:#0f766e; stroke-width:2; fill:none"/>
   <path d="M170 94l7 6-8 5" style="stroke:#0f766e; stroke-width:2; fill:none"/>
-  <text x="182" y="128" style="fill:#0f766e">M<tspan dy="3" font-size="8">Ed</tspan></text>
+  <text data-invoer="M_Ed" x="182" y="128" style="fill:#0f766e">M<tspan dy="3" font-size="8">Ed</tspan></text>
   <path d="M152 18v24m-4-7 4 7 4-7" style="stroke:#0f766e; stroke-width:2; fill:none"/>
-  <text x="159" y="34" style="fill:#0f766e">V<tspan dy="3" font-size="8">Ed</tspan></text>
+  <text data-invoer="V_Ed" x="159" y="34" style="fill:#0f766e">V<tspan dy="3" font-size="8">Ed</tspan></text>
   <rect x="320" y="16" width="110" height="204" style="fill:#d5ece8; stroke:#5eaaa0"/>
   <rect x="335" y="52" width="80" height="8" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
   <rect x="335" y="188" width="80" height="8" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
@@ -80,11 +80,11 @@ export const kopplaatMoment = `"Kopplaatverbinding ligger-kolom — momentverbin
   <polygon points="356,172 353,177.2 347,177.2 344,172 347,166.8 353,166.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="350" cy="172" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
   <polygon points="406,172 403,177.2 397,177.2 394,172 397,166.8 403,166.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="400" cy="172" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
   <path d="M350 6H400M350 3v6M400 3v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="375" y="2" text-anchor="middle" style="fill:#b45309">w<tspan dy="3" font-size="8">b</tspan></text>
+  <text data-invoer="w_b" x="375" y="2" text-anchor="middle" style="fill:#b45309">w<tspan dy="3" font-size="8">b</tspan></text>
   <path d="M400 6H430M400 3v6M430 3v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
   <text x="415" y="2" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">p</tspan></text>
   <path d="M320 232H430M320 229v6M430 229v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="375" y="244" text-anchor="middle" style="fill:#b45309">b<tspan dy="3" font-size="8">p</tspan></text>
+  <text data-invoer="b_p" x="375" y="244" text-anchor="middle" style="fill:#b45309">b<tspan dy="3" font-size="8">p</tspan></text>
 </svg>
 @end
 #hide

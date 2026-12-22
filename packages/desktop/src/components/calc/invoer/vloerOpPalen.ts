@@ -23,7 +23,7 @@ export const VLOER_OP_PALEN = "vloer-op-palen";
 export const VLOER_VEREIST: readonly string[] = ["L_x", "L_y", "a_r", "h"];
 
 const LENGTES = ["L_x", "L_y", "a_r", "h", "d_kop", "b_k", "t_k", "b_s", "t_s"];
-const GETALLEN = ["n_v", "ponskop", "stroken"];
+const GETALLEN = ["n_v", "ponskop", "stroken", "paaltype", "paal"];
 
 /** Een invoer van het blad als getal, in de eenheid van het blad. Geen getal: NaN. */
 export interface Invoerwaarde {
@@ -50,6 +50,13 @@ export interface VloerModel {
   ar: number;
   h: number;
   dKop: number;
+  /** Een prefab betonpaal is vierkant; de andere paaltypen zijn rond. */
+  vierkant: boolean;
+  /**
+   * De maat van de paal op de plattegrond: bij een gekozen prefab paal de zijde van de
+   * schacht, anders de paalkop.
+   */
+  paalMaat: number;
   kop: boolean;
   bk: number;
   /** De dikte bij de ponskop: nooit dunner dan de vloer of een strook eronder. */
@@ -149,7 +156,11 @@ export function vloerModel(invoer: VloerInvoer): VloerModel | null {
       stroken.push({ x: x0, y: 0, b: x1 - x0, h: By });
     }
   }
-  return { n, Lx, Ly, ar, h, dKop: positief(inMm(invoer.d_kop)), kop, bk, tk, stX, stY, bs, ts, Bx, By, palen, koppen, stroken };
+  const dKop = positief(inMm(invoer.d_kop));
+  const vierkant = Math.round(invoer.paaltype?.waarde ?? 0) === 1;
+  // Op "automatisch" (0) volgt de maat pas uit de berekening: dan de paalkop.
+  const paalMaat = (vierkant && positief(invoer.paal?.waarde ?? 0)) || dKop;
+  return { n, Lx, Ly, ar, h, dKop, vierkant, paalMaat, kop, bk, tk, stX, stY, bs, ts, Bx, By, palen, koppen, stroken };
 }
 
 // ── De tekening ─────────────────────────────────────────────────────────────
@@ -223,7 +234,9 @@ export interface Plattegrond {
   vloer: Vak;
   stroken: Vak[];
   koppen: Vak[];
+  /** `r`: de straal, of bij een vierkante paal de halve zijde. */
   palen: { x: number; y: number; r: number }[];
+  vierkant: boolean;
   lijnen: Maatlijn[];
   maten: Maat[];
 }
@@ -267,7 +280,8 @@ export function tekenPlattegrond(m: VloerModel, invoer: VloerInvoer, breedte: nu
     vloer: { x: x0, y: y0, b: vb, h: vh },
     stroken: m.stroken.map(vak),
     koppen: m.koppen.map(vak),
-    palen: m.palen.map((p) => ({ x: X(p.x), y: Y(p.y), r: Math.max(1.8, (m.dKop * schaal) / 2) })),
+    palen: m.palen.map((p) => ({ x: X(p.x), y: Y(p.y), r: Math.max(1.8, (m.paalMaat * schaal) / 2) })),
+    vierkant: m.vierkant,
     lijnen,
     maten,
   };

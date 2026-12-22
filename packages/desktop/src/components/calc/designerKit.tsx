@@ -156,11 +156,15 @@ function useChip(ctx: DesignerCtx, name: string, value: number, eenheid: string 
  */
 export function Dim(props: {
   ctx: DesignerCtx; name: string; value: number; x: number; y: number;
-  step?: number; label?: string; dec?: number; title?: string; eenheid?: string;
+  step?: number; label?: ReactNode; dec?: number; title?: string; eenheid?: string;
+  /** Zet de eenheid altijd achter het getal, ook als het stelsel hem niet omrekent. */
+  metEenheid?: boolean;
+  /** Onderscheidt twee chips van hetzelfde veld in één tekening. */
+  id?: string;
 }) {
-  const { ctx, name, value, x, y, step = 10, label, dec = 0, title, eenheid } = props;
+  const { ctx, name, value, x, y, step = 10, label, dec = 0, title, eenheid, metEenheid, id = props.name } = props;
   const { t } = useTranslation("beelden");
-  const isEd = ctx.editing === name;
+  const isEd = ctx.editing === id;
   const chip = useChip(ctx, name, value, eenheid, dec, step);
   const commit = chip.commit;
   return (
@@ -175,9 +179,9 @@ export function Dim(props: {
           }} />
       ) : (
         <button className="vd-dim-num" style={{ whiteSpace: "nowrap" }}
-          title={title ?? t("kit.klikWijzig", { naam: label ?? name })}
-          onClick={() => ctx.setEditing(name)}>
-          {label ? `${label}=` : ""}{chip.getal}{chip.omgerekend && <small>{chip.eenheid}</small>}
+          title={title ?? t("kit.klikWijzig", { naam: typeof label === "string" ? label : name })}
+          onClick={() => ctx.setEditing(id)}>
+          {label ? <>{label}=</> : ""}{chip.getal}{(chip.omgerekend || metEenheid) && chip.eenheid && <small>{/^(deg|°)$/.test(chip.eenheid) ? "°" : ` ${chip.eenheid}`}</small>}
         </button>
       )}
     </div>

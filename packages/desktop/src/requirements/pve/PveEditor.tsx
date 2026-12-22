@@ -132,7 +132,7 @@ function EisTabel({ eisen, id, onChange, leeg }: { eisen: PveEis[]; id: string; 
                 <StatusKeuze status={k.status} onChange={(status) => onChange(eisen.map((x) => (x.id === k.id ? { ...x, status } : x)))} />
                 {HERKOMST_TEKST[k.herkomst] && <div className="pve-herkomst">{HERKOMST_TEKST[k.herkomst]}</div>}
               </td>
-              <td><button title="Verwijderen" onClick={() => onChange(eisen.filter((x) => x.id !== k.id))}>×</button></td>
+              <td><button className="oa-icon-button oa-icon-button--small" title="Verwijderen" onClick={() => onChange(eisen.filter((x) => x.id !== k.id))}>×</button></td>
             </tr>
           ))}
         </tbody>
@@ -350,7 +350,7 @@ export default function PveEditor({ ex }: { ex: Exemplaar }) {
                 </section>
               );
             })}
-            <button onClick={() => zet({ ...doc, eisen: [...doc.eisen, nieuweRuimteEis()] })}>Ruimtesoort toevoegen</button>
+            <button className="oa-button" onClick={() => zet({ ...doc, eisen: [...doc.eisen, nieuweRuimteEis()] })}>Ruimtesoort toevoegen</button>
           </>
         )}
 
@@ -386,7 +386,7 @@ export default function PveEditor({ ex }: { ex: Exemplaar }) {
                     {et.ruimten.map((r) => (
                       <span key={r.ruimte} className={`pve-ruimte ${r.oordeel}`} title={[r.bouwlaag, ...r.redenen].filter(Boolean).join(" · ")}>
                         {r.naam} · {r.oppervlakteM2.toLocaleString("nl-NL")} m²{r.vast ? " · gekoppeld" : ""}
-                        {r.vast && <button title="Koppeling opheffen" onClick={() => ontkoppel(r.ruimte, et.id)}>×</button>}
+                        {r.vast && <button className="oa-icon-button oa-icon-button--small" title="Koppeling opheffen" onClick={() => ontkoppel(r.ruimte, et.id)}>×</button>}
                       </span>
                     ))}
                   </div>
@@ -423,7 +423,7 @@ export default function PveEditor({ ex }: { ex: Exemplaar }) {
         {!leeg && tab === "algemeen" && (
           <>
             <EisTabel id={`${ex.id}-algemeen`} eisen={doc.algemeen} leeg="Nog geen algemene eisen." onChange={(algemeen) => zet({ ...doc, algemeen })} />
-            <p><button onClick={() => zet({ ...doc, algemeen: [...doc.algemeen, nieuweEis()] })}>Algemene eis toevoegen</button></p>
+            <p><button className="oa-button" onClick={() => zet({ ...doc, algemeen: [...doc.algemeen, nieuweEis()] })}>Algemene eis toevoegen</button></p>
           </>
         )}
       </div>

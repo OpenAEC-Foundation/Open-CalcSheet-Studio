@@ -3,7 +3,7 @@
 }
 
 .monthly-breakdown-chart h3 {
-  font-size: 16px;
+  font-size: var(--oa-size-dialog-heading);
   font-weight: 600;
   color: var(--theme-text);
   margin-bottom: 12px;
@@ -53,7 +53,7 @@
 .monthly-chart-stack-bar.cooling { background: #3b82f6; }
 
 .monthly-chart-month-label {
-  font-size: 10px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-muted);
   margin-top: 4px;
   font-weight: 500;
@@ -64,7 +64,7 @@
   flex-wrap: wrap;
   gap: 8px 16px;
   margin-top: 8px;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-secondary);
 }
 
@@ -77,7 +77,7 @@
 .monthly-legend-dot {
   width: 8px;
   height: 8px;
-  border-radius: 2px;
+  border-radius: var(--oa-radius-small);
   flex-shrink: 0;
 }
 
@@ -90,7 +90,7 @@
 .monthly-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
 }
 
 .monthly-table th {
@@ -112,14 +112,14 @@
   text-align: end;
   color: var(--theme-text);
   font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
+  font-size: var(--oa-size-label);
   border-bottom: 1px solid var(--theme-border);
 }
 
 .monthly-table td:first-child {
   text-align: start;
   font-family: inherit;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-secondary);
 }
 

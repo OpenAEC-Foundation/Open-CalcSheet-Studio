@@ -115,7 +115,12 @@
       "sjabloon": "Werkmapsjabloon toepassen…"
     },
     "inhoud": "Inhoud",
-    "inhoudZonderPaginas": "De paginanummers komen erbij zodra je het afdrukvoorbeeld van het rapport opent."
+    "inhoudZonderPaginas": "De paginanummers komen erbij zodra je het afdrukvoorbeeld van het rapport opent.",
+    "groepDeels": "Hoogste UC tot nu toe {{uc}}; niet elk onderdeel is getoetst",
+    "groepOpen": "Nog niet elk onderdeel is gerekend",
+    "groepUit": "Onderdelen tonen",
+    "groepDicht": "Onderdelen verbergen",
+    "verwijderenGroep": "“{{naam}}” met {{aantal}} onderdelen verwijderen?"
   },
   "catalogus": {
     "groepen": {
@@ -223,7 +228,10 @@
       "filter": "Toon alleen de modules volgens {{norm}}",
       "wis": "Toon weer alle modules",
       "uitleg": "Normen die deze module gebruikt"
-    }
+    },
+    "vanSchijf": "Module van schijf…",
+    "vanSchijfUitleg": "Een modulebestand (.ocsmodule) toevoegen aan je modules en aan dit project",
+    "vanSchijfFout": "Dit modulebestand klopt niet: {{fout}}"
   },
   "normen": {
     "terug": "← Normbestanden",
@@ -1684,54 +1692,6 @@
     "ontkoppelUitleg": "De koppeling met de bron verbreken. De tekst blijft staan en is daarna gewoon te bewerken.",
     "ontkoppelVraag": "De koppeling van \"{{naam}}\" verbreken? Het blad werkt dan niet meer vanzelf bij."
   },
-  "controle": {
-    "tab": "Controle",
-    "titel": "Controle van dit blad (vier ogen)",
-    "uitleg": "Een tweede constructeur legt vast wie het blad controleerde, wanneer, met welke uitkomst en welke opmerkingen. Elke controle bewaart een SHA-256-hash van de rekentekst, de invoer en de uitkomst. Verandert het blad na de vrijgave, dan geldt de vrijgave niet meer.",
-    "standGeen": "Nog niet gecontroleerd.",
-    "standVrijgegeven": "Vrijgegeven door {{naam}} op {{datum}}; het blad is sindsdien niet veranderd (hash {{hash}}).",
-    "standVervallen": "Vrijgegeven door {{naam}} op {{datum}}, maar de vrijgave geldt niet meer: sindsdien veranderd: {{delen}}.",
-    "standGecontroleerd": "Gecontroleerd door {{naam}} op {{datum}}: {{uitkomst}}; niet vrijgegeven.",
-    "standGecontroleerdGewijzigd": "Gecontroleerd door {{naam}} op {{datum}}: {{uitkomst}}; niet vrijgegeven, en sindsdien veranderd: {{delen}}.",
-    "deel": {
-      "rekentekst": "rekentekst",
-      "invoer": "invoer",
-      "uitkomst": "uitkomst"
-    },
-    "hashNu": "Hash van het blad zoals het nu is: {{hash}}",
-    "rekentNiet": "Het blad rekent nu niet door, dus er valt niets vast te leggen.",
-    "nieuw": "Controle vastleggen",
-    "controleur": "Controleur",
-    "datum": "Datum",
-    "uitkomst": "Uitkomst",
-    "uitkomsten": {
-      "akkoord": "akkoord",
-      "opmerkingen": "akkoord met opmerkingen",
-      "afgekeurd": "afgekeurd"
-    },
-    "opmerkingen": "Opmerkingen",
-    "vrijgeven": "Blad vrijgeven (legt de stand van nu vast met zijn hash)",
-    "vastleggen": "Vastleggen",
-    "vastgelegd": "Controle vastgelegd.",
-    "eerder": "Eerdere controles",
-    "geenEerder": "Voor dit blad is nog geen controle vastgelegd.",
-    "vrijgave": "Vrijgegeven",
-    "hash": "Hash",
-    "ja": "ja",
-    "nee": "nee",
-    "zelfde": "= nu",
-    "zelfdeUitleg": "Deze controle gaat over het blad zoals het nu is",
-    "exporteren": "Exporteren",
-    "exportUitleg": "Alle controles van alle bladen in dit project, met per blad of de vrijgave nog geldt.",
-    "exportCsv": "Exporteren als CSV",
-    "exportJson": "Exporteren als JSON",
-    "exportTitel": "Controles exporteren",
-    "geexporteerd": "Geëxporteerd.",
-    "labelVrijgegeven": "Vrijgegeven",
-    "labelVervallen": "Vrijgave vervallen",
-    "labelGecontroleerd": "Gecontroleerd",
-    "labelUitleg": "Controle van dit blad: zie de tab Controle"
-  },
   "bron": {
     "venster": "Bron: {{naam}}",
     "vorige": "Vorige",
@@ -1822,7 +1782,7 @@
     "geenModel": "De uitkomsten van het model {{model}} zijn niet vastgelegd; reken het model eerst."
   },
   "kostenVenster": {
-    "titel": "Kosten",
+    "titel": "Kostenrecept",
     "geenBlok": "Het blok {{symbool}} staat niet meer in dit blad.",
     "naam": "Naam",
     "uitleg": "Elke post is een hoeveelheid maal een prijs. De hoeveelheid is een formule met de namen van het blad: kies met ƒ een invoerveld of een uitkomst, of typ zelf een formule zoals h*1 m^2. Het blad rekent direct mee.",
@@ -1863,7 +1823,7 @@
     "geenRecepten": "Geen recepten",
     "receptWeg": "Een bewaard recept verwijderen",
     "totaal": "Totaal",
-    "klaar": "Klaar"
+    "klaar": "Sluiten"
   },
   "optimalisatie": {
     "titel": "Optimalisatie · {{blad}}",

@@ -80,22 +80,6 @@
   color: var(--theme-text-secondary);
 }
 
-.rt-naam input {
-  height: 28px;
-  padding: 0 10px;
-  border: 1px solid var(--theme-border);
-  border-radius: var(--oa-radius-small);
-  background: var(--oa-field);
-  color: var(--theme-text);
-  font: inherit;
-  font-size: var(--oa-size-body);
-}
-
-.rt-naam input:focus {
-  outline: none;
-  border-color: var(--oa-focus);
-}
-
 /* In Blad toevoegen: de tegels van een template hebben geen beeld. */
 .mk-tegel.rt-tegel .mk-onder {
   margin-top: auto;
@@ -108,7 +92,7 @@
   border: 1px solid var(--theme-border);
   border-left: 3px solid var(--theme-accent);
   border-radius: var(--oa-radius-small);
-  font-size: 12px;
+  font-size: var(--oa-size-body);
 }
 
 .rt-keus p {
@@ -124,8 +108,8 @@
   margin-left: 6px;
   padding: 0 5px;
   border: 1px solid var(--theme-border);
-  border-radius: 8px;
-  font-size: 10px;
+  border-radius: var(--oa-radius-large);
+  font-size: var(--oa-size-label);
   line-height: 15px;
   white-space: nowrap;
 }
@@ -140,16 +124,7 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 6px;
-  font-size: 12px;
-}
-
-.mk-land select {
-  padding: 3px 6px;
-  border: 1px solid var(--theme-dialog-input-border);
-  background: var(--theme-dialog-content-bg);
-  color: var(--theme-dialog-content-text);
-  font: inherit;
-  border-radius: 2px;
+  font-size: var(--oa-size-body);
 }
 
 .mk-als-rapport {
@@ -181,4 +156,3 @@
 }
 
 .rt-zonder { display: flex; gap: 8px; margin: 4px 0 10px; }
-.rt-zonder button { font: inherit; font-size: 12px; padding: 4px 12px; border: 1px solid var(--oa-border); border-radius: 4px; background: var(--oa-raised); color: var(--oa-text); cursor: pointer; }

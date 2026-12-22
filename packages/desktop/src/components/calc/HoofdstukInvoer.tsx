@@ -104,7 +104,7 @@ function Koppelen({ anker }: { anker: string }) {
   return (
     <div className="rapport-melding-blok">
       <p>{t("hoofdstukBlad.kopie")}</p>
-      <button type="button" className="rapport-knop rapport-knop-primair" onClick={koppel}>{t("hoofdstukBlad.koppel")}</button>
+      <button type="button" className="oa-button rapport-knop oa-button--primary rapport-knop-primair" onClick={koppel}>{t("hoofdstukBlad.koppel")}</button>
     </div>
   );
 }

@@ -124,7 +124,7 @@ body,
   background: transparent;
   color: var(--theme-accent-tint);
   cursor: default;
-  border-radius: 3px;
+  border-radius: var(--oa-radius-medium);
   padding: 0;
   opacity: 0.7;
 }
@@ -282,7 +282,7 @@ body,
   background: transparent;
   color: var(--theme-accent-tint);
   cursor: default;
-  border-radius: 3px;
+  border-radius: var(--oa-radius-medium);
   padding: 0;
   opacity: 0.7;
 }
@@ -379,7 +379,7 @@ body,
   gap: 5px;
   background: color-mix(in srgb, var(--theme-accent-text) 10%, transparent);
   border: 1px solid color-mix(in srgb, var(--theme-accent-text) 35%, transparent);
-  border-radius: 4px;
+  border-radius: var(--oa-radius-medium);
   color: var(--theme-accent-text);
   padding: 3px 10px;
   cursor: pointer;
@@ -451,14 +451,14 @@ button, input, select, textarea {
 
 .werkruimte-leeg h2 {
   margin: 0 0 8px;
-  font-size: 16px;
+  font-size: var(--oa-size-dialog-heading);
   font-weight: 600;
   color: var(--theme-text);
 }
 
 .werkruimte-leeg p {
   margin: 0;
-  font-size: 12.5px;
+  font-size: var(--oa-size-body);
   line-height: 1.6;
 }
 
@@ -592,11 +592,11 @@ button, input, select, textarea {
 }
 
 .werkruimte-leeg-keuzes { display: flex; gap: 12px; margin-top: 18px; text-align: left; }
-.werkruimte-leeg-keuzes button { flex: 1; display: grid; gap: 4px; padding: 12px 14px; font: inherit; border: 1px solid var(--theme-border); border-radius: 6px; background: var(--theme-bg); color: var(--theme-text); cursor: pointer; }
+.werkruimte-leeg-keuzes button { flex: 1; display: grid; gap: 4px;        }
 .werkruimte-leeg-keuzes button:hover { border-color: var(--theme-accent); }
 .werkruimte-leeg-keuzes button.primair { border-color: var(--theme-accent); background: color-mix(in srgb, var(--theme-accent) 10%, transparent); }
-.werkruimte-leeg-keuzes b { font-size: 13px; }
-.werkruimte-leeg-keuzes span { font-size: 12px; color: var(--theme-text-secondary); line-height: 1.35; }
+.werkruimte-leeg-keuzes b { font-size: var(--oa-size-panel-heading); }
+.werkruimte-leeg-keuzes span { font-size: var(--oa-size-body); color: var(--theme-text-secondary); line-height: 1.35; }
 
 /* Bij een document staat de code rechts: je hebt hem zelden nodig. */
 .split-tab-rechts { margin-left: auto; }

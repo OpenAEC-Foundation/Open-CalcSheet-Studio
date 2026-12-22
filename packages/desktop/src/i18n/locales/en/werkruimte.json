@@ -115,7 +115,12 @@
       "sjabloon": "Apply workbook template…"
     },
     "inhoud": "Contents",
-    "inhoudZonderPaginas": "The page numbers appear once you open the print preview of the report."
+    "inhoudZonderPaginas": "The page numbers appear once you open the print preview of the report.",
+    "groepDeels": "Highest UC so far {{uc}}; not every part has been checked",
+    "groepOpen": "Not every part has been calculated yet",
+    "groepUit": "Show parts",
+    "groepDicht": "Hide parts",
+    "verwijderenGroep": "Delete “{{naam}}” with {{aantal}} parts?"
   },
   "catalogus": {
     "groepen": {
@@ -223,7 +228,10 @@
       "filter": "Show only the modules to {{norm}}",
       "wis": "Show all modules again",
       "uitleg": "Standards this module uses"
-    }
+    },
+    "vanSchijf": "Module from disk…",
+    "vanSchijfUitleg": "Add a module file (.ocsmodule) to your modules and to this project",
+    "vanSchijfFout": "This module file is not valid: {{fout}}"
   },
   "normen": {
     "terug": "← Standard files",
@@ -1684,54 +1692,6 @@
     "ontkoppelUitleg": "Break the link with the source. The text stays and can then be edited as usual.",
     "ontkoppelVraag": "Break the link of \"{{naam}}\"? The sheet will no longer update by itself."
   },
-  "controle": {
-    "tab": "Check",
-    "titel": "Check of this sheet (four-eyes principle)",
-    "uitleg": "A second engineer records who checked the sheet, when, the result and any remarks. Each check stores a SHA-256 hash of the calculation text, the input and the result. If the sheet changes after release, the release no longer applies.",
-    "standGeen": "Not checked yet.",
-    "standVrijgegeven": "Released by {{naam}} on {{datum}}; the sheet is unchanged since (hash {{hash}}).",
-    "standVervallen": "Released by {{naam}} on {{datum}}, but the release no longer applies: changed since then: {{delen}}.",
-    "standGecontroleerd": "Checked by {{naam}} on {{datum}}: {{uitkomst}}; not released.",
-    "standGecontroleerdGewijzigd": "Checked by {{naam}} on {{datum}}: {{uitkomst}}; not released, and changed since then: {{delen}}.",
-    "deel": {
-      "rekentekst": "calculation text",
-      "invoer": "input",
-      "uitkomst": "result"
-    },
-    "hashNu": "Hash of the sheet as it is now: {{hash}}",
-    "rekentNiet": "The sheet does not calculate now, so it cannot be recorded.",
-    "nieuw": "Record a check",
-    "controleur": "Checked by",
-    "datum": "Date",
-    "uitkomst": "Result",
-    "uitkomsten": {
-      "akkoord": "approved",
-      "opmerkingen": "approved with remarks",
-      "afgekeurd": "rejected"
-    },
-    "opmerkingen": "Remarks",
-    "vrijgeven": "Release the sheet (locks the current state with its hash)",
-    "vastleggen": "Record",
-    "vastgelegd": "Check recorded.",
-    "eerder": "Checks so far",
-    "geenEerder": "No checks recorded for this sheet.",
-    "vrijgave": "Released",
-    "hash": "Hash",
-    "ja": "yes",
-    "nee": "no",
-    "zelfde": "= now",
-    "zelfdeUitleg": "This check covers the sheet as it is now",
-    "exporteren": "Export",
-    "exportUitleg": "All checks of all sheets in this project, with whether each release still applies.",
-    "exportCsv": "Export as CSV",
-    "exportJson": "Export as JSON",
-    "exportTitel": "Export checks",
-    "geexporteerd": "Exported.",
-    "labelVrijgegeven": "Released",
-    "labelVervallen": "Release no longer applies",
-    "labelGecontroleerd": "Checked",
-    "labelUitleg": "Check of this sheet: see the Check tab"
-  },
   "bron": {
     "venster": "Source: {{naam}}",
     "vorige": "Previous",
@@ -1822,7 +1782,7 @@
     "geenModel": "The results of the model {{model}} have not been stored; calculate the model first."
   },
   "kostenVenster": {
-    "titel": "Costs",
+    "titel": "Cost recipe",
     "geenBlok": "The block {{symbool}} is no longer in this sheet.",
     "naam": "Name",
     "uitleg": "Each item is a quantity times a price. The quantity is a formula with the names of the sheet: pick an input field or a result with ƒ, or type a formula such as h*1 m^2. The sheet recalculates straight away.",
@@ -1863,7 +1823,7 @@
     "geenRecepten": "No recipes",
     "receptWeg": "Remove a saved recipe",
     "totaal": "Total",
-    "klaar": "Done"
+    "klaar": "Close"
   },
   "optimalisatie": {
     "titel": "Optimisation · {{blad}}",

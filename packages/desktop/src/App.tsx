@@ -46,7 +46,6 @@ import { laadUitAdres } from "./insluiten/laden";
 import InsluitSchil from "./insluiten/InsluitSchil";
 import { CanvasBladWeergave } from "./components/calc/CanvasBladWeergave";
 import VariantenPaneel from "./components/calc/varianten/VariantenPaneel";
-import ControlePaneel, { ControleLabel } from "./components/calc/ControlePaneel";
 import BronVenster from "./components/calc/BronVenster";
 import VergelijkVenster from "./components/calc/VergelijkVenster";
 import { isPdfBlad } from "./store/pdfBijlage";
@@ -154,8 +153,6 @@ export default function App() {
   const [canvasGekozen, setCanvasGekozen] = useState(false);
   // De tab Varianten van een rekenblad (docs/varianten.md); een ander blad opent weer in zijn gewone weergave.
   const [variantenOpen, setVariantenOpen] = useState(false);
-  // De tab Controle van een blad (toetsregistratie, store/controle.ts); net als Varianten.
-  const [controleOpen, setControleOpen] = useState(false);
 
   useEffect(() => {
     getSetting<string>("theme", "light").then((saved) => {
@@ -337,7 +334,6 @@ export default function App() {
     const blad = useProjectStore.getState().exemplaren.find((e) => e.id === activeId);
     setCanvasGekozen(!!blad && typeof blad.source === "string" && moduleVan(blad.source) !== null);
     setVariantenOpen(false);
-    setControleOpen(false);
   }, [activeId]);
   // Idem een grafblad: alleen zijn vlak.
   const graafBlad = actief !== null && isGraafBlad(actief);
@@ -389,12 +385,10 @@ export default function App() {
     setCanvasCode(true);
     setCanvasGekozen(false);
     setVariantenOpen(false);
-    setControleOpen(false);
   };
   // Varianten bij elk blad met rekentekst: een rekenblad, een module of een canvas.
   const kanVarianten = actief !== null && !pdfBlad && !spreadsheetBlad && !markdownBlad && !graafBlad && !tekenBlad && !jupyterBlad && !marimoBlad && !eisenBlad && !requirementsBlad;
   const toontVarianten = variantenOpen && kanVarianten && !printVoorbeeld;
-  const toontControle = controleOpen && kanVarianten && !printVoorbeeld && !toontVarianten;
   const aantalVarianten = actief?.varianten?.lijst.length ?? 0;
 
   // Het lint (tab Rekentaal) vraagt om de code: weg uit de IFC-weergave en het
@@ -408,16 +402,15 @@ export default function App() {
     setCanvasCode(true);
     setCanvasGekozen(false);
     setVariantenOpen(false);
-    setControleOpen(false);
   }, [codeVerzoek, sluitVoorbeeld]);
   // Een rapporttekst is een document: alleen het vel, de tekst erachter en het voorbeeld.
   const documentBlad = !!actief && typeof actief.source === "string" && moduleVan(actief.source) !== null;
   const tabBalk = actief && !toontProjectGegevens && documentBlad ? (
     <div className="split-tabs">
-      <button className={`split-tab${!printVoorbeeld && toontCanvas ? " active" : ""}`} onClick={() => { sluitVoorbeeld(); setCanvasGekozen(true); setVariantenOpen(false); setControleOpen(false); }}>{t("documentBlad.tab")}</button>
+      <button className={`split-tab${!printVoorbeeld && toontCanvas ? " active" : ""}`} onClick={() => { sluitVoorbeeld(); setCanvasGekozen(true); setVariantenOpen(false); }}>{t("documentBlad.tab")}</button>
       <button className={`split-tab${printVoorbeeld && printSelectie !== null ? " active" : ""}`} onClick={() => toonVoorbeeld([actief.id], "bladen")}>{t("algemeen.afdrukvoorbeeld")}</button>
       {exemplaren.length > 1 && <button className={`split-tab${printVoorbeeld && printSelectie === null ? " active" : ""}`} onClick={() => toonVoorbeeld(null, "bladen")}>{t("algemeen.rapportvoorbeeld")}</button>}
-      <button className={`split-tab split-tab-rechts${!printVoorbeeld && !toontCanvas && !toontVarianten && !toontControle ? " active" : ""}`} title={t("documentBlad.codeUitleg")} onClick={() => kiesWeergave("cu")}>{t("documentBlad.code")}</button>
+      <button className={`split-tab split-tab-rechts${!printVoorbeeld && !toontCanvas && !toontVarianten ? " active" : ""}`} title={t("documentBlad.codeUitleg")} onClick={() => kiesWeergave("cu")}>{t("documentBlad.code")}</button>
     </div>
   ) : actief && !toontProjectGegevens && (pdfBlad || spreadsheetBlad || markdownBlad || graafBlad || tekenBlad || jupyterBlad || marimoBlad || eisenBlad || requirementsBlad) ? (
     <div className="split-tabs">
@@ -432,33 +425,31 @@ export default function App() {
         {/* Canvas: bij een canvas-blad de eerste tab, bij elk ander rekenblad ook te kiezen. */}
         {canvasBlad && (
           <button
-            className={`split-tab${!printVoorbeeld && !toontVarianten && !toontControle && toontCanvas ? " active" : ""}`}
+            className={`split-tab${!printVoorbeeld && !toontVarianten && toontCanvas ? " active" : ""}`}
             onClick={() => {
               sluitVoorbeeld();
               setCanvasCode(false);
               setVariantenOpen(false);
-              setControleOpen(false);
             }}
           >
             {t("canvas.tab")}
           </button>
         )}
         {hasDesigner && (
-          <button className={`split-tab${!printVoorbeeld && !toontVarianten && !toontControle && !toontCanvas && mode === "cv" ? " active" : ""}`} onClick={() => kiesWeergave("cv")}>{t("weergave.codeVisueel")}</button>
+          <button className={`split-tab${!printVoorbeeld && !toontVarianten && !toontCanvas && mode === "cv" ? " active" : ""}`} onClick={() => kiesWeergave("cv")}>{t("weergave.codeVisueel")}</button>
         )}
-        <button className={`split-tab${!printVoorbeeld && !toontVarianten && !toontControle && !toontCanvas && mode === "cu" ? " active" : ""}`} onClick={() => kiesWeergave("cu")}>{t("weergave.codeUitwerking")}</button>
+        <button className={`split-tab${!printVoorbeeld && !toontVarianten && !toontCanvas && mode === "cu" ? " active" : ""}`} onClick={() => kiesWeergave("cu")}>{t("weergave.codeUitwerking")}</button>
         {hasDesigner && (
-          <button className={`split-tab${!printVoorbeeld && !toontVarianten && !toontControle && !toontCanvas && mode === "vu" ? " active" : ""}`} onClick={() => kiesWeergave("vu")}>{t("weergave.visueelUitwerking")}</button>
+          <button className={`split-tab${!printVoorbeeld && !toontVarianten && !toontCanvas && mode === "vu" ? " active" : ""}`} onClick={() => kiesWeergave("vu")}>{t("weergave.visueelUitwerking")}</button>
         )}
         {!canvasBlad && (
           <button
-            className={`split-tab${!printVoorbeeld && !toontVarianten && !toontControle && toontCanvas ? " active" : ""}`}
+            className={`split-tab${!printVoorbeeld && !toontVarianten && toontCanvas ? " active" : ""}`}
             title={t("canvas.rekenbladUitleg")}
             onClick={() => {
               sluitVoorbeeld();
               setCanvasGekozen(true);
               setVariantenOpen(false);
-              setControleOpen(false);
             }}
           >
             {t("canvas.tab")}
@@ -468,26 +459,14 @@ export default function App() {
           className={`split-tab${toontVarianten ? " active" : ""}`}
           onClick={() => {
             sluitVoorbeeld();
-            setControleOpen(false);
             setVariantenOpen(true);
           }}
         >
           {aantalVarianten ? t("varianten.tabAantal", { count: aantalVarianten }) : t("varianten.tab")}
         </button>
-        <button
-          className={`split-tab${toontControle ? " active" : ""}`}
-          onClick={() => {
-            sluitVoorbeeld();
-            setVariantenOpen(false);
-            setControleOpen(true);
-          }}
-        >
-          {t("controle.tab")}
-        </button>
         <button className={`split-tab${printVoorbeeld && printSelectie !== null ? " active" : ""}`} onClick={() => toonVoorbeeld([actief.id], "bladen")}>{t("algemeen.afdrukvoorbeeld")}</button>
       {/* Het hele rapport: alle bladen van het project, van boven naar beneden. */}
       <button className={`split-tab${printVoorbeeld && printSelectie === null ? " active" : ""}`} onClick={() => toonVoorbeeld(null, "bladen")}>{t("algemeen.rapportvoorbeeld")}</button>
-        <ControleLabel ex={actief} />
         <BladVersieKop ex={actief} />
       </div>
       <BladVersieMelding ex={actief} />
@@ -617,13 +596,6 @@ export default function App() {
                 </button>
               </div>
             </div>
-          ) : toontControle && actief ? (
-            <>
-              {tabBalk}
-              <div style={{ flex: 1, minHeight: 0 }}>
-                <ControlePaneel key={actief.id} ex={actief} />
-              </div>
-            </>
           ) : toontVarianten && actief ? (
             <>
               {tabBalk}

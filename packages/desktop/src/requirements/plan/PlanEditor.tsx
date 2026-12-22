@@ -277,7 +277,7 @@ export function VraagRij({ vraag, titel, onAntwoord }: { vraag: Vraag; titel?: s
       ) : (
         <form onSubmit={(e) => { e.preventDefault(); onAntwoord(w); setW(""); }}>
           <input value={w} type={vraag.soort === "getal" ? "number" : vraag.soort === "datum" ? "date" : "text"} step="any" onChange={(e) => setW(e.target.value)} />
-          <button type="submit" disabled={!w.trim()}>Opslaan</button>
+          <button className="oa-button" type="submit" disabled={!w.trim()}>Opslaan</button>
         </form>
       )}
     </div>
@@ -366,9 +366,9 @@ export function ComponentKaart({ c, tekst, objecten, elementen, onWijzig, onVerw
             </label>
           ) : null}
           <div className="plan-knoppen">
-            {!c.eigen && <button onClick={() => setBewerk(!bewerk)}>{bewerk ? "Klaar met tekst" : "Tekst aanpassen"}</button>}
-            {c.uitwerking !== undefined && !c.eigen && <button onClick={() => onWijzig({ uitwerking: undefined })}>Bibliotheektekst terugzetten</button>}
-            {onVerwijder && <button onClick={onVerwijder}>Verwijderen</button>}
+            {!c.eigen && <button className="oa-button" onClick={() => setBewerk(!bewerk)}>{bewerk ? "Klaar met tekst" : "Tekst aanpassen"}</button>}
+            {c.uitwerking !== undefined && !c.eigen && <button className="oa-button" onClick={() => onWijzig({ uitwerking: undefined })}>Bibliotheektekst terugzetten</button>}
+            {onVerwijder && <button className="oa-button" onClick={onVerwijder}>Verwijderen</button>}
           </div>
           {(passend.length > 0 || ifcPassend.length > 0) && (
             <div className="plan-koppelingen">

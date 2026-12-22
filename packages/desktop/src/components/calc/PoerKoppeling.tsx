@@ -108,7 +108,7 @@ export default function PoerKoppeling({ templateId, vorm }: { templateId: "tweep
           ? t("poerKoppeling.revisieVast", { nr: revisie.nr, datum: datum(revisie.datum) })
           : t("poerKoppeling.revisieNieuw", { nr: revisie.nr })}
         {" "}
-        <button type="button" className="settings-btn settings-btn-secondary" disabled={revisie.vastgelegd} onClick={vastleggen}>
+        <button type="button" className="oa-button settings-btn settings-btn-secondary" disabled={revisie.vastgelegd} onClick={vastleggen}>
           {t("poerKoppeling.vastleggen")}
         </button>
       </div>
@@ -129,7 +129,7 @@ export default function PoerKoppeling({ templateId, vorm }: { templateId: "tweep
       </div>
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginTop: 6 }}>
-        <button type="button" className="settings-btn settings-btn-secondary" onClick={() => invoer.current?.click()}>{t("poerKoppeling.inlezen")}</button>
+        <button type="button" className="oa-button settings-btn settings-btn-secondary" onClick={() => invoer.current?.click()}>{t("poerKoppeling.inlezen")}</button>
         <input ref={invoer} type="file" accept=".ifcx,.json,application/json" style={{ display: "none" }} onChange={(e) => void lees(e.target.files)} />
         {plan && <span>{t("poerKoppeling.gelezen", { bestand, n: plan.poeren.length })}</span>}
       </div>
@@ -147,7 +147,7 @@ export default function PoerKoppeling({ templateId, vorm }: { templateId: "tweep
                 <li key={v.naam}><b>{veldNaam(v.naam)}</b>: {v.blad || "—"} → {v.plan} <span style={{ color: "#64748b" }}>({v.inPlan ? t("poerKoppeling.inPlanVeranderd") : t("poerKoppeling.inBladVeranderd")})</span></li>
               ))}
             </ul>
-            <button type="button" className="settings-btn settings-btn-secondary" onClick={() => inDitBlad(gekoppeld)}>{t("poerKoppeling.overnemen")}</button>
+            <button type="button" className="oa-button settings-btn settings-btn-secondary" onClick={() => inDitBlad(gekoppeld)}>{t("poerKoppeling.overnemen")}</button>
           </div>
         ))}
 
@@ -159,9 +159,9 @@ export default function PoerKoppeling({ templateId, vorm }: { templateId: "tweep
                 <td style={{ padding: "2px 6px", fontWeight: 700 }}>{p.id}</td>
                 <td style={{ padding: "2px 6px" }}>{t("poerKoppeling.palen", { n: p.palen.length })}</td>
                 <td style={{ padding: "2px 6px" }}>
-                  {p.templateId === templateId && <button type="button" className="settings-btn settings-btn-secondary" onClick={() => inDitBlad(p)}>{t("poerKoppeling.inDitBlad")}</button>}
+                  {p.templateId === templateId && <button type="button" className="oa-button settings-btn settings-btn-secondary" onClick={() => inDitBlad(p)}>{t("poerKoppeling.inDitBlad")}</button>}
                   {" "}
-                  {p.templateId && <button type="button" className="settings-btn settings-btn-secondary" onClick={() => alsNieuwBlad(p)}>{t("poerKoppeling.alsNieuwBlad")}</button>}
+                  {p.templateId && <button type="button" className="oa-button settings-btn settings-btn-secondary" onClick={() => alsNieuwBlad(p)}>{t("poerKoppeling.alsNieuwBlad")}</button>}
                   {!p.templateId && <span style={{ color: "#b45309" }}>{t("poerKoppeling.geenBlad")}</span>}
                   {p.meldingen.length > 0 && <ul style={{ margin: "2px 0 0 16px", padding: 0, color: "#b45309" }}>{p.meldingen.map((m, i) => <li key={i}>{melding(m)}</li>)}</ul>}
                 </td>

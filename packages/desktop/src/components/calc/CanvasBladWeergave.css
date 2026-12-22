@@ -148,7 +148,7 @@
 
 /* Past hier niet op het vel: op papier begint hij op de volgende pagina. */
 .canvas-eenheid.over-de-vouw {
-  outline: 1px dashed var(--oa-warning, var(--oa-accent));
+  outline: 1px dashed var(--oa-warning);
 }
 
 .canvas-alleen-tekst {
@@ -257,7 +257,7 @@
 .canvas-eenheid.vast { cursor: text; }
 .canvas-slot { display: none; position: absolute; right: 0; top: -18px; z-index: 5; gap: 2px; }
 .canvas-eenheid:hover > .canvas-slot { display: flex; }
-.canvas-slot button { font: 500 10px/14px var(--font-body, sans-serif); padding: 1px 6px; border: 1px solid var(--oa-border); border-radius: 3px; background: var(--oa-raised); color: var(--oa-text); cursor: pointer; }
+.canvas-slot button { font: 500 10px/14px var(--font-body, sans-serif); padding: 1px 6px; border: 1px solid var(--oa-border); border-radius: var(--oa-radius-medium); background: var(--oa-raised); color: var(--oa-text); cursor: pointer; }
 .canvas-eenheid:not(.vast) { outline-color: var(--oa-border-subtle); }
 
 /* Een rapporttekst is een document: een blank vel, en de cursor van tekst. */

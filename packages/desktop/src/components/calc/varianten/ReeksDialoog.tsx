@@ -62,8 +62,8 @@ export default function ReeksDialoog({ vs, velden, onKlaar, onSluit }: {
       width={440}
       footer={
         <>
-          <button className="var-knop hoofd" disabled={reeks.waarden.length === 0} onClick={maak}>{t("varianten.reeksMaak", { count: reeks.waarden.length })}</button>
-          <button className="var-knop" onClick={onSluit}>{t("varianten.annuleren")}</button>
+          <button className="oa-button oa-button--primary var-knop hoofd" disabled={reeks.waarden.length === 0} onClick={maak}>{t("varianten.reeksMaak", { count: reeks.waarden.length })}</button>
+          <button className="oa-button var-knop" onClick={onSluit}>{t("varianten.annuleren")}</button>
         </>
       }
     >

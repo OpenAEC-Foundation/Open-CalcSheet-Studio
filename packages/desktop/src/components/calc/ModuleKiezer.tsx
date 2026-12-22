@@ -480,6 +480,18 @@ function NotebookGroep({ zoek, gekozen, onKies, onVoegToe }: {
   );
 }
 
+/** De tekst van een modulebestand dat de gebruiker kiest; null als hij annuleert. */
+function kiesModuleBestand(): Promise<string | null> {
+  return new Promise((klaar) => {
+    const invoer = document.createElement("input");
+    invoer.type = "file";
+    invoer.accept = ".ocsmodule,.json";
+    invoer.onchange = () => { const f = invoer.files?.[0]; if (f) void f.text().then(klaar); else klaar(null); };
+    invoer.oncancel = () => klaar(null);
+    invoer.click();
+  });
+}
+
 export default function ModuleKiezer() {
   const open = useModuleKiezer((s) => s.open);
   const sluiten = useModuleKiezer((s) => s.sluiten);
@@ -558,6 +570,15 @@ export default function ModuleKiezer() {
     setGekozen(null);
     setZoek("");
   };
+  const vanSchijf = async () => {
+    const tekst = await kiesModuleBestand();
+    if (tekst === null) return;
+    const uit = useModuleBibliotheek.getState().installeerBestand(tekst);
+    if ("fout" in uit) { alert(tw("kiezer.vanSchijfFout", { fout: uit.fout })); return; }
+    voegToe(uit.id);
+    setGekozen(null);
+    setZoek("");
+  };
   const afbreken = () => {
     setGekozen(null);
     setZoek("");
@@ -573,15 +594,18 @@ export default function ModuleKiezer() {
   const footer = (
     <>
       {kiest && tab !== "rapporten" && <Legenda />}
+      {tab === "modules" && (
+        <button className="mk-bron" title={tw("kiezer.vanSchijfUitleg")} onClick={() => void vanSchijf()}>{tw("kiezer.vanSchijf")}</button>
+      )}
       {tab === "online" && (
         <button className="mk-bron mk-bijdragen" onClick={() => void openNormBron(`${BIBLIOTHEEK_REPO}/blob/main/CONTRIBUTING.md`)}>
           {tw("kiezer.online.bijdragen")}
         </button>
       )}
-      <button className="settings-btn settings-btn-secondary" onClick={afbreken}>{tw(kiest ? "common:cancel" : "common:close")}</button>
+      <button className="oa-button settings-btn settings-btn-secondary" onClick={afbreken}>{tw(kiest ? "common:cancel" : "common:close")}</button>
       {kiest && (
         <button
-          className={`settings-btn ${tab === "rapporten" ? "settings-btn-secondary" : "settings-btn-primary"}`}
+          className={`oa-button settings-btn ${tab === "rapporten" ? "settings-btn-secondary" : "oa-button--primary settings-btn-primary"}`}
           disabled={!gekozen}
           onClick={() => toevoegen(gekozen)}
         >
@@ -589,7 +613,7 @@ export default function ModuleKiezer() {
         </button>
       )}
       {tab === "rapporten" && (
-        <button className="settings-btn settings-btn-primary" title={tw("kiezer.metWizardUitleg")} disabled={!gekozen} onClick={() => toevoegen(gekozen, true)}>
+        <button className="oa-button settings-btn oa-button--primary settings-btn-primary" title={tw("kiezer.metWizardUitleg")} disabled={!gekozen} onClick={() => toevoegen(gekozen, true)}>
           {tw("kiezer.metWizard")}
         </button>
       )}
@@ -740,7 +764,7 @@ function OnlineBibliotheek({ zoek }: { zoek: string }) {
             </div>
             <div className="mk-online-acties">
               {(!eigen || nieuwer) && (
-                <button className="settings-btn settings-btn-primary" disabled={bezig === m.id} onClick={() => void installeer(m)}>
+                <button className="oa-button settings-btn oa-button--primary settings-btn-primary" disabled={bezig === m.id} onClick={() => void installeer(m)}>
                   {bezig === m.id
                     ? tw("kiezer.online.bezig")
                     : eigen ? tw("kiezer.online.bijwerken", { versie: m.versie }) : tw("kiezer.online.installeren")}
@@ -748,7 +772,7 @@ function OnlineBibliotheek({ zoek }: { zoek: string }) {
               )}
               {eigen && !nieuwer && <span className="mk-online-klaar">{tw("kiezer.online.geinstalleerd", { versie: eigen.versie })}</span>}
               {eigen && (
-                <button className="settings-btn settings-btn-secondary" onClick={() => verwijder(m.id)}>
+                <button className="oa-button settings-btn settings-btn-secondary" onClick={() => verwijder(m.id)}>
                   {tw("kiezer.online.verwijderen")}
                 </button>
               )}

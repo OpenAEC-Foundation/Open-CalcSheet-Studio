@@ -148,7 +148,7 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon, 
           <h2>{t("optimalisatie.titel", { blad: ex.naam })}</h2>
           <p>{t("optimalisatie.ondertitel")}</p>
         </div>
-        <button className="opt-knop" onClick={() => bewaar(beginModel(velden, ex.waarden, uitkomstNamen, beginVelden(ex.templateId, vs?.velden ?? [])))}>↺ {t("optimalisatie.herstellen")}</button>
+        <button className="oa-button opt-knop" onClick={() => bewaar(beginModel(velden, ex.waarden, uitkomstNamen, beginVelden(ex.templateId, vs?.velden ?? [])))}>↺ {t("optimalisatie.herstellen")}</button>
       </div>
 
       <div className="opt-raster">
@@ -266,8 +266,8 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon, 
                 })}
                 {punt && (
                   <div className="opt-acties">
-                    <button className="opt-knop" onClick={() => alsVarianten([gekozen!])}>＋ {t("optimalisatie.alsVariant")}</button>
-                    <button className="opt-knop hoofd" disabled={!punt.geldig} onClick={() => setOvernemen(true)}>{t("optimalisatie.overnemen")}</button>
+                    <button className="oa-button opt-knop" onClick={() => alsVarianten([gekozen!])}>＋ {t("optimalisatie.alsVariant")}</button>
+                    <button className="oa-button oa-button--primary opt-knop hoofd" disabled={!punt.geldig} onClick={() => setOvernemen(true)}>{t("optimalisatie.overnemen")}</button>
                   </div>
                 )}
               </div>
@@ -281,8 +281,8 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon, 
                   ))}
                 </ul>
                 <div className="opt-acties">
-                  <button className="opt-knop" onClick={() => setOvernemen(false)}>{t("optimalisatie.annuleren")}</button>
-                  <button className="opt-knop hoofd" onClick={() => {
+                  <button className="oa-button opt-knop" onClick={() => setOvernemen(false)}>{t("optimalisatie.annuleren")}</button>
+                  <button className="oa-button oa-button--primary opt-knop hoofd" onClick={() => {
                     zetWaarden(ex.id, { ...ex.waarden, ...punt.waarden });
                     setOvernemen(false);
                     setMelding(t("optimalisatie.overgenomen"));
@@ -305,8 +305,8 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon, 
               <section className="opt-kaart">
                 <div className="opt-kaart-kop">
                   <h3>{t("optimalisatie.ontwerpvarianten")} <span className="opt-teller">{vast.length}</span></h3>
-                  <button className="opt-knop" onClick={() => setVast([...new Set([...vast, ...uitkomst.uitersten.filter((i): i is number => i !== undefined)])])}>{t("optimalisatie.uitersten")}</button>
-                  <button className="opt-knop" disabled={gekozen === undefined || vast.includes(gekozen)} onClick={() => gekozen !== undefined && setVast([...vast, gekozen])}>{t("optimalisatie.vastzetten")}</button>
+                  <button className="oa-button opt-knop" onClick={() => setVast([...new Set([...vast, ...uitkomst.uitersten.filter((i): i is number => i !== undefined)])])}>{t("optimalisatie.uitersten")}</button>
+                  <button className="oa-button opt-knop" disabled={gekozen === undefined || vast.includes(gekozen)} onClick={() => gekozen !== undefined && setVast([...vast, gekozen])}>{t("optimalisatie.vastzetten")}</button>
                 </div>
                 {vast.length > 0 && (
                   <div className="opt-tabel-wikkel">
@@ -317,7 +317,7 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon, 
                           {vast.map((i, k) => (
                             <th key={i} className={i === gekozen ? "gekozen" : ""}>
                               <button className="opt-link" onClick={() => setGekozen(i)}>{t("optimalisatie.variantNr", { nr: k + 1 })}</button>
-                              <button className="opt-icoonknop" title={t("optimalisatie.losmaken")} onClick={() => setVast(vast.filter((x) => x !== i))}>×</button>
+                              <button className="oa-icon-button oa-icon-button--small opt-icoonknop" title={t("optimalisatie.losmaken")} onClick={() => setVast(vast.filter((x) => x !== i))}>×</button>
                             </th>
                           ))}
                         </tr>
@@ -365,7 +365,7 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon, 
                 )}
                 <div className="opt-kaart-voet">
                   <span className="opt-uitleg">{t("optimalisatie.vergelijkUitleg")}</span>
-                  {vast.length > 0 && <button className="opt-knop" onClick={() => alsVarianten(vast)}>＋ {t("optimalisatie.allesAlsVariant")}</button>}
+                  {vast.length > 0 && <button className="oa-button opt-knop" onClick={() => alsVarianten(vast)}>＋ {t("optimalisatie.allesAlsVariant")}</button>}
                 </div>
               </section>
 
@@ -373,7 +373,7 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon, 
               <section className="opt-kaart" ref={verloopRef}>
                 <div className="opt-kaart-kop">
                   <h3>{t("optimalisatie.zoekverloop")} <small>{t(uitkomst.afgebroken ? "optimalisatie.afgebroken" : "optimalisatie.afgerond")}</small></h3>
-                  <button className="opt-knop" onClick={() => setVerloopOpen(!verloopOpen)}>{t(verloopOpen ? "optimalisatie.stappenDicht" : "optimalisatie.stappenOpen")}</button>
+                  <button className="oa-button opt-knop" onClick={() => setVerloopOpen(!verloopOpen)}>{t(verloopOpen ? "optimalisatie.stappenDicht" : "optimalisatie.stappenOpen")}</button>
                 </div>
                 {uitkomst.strategieen.map((s, si) => (
                   <div key={si} className="opt-verloop-rij">

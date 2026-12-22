@@ -188,22 +188,22 @@ export default function GewichtenVenster({ open, onSluit, onInvoegen, kanInvoege
   const voet = (
     <>
       <div className="gew-voet-links">
-        <button type="button" className="settings-btn settings-btn-secondary" title={t("knop.openenUitleg")} onClick={() => void openen()}>
+        <button type="button" className="oa-button settings-btn settings-btn-secondary" title={t("knop.openenUitleg")} onClick={() => void openen()}>
           {t("knop.openen")}
         </button>
-        <button type="button" className="settings-btn settings-btn-secondary" title={t("knop.samenvoegenUitleg")} onClick={() => void samenvoegen()}>
+        <button type="button" className="oa-button settings-btn settings-btn-secondary" title={t("knop.samenvoegenUitleg")} onClick={() => void samenvoegen()}>
           {t("knop.samenvoegen")}
         </button>
-        <button type="button" className="settings-btn settings-btn-secondary" title={t(`knop.opslaanUitleg.${keuze}`)}
+        <button type="button" className="oa-button settings-btn settings-btn-secondary" title={t(`knop.opslaanUitleg.${keuze}`)}
           disabled={meegeleverd === null || (keuze === "eigen" && !eigen)} onClick={() => void opslaan()}>
           {t("knop.opslaan")}
         </button>
-        <button type="button" className="settings-btn settings-btn-secondary" aria-expanded={formulier} onClick={() => setFormulier((f) => !f)}>
+        <button type="button" className="oa-button settings-btn settings-btn-secondary" aria-expanded={formulier} onClick={() => setFormulier((f) => !f)}>
           {t("knop.regelToevoegen")}
         </button>
       </div>
       <div className="settings-footer-right">
-        <button type="button" className="settings-btn settings-btn-primary" onClick={onSluit}>{t("sluiten")}</button>
+        <button type="button" className="oa-button settings-btn oa-button--primary settings-btn-primary" onClick={onSluit}>{t("sluiten")}</button>
       </div>
     </>
   );
@@ -278,7 +278,7 @@ export default function GewichtenVenster({ open, onSluit, onInvoegen, kanInvoege
                   actie={
                     <>
                       {onInvoegen && (
-                        <button type="button" className="settings-btn settings-btn-secondary gew-invoegen"
+                        <button type="button" className="oa-button settings-btn settings-btn-secondary gew-invoegen"
                           disabled={kanInvoegen ? !kanInvoegen(r) : false}
                           title={kanInvoegen && !kanInvoegen(r) ? t("nietInvoegbaar") : t("invoegenUitleg")}
                           onClick={() => {
@@ -304,7 +304,7 @@ export default function GewichtenVenster({ open, onSluit, onInvoegen, kanInvoege
           </tbody>
         </table>
         {gevonden.length > limiet && (
-          <button type="button" className="settings-btn settings-btn-secondary gew-meer" onClick={() => setLimiet((l) => l + STAP)}>
+          <button type="button" className="oa-button settings-btn settings-btn-secondary gew-meer" onClick={() => setLimiet((l) => l + STAP)}>
             {t("meerTonen", { rest: gevonden.length - limiet })}
           </button>
         )}

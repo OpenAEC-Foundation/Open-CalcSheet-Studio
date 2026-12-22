@@ -99,8 +99,8 @@ function EigenBeheer({ tpl, onWeg, onMelding }: { tpl: RapportTemplate; onWeg: (
             }
           }} />
       </label>
-      <button type="button" className="settings-btn settings-btn-secondary" title={t("exporterenUitleg")} onClick={() => void exporteren()}>{t("exporteren")}</button>
-      <button type="button" className="settings-btn settings-btn-secondary" onClick={() => {
+      <button type="button" className="oa-button settings-btn settings-btn-secondary" title={t("exporterenUitleg")} onClick={() => void exporteren()}>{t("exporteren")}</button>
+      <button type="button" className="oa-button settings-btn settings-btn-secondary" onClick={() => {
         if (!confirm(t("verwijderVraag", { naam }))) return;
         useEigenTemplates.getState().verwijder(tpl.id);
         onWeg();
@@ -131,7 +131,7 @@ function EigenActies({ onMelding, onBewaard }: { onMelding: (m: Melding) => void
   };
   return (
     <div className="rt-eigen-acties">
-      <button type="button" className="settings-btn settings-btn-secondary" disabled={!kanBewaren} title={t("bewaarRapportUitleg")}
+      <button type="button" className="oa-button settings-btn settings-btn-secondary" disabled={!kanBewaren} title={t("bewaarRapportUitleg")}
         onClick={() => {
           onMelding(null);
           const nieuw = bewaarRapportAlsTemplate(useProjectStore.getState().projectNaam || t("titel"));
@@ -141,7 +141,7 @@ function EigenActies({ onMelding, onBewaard }: { onMelding: (m: Melding) => void
             onMelding({ fout: false, tekst: t("bewaard") });
           }
         }}>{t("bewaarRapport")}</button>
-      <button type="button" className="settings-btn settings-btn-secondary" title={t("importerenUitleg")} onClick={() => void importeren()}>{t("importeren")}</button>
+      <button type="button" className="oa-button settings-btn settings-btn-secondary" title={t("importerenUitleg")} onClick={() => void importeren()}>{t("importeren")}</button>
     </div>
   );
 }
@@ -171,8 +171,8 @@ export default function TemplateKiezer({ zoek, land = null, gekozen, onKies, onV
       <p className="mk-norm-uitleg">{t("kiezer.uitleg")}</p>
       {/* Een rapport zonder template: leeg, of de hoofdstukken van het open rapport als bladen. */}
       <p className="rt-zonder">
-        <button type="button" title={tw("rapporten.toevoegenUitleg")} onClick={() => { const s = useProjectStore.getState(); s.voegRapportToe(tw("rapporten.naamloos", { nr: s.rapporten.length + 1 })); sluit(); }}>{tw("rapporten.toevoegen")}</button>
-        <button type="button" title={tr("alsBladen.uitleg")} onClick={() => { useHoofdstukMaken.getState().maak([]); sluit(); }}>{tr("alsBladen.knop")}</button>
+        <button className="oa-button" type="button" title={tw("rapporten.toevoegenUitleg")} onClick={() => { const s = useProjectStore.getState(); s.voegRapportToe(tw("rapporten.naamloos", { nr: s.rapporten.length + 1 })); sluit(); }}>{tw("rapporten.toevoegen")}</button>
+        <button className="oa-button" type="button" title={tr("alsBladen.uitleg")} onClick={() => { useHoofdstukMaken.getState().maak([]); sluit(); }}>{tr("alsBladen.knop")}</button>
       </p>
       {/* Het gekozen rapport: wat het is en welke bladen het in het project zet. */}
       {keus && (

@@ -219,6 +219,7 @@ function eigenDocument(payload: ProjectPayload, bladen: IfcCalcSheet[] | null): 
       waarden: ex.waarden,
       bronVersie: ex.bronVersie,
       ref: ex.ref,
+      ...(ex.ouder ? { ouder: ex.ouder } : {}),
       elementen: ex.elementen,
       ...(ex.aanzichten?.length ? { aanzichten: ex.aanzichten } : {}),
       pdf: ex.pdf,
@@ -450,6 +451,7 @@ export function normaliseerExemplaar(x: unknown, naam: string): Exemplaar | null
   if (bronVersie) ex.bronVersie = bronVersie;
   // Het kenmerk voor verwijzingen (#1.R_paal); ontbreekt het, dan geeft de store een nummer.
   if (typeof e.ref === 'string' && /^[A-Za-z0-9_]+$/.test(e.ref)) ex.ref = e.ref;
+  if (typeof e.ouder === 'string' && /^[A-Za-z0-9_]+$/.test(e.ouder) && e.ouder !== ex.ref) ex.ouder = e.ouder;
   // Idem het PDF-bestand: alleen een PDF-blad met een bruikbaar bestand krijgt het veld.
   const pdf = isPdfBlad(ex) ? leesPdfBijlage(e.pdf) : undefined;
   if (pdf) ex.pdf = pdf;

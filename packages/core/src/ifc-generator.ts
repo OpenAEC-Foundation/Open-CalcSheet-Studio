@@ -73,6 +73,8 @@ export interface IfcCalcSheet {
   bronVersie?: string;
   /** Het kenmerk voor verwijzingen uit andere bladen (#1.R_paal). */
   ref?: string;
+  /** Het kenmerk van het blad waar dit blad onder hangt (app: store/bladBoom.ts). */
+  ouder?: string;
   /** De rekentekst. */
   source?: string;
   /** De invoer, per variabelenaam. */

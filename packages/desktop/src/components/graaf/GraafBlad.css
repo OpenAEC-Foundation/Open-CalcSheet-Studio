@@ -34,8 +34,8 @@
   padding: 0 8px;
   height: 28px;
   border: 1px solid var(--theme-border);
-  border-radius: var(--oa-radius-medium, 6px);
-  background: var(--theme-bg-lighter, var(--theme-surface));
+  border-radius: var(--oa-radius-medium);
+  background: var(--theme-bg-lighter);
   color: var(--theme-text-muted);
 }
 
@@ -62,7 +62,7 @@
 
 .graaf-cat-kop {
   margin: 10px 4px 4px;
-  font-size: 10px;
+  font-size: var(--oa-size-label);
   letter-spacing: 0.06em;
   text-transform: none;
   color: var(--theme-text-muted);
@@ -78,7 +78,7 @@
   box-sizing: border-box;
   padding: 4px 6px;
   border: 0;
-  border-radius: var(--oa-radius-small, 4px);
+  border-radius: var(--oa-radius-small);
   background: none;
   color: inherit;
   font: inherit;
@@ -101,7 +101,7 @@
 }
 
 .graaf-cat-regel.aangewezen {
-  background: var(--theme-accent-soft, var(--theme-hover));
+  background: var(--theme-accent-soft);
 }
 
 .graaf-cat-pijl {
@@ -115,7 +115,7 @@
   place-items: center;
   width: 20px;
   height: 20px;
-  border-radius: var(--oa-radius-small, 4px);
+  border-radius: var(--oa-radius-small);
   background: var(--groep, var(--graaf-kleur-leeg));
   color: var(--oa-text-on-accent);
 }
@@ -133,7 +133,7 @@
 .graaf-cat-uitleg {
   flex-basis: 100%;
   padding-left: 28px;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   line-height: 1.35;
   color: var(--theme-text-muted);
 }
@@ -257,7 +257,7 @@
   pointer-events: none;
   border: 1.5px dashed var(--theme-accent);
   background: color-mix(in srgb, var(--theme-accent) 8%, transparent);
-  border-radius: 2px;
+  border-radius: var(--oa-radius-small);
 }
 
 .graaf-vlak.kadert {
@@ -309,8 +309,8 @@
   pointer-events: auto;
   background: var(--theme-surface);
   border: 1px solid var(--theme-border);
-  border-radius: var(--oa-radius-large, 10px);
-  box-shadow: var(--oa-shadow-panel, var(--theme-panel-shadow));
+  border-radius: var(--oa-radius-large);
+  box-shadow: var(--oa-shadow-panel);
   font-size: var(--oa-size-label);
   color: var(--theme-text);
   user-select: none;
@@ -323,14 +323,14 @@
   right: 10px;
   top: -1px;
   height: 2px;
-  border-radius: 2px;
+  border-radius: var(--oa-radius-small);
   background: var(--groep, var(--graaf-kleur-leeg));
 }
 
 .graaf-node.gekozen {
   z-index: 1;
   border-color: var(--theme-accent);
-  box-shadow: 0 0 0 2px var(--theme-accent), var(--oa-shadow-panel, var(--theme-panel-shadow));
+  box-shadow: 0 0 0 2px var(--theme-accent), var(--oa-shadow-panel);
 }
 
 .graaf-node.fout {
@@ -353,7 +353,7 @@
   place-items: center;
   width: 22px;
   height: 22px;
-  border-radius: var(--oa-radius-medium, 6px);
+  border-radius: var(--oa-radius-medium);
   background: var(--groep, var(--graaf-kleur-leeg));
   color: var(--oa-text-on-accent);
 }
@@ -377,7 +377,7 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: 10px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-muted);
 }
 
@@ -390,7 +390,7 @@
   height: 22px;
   padding: 0;
   border: 0;
-  border-radius: var(--oa-radius-small, 4px);
+  border-radius: var(--oa-radius-small);
   background: none;
   color: var(--theme-text-muted);
   cursor: pointer;
@@ -490,7 +490,7 @@
   box-sizing: border-box;
   padding: 0 4px;
   border: 1px solid var(--theme-border);
-  border-radius: 3px;
+  border-radius: var(--oa-radius-medium);
   background: var(--theme-bg-lighter);
   color: var(--theme-text);
   font: inherit;
@@ -549,10 +549,10 @@
   height: 20px;
   padding: 0;
   border: 1px solid var(--theme-border);
-  border-radius: var(--oa-radius-small, 4px);
+  border-radius: var(--oa-radius-medium);
   background: var(--theme-surface);
   color: var(--theme-text-muted);
-  font-size: 10px;
+  font-size: var(--oa-size-label);
   line-height: 1;
   cursor: pointer;
 }
@@ -579,7 +579,7 @@
 
 .graaf-grenzen .graaf-veld {
   height: 18px;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
 }
 
 .graaf-tekst {
@@ -587,7 +587,7 @@
   width: 100%;
   padding: 4px;
   border: 1px solid var(--theme-border);
-  border-radius: 3px;
+  border-radius: var(--oa-radius-small);
   background: var(--theme-bg-lighter);
   color: var(--theme-text);
   font: inherit;
@@ -606,10 +606,10 @@
   height: 18px;
   padding: 0 3px;
   border: 1px solid transparent;
-  border-radius: 3px;
+  border-radius: var(--oa-radius-small);
   background: none;
   color: var(--theme-text-muted);
-  font: 10px var(--oa-font-mono, Consolas, monospace);
+  font: var(--oa-size-label) var(--oa-font-mono, Consolas, monospace);
   cursor: pointer;
 }
 
@@ -627,7 +627,7 @@
 .graaf-voorbeeld {
   padding: 4px 8px 5px;
   border-top: 1px solid var(--theme-border-subtle);
-  border-radius: 0 0 5px 5px;
+  border-radius: 0 0 var(--oa-radius-medium) var(--oa-radius-medium);
   background: var(--theme-bg);
   user-select: text;
   cursor: text;
@@ -677,7 +677,7 @@
   position: absolute;
   box-sizing: border-box;
   border: 1px solid color-mix(in srgb, var(--theme-accent) 45%, transparent);
-  border-radius: var(--oa-radius-large, 10px);
+  border-radius: var(--oa-radius-large);
   background: color-mix(in srgb, var(--theme-accent) 7%, transparent);
   pointer-events: none;
 }
@@ -696,9 +696,9 @@
   pointer-events: auto;
   cursor: move;
   font-family: var(--oa-font-heading);
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   font-weight: 600;
-  color: var(--theme-accent-text, var(--theme-accent));
+  color: var(--theme-accent-text);
 }
 
 .graaf-groep-naam {
@@ -717,7 +717,7 @@
   height: 18px;
   padding: 0;
   border: 0;
-  border-radius: var(--oa-radius-small, 4px);
+  border-radius: var(--oa-radius-small);
   background: none;
   color: var(--theme-text-muted);
   cursor: pointer;
@@ -733,15 +733,15 @@
   box-sizing: border-box;
   pointer-events: auto;
   border: 1px solid color-mix(in srgb, var(--theme-accent) 60%, transparent);
-  border-radius: var(--oa-radius-large, 10px);
+  border-radius: var(--oa-radius-large);
   background: var(--theme-surface);
-  box-shadow: var(--oa-shadow-panel, var(--theme-panel-shadow));
+  box-shadow: var(--oa-shadow-panel);
   cursor: move;
 }
 
 .graaf-groep-kaart.gekozen {
   border-color: var(--theme-accent);
-  box-shadow: 0 0 0 2px var(--theme-accent), var(--oa-shadow-panel, var(--theme-panel-shadow));
+  box-shadow: 0 0 0 2px var(--theme-accent), var(--oa-shadow-panel);
 }
 
 .graaf-groep-aantal {
@@ -758,7 +758,7 @@
   pointer-events: auto;
   padding: 8px 10px;
   border-left: 3px solid var(--theme-text-muted);
-  border-radius: var(--oa-radius-medium, 6px);
+  border-radius: var(--oa-radius-medium);
   background: color-mix(in srgb, var(--theme-surface) 85%, transparent);
   cursor: move;
 }
@@ -778,7 +778,7 @@
   background: none;
   color: var(--theme-text);
   font-family: var(--oa-font-body);
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   line-height: 1.45;
   resize: none;
   overflow: hidden;
@@ -807,14 +807,14 @@
   padding: 4px;
   background: var(--theme-surface);
   border: 1px solid var(--theme-border);
-  border-radius: var(--oa-radius-medium, 6px);
-  box-shadow: var(--oa-shadow-popup, var(--theme-panel-shadow));
+  border-radius: var(--oa-radius-medium);
+  box-shadow: var(--oa-shadow-popup);
   font-size: var(--oa-size-label);
 }
 
 .graaf-menu-titel {
   padding: 4px 8px 6px;
-  font-size: 10px;
+  font-size: var(--oa-size-label);
   letter-spacing: 0.06em;
   text-transform: none;
   color: var(--theme-text-muted);
@@ -827,7 +827,7 @@
   width: 100%;
   padding: 4px 8px;
   border: 0;
-  border-radius: var(--oa-radius-small, 4px);
+  border-radius: var(--oa-radius-small);
   background: none;
   color: var(--theme-text);
   font: inherit;
@@ -836,7 +836,7 @@
 }
 
 .graaf-menu-item:hover:not(:disabled) {
-  background: var(--theme-accent-soft, var(--theme-hover));
+  background: var(--theme-accent-soft);
 }
 
 .graaf-menu-item:disabled {
@@ -850,14 +850,14 @@
 
 .graaf-menu-item kbd {
   font-family: var(--oa-font-mono);
-  font-size: 10px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-muted);
 }
 
 .graaf-menu-streep {
   margin: 4px 2px;
   border: 0;
-  border-top: 1px solid var(--theme-border-subtle, var(--theme-border));
+  border-top: 1px solid var(--theme-border-subtle);
 }
 
 /* ─── De waarde op een verbinding ─────────────────────────────── */
@@ -867,7 +867,7 @@
   transform: translate(-50%, -50%);
   padding: 2px 8px;
   border: 1px solid var(--lijn, var(--theme-text-muted));
-  border-radius: 999px;
+  border-radius: var(--oa-radius-full);
   background: var(--theme-surface);
   color: var(--theme-text);
   font-family: var(--oa-font-numbers);
@@ -909,7 +909,7 @@
   flex-direction: column;
   background: var(--theme-surface);
   border: 1px solid var(--theme-border);
-  border-radius: 6px;
+  border-radius: var(--oa-radius-medium);
   box-shadow: var(--theme-popover-shadow);
   font-size: var(--oa-size-label);
   color: var(--theme-text);
@@ -922,7 +922,7 @@
   box-sizing: border-box;
   padding: 0 6px;
   border: 1px solid var(--theme-border);
-  border-radius: 3px;
+  border-radius: var(--oa-radius-medium);
   background: var(--theme-bg-lighter);
   color: var(--theme-text);
   font: inherit;
@@ -942,7 +942,7 @@
   width: 100%;
   padding: 3px 6px;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--oa-radius-small);
   background: none;
   color: inherit;
   font: inherit;

@@ -48,6 +48,6 @@
   color: #92400e;
   white-space: nowrap;
   background: rgba(217, 119, 6, 0.12);
-  border-radius: 3px;
+  border-radius: var(--oa-radius-small);
   user-select: all;
 }

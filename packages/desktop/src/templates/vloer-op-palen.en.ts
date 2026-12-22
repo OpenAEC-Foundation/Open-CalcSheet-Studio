@@ -164,6 +164,7 @@ export const vloerOpPalenEn: BladVertaling = {
     "velden": "fields",
     "rand a": "edge a",
     "paal Ø": "pile Ø",
+    "prefab paal, kop Ø": "precast pile, head Ø",
     "wapening in 3D": "reinforcement in 3D",
     "punt van de wapening": "reinforcement point",
     "Rekenmodel (Open FEM Studio)": "Calculation model (Open FEM Studio)",

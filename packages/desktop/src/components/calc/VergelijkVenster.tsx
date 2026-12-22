@@ -5,7 +5,7 @@ import Modal from "../Modal";
 import { useProjectStore, type Exemplaar } from "../../store/projectStore";
 import { GeenProjectFout, leesProjectBestand, type GelezenProject } from "../../store/projectBestand";
 import { koppelBladen, metContext, paarSoort, regelVerschil, tabelVerschil, type BladPaar, type TabelRij } from "../../store/vergelijken";
-import { bladUitkomsten } from "./controleHash";
+import { bladUitkomsten } from "./bladUitkomstenNu";
 import { ucTekst } from "./bladLezen";
 import "./VergelijkVenster.css";
 
@@ -162,7 +162,7 @@ export default function VergelijkVenster() {
     <Modal open={open} onClose={() => useVergelijkVenster.setState({ open: false })} title={t("vergelijken.titel")} width={1180} height="88vh">
       <div className="vg">
         <div className="vg-balk">
-          <button type="button" onClick={() => kiezer.current?.click()}>{t("vergelijken.kies")}</button>
+          <button className="oa-button" type="button" onClick={() => kiezer.current?.click()}>{t("vergelijken.kies")}</button>
           <input ref={kiezer} type="file" accept=".ifccalculation,.ifcx,.json,.cpd" hidden
             onChange={(e) => { void lees(e.target.files?.[0]); e.target.value = ""; }} />
           <span className="vg-uitleg">{daar ? t("vergelijken.met", { naam: daar.naam }) : t("vergelijken.uitleg")}</span>

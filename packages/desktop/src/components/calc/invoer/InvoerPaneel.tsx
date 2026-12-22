@@ -1,8 +1,10 @@
-import { memo, useEffect, useId, useMemo, useRef, useState, type ComponentType } from "react";
+import { memo, useEffect, useId, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { celVerwijzingTekst, eenheidInBeeld, invoerNaarBron, leesCelVerwijzing, leesVerwijzing, type CelVerwijzing } from "@ifc-calc/core";
 import ThemedSelect from "../../ThemedSelect";
 import Modal from "../../Modal";
+import Icoon from "../../Icoon";
+import { toetsOpnieuw } from "../../../rekenen/femToetsing";
 import KostenVenster from "../KostenVenster";
 import { Kop, UitkomstKop } from "../designerKit";
 import { useActiefExemplaar, useProjectScope } from "../../../store/actiefBlad";
@@ -16,6 +18,9 @@ import { leesCel, werkbladNamen } from "../../../rekenen/spreadsheetCellen";
 import { inBeeld, leesGetypt, naamDelen, pauzeVoor, platTekst, type BladInvoer, type PaneelVeld, type TekstDeel } from "./velden";
 import { useInvoerWachtrij } from "./useInvoerWachtrij";
 import type { InvoerWachtrij } from "./wachtrij";
+import BladBeeld from "./BladBeeld";
+import GroepOverzicht from "../GroepOverzicht";
+import { heeftBladBeeld } from "./bladTekeningen";
 import "../../ThemedSelect.css";
 import "../VoetplaatDesigner.css";
 import "./InvoerPaneel.css";
@@ -31,6 +36,9 @@ import "./InvoerPaneel.css";
  * drukt of even wacht (wachtrij.ts): een blad dat Open FEM Studio laat rekenen, rekent
  * dan niet bij elke toetsaanslag. De kop toont of er gerekend wordt, en anders de
  * uitkomst van het blad.
+ *
+ * Heeft het blad zelf een tekening met maten van zijn invoervelden, dan staat die erboven en
+ * wijzig je de maten in de tekening (BladBeeld.tsx).
  *
  * Een module kan er een beeld boven krijgen dat de invoer volgt (`Beeld`, zie
  * invoerScherm.tsx). Dat beeld leest ook wat er nog wacht, en beweegt dus meteen mee.
@@ -60,9 +68,10 @@ const BREED_PANEEL = 780;
  * niet in procenten: het vak van de tekeningen wordt opgemeten, en een hoogte die van de
  * inhoud afhangt zou dan meebewegen.
  */
-function beeldHoogte(paneel: { b: number; h: number }): number {
-  const hoogstens = Math.min(340, paneel.b / 2 + 8);
-  return Math.round(Math.min(hoogstens, Math.max(200, (paneel.h - 80) * 0.5)));
+function beeldHoogte(paneel: { b: number; h: number }, eenBeeld = false): number {
+  // Eén tekening benut de hele breedte en mag dus hoger zijn dan twee naast elkaar.
+  const hoogstens = eenBeeld ? Math.min(460, paneel.b * 0.7) : Math.min(340, paneel.b / 2 + 8);
+  return Math.round(Math.min(hoogstens, Math.max(200, (paneel.h - 80) * (eenBeeld ? 0.62 : 0.5))));
 }
 
 function Naam({ naam }: { naam: string }) {
@@ -135,7 +144,7 @@ function CelKiezer({ veld, bronnen, huidig, kies, sluit }: {
       <label className="ip-kiezer-naam" htmlFor={`${id}-cel`}>{t("invoer.koppeling.cel")}</label>
       <input
         id={`${id}-cel`}
-        className={celAdres ? "ip-veld" : "ip-veld ip-fout"}
+        className={celAdres ? "oa-field ip-veld" : "oa-field ip-veld ip-fout"}
         type="text"
         autoComplete="off"
         spellCheck={false}
@@ -147,7 +156,7 @@ function CelKiezer({ veld, bronnen, huidig, kies, sluit }: {
       <label className="ip-kiezer-naam" htmlFor={`${id}-eenheid`}>{t("invoer.koppeling.eenheid")}</label>
       <input
         id={`${id}-eenheid`}
-        className="ip-veld"
+        className="oa-field ip-veld"
         type="text"
         autoComplete="off"
         spellCheck={false}
@@ -168,7 +177,7 @@ function CelKiezer({ veld, bronnen, huidig, kies, sluit }: {
       <div className="ip-kiezer-knoppen">
         <button
           type="button"
-          className="settings-btn"
+          className="oa-button settings-btn"
           disabled={!klaar}
           onClick={() => {
             if (!klaar) return;
@@ -177,7 +186,7 @@ function CelKiezer({ veld, bronnen, huidig, kies, sluit }: {
         >
           {t("invoer.koppeling.koppel")}
         </button>
-        <button type="button" className="settings-btn settings-btn-secondary" onClick={sluit}>
+        <button type="button" className="oa-button settings-btn settings-btn-secondary" onClick={sluit}>
           {t("invoer.koppeling.annuleer")}
         </button>
       </div>
@@ -286,10 +295,10 @@ function UitkomstKiezer({ veld, bladen, huidig, kies, sluit }: {
       )}
       <p className="ip-kiezer-uitleg">{t("invoer.koppeling.bladUitleg")}</p>
       <div className="ip-kiezer-knoppen">
-        <button type="button" className="settings-btn" disabled={!gekozen} onClick={() => gekozen && kies(`#${ref}.${gekozen.u.naam}`)}>
+        <button type="button" className="oa-button settings-btn" disabled={!gekozen} onClick={() => gekozen && kies(`#${ref}.${gekozen.u.naam}`)}>
           {t("invoer.koppeling.koppel")}
         </button>
-        <button type="button" className="settings-btn settings-btn-secondary" onClick={sluit}>
+        <button type="button" className="oa-button settings-btn settings-btn-secondary" onClick={sluit}>
           {t("invoer.koppeling.annuleer")}
         </button>
       </div>
@@ -382,7 +391,7 @@ const GetalVeld = memo(function GetalVeld({ veld, opgeslagen, rij, bronnen, blad
       </span>
       <input
         id={id}
-        className={fout ? "ip-veld ip-fout" : "ip-veld"}
+        className={fout ? "oa-field ip-veld ip-fout" : "oa-field ip-veld"}
         type="text"
         inputMode="decimal"
         autoComplete="off"
@@ -508,6 +517,86 @@ const noemt = (tekst: string, naam: string) => new RegExp(`(^|[^\\p{L}\\p{N}_])$
 /** De velden van de koppeling met Open Geotechniek Studio in de bedrijfsvloer op palen (docs/geotechniek.md). */
 const GEO_VELDEN: readonly string[] = ["rcd_bron", "R_cd"];
 
+/** Het blok in de uitwerking dat uit Open Geotechniek Studio leest: zijn hash en of het nog wacht. */
+function geoBlokIn(html: string): { hash: string; wacht: boolean } | null {
+  const m = /<div class="calc-kern([^"]*)" data-kern="([^"]*)"><p class="calc-kern-kop"><strong>[^<]*<\/strong> — <code>studio_/.exec(html);
+  return m && m[2] ? { hash: m[2], wacht: m[1].includes("calc-kern-wacht") } : null;
+}
+
+/**
+ * Het venster Funderingsadvies: het paaldraagvermogen uit Open Geotechniek Studio, of zelf
+ * ingevuld. De inhoud van beide keuzes staat over elkaar in één vak, de andere onzichtbaar:
+ * zo houdt het venster dezelfde grootte als je van keuze wisselt.
+ */
+function GeoVenster({ velden, bron, kiesBron, veld, getallen, html, bezig, onSluit }: {
+  velden: readonly PaneelVeld[];
+  bron: string | undefined;
+  kiesBron: (waarde: string) => void;
+  veld: (v: PaneelVeld) => ReactNode;
+  getallen: Record<string, number> | undefined;
+  html: string;
+  bezig: boolean;
+  onSluit: () => void;
+}) {
+  const { t, i18n } = useTranslation("beelden");
+  const keuze = velden.find((v) => v.naam === "rcd_bron");
+  const rcd = velden.find((v) => v.naam === "R_cd");
+  const uitGeo = (bron ?? keuze?.standaard) === "1";
+  const zelf = keuze?.keuzes.find((k) => k.waarde !== "1")?.waarde ?? "0";
+  const blok = geoBlokIn(html);
+  const opgehaald = uitGeo && getallen?.z_punt !== undefined;
+  const wacht = uitGeo && (bezig || !!blok?.wacht);
+  const getal = (x: number | undefined, eenheid: string, decimalen = 0) =>
+    x === undefined || !Number.isFinite(x) ? "–" : `${x.toLocaleString(i18n.language, { minimumFractionDigits: decimalen, maximumFractionDigits: decimalen })} ${eenheid}`.trim();
+  const uc = getallen?.UC_Rcd;
+  const soort = wacht ? "info" : uitGeo && !opgehaald ? "warning" : uc === undefined ? "info" : uc <= 1 ? "success" : "error";
+  const tegels = [
+    { waarde: "1", aan: uitGeo, titel: t("invoer.sub.geoKeuzeStudio"), uitleg: t("invoer.sub.geoKeuzeStudioUitleg") },
+    { waarde: zelf, aan: !uitGeo, titel: t("invoer.sub.geoKeuzeZelf"), uitleg: t("invoer.sub.geoKeuzeZelfUitleg") },
+  ];
+  return (
+    <Modal open onClose={onSluit} title={t("invoer.sub.geoTitel")} width={520}
+      footer={<button className="oa-button oa-button--primary" onClick={onSluit}>{t("invoer.sub.klaar")}</button>}>
+      <div className="modal-inhoud ip-geo">
+        <div className="ip-geo-keuze" role="radiogroup" aria-label={t("invoer.sub.geoTitel")}>
+          {tegels.map((k) => (
+            <button key={k.waarde} type="button" className="oa-tile oa-tile--choice" role="radio" aria-checked={k.aan} onClick={() => { if (!k.aan) kiesBron(k.waarde); }}>
+              <span className="oa-radio-dot" />
+              <span className="oa-tile-title">{k.titel}</span>
+              <span className="oa-tile-text">{k.uitleg}</span>
+            </button>
+          ))}
+        </div>
+        <div className="ip-geo-vak">
+          <div className={uitGeo ? undefined : "ip-geo-uit"} aria-hidden={!uitGeo}>
+            <div className="ip-geo-kop">
+              <span className="oa-mono-label">{t("invoer.sub.geoBerekening")}</span>
+              <button type="button" className="oa-button oa-button--compact" data-geo-opnieuw disabled={!uitGeo || !blok || wacht} onClick={() => blok && toetsOpnieuw(blok.hash)}>
+                <Icoon id="calculation.recalculate" uit="calculations" />{t("invoer.sub.geoOpnieuw")}
+              </button>
+            </div>
+            <div className="oa-property"><span>{t("invoer.sub.geoPunt")}</span><span>{opgehaald ? `NAP ${getal(getallen?.z_punt, "m", 2)}` : "–"}</span></div>
+            <div className="oa-property"><span>{t("invoer.sub.geoRcd")}</span><span>{getal(opgehaald ? getallen?.R_cd : undefined, "kN")}</span></div>
+            <div className="oa-property"><span>{t("invoer.sub.geoVeer")}</span><span>{getal(opgehaald ? getallen?.k_geo : undefined, "MN/m")}</span></div>
+          </div>
+          <div className={uitGeo ? "ip-geo-uit" : undefined} aria-hidden={uitGeo}>
+            <div className="ip-geo-kop"><span className="oa-mono-label">{t("invoer.sub.geoKeuzeZelf")}</span></div>
+            {rcd && veld(rcd)}
+          </div>
+        </div>
+        <div className={`oa-banner oa-banner--${soort} ip-geo-oordeel`} role="status">
+          <Icoon id={`status.${soort}`} />
+          <span>
+            {wacht ? t("invoer.sub.geoBezig") : uitGeo && !opgehaald ? t("invoer.sub.geoNiet") : uc === undefined ? t("invoer.sub.kostenNog") : (
+              <><b>{t(uc <= 1 ? "invoer.sub.voldoet" : "invoer.sub.voldoetNiet")}</b> {t("invoer.sub.geoOordeel", { reactie: getal(getallen?.R_paal, "kN"), uc: getal(uc, "", 2) })}</>
+            )}
+          </span>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
 function Paneel({ exemplaar, Beeld }: { exemplaar: Exemplaar; Beeld?: ComponentType<BeeldProps> }) {
   const { t, i18n } = useTranslation("beelden");
   const scope = useProjectScope();
@@ -580,7 +669,14 @@ function Paneel({ exemplaar, Beeld }: { exemplaar: Exemplaar; Beeld?: ComponentT
     ) : (
       <GetalVeld key={veld.naam} veld={veld} opgeslagen={exemplaar.waarden[veld.naam]} rij={rij} bronnen={bronnen} bladen={bladen} />
     );
-  const metBeeld = !!Beeld && toonBeeld;
+  // De tekening van het blad zelf; halverwege het typen, als er even geen uitwerking is, blijft de vorige staan.
+  const laatsteHtml = useRef("");
+  if (doorrekening?.html && !Beeld) laatsteHtml.current = doorrekening.html;
+  const bladBeeld = !Beeld && heeftBladBeeld(laatsteHtml.current);
+  const namen = invoer ? invoer.groepen.flatMap((g) => g.velden).filter((v) => v.soort !== "keuze").map((v) => v.naam).join(" ") : "";
+  const veldNamen = useMemo(() => new Set(namen.split(" ")), [namen]);
+  const kanBeeld = !!Beeld || bladBeeld;
+  const metBeeld = kanBeeld && toonBeeld;
 
   return (
     <div ref={paneelRef} className={`vd-panel ip-paneel${breed ? " ip-breed" : ""}`}>
@@ -588,12 +684,15 @@ function Paneel({ exemplaar, Beeld }: { exemplaar: Exemplaar; Beeld?: ComponentT
       <div className={rekent ? "ip-voortgang ip-loopt" : "ip-voortgang"} />
 
       <div className="ip-inhoud">
-        {Beeld && metBeeld && (
-          <div className="ip-beeld" style={breed ? undefined : { flexBasis: beeldHoogte(maat) }}>
-            <Beeld source={exemplaar.source} lees={lees} zet={(naam, waarde) => rij.zetNu(naam, waarde)} />
+        {metBeeld && (
+          <div className="ip-beeld" style={breed ? undefined : { flexBasis: beeldHoogte(maat, bladBeeld) }}>
+            {Beeld
+              ? <Beeld source={exemplaar.source} lees={lees} zet={(naam, waarde) => rij.zetNu(naam, waarde)} />
+              : <BladBeeld bladId={exemplaar.id} source={exemplaar.source} html={laatsteHtml.current} velden={veldNamen} lees={lees} zet={(naam, waarde) => rij.zetNu(naam, waarde)} />}
           </div>
         )}
         <div className="ip-formulier">
+          <GroepOverzicht ex={exemplaar} />
           {!invoer ? (
             <p className="ip-leeg">{t("invoer.eerst")}</p>
           ) : invoer.groepen.length === 0 ? (
@@ -605,10 +704,10 @@ function Paneel({ exemplaar, Beeld }: { exemplaar: Exemplaar; Beeld?: ComponentT
                   return (
                     <section key={`${i}-${groep.kop}`} className="ip-groep">
                       {groep.kop && <div className="vd-ctrl-h">{groep.kop}</div>}
-                      <div className="ip-sub">
-                        <button type="button" className="settings-btn" onClick={() => setSub("kosten")}>{t("invoer.sub.kosten")}</button>
-                        <span className="ip-sub-waarde">{euro(getallen?.[kosten!.symbool]) ? `€ ${euro(getallen?.[kosten!.symbool])}` : t("invoer.sub.kostenNog")}</span>
-                      </div>
+                      <button type="button" className="oa-tile ip-open" data-sub="kosten" onClick={() => setSub("kosten")}>
+                        <span><b>{t("invoer.sub.kosten")}</b><small>{t("invoer.sub.kostenUitleg")}</small></span>
+                        <span className="ip-open-waarde">{euro(getallen?.[kosten!.symbool]) ? `€ ${euro(getallen?.[kosten!.symbool])}` : t("invoer.sub.kostenNog")}</span>
+                      </button>
                       {groep.velden.filter((v) => !kostenVelden.includes(v)).map(toonVeld)}
                     </section>
                   );
@@ -621,17 +720,16 @@ function Paneel({ exemplaar, Beeld }: { exemplaar: Exemplaar; Beeld?: ComponentT
                     {groep.kop && <div className="vd-ctrl-h">{groep.kop}</div>}
                     {velden.map(toonVeld)}
                     {metGeo && (
-                      <div className="ip-sub">
-                        <button type="button" className="settings-btn" onClick={() => setSub("geo")}>{t("invoer.sub.geo")}</button>
-                        <span className="ip-sub-waarde">
+                      <button type="button" className="oa-tile ip-open" data-sub="geo" onClick={() => setSub("geo")}>
+                        <span><b>{t("invoer.sub.geo")}</b><small>{t(exemplaar.waarden.rcd_bron === "1" ? "invoer.sub.geoUit" : "invoer.sub.geoIngevuld")}</small></span>
+                        <span className="ip-open-waarde">
                           {(() => {
                             const veld = geoVelden.find((v) => v.naam === "R_cd");
                             const w = getallen?.R_cd !== undefined ? String(Math.round(getallen.R_cd)) : veld ? inBeeld(veld, exemplaar.waarden.R_cd) : "";
-                            return w ? `${w} kN · ` : "";
+                            return w ? `${w} kN` : "–";
                           })()}
-                          {t(exemplaar.waarden.rcd_bron === "1" ? "invoer.sub.geoUit" : "invoer.sub.geoIngevuld")}
                         </span>
-                      </div>
+                      </button>
                     )}
                   </section>
                 );
@@ -658,26 +756,22 @@ function Paneel({ exemplaar, Beeld }: { exemplaar: Exemplaar; Beeld?: ComponentT
         />
       )}
       {sub === "geo" && (
-        <Modal open onClose={() => setSub(null)} title={t("invoer.sub.geoTitel")} width={620}
-          footer={<button className="settings-btn" onClick={() => setSub(null)}>{t("invoer.sub.klaar")}</button>}>
-          <div className="ip-sub-velden">
-            <p className="ip-kiezer-uitleg">{t("invoer.sub.geoUitleg")}</p>
-            {geoVelden.map(toonVeld)}
-            <dl className="ip-sub-uit">
-              {getallen?.R_cd !== undefined && (<><dt>{t("invoer.sub.geoRcd")}</dt><dd>{Math.round(getallen.R_cd)} kN</dd></>)}
-              {exemplaar.waarden.rcd_bron === "1" && getallen?.z_punt !== undefined && (<><dt>{t("invoer.sub.geoPunt")}</dt><dd>{`NAP ${getallen.z_punt.toLocaleString(i18n.language, { maximumFractionDigits: 2 })} m`}</dd></>)}
-              {exemplaar.waarden.rcd_bron === "1" && getallen?.k_geo !== undefined && (<><dt>{t("invoer.sub.geoVeer")}</dt><dd>{`${getallen.k_geo.toLocaleString(i18n.language, { maximumFractionDigits: 0 })} MN/m`}</dd></>)}
-              {getallen?.UC_Rcd !== undefined && (<><dt>{t("invoer.sub.geoUc")}</dt><dd>{getallen.UC_Rcd.toLocaleString(i18n.language, { maximumFractionDigits: 2 })}</dd></>)}
-            </dl>
-            {exemplaar.waarden.rcd_bron === "1" && getallen?.z_punt === undefined && <p className="ip-koppeling-fout">{t("invoer.sub.geoNiet")}</p>}
-          </div>
-        </Modal>
+        <GeoVenster
+          velden={geoVelden}
+          bron={exemplaar.waarden.rcd_bron}
+          kiesBron={(waarde) => rij.zetNu("rcd_bron", waarde)}
+          veld={toonVeld}
+          getallen={getallen}
+          html={doorrekening?.html ?? ""}
+          bezig={rekent}
+          onSluit={() => setSub(null)}
+        />
       )}
 
       <div className="vd-foot ip-voet">
         <span title={t("invoer.uitleg")}>{t("invoer.uitleg")}</span>
-        {Beeld && (
-          <button type="button" className="settings-btn settings-btn-secondary" onClick={() => setToonBeeld((aan) => !aan)}>
+        {kanBeeld && (
+          <button type="button" className="oa-button settings-btn settings-btn-secondary" onClick={() => setToonBeeld((aan) => !aan)}>
             {toonBeeld ? t("invoer.verbergBeeld") : t("invoer.toonBeeld")}
           </button>
         )}

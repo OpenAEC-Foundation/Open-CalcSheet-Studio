@@ -117,7 +117,7 @@ export default function PoerStaaflijst({ vorm, titel, bestand, d, set, uitkomst,
             <input type="checkbox" checked={vrij} onChange={(e) => set(STATUS_VELD, e.target.checked ? 1 : 0)} />
             {t("poerDetail.vrijgeven")}
           </label>
-          <button type="button" className="settings-btn settings-btn-secondary" onClick={bewaarDxf}>{t("poerDetail.bewaarDxf")}</button>
+          <button type="button" className="oa-button settings-btn settings-btn-secondary" onClick={bewaarDxf}>{t("poerDetail.bewaarDxf")}</button>
           {extra}
           <span className="gd-note" style={{ flexBasis: "100%" }}>{t("poerDetail.uitleg")}</span>
         </div>

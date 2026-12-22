@@ -71,7 +71,7 @@ export default function KostenVenster({ bladId, bron, symbool, invoer, getallen,
   if (!plek) {
     return (
       <Modal open onClose={onSluit} title={t("kostenVenster.titel")} width={480}>
-        <p className="kv-uitleg">{t("kostenVenster.geenBlok", { symbool })}</p>
+        <p className="modal-inhoud kv-uitleg">{t("kostenVenster.geenBlok", { symbool })}</p>
       </Modal>
     );
   }
@@ -121,7 +121,7 @@ export default function KostenVenster({ bladId, bron, symbool, invoer, getallen,
       footer={
         <>
           <span className="kv-totaal">{t("kostenVenster.totaal")} <strong>€ {bedrag(totaal, i18n.language)}</strong></span>
-          <button className="var-knop hoofd" onClick={onSluit}>{t("kostenVenster.klaar")}</button>
+          <button className="oa-button oa-button--primary" onClick={onSluit}>{t("kostenVenster.klaar")}</button>
         </>
       }
     >
@@ -132,7 +132,7 @@ export default function KostenVenster({ bladId, bron, symbool, invoer, getallen,
         </label>
         {boven}
         <p className="kv-uitleg">{t("kostenVenster.uitleg")}</p>
-        <table className="kv-tabel">
+        <table className="oa-table kv-tabel">
           <thead>
             <tr>
               <th>{t("kostenVenster.kolom.post")}</th>
@@ -207,9 +207,9 @@ export default function KostenVenster({ bladId, bron, symbool, invoer, getallen,
                   </td>
                   <td className="getal">{bedrag(bedragen[i], i18n.language)}</td>
                   <td className="kv-knoppen">
-                    <button className="var-knop zacht" title={t("kostenVenster.omhoog")} disabled={i === 0} onClick={() => schuif(i, i - 1)}>↑</button>
-                    <button className="var-knop zacht" title={t("kostenVenster.omlaag")} disabled={i === regels.length - 1} onClick={() => schuif(i, i + 1)}>↓</button>
-                    <button className="var-knop zacht" title={t("kostenVenster.verwijder")} onClick={() => weg(i)}>✕</button>
+                    <button className="oa-icon-button" title={t("kostenVenster.omhoog")} disabled={i === 0} onClick={() => schuif(i, i - 1)}>↑</button>
+                    <button className="oa-icon-button" title={t("kostenVenster.omlaag")} disabled={i === regels.length - 1} onClick={() => schuif(i, i + 1)}>↓</button>
+                    <button className="oa-icon-button" title={t("kostenVenster.verwijder")} onClick={() => weg(i)}>✕</button>
                   </td>
                 </tr>
               );
@@ -220,16 +220,16 @@ export default function KostenVenster({ bladId, bron, symbool, invoer, getallen,
         <datalist id="kv-eenheden">{EENHEDEN.map((e) => <option key={e} value={e} />)}</datalist>
         {totaal === undefined && regels.some(postIsAf) && <p className="kv-fout">{t("kostenVenster.nietGerekend")}</p>}
         <div className="kv-balk">
-          <button className="var-knop" data-kv="post-erbij" onClick={() => setRegels([...regels, legePost()])}>{t("kostenVenster.postErbij")}</button>
-          <button className="var-knop" data-kv="artikel-erbij" disabled={prijslijst.length === 0} title={prijslijst.length === 0 ? t("kostenVenster.geenPrijslijst") : undefined} onClick={() => setRegels([...regels, artikelPost(prijslijst[0].code)])}>{t("kostenVenster.artikelErbij")}</button>
+          <button className="oa-button var-knop" data-kv="post-erbij" onClick={() => setRegels([...regels, legePost()])}>{t("kostenVenster.postErbij")}</button>
+          <button className="oa-button var-knop" data-kv="artikel-erbij" disabled={prijslijst.length === 0} title={prijslijst.length === 0 ? t("kostenVenster.geenPrijslijst") : undefined} onClick={() => setRegels([...regels, artikelPost(prijslijst[0].code)])}>{t("kostenVenster.artikelErbij")}</button>
           <span className="kv-ruimte" />
           {receptNaam === null ? (
-            <button className="var-knop" data-kv="recept-bewaren" disabled={!regels.some(postIsAf)} onClick={() => setReceptNaam(naam || t("kostenVenster.titel"))}>{t("kostenVenster.receptBewaren")}</button>
+            <button className="oa-button var-knop" data-kv="recept-bewaren" disabled={!regels.some(postIsAf)} onClick={() => setReceptNaam(naam || t("kostenVenster.titel"))}>{t("kostenVenster.receptBewaren")}</button>
           ) : (
             <span className="kv-recept-naam">
               <input autoFocus data-kv="recept-naam" value={receptNaam} onChange={(e) => setReceptNaam(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") bewaar(); if (e.key === "Escape") { e.stopPropagation(); setReceptNaam(null); } }} />
-              <button className="var-knop hoofd" data-kv="recept-ok" disabled={!receptNaam.trim()} onClick={bewaar}>{t("kostenVenster.bewaar")}</button>
-              <button className="var-knop" onClick={() => setReceptNaam(null)}>{t("kostenVenster.annuleer")}</button>
+              <button className="oa-button oa-button--primary var-knop hoofd" data-kv="recept-ok" disabled={!receptNaam.trim()} onClick={bewaar}>{t("kostenVenster.bewaar")}</button>
+              <button className="oa-button var-knop" onClick={() => setReceptNaam(null)}>{t("kostenVenster.annuleer")}</button>
             </span>
           )}
           <select data-kv="recept-laden" value="" disabled={recepten.length === 0} onChange={(e) => laad(e.target.value)}>

@@ -685,6 +685,11 @@ my_pi
 
 - **SVG met waarden uit het blad:** `'<line x1="'a'" y1="'b'"/>`
 - **`@svg … @end`:** handgeschreven SVG
+- **Maten intypen in een tekening:** zet `data-invoer="L"` op de `<text>` bij een maat in
+  een `@svg`, of in een `@3d` een regel `maat x1 y1 z1 x2 y2 z2 L` (maatlijn) of
+  `veld x y z L` (alleen het getal). Is `L` een invoerveld, dan staat de tekening boven het
+  invoerformulier en wijzig je de maat door erop te klikken. `<svg data-titel="Aanzicht">`
+  geeft het tabje een naam. `balk … b h draai` draait de doorsnede om de as, in graden.
 - **`@img(file.svg)`:** een SVG-bestand komt in het blad, via dezelfde weg als `#include`
 - **`@img(file.png|jpg|…)`:** een afbeelding
 - **`@iframe https://… hoogte=120mm`:** een externe pagina, laadt pas na bevestiging, in een

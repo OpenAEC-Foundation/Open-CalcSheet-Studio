@@ -239,7 +239,7 @@ function VeranderlijkInvoer() {
       ))}
       <button
         type="button"
-        className="rapport-knop"
+        className="oa-button rapport-knop"
         onClick={() => wijzigKlassen((l) => [...l, { ...NIEUWE_KLASSE }])}
       >
         + {t("belastingen.klasseToevoegen")}

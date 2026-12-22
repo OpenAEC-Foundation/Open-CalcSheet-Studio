@@ -112,13 +112,13 @@ export default function VariantenPaneel({ ex }: { ex: Exemplaar }) {
     <div className="var-paneel">
       {schakel}
       <div className="var-balk">
-        <button className="var-knop" onClick={() => zet({ ...vs, lijst: [...vs.lijst, nieuweVariant(vs.lijst)] })}>{t("varianten.nieuw")}</button>
-        <button className="var-knop" disabled={!gekozen || !vs.lijst[gekozen.kolom]} onClick={() => gekozen && actie("kopie", vs.lijst[gekozen.kolom])}>{t("varianten.kopie")}</button>
-        <button className="var-knop" onClick={() => void plakKnop()}>{t("varianten.plakken")}</button>
-        <button className="var-knop" onClick={() => setDialoog("reeks")}>{t("varianten.reeks")}</button>
-        <button className="var-knop" disabled={vs.lijst.length === 0} onClick={() => setDialoog("optimaliseren")}>{t("varianten.optimaliseren")}</button>
-        <button className="var-knop" onClick={() => setDialoog("velden")}>{t("varianten.invoerveld")}</button>
-        <button className="var-knop" disabled={beschikbaar.length === 0} onClick={() => setDialoog("uitkomst")}>{t("varianten.uitkomstKnop")}</button>
+        <button className="oa-button var-knop" onClick={() => zet({ ...vs, lijst: [...vs.lijst, nieuweVariant(vs.lijst)] })}>{t("varianten.nieuw")}</button>
+        <button className="oa-button var-knop" disabled={!gekozen || !vs.lijst[gekozen.kolom]} onClick={() => gekozen && actie("kopie", vs.lijst[gekozen.kolom])}>{t("varianten.kopie")}</button>
+        <button className="oa-button var-knop" onClick={() => void plakKnop()}>{t("varianten.plakken")}</button>
+        <button className="oa-button var-knop" onClick={() => setDialoog("reeks")}>{t("varianten.reeks")}</button>
+        <button className="oa-button var-knop" disabled={vs.lijst.length === 0} onClick={() => setDialoog("optimaliseren")}>{t("varianten.optimaliseren")}</button>
+        <button className="oa-button var-knop" onClick={() => setDialoog("velden")}>{t("varianten.invoerveld")}</button>
+        <button className="oa-button var-knop" disabled={beschikbaar.length === 0} onClick={() => setDialoog("uitkomst")}>{t("varianten.uitkomstKnop")}</button>
         <label className="var-vink">
           <input type="checkbox" checked={!!vs.opPapier} onChange={(e) => zet({ ...vs, opPapier: e.target.checked || undefined })} />
           {t("varianten.opPapier")}
@@ -147,11 +147,11 @@ export default function VariantenPaneel({ ex }: { ex: Exemplaar }) {
       {meldingen.length > 0 && (
         <div className="var-meldingen">
           {meldingen.map((m, i) => <p key={i}>{m}</p>)}
-          <button className="var-knop" onClick={() => setMeldingen([])}>{t("varianten.sluiten")}</button>
+          <button className="oa-button var-knop" onClick={() => setMeldingen([])}>{t("varianten.sluiten")}</button>
         </div>
       )}
       <div className="var-onder">
-        <button className="var-knop zacht" onClick={() => zet(undefined)}>{t("varianten.allesWeg")}</button>
+        <button className="oa-button oa-button--quiet var-knop zacht" onClick={() => zet(undefined)}>{t("varianten.allesWeg")}</button>
       </div>
 
       {dialoog === "velden" && (

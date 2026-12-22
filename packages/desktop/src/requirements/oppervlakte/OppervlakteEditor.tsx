@@ -199,7 +199,7 @@ export default function OppervlakteEditor({ ex }: { ex: Exemplaar }) {
                             <td className="getal"><input type="number" step="0.01" value={r.laagM2} onChange={(e) => werkBij(r.id, "laagM2", getal(e.target.value))} /></td>
                             <td className="getal">{m2(u?.goM2 ?? 0)}</td>
                             <td className="opp-reden">{r.vervallen ? "niet meer in het model" : u?.uitgesloten ?? ""}</td>
-                            <td>{(r.bron === "handmatig" || r.vervallen) && <button title="Verwijderen" onClick={() => zet({ ...doc, ruimten: doc.ruimten.filter((x) => x.id !== r.id) })}>×</button>}</td>
+                            <td>{(r.bron === "handmatig" || r.vervallen) && <button className="oa-icon-button oa-icon-button--small" title="Verwijderen" onClick={() => zet({ ...doc, ruimten: doc.ruimten.filter((x) => x.id !== r.id) })}>×</button>}</td>
                           </tr>
                         );
                       })}

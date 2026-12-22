@@ -170,7 +170,7 @@ function HoofdstukkenAlsBladen() {
   };
   return (
     <div className="rapport-knoppen rapport-alsbladen">
-      <button type="button" className="rapport-knop" title={t("alsBladen.uitleg")} onClick={maak}>
+      <button type="button" className="oa-button rapport-knop" title={t("alsBladen.uitleg")} onClick={maak}>
         {t("alsBladen.knop")}
       </button>
     </div>

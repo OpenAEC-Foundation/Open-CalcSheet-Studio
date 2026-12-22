@@ -145,7 +145,7 @@ export function ConstructionEditorDialog({ editId, onClose }: ConstructionEditor
                   <td style={{ padding: '2px 4px', textAlign: 'center' }}>
                     {layers.length > 1 && (
                       <button
-                        className="btn btn-sm"
+                        className="oa-button oa-button--compact btn btn-sm"
                         onClick={() => removeLayer(i)}
                         style={{ padding: '2px 6px', color: 'var(--theme-danger-color)' }}
                       >
@@ -157,7 +157,7 @@ export function ConstructionEditorDialog({ editId, onClose }: ConstructionEditor
               ))}
             </tbody>
           </table>
-          <button className="btn btn-sm" onClick={addLayer} style={{ marginTop: 8 }}>
+          <button className="oa-button oa-button--compact btn btn-sm" onClick={addLayer} style={{ marginTop: 8 }}>
             {t('dialog.construction.addLayer')}
           </button>
         </div>

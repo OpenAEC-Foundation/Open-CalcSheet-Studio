@@ -8,7 +8,7 @@
 }
 
 .hp-view h2 {
-  font-size: 18px;
+  font-size: var(--oa-size-dialog-heading);
   font-weight: 600;
   margin-bottom: 16px;
   color: var(--theme-text);
@@ -25,7 +25,7 @@
   padding: 14px 20px;
   background: var(--theme-content-bg);
   border: 1px solid var(--theme-border);
-  border-radius: 8px;
+  border-radius: var(--oa-radius-large);
   margin-bottom: 16px;
   flex-wrap: wrap;
 }
@@ -37,21 +37,21 @@
 }
 
 .hp-result-label {
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   font-weight: 600;
   color: var(--theme-text-secondary);
   text-transform: none;
 }
 
 .hp-result-value {
-  font-size: 22px;
+  font-size: var(--oa-size-page-heading);
   font-weight: 700;
   color: var(--theme-text);
   font-family: 'JetBrains Mono', monospace;
 }
 
 .hp-result-unit {
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-secondary);
 }
 
@@ -70,7 +70,7 @@
 .hp-card {
   background: var(--theme-content-bg);
   border: 1px solid var(--theme-border);
-  border-radius: 8px;
+  border-radius: var(--oa-radius-large);
   margin-bottom: 16px;
   overflow: hidden;
 }
@@ -85,7 +85,7 @@
 }
 
 .hp-card-header h3 {
-  font-size: 13px;
+  font-size: var(--oa-size-panel-heading);
   font-weight: 600;
   color: var(--theme-text);
   margin: 0;
@@ -113,42 +113,32 @@
 }
 
 .hp-input-label {
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   font-weight: 500;
   color: var(--theme-text-secondary);
 }
 
 .hp-input {
-  padding: 5px 8px;
-  border: 1px solid var(--theme-border);
-  border-radius: 4px;
-  background: var(--theme-content-bg);
-  color: var(--theme-text);
-  font-size: 12px;
+  
+  
+  
+  
+  
+  
   font-family: 'JetBrains Mono', monospace;
   width: 100px;
   text-align: right;
 }
 
-.hp-input:focus {
-  outline: none;
-  border-color: var(--theme-accent);
-}
-
 .hp-select {
-  padding: 5px 8px;
-  border: 1px solid var(--theme-border);
-  border-radius: 4px;
-  background: var(--theme-content-bg);
-  color: var(--theme-text);
-  font-size: 12px;
+  
+  
+  
+  
+  
+  
   font-family: inherit;
-  cursor: pointer;
-}
-
-.hp-select:focus {
-  outline: none;
-  border-color: var(--theme-accent);
+  
 }
 
 .hp-checkbox-group {
@@ -159,7 +149,7 @@
 }
 
 .hp-checkbox-group label {
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   color: var(--theme-text);
   cursor: pointer;
 }
@@ -169,7 +159,7 @@
 .hp-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: var(--oa-size-body);
 }
 
 .hp-table th {
@@ -206,7 +196,7 @@
 .hp-subtotal-row td {
   background: var(--theme-bg-lighter);
   font-weight: 500;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
 }
 
 /* ---- Summary grid ---- */
@@ -223,16 +213,16 @@
   align-items: baseline;
   padding: 8px 12px;
   background: var(--theme-bg-lighter);
-  border-radius: 6px;
+  border-radius: var(--oa-radius-medium);
 }
 
 .hp-summary-label {
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   color: var(--theme-text-secondary);
 }
 
 .hp-summary-value {
-  font-size: 14px;
+  font-size: var(--oa-size-panel-heading);
   font-weight: 600;
   font-family: 'JetBrains Mono', monospace;
   color: var(--theme-text);
@@ -259,23 +249,23 @@
 }
 
 .hp-zone-header h4 {
-  font-size: 13px;
+  font-size: var(--oa-size-panel-heading);
   font-weight: 600;
   color: var(--theme-text);
   margin: 0;
 }
 
 .hp-zone-badge {
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   font-family: 'JetBrains Mono', monospace;
   padding: 2px 8px;
-  border-radius: 10px;
+  border-radius: var(--oa-radius-large);
   background: var(--theme-bg-lighter);
   color: var(--theme-text-secondary);
 }
 
 .hp-zone-toggle {
-  font-size: 10px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-secondary);
   transition: transform 0.2s;
 }
@@ -289,12 +279,12 @@
 }
 
 .hp-section-title {
-  font-size: 11px;
-  font-weight: 600;
-  font-family: 'JetBrains Mono', monospace;
-  color: var(--theme-accent);
-  text-transform: none;
-  letter-spacing: 0.1em;
+  font-size: var(--oa-size-label);
+  font-weight: var(--oa-weight-regular);
+  font-family: var(--oa-font-mono);
+  color: var(--oa-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: var(--oa-letter-spacing-mono-label);
   padding: 8px 10px 4px;
 }
 
@@ -304,7 +294,7 @@
   padding: 40px 20px;
   text-align: center;
   color: var(--theme-text-secondary);
-  font-size: 13px;
+  font-size: var(--oa-size-panel-heading);
 }
 
 /* ---- Param badges ---- */
@@ -317,10 +307,10 @@
 }
 
 .hp-param-badge {
-  font-size: 10px;
+  font-size: var(--oa-size-label);
   font-family: 'JetBrains Mono', monospace;
   padding: 2px 8px;
-  border-radius: 10px;
+  border-radius: var(--oa-radius-large);
   background: var(--theme-content-bg);
   border: 1px solid var(--theme-border);
   color: var(--theme-text-secondary);

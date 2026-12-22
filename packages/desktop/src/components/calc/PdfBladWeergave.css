@@ -35,7 +35,7 @@
   touch-action: none;
   cursor: grab;
   background: #fff;
-  color: #6b6b73;
+  color: var(--oa-text-secondary);
   font-size: var(--oa-size-label);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18), 0 6px 16px rgba(0, 0, 0, 0.12);
 }

@@ -96,14 +96,14 @@
 
 .spreadsheet-koppen [data-actief="true"] {
   background: #fde8c8;
-  color: var(--oa-primary-dark, #92400e);
+  color: var(--oa-primary-dark);
   font-weight: 600;
 }
 
 /* De hulplijn bij het slepen van een kolombreedte of rijhoogte. */
 .spreadsheet-hulplijn {
   position: absolute;
-  background: var(--oa-primary, #d97706);
+  background: var(--oa-primary);
   pointer-events: none;
 }
 

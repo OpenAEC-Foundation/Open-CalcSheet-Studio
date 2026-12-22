@@ -272,7 +272,7 @@ export default function TweepaalspoerDesigner() {
 
       <div className="vd-foot">
         <span>{t("tweepaalspoer.klik")}</span>
-        <button type="button" className="settings-btn settings-btn-secondary" onClick={bewaar}>{t("tweepaalspoer.bewaarSvg")}</button>
+        <button type="button" className="oa-button settings-btn settings-btn-secondary" onClick={bewaar}>{t("tweepaalspoer.bewaarSvg")}</button>
       </div>
     </div>
   );

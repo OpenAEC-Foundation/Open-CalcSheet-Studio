@@ -75,8 +75,8 @@ function Inhoud({ plek }: { plek: Plek }) {
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); bewaar(); } }} />
         <div className="invulplek-knoppen">
           <span>{nl ? "Enter zet het in de tekst; Shift+Enter is een nieuwe regel." : "Enter puts it in the text; Shift+Enter starts a new line."}</span>
-          <button type="button" className="settings-btn settings-btn-secondary" onClick={sluit}>{nl ? "Annuleren" : "Cancel"}</button>
-          <button type="button" className="settings-btn settings-btn-primary" disabled={!waarde.trim()} onClick={bewaar}>{nl ? "Invullen" : "Fill in"}</button>
+          <button type="button" className="oa-button settings-btn settings-btn-secondary" onClick={sluit}>{nl ? "Annuleren" : "Cancel"}</button>
+          <button type="button" className="oa-button settings-btn oa-button--primary settings-btn-primary" disabled={!waarde.trim()} onClick={bewaar}>{nl ? "Invullen" : "Fill in"}</button>
         </div>
       </div>
     </Modal>

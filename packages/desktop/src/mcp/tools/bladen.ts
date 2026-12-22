@@ -6,6 +6,7 @@ import type { JsonSchema, McpBlad, McpContext, McpToolDef } from "../contracts.t
 import { BLAD_BEELD_MAX_AANTAL, BLAD_BEELD_NAAM, beeldInfo, maakBeeldData } from "@ifc-calc/core";
 import { projectScope } from "../../store/projectGegevens.ts";
 import { bibliotheek, moduleCatalogus, modulesPerTemplate, normLabels, type TreeNode } from "../../components/calc/projectTree.ts";
+import { onder } from "../../store/bladBoom.ts";
 import { isPdfBlad, base64Bytes, bladnaamVoor } from "../../store/pdfBijlage.ts";
 import { isLosBlad, isSpreadsheetBlad } from "../../store/spreadsheetBlad.ts";
 import { isMarkdownBlad } from "../../store/markdownBlad.ts";
@@ -33,6 +34,8 @@ const metId = (args: Record<string, unknown>) =>
 function bladRegel(b: McpBlad, actief: string, module: string | null, r: ReturnType<typeof bekendeUitkomst>, error?: string): Record<string, unknown> {
   return {
     id: b.id,
+    ...(b.ref ? { ref: b.ref } : {}),
+    ...(b.ouder ? { parent: b.ouder } : {}),
     name: b.naam,
     templateId: b.templateId,
     kind: bladSoort(b),
@@ -115,7 +118,7 @@ export const BLADTOOLS: McpToolDef[] = [
     name: "sheets_list",
     kind: "read",
     description:
-      "List the sheets of the project in order (id, name, kind calculation/pdf/spreadsheet/markdown/graph/drawing/jupyter/marimo/requirements, module, active, UC and verdict when known). " +
+      "List the sheets of the project in order (id, ref, parent, name, kind calculation/pdf/spreadsheet/markdown/graph/drawing/jupyter/marimo/requirements, module, active, UC and verdict when known). parent is the ref of the sheet above it: a component such as a dormer is a tree of sheets. " +
       "UC is reported for sheets evaluated through this API with their current input; pass evaluate=true to compute every sheet now.",
     inputSchema: objectSchema({
       evaluate: { type: "boolean", description: "Compute every calculation sheet now (a large sheet can take a second or more). Default false." },
@@ -130,7 +133,7 @@ export const BLADTOOLS: McpToolDef[] = [
     kind: "mutate",
     description:
       "Add a calculation sheet to the project and open it. Either pass templateId (from modules_list) to insert that module, templateId \"canvas\" for a canvas sheet (formulas as free-standing units, see units), or omit it to add an empty sheet, optionally with your own calculation text in source. " +
-      "name sets the sheet name (default: the module name with a number). Returns the new sheet id and its input fields.",
+      "name sets the sheet name (default: the module name with a number). A component module (a dormer, for example) adds several linked sheets at once: the top sheet is returned, the ones below it in children. Returns the new sheet id and its input fields.",
     inputSchema: objectSchema({
       templateId: { type: "string", minLength: 1, description: "Module to insert (see modules_list). Omit for an empty sheet." },
       name: { type: "string", minLength: 1, description: "Name of the new sheet." },
@@ -188,10 +191,13 @@ export const BLADTOOLS: McpToolDef[] = [
         blad = zoekBlad(ctx.omgeving.stand(), id);
       }
       const { velden, fout: leesfout } = veldenVan(bron);
+      const alle = ctx.omgeving.stand().exemplaren;
+      const eronder = blad ? onder(alle, blad) : [];
       return ok({
         id,
         name: blad?.naam ?? naam,
         templateId: tid,
+        ...(eronder.length ? { children: eronder.map((k) => ({ id: k.id, ref: k.ref, parent: k.ouder, name: k.naam })) } : {}),
         ...(tid === CANVAS_BLAD ? { units: leesEenheden(bron).map((e) => ({ id: e.id, x: e.x, y: e.y, text: e.tekst })) } : {}),
         inputs: velden.map((v) => invoerJson(v, blad?.waarden ?? {})),
         ...(leesfout ? { parseError: leesfout } : {}),
@@ -585,17 +591,18 @@ export const BLADTOOLS: McpToolDef[] = [
   {
     name: "sheet_remove",
     kind: "mutate",
-    description: "Remove a sheet from the project. Undoable (undo).",
+    description: "Remove a sheet from the project, with every sheet below it in the tree (see parent in sheets_list). removedCount says how many went. Undoable (undo).",
     inputSchema: objectSchema({ id: idVerplicht }, ["id"]),
     annotations: WEG,
     rest: [{ method: "DELETE", path: "/sheets/{id}" }],
     handler: (args, ctx) => {
       const gevonden = bladUit(args, ctx, false);
       if ("fout" in gevonden) return gevonden.fout;
+      const voor = ctx.omgeving.stand().exemplaren.length;
       ctx.omgeving.acties.verwijder(gevonden.blad.id);
       vergeetBlad(gevonden.blad.id);
       const stand = ctx.omgeving.stand();
-      return ok({ removed: gevonden.blad.id, name: gevonden.blad.naam, remainingSheets: stand.exemplaren.length });
+      return ok({ removed: gevonden.blad.id, name: gevonden.blad.naam, removedCount: voor - stand.exemplaren.length, remainingSheets: stand.exemplaren.length });
     },
   },
 

@@ -201,8 +201,8 @@ export default function OptimaliseerDialoog({ ex, vs, velden, uitkomsten, toon, 
       width={460}
       footer={
         <>
-          <button className="var-knop hoofd" disabled={!kan} onClick={() => void start()}>{t("varianten.zoeken")}</button>
-          <button className="var-knop" onClick={() => (bezig ? (afbreken.current = true) : onSluit())}>{t("varianten.annuleren")}</button>
+          <button className="oa-button oa-button--primary var-knop hoofd" disabled={!kan} onClick={() => void start()}>{t("varianten.zoeken")}</button>
+          <button className="oa-button var-knop" onClick={() => (bezig ? (afbreken.current = true) : onSluit())}>{t("varianten.annuleren")}</button>
         </>
       }
     >

@@ -123,8 +123,8 @@ function BereikVenster({ werkmap }: { werkmap: GekozenWerkmap }) {
       width={560}
       footer={
         <>
-          <button className="var-knop hoofd" disabled={!bereik.ok || bereik.rijen.length === 0} onClick={voegIn}>{t("koppeling.invoegen")}</button>
-          <button className="var-knop" onClick={sluit}>{t("koppeling.annuleren")}</button>
+          <button className="oa-button oa-button--primary var-knop hoofd" disabled={!bereik.ok || bereik.rijen.length === 0} onClick={voegIn}>{t("koppeling.invoegen")}</button>
+          <button className="oa-button var-knop" onClick={sluit}>{t("koppeling.annuleren")}</button>
         </>
       }
     >
@@ -220,8 +220,8 @@ function SjabloonVenster() {
       width={760}
       footer={
         <>
-          <button className="var-knop hoofd" disabled={aan.size === 0} onClick={voegToe}>{t("koppeling.sjabloonToevoegen", { count: aan.size })}</button>
-          <button className="var-knop" onClick={sluit}>{t("koppeling.annuleren")}</button>
+          <button className="oa-button oa-button--primary var-knop hoofd" disabled={aan.size === 0} onClick={voegToe}>{t("koppeling.sjabloonToevoegen", { count: aan.size })}</button>
+          <button className="oa-button var-knop" onClick={sluit}>{t("koppeling.annuleren")}</button>
         </>
       }
     >
@@ -252,7 +252,7 @@ function SjabloonVenster() {
         </table>
         {metRegel && (
           <div>
-            <button className="var-knop" disabled={!afwijkend} onClick={() => setAan(new Set(voorstel))}>{t("koppeling.voorstelTerug")}</button>
+            <button className="oa-button var-knop" disabled={!afwijkend} onClick={() => setAan(new Set(voorstel))}>{t("koppeling.voorstelTerug")}</button>
           </div>
         )}
       </div>
@@ -287,8 +287,8 @@ function BewaarVenster({ sjabloon }: { sjabloon: WerkmapSjabloon }) {
       width={760}
       footer={
         <>
-          <button className="var-knop hoofd" onClick={bewaar}>{t("koppeling.bewaren")}</button>
-          <button className="var-knop" onClick={sluit}>{t("koppeling.annuleren")}</button>
+          <button className="oa-button oa-button--primary var-knop hoofd" onClick={bewaar}>{t("koppeling.bewaren")}</button>
+          <button className="oa-button var-knop" onClick={sluit}>{t("koppeling.annuleren")}</button>
         </>
       }
     >

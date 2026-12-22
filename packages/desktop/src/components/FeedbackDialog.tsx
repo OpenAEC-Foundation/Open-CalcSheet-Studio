@@ -128,13 +128,13 @@ export default function FeedbackDialog({ open, onClose }: { open: boolean; onClo
   const klaar = stand === "klaar";
   const footer = klaar ? (
     <>
-      <button className="settings-btn settings-btn-secondary" onClick={() => setStand("invullen")}>{t("sendAnother")}</button>
-      <button className="settings-btn settings-btn-primary" onClick={onClose}>{t("close")}</button>
+      <button className="oa-button settings-btn settings-btn-secondary" onClick={() => setStand("invullen")}>{t("sendAnother")}</button>
+      <button className="oa-button settings-btn oa-button--primary settings-btn-primary" onClick={onClose}>{t("close")}</button>
     </>
   ) : (
     <>
-      <button className="settings-btn settings-btn-secondary" onClick={onClose}>{t("cancel")}</button>
-      <button className="settings-btn settings-btn-primary" disabled={stand === "bezig"} onClick={() => void verstuur()}>
+      <button className="oa-button settings-btn settings-btn-secondary" onClick={onClose}>{t("cancel")}</button>
+      <button className="oa-button settings-btn oa-button--primary settings-btn-primary" disabled={stand === "bezig"} onClick={() => void verstuur()}>
         {t(stand === "bezig" ? "submitting" : "submit")}
       </button>
     </>
@@ -208,7 +208,7 @@ export default function FeedbackDialog({ open, onClose }: { open: boolean; onClo
               ))}
             </div>
             <div className="feedback-bijlagen">
-              <button type="button" className="settings-btn settings-btn-secondary" disabled={afbeeldingen.length >= MAX_AFBEELDINGEN} title={t("imageLimit")} onClick={() => bestandVeld.current?.click()}>
+              <button type="button" className="oa-button settings-btn settings-btn-secondary" disabled={afbeeldingen.length >= MAX_AFBEELDINGEN} title={t("imageLimit")} onClick={() => bestandVeld.current?.click()}>
                 {t("attachImages")}
               </button>
               <input ref={bestandVeld} type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden onChange={(e) => voegAfbeeldingenToe(e.target.files)} />
@@ -220,7 +220,7 @@ export default function FeedbackDialog({ open, onClose }: { open: boolean; onClo
               {afbeeldingen.map((f, i) => (
                 <li key={`${f.name}-${i}`}>
                   <span>{f.name}</span>
-                  <button type="button" aria-label={t("removeImage")} title={t("removeImage")} onClick={() => setAfbeeldingen(afbeeldingen.filter((_, k) => k !== i))}>×</button>
+                  <button className="oa-icon-button oa-icon-button--small" type="button" aria-label={t("removeImage")} title={t("removeImage")} onClick={() => setAfbeeldingen(afbeeldingen.filter((_, k) => k !== i))}>×</button>
                 </li>
               ))}
             </ul>

@@ -1,4 +1,7 @@
 {
+  "app": {
+    "untitledProject": "Projektas be pavadinimo"
+  },
   "afdruk": {
     "aandeel": "Dalis",
     "beperking": "Apskaičiuota NTA 8800 mėnesiniu metodu; vasaros naktinis vėdinimas dar nemodeliuojamas. Tai nėra oficiali EP registracija.",

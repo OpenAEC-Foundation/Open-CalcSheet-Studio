@@ -19,7 +19,7 @@
 }
 
 .tree-category-header:hover {
-  background: var(--theme-hover, rgba(217, 119, 6, 0.08));
+  background: var(--theme-hover);
 }
 
 .tree-chevron {
@@ -28,7 +28,7 @@
   justify-content: center;
   width: 12px;
   height: 12px;
-  font-size: 9px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-secondary);
   transition: transform 0.15s ease;
   flex-shrink: 0;
@@ -39,7 +39,7 @@
 }
 
 .tree-category-label {
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   font-weight: 600;
   flex: 1;
   white-space: nowrap;
@@ -49,17 +49,17 @@
 
 .tree-subcategory .tree-category-label {
   font-weight: 500;
-  font-size: 10.5px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-secondary);
 }
 
 .tree-category-count {
-  font-size: 9px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-secondary);
   flex-shrink: 0;
   background: var(--theme-bg-lighter);
   padding: 1px 6px;
-  border-radius: 8px;
+  border-radius: var(--oa-radius-large);
   font-family: var(--font-mono);
 }
 
@@ -79,19 +79,19 @@
   border: none;
   text-align: left;
   font-family: inherit;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-secondary);
   transition: background 0.1s, color 0.12s;
   border-left: 2px solid transparent;
 }
 
 .tree-item:hover {
-  background: var(--theme-hover, rgba(217, 119, 6, 0.08));
+  background: var(--theme-hover);
   color: var(--theme-text);
 }
 
 .tree-item.selected {
-  background: var(--theme-hover-strong, rgba(217, 119, 6, 0.15));
+  background: var(--theme-hover-strong);
   color: var(--theme-accent);
   border-left-color: var(--theme-accent);
 }
@@ -107,7 +107,7 @@
 }
 
 .tree-item-icon {
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   width: 12px;
   flex-shrink: 0;
   text-align: center;
@@ -125,10 +125,10 @@
 /* Status van een module — gevulde bol = uitwerking bestaat, open bol = concept.
    De kleur onderscheidt gecalibreerde toetsing, nog te controleren toetsing
    en een hoeveelhedenraming zonder constructieve toetsing. */
-.tree-item-icon.tree-status-gereed { color: #16a34a; }
-.tree-item-icon.tree-status-controleren { color: #d97706; }
-.tree-item-icon.tree-status-raming { color: #2563eb; }
-.tree-item-icon.tree-status-concept { color: #9ca3af; }
+.tree-item-icon.tree-status-gereed { color: var(--oa-success); }
+.tree-item-icon.tree-status-controleren { color: var(--oa-accent); }
+.tree-item-icon.tree-status-raming { color: var(--oa-info); }
+.tree-item-icon.tree-status-concept { color: var(--oa-text-muted); }
 
 .tree-legend {
   display: flex;
@@ -136,8 +136,8 @@
   gap: 2px 10px;
   padding: 8px 10px 10px 14px;
   margin-top: 4px;
-  border-top: 1px solid var(--theme-border-subtle, #d1d5db);
-  font-size: 9.5px;
+  border-top: 1px solid var(--theme-border-subtle);
+  font-size: var(--oa-size-label);
   color: var(--theme-text-secondary);
 }
 .tree-legend-row {
@@ -146,7 +146,7 @@
   gap: 3px;
   white-space: nowrap;
 }
-.tree-legend .tree-item-icon { width: auto; font-size: 10px; }
+.tree-legend .tree-item-icon { width: auto; font-size: var(--oa-size-label); }
 
 .tree-item-label {
   flex: 1;
@@ -158,7 +158,7 @@
 /* Plusje in de catalogus — laat zien dat klikken toevoegt, niet opent. */
 .tree-item-plus {
   flex-shrink: 0;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-secondary);
   opacity: 0;
 }
@@ -178,7 +178,7 @@
 }
 
 .tree-section-toggle:hover {
-  background: var(--theme-hover, rgba(217, 119, 6, 0.08));
+  background: var(--theme-hover);
 }
 
 /* ─── Publicatievlag ──────────────────────────────────────────── */
@@ -190,12 +190,12 @@
 .tree-vlag {
   margin-left: 6px;
   padding: 0 5px;
-  border-radius: 8px;
-  font-size: 9.5px;
+  border-radius: var(--oa-radius-large);
+  font-size: var(--oa-size-label);
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: #15803d;
-  background: #dcfce7;
+  color: var(--oa-success);
+  background: var(--oa-success-tint);
   white-space: nowrap;
 }
 
@@ -355,7 +355,7 @@
   padding: 0;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: var(--oa-radius-small);
+  border-radius: var(--oa-radius-medium);
   color: var(--theme-text-secondary);
   cursor: default;
 }
@@ -449,12 +449,11 @@
   position: sticky;
   bottom: 0;
   z-index: 1;
-  background: var(--theme-bg);
+  background: var(--oa-panel);
 }
 
 .pb-blad-toevoegen .pb-toevoegen {
   width: 100%;
-  font-weight: 600;
 }
 
 .pb-plus {
@@ -473,7 +472,7 @@
 
 .pb-rapport-bladen {
   margin-left: 12px;
-  border-left: 1px solid var(--theme-border-subtle, #d1d5db);
+  border-left: 1px solid var(--theme-border-subtle);
 }
 
 .pb-leeg {
@@ -489,3 +488,23 @@
 .pb-greep:hover, .pb-greep:active, .pb-greep.sleept { background: color-mix(in srgb, var(--oa-accent) 45%, transparent); }
 
 .pb-greep.sleept { width: 3px; right: -1px; background: var(--oa-accent); }
+
+/* Bladen in lagen (store/bladBoom.ts): ingesprongen, met een lijn langs de onderdelen. */
+.pb-laag { box-shadow: inset 1px 0 0 var(--oa-border); }
+.pb-klap {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  align-self: stretch;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.pb-klap + .pb-open { padding-left: 2px; }
+.pb-uc:not(.voldoet, .voldoet-niet) { color: var(--oa-text-secondary); }
+/* De ruimte is smal: het kenmerk staat er alleen bij het gekozen blad. */
+.project-browser .pb-blad:not(.gekozen) .pb-ref { display: none; }

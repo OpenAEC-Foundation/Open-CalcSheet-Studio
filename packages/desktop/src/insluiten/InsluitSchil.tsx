@@ -30,14 +30,14 @@ export default function InsluitSchil({ invoer, code, uitwerking, melding, opnieu
         <h1 className="ins-naam">{naam}</h1>
         <div className="ins-knoppen">
           {invoer && (
-            <button type="button" className="ins-knop" aria-pressed={codeOpen} onClick={() => setCodeOpen((o) => !o)}>
+            <button type="button" className="oa-button" aria-pressed={codeOpen} onClick={() => setCodeOpen((o) => !o)}>
               {codeOpen ? t("insluiten.invoer") : t("insluiten.rekentekst")}
             </button>
           )}
-          <button type="button" className="ins-knop" onClick={opnieuw} title={t("insluiten.opnieuwUitleg")}>
+          <button type="button" className="oa-button" onClick={opnieuw} title={t("insluiten.opnieuwUitleg")}>
             {t("insluiten.opnieuw")}
           </button>
-          <a className="ins-knop ins-knop-hoofd" href={volledigeAppAdres()} target="_blank" rel="noopener">
+          <a className="oa-button oa-button--primary" href={volledigeAppAdres()} target="_blank" rel="noopener">
             {t("insluiten.openen")}
           </a>
         </div>

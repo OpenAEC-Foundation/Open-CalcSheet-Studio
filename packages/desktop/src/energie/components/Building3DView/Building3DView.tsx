@@ -679,9 +679,9 @@ export function Building3DView() {
   return (
     <div className="building-3d-view">
       <div className="building-3d-toolbar">
-        <button onClick={handleReset}>{t('model3d.resetView')}</button>
+        <button className="oa-button" onClick={handleReset}>{t('model3d.resetView')}</button>
         <div className="toolbar-separator" />
-        <button onClick={handleExportIFC}>{t('model3d.exportIFC')}</button>
+        <button className="oa-button" onClick={handleExportIFC}>{t('model3d.exportIFC')}</button>
       </div>
 
       <div className="building-3d-canvas-container" ref={containerRef}>

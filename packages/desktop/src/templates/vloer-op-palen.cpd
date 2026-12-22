@@ -251,7 +251,11 @@ w_pt(p) = if(K_pt(p) ≡ 1; " ponskop"; if(SS_pt(p) ≡ 1; " strook"; ""))
 '  <text x="'p_X(a_r + p_b*L_x - L_x/2) - 3'" y="'p_Y(a_r + p_b*L_y) - 3'" text-anchor="end" style="fill:#0f172a; font-weight:700">A</text><text x="'p_X(a_r + p_b*L_x + L_x/2) + 3'" y="'p_Y(a_r + p_b*L_y) - 3'" style="fill:#0f172a; font-weight:700">A</text>
 #for j = 0 : n_r
 #for i = 0 : n_r
+#if paaltype ≡ 1
+'  <rect x="'p_X(a_r + i*L_x) - max(2.5; d_kop/(1 m)*p_s/2)'" y="'p_Y(a_r + j*L_y) - max(2.5; d_kop/(1 m)*p_s/2)'" width="'2*max(2.5; d_kop/(1 m)*p_s/2)'" height="'2*max(2.5; d_kop/(1 m)*p_s/2)'" style="fill:#1e293b"/>
+#else
 '  <circle cx="'p_X(a_r + i*L_x)'" cy="'p_Y(a_r + j*L_y)'" r="'max(2.5; d_kop/(1 m)*p_s/2)'" style="fill:#1e293b"/>
+#end if
 #loop
 #loop
 '  <rect x="'p_X(0 m)'" y="'p_Y(B_y)'" width="'B_x/(1 m)*p_s'" height="'B_y/(1 m)*p_s'" style="fill:none; stroke:#334155; stroke-width:1.4"/>
@@ -264,7 +268,11 @@ w_pt(p) = if(K_pt(p) ≡ 1; " ponskop"; if(SS_pt(p) ≡ 1; " strook"; ""))
 '  <text x="'p_x0 - 18'" y="'p_Y(a_r + L_y/2) + 3'" text-anchor="end" style="fill:#1E40AF; font-weight:700">L<tspan dy="2.5" font-size="8">y</tspan><tspan dy="-2.5"> = 'L_y/m' m</tspan></text>
 '  <text x="'p_X(B_x) + 8'" y="'p_Y(B_y) + 10'" style="fill:#334155">'n_r' × 'n_r' velden</text>
 '  <text x="'p_X(B_x) + 8'" y="'p_Y(B_y) + 24'" style="fill:#334155">rand a<tspan dy="2.5" font-size="8">r</tspan><tspan dy="-2.5"> = 'a_r/m' m</tspan></text>
+#if paaltype ≡ 1
+'  <rect x="'p_X(B_x) + 10'" y="'p_Y(B_y) + 35'" width="6" height="6" style="fill:#1e293b"/><text x="'p_X(B_x) + 22'" y="'p_Y(B_y) + 42'" style="fill:#334155">prefab paal, kop Ø'd_kop/mm'</text>
+#else
 '  <circle cx="'p_X(B_x) + 13'" cy="'p_Y(B_y) + 38'" r="3" style="fill:#1e293b"/><text x="'p_X(B_x) + 22'" y="'p_Y(B_y) + 42'" style="fill:#334155">paal Ø'd_kop/mm'</text>
+#end if
 #if kop ≡ 1
 '  <rect x="'p_X(B_x) + 8'" y="'p_Y(B_y) + 50'" width="10" height="10" style="fill:#475569; fill-opacity:0.55"/><text x="'p_X(B_x) + 22'" y="'p_Y(B_y) + 59'" style="fill:#334155">ponskop 'b_k/mm' × 't_kd/mm'</text>
 #end if

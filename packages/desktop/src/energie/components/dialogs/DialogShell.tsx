@@ -138,7 +138,7 @@ export function DialogShell({
               {cancelLabel ?? t('dialog.cancel')}
             </button>
             {onSubmit && (
-              <button className="btn btn-primary" onClick={onSubmit}>
+              <button className="oa-button oa-button--primary btn btn-primary" onClick={onSubmit}>
                 {submitLabel ?? t('dialog.save')}
               </button>
             )}

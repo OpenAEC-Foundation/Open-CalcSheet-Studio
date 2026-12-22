@@ -1,3 +1,4 @@
+import GroepOverzicht from "./GroepOverzicht";
 import { useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Exemplaar } from "../../store/projectStore";
@@ -24,7 +25,6 @@ import { schoonUitwerking } from "./uitwerkingOpschonen";
 import { RAPPORTBLAD_SCHEIDING, sectiesVanRapportBlad } from "../../rapport/rapportBladSecties";
 import VariantenAfdruk from "./varianten/VariantenAfdruk";
 import { BladNormenRegel, NbKeuzesTabel } from "./BladNormen";
-import { ControleKop } from "./ControlePaneel";
 import Plekbeeld from "../model/Plekbeeld";
 import Aanzichtbeeld from "../model/Aanzichtbeeld";
 import "./PrintDocument.css";
@@ -204,7 +204,6 @@ export function PrintBlad({ ex, html, nummer, resultaat, projectregel, titelInKo
           <span className="print-blad-naam">{ex.naam}</span>
           {onderkop && <span className="print-blad-norm">{onderkop}</span>}
           <BladNormenRegel source={ex.source} />
-          <ControleKop ex={ex} />
         </span>
         <span className="print-blad-uitkomst">
           {resultaat.uc !== null && <span className="print-blad-uc">UC {ucTekst(resultaat.uc, i18n.language)}</span>}
@@ -213,6 +212,8 @@ export function PrintBlad({ ex, html, nummer, resultaat, projectregel, titelInKo
       </header>
       <BladNormRegel ex={ex} />
       {projectregel}
+      {/* Een component (store/bladBoom.ts): zijn onderdelen met hun UC. */}
+      <GroepOverzicht ex={ex} papier />
       {/* Waar in het model het blad over gaat, als er elementen aan gekoppeld zijn. */}
       <Plekbeeld ex={ex} />
       {/* De aanzichten op het model die bij het blad horen: 3D, plattegrond of van opzij. */}

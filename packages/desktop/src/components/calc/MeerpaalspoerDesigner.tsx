@@ -65,7 +65,7 @@ export default function MeerpaalspoerDesigner() {
     <div className="vd-panel" data-afdrukhoogte="inhoud">
       <UitkomstKop titel={t("poerDetail.titel")} uitkomst={uitkomst} />
       <PoerStaaflijst vorm={vorm} titel={naam} bestand={naam} d={d} set={set} uitkomst={uitkomst} alleenLezen={alleenLezen}
-        extra={<button type="button" className="settings-btn settings-btn-secondary" onClick={bewaarModel}>{t("poerDetail.bewaarIfcx")}</button>} />
+        extra={<button type="button" className="oa-button settings-btn settings-btn-secondary" onClick={bewaarModel}>{t("poerDetail.bewaarIfcx")}</button>} />
       {!alleenLezen && <PoerKoppeling templateId="meerpaalspoer" vorm={vorm} />}
       {!alleenLezen && (
         <div ref={wrapRef} style={{ padding: "6px 16px 14px", flex: "none" }}>

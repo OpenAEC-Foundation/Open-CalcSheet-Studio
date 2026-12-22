@@ -6,7 +6,7 @@
   overflow: auto;
   background: var(--theme-content-bg);
   color: var(--theme-text);
-  font-size: 12.5px;
+  font-size: var(--oa-size-body);
   display: flex;
   flex-direction: column;
 }
@@ -23,22 +23,6 @@
   top: 0;
   z-index: 3;
 }
-
-.var-knop {
-  border: 1px solid var(--theme-border);
-  border-radius: 4px;
-  padding: 4px 10px;
-  background: var(--theme-surface);
-  color: var(--theme-text);
-  font: inherit;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.var-knop:hover:not(:disabled) { background: var(--theme-hover); }
-.var-knop:disabled { opacity: 0.45; cursor: default; }
-.var-knop.hoofd { background: var(--theme-accent); border-color: var(--theme-accent); color: var(--theme-accent-text); font-weight: 600; }
-.var-knop.hoofd:hover:not(:disabled) { background: var(--theme-accent-hover); }
-.var-knop.zacht { border-color: transparent; color: var(--theme-text-muted); background: transparent; }
 
 .var-vink { display: inline-flex; align-items: center; gap: 5px; margin-left: 6px; cursor: pointer; }
 .var-stand { margin-left: auto; color: var(--theme-text-muted); }
@@ -69,7 +53,7 @@
 }
 .var-hoek { font-weight: 600; z-index: 2; }
 .var-rij-kop.sterk { font-weight: 600; }
-.var-naam { font-family: var(--oa-font-mono, ui-monospace, monospace); font-size: 12px; }
+.var-naam { font-family: var(--oa-font-mono, ui-monospace, monospace); font-size: var(--oa-size-body); }
 .var-label { color: var(--theme-text-secondary); }
 .var-eenheid { color: var(--theme-text-muted); }
 .var-weg {
@@ -98,7 +82,7 @@
   min-width: 200px;
   background: var(--theme-surface);
   border: 1px solid var(--theme-border);
-  border-radius: 5px;
+  border-radius: var(--oa-radius-medium);
   box-shadow: var(--theme-popover-shadow);
   text-align: left;
 }
@@ -119,7 +103,7 @@
   background: var(--theme-bg-lighter);
   text-align: left !important;
   padding: 0 8px !important;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: none;
@@ -141,16 +125,15 @@
   box-sizing: border-box;
 }
 .var-cel select { text-align-last: right; cursor: pointer; }
-.var-cel input::placeholder { color: var(--theme-text-faint); }
 .var-cel.volgt select { color: var(--theme-text-faint); }
 .var-cel.eigen input,
 .var-cel.eigen select { font-weight: 600; }
 .var-cel.gekozen { background: color-mix(in srgb, var(--theme-accent-soft) 45%, transparent); }
 .var-cel:focus-within { outline: 2px solid var(--theme-focus-color); outline-offset: -2px; }
 .var-cel.gezocht input,
-.var-cel.gezocht select { color: var(--oa-info, #1d4ed8); }
+.var-cel.gezocht select { color: var(--oa-info); }
 .var-cel.gezocht { position: relative; }
-.var-cel.gezocht::after { content: "⚙"; position: absolute; left: 3px; top: 5px; font-size: 10px; color: var(--oa-info, #1d4ed8); }
+.var-cel.gezocht::after { content: "⚙"; position: absolute; left: 3px; top: 5px; font-size: var(--oa-size-label); color: var(--oa-info); }
 .var-cel.nvt input,
 .var-cel.nvt select { color: var(--theme-text-faint); font-weight: 400; }
 .var-cel.fout { outline: 2px solid var(--theme-danger-color); outline-offset: -2px; }
@@ -162,21 +145,21 @@
 .var-uit.bezig,
 .var-uit.verouderd { color: var(--theme-text-faint); }
 .var-uit.fout { color: var(--theme-danger-color); cursor: help; }
-.var-let { color: var(--oa-warning, #b45309); }
+.var-let { color: var(--oa-warning); }
 
 .var-uitleg { color: var(--theme-text-muted); margin: 6px 12px; line-height: 1.5; max-width: 760px; }
-.var-meldingen { margin: 4px 12px; padding: 8px 12px; border-left: 3px solid var(--oa-warning, #b45309); background: var(--theme-surface); }
+.var-meldingen { margin: 4px 12px; padding: 8px 12px; border-left: 3px solid var(--oa-warning); background: var(--theme-surface); }
 .var-meldingen p { margin: 0 0 4px; }
 .var-onder { margin: auto 12px 10px; }
 
 .var-veldkeuze { padding: 14px 18px; max-width: 860px; }
-.var-veldkeuze h3 { margin: 0 0 4px; font-size: 15px; }
+.var-veldkeuze h3 { margin: 0 0 4px; font-size: var(--oa-size-dialog-heading); }
 .var-zoekregel { display: flex; align-items: center; gap: 12px; margin: 8px 0; }
-.var-zoek { border: 1px solid var(--theme-border); border-radius: 4px; padding: 4px 8px; width: 240px; font: inherit; background: var(--theme-surface); color: var(--theme-text); }
+.var-zoek { border: 1px solid var(--theme-border); border-radius: var(--oa-radius-small); padding: 4px 8px; width: 240px; font: inherit; background: var(--theme-surface); color: var(--theme-text); }
 .var-teller { color: var(--theme-text-muted); }
 .var-velden { columns: 2 320px; column-gap: 28px; margin: 6px 0 12px; }
 .var-groep { break-inside: avoid-column; margin-bottom: 8px; }
-.var-groep-kop { font-size: 11px; font-weight: 600; text-transform: none; letter-spacing: 0.04em; color: var(--theme-accent-tint); margin: 6px 0 2px; }
+.var-groep-kop { font-size: var(--oa-size-label); font-weight: 600; text-transform: none; letter-spacing: 0.04em; color: var(--theme-accent-tint); margin: 6px 0 2px; }
 .var-veld { display: flex; align-items: center; gap: 7px; padding: 2px 0; cursor: pointer; min-width: 0; }
 .var-veld.aan .var-naam { font-weight: 700; }
 .var-veld .var-naam { flex: none; }
@@ -186,8 +169,6 @@
 
 .var-dialoog { display: flex; flex-direction: column; gap: 8px; padding: 4px 2px; }
 .var-regel { display: grid; grid-template-columns: 120px 1fr 48px; align-items: center; gap: 8px; }
-.var-regel input,
-.var-regel select { font: inherit; padding: 3px 6px; border: 1px solid var(--theme-border); border-radius: 4px; background: var(--theme-surface); color: var(--theme-text); }
 .var-regel em { font-style: normal; color: var(--theme-text-muted); }
 .var-uitkomsten { display: flex; flex-direction: column; overflow: auto; }
 .var-uitkomst-keuze { display: flex; gap: 10px; border: none; border-bottom: 1px solid var(--theme-border-subtle); background: none; padding: 6px 4px; font: inherit; color: var(--theme-text); cursor: pointer; text-align: left; }
@@ -202,7 +183,6 @@
 .var-ga-velden { border-collapse: collapse; width: 100%; }
 .var-ga-velden th { text-align: left; font-weight: 600; color: var(--theme-text-muted); padding: 2px 4px; }
 .var-ga-velden td { padding: 2px 4px; border-top: 1px solid var(--theme-border-subtle); vertical-align: middle; }
-.var-ga-velden td input:not([type="checkbox"]) { width: 72px; font: inherit; padding: 2px 5px; border: 1px solid var(--theme-border); border-radius: 4px; background: var(--theme-surface); color: var(--theme-text); }
 .var-ga-velden em { font-style: normal; color: var(--theme-text-muted); }
 .var-ga-uit { opacity: 0.55; }
 .var-ga-naam { max-width: 220px; }
@@ -211,10 +191,8 @@
 .var-ga-aantal { color: var(--theme-text-muted); white-space: nowrap; }
 .var-ga-instellingen { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
 .var-ga-instellingen .var-regel { grid-template-columns: 130px 1fr; }
-.var-ga-let-op { color: var(--oa-warning, #b45309); }
+.var-ga-let-op { color: var(--oa-warning); }
 .var-ga-voortgang progress { width: 100%; margin: 0 12px; max-width: calc(100% - 24px); }
 
 /* De weergave van de tab: de tabel met varianten of de optimalisatie. */
-.var-weergave { display: inline-flex; align-self: flex-start; margin: 10px 12px 0; border: 1px solid var(--theme-border); border-radius: 4px; overflow: hidden; flex: none; }
-.var-weergave button { border: 0; background: transparent; color: var(--theme-text-muted); padding: 4px 14px; font: inherit; cursor: pointer; }
-.var-weergave button.aan { background: var(--theme-accent); color: var(--theme-accent-text); font-weight: 600; }
+.var-weergave { align-self: flex-start; margin: 10px 12px 0; }

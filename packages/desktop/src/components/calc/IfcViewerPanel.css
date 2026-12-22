@@ -314,7 +314,7 @@
   padding: 6px 8px;
   background: var(--oa-field);
   border: 1px solid var(--theme-border);
-  border-radius: 3px;
+  border-radius: var(--oa-radius-small);
 }
 
 .ifc-inhoud-tekst {
@@ -339,7 +339,7 @@
 .ifc-status {
   padding: 1px 6px;
   border: 1px solid currentColor;
-  border-radius: 3px;
+  border-radius: var(--oa-radius-small);
   font-size: var(--oa-size-label);
   font-weight: 600;
 }

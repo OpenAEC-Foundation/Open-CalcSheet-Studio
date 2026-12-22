@@ -13,7 +13,7 @@
 }
 
 .tb-calc-header h2 {
-  font-size: 18px;
+  font-size: var(--oa-size-dialog-heading);
   font-weight: 600;
   color: var(--theme-text);
   margin: 0 0 4px 0;
@@ -22,7 +22,7 @@
 }
 
 .tb-calc-subtitle {
-  font-size: 13px;
+  font-size: var(--oa-size-panel-heading);
   color: var(--theme-text-muted);
   margin: 0;
 }
@@ -53,17 +53,17 @@
 .tb-calc-section {
   background: var(--theme-bg-lighter);
   border: 1px solid var(--theme-border);
-  border-radius: 8px;
+  border-radius: var(--oa-radius-large);
   padding: 14px;
 }
 
 .tb-calc-section h3 {
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: none;
-  letter-spacing: 0.1em;
-  font-family: 'JetBrains Mono', monospace;
-  color: var(--theme-accent);
+  font-size: var(--oa-size-body);
+  font-weight: var(--oa-weight-regular);
+  text-transform: uppercase;
+  letter-spacing: var(--oa-letter-spacing-mono-label);
+  font-family: var(--oa-font-mono);
+  color: var(--oa-text-secondary);
   margin: 0 0 10px 0;
 }
 
@@ -82,9 +82,9 @@
   padding: 6px 8px;
   background: var(--theme-content-bg);
   border: 1px solid var(--theme-border);
-  border-radius: 5px;
+  border-radius: var(--oa-radius-medium);
   color: var(--theme-text-secondary);
-  font-size: 10px;
+  font-size: var(--oa-size-label);
   cursor: pointer;
   transition: all 0.15s ease;
   text-align: start;
@@ -103,7 +103,7 @@
 }
 
 .tb-detail-icon {
-  font-size: 16px;
+  font-size: var(--oa-size-dialog-heading);
   line-height: 1;
   width: 20px;
   text-align: center;
@@ -131,27 +131,22 @@
 }
 
 .tb-field > span {
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-secondary);
   font-weight: 500;
 }
 
 .tb-field input[type="number"],
 .tb-field select {
-  padding: 6px 8px;
-  background: var(--theme-content-bg);
-  border: 1px solid var(--theme-border-subtle);
-  border-radius: 5px;
-  color: var(--theme-text);
-  font-size: 13px;
+  
+  
+  
+  
+  
+  
   font-family: inherit;
-  outline: none;
-  transition: border-color 0.15s ease;
-}
-
-.tb-field input[type="number"]:focus,
-.tb-field select:focus {
-  border-color: var(--theme-accent);
+  
+  
 }
 
 .tb-field-checkbox {
@@ -173,7 +168,7 @@
   flex-direction: column;
   background: var(--theme-bg-lighter);
   border: 1px solid var(--theme-border);
-  border-radius: 8px;
+  border-radius: var(--oa-radius-large);
   overflow: hidden;
 }
 
@@ -196,7 +191,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 10px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-secondary);
 }
 
@@ -204,7 +199,7 @@
   display: inline-block;
   width: 12px;
   height: 12px;
-  border-radius: 2px;
+  border-radius: var(--oa-radius-small);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -219,7 +214,7 @@
 .tb-result-card {
   background: var(--theme-bg-lighter);
   border: 1px solid var(--theme-border);
-  border-radius: 8px;
+  border-radius: var(--oa-radius-large);
   padding: 12px 14px;
 }
 
@@ -229,7 +224,7 @@
 }
 
 .tb-result-label {
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-muted);
   text-transform: none;
   letter-spacing: 0.3px;
@@ -237,14 +232,14 @@
 }
 
 .tb-result-value {
-  font-size: 22px;
+  font-size: var(--oa-size-page-heading);
   font-weight: 700;
   color: var(--theme-text);
   font-variant-numeric: tabular-nums;
 }
 
 .tb-result-unit {
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   font-weight: 400;
   color: var(--theme-text-muted);
   margin-inline-start: 4px;
@@ -252,19 +247,19 @@
 
 .tb-result-forfait {
   color: var(--theme-text-secondary);
-  font-size: 18px;
+  font-size: var(--oa-size-dialog-heading);
 }
 
 .tb-result-good {
-  color: var(--domain-pass, #22c55e);
+  color: var(--oa-success);
 }
 
 .tb-result-bad {
-  color: var(--domain-fail, #ef4444);
+  color: var(--oa-error);
 }
 
 .tb-result-note {
-  font-size: 10px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-muted);
   margin-top: 4px;
 }
@@ -274,7 +269,7 @@
 .tb-result-comparison {
   background: var(--theme-bg-lighter);
   border: 1px solid var(--theme-border);
-  border-radius: 8px;
+  border-radius: var(--oa-radius-large);
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
@@ -288,7 +283,7 @@
 }
 
 .tb-comparison-label {
-  font-size: 10px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-muted);
   text-transform: none;
   letter-spacing: 0.3px;
@@ -297,18 +292,18 @@
 .tb-comparison-bar-bg {
   height: 12px;
   background: var(--theme-content-bg);
-  border-radius: 6px;
+  border-radius: var(--oa-radius-medium);
   overflow: hidden;
 }
 
 .tb-comparison-bar {
   height: 100%;
-  border-radius: 6px;
+  border-radius: var(--oa-radius-medium);
   transition: width 0.3s ease;
 }
 
 .tb-comparison-bar-calc {
-  background: linear-gradient(90deg, var(--theme-accent), var(--domain-pass, #22c55e));
+  background: linear-gradient(90deg, var(--theme-accent), var(--oa-success));
 }
 
 .tb-comparison-bar-forfait {

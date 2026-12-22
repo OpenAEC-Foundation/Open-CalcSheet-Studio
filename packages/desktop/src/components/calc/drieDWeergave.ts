@@ -159,9 +159,10 @@ function mooieStap(ruw: number): number {
 /**
  * Bouwt de scène op: de lichamen met hun randen, lijnen, pijlen, teksten,
  * raster en assen. `tekstSchaal` vergroot de teksten (op papier staat het
- * beeld kleiner dan op het scherm).
+ * beeld kleiner dan op het scherm). Zonder `maatTekst` blijven de getallen bij de
+ * maatlijnen weg: het invoerscherm zet daar zijn eigen velden neer.
  */
-export function bouwModel(scene: DrieDScene, tekstSchaal = 1): Model {
+export function bouwModel(scene: DrieDScene, tekstSchaal = 1, maatTekst = true): Model {
   const groep = new THREE.Group();
   const S = drieDGrootte(scene);
   const materialen = new Map<string, THREE.MeshLambertMaterial>();
@@ -199,6 +200,28 @@ export function bouwModel(scene: DrieDScene, tekstSchaal = 1): Model {
       case "pijl":
         groep.add(...pijl(v3(el.van), v3(el.naar), S, materiaal(el.kleur)));
         break;
+      case "maat": {
+        const [a, b] = [v3(el.van), v3(el.naar)];
+        // Een maatlijn blijft zichtbaar, ook waar hij achter het hout langs loopt.
+        const mat = new THREE.MeshBasicMaterial({ color: el.kleur, depthTest: false, transparent: true });
+        const lijn = cilinder(a, b, S * 0.0014, mat, 6);
+        if (lijn) {
+          const einden = [a, b].map((p) => {
+            const bol = new THREE.Mesh(new THREE.SphereGeometry(S * 0.0055, 12, 8), mat);
+            bol.position.copy(p);
+            return bol;
+          });
+          for (const m of [lijn, ...einden]) m.renderOrder = 9;
+          groep.add(lijn, ...einden);
+        }
+        if (maatTekst) {
+          const s = label(el.tekst, el.kleur, S * 0.045 * tekstSchaal);
+          s.center.set(0.5, 0.5);
+          s.position.copy(a).add(b).multiplyScalar(0.5);
+          groep.add(s);
+        }
+        break;
+      }
       case "knoop": {
         const m = new THREE.Mesh(new THREE.SphereGeometry(el.r, 20, 14), materiaal(el.kleur));
         m.position.copy(v3(el.plek));
@@ -328,9 +351,10 @@ function richting(standpunt: Standpunt): THREE.Vector3 {
 /**
  * Zet de camera zo dat de grenzen het beeld vullen, gezien uit `standpunt`.
  * Per hoekpunt van de grenzen de afstand waarop hij nog binnen het beeld
- * valt; de grootste telt.
+ * valt; de grootste telt. Met `punten` telt wat er echt staat in plaats van het blok eromheen:
+ * een schuin dak vult het beeld dan beter.
  */
-export function pasIn(camera: THREE.PerspectiveCamera, doel: THREE.Vector3, grenzen: THREE.Box3, standpunt: Standpunt) {
+export function pasIn(camera: THREE.PerspectiveCamera, doel: THREE.Vector3, grenzen: THREE.Box3, standpunt: Standpunt, punten?: readonly THREE.Vector3[]) {
   const naarCamera = richting(standpunt);
   const vooruit = naarCamera.clone().negate();
   const rechts = new THREE.Vector3().crossVectors(vooruit, new THREE.Vector3(0, 0, 1));
@@ -342,14 +366,19 @@ export function pasIn(camera: THREE.PerspectiveCamera, doel: THREE.Vector3, gren
   const tanH = tanV * camera.aspect;
   let d = 0;
   const q = new THREE.Vector3();
-  for (const x of [grenzen.min.x, grenzen.max.x]) {
-    for (const y of [grenzen.min.y, grenzen.max.y]) {
-      for (const z of [grenzen.min.z, grenzen.max.z]) {
-        q.set(x, y, z).sub(doel);
-        const diepte = q.dot(naarCamera);
-        d = Math.max(d, diepte + Math.abs(q.dot(rechts)) / tanH, diepte + Math.abs(q.dot(boven)) / tanV);
-      }
+  const hoeken = punten?.length ? punten : [grenzen.min.x, grenzen.max.x].flatMap((x) =>
+    [grenzen.min.y, grenzen.max.y].flatMap((y) => [grenzen.min.z, grenzen.max.z].map((z) => new THREE.Vector3(x, y, z))));
+  if (punten?.length) {
+    // Het midden van wat er in beeld komt, in beide richtingen van het beeldvlak.
+    for (const as of [rechts, boven]) {
+      const w = punten.map((p) => q.copy(p).sub(doel).dot(as));
+      doel.addScaledVector(as, (w.reduce((a, b) => Math.min(a, b)) + w.reduce((a, b) => Math.max(a, b))) / 2);
     }
+  }
+  for (const p of hoeken) {
+    q.copy(p).sub(doel);
+    const diepte = q.dot(naarCamera);
+    d = Math.max(d, diepte + Math.abs(q.dot(rechts)) / tanH, diepte + Math.abs(q.dot(boven)) / tanV);
   }
   const grootte = grenzen.getSize(new THREE.Vector3()).length() || 1;
   d = Math.max(d * 1.08, grootte * 0.05);
@@ -359,6 +388,14 @@ export function pasIn(camera: THREE.PerspectiveCamera, doel: THREE.Vector3, gren
   camera.up.set(0, 0, 1);
   camera.lookAt(doel);
   camera.updateProjectionMatrix();
+}
+
+/** De plek in beeld (px) van het midden van een maat; `invoer`: het veld waarvan hij de maat is. */
+export interface MaatPlek {
+  invoer: string;
+  tekst: string;
+  x: number;
+  y: number;
 }
 
 // ── De kijker in de uitwerking ────────────────────────────────────────────────
@@ -386,9 +423,15 @@ export class Kijker {
   private aangeraakt = false;
   private gepland = 0;
   private weg = false;
+  private maten: { invoer: string; tekst: string; plek: THREE.Vector3 }[] = [];
+  /** De punten van het model waarop het beeld past; alleen in het invoerscherm. */
+  private punten: THREE.Vector3[] | undefined;
+  private readonly opMaten?: (maten: MaatPlek[]) => void;
 
-  constructor(vak: HTMLElement, scene: DrieDScene, json: string, teksten: DrieDTeksten) {
+  /** `opMaten`: krijgt na elke tekening de plek van elke maat; de getallen tekent de aanroeper dan zelf. */
+  constructor(vak: HTMLElement, scene: DrieDScene, json: string, teksten: DrieDTeksten, opMaten?: (maten: MaatPlek[]) => void) {
     this.vak = vak;
+    this.opMaten = opMaten;
     // Gooit als er geen WebGL is; dan blijft de projectie van de kern staan.
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -460,7 +503,14 @@ export class Kijker {
       this.wereld.remove(this.model.groep);
       ruimModelOp(this.model);
     }
-    this.model = bouwModel(scene);
+    this.model = bouwModel(scene, 1, !this.opMaten);
+    this.punten = this.opMaten && scene.elementen.flatMap((el) =>
+      el.soort === "maat" ? [v3(el.van), v3(el.naar)] : drieDVlakken(el).flatMap((v) => v.punten.map(v3)));
+    this.maten = scene.elementen.flatMap((el) =>
+      el.soort === "maat" && el.invoer
+        ? [{ invoer: el.invoer, tekst: el.tekst, plek: v3(el.van).add(v3(el.naar)).multiplyScalar(0.5) }]
+        : [],
+    );
     this.wereld.add(this.model.groep);
     // Een ander standpunt in het blok geldt meteen; anders blijft staan wat
     // de gebruiker koos.
@@ -489,7 +539,7 @@ export class Kijker {
 
   private pas() {
     if (!this.model) return;
-    pasIn(this.camera, this.controls.target, this.model.grenzen, this.standpunt);
+    pasIn(this.camera, this.controls.target, this.model.grenzen, this.standpunt, this.punten);
     const d = this.camera.position.distanceTo(this.controls.target);
     this.controls.minDistance = d * 0.02;
     this.controls.maxDistance = d * 10;
@@ -514,9 +564,24 @@ export class Kijker {
     if (this.weg || this.gepland) return;
     this.gepland = requestAnimationFrame(() => {
       this.gepland = 0;
-      if (!this.weg) this.renderer.render(this.wereld, this.camera);
+      if (this.weg) return;
+      this.renderer.render(this.wereld, this.camera);
+      this.meldMaten();
     });
   };
+
+  /** Waar elke maat nu in beeld staat; een maat achter de camera valt weg. */
+  private meldMaten() {
+    if (!this.opMaten) return;
+    const b = this.vak.clientWidth;
+    const h = this.vak.clientHeight;
+    this.opMaten(
+      this.maten.flatMap(({ invoer, tekst, plek }) => {
+        const p = plek.clone().project(this.camera);
+        return p.z > 1 ? [] : [{ invoer, tekst, x: Math.round(((p.x + 1) / 2) * b), y: Math.round(((1 - p.y) / 2) * h) }];
+      }),
+    );
+  }
 
   private readonly aanraking = () => {
     this.aangeraakt = true;

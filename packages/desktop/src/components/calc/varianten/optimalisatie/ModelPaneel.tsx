@@ -94,7 +94,7 @@ export default function ModelPaneel({ model, zet, velden, waarden, uitkomsten, t
     <aside className="opt-model">
       <div className="opt-model-kop">
         <h3>{t("optimalisatie.model")}</h3>
-        <button className="opt-icoonknop" title={t(allesDicht ? "optimalisatie.allesOpen" : "optimalisatie.allesDicht")}
+        <button className="oa-icon-button oa-icon-button--small opt-icoonknop" title={t(allesDicht ? "optimalisatie.allesOpen" : "optimalisatie.allesDicht")}
           onClick={() => setOpen(allesDicht ? { doelen: true, variabelen: true, voorwaarden: true, strategieen: true } : {})}>
           {allesDicht ? "⤢" : "⤡"}
         </button>
@@ -123,13 +123,13 @@ export default function ModelPaneel({ model, zet, velden, waarden, uitkomsten, t
                     {[d.uitkomst, ...vrijeDoelen].map((u) => <option key={u} value={u}>{toon(u)}</option>)}
                   </select>
                   {i > 0 && (
-                    <button className="opt-icoonknop" title={t("optimalisatie.omhoog")} onClick={() => {
+                    <button className="oa-icon-button oa-icon-button--small opt-icoonknop" title={t("optimalisatie.omhoog")} onClick={() => {
                       const l = [...model.doelen];
                       [l[i - 1], l[i]] = [l[i], l[i - 1]];
                       zet({ ...model, doelen: l });
                     }}>↑</button>
                   )}
-                  <button className="opt-icoonknop" title={t("optimalisatie.weg")} onClick={() => zet({ ...model, doelen: model.doelen.filter((_, j) => j !== i) })}>×</button>
+                  <button className="oa-icon-button oa-icon-button--small opt-icoonknop" title={t("optimalisatie.weg")} onClick={() => zet({ ...model, doelen: model.doelen.filter((_, j) => j !== i) })}>×</button>
                 </div>
               </div>
             ))}
@@ -152,7 +152,7 @@ export default function ModelPaneel({ model, zet, velden, waarden, uitkomsten, t
                     <b className="opt-var-naam" title={v.veld}>{label(v.veld)}</b>
                     {veld?.eenheid && <em className="opt-eenheid">{veld.eenheid}</em>}
                     <span className="opt-teller">{dim ? dim.waarden.length : 0}</span>
-                    <button className="opt-icoonknop" title={t("optimalisatie.weg")} onClick={() => zet({ ...model, variabelen: model.variabelen.filter((_, j) => j !== i) })}>×</button>
+                    <button className="oa-icon-button oa-icon-button--small opt-icoonknop" title={t("optimalisatie.weg")} onClick={() => zet({ ...model, variabelen: model.variabelen.filter((_, j) => j !== i) })}>×</button>
                   </div>
                   {!veld ? (
                     <p className="opt-fout">{t("optimalisatie.veldWeg")}</p>
@@ -215,7 +215,7 @@ export default function ModelPaneel({ model, zet, velden, waarden, uitkomsten, t
                     const g = Number(e.target.value.replace(",", "."));
                     if (Number.isFinite(g)) zet({ ...model, voorwaarden: model.voorwaarden.map((x, j) => (j === i ? { ...x, grens: g } : x)) });
                   }} />
-                <button className="opt-icoonknop" title={t("optimalisatie.weg")} onClick={() => zet({ ...model, voorwaarden: model.voorwaarden.filter((_, j) => j !== i) })}>×</button>
+                <button className="oa-icon-button oa-icon-button--small opt-icoonknop" title={t("optimalisatie.weg")} onClick={() => zet({ ...model, voorwaarden: model.voorwaarden.filter((_, j) => j !== i) })}>×</button>
               </div>
             ))}
             {vrijeToetsen.length > 0 && (
@@ -244,7 +244,7 @@ export default function ModelPaneel({ model, zet, velden, waarden, uitkomsten, t
                       {t("optimalisatie.auto")}
                     </label>
                     {model.strategieen.length > 1 && (
-                      <button className="opt-icoonknop" title={t("optimalisatie.weg")} onClick={() => zet({ ...model, strategieen: model.strategieen.filter((_, j) => j !== si) })}>×</button>
+                      <button className="oa-icon-button oa-icon-button--small opt-icoonknop" title={t("optimalisatie.weg")} onClick={() => zet({ ...model, strategieen: model.strategieen.filter((_, j) => j !== si) })}>×</button>
                     )}
                   </div>
                   <ol className="opt-blokken">
@@ -254,12 +254,12 @@ export default function ModelPaneel({ model, zet, velden, waarden, uitkomsten, t
                         {!s.automatisch && <BlokInstellingen blok={b} zet={(nb) => zetBlokken(si, s.blokken.map((x, j) => (j === bi ? nb : x)))} />}
                         {!s.automatisch && (
                           <span className="opt-blok-knoppen">
-                            {bi > 0 && <button className="opt-icoonknop" title={t("optimalisatie.omhoog")} onClick={() => {
+                            {bi > 0 && <button className="oa-icon-button oa-icon-button--small opt-icoonknop" title={t("optimalisatie.omhoog")} onClick={() => {
                               const l = [...s.blokken];
                               [l[bi - 1], l[bi]] = [l[bi], l[bi - 1]];
                               zetBlokken(si, l);
                             }}>↑</button>}
-                            <button className="opt-icoonknop" title={t("optimalisatie.weg")} onClick={() => zetBlokken(si, s.blokken.filter((_, j) => j !== bi))}>×</button>
+                            <button className="oa-icon-button oa-icon-button--small opt-icoonknop" title={t("optimalisatie.weg")} onClick={() => zetBlokken(si, s.blokken.filter((_, j) => j !== bi))}>×</button>
                           </span>
                         )}
                       </li>
@@ -295,14 +295,14 @@ export default function ModelPaneel({ model, zet, velden, waarden, uitkomsten, t
 
       <div className="opt-model-voet">
         {bezig ? (
-          <button className="opt-knop hoofd" onClick={onAfbreken}>■ {t("optimalisatie.afbreken")}</button>
+          <button className="oa-button oa-button--primary opt-knop hoofd" onClick={onAfbreken}>■ {t("optimalisatie.afbreken")}</button>
         ) : (
-          <button className="opt-knop hoofd" disabled={!dims.length || !model.doelen.length} onClick={onStart}
+          <button className="oa-button oa-button--primary opt-knop hoofd" disabled={!dims.length || !model.doelen.length} onClick={onStart}
             title={!model.doelen.length ? t("optimalisatie.eerstDoel") : !dims.length ? t("optimalisatie.eerstVariabele") : undefined}>▷ {t(model.strategieen.length > 1 ? "optimalisatie.vergelijken" : "optimalisatie.optimaliseren")}</button>
         )}
         {!model.doelen.length && <p className="opt-uitleg opt-eerst" role="status">{t("optimalisatie.eerstDoel")}</p>}
         {model.doelen.length > 0 && !dims.length && <p className="opt-uitleg opt-eerst" role="status">{t("optimalisatie.eerstVariabele")}</p>}
-        <button className="opt-knop" onClick={onVerloop}>⟋ {t("optimalisatie.verloopBekijken")}</button>
+        <button className="oa-button opt-knop" onClick={onVerloop}>⟋ {t("optimalisatie.verloopBekijken")}</button>
       </div>
     </aside>
   );

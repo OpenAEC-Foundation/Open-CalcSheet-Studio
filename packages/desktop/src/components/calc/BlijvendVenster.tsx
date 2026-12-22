@@ -28,7 +28,7 @@ export default function BlijvendVenster({ bladId, onSluit }: { bladId: string; o
       title={t("alsBladen.blijvendTitel")}
       width={980}
       height="80vh"
-      footer={<button type="button" className="rapport-knop" onClick={klaar}>{t("opbouw.klaar")}</button>}
+      footer={<button type="button" className="oa-button rapport-knop" onClick={klaar}>{t("opbouw.klaar")}</button>}
     >
       <div className="rapport-panel blijvend-venster">
         <BelastingCanvas />

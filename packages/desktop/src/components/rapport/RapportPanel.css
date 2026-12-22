@@ -26,13 +26,13 @@
 
 .rapport-kop h1 {
   margin: 0 0 6px;
-  font-size: 20px;
+  font-size: var(--oa-size-page-heading);
   font-weight: 600;
 }
 
 .rapport-kop p {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   line-height: 1.5;
   color: var(--theme-text-secondary);
 }
@@ -49,22 +49,12 @@
   margin-bottom: 22px;
   padding: 10px 0;
   background: var(--theme-bg);
-  border-bottom: 1px solid var(--theme-border-subtle, rgba(217, 119, 6, 0.15));
-}
-
-.rapport-nav button {
-  padding: 3px 10px;
-  font-size: 11.5px;
-  color: var(--theme-text-secondary);
-  background: transparent;
-  border: 1px solid var(--theme-border-subtle, rgba(217, 119, 6, 0.2));
-  border-radius: 12px;
-  cursor: pointer;
+  border-bottom: 1px solid var(--theme-border-subtle);
 }
 
 .rapport-nav button:hover {
-  color: var(--theme-accent, #d97706);
-  border-color: var(--theme-accent, #d97706);
+  color: var(--theme-accent);
+  border-color: var(--theme-accent);
 }
 
 /* ─── Secties ─────────────────────────────────────────────────── */
@@ -84,16 +74,16 @@
 
 .rapport-groep-kop h2 {
   margin: 0;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: none;
-  color: var(--theme-accent, #d97706);
+  color: var(--theme-accent);
 }
 
 .rapport-intro {
   margin: 0 0 14px;
-  font-size: 11.5px;
+  font-size: var(--oa-size-label);
   line-height: 1.5;
   color: var(--theme-text-secondary);
 }
@@ -107,13 +97,13 @@
 .rapport-niveau-1 {
   margin-top: 24px;
   padding-top: 14px;
-  border-top: 1px solid var(--theme-border-subtle, rgba(217, 119, 6, 0.15));
+  border-top: 1px solid var(--theme-border-subtle);
 }
 
 .rapport-niveau-3,
 .rapport-niveau-4 {
   padding-left: 14px;
-  border-left: 2px solid var(--theme-border-subtle, rgba(217, 119, 6, 0.15));
+  border-left: 2px solid var(--theme-border-subtle);
 }
 
 .rapport-kop-rij {
@@ -134,22 +124,22 @@
 }
 
 .rapport-kop-1 .rapport-kopregel {
-  font-size: 15px;
+  font-size: var(--oa-size-dialog-heading);
   font-weight: 600;
 }
 
 .rapport-kop-2 .rapport-kopregel {
-  font-size: 13px;
+  font-size: var(--oa-size-panel-heading);
   font-weight: 600;
 }
 
 .rapport-kop-3 .rapport-kopregel {
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   font-weight: 600;
 }
 
 .rapport-kop-4 .rapport-kopregel {
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   font-weight: 600;
   font-style: italic;
 }
@@ -157,16 +147,16 @@
 .rapport-nummer {
   margin-right: 8px;
   font-variant-numeric: tabular-nums;
-  color: var(--theme-accent, #d97706);
+  color: var(--theme-accent);
 }
 
 .rapport-weg {
   padding: 0 7px;
-  font-size: 10px;
+  font-size: var(--oa-size-label);
   line-height: 16px;
   color: var(--theme-text-secondary);
-  border: 1px dashed var(--theme-border-subtle, rgba(217, 119, 6, 0.3));
-  border-radius: 8px;
+  border: 1px dashed var(--theme-border-subtle);
+  border-radius: var(--oa-radius-large);
 }
 
 .rapport-nieuwe-pagina {
@@ -176,7 +166,7 @@
 .rapport-subkop {
   margin: 14px 0 6px;
   font-family: var(--font-body);
-  font-size: 11.5px;
+  font-size: var(--oa-size-label);
   font-weight: 600;
   letter-spacing: 0;
   color: var(--theme-text-secondary);
@@ -194,7 +184,7 @@
 .rapport-label {
   display: block;
   margin-bottom: 3px;
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   font-weight: 500;
 }
 
@@ -206,13 +196,13 @@
 
 /* Een waarde die niet bij de eenheid van het veld past (EenheidInvoer.tsx). */
 .rapport-panel input.rapport-invoer-fout {
-  border-color: #dc2626;
+  border-color: var(--oa-error);
   outline-color: #dc2626;
 }
 
 .rapport-eenheid {
   flex-shrink: 0;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-secondary);
 }
 
@@ -221,25 +211,13 @@
 .rapport-panel textarea {
   width: 100%;
   min-width: 0;
-  padding: 5px 8px;
+  
   font-family: inherit;
-  font-size: 12px;
-  color: var(--theme-text);
-  background: var(--theme-bg-lighter);
-  border: 1px solid var(--theme-border-subtle, rgba(217, 119, 6, 0.2));
-  border-radius: 4px;
-}
-
-.rapport-panel input[type="text"]:focus,
-.rapport-panel select:focus,
-.rapport-panel textarea:focus {
-  outline: none;
-  border-color: var(--theme-accent, #d97706);
-}
-
-.rapport-panel input::placeholder,
-.rapport-panel textarea::placeholder {
-  color: var(--theme-text-faint, rgba(0, 0, 0, 0.35));
+  
+  
+  
+  
+  
 }
 
 /* Groeit mee via GroeiVeld; met de hand groter trekken mag ook. */
@@ -260,7 +238,7 @@
 .rapport-hint {
   display: block;
   margin-top: 3px;
-  font-size: 10.5px;
+  font-size: var(--oa-size-label);
   line-height: 1.45;
   color: var(--theme-text-secondary);
 }
@@ -273,21 +251,21 @@ p.rapport-hint {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-secondary);
   white-space: nowrap;
   cursor: pointer;
 }
 
 .rapport-vink-sterk {
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   font-weight: 500;
   color: var(--theme-text);
 }
 
 .rapport-vink input {
   margin: 0;
-  accent-color: var(--theme-accent, #d97706);
+  accent-color: var(--theme-accent);
   cursor: pointer;
 }
 
@@ -297,15 +275,15 @@ p.rapport-hint {
   margin: 2px 0 14px;
   padding: 8px 12px;
   background: var(--theme-bg-lighter);
-  border-left: 2px solid var(--theme-border-subtle, rgba(217, 119, 6, 0.25));
-  border-radius: 0 4px 4px 0;
+  border-left: 2px solid var(--theme-border-subtle);
+  border-radius: 0 var(--oa-radius-small) var(--oa-radius-small) 0;
 }
 
 .rapport-afgeleid dl {
   display: grid;
   grid-template-columns: minmax(150px, max-content) 1fr;
   gap: 3px 16px;
-  font-size: 11.5px;
+  font-size: var(--oa-size-label);
   line-height: 1.5;
 }
 
@@ -315,7 +293,7 @@ p.rapport-hint {
 
 .rapport-afgeleid dd {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-secondary);
   user-select: text;
 }
@@ -323,9 +301,9 @@ p.rapport-hint {
 .rapport-bron {
   margin-left: 10px;
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: var(--oa-size-label);
   font-style: italic;
-  color: var(--theme-text-faint, rgba(0, 0, 0, 0.4));
+  color: var(--theme-text-faint);
 }
 
 .rapport-afgeleid .rapport-link {
@@ -334,53 +312,13 @@ p.rapport-hint {
 
 .rapport-link {
   padding: 0;
-  font-size: 11px;
-  color: var(--theme-accent, #d97706);
+  font-size: var(--oa-size-label);
+  color: var(--theme-accent);
   background: none;
   border: 0;
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
-}
-
-/* ─── Knoppen ─────────────────────────────────────────────────── */
-
-.rapport-knop {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 6px;
-  padding: 4px 10px;
-  font-size: 11.5px;
-  color: var(--theme-text);
-  background: transparent;
-  border: 1px solid var(--theme-border-subtle, rgba(217, 119, 6, 0.25));
-  border-radius: 4px;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.rapport-knop:hover:not(:disabled) {
-  color: var(--theme-accent, #d97706);
-  border-color: var(--theme-accent, #d97706);
-}
-
-.rapport-knop:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.rapport-knop-primair {
-  font-weight: 600;
-  color: var(--theme-btn-primary-text, #fff);
-  background: var(--theme-btn-primary-bg, #d97706);
-  border-color: transparent;
-}
-
-.rapport-knop-primair:hover:not(:disabled) {
-  color: var(--theme-btn-primary-hover-text, #fff);
-  background: var(--theme-btn-primary-hover-bg, #ea580c);
-  border-color: transparent;
 }
 
 .rapport-knoppen {
@@ -394,19 +332,19 @@ p.rapport-hint {
   width: 22px;
   height: 22px;
   padding: 0;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   line-height: 1;
   color: var(--theme-text-secondary);
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 3px;
+  border-radius: var(--oa-radius-small);
   cursor: pointer;
 }
 
 .rapport-icoon:hover:not(:disabled) {
-  color: var(--theme-accent, #d97706);
-  background: var(--theme-hover, rgba(217, 119, 6, 0.1));
-  border-color: var(--theme-border-subtle, rgba(217, 119, 6, 0.25));
+  color: var(--theme-accent);
+  background: var(--theme-hover);
+  border-color: var(--theme-border-subtle);
 }
 
 .rapport-icoon:disabled {
@@ -427,12 +365,12 @@ p.rapport-hint {
   min-width: 32em;
   border-collapse: collapse;
   table-layout: fixed;
-  font-size: 12px;
+  font-size: var(--oa-size-body);
 }
 
 .rapport-tabel th {
   padding: 0 3px 4px;
-  font-size: 10.5px;
+  font-size: var(--oa-size-label);
   font-weight: 600;
   text-align: left;
   color: var(--theme-text-secondary);
@@ -456,7 +394,7 @@ p.rapport-hint {
 
 .rapport-tabel-afgeleid {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   text-align: right;
   white-space: nowrap;
   color: var(--theme-text-secondary);
@@ -469,7 +407,7 @@ p.rapport-hint {
 
 .rapport-tabel-leeg {
   padding: 8px 3px;
-  font-size: 11.5px;
+  font-size: var(--oa-size-label);
   font-style: italic;
   color: var(--theme-text-secondary);
 }
@@ -481,13 +419,13 @@ p.rapport-hint {
   gap: 10px;
   margin: 2px 0 0;
   padding: 4px 80px 0 3px;
-  font-size: 11.5px;
-  border-top: 1px solid var(--theme-border-subtle, rgba(217, 119, 6, 0.25));
+  font-size: var(--oa-size-label);
+  border-top: 1px solid var(--theme-border-subtle);
 }
 
 .rapport-som strong {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: var(--oa-size-label);
 }
 
 /* ─── Kaarten: belastingklassen, opbouwen, rekenbladen ────────── */
@@ -495,8 +433,8 @@ p.rapport-hint {
 .rapport-kaart {
   margin: 8px 0 12px;
   padding: 10px 12px;
-  border: 1px solid var(--theme-border-subtle, rgba(217, 119, 6, 0.2));
-  border-radius: 6px;
+  border: 1px solid var(--theme-border-subtle);
+  border-radius: var(--oa-radius-medium);
 }
 
 .rapport-kaart > :last-child {
@@ -520,7 +458,7 @@ p.rapport-hint {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-size: 12.5px;
+  font-size: var(--oa-size-body);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -540,7 +478,7 @@ p.rapport-hint {
 
 .rapport-soort {
   flex-shrink: 0;
-  font-size: 10.5px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-secondary);
 }
 
@@ -550,7 +488,7 @@ p.rapport-hint {
 
 .rapport-samenvatting {
   margin: 0 0 8px;
-  font-size: 11.5px;
+  font-size: var(--oa-size-label);
   line-height: 1.45;
   color: var(--theme-text-secondary);
 }
@@ -558,18 +496,18 @@ p.rapport-hint {
 .rapport-oordeel {
   flex-shrink: 0;
   padding: 1px 8px;
-  font-size: 10.5px;
+  font-size: var(--oa-size-label);
   font-weight: 600;
-  border-radius: 10px;
+  border-radius: var(--oa-radius-large);
 }
 
 .rapport-oordeel.goed {
-  color: #15803d;
+  color: var(--oa-success);
   background: rgba(21, 128, 61, 0.12);
 }
 
 .rapport-oordeel.fout {
-  color: var(--theme-danger-color, #b91c1c);
+  color: var(--theme-danger-color);
   background: rgba(185, 28, 28, 0.12);
 }
 
@@ -614,19 +552,19 @@ p.rapport-hint {
   max-height: 340px;
   overflow-y: auto;
   padding: 4px;
-  background: var(--theme-surface, var(--theme-bg));
-  border: 1px solid var(--theme-border, rgba(217, 119, 6, 0.25));
-  border-radius: 6px;
-  box-shadow: var(--theme-popover-shadow, 0 8px 24px rgba(0, 0, 0, 0.18));
+  background: var(--theme-surface);
+  border: 1px solid var(--theme-border);
+  border-radius: var(--oa-radius-medium);
+  box-shadow: var(--oa-shadow-popup);
 }
 
 .rapport-menu-groep {
   padding: 6px 8px 2px;
-  font-size: 10px;
+  font-size: var(--oa-size-label);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: none;
-  color: var(--theme-accent, #d97706);
+  color: var(--theme-accent);
 }
 
 .rapport-menu-regel {
@@ -641,17 +579,17 @@ p.rapport-hint {
   width: 100%;
   min-width: 0;
   padding: 5px 8px;
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   text-align: left;
   color: var(--theme-text);
   background: transparent;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--oa-radius-small);
   cursor: pointer;
 }
 
 .rapport-menu-item:hover:not(:disabled) {
-  background: var(--theme-hover, rgba(217, 119, 6, 0.1));
+  background: var(--theme-hover);
 }
 
 .rapport-menu-item:disabled {
@@ -667,7 +605,7 @@ p.rapport-hint {
 .rapport-menu-uittreksel {
   display: block;
   overflow: hidden;
-  font-size: 10.5px;
+  font-size: var(--oa-size-label);
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--theme-text-secondary);
@@ -675,7 +613,7 @@ p.rapport-hint {
 
 .rapport-menu-leeg {
   padding: 6px 8px;
-  font-size: 11.5px;
+  font-size: var(--oa-size-label);
   font-style: italic;
   color: var(--theme-text-secondary);
 }
@@ -683,7 +621,7 @@ p.rapport-hint {
 .rapport-menu-scheiding {
   height: 1px;
   margin: 4px 0;
-  background: var(--theme-border-subtle, rgba(217, 119, 6, 0.2));
+  background: var(--theme-border-subtle);
 }
 
 /* Hetzelfde menu onder een knop in een rij knoppen, zoals "uit bibliotheek"
@@ -716,14 +654,14 @@ p.rapport-hint {
 .rapport-melding {
   display: block;
   margin-top: 4px;
-  font-size: 10.5px;
-  color: var(--theme-accent, #d97706);
+  font-size: var(--oa-size-label);
+  color: var(--theme-accent);
 }
 
 .rapport-invulvelden {
   margin-top: 22px;
   padding-top: 10px;
-  border-top: 1px dashed var(--theme-border-subtle, rgba(217, 119, 6, 0.25));
+  border-top: 1px dashed var(--theme-border-subtle);
 }
 
 .rapport-invulvelden-lijst {
@@ -735,10 +673,10 @@ p.rapport-hint {
 
 .rapport-invulvelden code {
   padding: 1px 6px;
-  font-size: 10.5px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-secondary);
   background: var(--theme-bg-lighter);
-  border-radius: 3px;
+  border-radius: var(--oa-radius-medium);
   cursor: help;
 }
 
@@ -766,13 +704,13 @@ p.rapport-hint {
   width: 22px;
   font-weight: 600;
   text-align: center;
-  color: var(--theme-accent, #d97706);
+  color: var(--theme-accent);
 }
 
 .rapport-vast {
   flex: 1;
   padding: 5px 8px;
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   font-style: italic;
   color: var(--theme-text-secondary);
 }
@@ -800,13 +738,13 @@ p.rapport-hint {
   flex-shrink: 0;
   width: 26px;
   margin-right: 2px;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   text-align: right;
 }
 
 .rapport-opzet-regel .rapport-vink {
   margin: 0 4px;
-  font-size: 10.5px;
+  font-size: var(--oa-size-label);
 }
 
 .rapport-opzet-plus {
@@ -827,13 +765,13 @@ p.rapport-hint {
 }
 
 .rapport-opzet-bericht.fout {
-  color: var(--theme-danger-color, #b91c1c);
+  color: var(--theme-danger-color);
 }
 
 .rapport-opzet-bericht ul {
   margin: 4px 0 0;
   padding-left: 16px;
-  font-size: 10.5px;
+  font-size: var(--oa-size-label);
 }
 
 .rapport-opzet-lijst {
@@ -857,11 +795,11 @@ p.rapport-hint {
 .rapport-melding-blok {
   margin: 0 0 12px;
   padding: 8px 12px;
-  font-size: 11.5px;
+  font-size: var(--oa-size-label);
   line-height: 1.5;
-  background: var(--theme-accent-soft, rgba(217, 119, 6, 0.08));
-  border: 1px solid var(--theme-border-subtle, rgba(217, 119, 6, 0.25));
-  border-radius: 4px;
+  background: var(--theme-accent-soft);
+  border: 1px solid var(--theme-border-subtle);
+  border-radius: var(--oa-radius-small);
 }
 
 .rapport-melding-blok.rustig {
@@ -881,7 +819,7 @@ p.rapport-hint {
   flex: 1;
   grid-template-columns: max-content 1fr;
   gap: 3px 16px;
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   line-height: 1.5;
 }
 
@@ -899,8 +837,8 @@ p.rapport-hint {
   padding: 3px;
   object-fit: contain;
   background: #fff;
-  border: 1px solid var(--theme-border-subtle, rgba(217, 119, 6, 0.25));
-  border-radius: 3px;
+  border: 1px solid var(--theme-border-subtle);
+  border-radius: var(--oa-radius-small);
 }
 
 .rapport-voetbeeld {
@@ -910,8 +848,8 @@ p.rapport-hint {
   margin-top: 10px;
   object-fit: contain;
   background: #fff;
-  border: 1px solid var(--theme-border-subtle, rgba(217, 119, 6, 0.25));
-  border-radius: 3px;
+  border: 1px solid var(--theme-border-subtle);
+  border-radius: var(--oa-radius-small);
 }
 
 .rapport-kleuren {
@@ -924,7 +862,7 @@ p.rapport-hint {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-secondary);
 }
 
@@ -932,7 +870,7 @@ p.rapport-hint {
   width: 14px;
   height: 14px;
   border: 1px solid rgba(0, 0, 0, 0.15);
-  border-radius: 3px;
+  border-radius: var(--oa-radius-small);
 }
 
 .rapport-lettertype {
@@ -946,10 +884,10 @@ p.rapport-hint {
   max-width: 760px;
   margin: 28px 0 0;
   padding-top: 14px;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   line-height: 1.6;
   color: var(--theme-text-secondary);
-  border-top: 1px solid var(--theme-border-subtle, rgba(217, 119, 6, 0.15));
+  border-top: 1px solid var(--theme-border-subtle);
 }
 
 /* Situatiepagina: de drie kaarten klein onder het vinkje. */
@@ -964,8 +902,8 @@ p.rapport-hint {
   min-width: 0;
   max-height: 64px;
   object-fit: cover;
-  border: 1px solid var(--theme-border, #8884);
-  border-radius: 2px;
+  border: 1px solid var(--theme-border);
+  border-radius: var(--oa-radius-small);
 }
 
 /* Afbeeldingen onder de tekst van een paragraaf (BeeldenInvoer.tsx). */
@@ -992,7 +930,7 @@ p.rapport-hint {
 /* Een onderdeel van hoofdstuk 5 dat uit een blad komt (OnderdeelAlsBlad.tsx). */
 .rapport-alsblad {
   padding: 10px 12px;
-  border-left: 3px solid var(--theme-accent, #d97706);
+  border-left: 3px solid var(--theme-accent);
 }
 
 .rapport-alsblad .rapport-hint {
@@ -1008,8 +946,8 @@ p.rapport-hint {
   margin-top: 12px;
   padding: 10px 12px;
   border: 1px solid var(--theme-border);
-  border-left: 3px solid var(--theme-accent, #d97706);
-  border-radius: 4px;
+  border-left: 3px solid var(--theme-accent);
+  border-radius: var(--oa-radius-small);
 }
 
 .rapport-uitbladen .rapport-hint {
@@ -1027,7 +965,7 @@ p.rapport-hint {
 .rapport-verschil {
   width: 100%;
   border: 1px solid var(--theme-border);
-  border-radius: 6px;
+  border-radius: var(--oa-radius-medium);
   padding: 10px;
   background: var(--theme-surface);
 }
@@ -1036,7 +974,7 @@ p.rapport-hint {
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  font-size: 12px;
+  font-size: var(--oa-size-body);
 }
 
 .rapport-verschil th,

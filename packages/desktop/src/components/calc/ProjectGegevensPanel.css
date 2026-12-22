@@ -7,7 +7,7 @@
 .pg-formulier {
   margin-bottom: 3mm;
   font-family: var(--oa-font-body, "Inter", system-ui, sans-serif);
-  font-size: 12.5px;
+  font-size: var(--oa-size-body);
   line-height: 1.4;
   color: var(--oa-text);
   cursor: default;
@@ -63,7 +63,7 @@
 .pg-kop p,
 .pg-eigen p {
   margin: 0;
-  font-size: 11.5px;
+  font-size: var(--oa-size-label);
   color: var(--oa-text-secondary);
 }
 
@@ -89,7 +89,7 @@
   margin: 0 -3mm 3mm;
   padding: 1.6mm 3mm;
   border-bottom: 1px solid var(--oa-border);
-  font-size: 10.5px;
+  font-size: var(--oa-size-label);
   font-weight: 600;
   letter-spacing: 0.5px;
   text-transform: none;
@@ -131,8 +131,8 @@
 
 .pg-var {
   font-family: var(--oa-font-mono);
-  font-size: 10px;
-  color: var(--oa-text-muted, var(--oa-text-secondary));
+  font-size: var(--oa-size-label);
+  color: var(--oa-text-muted);
 }
 
 /* De toelichting staat achter het i-teken: het formulier blijft kort. */
@@ -146,7 +146,7 @@
   border: 1px solid currentColor;
   border-radius: 50%;
   font-family: Georgia, serif;
-  font-size: 9px;
+  font-size: var(--oa-size-label);
   font-style: italic;
   font-weight: 700;
   color: var(--oa-text-secondary);
@@ -168,41 +168,24 @@
 .pg-rij-veld select,
 .pg-veld select {
   width: 100%;
-  height: 28px;
-  padding: 0 8px;
-  font: inherit;
-  color: var(--oa-text);
-  background: var(--oa-field);
-  border: 1px solid var(--oa-border);
-  border-radius: var(--oa-radius-small);
-  transition: border-color 0.1s, box-shadow 0.1s;
-}
-
-.pg-rij-veld input:hover,
-.pg-rij-veld select:hover {
-  border-color: var(--oa-border-strong);
-}
-
-.pg-rij-veld input:focus,
-.pg-rij-veld select:focus,
-.pg-veld select:focus {
-  outline: none;
-  border-color: var(--oa-focus);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--oa-focus) 20%, transparent);
-}
-
-.pg-rij-veld input::placeholder {
-  color: var(--oa-text-disabled);
+  
+  
+  
+  
+  
+  
+  
+  
 }
 
 .pg-afgeleid {
   font-family: var(--oa-font-numbers);
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   color: var(--pr-accent);
 }
 
 .pg-melding {
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   line-height: 1.4;
   color: var(--oa-warning);
 }
@@ -228,7 +211,7 @@
   border: 1px solid var(--oa-border);
   border-radius: var(--oa-radius-small);
   font: inherit;
-  font-size: 11.5px;
+  font-size: var(--oa-size-label);
   text-align: left;
   color: var(--oa-text-secondary);
   cursor: default;
@@ -247,14 +230,14 @@
 
 .pg-voet {
   margin: 1mm 0 0;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   line-height: 1.5;
   color: var(--oa-text-secondary);
 }
 
 .pg-voet code {
   font-family: var(--oa-font-mono);
-  font-size: 10.5px;
+  font-size: var(--oa-size-label);
   padding: 0 4px;
   background: var(--oa-panel);
   border: 1px solid var(--oa-border);
@@ -289,7 +272,7 @@
 .pg-hint {
   display: block;
   margin-bottom: 4px;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   line-height: 1.45;
   color: var(--oa-text-secondary);
 }
@@ -307,7 +290,7 @@
 }
 
 .pg-veld-smal .pg-label {
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   font-weight: 400;
   color: var(--oa-text-secondary);
 }
@@ -327,19 +310,14 @@
 
 .pg-eenheid-rij input {
   min-width: 0;
-  height: 26px;
-  padding: 0 6px;
+  
+  
   font-family: var(--oa-font-mono);
-  font-size: 11.5px;
-  color: var(--oa-text);
-  background: var(--oa-field);
-  border: 1px solid var(--oa-border);
-  border-radius: var(--oa-radius-small);
-}
-
-.pg-eenheid-rij input:focus {
-  outline: none;
-  border-color: var(--oa-focus);
+  
+  
+  
+  
+  
 }
 
 .pg-eenheid-rij button,
@@ -347,11 +325,11 @@
   height: 26px;
   padding: 0 8px;
   font: inherit;
-  font-size: 11.5px;
+  font-size: var(--oa-size-label);
   color: var(--oa-text);
   background: var(--oa-panel);
   border: 1px solid var(--oa-border);
-  border-radius: var(--oa-radius-small);
+  border-radius: var(--oa-radius-medium);
   cursor: default;
 }
 
@@ -368,8 +346,8 @@
    definitie die niet rekent): de melding onder de regel. */
 .pg-eenheid-fout {
   grid-column: 1 / -1;
-  font-size: 11px;
-  color: var(--oa-error, #b91c1c);
+  font-size: var(--oa-size-label);
+  color: var(--oa-error);
 }
 
 /* ── Normen en nationale bijlagen (NormenEditor) ─────────────────── */
@@ -383,7 +361,7 @@
 .pg-normen-tabel th {
   text-align: left;
   font-weight: 600;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   color: var(--oa-text-secondary);
   padding: 0 1.5mm 1mm 0;
 }
@@ -438,7 +416,7 @@
   height: 26px;
   padding: 0 6px;
   font: inherit;
-  font-size: 11.5px;
+  font-size: var(--oa-size-label);
   color: var(--oa-text);
   background: var(--oa-field);
   border: 1px solid var(--oa-border);
@@ -465,7 +443,7 @@
   top: 0;
   z-index: 1;
   padding-bottom: 2px;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   color: var(--oa-text-secondary);
   background: var(--oa-panel);
 }
@@ -474,14 +452,14 @@
 .pg-prijs-rij select {
   min-width: 0;
   width: 100%;
-  height: 26px;
-  padding: 0 6px;
-  font: inherit;
-  font-size: 11.5px;
-  color: var(--oa-text);
-  background: var(--oa-field);
-  border: 1px solid var(--oa-border);
-  border-radius: var(--oa-radius-small);
+  
+  
+  
+  
+  
+  
+  
+  
 }
 
 .pg-prijs-rij input:focus,
@@ -503,16 +481,16 @@
 }
 
 .pg-prijs-rij button {
-  height: 26px;
-  padding: 0 8px;
-  font: inherit;
-  font-size: 11.5px;
+  
+  
+  
+  
   white-space: nowrap;
-  color: var(--oa-text);
-  background: var(--oa-panel);
-  border: 1px solid var(--oa-border);
-  border-radius: var(--oa-radius-small);
-  cursor: default;
+  
+  
+  
+  
+  
 }
 
 .pg-prijs-rij button:hover {

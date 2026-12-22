@@ -325,7 +325,7 @@ export default function QuickscanEditor({ ex }: { ex: Exemplaar }) {
               <div className="qs-rij">
                 <label>RD x <input inputMode="decimal" value={rdX || String(context.gegevens.rd_x ?? "")} onChange={(e) => setRdX(e.target.value)} /> m</label>
                 <label>RD y <input inputMode="decimal" value={rdY || String(context.gegevens.rd_y ?? "")} onChange={(e) => setRdY(e.target.value)} /> m</label>
-                <button
+                <button className="oa-button"
                   disabled={!(rdX || rdY)}
                   title="De RD-coördinaten van de plek in de projectgegevens zetten (rd_x, rd_y)"
                   onClick={() => {
@@ -339,8 +339,8 @@ export default function QuickscanEditor({ ex }: { ex: Exemplaar }) {
               </div>
               <div className="qs-rij">
                 <label>Straal om het adres <input type="number" min={5} step={5} value={straal} onChange={(e) => setStraal(getal(e.target.value))} /> m</label>
-                <button disabled={!rd} onClick={() => adres(rd, straal)}>Cirkel om het adres</button>
-                <button disabled={!rd || !!bezig} onClick={() => void perceel()}>Kadastraal perceel ophalen</button>
+                <button className="oa-button" disabled={!rd} onClick={() => adres(rd, straal)}>Cirkel om het adres</button>
+                <button className="oa-button" disabled={!rd || !!bezig} onClick={() => void perceel()}>Kadastraal perceel ophalen</button>
               </div>
               <label className="qs-breed">Uitvoering <input value={doc.uitvoering} placeholder="bijvoorbeeld maart 2027 tot april 2028" onChange={(e) => zet({ ...doc, uitvoering: e.target.value }, "uitvoering")} /></label>
               <p className="opp-sub">Een ander werkgebied maakt de opgehaalde gegevens ongeldig; haal ze daarna opnieuw op. Een eigen omtrek kan via de AI-assistent (RD-coördinaten).</p>
@@ -478,7 +478,7 @@ function InzetTabel(p: {
     <>
       <div className="qs-rij qs-instellingen">
         <label>Sjabloon <select value={keuze} onChange={(ev) => setKeuze(ev.target.value)}>{catalogus.sjablonen.map((x) => <option key={x.id} value={x.id} title={x.omschrijving}>{x.naam}</option>)}</select></label>
-        <button onClick={() => p.sjabloon(keuze)} title="Vervangt de regels uit de bibliotheek; eigen en gewijzigde regels blijven">Toepassen</button>
+        <button className="oa-button" onClick={() => p.sjabloon(keuze)} title="Vervangt de regels uit de bibliotheek; eigen en gewijzigde regels blijven">Toepassen</button>
         <label>Stage standaard <select value={inzet.stage} onChange={(ev) => p.zetInzet({ ...inzet, stage: ev.target.value as Stage })}>{STAGES.map((x) => <option key={x} value={x}>{STAGE_TEKST[x]}</option>)}</select></label>
         <label>Transport <select value={inzet.euro} onChange={(ev) => p.zetInzet({ ...inzet, euro: ev.target.value as Euro })}>{(["gemiddeld", "euro6"] as Euro[]).map((x) => <option key={x} value={x}>{EURO_TEKST[x]}</option>)}</select></label>
         <label>Rijafstand <input type="number" min={0} step={0.5} value={inzet.rijafstandKm} onChange={(ev) => p.zetInzet({ ...inzet, rijafstandKm: getal(ev.target.value) }, "rijafstand")} /> km per beweging</label>
@@ -511,7 +511,7 @@ function InzetTabel(p: {
                 </td>
                 <td><input value={m.fase} onChange={(ev) => p.werkMachine(m.id, { fase: ev.target.value }, "fase")} /></td>
                 <td className="getal" title={x?.bron}>{nl(x?.noxKg, 1)}<small>{nl(x?.draaiuren)} uur</small></td>
-                <td><button title="Verwijderen" onClick={() => weg("materieel", m.id)}>×</button></td>
+                <td><button className="oa-icon-button oa-icon-button--small" title="Verwijderen" onClick={() => weg("materieel", m.id)}>×</button></td>
               </tr>
             );
           })}
@@ -538,7 +538,7 @@ function InzetTabel(p: {
                 </td>
                 <td><input value={t.fase} onChange={(ev) => p.werkRit(t.id, { fase: ev.target.value }, "fase")} /></td>
                 <td className="getal">{nl(x?.noxKg, 1)}<small>{nl(x?.km)} km</small></td>
-                <td><button title="Verwijderen" onClick={() => weg("transport", t.id)}>×</button></td>
+                <td><button className="oa-icon-button oa-icon-button--small" title="Verwijderen" onClick={() => weg("transport", t.id)}>×</button></td>
               </tr>
             );
           })}
@@ -558,7 +558,7 @@ function InzetTabel(p: {
                 <td className="getal"><input type="number" min={0} step={0.01} value={b.nh3Kg} onChange={(ev) => p.werkBron(b.id, { nh3Kg: getal(ev.target.value) }, "nh3")} /></td>
                 <td><input value={b.fase} onChange={(ev) => p.werkBron(b.id, { fase: ev.target.value }, "fase")} /></td>
                 <td><input value={b.toelichting} onChange={(ev) => p.werkBron(b.id, { toelichting: ev.target.value }, "toelichting")} /></td>
-                <td><button title="Verwijderen" onClick={() => weg("eigen", b.id)}>×</button></td>
+                <td><button className="oa-icon-button oa-icon-button--small" title="Verwijderen" onClick={() => weg("eigen", b.id)}>×</button></td>
               </tr>
             ))}
           </tbody>

@@ -7,7 +7,7 @@
   background: #ffffff;
   color: #36363E;
   border: 1px solid var(--theme-border);
-  border-radius: 8px;
+  border-radius: var(--oa-radius-large);
   padding: 32px;
 }
 
@@ -20,7 +20,7 @@
 }
 
 .report-header h1 {
-  font-size: 24px;
+  font-size: var(--oa-size-page-heading);
   font-weight: 700;
   font-family: 'Space Grotesk', system-ui, sans-serif;
   letter-spacing: -0.02em;
@@ -29,7 +29,7 @@
 
 .report-date {
   color: var(--theme-text-secondary);
-  font-size: 13px;
+  font-size: var(--oa-size-panel-heading);
   margin-top: 4px;
 }
 
@@ -38,7 +38,7 @@
 }
 
 .report-section h2 {
-  font-size: 16px;
+  font-size: var(--oa-size-dialog-heading);
   font-weight: 700;
   font-family: 'Space Grotesk', system-ui, sans-serif;
   letter-spacing: -0.02em;
@@ -53,14 +53,14 @@
 }
 
 .report-subsection h3 {
-  font-size: 14px;
+  font-size: var(--oa-size-panel-heading);
   font-weight: 600;
   color: var(--theme-text);
   margin-bottom: 6px;
 }
 
 .report-subsection p {
-  font-size: 13px;
+  font-size: var(--oa-size-panel-heading);
   color: var(--theme-text-secondary);
   margin: 2px 0;
 }
@@ -68,7 +68,7 @@
 .report-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--oa-size-panel-heading);
   margin-top: 8px;
 }
 
@@ -89,7 +89,7 @@
 
 .report-table-results td {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 13px;
+  font-size: var(--oa-size-panel-heading);
 }
 
 .report-pass {
@@ -112,7 +112,7 @@
 .report-no-requirement-reason {
   display: block;
   margin-top: 2px;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   font-weight: 400;
   color: var(--theme-text-secondary);
 }

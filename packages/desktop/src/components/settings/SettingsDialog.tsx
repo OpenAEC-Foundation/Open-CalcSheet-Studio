@@ -331,14 +331,14 @@ export default function SettingsDialog({
 
   const footer = (
     <>
-      <button className="settings-btn settings-btn-secondary" onClick={handleReset}>
+      <button className="oa-button settings-btn settings-btn-secondary" onClick={handleReset}>
         {t("resetToDefaults")}
       </button>
       <div className="settings-footer-right">
-        <button className="settings-btn settings-btn-secondary" onClick={handleCancel}>
+        <button className="oa-button settings-btn settings-btn-secondary" onClick={handleCancel}>
           {tCommon("cancel")}
         </button>
-        <button className="settings-btn settings-btn-primary" onClick={handleSave}>
+        <button className="oa-button settings-btn oa-button--primary settings-btn-primary" onClick={handleSave}>
           {tCommon("save")}
         </button>
       </div>
@@ -411,10 +411,10 @@ export default function SettingsDialog({
       width={340}
       footer={
         <>
-          <button className="settings-btn settings-btn-secondary" onClick={() => setConfirmResetOpen(false)}>
+          <button className="oa-button settings-btn settings-btn-secondary" onClick={() => setConfirmResetOpen(false)}>
             {tCommon("cancel")}
           </button>
-          <button className="settings-btn settings-btn-primary" onClick={handleConfirmReset}>
+          <button className="oa-button settings-btn oa-button--primary settings-btn-primary" onClick={handleConfirmReset}>
             {t("resetToDefaults")}
           </button>
         </>
@@ -524,7 +524,7 @@ function ThemeDropdown({
 
   return (
     <div className="theme-dropdown" ref={ref}>
-      <button className="theme-dropdown-trigger" onClick={() => setOpen(!open)}>
+      <button className="oa-field theme-dropdown-trigger" onClick={() => setOpen(!open)}>
         {swatchRow(selected.swatches)}
         <span className="theme-dropdown-label">{t(selected.labelKey)}</span>
         <svg className="theme-dropdown-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none">

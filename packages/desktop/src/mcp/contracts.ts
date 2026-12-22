@@ -40,6 +40,8 @@ export interface McpBlad {
   id: string;
   /** Het kenmerk voor een verwijzing uit een ander blad (`#1.R_paal`); zie store/bladRefs.ts. */
   ref?: string;
+  /** Het kenmerk van het blad erboven; zie store/bladBoom.ts. */
+  ouder?: string;
   naam: string;
   templateId: string;
   source: string;

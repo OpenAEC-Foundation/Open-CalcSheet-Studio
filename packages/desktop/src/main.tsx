@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 // Ontwerp 0.4: lettertypen en tokens uit het webpakket van de OpenAEC Blueprint.
 import "./openaec/openaec-fonts.css";
 import "./openaec/openaec-tokens.css";
+import "./openaec/openaec-components.css";
 import "./i18n/config";
 import App from "./App";
 import { version } from "../package.json";
@@ -15,7 +16,7 @@ import { wachtOpDrukbeelden, wachtOpVellen, zetDrukvellenKlaar } from "./compone
 import { laadKernOpAfroep } from "./requirements/kernOpAfroep";
 import "./themes.css";
 import "./App.css";
-import "./schil.css";
+import "./blueprint.css";
 
 // De extensie Requirements: de kern laadt op de achtergrond zodra het project hem nodig heeft.
 laadKernOpAfroep();

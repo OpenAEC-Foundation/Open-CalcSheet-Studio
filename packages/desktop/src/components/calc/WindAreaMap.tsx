@@ -197,7 +197,7 @@ export default function WindAreaMap({ initialAddress = "", onWindGebiedChange }:
           onChange={(e) => setAddress(e.target.value)}
           placeholder={t("windkaart.placeholder")}
         />
-        <button type="submit" className="wind-area-search-btn" disabled={loading}>
+        <button type="submit" className="oa-button oa-button--primary wind-area-search-btn" disabled={loading}>
           {loading ? t("windkaart.bezig") : t("windkaart.zoek")}
         </button>
       </form>

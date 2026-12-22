@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import { getSetting, setSetting } from "../store";
 import { templates } from "../templates";
+import { componenten } from "./componenten";
+import { componentFout, type Component } from "./bladBoom";
 import { modulesPerTemplate, normLabels, type ModuleStatus } from "../components/calc/projectTree";
 import i18next from "i18next";
 import { IN_WERKPLEK, nietInWerkplek } from "../werkplek/werkplek";
@@ -49,6 +51,8 @@ export interface GeinstalleerdeModule extends CatalogusModule {
   bron: string;
   /** Het beeld als data-URL, zodat het ook zonder internet werkt. */
   beeldData: string | null;
+  /** Een module van meer bladen in lagen (store/bladBoom.ts); `bron` is dan het bovenste blad. */
+  component?: Component;
 }
 
 /** Het beeld van een module in de online bibliotheek, voor hij is geïnstalleerd. */
@@ -71,6 +75,8 @@ const ingebouwd: Record<string, string> = { ...templates };
 /** Zet een geïnstalleerde module in de catalogus van de app. */
 function registreer(m: GeinstalleerdeModule) {
   templates[m.id] = m.bron;
+  if (m.component) componenten[m.id] = m.component;
+  else delete componenten[m.id];
   modulesPerTemplate[m.id] = {
     templateId: m.id,
     label: m.naam.nl,
@@ -82,6 +88,7 @@ function registreer(m: GeinstalleerdeModule) {
 }
 
 function afmelden(id: string) {
+  delete componenten[id];
   if (ingebouwd[id] !== undefined) templates[id] = ingebouwd[id];
   else {
     delete templates[id];
@@ -114,6 +121,8 @@ interface ModuleBibliotheek {
   bezig: string | null;
   haalCatalogus: () => Promise<void>;
   installeer: (m: CatalogusModule) => Promise<void>;
+  /** Installeert een module uit een bestand op schijf (`.ocsmodule`); geeft de fout, of null. */
+  installeerBestand: (tekst: string) => { id: string } | { fout: string };
   verwijder: (id: string) => void;
 }
 
@@ -162,6 +171,36 @@ export const useModuleBibliotheek = create<ModuleBibliotheek>((set, get) => ({
     }
   },
 
+  installeerBestand: (tekst) => {
+    let m: Partial<GeinstalleerdeModule>;
+    try { m = JSON.parse(tekst) as Partial<GeinstalleerdeModule>; } catch (err) { return { fout: (err as Error).message }; }
+    const tweetalig = (w: unknown): w is Tweetalig => typeof (w as Tweetalig)?.nl === "string" && typeof (w as Tweetalig)?.en === "string";
+    if (!m || typeof m.id !== "string" || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(m.id) || !tweetalig(m.naam)) return { fout: "id, naam" };
+    // Een ingebouwde module vervang je niet met een bestand.
+    if (ingebouwd[m.id] !== undefined) return { fout: m.id };
+    const fout = m.component ? componentFout(m.component) : typeof m.bron === "string" && m.bron.trim() ? null : "bron";
+    if (fout) return { fout };
+    const module: GeinstalleerdeModule = {
+      id: m.id,
+      versie: typeof m.versie === "string" ? m.versie : "0",
+      naam: m.naam,
+      omschrijving: tweetalig(m.omschrijving) ? m.omschrijving : { nl: "", en: "" },
+      categorie: typeof m.categorie === "string" ? m.categorie : "overig",
+      status: m.status === "controleren" || m.status === "gereed" || m.status === "raming" ? m.status : "concept",
+      gepubliceerd: m.gepubliceerd === true,
+      normen: Array.isArray(m.normen) ? m.normen.filter((n): n is string => typeof n === "string") : [],
+      map: "", blad: "", beeld: "", minimaleAppVersie: typeof m.minimaleAppVersie === "string" ? m.minimaleAppVersie : "",
+      bron: m.component ? m.component.delen[0].blad : m.bron!,
+      beeldData: typeof m.beeldData === "string" && m.beeldData.startsWith("data:image/") ? m.beeldData : null,
+      ...(m.component ? { component: m.component } : {}),
+    };
+    registreer(module);
+    const geinstalleerd = { ...get().geinstalleerd, [module.id]: module };
+    set({ geinstalleerd });
+    void setSetting(INSTELLING, geinstalleerd);
+    return { id: module.id };
+  },
+
   verwijder: (id) => {
     afmelden(id);
     const geinstalleerd = { ...get().geinstalleerd };
@@ -174,7 +213,7 @@ export const useModuleBibliotheek = create<ModuleBibliotheek>((set, get) => ({
 // Bij het opstarten: de geïnstalleerde modules terug in de catalogus.
 void getSetting<Record<string, GeinstalleerdeModule>>(INSTELLING, {}).then((opgeslagen) => {
   const geldig = Object.fromEntries(
-    Object.entries(opgeslagen ?? {}).filter(([, m]) => m && typeof m.bron === "string" && typeof m.id === "string"),
+    Object.entries(opgeslagen ?? {}).filter(([, m]) => m && typeof m.bron === "string" && typeof m.id === "string" && (!m.component || !componentFout(m.component))),
   );
   for (const m of Object.values(geldig)) registreer(m);
   useModuleBibliotheek.setState({ geinstalleerd: geldig });

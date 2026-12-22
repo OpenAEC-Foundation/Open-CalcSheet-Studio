@@ -67,7 +67,9 @@ function PlattegrondTekening({ p, m, ctx }: { p: Plattegrond; m: VloerModel; ctx
         {kolommen.map((x, i) => <line key={`x${i}`} className="ip-as" x1={x} y1={p.vloer.y} x2={x} y2={onder} />)}
         {rijen.map((y, i) => <line key={`y${i}`} className="ip-as" x1={p.vloer.x} y1={y} x2={rechts} y2={y} />)}
         <rect className="ip-vloerrand" x={p.vloer.x} y={p.vloer.y} width={p.vloer.b} height={p.vloer.h} />
-        {p.palen.map((c, i) => <circle key={`p${i}`} className="ip-paal" cx={c.x} cy={c.y} r={c.r} />)}
+        {p.palen.map((c, i) => p.vierkant
+          ? <rect key={`p${i}`} className="ip-paal" x={c.x - c.r} y={c.y - c.r} width={2 * c.r} height={2 * c.r} />
+          : <circle key={`p${i}`} className="ip-paal" cx={c.x} cy={c.y} r={c.r} />)}
         <Maatlijnen k="vp" lijnen={p.lijnen} />
       </svg>
       <Maten ctx={ctx} maten={p.maten} />
@@ -191,7 +193,7 @@ export default function VloerOpPalenBeeld({ source, lees, zet }: BeeldProps) {
         {toon && toon.model.kop && (
           <span className="ip-legenda-item"><span className="ip-legenda-vlak ip-is-kop" />{t("vloerOpPalen.kop")}</span>
         )}
-        <span className="ip-legenda-item"><span className="ip-legenda-vlak ip-is-paal" />{t("vloerOpPalen.paal")}</span>
+        <span className="ip-legenda-item"><span className={`ip-legenda-vlak ip-is-paal${toon?.model.vierkant ? " ip-is-vierkant" : ""}`} />{t("vloerOpPalen.paal")}</span>
         <span className="ip-legenda-tekst">{toon && !model ? t("vloerOpPalen.oudeMaten") : t("vloerOpPalen.klik")}</span>
       </div>
     </>

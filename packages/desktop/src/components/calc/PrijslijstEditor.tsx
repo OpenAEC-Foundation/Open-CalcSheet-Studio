@@ -115,7 +115,7 @@ export default function PrijslijstEditor() {
                   }}
                 />
                 {a.prijs === null && a.indicatie !== undefined && (
-                  <button type="button" title={t("gegevens.prijslijst.indicatieUitleg")} onClick={() => wijzig(i, { prijs: a.indicatie ?? null })}>
+                  <button className="oa-button" type="button" title={t("gegevens.prijslijst.indicatieUitleg")} onClick={() => wijzig(i, { prijs: a.indicatie ?? null })}>
                     {t("gegevens.prijslijst.indicatie")}
                   </button>
                 )}
@@ -123,7 +123,7 @@ export default function PrijslijstEditor() {
               <select aria-label={t("gegevens.prijslijst.soort")} value={a.soort} onChange={(e) => wijzig(i, { soort: e.target.value as KostenSoort })}>
                 {KOSTENSOORTEN.map((s) => <option key={s} value={s}>{t(`gegevens.prijslijst.soorten.${s}`)}</option>)}
               </select>
-              <button type="button" onClick={() => zet(lijst.filter((_, j) => j !== i))}>{t("gegevens.eenheden.verwijder")}</button>
+              <button className="oa-button" type="button" onClick={() => zet(lijst.filter((_, j) => j !== i))}>{t("gegevens.eenheden.verwijder")}</button>
               {dubbel.has(a.code) && <span className="pg-eenheid-fout">{t("gegevens.prijslijst.dubbel", { code: a.code })}</span>}
             </div>
           ))}
