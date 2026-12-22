@@ -472,7 +472,7 @@ is de breedte die van de omhullende rechthoek.
 
 Een rekenblad heeft een eigen verzameling beelden op naam: een PNG, JPEG of SVG, met een
 onderschrift. Ze gaan mee in het projectbestand ([projectmodel.md](projectmodel.md),
-`ocss::blad::beelden`). Een beeld komt uit Open FEM Studio (`@fembeeld`, hieronder), van de
+`openaec::calcsheet::blad::beelden`). Een beeld komt uit Open FEM Studio (`@fembeeld`, hieronder), van de
 API (`sheet_set_image`, [mcp.md](mcp.md)) of van de gebruiker. De regel `beeld` zet er een
 op het blad, op het scherm en op papier:
 
@@ -665,7 +665,7 @@ my_pi
   in) wordt herkend: de tweede keer komt er een melding in plaats van het bestand.
 - **Opslaan:** de `#include` blijft een verwijzing; het bestand op schijf is de bron. Het
   project bewaart van elk ingevoegd bestand wel een kopie van de laatst gelezen tekst
-  (`ocss::blad::includes`, [projectmodel.md](projectmodel.md)). Zo opent en rekent het
+  (`openaec::calcsheet::blad::includes`, [projectmodel.md](projectmodel.md)). Zo opent en rekent het
   project ook zonder het bestand.
 - **Bijwerken:** de desktop-app leest de bestanden bij openen, bij focus van het venster,
   vóór afdrukken en elke twee seconden (dezelfde wachter als de gekoppelde bestanden).
@@ -806,10 +806,10 @@ K_vloer = K*A_vloer
   formules rekenen met de namen van het blad waar het recept in komt: heet iets daar
   anders, pas de formule dan aan.
 - **In het model:** elk blok dat rekent staat in het IFCX-document van het project als
-  begroting (`IfcCostSchedule`, attribuut `ocss::kosten`: het totaal in euro en het bedrag
+  begroting (`IfcCostSchedule`, attribuut `openaec::calcsheet::kosten`: het totaal in euro en het bedrag
   per kostensoort) onder zijn blad, met een post per regel (`IfcCostItem`, attribuut
-  `ocss::kostenpost`: de hoeveelheid, de eenheid, de prijs, het bedrag en de naam uit het
-  blad). Afgeleid, zoals de uitkomst: bij het openen rekent de app opnieuw uit de tekst.
+  `openaec::calcsheet::kostenpost`: de kostensoort en de naam uit het blad; de prijs en het bedrag in
+  `openaec::cost::estimateItem`, de hoeveelheid in `openaec::quantity`). Afgeleid, zoals de uitkomst: bij het openen rekent de app opnieuw uit de tekst.
   De controle: `scripts/check-kosten-venster.mjs`.
 - **In de modules:** de tweepaalspoer, de poer op drie of vier palen, de vloer op palen
   en de balklaag hebben een sectie Kosten met zo een blok. De hoeveelheden komen uit de
@@ -1080,7 +1080,7 @@ UC_max = kolom.uc_max
 - **Hetzelfde antwoord.** Het antwoord hoort bij de invoer op het blad, niet bij de eenheid
   waarin die getypt is: `h = 6 m` en `h = 6000 mm` vinden hetzelfde antwoord.
 - **Vastgelegd bij het blad.** Elk antwoord gaat mee in het projectbestand, bij het blad
-  (`ocss::blad::toetsing`): het verzoek, het antwoord, de datum en waarmee getoetst is (de
+  (`openaec::calcsheet::blad::toetsing`): het verzoek, het antwoord, de datum en waarmee getoetst is (de
   versie en de sha256 van de server, en een hash van het schema van de tool). Bij het
   openen rekent het blad met die antwoorden, en gaat er niets naar FEM Studio zolang de
   invoer gelijk blijft. Een opgeleverd blad toont zo zijn uitkomst ook op een computer

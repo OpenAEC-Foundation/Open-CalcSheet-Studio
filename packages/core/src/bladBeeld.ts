@@ -1,6 +1,6 @@
 /**
  * De beelden van een rekenblad: een eigen verzameling per blad, op naam, die mee het
- * projectbestand in gaat (docs/projectmodel.md, `ocss::blad::beelden`). Een beeld komt
+ * projectbestand in gaat (docs/projectmodel.md, `openaec::calcsheet::blad::beelden`). Een beeld komt
  * uit Open FEM Studio (`@fembeeld`, femBeeldBlok.ts), van de API (`sheet_set_image`) of
  * van de gebruiker.
  *

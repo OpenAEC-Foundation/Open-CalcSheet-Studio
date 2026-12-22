@@ -3,19 +3,19 @@
  *
  * De boom:
  *
- *   Project (IfcProject)                  ocss::project: gegevens, verborgen, rapporten, modellen,
+ *   Project (IfcProject)                  openaec::calcsheet::project: gegevens, verborgen, rapporten, modellen,
  *   │                                     aanzichten
  *   ├─ Site (IfcSite)
  *   │  └─ Gebouw (IfcBuilding)
  *   │     └─ Bouwlaag (IfcBuildingStorey)
- *   │        ├─ element (IfcBeam, …)      ocss::element: verwijst naar zijn toetsing
+ *   │        ├─ element (IfcBeam, …)      openaec::calcsheet::element: verwijst naar zijn toetsing
  *   │        └─ geometrie van een blad
  *   ├─ Rekenbladen
- *   │  └─ blad (IfcGroup)                 ocss::blad, ::rekentekst, ::invoer,
- *   │     │                               ::elementen, ::pdf, ::xlsx, ::markdown,
+ *   │  └─ blad (IfcGroup)                 openaec::calcsheet::blad, ::rekentekst, ::invoer,
+ *   │     │                               ::elementen, ::pdf, ::markdown,
  *   │     │                               ::toetsing, ::uitkomst
- *   │     └─ figuur                       ocss::figuur
- *   └─ Constructierapport                 ocss::rapport
+ *   │     └─ figuur                       openaec::calcsheet::figuur
+ *   └─ Constructierapport                 openaec::calcsheet::rapport
  *
  * Een blad is een IfcGroup en geen element: een kruipfactor of een bout is geen
  * bouwdeel. Zo staat elk blad in het document, en hangt een herkend of gekoppeld
@@ -24,7 +24,7 @@
  * Teruglezen gebruikt alleen wat hieronder als bron telt: projectnaam, gegevens,
  * verborgen onderdelen, rapport en per blad naam, id, templateId, bronVersie,
  * rekentekst, invoer, elementen, PDF, werkmap, Markdown en de antwoorden van FEM Studio
- * (`ocss::blad::toetsing`). Die antwoorden zijn geen afleiding: de app kan ze niet zelf
+ * (`openaec::calcsheet::blad::toetsing`). Die antwoorden zijn geen afleiding: de app kan ze niet zelf
  * opnieuw maken. Uitkomsten, figuren en elementen zijn wel afgeleid: de app rekent ze
  * opnieuw uit bij het openen en opslaan.
  */
@@ -34,7 +34,7 @@ import { leesVastgelegdeToetsingen } from '../toetsBlok.js';
 import { bladBeeldenVoorBestand, leesBladBeelden, type BladBeeld } from '../bladBeeld.js';
 import type { IfcxBestand, IfcxKnoop, IfcxSchema } from './typen.js';
 import { afgeleideProjectId, isUuid, leesProjectId, padVanElement, uuidVan } from './identiteit.js';
-import { ATTR, IFCX_VERSIE, OCSS_SCHEMAS, beschrijfWaarde, ifcKlasse, importsVoor, isGeimporteerd } from './namespace.js';
+import { ATTR, EIGEN_NAAMRUIMTE, GEDEELD, IFCX_VERSIE, OCSS_SCHEMAS, huidigeAttributen, huidigeNaam, beschrijfWaarde, ifcKlasse, importsVoor, isGeimporteerd } from './namespace.js';
 import { herken, type ElementSoort, type HerkendElement, type Herkenning } from './herkenning.js';
 import { leesFiguren, leesKosten, leesUitkomst, type UitkomstStatus } from './uitkomst.js';
 
@@ -53,8 +53,8 @@ const ZIP_MEDIATYPE = 'application/zip';
 
 /**
  * De bladsoorten van de extensie Requirements (docs/requirements.md): `templateId` →
- * de soort in `ocss::blad`. Elk heeft zijn document in een eigen attribuut, met dezelfde
- * naam als het veld op het blad (`plan` → `ocss::blad::plan`).
+ * de soort in `openaec::calcsheet::blad`. Elk heeft zijn document in een eigen attribuut, met dezelfde
+ * naam als het veld op het blad (`plan` → `openaec::calcsheet::blad::plan`).
  */
 const REQUIREMENTS_SOORTEN = {
   plan: 'plan',
@@ -72,7 +72,7 @@ const requirementsSoort = (templateId: string | undefined) =>
     ? REQUIREMENTS_SOORTEN[templateId as keyof typeof REQUIREMENTS_SOORTEN]
     : undefined;
 
-/** Het bouwmodel van Requirements: het attribuut `ocss::bouwplaats` en de knopen van de bouwplaatsobjecten. */
+/** Het bouwmodel van Requirements: het attribuut `openaec::calcsheet::bouwplaats` en de knopen van de bouwplaatsobjecten. */
 export interface IfcxProjectModel {
   attribuut: Record<string, unknown>;
   /** Kindnaam → pad van een objectknoop. */
@@ -101,11 +101,11 @@ export interface IfcxProjectInvoer {
   formaatversie?: number;
   gegevens?: Record<string, string>;
   bladen: IfcCalcSheet[];
-  /** Het constructierapport; komt ongewijzigd in `ocss::rapport`. */
+  /** Het constructierapport; komt ongewijzigd in `openaec::calcsheet::rapport`. */
   rapport?: unknown;
   /**
    * De belastingen uit hoofdstuk 5 van het rapport, elk als eigen object onder het rapport
-   * (`ocss::belasting`): afgeleid, voor andere lezers. Bij het openen telt alleen het rapport.
+   * (`openaec::calcsheet::belasting`): afgeleid, voor andere lezers. Bij het openen telt alleen het rapport.
    */
   belastingen?: IfcxBelasting[];
   verborgen?: { gegevens?: boolean; rapport?: boolean };
@@ -114,17 +114,17 @@ export interface IfcxProjectInvoer {
    * site met de bouwplaatsobjecten als kinderen. Ontbreekt zonder bouwmodel.
    */
   bouwmodel?: IfcxProjectModel;
-  /** Requirements: de normpakketten van het project; komt als `ocss::normpakketten` op de projectknoop. */
+  /** Requirements: de normpakketten van het project; komt als `openaec::calcsheet::normpakketten` op de projectknoop. */
   normpakketten?: unknown;
   /**
    * De rapporten van een project met meer dan één rapport: welk rapport open staat (dat
    * zijn de bladen en het rapport hierboven) en de andere met hun bladen. Komt ongewijzigd
-   * in `ocss::project`.
+   * in `openaec::calcsheet::project`.
    */
   rapporten?: unknown;
-  /** De gekoppelde 3D-modellen van het project. Komt ongewijzigd in `ocss::project`. */
+  /** De gekoppelde 3D-modellen van het project. Komt ongewijzigd in `openaec::calcsheet::project`. */
   modellen?: unknown[];
-  /** De aanzichten op die modellen. Komt ongewijzigd in `ocss::project`. */
+  /** De aanzichten op die modellen. Komt ongewijzigd in `openaec::calcsheet::project`. */
   aanzichten?: unknown[];
 }
 
@@ -182,15 +182,15 @@ export interface IfcxGelezenProject {
   exemplaren: IfcxGelezenBlad[];
   rapport?: unknown;
   verborgen?: { gegevens?: boolean; rapport?: boolean };
-  /** Requirements: het attribuut `ocss::bouwplaats` en de bouwplaatsobjecten op volgorde; afwezig zonder bouwmodel. */
+  /** Requirements: het attribuut `openaec::calcsheet::bouwplaats` en de bouwplaatsobjecten op volgorde; afwezig zonder bouwmodel. */
   bouwmodel?: { attribuut: Record<string, unknown>; objecten: Record<string, unknown>[] };
-  /** Requirements: de normpakketten (`ocss::normpakketten`); afwezig als het project de ingebouwde gebruikt. */
+  /** Requirements: de normpakketten (`openaec::calcsheet::normpakketten`); afwezig als het project de ingebouwde gebruikt. */
   normpakketten?: unknown;
-  /** De rapporten van een project met meer dan één rapport, zoals ze in `ocss::project` staan. */
+  /** De rapporten van een project met meer dan één rapport, zoals ze in `openaec::calcsheet::project` staan. */
   rapporten?: unknown;
-  /** De gekoppelde 3D-modellen, zoals ze in `ocss::project` staan. */
+  /** De gekoppelde 3D-modellen, zoals ze in `openaec::calcsheet::project` staan. */
   modellen?: unknown[];
-  /** De aanzichten op die modellen, zoals ze in `ocss::project` staan. */
+  /** De aanzichten op die modellen, zoals ze in `openaec::calcsheet::project` staan. */
   aanzichten?: unknown[];
 }
 
@@ -415,23 +415,14 @@ export function bouwProjectIfcx(invoer: IfcxProjectInvoer, opties: IfcGeneration
     if (blad.elementen && blad.elementen.length > 0) attributes[ATTR.elementen] = blad.elementen;
     if (blad.aanzichten && blad.aanzichten.length > 0) attributes[ATTR.aanzichten] = blad.aanzichten;
     if (blad.pdf) {
-      attributes[ATTR.pdf] = {
-        bestandsnaam: blad.pdf.bestandsnaam,
-        mediaType: 'application/pdf',
-        grootte: pdfBytes(blad.pdf.data),
-        data: blad.pdf.data,
+      attributes[GEDEELD.bestand] = ingeslotenBestand(blad.pdf, 'application/pdf');
+      const eigen = {
         ...(blad.pdf.aantekeningen?.length ? { aantekeningen: blad.pdf.aantekeningen } : {}),
         ...(blad.pdf.opPapier === false ? { opPapier: false } : {}),
       };
+      if (Object.keys(eigen).length > 0) attributes[ATTR.pdf] = eigen;
     }
-    if (blad.xlsx) {
-      attributes[ATTR.xlsx] = {
-        bestandsnaam: blad.xlsx.bestandsnaam,
-        mediaType: XLSX_MEDIATYPE,
-        grootte: pdfBytes(blad.xlsx.data),
-        data: blad.xlsx.data,
-      };
-    }
+    if (blad.xlsx) attributes[GEDEELD.bestand] = ingeslotenBestand(blad.xlsx, XLSX_MEDIATYPE);
     if (blad.md) {
       attributes[ATTR.markdown] = {
         bestandsnaam: blad.md.bestandsnaam,
@@ -447,11 +438,8 @@ export function bouwProjectIfcx(invoer: IfcxProjectInvoer, opties: IfcGeneration
     if (blad.eisen) attributes[ATTR.eisen] = { eisen: blad.eisen.eisen };
     if (blad.tekenvel) attributes[ATTR.tekenvel] = blad.tekenvel;
     if (blad.jupyter) {
+      attributes[GEDEELD.bestand] = ingeslotenBestand(blad.jupyter, ZIP_MEDIATYPE);
       attributes[ATTR.jupyter] = {
-        bestandsnaam: blad.jupyter.bestandsnaam,
-        mediaType: ZIP_MEDIATYPE,
-        grootte: pdfBytes(blad.jupyter.data),
-        data: blad.jupyter.data,
         metCode: blad.jupyter.metCode,
         ...(blad.jupyter.automatisch ? { automatisch: true } : {}),
       };
@@ -500,10 +488,26 @@ export function bouwProjectIfcx(invoer: IfcxProjectInvoer, opties: IfcGeneration
       for (const post of kosten.posten) {
         const postPad = uuidVan(`${pad}/kosten/${kosten.symbool}/${post.volgnummer}`);
         postKinderen[kindNaam(`Post_${post.volgnummer}`, postNamen)] = postPad;
-        const { omschrijving, ...waarde } = post;
+        const { omschrijving, hoeveelheid, eenheid, prijs, bedrag, ...waarde } = post;
+        const hoeveelheidPad = uuidVan(`${postPad}/hoeveelheid`);
         bladKnopen.push({
           path: postPad,
-          attributes: { [ATTR.klasse]: ifcKlasse('IfcCostItem'), [ATTR.naam]: omschrijving, [ATTR.kostenpost]: waarde },
+          children: { Hoeveelheid: hoeveelheidPad },
+          attributes: {
+            [ATTR.klasse]: ifcKlasse('IfcCostItem'),
+            [ATTR.naam]: omschrijving,
+            [GEDEELD.post]: {
+              quantity: hoeveelheidPad, rate: prijs, unit: `EUR/${eenheid}`, total: bedrag, currency: 'EUR',
+              status: 'berekend', assumption: `Prijs uit het rekenblad ${blad.naam}`,
+            },
+            [ATTR.kostenpost]: waarde,
+          },
+        }, {
+          path: hoeveelheidPad,
+          attributes: {
+            [ATTR.naam]: omschrijving,
+            [GEDEELD.hoeveelheid]: { name: omschrijving, value: hoeveelheid, unit: eenheid, formula: post.naam, status: 'berekend' },
+          },
         });
       }
       figuurKinderen[kindNaam(`Kosten_${kosten.symbool}`, figuurNamen)] = kostenPad;
@@ -548,7 +552,7 @@ export function bouwProjectIfcx(invoer: IfcxProjectInvoer, opties: IfcGeneration
     }
 
     // Geometrie van het blad: onder de bouwlaag, en elk element erin verwijst naar zijn toetsing.
-    const geometrie = blad.geometrie ?? [];
+    const geometrie = (blad.geometrie ?? []).map((k) => (k.attributes ? { ...k, attributes: huidigeAttributen(k.attributes) } : k));
     // Wortels: waar binnen dit blad niets naar wijst, ook niet met `inherits`.
     const kinderen = new Set(
       geometrie.flatMap((k) => [...Object.values(k.children ?? {}), ...Object.values(k.inherits ?? {})]).filter((x): x is string => typeof x === 'string'),
@@ -621,6 +625,7 @@ export function bouwProjectIfcx(invoer: IfcxProjectInvoer, opties: IfcGeneration
         ...(invoer.modellen?.length ? { modellen: invoer.modellen } : {}),
         ...(invoer.aanzichten?.length ? { aanzichten: invoer.aanzichten } : {}),
       },
+      [GEDEELD.project]: projectMetadata(invoer.naam, gegevens),
       ...(invoer.normpakketten !== undefined && invoer.normpakketten !== null ? { [ATTR.normpakketten]: invoer.normpakketten } : {}),
     },
   });
@@ -729,6 +734,17 @@ export function bouwProjectIfcx(invoer: IfcxProjectInvoer, opties: IfcGeneration
   };
 }
 
+/** Een bestand in het project: het gedeelde begrip, met de inhoud als base64. */
+function ingeslotenBestand(b: { bestandsnaam: string; data: string }, mediaType: string) {
+  return { encoding: 'base64', fileName: b.bestandsnaam, mediaType, byteLength: pdfBytes(b.data), data: b.data };
+}
+
+/** De projectgegevens die andere programma's ook kennen, voor zover ingevuld. */
+function projectMetadata(naam: string, gegevens: Readonly<Record<string, string>>): Record<string, string> {
+  const velden = { name: naam, number: gegevens.project_nummer, client: gegevens.opdrachtgever, author: gegevens.constructeur };
+  return Object.fromEntries(Object.entries(velden).filter((v): v is [string, string] => !!v[1]));
+}
+
 function schoonVerborgen(v: { gegevens?: boolean; rapport?: boolean }) {
   return { ...(v.gegevens ? { gegevens: true } : {}), ...(v.rapport ? { rapport: true } : {}) };
 }
@@ -766,27 +782,12 @@ export function isProjectIfcx(x: unknown): x is IfcxBestand {
   const d = x as Partial<IfcxBestand>;
   return typeof d.header?.ifcxVersion === 'string' && Array.isArray(d.data) &&
     d.data.some((k) => k && typeof k === 'object' &&
-      !!(k.attributes?.[ATTR.project] || k.attributes?.[`${OUDE_NAAMRUIMTE}project`]));
+      (Object.keys(k.attributes ?? {}).some((a) => huidigeNaam(a) === ATTR.project)));
 }
 
-/**
- * Bestanden uit de eerste dagen van dit formaat dragen de naamruimte van de
- * vorige app-naam. Bij het lezen krijgen hun attributen de huidige; opnieuw
- * opslaan schrijft ze dus in de huidige weg.
- */
-const OUDE_NAAMRUIMTE = 'oscs::';
-
+/** Een bestand van een oudere versie draagt oude namen; opnieuw opslaan schrijft de huidige. */
 function metHuidigeNaamruimte(doc: IfcxBestand): IfcxBestand {
-  return {
-    ...doc,
-    data: doc.data.map((k) => k.attributes
-      ? {
-          ...k,
-          attributes: Object.fromEntries(Object.entries(k.attributes).map(([a, w]) =>
-            [a.startsWith(OUDE_NAAMRUIMTE) ? `ocss::${a.slice(OUDE_NAAMRUIMTE.length)}` : a, w])),
-        }
-      : k),
-  };
+  return { ...doc, data: doc.data.map((k) => (k.attributes ? { ...k, attributes: huidigeAttributen(k.attributes) } : k)) };
 }
 
 /** Is dit een IFCX-document, ongeacht van wie? */
@@ -808,6 +809,17 @@ function uitParen(x: unknown): Record<string, string> {
   );
 }
 
+/**
+ * Het bestand van een PDF-, werkmap- of Jupyterblad. Tot en met 2026.52 stond de inhoud in
+ * het eigen attribuut (`oud`), met Nederlandse veldnamen.
+ */
+function leesBestand(attributen: Record<string, unknown>, isSoort: boolean, oud: string): { bestandsnaam: string; data: string } | undefined {
+  const eigen = attributen[oud] as { bestandsnaam?: unknown; data?: unknown } | undefined;
+  if (typeof eigen?.data === 'string') return { bestandsnaam: tekstVan(eigen.bestandsnaam), data: eigen.data };
+  const gedeeld = attributen[GEDEELD.bestand] as { fileName?: unknown; data?: unknown } | undefined;
+  return isSoort && typeof gedeeld?.data === 'string' ? { bestandsnaam: tekstVan(gedeeld.fileName), data: gedeeld.data } : undefined;
+}
+
 /** Leest de inhoud van een project terug. Afgeleide gegevens blijven liggen: die rekent de app zelf. */
 export function leesProjectIfcx(doc: IfcxBestand): IfcxGelezenProject {
   const knopen = [...platteKnopen(metHuidigeNaamruimte(doc).data).values()];
@@ -825,13 +837,15 @@ export function leesProjectIfcx(doc: IfcxBestand): IfcxGelezenProject {
   const exemplaren = bladKnopen.map((k): IfcxGelezenBlad => {
     const a = k.attributes!;
     const b = a[ATTR.blad] as { id?: unknown; templateId?: unknown; bronVersie?: unknown; ref?: unknown; ouder?: unknown };
-    const pdf = a[ATTR.pdf] as { bestandsnaam?: unknown; data?: unknown; aantekeningen?: unknown; opPapier?: unknown } | undefined;
-    const xlsx = a[ATTR.xlsx] as { bestandsnaam?: unknown; data?: unknown } | undefined;
+    const pdf = leesBestand(a, b.templateId === PDF_SOORT, ATTR.pdf);
+    const pdfEigen = a[ATTR.pdf] as { aantekeningen?: unknown; opPapier?: unknown } | undefined;
+    const xlsx = leesBestand(a, b.templateId === SPREADSHEET_SOORT, `${EIGEN_NAAMRUIMTE}blad::xlsx`);
     const md = a[ATTR.markdown] as { bestandsnaam?: unknown; tekst?: unknown; beelden?: unknown; koppenUit?: unknown; koppeling?: unknown } | undefined;
     const graaf = graafUitAttribuut(a[ATTR.graaf]);
     const eisen = a[ATTR.eisen] as { eisen?: unknown } | undefined;
     const tekenvel = a[ATTR.tekenvel];
-    const jupyter = a[ATTR.jupyter] as { bestandsnaam?: unknown; data?: unknown; metCode?: unknown; automatisch?: unknown } | undefined;
+    const jupyter = leesBestand(a, b.templateId === JUPYTER_SOORT, ATTR.jupyter);
+    const jupyterEigen = a[ATTR.jupyter] as { metCode?: unknown; automatisch?: unknown } | undefined;
     const marimo = a[ATTR.marimo] as { bestandsnaam?: unknown; code?: unknown; metCode?: unknown; uitvoer?: unknown } | undefined;
     const blad: IfcxGelezenBlad = {
       id: tekstVan(b.id),
@@ -845,15 +859,14 @@ export function leesProjectIfcx(doc: IfcxBestand): IfcxGelezenProject {
     if (Array.isArray(a[ATTR.aanzichten])) blad.aanzichten = (a[ATTR.aanzichten] as unknown[]).filter((x): x is string => typeof x === 'string');
     if (typeof b.ref === 'string' && /^[A-Za-z0-9_]+$/.test(b.ref)) blad.ref = b.ref;
     if (typeof b.ouder === 'string' && /^[A-Za-z0-9_]+$/.test(b.ouder)) blad.ouder = b.ouder;
-    if (pdf && typeof pdf.data === 'string') {
+    if (pdf) {
       blad.pdf = {
-        bestandsnaam: tekstVan(pdf.bestandsnaam),
-        data: pdf.data,
-        ...(Array.isArray(pdf.aantekeningen) ? { aantekeningen: pdf.aantekeningen } : {}),
-        ...(pdf.opPapier === false ? { opPapier: false } : {}),
+        ...pdf,
+        ...(Array.isArray(pdfEigen?.aantekeningen) ? { aantekeningen: pdfEigen.aantekeningen } : {}),
+        ...(pdfEigen?.opPapier === false ? { opPapier: false } : {}),
       };
-    };
-    if (xlsx && typeof xlsx.data === 'string') blad.xlsx = { bestandsnaam: tekstVan(xlsx.bestandsnaam), data: xlsx.data };
+    }
+    if (xlsx) blad.xlsx = xlsx;
     if (md && typeof md.tekst === 'string') {
       blad.md = {
         bestandsnaam: tekstVan(md.bestandsnaam),
@@ -866,12 +879,11 @@ export function leesProjectIfcx(doc: IfcxBestand): IfcxGelezenProject {
     if (graaf) blad.graaf = graaf;
     if (eisen && Array.isArray(eisen.eisen)) blad.eisen = { eisen: eisen.eisen as EisenGegevens['eisen'] };
     if (tekenvel && typeof tekenvel === 'object' && !Array.isArray(tekenvel)) blad.tekenvel = tekenvel as Record<string, unknown>;
-    if (jupyter && typeof jupyter.data === 'string') {
+    if (jupyter) {
       blad.jupyter = {
-        bestandsnaam: tekstVan(jupyter.bestandsnaam),
-        data: jupyter.data,
-        metCode: jupyter.metCode !== false,
-        ...(jupyter.automatisch === true ? { automatisch: true } : {}),
+        ...jupyter,
+        metCode: jupyterEigen?.metCode !== false,
+        ...(jupyterEigen?.automatisch === true ? { automatisch: true } : {}),
       };
     }
     if (marimo && typeof marimo.code === 'string') {
@@ -914,7 +926,7 @@ export function leesProjectIfcx(doc: IfcxBestand): IfcxGelezenProject {
   };
   if (rapportKnoop) uit.rapport = rapportKnoop.attributes![ATTR.rapport];
   if (project.verborgen && typeof project.verborgen === 'object') uit.verborgen = project.verborgen as IfcxGelezenProject['verborgen'];
-  // Requirements. Bestanden uit de losse Requirements-app gebruiken `ocss::normen` en `ocss::model`.
+  // Requirements. Bestanden uit de losse Requirements-app gebruiken `openaec::calcsheet::normen` en `openaec::calcsheet::model`.
   const normpakketten = wortel.attributes![ATTR.normpakketten] ?? wortel.attributes![REQUIREMENTS_OUD.normen];
   if (normpakketten !== undefined && normpakketten !== null) uit.normpakketten = normpakketten;
   const bouwplaatsKnoop = knopen.find((k) => k.attributes?.[ATTR.bouwplaats] ?? k.attributes?.[REQUIREMENTS_OUD.model]);
@@ -949,6 +961,6 @@ export function leesProjectIfcx(doc: IfcxBestand): IfcxGelezenProject {
 
 /** De attribuutnamen van Requirements-bestanden uit de losse app, alleen nog om te lezen. */
 const REQUIREMENTS_OUD = {
-  normen: 'ocss::normen',
-  model: 'ocss::model',
+  normen: 'openaec::calcsheet::normen',
+  model: 'openaec::calcsheet::model',
 } as const;

@@ -480,9 +480,9 @@ console.log("\n5. De tools van de API");
   // Opslaan en openen met de beelden.
   const ex = app.s.exemplaren.find((e) => e.id === id);
   const tekst = bouwProjectBestand({ versie: PROJECT_FORMAAT_VERSIE, naam: "Beelden", gegevens: legeGegevens(), exemplaren: app.s.exemplaren, rapport: app.s.rapport }, null);
-  meld(tekst.includes('"ocss::blad::beelden"'), "het projectbestand heeft het attribuut ocss::blad::beelden");
+  meld(tekst.includes('"openaec::calcsheet::blad::beelden"'), "het projectbestand heeft het attribuut openaec::calcsheet::blad::beelden");
   const doc = JSON.parse(tekst);
-  meld(!!doc.schemas?.["ocss::blad::beelden"], "en zijn schema");
+  meld(!!doc.schemas?.["openaec::calcsheet::blad::beelden"], "en zijn schema");
   const terug = leesProjectBestand(tekst, "Beelden").exemplaren.find((e) => e.id === id);
   const opNaam = (b) => JSON.stringify(Object.keys(b ?? {}).sort().map((k) => [k, b[k]]));
   meld(opNaam(terug?.beelden) === opNaam(ex.beelden), "openen: dezelfde beelden terug", `${Object.keys(terug?.beelden ?? {})} tegen ${Object.keys(ex.beelden)}`);

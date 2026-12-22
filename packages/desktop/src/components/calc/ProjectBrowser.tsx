@@ -1,4 +1,4 @@
-import { useState, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
+import { useState, type CSSProperties, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
 import { icoonVanBlad } from "../../modules/rapportIcoon";
 import { browserVoorkeur } from "../../werkplek/werkplek";
 import { Trans, useTranslation } from "react-i18next";
@@ -225,7 +225,8 @@ function ExemplaarRij({
   }
 
   return (
-    <div className={`pb-rij pb-blad${geselecteerd ? " gekozen" : ""}${laag ? " pb-laag" : ""}`} style={laag ? { paddingLeft: `${laag * 14 + (delen.length ? 0 : 18)}px` } : undefined}>
+    <div className={`pb-rij pb-blad${geselecteerd ? " gekozen" : ""}${laag ? " pb-laag" : ""}${delen.length ? (laag ? " pb-tussen" : " pb-hoofd") : ""}`}
+      style={laag ? { "--pb-diepte": laag, paddingLeft: `${laag * 18 + (delen.length ? 0 : 18)}px` } as CSSProperties : undefined}>
       {delen.length > 0 && (
         <button type="button" className="pb-klap" aria-expanded={open} title={tw(open ? "browser.groepDicht" : "browser.groepUit")} onClick={onKlap}>
           <Klap open={open} />
@@ -241,6 +242,7 @@ function ExemplaarRij({
         <span className="pb-naam">{ex.naam}</span>
         {verouderd && <span className="bv-rij-vlag" aria-label={t("bladVersie.melding")}>↻</span>}
         {/* Het kenmerk voor verwijzingen: #1.R_paal in een ander blad (rekenen/verwijzingen.ts). */}
+        {delen.length > 0 && <span className="pb-aantal" title={tw("browser.onderdelen", { count: delen.length })}>{delen.length}</span>}
         {ex.ref && <span className="pb-ref" title={tw("browser.ref", { ref: ex.ref })}>#{ex.ref}</span>}
         <UcLabel id={ex.id} delen={delen} />
       </button>

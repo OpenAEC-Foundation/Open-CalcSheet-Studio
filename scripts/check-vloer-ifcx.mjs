@@ -148,7 +148,7 @@ for (const [naam, w] of Object.entries(GEVALLEN)) {
   const uit = leesIfcx(kopie(blok.document));
   waar(`${naam}: de lezer heeft geen meldingen`, uit.meldingen.length === 0, uit.meldingen.join(" | "));
   const eigen = new Set(blok.document.data.flatMap((k) => Object.keys(k.attributes ?? {})).filter((x) => !STANDAARD[x]));
-  waar(`${naam}: wat de standaard niet kent, staat onder ocss:: met een schema`, [...eigen].every((x) => x.startsWith("ocss::") && VLOER_IFCX_SCHEMAS[x]), [...eigen].join(" "));
+  waar(`${naam}: wat de standaard niet kent, staat onder openaec::calcsheet:: met een schema`, [...eigen].every((x) => x.startsWith("openaec::calcsheet::") && VLOER_IFCX_SCHEMAS[x]), [...eigen].join(" "));
 }
 if (fixture) {
   const { blok } = reken(fixture.waarden, { metFem: true });
@@ -178,11 +178,11 @@ console.log("\n3. Het raster en de maten, zonder FEM-antwoorden");
   const plekken = new Set(palen.map((p) => `${(midden(p, 0) - ar) / Lx}|${(midden(p, 1) - ar) / Ly}`).map((s) => s.split("|").map((x) => Math.round(Number(x) * 1e4) / 1e4).join("|")));
   const verwacht = new Set(Array.from({ length: nr + 1 }, (_, j) => Array.from({ length: nr + 1 }, (_, i) => `${i}|${j}`)).flat());
   waar("elke paal op het raster: a_r + i·L_x, a_r + j·L_y", plekken.size === verwacht.size && [...verwacht].every((p) => plekken.has(p)), [...plekken].slice(0, 6).join(" "));
-  waar("Ø d_kop en de paallengte uit de begroting", palen.every((p) => dichtbij(maat(p, 0), 0.4, 1e-3) && dichtbij(p.attributen["ocss::calc::diameter"], 0.4) && dichtbij(maat(p, 2), 16, 1e-5)));
+  waar("Ø d_kop en de paallengte uit de begroting", palen.every((p) => dichtbij(maat(p, 0), 0.4, 1e-3) && dichtbij(p.attributen["openaec::calcsheet::calc::diameter"], 0.4) && dichtbij(maat(p, 2), 16, 1e-5)));
   waar("de paal begint onder de ponskop", palen.every((p) => dichtbij(p.grenzen.max[2], -0.45, 1e-6)));
-  const soorten = palen.map((p) => p.attributen["ocss::set::Paal"]?.soort);
+  const soorten = palen.map((p) => p.attributen["openaec::calcsheet::set::Paal"]?.soort);
   waar("4 hoekpalen, 12 randpalen en 9 binnenpalen", soorten.filter((s) => s === "hoekpaal").length === 4 && soorten.filter((s) => s === "randpaal").length === 12 && soorten.filter((s) => s === "binnenpaal").length === 9);
-  waar("zonder antwoord geen paalreactie, wel de veer", palen.every((p) => p.attributen["ocss::set::Paal"].R_d === undefined && p.attributen["ocss::set::Paal"].k_paal?.waarde === 150));
+  waar("zonder antwoord geen paalreactie, wel de veer", palen.every((p) => p.attributen["openaec::calcsheet::set::Paal"].R_d === undefined && p.attributen["openaec::calcsheet::set::Paal"].k_paal?.waarde === 150));
 
   const koppen = metNaam(els, "Ponskop");
   waar("een ponskop per paal, onder de vloer tot t_kd", koppen.length === (nr + 1) ** 2 && koppen.every((k) => k.klasse === "IfcSlab" && dichtbij(k.grenzen.max[2], -h, 1e-6) && dichtbij(k.grenzen.min[2], -0.45, 1e-6)));
@@ -203,26 +203,26 @@ console.log("\n3. Het raster en de maten, zonder FEM-antwoorden");
   const c = 0.03;
   const telNet = (d, s) => staafPlaatsen(30 + d / 2, Bx * 1000 - 30 - d / 2, s).length + staafPlaatsen(30 + d / 2, By * 1000 - 30 - d / 2, s).length;
   waar("twee netten (IfcReinforcingMesh)", netten.length === 2 && !!onder && !!boven);
-  waar("het net onder: Ø12-150, alle staven, op de dekking boven de onderkant", onder?.attributen["ocss::calc::aantalStaven"] === telNet(12, 150)
+  waar("het net onder: Ø12-150, alle staven, op de dekking boven de onderkant", onder?.attributen["openaec::calcsheet::calc::aantalStaven"] === telNet(12, 150)
     && dichtbij(onder.grenzen.min[2], -h + c, 1e-6) && dichtbij(onder.grenzen.max[2], -h + c + 0.024, 1e-6)
-    && dichtbij(onder.attributen["ocss::calc::diameter"], 0.012) && dichtbij(onder.attributen["ocss::calc::hartOpHart"], 0.15), onder ? JSON.stringify(onder.grenzen) : "");
+    && dichtbij(onder.attributen["openaec::calcsheet::calc::diameter"], 0.012) && dichtbij(onder.attributen["openaec::calcsheet::calc::hartOpHart"], 0.15), onder ? JSON.stringify(onder.grenzen) : "");
   // Boven liggen net en bijleg in dezelfde twee lagen: het hart zoals d bij de pons in het blad, met de dikste staaf (Ø12) op de dekking.
-  waar("het net boven: Ø10-150, in de lagen onder de dekking tot de bovenkant", boven?.attributen["ocss::calc::aantalStaven"] === telNet(10, 150)
+  waar("het net boven: Ø10-150, in de lagen onder de dekking tot de bovenkant", boven?.attributen["openaec::calcsheet::calc::aantalStaven"] === telNet(10, 150)
     && dichtbij(boven.grenzen.max[2], -c - 0.006 + 0.005, 1e-6) && dichtbij(boven.grenzen.min[2], -c - 0.018 - 0.005, 1e-6), boven ? JSON.stringify(boven.grenzen) : "");
   waar("een net ligt binnen de dekking", netten.every((n) => dichtbij(n.grenzen.min[0], c, 1e-6) && dichtbij(n.grenzen.max[0], Bx - c, 1e-6) && dichtbij(n.grenzen.min[1], c, 1e-6) && dichtbij(n.grenzen.max[1], By - c, 1e-6)));
   const bijlegOnder = metNaam(els, "Bijleg onder");
-  waar("bijleg onder in elke strook, Ø16, onder in de strook", bijlegOnder.length === nr + 1 && bijlegOnder.every((b) => b.klasse === "IfcReinforcingBar" && dichtbij(b.grenzen.min[2], -0.38 + c, 1e-6) && dichtbij(b.attributen["ocss::calc::diameter"], 0.016)));
+  waar("bijleg onder in elke strook, Ø16, onder in de strook", bijlegOnder.length === nr + 1 && bijlegOnder.every((b) => b.klasse === "IfcReinforcingBar" && dichtbij(b.grenzen.min[2], -0.38 + c, 1e-6) && dichtbij(b.attributen["openaec::calcsheet::calc::diameter"], 0.016)));
   waar("zonder antwoord geen bijleg boven: de lengte volgt uit de krachtsverdeling", metNaam(els, "Bijleg boven").length === 0
     && /nog niet gerekend/.test(els.length && blok.document.data.find((k) => k.attributes?.["bsi::ifc::class"]?.code === "IfcElementAssembly")?.attributes["bsi::ifc::prop::Description"]));
 
-  const lasten = plaat.attributen["ocss::set::Belastingen"];
+  const lasten = plaat.attributen["openaec::calcsheet::set::Belastingen"];
   waar("de belastingen als set: g_afw en q_k uit de invoer", lasten?.g_afw?.waarde === 0.5 && lasten.q_k?.waarde === 20 && lasten.q_k.eenheid === "kN / m^2" && /opslag/.test(lasten.q_k.omschrijving));
   waar("de heftruck met zijn wiellast uit het blad", lasten?.heftruck === "FL 3" && dichtbij(lasten.Q_wk?.waarde, getal(scope.Q_wk, "kN"), 1e-3) && dichtbij(lasten.Q_wk.waarde, 63, 1e-9), JSON.stringify(lasten?.Q_wk));
   waar("de belastingfactoren", lasten?.γ_Gd?.waarde === 1.35 && lasten?.γ_Q?.waarde === 1.5);
-  const toetsen = plaat.attributen["ocss::set::Toetsen"];
+  const toetsen = plaat.attributen["openaec::calcsheet::set::Toetsen"];
   waar("de toetsen: niet gerekend, zonder UC", toetsen?.oordeel === "niet gerekend" && Object.keys(toetsen).length === 1, JSON.stringify(toetsen));
-  waar("geen krachtsverdeling en geen paalreacties zonder antwoord", !plaat.attributen["ocss::set::Krachtsverdeling"] && !plaat.attributen["ocss::set::Paalreacties"]);
-  const wap = plaat.attributen["ocss::set::Wapening"];
+  waar("geen krachtsverdeling en geen paalreacties zonder antwoord", !plaat.attributen["openaec::calcsheet::set::Krachtsverdeling"] && !plaat.attributen["openaec::calcsheet::set::Paalreacties"]);
+  const wap = plaat.attributen["openaec::calcsheet::set::Wapening"];
   waar("de wapening als set", wap?.net_onder === "Ø12-150" && wap.net_boven === "Ø10-150" && wap.bijleg_boven === "Ø12-150" && wap.bijleg_onder === "Ø16-150" && wap.c_nom?.waarde === 30);
   const invoer = vloerOpPalenInvoerUitScope(scope);
   waar("de generator leest het blad zelf, het blok voegt niets toe", JSON.stringify(vloerOpPalenIfcxDocument(invoer)) === JSON.stringify(blok.document));
@@ -237,20 +237,20 @@ if (!fixture) {
   waar("het blad is gerekend", getal(scope.gerekend) === 1 && getal(scope.alles) === 1);
   const els = leesIfcx(kopie(blok.document)).elementen;
   const plaat = els.find((e) => e.naam === "Vloerplaat");
-  const toetsen = plaat.attributen["ocss::set::Toetsen"];
+  const toetsen = plaat.attributen["openaec::calcsheet::set::Toetsen"];
   const namen = ["UC_pt", "UC_bt", "UC_w", "UC_o", "UC_b", "UC_pk", "UC_p0", "UC_pons"];
   waar("elke toets van de samenvatting met de UC van het blad", namen.every((n) => dichtbij(toetsen[n]?.waarde, getal(scope[n]), 1e-4)), JSON.stringify(Object.fromEntries(namen.map((n) => [n, [toetsen[n]?.waarde, getal(scope[n])]]))));
   const max = Math.max(...namen.map((n) => getal(scope[n])));
-  waar("de maatgevende UC is de grootste, met het oordeel", dichtbij(toetsen.UC_max.waarde, max, 1e-4) && toetsen.oordeel === (max <= 1 ? "voldoet" : "voldoet niet") && dichtbij(plaat.attributen["ocss::calc::unityCheck"], max, 1e-4), `${toetsen.UC_max?.waarde} ${toetsen.oordeel}`);
-  const kv = plaat.attributen["ocss::set::Krachtsverdeling"];
+  waar("de maatgevende UC is de grootste, met het oordeel", dichtbij(toetsen.UC_max.waarde, max, 1e-4) && toetsen.oordeel === (max <= 1 ? "voldoet" : "voldoet niet") && dichtbij(plaat.attributen["openaec::calcsheet::calc::unityCheck"], max, 1e-4), `${toetsen.UC_max?.waarde} ${toetsen.oordeel}`);
+  const kv = plaat.attributen["openaec::calcsheet::set::Krachtsverdeling"];
   waar("de momenten per zone in kNm/m", ["o_1", "o_2", "o_3", "o_4", "b_6", "b_7", "b_8", "m_piek"].every((n) => dichtbij(kv[n]?.waarde, getal(scope[n], "kN*m/m"), 1e-3) && kv[n].eenheid === "kN m / m"), JSON.stringify(kv));
   waar("en de doorbuiging", dichtbij(kv.w_BGT?.waarde, getal(scope.w_BGT, "mm"), 1e-3));
 
   const palen = klasse(els, "IfcPile");
-  const R = (p) => p.attributen["ocss::set::Paal"].R_d?.waarde;
-  const per = (soort) => Math.max(...palen.filter((p) => p.attributen["ocss::set::Paal"].soort === soort).map(R));
-  const re = plaat.attributen["ocss::set::Paalreacties"];
-  waar("elke paal heeft zijn rekenwaarde en zijn karakteristieke reactie", palen.length === 16 && palen.every((p) => R(p) > 0 && p.attributen["ocss::set::Paal"].R_k?.waarde > 0 && p.attributen["ocss::set::Paal"].R_k.waarde < R(p)));
+  const R = (p) => p.attributen["openaec::calcsheet::set::Paal"].R_d?.waarde;
+  const per = (soort) => Math.max(...palen.filter((p) => p.attributen["openaec::calcsheet::set::Paal"].soort === soort).map(R));
+  const re = plaat.attributen["openaec::calcsheet::set::Paalreacties"];
+  waar("elke paal heeft zijn rekenwaarde en zijn karakteristieke reactie", palen.length === 16 && palen.every((p) => R(p) > 0 && p.attributen["openaec::calcsheet::set::Paal"].R_k?.waarde > 0 && p.attributen["openaec::calcsheet::set::Paal"].R_k.waarde < R(p)));
   waar("de grootste per soort is R_binnen, R_rand en R_hoek van het blad", dichtbij(per("binnenpaal"), getal(scope.R_binnen, "kN"), 0.01) && dichtbij(per("randpaal"), getal(scope.R_rand, "kN"), 0.01) && dichtbij(per("hoekpaal"), getal(scope.R_hoek, "kN"), 0.01),
     `${per("binnenpaal")} / ${getal(scope.R_binnen, "kN")}`);
   waar("de set Paalreacties op de plaat", dichtbij(re.R_binnen.waarde, getal(scope.R_binnen, "kN"), 0.01) && dichtbij(re.R_paal.waarde, getal(scope.R_paal, "kN"), 0.01) && re.R_paal.eenheid === "kN");
@@ -267,7 +267,7 @@ if (!fixture) {
   waar("de bijleg ligt in de bovenste lagen", bijleg.every((b) => b.grenzen.max[2] <= -0.03 + 1e-9 && b.grenzen.min[2] > -0.1));
   const hoek = bijleg.find((b) => b.naam === "Bijleg boven paal 1");
   waar("bij de hoekpaal stopt de bijleg op de dekking", hoek && dichtbij(hoek.grenzen.min[0], 0.03, 1e-6) && dichtbij(hoek.grenzen.min[1], 0.03, 1e-6));
-  waar("de wapening noemt de lengte van de bijleg", /Ø12-150, 2\.5 × 2\.5 m/.test(plaat.attributen["ocss::set::Wapening"].bijleg_boven), plaat.attributen["ocss::set::Wapening"].bijleg_boven);
+  waar("de wapening noemt de lengte van de bijleg", /Ø12-150, 2\.5 × 2\.5 m/.test(plaat.attributen["openaec::calcsheet::set::Wapening"].bijleg_boven), plaat.attributen["openaec::calcsheet::set::Wapening"].bijleg_boven);
   const vormen = blok.document.data.filter((k) => k.attributes?.["usd::usdgeom::mesh"]).length;
   waar("gelijke vormen één keer: palen en bijleg delen hun vorm", vormen <= 1 + 1 + 2 + 9, String(vormen));
 }
@@ -282,7 +282,7 @@ console.log("\n5. De IFC van het project");
   const [blad] = bladenVoorIfc(project);
   waar("het blad levert zijn geometrie", !blad.fout && (blad.geometrie?.length ?? 0) > 0, blad.fout ?? "");
   const doc = projectIfcx(project, [blad]);
-  const a = afwijkingen(kopie(doc)).filter((x) => !x.includes("wortels") && !x.includes("ocss::"));
+  const a = afwijkingen(kopie(doc)).filter((x) => !x.includes("wortels") && !x.includes("openaec::calcsheet::"));
   waar("het projectbestand is geldig IFCX", a.length === 0, a.slice(0, 3).join(" | "));
   const uit = leesIfcx(doc);
   waar("de lezer vindt de plaat, de palen, de netten en de bijleg", klasse(uit.elementen, "IfcSlab").length === 1 && klasse(uit.elementen, "IfcPile").length === 16
@@ -290,10 +290,10 @@ console.log("\n5. De IFC van het project");
   const laag = doc.data.find((k) => k.attributes?.["bsi::ifc::class"]?.code === "IfcBuildingStorey");
   const wortel = doc.data.find((k) => k.attributes?.["bsi::ifc::class"]?.code === "IfcElementAssembly");
   waar("het stuk hangt onder de bouwlaag", Object.values(laag.children ?? {}).includes(wortel?.path));
-  const bladKnoop = doc.data.find((k) => k.attributes?.["ocss::blad"]?.id === "ex-vloer");
+  const bladKnoop = doc.data.find((k) => k.attributes?.["openaec::calcsheet::blad"]?.id === "ex-vloer");
   const plaat = doc.data.find((k) => k.attributes?.["bsi::ifc::prop::Name"] === "Vloerplaat");
-  waar("elk element verwijst naar de toetsing van zijn blad", plaat?.attributes["ocss::element"]?.toetsingen?.[0]?.ref === bladKnoop?.path);
-  waar("het blad bewaart de schakelaar als invoer", bladKnoop?.attributes["ocss::blad::invoer"]?.some((i) => i.naam === "ifc_geometrie" && i.waarde === "1"));
+  waar("elk element verwijst naar de toetsing van zijn blad", plaat?.attributes["openaec::calcsheet::element"]?.toetsingen?.[0]?.ref === bladKnoop?.path);
+  waar("het blad bewaart de schakelaar als invoer", bladKnoop?.attributes["openaec::calcsheet::blad::invoer"]?.some((i) => i.naam === "ifc_geometrie" && i.waarde === "1"));
   waar("het 3D-beeld is geen figuur met een kopie van het model", !JSON.stringify(bladKnoop?.attributes ?? {}).includes("usd::usdgeom::mesh"));
 
   const step = projectStep(project, [blad]);
@@ -320,7 +320,7 @@ console.log("\n5. De IFC van het project");
 
   // Het projectbestand: de geometrie is afgeleid, de schakelaar is invoer.
   const bestand = bouwProjectBestand(project, [blad]);
-  waar("het projectbestand draagt het stuk", bestand.includes("IfcReinforcingMesh") && bestand.includes("ocss::set::Belastingen"));
+  waar("het projectbestand draagt het stuk", bestand.includes("IfcReinforcingMesh") && bestand.includes("openaec::calcsheet::set::Belastingen"));
   const terug = leesProjectBestand(bestand, "proef").exemplaren;
   waar("heropenen geeft het blad terug met de schakelaar aan", terug.length === 1 && terug[0].waarden.ifc_geometrie === "1" && terug[0].source === VLOER);
   const uitgezet = bladenVoorIfc({ gegevens: { CC: "2" }, exemplaren: [{ ...ex, id: "ex-uit", waarden: { ...waarden, ifc_geometrie: "0" } }] })[0];
@@ -352,7 +352,7 @@ console.log("\n6. De taal");
   const { blok } = reken({ ifc_geometrie: "1", ponskop: "1", stroken: "3", heftruck: "2" }, { bron });
   const namen = blok.document.data.map((k) => [k.attributes?.["bsi::ifc::prop::Name"], k.attributes?.["bsi::ifc::prop::Description"]]).flat().filter(Boolean).join(" ");
   waar("het document in het Engels is Engels", !!blok.document && !/Vloer|Paal|Ponskop|Strook|Bijleg|Net onder|Net boven|binnenpaal|velden|Verdieping|Gebouw/.test(namen), namen.slice(0, 200));
-  const sets = JSON.stringify(blok.document.data.map((k) => Object.entries(k.attributes ?? {}).filter(([a]) => a.startsWith("ocss::set::"))));
+  const sets = JSON.stringify(blok.document.data.map((k) => Object.entries(k.attributes ?? {}).filter(([a]) => a.startsWith("openaec::calcsheet::set::"))));
   waar("de omschrijvingen in de sets ook", !/afwerking|veranderlijk|niet gerekend|binnenpaal|dekking|geen heftruck/.test(sets), sets.slice(0, 200));
 }
 
@@ -362,8 +362,8 @@ console.log("\n7. Onzin tijdens het typen");
   const dicht = reken({ ifc_geometrie: "1", s_o: "1", s_b: "0.5" }).blok;
   const els = leesIfcx(kopie(dicht.document)).elementen;
   const onder = els.find((e) => e.naam === "Net onder");
-  const getoond = onder?.attributen["ocss::calc::aantalGetoond"];
-  waar("h.o.h. 1 mm: een selectie, met het echte aantal erbij", getoond === 2 * VLOER_MAX_STAVEN && onder.attributen["ocss::calc::aantalStaven"] > 20000 && afwijkingen(kopie(dicht.document)).length === 0, `${getoond} van ${onder?.attributen["ocss::calc::aantalStaven"]}`);
+  const getoond = onder?.attributen["openaec::calcsheet::calc::aantalGetoond"];
+  waar("h.o.h. 1 mm: een selectie, met het echte aantal erbij", getoond === 2 * VLOER_MAX_STAVEN && onder.attributen["openaec::calcsheet::calc::aantalStaven"] > 20000 && afwijkingen(kopie(dicht.document)).length === 0, `${getoond} van ${onder?.attributen["openaec::calcsheet::calc::aantalStaven"]}`);
   for (const [naam, w] of [["vloerdikte 0", { h: "0" }], ["paalafstand 0", { L_x: "0" }], ["net zonder h.o.h.", { s_o: "0" }], ["geen paalkop", { d_kop: "0" }], ["een negatieve rand", { a_r: "-0.2" }]]) {
     let blok;
     let fout = "";

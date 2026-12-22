@@ -109,7 +109,7 @@ Buiten de afdruk heeft een soort nog deze plekken, zoals bij Markdown:
 
 ## Markdown
 
-De tekst staat in een eigen veld (`md` op het blad, `ocss::blad::markdown` in het
+De tekst staat in een eigen veld (`md` op het blad, `openaec::calcsheet::blad::markdown` in het
 bestand), niet in `source`: die is van de rekentekst. De html loopt door dezelfde
 opschoning als de uitwerking van een rekenblad, en een afbeelding van buiten laadt pas
 na bevestiging per domein (`iframeBlok.ts`); op papier staat zonder bevestiging de naam
@@ -278,23 +278,23 @@ wat in het voorbeeld staat, komt op papier.
   laatste gebruik van die naam, en na een `#include` splitst niets meer: die gelden bij het
   inlezen, alleen binnen hun eenheid. Tot je iets verschuift of typt, blijft de bron zoals hij
   was; daarna staan de merktekens erin en drukt het blad af zoals op het canvas.
-- **Graaf** staat in `graaf` op het blad (`ocss::blad::graaf`) en is aangemeld met
+- **Graaf** staat in `graaf` op het blad (`openaec::calcsheet::blad::graaf`) en is aangemeld met
   `GraafVellen`. `graaf/grafBestand.ts` leest een grafbestand (`.dyn`, JSON) in: elke node waarvan
   hier een gelijke bestaat wordt een gewone node, de rest blijft staan als `ingelezen` met zijn
   naam en poorten, en rekent niet. Er draait niets uit het bestand; een codeblok wordt rekentaal.
-- **Tekenblad** staat in `tekenvel` (`ocss::blad::tekenvel`) en is aangemeld met
+- **Tekenblad** staat in `tekenvel` (`openaec::calcsheet::blad::tekenvel`) en is aangemeld met
   `HeelBlad`, omdat de kop in de titelhoek van het vel staat.
-- **Jupyter** staat in `jupyter` (`ocss::blad::jupyter`) en is de uitzondering: dat blad
+- **Jupyter** staat in `jupyter` (`openaec::calcsheet::blad::jupyter`) en is de uitzondering: dat blad
   heeft nog een eigen tak in `PrintBlad.tsx` en `bladDoorrekenen.ts`, en staat niet in
   `SOORTEN`. Zie [`jupyter-blad.md`](jupyter-blad.md).
-- **Marimo** staat in `marimo` op het blad (`ocss::blad::marimo`), met de code als tekst en per cel de
+- **Marimo** staat in `marimo` op het blad (`openaec::calcsheet::blad::marimo`), met de code als tekst en per cel de
   laatste uitvoer, en is aangemeld met `MarimoPapier`. Een schuif staat op papier als zijn waarde. De
   Python-omgeving is die van de Jupyter-bladen: zie `docs/jupyter-blad.md`.
 
 ## Eisen
 
 Een eisenblad (`templateId` `eisen`) is een lijst eisen, in een eigen veld (`eisen` op het
-blad, `ocss::blad::eisen` in het bestand). Elke eis hangt aan een rekenblad, op zijn id, en
+blad, `openaec::calcsheet::blad::eisen` in het bestand). Elke eis hangt aan een rekenblad, op zijn id, en
 aan een uitkomst van dat blad: een naam uit de rekentekst, `UC` voor de maatgevende unity
 check, of het oordeel van het blad zelf. De oordelen staan niet in het bestand:
 `rekenen/eisUitkomsten.ts` rekent het blad door zoals de werkruimte dat doet, en
@@ -322,13 +322,13 @@ een eigen attribuut in het IFCX. Ze zijn aangemeld in `bladSoorten.tsx` met plek
 
 | `templateId` | veld en attribuut | afdrukonderdeel |
 |---|---|---|
-| `plan` | `plan`, `ocss::blad::plan` (BLVC, V&G en bestek; de bibliotheek staat in het plan) | `PlanOfBestekPapier` |
-| `oppervlakte` | `oppervlakte`, `ocss::blad::oppervlakte` | `OppervlaktePapier` |
-| `pve` | `pve`, `ocss::blad::pve` | `PvePapier` |
-| `bbl-ruimten` | `bbl`, `ocss::blad::bbl` | `BblPapier` |
-| `energie` | `energie`, `ocss::blad::energie` | `EnergiePapier` |
-| `oplevering` | `oplevering`, `ocss::blad::oplevering` | `OpleverPapier` |
-| `quickscan` | `quickscan`, `ocss::blad::quickscan` (stikstof, archeologie, OO, bodem, ecologie) | `QuickscanPapier` |
+| `plan` | `plan`, `openaec::calcsheet::blad::plan` (BLVC, V&G en bestek; de bibliotheek staat in het plan) | `PlanOfBestekPapier` |
+| `oppervlakte` | `oppervlakte`, `openaec::calcsheet::blad::oppervlakte` | `OppervlaktePapier` |
+| `pve` | `pve`, `openaec::calcsheet::blad::pve` | `PvePapier` |
+| `bbl-ruimten` | `bbl`, `openaec::calcsheet::blad::bbl` | `BblPapier` |
+| `energie` | `energie`, `openaec::calcsheet::blad::energie` | `EnergiePapier` |
+| `oplevering` | `oplevering`, `openaec::calcsheet::blad::oplevering` | `OpleverPapier` |
+| `quickscan` | `quickscan`, `openaec::calcsheet::blad::quickscan` (stikstof, archeologie, OO, bodem, ecologie) | `QuickscanPapier` |
 
 De afdrukonderdelen rekenen met de Requirements-kern, behalve het energieblad (dat rekent met
 `@openaec/energie`). De kern laadt pas als het project een van

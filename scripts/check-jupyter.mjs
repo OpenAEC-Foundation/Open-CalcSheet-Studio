@@ -147,15 +147,15 @@ const tweedeRonde = leesProjectBestand(bouwProjectBestand(terug, bladenVoorIfc(t
 meld(tweedeRonde.exemplaren.find((e) => e.id === "ex-jup").jupyter.data === DATA, "ook na twee keer opslaan");
 
 const doc = projectIfcx(project, bladen);
-const attr = doc.data.find((k) => k.attributes?.["ocss::blad"]?.id === "ex-jup").attributes;
-meld(attr["ocss::blad"].soort === "jupyter", "in het IFCX staat de soort jupyter");
-meld(attr["ocss::blad::jupyter"].mediaType === "application/zip", "met het mediatype van ZIP");
-meld(attr["ocss::blad::jupyter"].grootte === zip.length, `en de grootte in bytes (${zip.length})`);
-meld(attr["ocss::blad::jupyter"].metCode === false, "en de keuze voor de code");
-meld(attr["ocss::blad::jupyter"].automatisch === true, "en de keuze voor automatisch uitvoeren");
-meld(!("automatisch" in doc.data.find((k) => k.attributes?.["ocss::blad"]?.id === "ex-jup2").attributes["ocss::blad::jupyter"]), "die alleen meegaat als hij aan staat: een bestaand bestand verandert niet");
-meld(!("ocss::blad::rekentekst" in attr) && !("ocss::blad::invoer" in attr), "zonder rekentekst en invoer");
-meld(typeof doc.schemas["ocss::blad::jupyter"]?.value === "object", "het attribuut heeft een schema");
+const attr = doc.data.find((k) => k.attributes?.["openaec::calcsheet::blad"]?.id === "ex-jup").attributes;
+meld(attr["openaec::calcsheet::blad"].soort === "jupyter", "in het IFCX staat de soort jupyter");
+meld(attr["openaec::source::embeddedFile"].mediaType === "application/zip", "met het mediatype van ZIP");
+meld(attr["openaec::source::embeddedFile"].byteLength === zip.length, `en de grootte in bytes (${zip.length})`);
+meld(attr["openaec::calcsheet::blad::jupyter"].metCode === false, "en de keuze voor de code");
+meld(attr["openaec::calcsheet::blad::jupyter"].automatisch === true, "en de keuze voor automatisch uitvoeren");
+meld(!("automatisch" in doc.data.find((k) => k.attributes?.["openaec::calcsheet::blad"]?.id === "ex-jup2").attributes["openaec::calcsheet::blad::jupyter"]), "die alleen meegaat als hij aan staat: een bestaand bestand verandert niet");
+meld(!("openaec::calcsheet::blad::rekentekst" in attr) && !("openaec::calcsheet::blad::invoer" in attr), "zonder rekentekst en invoer");
+meld(typeof doc.schemas["openaec::calcsheet::blad::jupyter"]?.value === "object", "het attribuut heeft een schema");
 
 const step = projectStep(project, bladen);
 meld(step.includes("'application/zip'"), "de STEP noemt het mediatype");

@@ -117,6 +117,8 @@
     "inhoud": "Contents",
     "inhoudZonderPaginas": "The page numbers appear once you open the print preview of the report.",
     "groepDeels": "Highest UC so far {{uc}}; not every part has been checked",
+    "onderdelen_one": "{{count}} sheet under this calculation",
+    "onderdelen_other": "{{count}} sheets under this calculation",
     "groepOpen": "Not every part has been calculated yet",
     "groepUit": "Show parts",
     "groepDicht": "Hide parts",

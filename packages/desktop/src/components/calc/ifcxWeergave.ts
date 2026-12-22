@@ -36,7 +36,7 @@ export interface IfcxTeksten {
   attribuut: (kort: string) => string;
 }
 
-/** Eenheden van de attributen van de standaard en van `ocss::calc`: alles SI, zoals de voorbeelden. */
+/** Eenheden van de attributen van de standaard en van `openaec::calcsheet::calc`: alles SI, zoals de voorbeelden. */
 const EENHEDEN: Readonly<Record<string, string>> = {
   Length: "m", Width: "m", Height: "m", Depth: "m", CrossSectionArea: "m²", NetVolume: "m³", Volume: "m³",
   MassDensity: "kg/m³", hartOpHart: "m", overspanning: "m", diameter: "m", diameterDwars: "m", hartOpHartDwars: "m",
@@ -67,9 +67,9 @@ function rijenVan(sleutel: string, waarde: unknown, t: IfcxTeksten): [string, st
   if (typeof waarde === "object" && waarde !== null) {
     const code = (waarde as { code?: unknown }).code;
     if (typeof code === "string") return [[label, code, sleutel]];
-    // Een set van een module (`ocss::set::Belastingen`): de naam van de set, dan een rij per
+    // Een set van een module (`openaec::calcsheet::set::Belastingen`): de naam van de set, dan een rij per
     // eigenschap, met de omschrijving uit het document en de eenheid erachter.
-    if (sleutel.startsWith("ocss::set::")) {
+    if (sleutel.startsWith("openaec::calcsheet::set::")) {
       const rijen: [string, string, string][] = [];
       for (const [k, w] of Object.entries(waarde)) {
         if (typeof w === "number") rijen.push([k, getalTekst(w), `${sleutel} / ${k}`]);

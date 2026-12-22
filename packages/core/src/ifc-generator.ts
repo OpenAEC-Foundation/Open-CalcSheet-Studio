@@ -89,7 +89,7 @@ export interface IfcCalcSheet {
   graaf?: GraafGegevens;
   /** Bij een eisenblad: de lijst eisen; de app leest haar na (store/eisenBlad.ts). */
   eisen?: EisenGegevens;
-  /** Alleen bij een tekenblad: het vel met zijn views (ocss::blad::tekenvel). */
+  /** Alleen bij een tekenblad: het vel met zijn views (openaec::calcsheet::blad::tekenvel). */
   tekenvel?: Record<string, unknown>;
   /** Bij een Jupyter-blad: de werkmap als ZIP, in base64. */
   jupyter?: { bestandsnaam: string; data: string; metCode: boolean; automatisch?: boolean };
@@ -123,7 +123,7 @@ export interface IfcCalcSheet {
 }
 
 /**
- * De varianten van een blad, zoals ze in een project staan (`ocss::blad::varianten`).
+ * De varianten van een blad, zoals ze in een project staan (`openaec::calcsheet::blad::varianten`).
  * De app leest ze na (store/varianten.ts); de uitkomsten staan er niet in, die rekent de
  * app opnieuw uit de tekst en de invoer.
  */
@@ -141,7 +141,7 @@ export interface VariantenGegevens {
 }
 
 /**
- * De toetsregistratie van een blad (`ocss::blad::controle`): elke controle met wie, wanneer,
+ * De toetsregistratie van een blad (`openaec::calcsheet::blad::controle`): elke controle met wie, wanneer,
  * de uitkomst en de opmerkingen, en de hashes van de stand die gecontroleerd is. De app
  * leest ze na (store/controle.ts) en vergelijkt de hashes met de stand van nu.
  */
@@ -165,7 +165,7 @@ export interface ControleGegevens {
 }
 
 /** De graaf van een grafblad, zoals hij in een project staat: nodes en verbindingen, geen uitkomsten. */
-/** De eisen van een eisenblad (ocss::blad::eisen): elke eis hangt aan een uitkomst van een rekenblad. */
+/** De eisen van een eisenblad (openaec::calcsheet::blad::eisen): elke eis hangt aan een uitkomst van een rekenblad. */
 export interface EisenGegevens {
   eisen: {
     id: string;

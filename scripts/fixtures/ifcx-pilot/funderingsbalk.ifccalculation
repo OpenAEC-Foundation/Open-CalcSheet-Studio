@@ -8,6 +8,9 @@
   },
   "imports": [
     {
+      "uri": "https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v2026.52.1/openaec.ifcx"
+    },
+    {
       "uri": "https://ifcx.dev/@standards.buildingsmart.org/ifc/core/ifc@v5a.ifcx"
     },
     {
@@ -18,7 +21,7 @@
     }
   ],
   "schemas": {
-    "ocss::project": {
+    "openaec::calcsheet::project": {
       "value": {
         "dataType": "Object",
         "objectRestrictions": {
@@ -101,7 +104,7 @@
         }
       }
     },
-    "ocss::blad": {
+    "openaec::calcsheet::blad": {
       "value": {
         "dataType": "Object",
         "objectRestrictions": {
@@ -158,12 +161,12 @@
         }
       }
     },
-    "ocss::blad::rekentekst": {
+    "openaec::calcsheet::blad::rekentekst": {
       "value": {
         "dataType": "String"
       }
     },
-    "ocss::blad::invoer": {
+    "openaec::calcsheet::blad::invoer": {
       "value": {
         "dataType": "Array",
         "arrayRestrictions": {
@@ -183,7 +186,7 @@
         }
       }
     },
-    "ocss::blad::elementen": {
+    "openaec::calcsheet::blad::elementen": {
       "value": {
         "dataType": "Array",
         "arrayRestrictions": {
@@ -204,7 +207,7 @@
         }
       }
     },
-    "ocss::blad::uitkomst": {
+    "openaec::calcsheet::blad::uitkomst": {
       "value": {
         "dataType": "Object",
         "objectRestrictions": {
@@ -354,7 +357,7 @@
         }
       }
     },
-    "ocss::element": {
+    "openaec::calcsheet::element": {
       "value": {
         "dataType": "Object",
         "objectRestrictions": {
@@ -466,7 +469,7 @@
           "uri": "https://identifier.buildingsmart.org/uri/buildingsmart/ifc/4.3/class/IfcProject"
         },
         "bsi::ifc::prop::Name": "Proef funderingsbalk",
-        "ocss::project": {
+        "openaec::calcsheet::project": {
           "formaatversie": 2,
           "gegevens": [
             {
@@ -530,6 +533,9 @@
               "waarde": "2"
             }
           ]
+        },
+        "openaec::project::metadata": {
+          "name": "Proef funderingsbalk"
         }
       }
     },
@@ -583,7 +589,7 @@
         "bsi::ifc::prop::Name": "Funderingsbalk BB 400x500",
         "bsi::ifc::prop::Width": 0.4,
         "bsi::ifc::prop::Height": 0.5,
-        "ocss::element": {
+        "openaec::calcsheet::element": {
           "bron": "gekoppeld",
           "soort": "balk",
           "bronId": "/elements/0900886be4fa5a0fab2c5a3b2c6282be",
@@ -620,15 +626,15 @@
           "uri": "https://identifier.buildingsmart.org/uri/buildingsmart/ifc/4.3/class/IfcGroup"
         },
         "bsi::ifc::prop::Name": "Funderingsbalk BB 400x500",
-        "ocss::blad": {
+        "openaec::calcsheet::blad": {
           "id": "ex-funderingsbalk",
           "volgorde": 0,
           "templateId": "",
           "soort": "rekenblad"
         },
         "bsi::ifc::prop::Description": "EN 1992-1-1",
-        "ocss::blad::rekentekst": "\"Funderingsbalk, buiging — EN 1992-1-1\n\n'Buigtoets van een gewapendbetonnen funderingsbalk in de uiterste grenstoestand, met het rechthoekige spanningsblok uit 3.1.7. Het moment komt uit een eigen berekening van de balk op de palen. Een klein proefblad voor de koppeling met een model; geen module.\n\n# 1. Invoer\n\nb = ?*(mm)', breedte balk'\nh = ?*(mm)', hoogte balk'\na_s = ?*(mm)', onderkant balk tot hart onderwapening'\nA_s = ?*(mm^2)', onderwapening'\nM_Ed = ?*(kN*m)', rekenwaarde buigend moment'\n@select betonklasse \"Betonsterkteklasse\"\n  C20/25 = 20\n  C25/30 = 25\n  C30/37 = 30\n  C35/45 = 35\n@end\n\n# 2. Sterkte\n\nf_ck = betonklasse*(1 N/mm^2)\nf_cd = f_ck/1.5', 3.1.6 (NB)'\nf_yd = (500 N/mm^2)/1.15', B500'\nd = h - a_s', nuttige hoogte'\nx_u = A_s*f_yd/(0.8*b*f_cd)', hoogte drukzone (3.1.7)'\nM_Rd = A_s*f_yd*(d - 0.4*x_u) to kN*m', momentcapaciteit'\n\n# 3. Toetsing\n\n#if x_u > 0.45*d\n    '<b>Eindoordeel: niet getoetst</b>. De drukzone is groter dan 0,45·d: de wapening vloeit niet zeker. Kies een hogere balk of minder wapening.\n#else\n    UC_buiging = M_Ed/M_Rd\n    UC_max = UC_buiging\n    #if UC_max > 1\n        '<b>Maatgevende UC = 'UC_max'</b> > 1,0 → <b>Funderingsbalk voldoet niet</b>\n    #else\n        '<b>Maatgevende UC = 'UC_max'</b> ≤ 1,0 → <b>Funderingsbalk voldoet</b>\n    #end if\n#end if\n",
-        "ocss::blad::invoer": [
+        "openaec::calcsheet::blad::rekentekst": "\"Funderingsbalk, buiging — EN 1992-1-1\n\n'Buigtoets van een gewapendbetonnen funderingsbalk in de uiterste grenstoestand, met het rechthoekige spanningsblok uit 3.1.7. Het moment komt uit een eigen berekening van de balk op de palen. Een klein proefblad voor de koppeling met een model; geen module.\n\n# 1. Invoer\n\nb = ?*(mm)', breedte balk'\nh = ?*(mm)', hoogte balk'\na_s = ?*(mm)', onderkant balk tot hart onderwapening'\nA_s = ?*(mm^2)', onderwapening'\nM_Ed = ?*(kN*m)', rekenwaarde buigend moment'\n@select betonklasse \"Betonsterkteklasse\"\n  C20/25 = 20\n  C25/30 = 25\n  C30/37 = 30\n  C35/45 = 35\n@end\n\n# 2. Sterkte\n\nf_ck = betonklasse*(1 N/mm^2)\nf_cd = f_ck/1.5', 3.1.6 (NB)'\nf_yd = (500 N/mm^2)/1.15', B500'\nd = h - a_s', nuttige hoogte'\nx_u = A_s*f_yd/(0.8*b*f_cd)', hoogte drukzone (3.1.7)'\nM_Rd = A_s*f_yd*(d - 0.4*x_u) to kN*m', momentcapaciteit'\n\n# 3. Toetsing\n\n#if x_u > 0.45*d\n    '<b>Eindoordeel: niet getoetst</b>. De drukzone is groter dan 0,45·d: de wapening vloeit niet zeker. Kies een hogere balk of minder wapening.\n#else\n    UC_buiging = M_Ed/M_Rd\n    UC_max = UC_buiging\n    #if UC_max > 1\n        '<b>Maatgevende UC = 'UC_max'</b> > 1,0 → <b>Funderingsbalk voldoet niet</b>\n    #else\n        '<b>Maatgevende UC = 'UC_max'</b> ≤ 1,0 → <b>Funderingsbalk voldoet</b>\n    #end if\n#end if\n",
+        "openaec::calcsheet::blad::invoer": [
           {
             "naam": "b",
             "waarde": "400"
@@ -654,13 +660,13 @@
             "waarde": "30"
           }
         ],
-        "ocss::blad::elementen": [
+        "openaec::calcsheet::blad::elementen": [
           {
             "id": "/elements/0900886be4fa5a0fab2c5a3b2c6282be",
             "naam": "Funderingsbalk BB 400x500"
           }
         ],
-        "ocss::blad::uitkomst": {
+        "openaec::calcsheet::blad::uitkomst": {
           "status": "voldoet",
           "titel": "Funderingsbalk, buiging",
           "invoervelden": [

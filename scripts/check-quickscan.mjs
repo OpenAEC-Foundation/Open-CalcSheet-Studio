@@ -127,8 +127,8 @@ try {
   assert(moetSamenstellen(st().exemplaren.find((e) => e.id === leeg).quickscan), "een nieuw blad wordt bij openen samengesteld");
   const id = st().voegQuickscanToe("stikstof", undefined, { ...doc, toelichting: "Afgestemd met de provincie." });
   const tekst = bestand.bouwProjectBestand({ versie: 2, naam: "Stikstof", gegevens: st().gegevens, exemplaren: st().exemplaren, rapport: st().rapport, bouwmodel: st().bouwmodel }, null);
-  const knoop = JSON.parse(tekst).data.find((k) => k.attributes?.["ocss::blad::quickscan"]?.toelichting);
-  assert.equal(knoop.attributes["ocss::blad"].soort, "quickscan");
+  const knoop = JSON.parse(tekst).data.find((k) => k.attributes?.["openaec::calcsheet::blad::quickscan"]?.toelichting);
+  assert.equal(knoop.attributes["openaec::calcsheet::blad"].soort, "quickscan");
   const terug = bestand.leesProjectBestand(tekst, "Stikstof.ifcx").exemplaren.find((e) => e.templateId === QUICKSCAN_BLAD && e.quickscan.toelichting);
   assert.equal(terug.quickscan.toelichting, "Afgestemd met de provincie.");
   assert.equal(terug.quickscan.stikstof.gebieden[0].habitat.code, "H2310");

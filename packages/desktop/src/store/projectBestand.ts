@@ -104,7 +104,7 @@ import { aanzichtenVoorOpslag, leesAanzichten, leesBladAanzichten, type Aanzicht
  * komen bij het opslaan ongewijzigd terug: zie packages/core/src/ifcx/vreemd.ts.
  *
  * Een project met meer dan één rapport (store/rapporten.ts): het open rapport staat zoals
- * altijd in het bestand, als knopen. De andere staan in `ocss::project` onder `rapporten`,
+ * altijd in het bestand, als knopen. De andere staan in `openaec::calcsheet::project` onder `rapporten`,
  * elk met zijn rapport en zijn bladen, zonder uitkomsten: de app rekent ze bij het openen.
  * Een versie van de app van vóór de rapporten opent zo'n bestand met alleen het open rapport.
  *
@@ -277,7 +277,7 @@ function vreemdUit(bron: IfcxBestand, p: GelezenProject): IfcxVreemd | undefined
   return vreemdeGegevens(bron, eigenDocument(payload, bladenVoorIfc(payload)));
 }
 
-/** Een blad van een rapport dat niet open staat, zoals het in `ocss::project` komt. */
+/** Een blad van een rapport dat niet open staat, zoals het in `openaec::calcsheet::project` komt. */
 function bladVoorBestand(ex: Exemplaar): Record<string, unknown> {
   return {
     ...ex,
@@ -338,7 +338,7 @@ export class GeenProjectFout extends Error {
 
 /**
  * Leest een bestand terug. Accepteert vier vormen:
- *   1. versie 2 — IFCX met een `ocss::project`
+ *   1. versie 2 — IFCX met een `openaec::calcsheet::project`
  *   2. versie 1 — JSON met `project`
  *   3. oud      — JSON met `source.content` (één rekenblad)
  *   4. kaal     — losse rekentekst (`.cpd`)

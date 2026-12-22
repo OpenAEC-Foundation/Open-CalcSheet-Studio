@@ -1,5 +1,5 @@
 /**
- * De controles die een eerdere versie van de app bij een blad vastlegde (`ocss::blad::controle`):
+ * De controles die een eerdere versie van de app bij een blad vastlegde (`openaec::calcsheet::blad::controle`):
  * wie, op welke datum, met welke uitkomst en opmerkingen, en de sha256 van het blad van toen.
  *
  * De app legt geen controles meer vast en toont ze niet. Dit leest ze uit een bestand en

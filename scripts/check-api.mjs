@@ -291,7 +291,7 @@ console.log("Export en app:");
   const ifcx = await api("GET", "/api/v1/export/ifc?format=ifcx");
   let doc = null;
   try { doc = JSON.parse(ifcx.data.content); } catch { /* geen JSON */ }
-  meld(ifcx.status === 200 && doc?.header?.ifcxVersion === "ifcx_alpha" && JSON.stringify(Object.keys(doc)) === '["header","imports","schemas","data"]' && doc.data.some((k) => k.attributes?.["ocss::blad"]), "GET /export/ifc?format=ifcx: het project als zuiver IFCX, met zijn bladen");
+  meld(ifcx.status === 200 && doc?.header?.ifcxVersion === "ifcx_alpha" && JSON.stringify(Object.keys(doc)) === '["header","imports","schemas","data"]' && doc.data.some((k) => k.attributes?.["openaec::calcsheet::blad"]), "GET /export/ifc?format=ifcx: het project als zuiver IFCX, met zijn bladen");
   const step = await api("GET", `/api/v1/export/ifc?format=ifc&id=${liggerId}`);
   meld(step.status === 200 && /ISO-10303-21/.test(step.data.content) && /IFCRELAGGREGATES/.test(step.data.content) && /IFCDOCUMENTINFORMATION/.test(step.data.content), "GET /export/ifc?format=ifc&id=…: STEP van één blad, met boom en document");
   meld((await api("GET", "/api/v1/export/ifc?format=ifc&id=ex-999")).status === 404, "IFC van een onbekend blad: 404");

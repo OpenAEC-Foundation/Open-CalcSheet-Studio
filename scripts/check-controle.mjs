@@ -2,7 +2,7 @@
  * Controles uit een eerdere versie van de app (store/controle.ts): de app toont ze niet meer.
  *
  * Wat er moet gelden:
- *   - een projectbestand met vastgelegde controles (ocss::blad::controle) houdt ze bij opslaan;
+ *   - een projectbestand met vastgelegde controles (openaec::calcsheet::blad::controle) houdt ze bij opslaan;
  *   - een registratie met een kapotte hash valt weg, en een afgekeurd blad is nooit vrijgegeven;
  *   - op papier staat er niets van, en een kopie van een blad neemt ze niet mee.
  *
@@ -35,7 +35,7 @@ console.log("\nIn het projectbestand");
 const ex = { id: "a", naam: "Ligger", templateId: "ligger", source: "x = 1\n", waarden: { L: "5" }, elementen: [], controle: { registraties: [vrij, af] } };
 const bestand = bouwProjectBestand({ versie: PROJECT_FORMAAT_VERSIE, naam: "Proef", gegevens: legeGegevens(), exemplaren: [ex, { ...ex, id: "b", controle: undefined }] }, null);
 const terug = leesProjectBestand(bestand, "proef");
-meld(bestand.includes('"ocss::blad::controle"') && JSON.stringify(terug.exemplaren[0].controle) === JSON.stringify(ex.controle), "opslaan en openen geeft dezelfde registraties");
+meld(bestand.includes('"openaec::calcsheet::blad::controle"') && JSON.stringify(terug.exemplaren[0].controle) === JSON.stringify(ex.controle), "opslaan en openen geeft dezelfde registraties");
 meld(terug.exemplaren[1].controle === undefined, "een blad zonder controle krijgt er geen");
 
 console.log("\nIn de app en op papier");

@@ -48,14 +48,14 @@ const ATTR = {
   dekking: "bsi::ifc::presentation::opacity",
   mesh: "usd::usdgeom::mesh",
   plaatsing: "usd::xformop",
-  diameter: "ocss::calc::diameter",
-  merk: "ocss::calc::merk",
-  aantal: "ocss::calc::aantalStaven",
-  getoond: "ocss::calc::aantalGetoond",
-  opmerking: "ocss::calc::opmerking",
-  poerId: "ocss::poer::id",
-  paalId: "ocss::paal::id",
-  revisie: "ocss::revisie",
+  diameter: "openaec::calcsheet::calc::diameter",
+  merk: "openaec::calcsheet::calc::merk",
+  aantal: "openaec::calcsheet::calc::aantalStaven",
+  getoond: "openaec::calcsheet::calc::aantalGetoond",
+  opmerking: "openaec::calcsheet::calc::opmerking",
+  poerId: "openaec::calcsheet::poer::id",
+  paalId: "openaec::calcsheet::paal::id",
+  revisie: "openaec::calcsheet::revisie",
 } as const;
 
 /** De beschrijving van de eigen attributen in een los document. */

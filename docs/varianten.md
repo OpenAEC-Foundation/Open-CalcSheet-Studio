@@ -120,7 +120,7 @@ dan vervallen de eigen waarden ervan (`zetVelden`).
 Varianten horen bij het blad, net als de invoer (zie [projectmodel.md](projectmodel.md)).
 Ze gaan dus vanzelf mee bij dupliceren, opslaan, in het herstelbestand, bij ongedaan
 maken en in een versie van het project. In het bestand staan ze als
-`ocss::blad::varianten`, met de eigen waarden in paren zoals `ocss::blad::invoer`. De
+`openaec::calcsheet::blad::varianten`, met de eigen waarden in paren zoals `openaec::calcsheet::blad::invoer`. De
 uitkomsten staan er niet in: de app rekent ze bij het openen opnieuw uit.
 
 ## Rekenen

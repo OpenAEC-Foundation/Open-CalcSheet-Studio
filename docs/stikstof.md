@@ -103,7 +103,7 @@ toelichting), `nitrogen_catalog`, `nitrogen_input_export` en `quickscan_status_s
 ## Opslag
 
 Een quickscanblad heeft `templateId` `quickscan` en bewaart zijn document in
-`ocss::blad::quickscan`: het thema, het werkgebied, de inzet, de opgehaalde gebieden met
+`openaec::calcsheet::blad::quickscan`: het thema, het werkgebied, de inzet, de opgehaalde gebieden met
 vereenvoudigde omtrekken, de bevragingen met datum, de toelichting, de status en de
 revisies. Vaststellen (definitief of ingediend) kan pas als het werkgebied er is, de
 gegevens zijn opgehaald, geen bevraging is mislukt en de inzet compleet is.

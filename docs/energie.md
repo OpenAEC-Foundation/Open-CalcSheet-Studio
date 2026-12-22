@@ -114,7 +114,7 @@ en de maandwaarden.
 
 ## Opslag
 
-Het model staat op het blad in `energie`, in het bestand als `ocss::blad::energie`: het model
+Het model staat op het blad in `energie`, in het bestand als `openaec::calcsheet::blad::energie`: het model
 met versie en soort, zoals de losse app het opsloeg (`serializeProject`). Bij het lezen gaat
 het door `deserializeProject`, zodat een ouder model wordt bijgewerkt; heen en terug is
 verliesvrij. Het blad heeft geen rekentekst en geen invoer; `scripts/check-energie.mjs`

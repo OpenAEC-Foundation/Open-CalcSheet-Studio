@@ -2,9 +2,9 @@
  * Een bestek als IFCX-document, en weer terug.
  *
  *   Project (IfcProject)
- *   ├─ Gegevens            per `@node` een knoop: ocss::gegeven
- *   └─ Bestek              ocss::blad::rekentekst, ocss::bestek::bron
- *      └─ hoofdstuk → paragraaf → artikel    ocss::bestek
+ *   ├─ Gegevens            per `@node` een knoop: openaec::calcsheet::gegeven
+ *   └─ Bestek              openaec::calcsheet::blad::rekentekst, openaec::calcsheet::bestek::bron
+ *      └─ hoofdstuk → paragraaf → artikel    openaec::calcsheet::bestek
  *
  * Een artikel verwijst met het pad naar de gegevens die erin staan. Teruglezen gebruikt alleen
  * de rekentekst en de bron van de gegevens; de boom is afgeleid, voor andere lezers.
@@ -15,7 +15,7 @@ import type { IfcxBestand, IfcxKnoop, IfcxSchema } from './typen.js';
 import { padVanElement, uuidVan } from './identiteit.js';
 import { ATTR, IFCX_VERSIE, OCSS_SCHEMAS, ifcKlasse, importsVoor } from './namespace.js';
 
-export const BESTEK_ATTR = { gegeven: 'ocss::gegeven', bestek: 'ocss::bestek', bron: 'ocss::bestek::bron', object: 'ocss::object' } as const;
+export const BESTEK_ATTR = { gegeven: 'openaec::calcsheet::gegeven', bestek: 'openaec::calcsheet::bestek', bron: 'openaec::calcsheet::bestek::bron', object: 'openaec::calcsheet::object' } as const;
 
 const TEKST = { dataType: 'String' } as const;
 const tekst = (opt = false) => ({ ...TEKST, ...(opt ? { optional: true } : {}) });

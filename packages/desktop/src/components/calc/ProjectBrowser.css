@@ -489,8 +489,31 @@
 
 .pb-greep.sleept { width: 3px; right: -1px; background: var(--oa-accent); }
 
-/* Bladen in lagen (store/bladBoom.ts): ingesprongen, met een lijn langs de onderdelen. */
-.pb-laag { box-shadow: inset 1px 0 0 var(--oa-border); }
+/* Bladen in lagen (store/bladBoom.ts). De hoofdberekening is een kop: vet, op een eigen
+   vlak en met een lijn erboven. Wat eronder hangt, springt in langs een lijn per laag. */
+.pb-rij.pb-hoofd {
+  min-height: calc(var(--oa-row) + 6px);
+  margin-top: 6px;
+  border-top: 1px solid var(--oa-border);
+  font-weight: 600;
+}
+.pb-rij.pb-hoofd:not(.gekozen, :hover) { background-color: color-mix(in srgb, var(--theme-text) 5%, transparent); }
+.pb-rij.pb-laag {
+  background-image: repeating-linear-gradient(to right, transparent 0 17px, var(--oa-border-strong) 17px 18px);
+  background-size: calc(var(--pb-diepte) * 18px) 100%;
+  background-repeat: no-repeat;
+}
+.pb-rij.pb-laag:not(.pb-tussen, .gekozen) { color: var(--theme-text-secondary); }
+.pb-laag .pb-stip { width: 6px; height: 6px; margin: 0 5px; }
+/* Het aantal bladen onder een berekening. */
+.pb-aantal {
+  flex-shrink: 0;
+  font-family: var(--oa-font-numbers);
+  font-size: var(--oa-size-label);
+  font-weight: 400;
+  color: var(--theme-text-secondary);
+}
+.pb-rij.pb-blad:hover .pb-aantal { display: none; }
 .pb-klap {
   flex: none;
   display: inline-flex;

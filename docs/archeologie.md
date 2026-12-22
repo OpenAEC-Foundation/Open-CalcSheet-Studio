@@ -99,6 +99,6 @@ archeologie komen daar `archaeology_disturbance_set` (oppervlakte, diepte, heiwe
 
 ## Opslag
 
-Het document staat in `ocss::blad::quickscan` met `thema` `archeologie`: de verstoring, de
+Het document staat in `openaec::calcsheet::blad::quickscan` met `thema` `archeologie`: de verstoring, de
 zones met hun gelezen en eigen regel en een vereenvoudigde omtrek, de gegevens van het Rijk
 en de bevragingen met datum.

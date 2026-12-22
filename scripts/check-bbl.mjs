@@ -119,8 +119,8 @@ try {
   const bblBlad = st().voegBblToe(undefined, { ...goed, oppervlakte: oppBlad });
   st().zetBbl(bblBlad, zetBblRuimte(st().exemplaren.find((e) => e.id === bblBlad).bbl, "slk", { opmerking: "Dakraam aan de tuinzijde.", ramen: [{ naam: "dakraam", glasM2: 1.2, cb: 1, cu: 1 }] }));
   const tekst = bestand.bouwProjectBestand({ versie: 2, naam: "Bbl", gegevens: st().gegevens, exemplaren: st().exemplaren, rapport: st().rapport, bouwmodel: st().bouwmodel }, null);
-  const knoop = JSON.parse(tekst).data.find((k) => k.attributes?.["ocss::blad::bbl"]);
-  assert.equal(knoop?.attributes["ocss::blad"].soort, "bbl");
+  const knoop = JSON.parse(tekst).data.find((k) => k.attributes?.["openaec::calcsheet::blad::bbl"]);
+  assert.equal(knoop?.attributes["openaec::calcsheet::blad"].soort, "bbl");
   const project = bestand.leesProjectBestand(tekst, "Bbl.ifcx");
   const terug = project.exemplaren.find((e) => e.templateId === BBL_BLAD).bbl;
   assert.equal(terug.oppervlakte, oppBlad);

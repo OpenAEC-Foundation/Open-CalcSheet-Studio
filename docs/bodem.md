@@ -80,6 +80,6 @@ komt daar `soil_work_set` bij (oppervlakte, diepte, afvoeren of terugzetten).
 
 ## Opslag
 
-Het document staat in `ocss::blad::quickscan` met `thema` `bodem`: de ontgraving, de
+Het document staat in `openaec::calcsheet::blad::quickscan` met `thema` `bodem`: de ontgraving, de
 aanwijzingen met hun score en omtrek, de bodeminformatie, de boringen met hun lagen, de
 omgeving en de bevragingen met datum.

@@ -17,6 +17,8 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 - Een keuzelijst neemt nu ook de keuze van een ander blad over, zoals de betonsterkte van de vloer in de ponstoets.
 - Bedrijfsvloer op palen: *Optimaliseren* staat bij de kosten in de invoer en opent de optimalisatie. Bij het paaldraagvermogen kies je ook *getoetst in een eigen blad voor de paal*.
 - API (MCP en REST): `sheet_add` geeft bij een component ook de bladen eronder, `sheets_list` noemt bij elk blad het blad erboven, en `sheet_remove` meldt hoeveel bladen er weg zijn.
+- Projectlijst: een berekening met bladen eronder staat als kop in de lijst, vet op een eigen vlak, met het aantal bladen erbij. De bladen eronder springen in langs een lijn.
+- Projectbestand: de namen volgen het gedeelde IFCX-schema van OpenAEC, zodat andere programma's de projectgegevens, de kosten en de ingesloten bestanden kunnen lezen. Het bestand noemt de versie van dat schema. Bestaande bestanden openen zoals voorheen en krijgen de nieuwe namen bij opslaan; een versie tot en met 2026.52 opent zo een nieuw bestand niet. Zie docs/ifc-export.md
 
 ## v2026.52.0 — 2026-12-21
 

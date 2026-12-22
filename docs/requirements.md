@@ -60,10 +60,10 @@ Alleen toevoegingen; bestaande vormen blijven gelijk en een ontbrekend veld krij
 standaardwaarde, zodat een oud project en een draaiende app (HMR) blijven werken.
 
 - **Projectbestand (core, `ifcx/namespace.ts`, `ifcx/document.ts`):** zeven bladattributen
-  (`ocss::blad::plan`, `…::oppervlakte`, `…::pve`, `…::bbl`, `…::energie`, `…::oplevering`,
-  `…::quickscan`), de soorten van die bladen in `ocss::blad`, de bouwplaats als knoop
-  `ocss::bouwplaats` onder de site met objecten `ocss::bouwplaats::object`, en
-  `ocss::normpakketten` op de projectknoop.
+  (`openaec::calcsheet::blad::plan`, `…::oppervlakte`, `…::pve`, `…::bbl`, `…::energie`, `…::oplevering`,
+  `…::quickscan`), de soorten van die bladen in `openaec::calcsheet::blad`, de bouwplaats als knoop
+  `openaec::calcsheet::bouwplaats` onder de site met objecten `openaec::calcsheet::bouwplaats::object`, en
+  `openaec::calcsheet::normpakketten` op de projectknoop.
 - **Projectstore:** de velden `plan`, `oppervlakte`, `pve`, `bbl`, `energie`, `oplevering` en
   `quickscan` op een blad, `bouwmodel` en `normpakketten` op het project, met hun acties
   (`voeg…Toe`, `zet…`, `zetBouwmodel`, `kiesNormpakket`). Ze lopen mee in de geschiedenis,
@@ -87,17 +87,17 @@ standaardwaarde, zodat een oud project en een draaiende app (HMR) blijven werken
 
 In andere takken van deze app staan een scherm **Model** (de constructieve modellen uit IFC,
 `MODEL_ID = "__model__"`, `modellen` in de store) en een bladsoort **Eisen**
-(`ocss::blad::eisen`). Requirements neemt die niet over en botst er niet mee:
+(`openaec::calcsheet::blad::eisen`). Requirements neemt die niet over en botst er niet mee:
 
 - **Model en bouwplaats** heet hier `bouwmodel` (store `bouwmodel`, `zetBouwmodel`,
   `BOUWMODEL_ID = "__bouwmodel__"`, `store/bouwmodel.ts`) en staat in het IFCX als
-  `ocss::bouwplaats` in plaats van `ocss::model`. Het blijft een eigen scherm naast het
+  `openaec::calcsheet::bouwplaats` in plaats van `openaec::calcsheet::model`. Het blijft een eigen scherm naast het
   scherm Model; samenvoegen kan later, als beide op main staan.
 - **Normpakketten** heten `normpakketten` (store, `store/normpakketten.ts`,
-  `ocss::normpakketten`), zodat ze niet verward worden met de normen van de rekenbladen.
-- **Programma van eisen** is een eigen soort (`pve`, `ocss::blad::pve`) naast het blad Eisen:
+  `openaec::calcsheet::normpakketten`), zodat ze niet verward worden met de normen van de rekenbladen.
+- **Programma van eisen** is een eigen soort (`pve`, `openaec::calcsheet::blad::pve`) naast het blad Eisen:
   het PvE toetst ruimten aan eisen per ruimtesoort, het blad Eisen toetst rekenuitkomsten.
-- Een bestand uit Open Requirements Studio met `ocss::model` of `ocss::normen` wordt nog
+- Een bestand uit Open Requirements Studio met `openaec::calcsheet::model` of `openaec::calcsheet::normen` wordt nog
   gelezen.
 
 ## Quickscans en externe diensten

@@ -71,6 +71,6 @@ vragen).
 
 ## Opslag
 
-Het document staat in `ocss::blad::quickscan` met `thema` `ecologie`: het werk met de
+Het document staat in `openaec::calcsheet::blad::quickscan` met `thema` `ecologie`: het werk met de
 vragenlijst, de gebieden, het terrein, de provinciale lagen, de waarnemingen en de
 bevragingen met datum.

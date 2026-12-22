@@ -88,6 +88,6 @@ leidingen, funderingen).
 
 ## Opslag
 
-Het document staat in `ocss::blad::quickscan` met `thema` `oo`: het werk, de gemeenten met de
+Het document staat in `openaec::calcsheet::blad::quickscan` met `thema` `oo`: het werk, de gemeenten met de
 stand van hun kaart, de vlakken met hun diepte en een vereenvoudigde omtrek, eerder
 onderzoek, de omgeving, de verdeling van het werkgebied en de bevragingen met datum.

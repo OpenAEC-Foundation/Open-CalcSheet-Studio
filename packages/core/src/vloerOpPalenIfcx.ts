@@ -19,7 +19,7 @@ import {
  *     paal en onder in de stroken als IfcReinforcingBar, elk een set staven;
  *   - de belastingen, de toetsen (UC per toets en het oordeel), de krachtsverdeling, de
  *     paalreacties en de wapening als eigenschappensets op de vloerplaat
- *     (`ocss::set::…`, in de STEP `OCSS_…`), en per paal zijn reactie.
+ *     (`openaec::calcsheet::set::…`, in de STEP `OCSS_…`), en per paal zijn reactie.
  *
  * Wat FEM Studio levert (de momenten, de reacties, de lengte van de bijleg boven) staat
  * er pas in als het blad gerekend is; zonder antwoord staan er de vloer, de palen, de
@@ -102,14 +102,14 @@ const ATTR = {
   dekking: 'bsi::ifc::presentation::opacity',
   mesh: 'usd::usdgeom::mesh',
   plaatsing: 'usd::xformop',
-  uc: 'ocss::calc::unityCheck',
-  diameter: 'ocss::calc::diameter',
-  hoh: 'ocss::calc::hartOpHart',
-  diameterDwars: 'ocss::calc::diameterDwars',
-  hohDwars: 'ocss::calc::hartOpHartDwars',
-  aantal: 'ocss::calc::aantalStaven',
-  getoond: 'ocss::calc::aantalGetoond',
-  opmerking: 'ocss::calc::opmerking',
+  uc: 'openaec::calcsheet::calc::unityCheck',
+  diameter: 'openaec::calcsheet::calc::diameter',
+  hoh: 'openaec::calcsheet::calc::hartOpHart',
+  diameterDwars: 'openaec::calcsheet::calc::diameterDwars',
+  hohDwars: 'openaec::calcsheet::calc::hartOpHartDwars',
+  aantal: 'openaec::calcsheet::calc::aantalStaven',
+  getoond: 'openaec::calcsheet::calc::aantalGetoond',
+  opmerking: 'openaec::calcsheet::calc::opmerking',
   belastingen: `${IFCX_SET}Belastingen`,
   toetsen: `${IFCX_SET}Toetsen`,
   krachten: `${IFCX_SET}Krachtsverdeling`,

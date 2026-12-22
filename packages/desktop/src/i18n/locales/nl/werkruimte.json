@@ -117,6 +117,8 @@
     "inhoud": "Inhoud",
     "inhoudZonderPaginas": "De paginanummers komen erbij zodra je het afdrukvoorbeeld van het rapport opent.",
     "groepDeels": "Hoogste UC tot nu toe {{uc}}; niet elk onderdeel is getoetst",
+    "onderdelen_one": "{{count}} blad onder deze berekening",
+    "onderdelen_other": "{{count}} bladen onder deze berekening",
     "groepOpen": "Nog niet elk onderdeel is gerekend",
     "groepUit": "Onderdelen tonen",
     "groepDicht": "Onderdelen verbergen",

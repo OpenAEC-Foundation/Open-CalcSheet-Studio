@@ -13,14 +13,14 @@
  * app het document opnieuw op uit wat ze heeft gelezen (`eigen`); het verschil met
  * het bestand (`bron`) is vreemd:
  *
- *   knoop      een pad dat de app niet schrijft en dat geen attribuut `ocss::`
- *              draagt. Een knoop met `ocss::` die de app niet meer schrijft, is
+ *   knoop      een pad dat de app niet schrijft en dat geen attribuut `openaec::calcsheet::`
+ *              draagt. Een knoop met `openaec::calcsheet::` die de app niet meer schrijft, is
  *              een eigen knoop van een verwijderd blad en vervalt.
  *   attribuut  op een pad dat de app wel schrijft: een attribuut dat de app daar
- *              niet zet, en dat niet in `ocss::` staat.
+ *              niet zet, en dat niet in `openaec::calcsheet::` staat.
  *   kind       op zo'n pad: een naam onder `children` of `inherits` die de app
  *              daar niet gebruikt.
- *   schema     een beschrijving die de app niet schrijft, buiten `ocss::`, behalve
+ *   schema     een beschrijving die de app niet schrijft, buiten `openaec::calcsheet::`, behalve
  *              als alleen eigen knopen hem gebruikten.
  *   import     elke import die de app zelf nooit schrijft.
  *
@@ -33,7 +33,7 @@
  */
 import type { IfcxBestand, IfcxImport, IfcxKnoop, IfcxSchema } from './typen.js';
 import { platteKnopen } from './document.js';
-import { EIGEN_IMPORTS, importsVoor } from './namespace.js';
+import { GEDEELD, importsVoor, isEigenImport, isEigenNaam } from './namespace.js';
 
 /** Alles in een projectbestand dat van een ander programma komt. */
 export interface IfcxVreemd {
@@ -42,9 +42,6 @@ export interface IfcxVreemd {
   /** Hele knopen, of het vreemde deel van een knoop die de app ook schrijft. */
   knopen: IfcxKnoop[];
 }
-
-/** De eigen namespace, ook in de spelling van de vorige app-naam (document.ts). */
-const isEigenAttribuut = (a: string) => a.startsWith('ocss::') || a.startsWith('oscs::');
 
 type Verwijzingen = Record<string, string | null>;
 
@@ -78,12 +75,19 @@ export function vreemdeGegevens(bron: IfcxBestand, eigen: IfcxBestand): IfcxVree
   const vreemdGebruikt = new Set<string>();
   const eigenGebruikt = new Set<string>();
 
-  for (const k of platteKnopen(bron.data ?? []).values()) {
+  const bronKnopen = platteKnopen(bron.data ?? []);
+  // De hoeveelheid bij een eigen begrotingspost draagt alleen gedeelde namen, maar is van deze app.
+  const eigenHoeveelheden = new Set<unknown>();
+  for (const { attributes: p } of bronKnopen.values()) {
+    if (p && Object.keys(p).some(isEigenNaam)) eigenHoeveelheden.add((p[GEDEELD.post] as { quantity?: unknown } | undefined)?.quantity);
+  }
+
+  for (const k of bronKnopen.values()) {
     const attrs = k.attributes ?? {};
     const e = eigenKnopen.get(k.path);
     if (!e) {
       // Een eigen knoop die de app niet meer schrijft, of een knoop van een ander.
-      if (Object.keys(attrs).some(isEigenAttribuut)) {
+      if (eigenHoeveelheden.has(k.path) || Object.keys(attrs).some(isEigenNaam)) {
         for (const a of Object.keys(attrs)) eigenGebruikt.add(a);
         continue;
       }
@@ -95,8 +99,14 @@ export function vreemdeGegevens(bron: IfcxBestand, eigen: IfcxBestand): IfcxVree
     }
     const vreemd: Record<string, unknown> = {};
     for (const [a, w] of Object.entries(attrs)) {
-      if (isEigenAttribuut(a) || heeft(e.attributes, a)) {
+      if (isEigenNaam(a) || heeft(e.attributes, a)) {
         eigenGebruikt.add(a);
+        // De projectgegevens schrijven meer programma's: wat deze app niet kent, zoals een
+        // logo, blijft van de ander.
+        if (a === GEDEELD.project && w && typeof w === 'object') {
+          const rest = verschil(w as Verwijzingen, e.attributes![a] as Verwijzingen);
+          if (Object.keys(rest).length > 0) vreemd[a] = rest;
+        }
       } else {
         vreemd[a] = w;
         vreemdGebruikt.add(a);
@@ -108,12 +118,12 @@ export function vreemdeGegevens(bron: IfcxBestand, eigen: IfcxBestand): IfcxVree
 
   const schemas: Record<string, IfcxSchema> = {};
   for (const [a, s] of Object.entries(bron.schemas ?? {})) {
-    if (isEigenAttribuut(a) || heeft(eigen.schemas, a)) continue;
+    if (isEigenNaam(a) || heeft(eigen.schemas, a)) continue;
     if (eigenGebruikt.has(a) && !vreemdGebruikt.has(a)) continue;
     schemas[a] = s;
   }
   const eigenUris = new Set(eigen.imports.map((i) => i.uri));
-  const imports = (bron.imports ?? []).filter((i) => i && typeof i.uri === 'string' && !eigenUris.has(i.uri) && !EIGEN_IMPORTS.has(i.uri));
+  const imports = (bron.imports ?? []).filter((i) => i && typeof i.uri === 'string' && !eigenUris.has(i.uri) && !isEigenImport(i.uri));
 
   if (knopen.length === 0 && imports.length === 0 && Object.keys(schemas).length === 0) return undefined;
   return { imports, schemas, knopen };
@@ -149,6 +159,10 @@ export function metVreemdeGegevens(doc: IfcxBestand, vreemd: IfcxVreemd | undefi
     const children = aanvullen(k.children, v.children);
     const inherits = aanvullen(k.inherits, v.inherits);
     const attributes = aanvullen(k.attributes, v.attributes);
+    const gegevens = v.attributes?.[GEDEELD.project];
+    if (attributes && gegevens && k.attributes?.[GEDEELD.project]) {
+      attributes[GEDEELD.project] = aanvullen(k.attributes[GEDEELD.project] as Record<string, unknown>, gegevens as Record<string, unknown>);
+    }
     if (children) samen.children = children;
     if (inherits) samen.inherits = inherits;
     if (attributes) samen.attributes = attributes;

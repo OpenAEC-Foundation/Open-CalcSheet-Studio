@@ -76,7 +76,7 @@ console.log("\n1. Geldig IFCX");
   const uris = doc.imports.map((i) => i.uri);
   meld(uris.every((u) => u.startsWith("https://ifcx.dev/")) && uris.length === 4, "alleen imports die bestaan, op ifcx.dev", uris.join(" "));
   const eigen = new Set(doc.data.flatMap((k) => Object.keys(k.attributes ?? {})).filter((a) => !STANDAARD[a]));
-  meld([...eigen].every((a) => a.startsWith("ocss::") && BALKLAAG_IFCX_SCHEMAS[a]), "wat de standaard niet kent, staat onder ocss:: met een schema", [...eigen].join(" "));
+  meld([...eigen].every((a) => a.startsWith("openaec::calcsheet::") && BALKLAAG_IFCX_SCHEMAS[a]), "wat de standaard niet kent, staat onder openaec::calcsheet:: met een schema", [...eigen].join(" "));
   const lagen = ["IfcProject", "IfcSite", "IfcBuilding", "IfcBuildingStorey", "IfcElementAssembly"];
   const klassen = doc.data.map((k) => k.attributes?.["bsi::ifc::class"]?.code);
   meld(lagen.every((l) => klassen.includes(l)), "de ruimtelijke boom van project tot verdieping");
@@ -125,7 +125,7 @@ console.log("\n2. Aantal balken bij h.o.h. en breedte");
   const balken = van(groot.el, "IfcBeam");
   const wortel = groot.doc.data.find((k) => k.attributes?.["bsi::ifc::class"]?.code === "IfcElementAssembly");
   meld(balken.length === BALKLAAG_MAX_BALKEN, `een vloer van 30 m: een representatief stuk van ${BALKLAAG_MAX_BALKEN} balken`, String(balken.length));
-  meld(wortel.attributes["ocss::calc::aantalBalken"] === 51 && wortel.attributes["ocss::calc::aantalGetoond"] === 12, "het echte aantal blijft te lezen", JSON.stringify(wortel.attributes));
+  meld(wortel.attributes["openaec::calcsheet::calc::aantalBalken"] === 51 && wortel.attributes["openaec::calcsheet::calc::aantalGetoond"] === 12, "het echte aantal blijft te lezen", JSON.stringify(wortel.attributes));
   meld(/Representatief stuk: 12 van de 51 balken/.test(wortel.attributes["bsi::ifc::prop::Description"]), "en staat in de omschrijving");
   meld(lees({ bVloer: null }).el.filter((e) => e.klasse === "IfcBeam").length === 5, "zonder breedte (trillingstoets uit): vijf balken");
   const k = lees({ bVloer: 30000, hoh: 600 }).doc.data.length;
@@ -149,7 +149,7 @@ console.log("\n3. De lezer haalt uit de JSON dezelfde maten terug");
     meld(o.every((x) => dichtbij(x.grenzen.max[2], 0)), "onder de balken");
     meld(b.attributen["bsi::ifc::prop::Width"] === 0.071 && b.attributen["bsi::ifc::prop::Height"] === 0.221 && b.attributen["bsi::ifc::prop::Length"] === 5.1,
       "de attributen zeggen hetzelfde, in meters", JSON.stringify(b.attributen));
-    meld(dichtbij(b.attributen["bsi::ifc::prop::CrossSectionArea"], 0.071 * 0.221) && b.attributen["ocss::calc::hartOpHart"] === 0.45 && b.attributen["ocss::calc::overspanning"] === 5.05, "doorsnede, h.o.h. en overspanning");
+    meld(dichtbij(b.attributen["bsi::ifc::prop::CrossSectionArea"], 0.071 * 0.221) && b.attributen["openaec::calcsheet::calc::hartOpHart"] === 0.45 && b.attributen["openaec::calcsheet::calc::overspanning"] === 5.05, "doorsnede, h.o.h. en overspanning");
   }
   {
     const { el } = lees({ schema: 2, aOver: 800, Lth: 4000, aOpl: 60 });
@@ -181,15 +181,15 @@ console.log("\n4. Vloerplaat, T-balk en raveling");
   meld(plaat && dichtbij(plaat.grenzen.min[2], 0.221) && dichtbij(plaat.grenzen.max[2], 0.239), "op de balken, zo dik als t_vloer", JSON.stringify(plaat?.grenzen));
   meld(plaat && maten(plaat)[1] === 4 * 450, "van hart tot hart tussen de balken, plus een halve h.o.h. aan elke kant", String(plaat && maten(plaat)[1]));
   meld(plaat?.opaciteit === 0.45, "doorzichtig, zodat de balken te zien blijven");
-  meld(plaat?.attributen["ocss::calc::opmerking"] !== undefined && plaat?.attributen["ocss::calc::unityCheck"] === undefined, "zonder T-balk geen unity check, wel de reden");
+  meld(plaat?.attributen["openaec::calcsheet::calc::opmerking"] !== undefined && plaat?.attributen["openaec::calcsheet::calc::unityCheck"] === undefined, "zonder T-balk geen unity check, wel de reden");
 
   const t = lees({ tBalk: true, plaat: "OSB/3", tVloer: 22, uc: { max: 0.9, flens: 0.4, lijmnaad: 0.7, flensbreedte: 0.2 } });
   const slab = van(t.el, "IfcSlab")[0];
   meld(!!slab && van(t.el, "IfcCovering").length === 0, "T-balk: de plaat is IfcSlab");
   meld(slab && dichtbij(slab.grenzen.max[2] - slab.grenzen.min[2], 0.022), "met de dikte van de plaat");
   meld(slab?.attributen["bsi::ifc-mat::prop::StrengthClass"] === "OSB/3", "met de soort plaat");
-  meld(slab?.attributen["ocss::calc::unityCheck"] === 0.7, "en de grootste UC van flens, lijmnaad en flensbreedte", String(slab?.attributen["ocss::calc::unityCheck"]));
-  meld(slab?.attributen["ocss::calc::toetsen"]?.lijmnaad === 0.7, "per toets uit te lezen");
+  meld(slab?.attributen["openaec::calcsheet::calc::unityCheck"] === 0.7, "en de grootste UC van flens, lijmnaad en flensbreedte", String(slab?.attributen["openaec::calcsheet::calc::unityCheck"]));
+  meld(slab?.attributen["openaec::calcsheet::calc::toetsen"]?.lijmnaad === 0.7, "per toets uit te lezen");
 
   const r = lees({ schema: 4, bSparing: 2400, lStaart: 1800, Lth: 2450, b: 71, h: 221, hoh: 600, aOpl: 50 });
   const staart = r.el.filter((e) => e.naam.startsWith("Staartbalk"));
@@ -197,11 +197,11 @@ console.log("\n4. Vloerplaat, T-balk en raveling");
   const wissel = r.el.filter((e) => e.naam.startsWith("Wisselbalk"));
   meld(staart.length === 3, "raveel: staartbalken als in de plattegrond: floor(b_sparing/h.o.h.) − 1", String(staart.length));
   meld(rav && maten(rav).join() === "71,2400,221", "de raveelbalk dwars, over de breedte van de sparing", rav && maten(rav).join());
-  meld(rav?.attributen["ocss::calc::unityCheck"] === 0.87 && rav?.attributen["ocss::calc::overspanning"] === 2.45, "met de UC en L_th van het blad");
+  meld(rav?.attributen["openaec::calcsheet::calc::unityCheck"] === 0.87 && rav?.attributen["openaec::calcsheet::calc::overspanning"] === 2.45, "met de UC en L_th van het blad");
   meld(wissel.length === 2 && maten(wissel[0])[1] === 142, "dubbele wisselbalken", JSON.stringify(wissel.map(maten)));
   meld(staart.every((s) => dichtbij(s.grenzen.max[0], rav.grenzen.min[0])), "de staartbalken komen op de raveelbalk");
   meld(wissel[0].grenzen.max[1] <= rav.grenzen.min[1] + 1e-9 && wissel[1].grenzen.min[1] >= rav.grenzen.max[1] - 1e-9, "de raveelbalk ligt tussen de wisselbalken");
-  meld(staart.every((s) => s.attributen["ocss::calc::unityCheck"] === undefined && s.attributen["ocss::calc::opmerking"]), "wat het blad niet toetst, heeft geen UC");
+  meld(staart.every((s) => s.attributen["openaec::calcsheet::calc::unityCheck"] === undefined && s.attributen["openaec::calcsheet::calc::opmerking"]), "wat het blad niet toetst, heeft geen UC");
   const covering = van(r.el, "IfcCovering")[0];
   const gat = covering.vlakken.flatMap((v) => v.punten).filter((p) => p[0] > rav.grenzen.max[0] + 1e-6 && p[1] > 0 + 1e-6 && p[1] < 2.4 - 1e-6);
   meld(gat.length === 0, "de sparing zit niet dicht: de plaat loopt eromheen", String(gat.length));
@@ -221,13 +221,13 @@ console.log("\n4. Vloerplaat, T-balk en raveling");
   meld(dichtbij(ws[0].grenzen.max[1], 0) && dichtbij(ws[1].grenzen.min[1], 2.4), "de binnenkanten op de randen van de sparing");
   meld(dichtbij((rv.grenzen.min[0] + rv.grenzen.max[0]) / 2, 1.8), "de raveelbalk met zijn hart op l_staart", JSON.stringify(rv.grenzen));
   meld(ws[0].vlakken.length === 2 * 6, "twee samengestelde balken: twee lichamen", String(ws[0].vlakken.length));
-  meld(ws[0].attributen["ocss::calc::unityCheck"] === 0.8 && ws[0].attributen["ocss::calc::toetsen"]?.buiging === 0.8, "de wisselbalk draagt zijn eigen UC", JSON.stringify(ws[0].attributen));
-  meld(ws[0].attributen["ocss::calc::overspanning"] === 5.05 && ws[0].attributen["bsi::ifc::prop::TypeName"] === "2×96×271 C30" && ws[0].attributen["bsi::ifc-mat::prop::StrengthClass"] === "C30", "overspanning, type en sterkteklasse", JSON.stringify(ws[0].attributen));
+  meld(ws[0].attributen["openaec::calcsheet::calc::unityCheck"] === 0.8 && ws[0].attributen["openaec::calcsheet::calc::toetsen"]?.buiging === 0.8, "de wisselbalk draagt zijn eigen UC", JSON.stringify(ws[0].attributen));
+  meld(ws[0].attributen["openaec::calcsheet::calc::overspanning"] === 5.05 && ws[0].attributen["bsi::ifc::prop::TypeName"] === "2×96×271 C30" && ws[0].attributen["bsi::ifc-mat::prop::StrengthClass"] === "C30", "overspanning, type en sterkteklasse", JSON.stringify(ws[0].attributen));
   const opl = van(v.el, "IfcBearing");
   meld(opl.length === 6, "opleggingen: twee wanden en per wisselbalk twee", opl.map((o) => o.naam).join(", "));
   const oplW = opl.filter((o) => o.naam.startsWith("Oplegging wisselbalk"));
   meld(oplW.length === 4 && oplW.every((o) => dichtbij(o.grenzen.max[2], 0.221 - 0.271)), "de oplegging van een wisselbalk tegen zijn eigen onderkant", JSON.stringify(oplW[0]?.grenzen));
-  meld(oplW.every((o) => o.attributen["ocss::calc::unityCheck"] === 0.4), "met de oplegdruk van de wisselbalk");
+  meld(oplW.every((o) => o.attributen["openaec::calcsheet::calc::unityCheck"] === 0.4), "met de oplegdruk van de wisselbalk");
   const dek = van(v.el, "IfcCovering")[0];
   const inGat = dek.vlakken.flatMap((q) => q.punten).filter((p) => p[0] > rv.grenzen.max[0] + 1e-6 && p[1] > 1e-6 && p[1] < 2.4 - 1e-6);
   meld(inGat.length === 0, "de sparing is open tot oplegging B", String(inGat.length));
@@ -266,18 +266,18 @@ console.log("\n5. Naam, materiaal, sterkteklasse, maten en unity check op elk el
     const a = b.attributen;
     const ok = a["bsi::ifc::prop::Name"] && a["bsi::ifc::material"]?.code === "WOOD" && a["bsi::ifc-mat::prop::StrengthClass"] === "C24"
       && a["bsi::ifc-mat::prop::MassDensity"] === 420 && a["bsi::ifc::prop::Width"] > 0 && a["bsi::ifc::prop::Height"] > 0
-      && a["bsi::ifc::prop::Length"] > 0 && a["ocss::calc::unityCheck"] === 0.87 && a["ocss::calc::toetsen"]?.doorbuiging === 0.87;
+      && a["bsi::ifc::prop::Length"] > 0 && a["openaec::calcsheet::calc::unityCheck"] === 0.87 && a["openaec::calcsheet::calc::toetsen"]?.doorbuiging === 0.87;
     if (!ok) meld(false, `${b.naam}: compleet`, JSON.stringify(a));
   }
   meld(true, `${van(el, "IfcBeam").length} balken met alle attributen`);
   const ov = van(el, "IfcBearing")[0];
-  meld(ov.attributen["ocss::calc::unityCheck"] === 0.3 && ov.attributen["bsi::ifc::prop::Name"] === "Oplegging 1", "oplegging: de oplegdruk als UC", JSON.stringify(ov.attributen));
+  meld(ov.attributen["openaec::calcsheet::calc::unityCheck"] === 0.3 && ov.attributen["bsi::ifc::prop::Name"] === "Oplegging 1", "oplegging: de oplegdruk als UC", JSON.stringify(ov.attributen));
   meld(el.every((e) => !Object.keys(e.attributen).some((k) => k.startsWith("usd::") || k.startsWith("bsi::ifc::presentation"))), "geometrie en presentatie staan niet tussen de attributen");
   meld(el.filter((e) => e.klasse === "IfcBeam").every((e) => e.kleur === "#e3c08a"), "hout: de kleur uit het document", el[0].kleur);
   const meshes = doc.data.filter((k) => k.attributes?.["usd::usdgeom::mesh"]);
   meld(van(el, "IfcBeam").length > meshes.length - 3, "balken van gelijke lengte delen één mesh", String(meshes.length));
   const inf = lees({ uc: { max: Infinity, buiging: NaN, afschuiving: 0.2 } });
-  meld(afwijkingen(inf.doc).length === 0 && van(inf.el, "IfcBeam")[0].attributen["ocss::calc::unityCheck"] === 0.2, "een oneindige UC komt niet in de JSON");
+  meld(afwijkingen(inf.doc).length === 0 && van(inf.el, "IfcBeam")[0].attributen["openaec::calcsheet::calc::unityCheck"] === 0.2, "een oneindige UC komt niet in de JSON");
 }
 
 // ── 6. De knopen voor het projectbestand ────────────────────────────────────
@@ -336,8 +336,8 @@ console.log("\n7. Het balklaagblad");
   meld(van(el, "IfcBeam").length === 6, "b_vloer = 3 m, h.o.h. 600: zes balken", String(van(el, "IfcBeam").length));
   meld(maten(balk).join() === "5100,71,221", "71×221, L_d = 5000 plus twee keer a_opl = 50", maten(balk).join());
   const ucUitBlad = vlak(r.nodes).filter((n) => n.name === "UC_max" && n.type === "assignment").pop();
-  meld(ucUitBlad && dichtbij(balk.attributen["ocss::calc::unityCheck"], parseFloat(String(ucUitBlad.result).replace(",", ".")), 0.01),
-    "de UC op de balk is de maatgevende UC van het blad", `${balk.attributen["ocss::calc::unityCheck"]} / ${ucUitBlad?.result}`);
+  meld(ucUitBlad && dichtbij(balk.attributen["openaec::calcsheet::calc::unityCheck"], parseFloat(String(ucUitBlad.result).replace(",", ".")), 0.01),
+    "de UC op de balk is de maatgevende UC van het blad", `${balk.attributen["openaec::calcsheet::calc::unityCheck"]} / ${ucUitBlad?.result}`);
   meld(balk.attributen["bsi::ifc-mat::prop::StrengthClass"] === "C24" && balk.attributen["bsi::ifc-mat::prop::MassDensity"] === 420, "C24 met ρ = 420 uit het blad");
   meld(/class="calc-ifcx-beeld" style="height:340px"/.test(r.html) && /<svg class="calc-3d-terugval"/.test(r.html) && /<polygon /.test(r.html), "met een stilstaande projectie, zonder WebGL te lezen");
   meld(JSON.stringify(reken().nodes) === JSON.stringify(r.nodes), "gelijke invoer, gelijk document: het beeld hoeft niet opnieuw");
@@ -352,13 +352,13 @@ console.log("\n7. Het balklaagblad");
 
   const anders = blok(reken({ profiel: "14", hoh: "400" }).nodes).document;
   const balk2 = van(leesIfcx(anders).elementen, "IfcBeam")[0];
-  meld(maten(balk2).join() === "5100,71,271" && balk2.attributen["ocss::calc::hartOpHart"] === 0.4, "de invoer rekent mee", maten(balk2).join());
+  meld(maten(balk2).join() === "5100,71,271" && balk2.attributen["openaec::calcsheet::calc::hartOpHart"] === 0.4, "de invoer rekent mee", maten(balk2).join());
   meld(doc.data[0].path === anders.data[0].path && doc.data.find((k) => k.attributes?.["bsi::ifc::class"]?.code === "IfcElementAssembly").path === anders.data.find((k) => k.attributes?.["bsi::ifc::class"]?.code === "IfcElementAssembly").path, "met dezelfde paden");
 
   const tb = blok(reken({ doorsnede: "2", plaat: "4", t_vloer: "22" }).nodes).document;
   const tel = leesIfcx(tb).elementen;
   meld(van(tel, "IfcSlab").length === 1 && van(tel, "IfcSlab")[0].attributen["bsi::ifc-mat::prop::StrengthClass"] === "OSB/3", "T-balk uit het blad: IfcSlab van OSB/3");
-  meld(van(tel, "IfcSlab")[0].attributen["ocss::calc::unityCheck"] > 0, "met de UC van plaat en lijmnaad", String(van(tel, "IfcSlab")[0].attributen["ocss::calc::unityCheck"]));
+  meld(van(tel, "IfcSlab")[0].attributen["openaec::calcsheet::calc::unityCheck"] > 0, "met de UC van plaat en lijmnaad", String(van(tel, "IfcSlab")[0].attributen["openaec::calcsheet::calc::unityCheck"]));
   meld(afwijkingen(tb).length === 0, "volgens de specificatie");
 
   const twee = leesIfcx(blok(reken({ schema: "3", L_veld2: "3000", a_steun: "90" }).nodes).document).elementen;
@@ -366,7 +366,7 @@ console.log("\n7. Het balklaagblad");
   const rav = leesIfcx(blok(reken({ schema: "4", b_sparing: "2400", l_staart: "1800" }).nodes).document).elementen;
   meld(rav.some((e) => e.naam === "Raveelbalk") && maten(rav.find((e) => e.naam === "Raveelbalk"))[1] === 2400, "raveelbalk uit het blad");
   const wis = rav.filter((e) => e.naam.startsWith("Wisselbalk"));
-  meld(wis.length === 2 && maten(wis[0])[0] === 5050 + 50 && wis[0].attributen["ocss::calc::unityCheck"] > 0, "de wisselbalk uit het blad: hele overspanning, met zijn UC", maten(wis[0]).join());
+  meld(wis.length === 2 && maten(wis[0])[0] === 5050 + 50 && wis[0].attributen["openaec::calcsheet::calc::unityCheck"] > 0, "de wisselbalk uit het blad: hele overspanning, met zijn UC", maten(wis[0]).join());
   const eigenMaat = leesIfcx(blok(reken({ schema: "4", b_sparing: "2400", l_staart: "1200", l_sparing: "2400", L_w: "6000", b_w: "96", h_w: "271", n_w: "1", klasse_w: "3" }).nodes).document).elementen;
   const w1 = eigenMaat.find((e) => e.naam.startsWith("Wisselbalk"));
   meld(maten(w1).join() === "6050,96,271" && w1.attributen["bsi::ifc-mat::prop::StrengthClass"] === "C30", "eigen maten, aantal en klasse uit het blad", maten(w1).join());
@@ -378,7 +378,7 @@ console.log("\n7. Het balklaagblad");
 
   const k = balklaagIfcxKnopenUitScope("blad-7", extractScope(ast, INV, PROJECT));
   meld(Array.isArray(k) && k[0].attributes["bsi::ifc::class"].code === "IfcElementAssembly", "balklaagIfcxKnopenUitScope leest een doorgerekend blad");
-  meld(k[0].attributes["ocss::calc::unityCheck"] === balk.attributen["ocss::calc::unityCheck"], "met de uitkomsten erbij", String(k[0].attributes["ocss::calc::unityCheck"]));
+  meld(k[0].attributes["openaec::calcsheet::calc::unityCheck"] === balk.attributen["openaec::calcsheet::calc::unityCheck"], "met de uitkomsten erbij", String(k[0].attributes["openaec::calcsheet::calc::unityCheck"]));
   const uitgezet = balklaagIfcxKnopenUitScope("blad-7", extractScope(ast, { ...INV, toon_3d: "0" }, PROJECT));
   meld(JSON.stringify(uitgezet) === JSON.stringify(k), "ook als het beeld op dat blad uitstaat");
   meld(balklaagIfcxKnopenUitScope("x", { a: 1 }) === null, "een ander blad: null");

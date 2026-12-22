@@ -94,6 +94,11 @@ waar("het plan is geldig volgens de specificatie", fout.length === 0, fout.slice
 const plan = leesPalenplan(planDoc);
 waar("twee poeren, P1 en P2, zonder meldingen", plan.poeren.map((p) => p.id).join() === "P1,P2" && plan.meldingen.length === 0 && plan.poeren.every((p) => p.meldingen.length === 0),
   JSON.stringify([plan.meldingen, ...plan.poeren.map((p) => p.meldingen)]));
+{
+  // Een plan van vóór het gedeelde schema: de naamruimte ocss::, de lasten zonder eenheid in de naam.
+  const oud = JSON.stringify(planDoc).replaceAll("openaec::calcsheet::", "ocss" + "::").replaceAll("N_EdKn", "N_Ed").replaceAll("N_frKn", "N_fr");
+  waar("een plan met de oude namen geeft dezelfde poeren", oud.includes("ocss" + "::poer::N_Ed\"") && JSON.stringify(leesPalenplan(JSON.parse(oud)).poeren) === JSON.stringify(plan.poeren));
+}
 const [P1, P2] = plan.poeren;
 
 // ── 2. Wat het blad overneemt ────────────────────────────────────────────────
@@ -124,13 +129,13 @@ for (const p of [P1, P2]) {
   const uit = leesIfcx(JSON.parse(JSON.stringify(doc)));
   const palen = uit.elementen.filter((e) => e.klasse === "IfcPile");
   // Het hart van een paal op de onderkant van de poer: het midden van zijn omhullende in plan.
-  const plek = palen.map((e) => [((e.grenzen.min[0] + e.grenzen.max[0]) / 2) * 1000, ((e.grenzen.min[1] + e.grenzen.max[1]) / 2) * 1000, e.attributen["ocss::paal::id"]]);
+  const plek = palen.map((e) => [((e.grenzen.min[0] + e.grenzen.max[0]) / 2) * 1000, ((e.grenzen.min[1] + e.grenzen.max[1]) / 2) * 1000, e.attributen["openaec::calcsheet::paal::id"]]);
   const raak = p.palen.every((q) => plek.some(([x, y, id]) => dichtbij(x, q.x, 0.5) && dichtbij(y, q.y, 0.5) && id === q.id));
   waar(`${p.id}: elke paal staat op zijn paal in het plan, met dezelfde id`, palen.length === p.palen.length && raak, JSON.stringify(plek.map(([x, y, id]) => [Math.round(x), Math.round(y), id])));
   const voet = uit.elementen.find((e) => e.klasse === "IfcFooting");
-  waar(`${p.id}: de poer staat met zijn onderkant op −1200 en heeft zijn id`, dichtbij(voet.grenzen.min[2], -1.2, 1e-6) && voet.attributen["ocss::poer::id"] === p.id);
-  const wortel = doc.data.find((n) => n.attributes?.["ocss::revisie"] !== undefined);
-  waar(`${p.id}: de wortel draagt de id en revisie 1`, wortel && wortel.attributes["ocss::poer::id"] === p.id && wortel.attributes["ocss::revisie"] === 1);
+  waar(`${p.id}: de poer staat met zijn onderkant op −1200 en heeft zijn id`, dichtbij(voet.grenzen.min[2], -1.2, 1e-6) && voet.attributen["openaec::calcsheet::poer::id"] === p.id);
+  const wortel = doc.data.find((n) => n.attributes?.["openaec::calcsheet::revisie"] !== undefined);
+  waar(`${p.id}: de wortel draagt de id en revisie 1`, wortel && wortel.attributes["openaec::calcsheet::poer::id"] === p.id && wortel.attributes["openaec::calcsheet::revisie"] === 1);
 }
 
 // ── 4. Revisies ──────────────────────────────────────────────────────────────
@@ -165,7 +170,7 @@ console.log("\n4. Revisies van het detail");
   const dxf = detailNaarDxf(maakDetail(vormVan(w3), { titel: "Poer P1", status: "Ontwerpschema", revisie: `revisie ${r2b.nr}` }));
   waar("het DXF heeft de revisie in de titel en boven de staaflijst", dxf.includes("Poer P1 - Ontwerpschema - revisie 2") && dxf.includes("Staaflijst - Ontwerpschema - revisie 2"));
   const doc = meerpaalIfcxDocument(maakMeerpaalPoer(lees(w3)), { bladId: "blad-P1", koppeling: koppelingVoorIfcx(w3, r2b.nr) });
-  waar("de IFCX heeft ocss::revisie = 2", doc.data.some((n) => n.attributes?.["ocss::revisie"] === 2));
+  waar("de IFCX heeft openaec::calcsheet::revisie = 2", doc.data.some((n) => n.attributes?.["openaec::calcsheet::revisie"] === 2));
   // De hogere band bij drie palen telt ook: een andere laag is een andere inhoud.
   const i3 = revisieInhoud(vormVan({ ...P2.waarden }));
   waar("drie palen: de hoogte van elke band staat in de inhoud (85, 105, 125)", i3["hoogte band/2"] === "85" && i3["hoogte band/1"] === "105" && i3["hoogte band/3"] === "125", JSON.stringify([i3["hoogte band/1"], i3["hoogte band/2"], i3["hoogte band/3"]]));
@@ -210,15 +215,15 @@ console.log("\n6. Het projectbestand met beide poeren");
   const doc = projectIfcx(project);
   const uit = leesIfcx(doc);
   const voeten = uit.elementen.filter((e) => e.klasse === "IfcFooting");
-  waar("twee poeren in het document, met hun id", voeten.length === 2 && voeten.map((e) => e.attributen["ocss::poer::id"]).sort().join() === "P1,P2");
+  waar("twee poeren in het document, met hun id", voeten.length === 2 && voeten.map((e) => e.attributen["openaec::calcsheet::poer::id"]).sort().join() === "P1,P2");
   const midden = (e) => [((e.grenzen.min[0] + e.grenzen.max[0]) / 2) * 1000, ((e.grenzen.min[1] + e.grenzen.max[1]) / 2) * 1000];
-  const v1 = voeten.find((e) => e.attributen["ocss::poer::id"] === "P1");
+  const v1 = voeten.find((e) => e.attributen["openaec::calcsheet::poer::id"] === "P1");
   waar("P1 staat op zijn plaats in het plan, (6000; 4000)", dichtbij(midden(v1)[0], 6000, 0.5) && dichtbij(midden(v1)[1], 4000, 0.5), JSON.stringify(midden(v1)));
   const palen = uit.elementen.filter((e) => e.klasse === "IfcPile");
-  waar("zeven palen, elk met de id uit het plan", palen.length === 7 && palen.map((e) => e.attributen["ocss::paal::id"]).sort().join() === "P1-1,P1-2,P1-3,P1-4,P2-1,P2-2,P2-3");
-  const rev = doc.data.filter((n) => n.attributes?.["ocss::revisie"] !== undefined).map((n) => n.attributes["ocss::revisie"]);
+  waar("zeven palen, elk met de id uit het plan", palen.length === 7 && palen.map((e) => e.attributen["openaec::calcsheet::paal::id"]).sort().join() === "P1-1,P1-2,P1-3,P1-4,P2-1,P2-2,P2-3");
+  const rev = doc.data.filter((n) => n.attributes?.["openaec::calcsheet::revisie"] !== undefined).map((n) => n.attributes["openaec::calcsheet::revisie"]);
   waar("elke poer revisie 1 (nog niets vastgelegd)", rev.length === 2 && rev.every((r) => r === 1), JSON.stringify(rev));
-  waar("het schema beschrijft de nieuwe attributen", ["ocss::poer::id", "ocss::paal::id", "ocss::revisie"].every((a) => doc.schemas[a]));
+  waar("het schema beschrijft de nieuwe attributen", ["openaec::calcsheet::poer::id", "openaec::calcsheet::paal::id", "openaec::calcsheet::revisie"].every((a) => doc.schemas[a]));
   const a = afwijkingen(JSON.parse(JSON.stringify(doc)));
   waar("het projectdocument is geldig volgens de specificatie", a.length === 0, a.slice(0, 3).join(" | "));
   const step = projectStep(project);
@@ -228,7 +233,7 @@ console.log("\n6. Het projectbestand met beide poeren");
   const stand = leesRevisie({ ...P1.waarden, ...vastleggen(leesRevisie({}), revisieInhoud(vormVan({ ...P1.waarden })), "2026-11-26") });
   const vast = vastleggen(stand, revisieInhoud(vormVan(w)), "2026-11-27");
   const doc2 = projectIfcx({ ...project, exemplaren: [{ ...ex(P1, "ex-p1"), waarden: { ...w, ...vast } }] });
-  waar("met een vastgelegde tweede revisie: ocss::revisie = 2 in het projectdocument", doc2.data.some((n) => n.attributes?.["ocss::revisie"] === 2));
+  waar("met een vastgelegde tweede revisie: openaec::calcsheet::revisie = 2 in het projectdocument", doc2.data.some((n) => n.attributes?.["openaec::calcsheet::revisie"] === 2));
   waar("hetzelfde project geeft dezelfde knopen", JSON.stringify(projectIfcx(project).data) === JSON.stringify(doc.data));
 }
 
@@ -237,14 +242,14 @@ console.log("\n7. Wat niet past");
 {
   // Een vijfde paal onder P1.
   const doc = palenplanProef();
-  const paal = doc.data.find((n) => n.attributes?.["ocss::paal::id"] === "P1-1");
+  const paal = doc.data.find((n) => n.attributes?.["openaec::calcsheet::paal::id"] === "P1-1");
   const lichaam = doc.data.find((n) => n.path === paal.children.Lichaam);
   const extra = JSON.parse(JSON.stringify([lichaam, paal]));
   extra[0].path = "extra-lichaam";
   extra[0].attributes["usd::usdgeom::mesh"].points = extra[0].attributes["usd::usdgeom::mesh"].points.map(([x, y, z]) => [x + 0.5, y + 0.5, z]);
   extra[1].path = "extra-paal";
   extra[1].children = { Lichaam: "extra-lichaam" };
-  extra[1].attributes["ocss::paal::id"] = "P1-5";
+  extra[1].attributes["openaec::calcsheet::paal::id"] = "P1-5";
   doc.data.find((n) => n.children?.P1).children.P1_paal_5 = "extra-paal";
   doc.data.push(...extra);
   const vijf = leesPalenplan(doc).poeren.find((p) => p.id === "P1");
@@ -268,7 +273,7 @@ console.log("\n7. Wat niet past");
   waar("geen IfcFooting: de melding geenPoeren", leesPalenplan({ data: [] }).meldingen.some((m) => m.code === "geenPoeren"));
   // De tweepaalspoer: alleen de twee palen in de linkerhelft van P1 en een smallere poer.
   const doc3 = palenplanProef();
-  const p1 = doc3.data.find((n) => n.attributes?.["ocss::poer::id"] === "P1");
+  const p1 = doc3.data.find((n) => n.attributes?.["openaec::calcsheet::poer::id"] === "P1");
   const p1Lichaam = doc3.data.find((n) => n.path === p1.children.Lichaam);
   // De poer 2100 × 580 met zijn hart op x = 6000 − 500, de palen P1-1 en P1-4 (x = 5500) liggen dan
   // dwars; we draaien het: een poer 580 breed in x en 2100 lang in y, over de palen op y = 3500 en 4500.
@@ -289,7 +294,7 @@ console.log("\n7. Wat niet past");
   });
   const dd = poerIfcxDocument(pd, { bladId: "blad-twee", koppeling: koppelingVoorIfcx(tw, huidigeRevisie(leesRevisie(tw), revisieInhoud(tweepaalVorm(pd))).nr) });
   const g = leesIfcx(JSON.parse(JSON.stringify(dd)));
-  const pp = g.elementen.filter((e) => e.klasse === "IfcPile").map((e) => [Math.round(((e.grenzen.min[0] + e.grenzen.max[0]) / 2) * 1000), Math.round(((e.grenzen.min[1] + e.grenzen.max[1]) / 2) * 1000), e.attributen["ocss::paal::id"]]);
+  const pp = g.elementen.filter((e) => e.klasse === "IfcPile").map((e) => [Math.round(((e.grenzen.min[0] + e.grenzen.max[0]) / 2) * 1000), Math.round(((e.grenzen.min[1] + e.grenzen.max[1]) / 2) * 1000), e.attributen["openaec::calcsheet::paal::id"]]);
   waar("tweepaalspoer teruggezet: de palen op (5500; 3500) en (5500; 4500) met hun ids", pp.length === 2 && pp.some(([x, y, id]) => x === 5500 && y === 3500 && id === "P1-1") && pp.some(([x, y, id]) => x === 5500 && y === 4500 && id === "P1-4"), JSON.stringify(pp));
   waar("de tweepaalspoer rekent met die invoer door", doorreken(TWEE, { ...tw, dwars: "1" }).r.uc !== null);
 }

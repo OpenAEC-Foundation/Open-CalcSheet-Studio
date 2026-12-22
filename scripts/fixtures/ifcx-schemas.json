@@ -278,5 +278,145 @@
     }
    }
   }
+ },
+ "openaec::source::embeddedFile": {
+  "value": {
+   "dataType": "Object",
+   "objectRestrictions": {
+    "values": {
+     "encoding": {
+      "dataType": "Enum",
+      "enumRestrictions": {
+       "options": [
+        "base64"
+       ]
+      }
+     },
+     "data": {
+      "dataType": "String"
+     },
+     "fileName": {
+      "dataType": "String",
+      "optional": true
+     },
+     "mediaType": {
+      "dataType": "String",
+      "optional": true
+     },
+     "byteLength": {
+      "dataType": "Integer",
+      "optional": true
+     },
+     "sha256": {
+      "dataType": "String",
+      "optional": true
+     }
+    }
+   }
+  }
+ },
+ "openaec::project::metadata": {
+  "value": {
+   "dataType": "Object",
+   "objectRestrictions": {
+    "values": {
+     "author": {
+      "dataType": "String",
+      "optional": true
+     },
+     "organization": {
+      "dataType": "String",
+      "optional": true
+     },
+     "createdAt": {
+      "dataType": "String",
+      "optional": true
+     },
+     "modifiedAt": {
+      "dataType": "String",
+      "optional": true
+     },
+     "description": {
+      "dataType": "String",
+      "optional": true
+     },
+     "name": {
+      "dataType": "String",
+      "optional": true
+     },
+     "number": {
+      "dataType": "String",
+      "optional": true
+     },
+     "client": {
+      "dataType": "String",
+      "optional": true
+     }
+    }
+   }
+  }
+ },
+ "openaec::cost::estimateItem": {
+  "value": {
+   "dataType": "Object",
+   "objectRestrictions": {
+    "values": {
+     "assumption": {
+      "dataType": "String"
+     },
+     "currency": {
+      "dataType": "String"
+     },
+     "quantity": {
+      "dataType": "Reference"
+     },
+     "rate": {
+      "dataType": "Real"
+     },
+     "status": {
+      "dataType": "String"
+     },
+     "total": {
+      "dataType": "Real"
+     },
+     "unit": {
+      "dataType": "String"
+     }
+    }
+   }
+  }
+ },
+ "openaec::quantity": {
+  "value": {
+   "dataType": "Object",
+   "objectRestrictions": {
+    "values": {
+     "formula": {
+      "dataType": "String"
+     },
+     "status": {
+      "dataType": "String"
+     },
+     "unit": {
+      "dataType": "String"
+     },
+     "value": {
+      "dataType": "Real"
+     },
+     "name": {
+      "dataType": "String",
+      "optional": true
+     },
+     "quantitySet": {
+      "dataType": "String",
+      "optional": true
+     },
+     "element": {
+      "dataType": "Reference",
+      "optional": true
+     }
+    }
+   }
+  }
  }
 }

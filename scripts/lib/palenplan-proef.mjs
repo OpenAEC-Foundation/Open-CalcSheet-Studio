@@ -65,10 +65,10 @@ export function palenplanProef(wijziging = {}) {
     const l = wijziging.p1?.l ?? 1700;
     const [cx, cy] = [6000, 4000];
     kinderen.P1 = element("P1", "IfcFooting", {
-      "bsi::ifc::prop::Name": "Poer P1", "ocss::poer::id": "P1", "ocss::poer::N_Ed": 1800, "ocss::poer::N_fr": 1300,
+      "bsi::ifc::prop::Name": "Poer P1", "openaec::calcsheet::poer::id": "P1", "openaec::calcsheet::poer::N_EdKn": 1800, "openaec::calcsheet::poer::N_frKn": 1300,
     }, rechthoek(0, 0, l, 1700), 0, h, verschuif(cx, cy, onder));
     [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy], i) => {
-      kinderen[`P1_paal_${i + 1}`] = element(`P1/paal/${i + 1}`, "IfcPile", { "bsi::ifc::prop::Name": `Paal P1-${i + 1}`, "ocss::paal::id": `P1-${i + 1}` },
+      kinderen[`P1_paal_${i + 1}`] = element(`P1/paal/${i + 1}`, "IfcPile", { "bsi::ifc::prop::Name": `Paal P1-${i + 1}`, "openaec::calcsheet::paal::id": `P1-${i + 1}` },
         rechthoek(cx + (sx * a_x) / 2, cy + (sy * a_y) / 2, 320, 320), -13000, onder + 50);
     });
     kinderen.P1_kolom = element("P1/kolom", "IfcColumn", { "bsi::ifc::prop::Name": "Kolom K1" }, rechthoek(cx, cy, 400, 400), onder + h, onder + h + 3000);
@@ -88,12 +88,12 @@ export function palenplanProef(wijziging = {}) {
       const [px, py] = [R * Math.cos(φ), R * Math.sin(φ)];
       return [-1, 1].map((s) => [px + r * Math.cos(φ) - s * t * Math.sin(φ), py + r * Math.sin(φ) + s * t * Math.cos(φ)]);
     });
-    kinderen.P2 = element("P2", "IfcFooting", { "bsi::ifc::prop::Name": "Poer P2", "ocss::poer::id": "P2" },
+    kinderen.P2 = element("P2", "IfcFooting", { "bsi::ifc::prop::Name": "Poer P2", "openaec::calcsheet::poer::id": "P2" },
       omtrek, 0, h, verschuif(cx, cy, onder, hoek));
     [0, 1, 2].forEach((k) => {
       const φ = ((90 + 120 * k) * Math.PI) / 180;
       const [px, py] = draai([R * Math.cos(φ), R * Math.sin(φ)], hoek);
-      kinderen[`P2_paal_${k + 1}`] = element(`P2/paal/${k + 1}`, "IfcPile", { "bsi::ifc::prop::Name": `Paal P2-${k + 1}`, "ocss::paal::id": `P2-${k + 1}` },
+      kinderen[`P2_paal_${k + 1}`] = element(`P2/paal/${k + 1}`, "IfcPile", { "bsi::ifc::prop::Name": `Paal P2-${k + 1}`, "openaec::calcsheet::paal::id": `P2-${k + 1}` },
         cirkel(cx + px, cy + py, 360), -13000, onder + 50);
     });
     kinderen.P2_kolom = element("P2/kolom", "IfcColumn", { "bsi::ifc::prop::Name": "Kolom K2" },
@@ -105,10 +105,10 @@ export function palenplanProef(wijziging = {}) {
     header: { id: "palenplan-proef.ifcx", ifcxVersion: "ifcx_alpha", dataVersion: "1.0.0", author: "proef", timestamp: "2026-01-01T00:00:00Z" },
     imports: BALKLAAG_IFCX_IMPORTS,
     schemas: {
-      "ocss::poer::id": { value: { dataType: "String" } },
-      "ocss::paal::id": { value: { dataType: "String" } },
-      "ocss::poer::N_Ed": { value: { dataType: "Real" } },
-      "ocss::poer::N_fr": { value: { dataType: "Real" } },
+      "openaec::calcsheet::poer::id": { value: { dataType: "String" } },
+      "openaec::calcsheet::paal::id": { value: { dataType: "String" } },
+      "openaec::calcsheet::poer::N_EdKn": { value: { dataType: "Real" } },
+      "openaec::calcsheet::poer::N_frKn": { value: { dataType: "Real" } },
     },
     data: [
       laag("project", "IfcProject", "Proefproject palenplan", { Terrein: pad("terrein") }),

@@ -15,8 +15,8 @@
  *   wijzigen       M_Ed van 180 naar 240 kNm en opslaan: de vreemde knoop, de
  *                  vreemde attributen, hun waarden, paden, verwijzingen, schema's
  *                  en imports blijven gelijk; dezelfde balk en hetzelfde blad
- *                  (zelfde pad) tonen de nieuwe uitkomst in `ocss::blad::uitkomst`
- *                  en `ocss::element`; het resultaat is
+ *                  (zelfde pad) tonen de nieuwe uitkomst in `openaec::calcsheet::blad::uitkomst`
+ *                  en `openaec::calcsheet::element`; het resultaat is
  *                  funderingsbalk-gewijzigd.ifccalculation, dat de IFCX Explorer
  *                  in zijn eigen test leest
  *   niet getoetst  een invoer waarbij het blad geen oordeel geeft, staat er als
@@ -104,7 +104,7 @@ function maakFixture() {
 }
 
 const knopenVan = (doc) => platteKnopen(doc.data);
-const bladKnoop = (doc) => doc.data.find((k) => k.attributes?.["ocss::blad"]);
+const bladKnoop = (doc) => doc.data.find((k) => k.attributes?.["openaec::calcsheet::blad"]);
 
 if (process.argv.includes("--schrijf")) {
   const tekst = maakFixture();
@@ -121,14 +121,14 @@ const ruw = lees(BESTAND);
 const bron = JSON.parse(ruw);
 {
   const blad = bladKnoop(bron);
-  const elementen = blad?.attributes["ocss::blad::elementen"];
+  const elementen = blad?.attributes["openaec::calcsheet::blad::elementen"];
   meld(Array.isArray(elementen) && elementen.length === 1 && elementen[0].id === BALK, "het blad wijst naar de balk uit het referentiemodel", JSON.stringify(elementen));
   meld(padVanElement(BALK) === BALK, "het pad van de balk blijft zijn eigen pad, met `/`", padVanElement(BALK));
   const balk = knopenVan(bron).get(BALK);
   meld(balk?.attributes["bsi::ifc::class"]?.code === "IfcBeam", "de balk is een IfcBeam", balk?.attributes["bsi::ifc::class"]?.code);
-  const toets = balk?.attributes["ocss::element"]?.toetsingen?.[0];
+  const toets = balk?.attributes["openaec::calcsheet::element"]?.toetsingen?.[0];
   meld(toets?.ref === blad?.path, "de balk verwijst naar zijn toetsing", JSON.stringify(toets));
-  const u = blad?.attributes["ocss::blad::uitkomst"];
+  const u = blad?.attributes["openaec::calcsheet::blad::uitkomst"];
   meld(u?.status === "voldoet" && u?.norm === "EN 1992-1-1" && Math.abs(u.uc - 0.8115) < 0.0005, "de uitkomst: voldoet, EN 1992-1-1, UC 0,81", JSON.stringify({ status: u?.status, norm: u?.norm, uc: u?.uc }));
   meld(isDeepStrictEqual(knopenVan(bron).get(MATERIAAL), { ...VREEMDE_KNOOP, children: {}, inherits: {} }), "de vreemde knoop staat erin");
   meld(Object.entries(VREEMD_OP_BALK).every(([a, w]) => isDeepStrictEqual(balk?.attributes[a], w)), "de vreemde attributen staan op de balk");
@@ -168,20 +168,21 @@ const nieuw = JSON.parse(nieuwTekst);
   meld(nieuw.imports.filter((i) => i.uri === VREEMDE_IMPORT.uri).length === 1 && isDeepStrictEqual(nieuw.imports, bron.imports), "de imports zijn gelijk");
   meld(isDeepStrictEqual([...na.keys()].sort(), [...voor.keys()].sort()), "dezelfde paden, geen erbij en geen weg");
   // Elk attribuut heeft een beschrijving: in het bestand, of uit een import van de standaard.
+  const STANDAARD = JSON.parse(lees(new URL("./fixtures/ifcx-schemas.json", import.meta.url)));
   const zonder = [];
   for (const k of nieuw.data) for (const a of Object.keys(k.attributes ?? {})) {
-    if (!nieuw.schemas[a] && !/^(bsi|usd)::/.test(a)) zonder.push(a);
+    if (!nieuw.schemas[a] && !STANDAARD[a] && !/^(bsi|usd)::/.test(a)) zonder.push(a);
   }
   meld(zonder.length === 0, "elk attribuut heeft een schema", [...new Set(zonder)].join(", "));
 
   const bladVoor = bladKnoop(bron);
   const bladNa = bladKnoop(nieuw);
   meld(bladNa?.path === bladVoor?.path, "het blad heeft hetzelfde pad", `${bladVoor?.path} / ${bladNa?.path}`);
-  const u = bladNa?.attributes["ocss::blad::uitkomst"];
+  const u = bladNa?.attributes["openaec::calcsheet::blad::uitkomst"];
   meld(u?.status === "voldoet_niet" && Math.abs(u.uc - 240 / 221.8) < 0.001, "de nieuwe uitkomst: voldoet niet, UC 1,08", JSON.stringify({ status: u?.status, uc: u?.uc }));
   const veld = u?.invoervelden?.find((v) => v.naam === "M_Ed");
   meld(veld?.waarde === "240" && veld?.eenheid === "kN*m", "het gewijzigde invoerveld, met eenheid", JSON.stringify(veld));
-  const toets = balkNa?.attributes["ocss::element"]?.toetsingen?.[0];
+  const toets = balkNa?.attributes["openaec::calcsheet::element"]?.toetsingen?.[0];
   meld(toets?.ref === bladNa?.path && toets?.status === "voldoet_niet" && toets?.uc === u?.uc, "de balk verwijst naar dezelfde toetsing, met de nieuwe uitkomst", JSON.stringify(toets));
 
   const verwacht = lees(GEWIJZIGD);
@@ -197,9 +198,9 @@ console.log("Geen oordeel:");
 {
   const p = { ...gelezen, exemplaren: gelezen.exemplaren.map((ex) => ({ ...ex, waarden: { ...ex.waarden, A_s: "6000" } })) };
   const doc = JSON.parse(opslaan(p));
-  const u = bladKnoop(doc)?.attributes["ocss::blad::uitkomst"];
+  const u = bladKnoop(doc)?.attributes["openaec::calcsheet::blad::uitkomst"];
   meld(u?.status === "geen_oordeel" && u?.uc === undefined, "te veel wapening: geen oordeel en geen UC, niet voldoet", JSON.stringify({ status: u?.status, uc: u?.uc }));
-  const toets = knopenVan(doc).get(BALK)?.attributes["ocss::element"]?.toetsingen?.[0];
+  const toets = knopenVan(doc).get(BALK)?.attributes["openaec::calcsheet::element"]?.toetsingen?.[0];
   meld(toets?.status === "geen_oordeel", "ook op de balk", JSON.stringify(toets));
 }
 
@@ -208,7 +209,7 @@ console.log("Zonder het blad:");
 {
   const doc = JSON.parse(opslaan({ ...gelezen, exemplaren: [] }));
   const knopen = knopenVan(doc);
-  meld(!doc.data.some((k) => k.attributes?.["ocss::blad"]), "het blad is weg");
+  meld(!doc.data.some((k) => k.attributes?.["openaec::calcsheet::blad"]), "het blad is weg");
   meld(isDeepStrictEqual(knopen.get(MATERIAAL), knopenVan(bron).get(MATERIAAL)), "de vreemde knoop blijft");
   const balk = knopen.get(BALK);
   meld(isDeepStrictEqual(balk?.attributes, VREEMD_OP_BALK), "op de balk blijven alleen de vreemde attributen", JSON.stringify(balk?.attributes));
@@ -218,7 +219,7 @@ console.log("Zonder het blad:");
 // ── Hernoemen ───────────────────────────────────────────────────────────────
 console.log("Hernoemen en een ander projectnummer:");
 {
-  meld(gelezen.projectId === bron.data.find((k) => k.attributes?.["ocss::project"])?.path, "het project opent met de wortel uit het bestand als id", gelezen.projectId);
+  meld(gelezen.projectId === bron.data.find((k) => k.attributes?.["openaec::calcsheet::project"])?.path, "het project opent met de wortel uit het bestand als id", gelezen.projectId);
   // Een andere Studio zet ook iets op het blad, waarvan het pad aan de projectwortel hangt.
   const metOpmerking = JSON.parse(ruw);
   const bladPad = bladKnoop(metOpmerking).path;
@@ -229,7 +230,7 @@ console.log("Hernoemen en een ander projectnummer:");
   const na = knopenVan(doc);
   meld(isDeepStrictEqual([...na.keys()].sort(), [...knopenVan(metOpmerking).keys()].sort()), "dezelfde paden, geen erbij en geen weg");
   meld(bladKnoop(doc)?.path === bladPad && na.get(bladPad)?.attributes["openaec::reference::category"] === "Nagekeken", "het vreemde attribuut zit nog op hetzelfde blad");
-  meld(Object.entries(VREEMD_OP_BALK).every(([a, w]) => isDeepStrictEqual(na.get(BALK)?.attributes[a], w)) && na.get(BALK)?.attributes["ocss::element"]?.toetsingen?.[0]?.ref === bladPad, "de balk houdt zijn vreemde attributen en zijn toetsing");
+  meld(Object.entries(VREEMD_OP_BALK).every(([a, w]) => isDeepStrictEqual(na.get(BALK)?.attributes[a], w)) && na.get(BALK)?.attributes["openaec::calcsheet::element"]?.toetsingen?.[0]?.ref === bladPad, "de balk houdt zijn vreemde attributen en zijn toetsing");
   meld(doc.data[0].attributes["bsi::ifc::prop::Name"] === "Andere naam", "met de nieuwe naam");
 }
 

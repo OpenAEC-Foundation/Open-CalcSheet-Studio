@@ -130,15 +130,15 @@ meld(vast.a.x === 300 && vast.a.y === 50 && vast.b.y >= 150 + TUSSEN, "een blok 
 
 console.log("\nIn het IFCX-document");
 const doc = projectIfcx({ naam: "Proef", versie: 2, gegevens: legeGegevens(), exemplaren: [], rapport: { ...std, belastingen: b } });
-const knopen = doc.data.filter((k) => k.attributes?.["ocss::belasting"]);
-const rapportKnoop = doc.data.find((k) => k.attributes?.["ocss::rapport"]);
-meld(knopen.length === 6, "elke belasting met een waarde is een eigen object (ocss::belasting)", String(knopen.length));
-const kv = knopen.find((k) => k.attributes["ocss::belasting"].symbool === "g_v1");
-meld(kv?.attributes["bsi::ifc::prop::Name"] === "1e-3e verdieping" && kv.attributes["ocss::belasting"].waarde === 8.15 && kv.attributes["ocss::belasting"].eenheid === "kN/m2" && kv.attributes["ocss::belasting"].soort === "G",
+const knopen = doc.data.filter((k) => k.attributes?.["openaec::calcsheet::belasting"]);
+const rapportKnoop = doc.data.find((k) => k.attributes?.["openaec::calcsheet::rapport"]);
+meld(knopen.length === 6, "elke belasting met een waarde is een eigen object (openaec::calcsheet::belasting)", String(knopen.length));
+const kv = knopen.find((k) => k.attributes["openaec::calcsheet::belasting"].symbool === "g_v1");
+meld(kv?.attributes["bsi::ifc::prop::Name"] === "1e-3e verdieping" && kv.attributes["openaec::calcsheet::belasting"].waarde === 8.15 && kv.attributes["openaec::calcsheet::belasting"].eenheid === "kN/m2" && kv.attributes["openaec::calcsheet::belasting"].soort === "G",
   "met naam, symbool, soort, waarde en eenheid", JSON.stringify(kv?.attributes));
 meld(Object.values(rapportKnoop?.children ?? {}).includes(kv?.path), "de objecten hangen onder het rapport");
-meld(!!doc.schemas?.["ocss::belasting"], "het schema van ocss::belasting gaat mee in het bestand");
-meld(rapportKnoop.attributes["ocss::rapport"].belastingen.vloerenDaken[0].symbool === "g_v1", "het rapport zelf bewaart het symbool van elk blok");
+meld(!!doc.schemas?.["openaec::calcsheet::belasting"], "het schema van openaec::calcsheet::belasting gaat mee in het bestand");
+meld(rapportKnoop.attributes["openaec::calcsheet::rapport"].belastingen.vloerenDaken[0].symbool === "g_v1", "het rapport zelf bewaart het symbool van elk blok");
 
 if (fouten > 0) {
   console.error(`\nBelastingen uit hoofdstuk 5: ${fouten} afwijking(en).`);

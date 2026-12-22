@@ -17,7 +17,7 @@ const ATTR = {
   mesh: "usd::usdgeom::mesh",
   kleur: "bsi::ifc::presentation::diffuseColor",
   dekking: "bsi::ifc::presentation::opacity",
-  object: "ocss::bouwplaats::object",
+  object: "openaec::calcsheet::bouwplaats::object",
 } as const;
 
 export const OBJECTSOORTEN = soortenJson as ObjectSoort[];

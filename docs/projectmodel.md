@@ -132,26 +132,26 @@ bestand. De opbouw staat in [ifc-export.md](ifc-export.md).
 |---|---|---|
 | Identiteit van het project (UUID) | het pad van het project, ook in `header.id` | bron |
 | Projectnaam | `bsi::ifc::prop::Name` op het project | bron |
-| Projectgegevens (ook de normen met editie en NB), verborgen onderdelen, de gekoppelde modellen en de aanzichten erop | `ocss::project` | bron |
-| Constructierapport | `ocss::rapport` | bron |
+| Projectgegevens (ook de normen met editie en NB), verborgen onderdelen, de gekoppelde modellen en de aanzichten erop | `openaec::calcsheet::project` | bron |
+| Constructierapport | `openaec::calcsheet::rapport` | bron |
 | Naam van een blad | `bsi::ifc::prop::Name` op het blad | bron |
-| Id, volgorde, `templateId`, `bronVersie`, `ref` | `ocss::blad` | bron |
-| Rekentekst | `ocss::blad::rekentekst` | bron |
-| Invoer | `ocss::blad::invoer` | bron |
-| Elementen uit een bronmodel | `ocss::blad::elementen` | bron |
-| Aanzichten op het model die het blad op papier toont (ids) | `ocss::blad::aanzichten` | bron |
-| PDF | `ocss::blad::pdf` | bron |
-| Werkmap | `ocss::blad::xlsx` | bron |
-| Markdown-tekst, met de afbeeldingen die naast het bestand stonden | `ocss::blad::markdown` | bron |
-| Eisenlijst: per eis de code, de tekst, de bron, het rekenblad en de uitkomst die hem aantonen, en de grens | `ocss::blad::eisen` | bron |
-| Antwoorden van Open FEM Studio op `@toets`-blokken, met verzoek, datum en herkomst | `ocss::blad::toetsing` | bron |
-| Beelden van het blad op naam: PNG, JPEG of SVG als data-URL met base64, titel, bron (`fem-studio`, `api` of `gebruiker`), sleutel, datum en de versie van FEM Studio ([rekentaal.md](rekentaal.md#de-beelden-van-een-blad-beeld)) | `ocss::blad::beelden` | bron |
-| Varianten: andere invoer naast die van het blad ([varianten.md](varianten.md)) | `ocss::blad::varianten` | bron |
-| Controles uit een eerdere versie van de app: controleur, datum, uitkomst, opmerkingen, vrijgave met sha256; de app toont ze niet, maar bewaart ze | `ocss::blad::controle` | bron |
-| Bestanden op schijf die het blad met `#include` invoegt: sleutel, pad en een kopie van de laatst gelezen tekst ([rekentaal.md](rekentaal.md#include-van-een-bestand-op-schijf)) | `ocss::blad::includes` | bron |
-| Uitkomsten, oordeel, unity checks | `ocss::blad::uitkomst` | afgeleid |
-| Tekeningen en 3D-beelden | `ocss::figuur` op een kind van het blad | afgeleid |
-| Elementen in de ruimtelijke boom | `ocss::element` | afgeleid |
+| Id, volgorde, `templateId`, `bronVersie`, `ref` | `openaec::calcsheet::blad` | bron |
+| Rekentekst | `openaec::calcsheet::blad::rekentekst` | bron |
+| Invoer | `openaec::calcsheet::blad::invoer` | bron |
+| Elementen uit een bronmodel | `openaec::calcsheet::blad::elementen` | bron |
+| Aanzichten op het model die het blad op papier toont (ids) | `openaec::calcsheet::blad::aanzichten` | bron |
+| PDF, met zijn aantekeningen | `openaec::source::embeddedFile`, `openaec::calcsheet::blad::pdf` | bron |
+| Werkmap | `openaec::source::embeddedFile` | bron |
+| Markdown-tekst, met de afbeeldingen die naast het bestand stonden | `openaec::calcsheet::blad::markdown` | bron |
+| Eisenlijst: per eis de code, de tekst, de bron, het rekenblad en de uitkomst die hem aantonen, en de grens | `openaec::calcsheet::blad::eisen` | bron |
+| Antwoorden van Open FEM Studio op `@toets`-blokken, met verzoek, datum en herkomst | `openaec::calcsheet::blad::toetsing` | bron |
+| Beelden van het blad op naam: PNG, JPEG of SVG als data-URL met base64, titel, bron (`fem-studio`, `api` of `gebruiker`), sleutel, datum en de versie van FEM Studio ([rekentaal.md](rekentaal.md#de-beelden-van-een-blad-beeld)) | `openaec::calcsheet::blad::beelden` | bron |
+| Varianten: andere invoer naast die van het blad ([varianten.md](varianten.md)) | `openaec::calcsheet::blad::varianten` | bron |
+| Controles uit een eerdere versie van de app: controleur, datum, uitkomst, opmerkingen, vrijgave met sha256; de app toont ze niet, maar bewaart ze | `openaec::calcsheet::blad::controle` | bron |
+| Bestanden op schijf die het blad met `#include` invoegt: sleutel, pad en een kopie van de laatst gelezen tekst ([rekentaal.md](rekentaal.md#include-van-een-bestand-op-schijf)) | `openaec::calcsheet::blad::includes` | bron |
+| Uitkomsten, oordeel, unity checks | `openaec::calcsheet::blad::uitkomst` | afgeleid |
+| Tekeningen en 3D-beelden | `openaec::calcsheet::figuur` op een kind van het blad | afgeleid |
+| Elementen in de ruimtelijke boom | `openaec::calcsheet::element` | afgeleid |
 
 Wat afgeleid is, rekent de app bij het openen opnieuw uit de tekst en de invoer;
 het staat er voor andere lezers. Opslaan, openen en opslaan geeft dezelfde inhoud,
@@ -193,7 +193,7 @@ open rapport; een klik op een ander rapport opent het, een klik op het open rapp
 zijn bladen in of uit.
 
 In het bestand staat het open rapport zoals altijd: het rapport en zijn bladen als knopen,
-met hun uitkomsten. De andere staan in `ocss::project` onder `rapporten`: `actief` (het id
+met hun uitkomsten. De andere staan in `openaec::calcsheet::project` onder `rapporten`: `actief` (het id
 van het open rapport) en `lijst`, op volgorde, met per rapport zijn `rapport` en zijn
 `bladen`. Die hebben geen uitkomsten in het bestand; de app rekent ze bij het openen. Een
 project met één rapport schrijft de lijst niet, en zijn bestand is hetzelfde als voorheen.
@@ -414,8 +414,8 @@ naam; de koppeling hierboven (onder de kop van het blad) staat daar los van.
 Een aanzicht waarvan geen model gelezen is, staat niet op papier, net als het plekbeeld. Een
 blad dat een aanzicht noemt dat niet meer bestaat, toont het niet.
 
-In het bestand staan de modellen in `ocss::project` onder `modellen` en de aanzichten onder
-`aanzichten`; een blad noemt zijn aanzichten in `ocss::blad::aanzichten`. Een project zonder
+In het bestand staan de modellen in `openaec::calcsheet::project` onder `modellen` en de aanzichten onder
+`aanzichten`; een blad noemt zijn aanzichten in `openaec::calcsheet::blad::aanzichten`. Een project zonder
 modellen of zonder aanzichten schrijft die lijsten niet.
 
 Wat nog niet kan:
@@ -509,7 +509,7 @@ Welke editie van een norm en welke nationale bijlage in een project gelden, staa
 projectgegevens onder de sleutel `normen_editie`, als JSON-lijst
 `[{"onderwerp":"hout","norm":"NEN-EN 1995-1-1","editie":"…","nb":"…"}]`
 (`store/projectNormen.ts`, ingevuld in het vak *Normen en nationale bijlagen* van de
-projectgegevens). Zo gaat de vastlegging mee in het bestand (`ocss::project`), het
+projectgegevens). Zo gaat de vastlegging mee in het bestand (`openaec::calcsheet::project`), het
 herstelbestand, ongedaan maken en `project_data_set`. Het is geen variabele in de bladen.
 
 - **Op papier:** het voorblad van de losse bladen heeft een tabel met norm, editie en
@@ -590,7 +590,7 @@ in ERPNext: een beheerder maakt een Custom Field `custom_location` (Data) op Pro
 
 ## Taal van het rapport
 
-Het rapport heeft een eigen taal, `Rapport.taal` in `ocss::rapport`, los van de taal
+Het rapport heeft een eigen taal, `Rapport.taal` in `openaec::calcsheet::rapport`, los van de taal
 van de app. Een nieuw rapport neemt de taal van de app over; een rapport van vóór
 versie 5 van de rapportopbouw krijgt `nl`, want zijn inhoud is Nederlands. Op papier
 volgt alles die taal: de vaste woorden (`rapport.json`, onder `afdruk`), de koppen, de
@@ -613,7 +613,7 @@ de invoersleutels en de beelden lezen dus de bron, in elke taal hetzelfde.
 
 De hoofdstukindeling van een rapport is een boom knopen (`Knoop` in `rapport/opzet.ts`).
 `OPZET` is het ingebouwde template "Standard report": vast in de app en niet te
-overschrijven. Een rapport kan een eigen kopie hebben, `Rapport.opzet` in `ocss::rapport`,
+overschrijven. Een rapport kan een eigen kopie hebben, `Rapport.opzet` in `openaec::calcsheet::rapport`,
 zoals het een kopie van het bureau heeft. Ontbreekt die, dan geldt het ingebouwde template,
 dus een bestaand project blijft tot op de letter hetzelfde; een gewijzigd template verandert
 geen bestaand rapport. `bouwOpzet` leest de opzet van het rapport en blijft de enige bron

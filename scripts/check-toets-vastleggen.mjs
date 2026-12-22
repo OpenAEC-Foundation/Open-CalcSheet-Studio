@@ -132,7 +132,7 @@ console.log("\nOpenen, zonder FEM Studio");
   meld(t?.status === "klaar" && t.versie === "2026.44.2" && !t.verzoek, "het blok is getoetst, met de versie waarmee dat gebeurde");
   meld(dichtbij(blad.resultaat?.uc ?? NaN, antwoord.uc_max), "de UC van het blad is die van het vastgelegde antwoord", String(blad.resultaat?.uc));
   const doc = JSON.parse(bouwProjectBestand({ versie: PROJECT_FORMAAT_VERSIE, naam: "Toets", gegevens: geopend.gegevens, exemplaren: geopend.exemplaren }, [blad]));
-  const uitkomst = doc.data.find((k) => k.attributes?.["ocss::blad"]?.id === "ex-1")?.attributes["ocss::blad::uitkomst"];
+  const uitkomst = doc.data.find((k) => k.attributes?.["openaec::calcsheet::blad"]?.id === "ex-1")?.attributes["openaec::calcsheet::blad::uitkomst"];
   meld(dichtbij(uitkomst?.uc ?? NaN, antwoord.uc_max), "en zo staat hij ook in het IFCX", JSON.stringify(uitkomst));
 
   const anders = toetsVan(evaluate(parse(bron("5 m")), {}, {}, cache.metToetsingen({}, "lezen")));

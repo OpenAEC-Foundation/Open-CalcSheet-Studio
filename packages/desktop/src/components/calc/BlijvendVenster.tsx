@@ -10,7 +10,7 @@ import "../rapport/RapportPanel.css";
  * 5.5 Blijvende belastingen als object op het canvasblad van H5: een klik op dat blok
  * opent dit venster met de opbouwen (BelastingCanvas: vloeren, daken, wanden, gevels, uit
  * de gewichtenbibliotheek). Ze staan bij de belastinguitgangspunten van het project
- * (rapport.belastingen), en gaan zo ook als `ocss::belasting` mee in de IFCX. Bij Klaar
+ * (rapport.belastingen), en gaan zo ook als `openaec::calcsheet::belasting` mee in de IFCX. Bij Klaar
  * tekent en rekent het blad opnieuw (RapportAlsBladen.tsx), met dezelfde plekken.
  */
 export default function BlijvendVenster({ bladId, onSluit }: { bladId: string; onSluit: () => void }) {

@@ -9,7 +9,7 @@
  *     open staat; verwijderen, ook van het open rapport, en het laatste blijft; ongedaan
  *     maken over een wissel heen; de kenmerken van de bladen tellen per rapport;
  *   • het bestand: een project met één rapport schrijft niets extra's; met meer rapporten
- *     staat het open rapport als knopen in het bestand en de andere in `ocss::project`;
+ *     staat het open rapport als knopen in het bestand en de andere in `openaec::calcsheet::project`;
  *     lezen geeft dezelfde rapporten terug, op volgorde, met hun bladen en invoer; niets
  *     daarvan telt als gegevens van een ander programma; een kapotte lijst valt weg en het
  *     open rapport blijft;
@@ -119,13 +119,13 @@ const payloadVan = (s) => ({
 });
 const tekst = bouwProjectBestand(payloadVan(st()), null);
 const doc = JSON.parse(tekst);
-const project = doc.data.find((k) => k.attributes?.["ocss::project"]).attributes["ocss::project"];
-gelijk("in ocss::project: welk rapport open staat en de lijst op volgorde; het open rapport alleen met zijn plek",
+const project = doc.data.find((k) => k.attributes?.["openaec::calcsheet::project"]).attributes["openaec::calcsheet::project"];
+gelijk("in openaec::calcsheet::project: welk rapport open staat en de lijst op volgorde; het open rapport alleen met zijn plek",
   [project.rapporten.actief, project.rapporten.lijst.map((d) => [d.id, Object.keys(d).sort().join()])],
   ["r2", [["r1", "activeId,bladen,id,rapport"], ["r2", "id"]]]);
 gelijk("als knopen in het bestand staan alleen de bladen van het open rapport",
-  doc.data.filter((k) => k.attributes?.["ocss::blad"]).map((k) => k.attributes["bsi::ifc::prop::Name"]), ["Paal 1"]);
-gelijk("het rapport van het bestand is het open rapport", doc.data.find((k) => k.attributes?.["ocss::rapport"]).attributes["ocss::rapport"].titel, "Fundering op palen");
+  doc.data.filter((k) => k.attributes?.["openaec::calcsheet::blad"]).map((k) => k.attributes["bsi::ifc::prop::Name"]), ["Paal 1"]);
+gelijk("het rapport van het bestand is het open rapport", doc.data.find((k) => k.attributes?.["openaec::calcsheet::rapport"]).attributes["openaec::calcsheet::rapport"].titel, "Fundering op palen");
 
 const terug = leesProjectBestand(tekst, "proef");
 gelijk("lezen: het open rapport bovenaan, de lijst erbij", [terug.exemplaren.map((e) => e.naam), terug.rapport.titel, terug.rapporten.actief, terug.rapporten.lijst.map((d) => d.id)], [["Paal 1"], "Fundering op palen", "r2", ["r1", "r2"]]);
@@ -144,11 +144,11 @@ gelijk("en het eerste opent met zijn invoer", [st().exemplaren[0].waarden.L, st(
 
 st().verwijderRapport("r2");
 const enkel = JSON.parse(bouwProjectBestand(payloadVan(st()), null));
-meld(!("rapporten" in enkel.data.find((k) => k.attributes?.["ocss::project"]).attributes["ocss::project"]), "een project met één rapport schrijft geen lijst");
+meld(!("rapporten" in enkel.data.find((k) => k.attributes?.["openaec::calcsheet::project"]).attributes["openaec::calcsheet::project"]), "een project met één rapport schrijft geen lijst");
 meld(leesProjectBestand(JSON.stringify(enkel), "proef").rapporten === undefined, "en leest er ook geen");
 
 const kapot = JSON.parse(tekst);
-kapot.data.find((k) => k.attributes?.["ocss::project"]).attributes["ocss::project"].rapporten = { actief: "r7", lijst: [{ id: "r1" }, { id: "r2" }] };
+kapot.data.find((k) => k.attributes?.["openaec::calcsheet::project"]).attributes["openaec::calcsheet::project"].rapporten = { actief: "r7", lijst: [{ id: "r1" }, { id: "r2" }] };
 const zonder = leesProjectBestand(JSON.stringify(kapot), "proef");
 gelijk("een lijst die niet klopt valt weg; het open rapport blijft", [zonder.rapporten, zonder.exemplaren.map((e) => e.naam)], [undefined, ["Paal 1"]]);
 st().laadProject(zonder);
@@ -159,7 +159,7 @@ console.log("\nDe rekendienst");
   const dienst = maakGeheugenProject({ taal: "nl" });
   dienst.laad(tekst, "proef");
   const uit = JSON.parse(dienst.inhoud());
-  const p = uit.data.find((k) => k.attributes?.["ocss::project"]).attributes["ocss::project"];
+  const p = uit.data.find((k) => k.attributes?.["openaec::calcsheet::project"]).attributes["openaec::calcsheet::project"];
   gelijk("laden en opslaan houdt het andere rapport, met zijn blad", [p.rapporten.actief, p.rapporten.lijst[0].rapport.titel, p.rapporten.lijst[0].bladen.map((e) => e.naam)], ["r2", "Bovenbouw staal", ["Ligger 1"]]);
 }
 

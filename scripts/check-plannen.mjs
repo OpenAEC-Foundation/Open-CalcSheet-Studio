@@ -87,9 +87,9 @@ try {
   const stand = useProjectStore.getState();
   const tekst = bestand.bouwProjectBestand({ versie: 2, naam: "Plannen", gegevens: stand.gegevens, exemplaren: stand.exemplaren, rapport: stand.rapport, bouwmodel: stand.bouwmodel }, null);
   const doc = JSON.parse(tekst);
-  const object = doc.data.find((k) => k.attributes?.["ocss::bouwplaats::object"]?.soort === "torenkraan");
+  const object = doc.data.find((k) => k.attributes?.["openaec::calcsheet::bouwplaats::object"]?.soort === "torenkraan");
   assert.equal(object.attributes["bsi::ifc::class"].code, "IfcTransportElement");
-  assert(doc.data.some((k) => k.attributes?.["ocss::blad"]?.soort === "plan"));
+  assert(doc.data.some((k) => k.attributes?.["openaec::calcsheet::blad"]?.soort === "plan"));
   const terug = bestand.leesProjectBestand(tekst, "Plannen.ifcx");
   const planTerug = terug.exemplaren.find((e) => e.templateId === PLAN_BLAD).plan;
   assert.equal(planTerug.componenten[0].uitwerking, "Eigen tekst die blijft.");
@@ -108,7 +108,7 @@ try {
 
   // Een oud bestand zonder model en zonder planbladen.
   const oud = JSON.parse(tekst);
-  oud.data = oud.data.filter((k) => !k.attributes?.["ocss::bouwplaats"] &&!k.attributes?.["ocss::bouwplaats::object"] && k.attributes?.["ocss::blad"]?.soort !== "plan");
+  oud.data = oud.data.filter((k) => !k.attributes?.["openaec::calcsheet::bouwplaats"] &&!k.attributes?.["openaec::calcsheet::bouwplaats::object"] && k.attributes?.["openaec::calcsheet::blad"]?.soort !== "plan");
   const oudTerug = bestand.leesProjectBestand(JSON.stringify(oud), "oud.ifcx");
   assert.equal(oudTerug.bouwmodel, undefined);
   useProjectStore.getState().laadProject(oudTerug);
@@ -117,8 +117,8 @@ try {
 
   // Een beschadigd planattribuut wordt nooit iets dat definitief oogt.
   const kapot = JSON.parse(tekst);
-  const planKnoop = kapot.data.find((k) => k.attributes?.["ocss::blad::plan"]);
-  planKnoop.attributes["ocss::blad::plan"] = { bibliotheek: "vg", status: "definitief", componenten: "geen lijst" };
+  const planKnoop = kapot.data.find((k) => k.attributes?.["openaec::calcsheet::blad::plan"]);
+  planKnoop.attributes["openaec::calcsheet::blad::plan"] = { bibliotheek: "vg", status: "definitief", componenten: "geen lijst" };
   const kapotTerug = bestand.leesProjectBestand(JSON.stringify(kapot), "kapot.ifcx");
   const kapotPlan = kapotTerug.exemplaren.find((e) => e.templateId === PLAN_BLAD).plan;
   assert.equal(kapotPlan.status, "concept");
@@ -265,7 +265,7 @@ try {
   assert.equal(st().normpakketten.keuze.oppervlakte, "mijn-meetregels");
   assert.equal(st().normpakketten.pakketten.length, 1);
   const normTekst = bestand.bouwProjectBestand({ versie: 2, naam: "Normen", gegevens: st().gegevens, exemplaren: st().exemplaren, rapport: st().rapport, bouwmodel: st().bouwmodel, normpakketten: st().normpakketten }, null);
-  assert(JSON.parse(normTekst).data.some((k) => k.attributes?.["ocss::normpakketten"]), "de keuze staat op de projectknoop");
+  assert(JSON.parse(normTekst).data.some((k) => k.attributes?.["openaec::calcsheet::normpakketten"]), "de keuze staat op de projectknoop");
   const normTerug = bestand.leesProjectBestand(normTekst, "Normen.ifcx");
   // Op een andere computer zonder het eigen pakket: de kopie in het project geldt.
   const gevonden = pakketVoor(normTerug.normpakketten, "oppervlakte", [], ingebouwd);
@@ -336,7 +336,7 @@ try {
   const terras = { ...nieuweRuimteEis("Terras"), ruimten: ["r-E"], oppervlakte: { min: 8 }, status: "gecontroleerd" };
   st().zetPve(pveBlad, { ...woning, margePct: 5, oppervlakte: oppBlad, eisen: [...woning.eisen, terras] });
   const pveTekst = bestand.bouwProjectBestand({ versie: 2, naam: "PvE", gegevens: st().gegevens, exemplaren: st().exemplaren, rapport: st().rapport, bouwmodel: st().bouwmodel }, null);
-  assert(JSON.parse(pveTekst).data.some((k) => k.attributes?.["ocss::blad::pve"] && k.attributes?.["ocss::blad"]?.soort === "pve"));
+  assert(JSON.parse(pveTekst).data.some((k) => k.attributes?.["openaec::calcsheet::blad::pve"] && k.attributes?.["openaec::calcsheet::blad"]?.soort === "pve"));
   const pveProject = bestand.leesProjectBestand(pveTekst, "PvE.ifcx");
   const pveTerug = pveProject.exemplaren.find((e) => e.templateId === PVE_BLAD).pve;
   assert.equal(pveTerug.margePct, 5);
@@ -402,7 +402,7 @@ try {
   const metWerk = { ...dossier, opleverdatum: "2026-12-18", stukken: dossier.stukken.map((s) => (s.id === "elektra-keuring" ? { ...s, status: "gecontroleerd", uitslag: "met_voorbehoud", bewijs: [{ naam: "Keuring.pdf", verwijzing: "K-2026-114" }] } : s)) };
   st().zetOplevering(dosId, metWerk);
   const dosTekst = bestand.bouwProjectBestand({ versie: 2, naam: "Oplevering", gegevens: st().gegevens, exemplaren: st().exemplaren, rapport: st().rapport, bouwmodel: st().bouwmodel }, null);
-  assert(JSON.parse(dosTekst).data.some((k) => k.attributes?.["ocss::blad::oplevering"] && k.attributes?.["ocss::blad"]?.soort === "oplevering"));
+  assert(JSON.parse(dosTekst).data.some((k) => k.attributes?.["openaec::calcsheet::blad::oplevering"] && k.attributes?.["openaec::calcsheet::blad"]?.soort === "oplevering"));
   const dosTerug = bestand.leesProjectBestand(dosTekst, "Oplevering.ifcx").exemplaren.find((e) => e.templateId === OPLEVER_BLAD).oplevering;
   assert.equal(dosTerug.opleverdatum, "2026-12-18");
   assert.equal(stukVan(dosTerug, "elektra-keuring").uitslag, "met_voorbehoud");
