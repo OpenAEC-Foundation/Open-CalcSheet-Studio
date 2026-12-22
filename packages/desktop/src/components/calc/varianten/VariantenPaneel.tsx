@@ -4,6 +4,8 @@ import Modal from "../../Modal";
 import { useProjectStore, type Exemplaar } from "../../../store/projectStore";
 import { nieuweVariant, plakBlok, zetVelden, type Variant, type Varianten } from "../../../store/varianten";
 import { useVariantUitkomsten } from "../../../rekenen/variantRekenen";
+import { groepNaam } from "../../../rekenen/varianten";
+import { useVariantenWeergave } from "../../../store/variantenWeergave";
 import { leesBlad } from "../bladResultaat";
 import { bronVoorUitvoer } from "../../../templates/vertalingen";
 import { leesCel, variantVelden, type VariantVeld } from "./velden";
@@ -26,7 +28,8 @@ export default function VariantenPaneel({ ex }: { ex: Exemplaar }) {
   // Koppen, labels en namen in de taal van de app, zoals het invoerpaneel ze toont; de namen
   // waaronder de invoer is opgeslagen blijven die van de bron.
   const uitvoer = useMemo(() => bronVoorUitvoer(ex.source, i18n.language), [ex.source, i18n.language]);
-  const toon = (naam: string) => uitvoer.namen?.[naam] ?? naam;
+  const exemplaren = useProjectStore((s) => s.exemplaren);
+  const toon = (naam: string) => groepNaam(naam, exemplaren, (n) => uitvoer.namen?.[n] ?? n);
   const ast = useMemo(() => {
     try {
       return leesBlad(uitvoer.bron);
@@ -42,7 +45,8 @@ export default function VariantenPaneel({ ex }: { ex: Exemplaar }) {
   const [meldingen, setMeldingen] = useState<string[]>([]);
   const zet = (nieuw: Varianten | undefined, sleutel?: string) => zetVarianten(ex.id, nieuw, sleutel);
   const vs = ex.varianten;
-  const [weergave, setWeergave] = useState<"tabel" | "optimalisatie">("tabel");
+  const weergave = useVariantenWeergave((s) => s.weergave);
+  const setWeergave = useVariantenWeergave((s) => s.zetWeergave);
   const schakel = (
     <div className="var-weergave" role="tablist">
       <button role="tab" aria-selected={weergave === "tabel"} className={weergave === "tabel" ? "aan" : ""} onClick={() => setWeergave("tabel")}>{t("varianten.weergaveTabel")}</button>

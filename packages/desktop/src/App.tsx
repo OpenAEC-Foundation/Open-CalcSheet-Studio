@@ -46,6 +46,7 @@ import { laadUitAdres } from "./insluiten/laden";
 import InsluitSchil from "./insluiten/InsluitSchil";
 import { CanvasBladWeergave } from "./components/calc/CanvasBladWeergave";
 import VariantenPaneel from "./components/calc/varianten/VariantenPaneel";
+import { useVariantenWeergave } from "./store/variantenWeergave";
 import BronVenster from "./components/calc/BronVenster";
 import VergelijkVenster from "./components/calc/VergelijkVenster";
 import { isPdfBlad } from "./store/pdfBijlage";
@@ -152,7 +153,8 @@ export default function App() {
   // Een gewoon rekenblad (ook een module) kan ook op het canvas: de tab Canvas.
   const [canvasGekozen, setCanvasGekozen] = useState(false);
   // De tab Varianten van een rekenblad (docs/varianten.md); een ander blad opent weer in zijn gewone weergave.
-  const [variantenOpen, setVariantenOpen] = useState(false);
+  const variantenOpen = useVariantenWeergave((s) => s.open);
+  const setVariantenOpen = useVariantenWeergave((s) => s.zetOpen);
 
   useEffect(() => {
     getSetting<string>("theme", "light").then((saved) => {

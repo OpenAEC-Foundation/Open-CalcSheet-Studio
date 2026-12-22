@@ -125,6 +125,48 @@ try {
   assert.equal(hoortBij('"Balklaag \u2014 hout\nx = 1', "Balklaag"), true);
   assert.equal(hoortBij('"Balklaag plat dak\n\'<text data-invoer="b">b</text>', "Balklaag"), false);
   ok("een blad met een eigen tekening krijgt niet het beeld van een module met dezelfde naam");
+  // Varianten en optimaliseren: de bladen onder het gevarieerde blad rekenen mee.
+  const { rekenVariant, groepVan, groepNaam } = await server.ssrLoadModule("/src/rekenen/varianten.ts");
+  const { optimaliseer, leesModel } = await server.ssrLoadModule("/src/rekenen/optimalisatie.ts");
+  const { beginModel, toetsNamen } = await server.ssrLoadModule("/src/components/calc/varianten/optimalisatie/modelHulp.ts");
+  const oordeel = "#if UC_max ≤ 1\n'Maatgevende UC = 'UC_max' → voldoet\n#else\n'Maatgevende UC = 'UC_max' → voldoet niet\n#end if\n";
+  const groep = [
+    { id: "v", ref: "1", naam: "Vloer", source: `"Vloer\nh = ?{250}*(mm)\nn = ?{4}\n#hide\nR = 1200 kN/n + h*(1 kN/mm)\n#show\nK = h/(1 mm) + 40*n\nUC_max = 200 mm/h\n${oordeel}`, waarden: {} },
+    { id: "p", ref: "2", ouder: "1", naam: "Paal", source: `"Paal\nF = ?{0}*(kN)\n@select soort "Soort"\n  kort = 1\n  lang = 2\n@end\nP = F to kN\nUC_max = F/(300 kN*soort)\n${oordeel}`, waarden: { F: "#1.R", soort: "2" } },
+    { id: "k", ref: "3", ouder: "2", naam: "Kop", source: `"Kop\nF = ?{0}*(kN)\n@select soort "Soort"\n  kort = 1\n  lang = 2\n@end\n#if soort ≡ 2\nUC_max = F/(1000 kN)\n${oordeel}#else\n'Eindoordeel: vervalt\n#end if\n`, waarden: { F: "#2.P", soort: "#2.soort" } },
+    { id: "x", ref: "4", naam: "Ander blad", source: `"Ander\nUC_max = 3\n${oordeel}`, waarden: {} },
+  ];
+  const samen = (w, bladen = groep) => rekenVariant(bladen[0].source, w, {}, "Vloer", groepVan(bladen[0], w, bladen));
+  const nu = samen({});
+  assert.equal(nu.fout, undefined);
+  assert.deepEqual([nu.getallen["2.UC_max"], nu.getallen["3.UC_max"], nu.getallen["4.UC_max"]].map((x) => x && Number(x.toFixed(4))), [0.9167, 0.55, undefined]);
+  assert.equal(nu.resultaat.voldoet, true);
+  assert.equal(Number(nu.resultaat.uc.toFixed(4)), 0.9167);
+  const dik = samen({ h: "350" });
+  assert.equal(dik.resultaat.voldoet, false);
+  assert.ok(dik.getallen.UC_max < 1 && dik.getallen["2.UC_max"] > 1);
+  ok("een variant rekent de bladen eronder mee en voldoet alleen als die ook voldoen");
+  const kort = samen({}, groep.map((b) => (b.id === "p" ? { ...b, waarden: { ...b.waarden, soort: "1" } } : b)));
+  assert.equal(kort.getallen["3.UC_max"], 0);
+  ok("een keuzelijst neemt de keuze van een ander blad over, en een onderdeel dat vervalt telt niet mee");
+  assert.equal(groepNaam("2.UC_max", groep, (n) => n), "Paal \u00b7 UC_max");
+  assert.deepEqual(toetsNamen(nu.getallen), ["UC_max", "2.UC_max", "3.UC_max"]);
+  const velden = [{ naam: "h", soort: "invoer", beginwaarde: "250", eenheid: "mm", keuzes: [] }, { naam: "n", soort: "invoer", beginwaarde: "4", eenheid: "", keuzes: [] }];
+  const eerste = beginModel(velden, {}, Object.keys(nu.getallen), ["h"]);
+  assert.deepEqual(eerste.voorwaarden.map((c) => c.uitkomst), ["2.UC_max", "3.UC_max"]);
+  const { model, fouten } = leesModel("doel min K\nvariabele h van 200 tot 350 stap 50\nvariabele n van 2 tot 4 stap 1\nvoorwaarde 2.UC_max <= 1\ngrens 1\nstrategie \"R\"\n  rooster");
+  assert.deepEqual(fouten, []);
+  const beste = (bladen) => optimaliseer(model, velden, async (w) => samen(w, bladen), { start: {} }).then((u) => u.punten[u.beste].waarden);
+  const sterk = groep.map((b) => (b.id === "p" ? { ...b, source: b.source.replace("300 kN", "9000 kN") } : b));
+  assert.deepEqual(await beste(sterk), { h: "200", n: "2" });
+  assert.deepEqual(await beste(groep), { h: "200", n: "3" });
+  ok("optimaliseren kiest een combinatie waarbij ook de onderdelen voldoen");
+  let nu4 = 0, hoogst = 0, aanroepen = 0;
+  const traag = async (w) => { aanroepen++; hoogst = Math.max(hoogst, ++nu4); await new Promise((r) => setTimeout(r, 5 + (aanroepen % 3) * 5)); nu4--; return samen(w); };
+  const [eenVoorEen, vier] = [await optimaliseer(model, velden, async (w) => samen(w), { start: {} }), await optimaliseer(model, velden, traag, { start: {}, tegelijk: 4 })];
+  assert.deepEqual([vier.punten.map((p) => p.waarden), vier.beste, vier.berekeningen], [eenVoorEen.punten.map((p) => p.waarden), eenVoorEen.beste, eenVoorEen.berekeningen]);
+  assert.deepEqual([hoogst, aanroepen], [4, vier.punten.length]);
+  ok("vier combinaties tegelijk geeft dezelfde volgorde en uitkomst, en rekent niets dubbel");
 } finally {
   await server.close();
 }

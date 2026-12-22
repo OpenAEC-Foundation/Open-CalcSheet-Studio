@@ -343,6 +343,12 @@ is, rekent niet opnieuw, ook niet in een andere strategie. *Optimum, alles doorg
 staat er alleen als een strategie elke combinatie heeft doorgerekend; anders is het de
 beste combinatie die gevonden is.
 
+Hangen er bladen onder het blad (`store/bladBoom.ts`), dan rekenen die in elke variant en elke
+combinatie mee (`groepVan` in `rekenen/varianten.ts`). Hun uitkomsten staan erbij als
+`ref.naam`; op het scherm staat de naam van het blad ervoor. De UC van de variant is de hoogste
+van de groep, en hij voldoet alleen als elk onderdeel voldoet. Een onderdeel dat vervalt, telt
+niet mee. De ontwerpvariabelen zijn invoervelden van het bovenste blad.
+
 De rekenkern van de optimalisatie staat in `packages/desktop/src/rekenen/optimalisatie.ts`,
 zonder React; de tab in `components/calc/varianten/optimalisatie/`.
 

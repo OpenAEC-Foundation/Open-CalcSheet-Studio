@@ -434,6 +434,8 @@ export interface OptOpties {
   voortgang?: (stand: OptStand) => void;
   /** De invoer van het blad nu: daar begint patroonzoeken zonder eerder punt. */
   start?: Record<string, string>;
+  /** Zoveel combinaties van een rooster rekenen tegelijk (standaard 1); de volgorde en de uitkomst blijven gelijk. */
+  tegelijk?: number;
 }
 
 /**
@@ -458,6 +460,9 @@ export async function optimaliseer(
   const sleutel = (g: readonly number[]) => g.join(",");
   const waardenVan = (g: readonly number[]) => Object.fromEntries(dims.map((d, k) => [d.veld, d.waarden[g[k]]]));
   const strategieen: StrategieUitkomst[] = [];
+  /** Combinaties van een rooster die alvast rekenen; `reken` haalt ze op volgorde op. */
+  const vooruit = new Map<string, Promise<Beoordeeld | null>>();
+  const oordeel = (g: readonly number[]) => Promise.resolve().then(() => beoordeel(waardenVan(g))).catch(() => null);
 
   for (let si = 0; si < model.strategieen.length && dims.length; si++) {
     const s = model.strategieen[si];
@@ -480,12 +485,8 @@ export async function optimaliseer(
         const waarden = waardenVan(g);
         // Vóór het rekenen: wat er nu aan de beurt is. Een blad met Open FEM Studio rekent lang.
         opties.voortgang?.({ ...stand(bi), nu: waarden });
-        let b: Beoordeeld | null = null;
-        try {
-          b = await beoordeel(waarden);
-        } catch {
-          b = null;
-        }
+        const b = await (vooruit.get(k) ?? oordeel(g));
+        vooruit.delete(k);
         berekeningen++;
         const o = beoordeelPunt(b, model);
         i = punten.length;
@@ -532,16 +533,27 @@ export async function optimaliseer(
       if (blok.soort === "rooster") {
         if (ruimte > MAX_ROOSTER_OPT) verloop.melding = "teGroot";
         else {
-          const g = dims.map(() => 0);
+          /** De n-de combinatie: de laatste variabele loopt het snelst. */
+          const combinatie = (n: number) => {
+            const g = dims.map(() => 0);
+            for (let k = dims.length - 1, rest = n; k >= 0; k--) {
+              g[k] = rest % dims[k].waarden.length;
+              rest = Math.floor(rest / dims[k].waarden.length);
+            }
+            return g;
+          };
+          const tegelijk = Math.max(1, opties.tegelijk ?? 1);
           let compleet = true;
           for (let n = 0; n < ruimte; n++) {
-            if (!(await reken([...g], bi))) {
+            // Alvast de volgende: `reken` wacht op volgorde. Zonder `tegelijk` is er niets vooruit te rekenen.
+            if (tegelijk > 1 && !afbreken()) for (let j = n; j < Math.min(ruimte, n + tegelijk); j++) {
+              const h = combinatie(j);
+              const k = sleutel(h);
+              if (!index.has(k) && !vooruit.has(k)) vooruit.set(k, oordeel(h));
+            }
+            if (!(await reken(combinatie(n), bi))) {
               compleet = false;
               break;
-            }
-            for (let k = dims.length - 1; k >= 0; k--) {
-              if (++g[k] < dims[k].waarden.length) break;
-              g[k] = 0;
             }
           }
           if (compleet) su.bewezen = true;

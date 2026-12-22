@@ -19,6 +19,13 @@ import type { Standaard } from "./velden.ts";
 /** Het `templateId` van een blad uit deze module: het id van de module in de bibliotheek. */
 export const VLOER_OP_PALEN = "vloer-op-palen";
 
+/** Een regel die alleen in de tekst van die module staat: zo is hij ook in een component te herkennen. */
+const VLOER_MERK = '<a id="vop-kosten">';
+
+/** De ingebouwde module achter een blad: zijn `templateId`, en in een component (of een kopie) aan de tekst. */
+export const moduleVan = (ex: { templateId?: string; source: string }): string | undefined =>
+  ex.source.includes(VLOER_MERK) ? VLOER_OP_PALEN : ex.templateId;
+
 /** Zonder deze maten als invoer is het niet (meer) het blad waar het beeld bij hoort. */
 export const VLOER_VEREIST: readonly string[] = ["L_x", "L_y", "a_r", "h"];
 

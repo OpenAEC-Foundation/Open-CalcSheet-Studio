@@ -83,6 +83,26 @@ B_x = n_r*L_x + 2*a_r
 B_y = n_r*L_y + 2*a_r
 kop = bool(ponskop ≡ 1)
 p_naam = if(paaltype ≡ 1; "prefab betonpaal"; if(paaltype ≡ 2; "vibropaal"; if(paaltype ≡ 3; "schroefpaal"; "boorpaal")))
+'Voor een blad dat de paal toetst: de regel in tabel 7.c van NEN 9997-1 (een vibropaal als getrilde mantelbuis, met de
+'lagere factor voor de schacht) en de vorm (2 vierkant, 1 rond); verderop de maat van de schacht, pt_maat.
+pt_7c = if(paaltype ≡ 1; 1; if(paaltype ≡ 2; 3; if(paaltype ≡ 3; 4; 5)))
+pt_vorm = if(paaltype ≡ 1; 2; 1)
+pt_maat = 220 mm
+'Tot de vloer gerekend is, bestaan ook de reacties en de maten voor een blad dat de pons of de paal toetst: met een
+'reactie 0 meldt dat blad "niet getoetst".
+R_paal = 0 kN
+V_bi = 0 kN
+V_ra = 0 kN
+V_ho = 0 kN
+ρ_bi = 0
+ρ_ra = 0
+ρ_ho = 0
+d_1 = 0 mm
+d_0 = 0 mm
+ponswap = 0
+ø_pw = 12 mm
+n_p1 = 3
+n_rr = 16
 st_x = bool(Or(stroken ≡ 1; stroken ≡ 3))
 st_y = bool(Or(stroken ≡ 2; stroken ≡ 3))
 t_sd = max(t_s; h)
@@ -1187,6 +1207,8 @@ d_pw = d_b(t_p)
 r_pw(i_w) = d_kop/2 + 0.5*d_pw + i_w*0.75*d_pw
 n_p = round(max(n_pw; 1))
 n_rr = round(max(n_rl; 4))
+'De deuvels per rail ook onder een eigen naam: n_p is verderop het aantal palen per m².
+n_p1 = n_p
 #pre
 @3d
 eenheid m
@@ -1570,6 +1592,7 @@ paal_a = 0
 @select rcd_bron "Paaldraagvermogen"
   invullen, uit het paalfunderingsadvies = 0
   uit Open Geotechniek Studio = 1
+  getoetst in een eigen blad voor de paal = 2
 @end
 #if rcd_bron ≡ 1
 @kern geo = studio_get_calculation
@@ -1585,7 +1608,9 @@ ger_geo = bool(geo.result.summary.xi3 > 0)
 ger_geo = 0
 #show
 #end if
-#if ger_geo ≡ 1
+#if rcd_bron ≡ 2
+'<i class="ook-afdruk">Het draagvermogen van de paal wordt getoetst in het blad van de funderingspaal, met de paalreactie en de schacht van dit blad.</i>
+#else if ger_geo ≡ 1
 R_cd = geo.result.summary.rcNetD*kN', paaldraagvermogen, rekenwaarde R<sub>c;d</sub><span class="alleen-scherm">: het netto draagvermogen uit Open Geotechniek Studio, na aftrek van de negatieve kleef</span><span class="kolom-2"></span>'
 z_punt = geo.instance.input.pileToeNap*m', paalpuntniveau, NAP<span class="alleen-scherm">: uit de paalberekening</span><span class="kolom-2"></span>'
 k_geo = geo.result.spring.kSlsKnPerM*kN/m to MN/m', veerstijfheid van de paal bij de gebruiksbelasting<span class="alleen-scherm">: uit de paalberekening, ter vergelijking met de veer per paal van het rekenmodel</span><span class="kolom-2"></span>'
@@ -1618,13 +1643,20 @@ p_kz = if(paaltype ≡ 2; paal_v; if(paaltype ≡ 3; paal_s; paal_a))
 d_pl = if(paaltype ≡ 1; 0; if(p_kz ≡ 0; d_auto; p_kz))
 R_pl = if(paaltype ≡ 1; R_sch(b_p); R_ro(d_pl))
 R_plmax = if(paaltype ≡ 1; R_sch(450); R_ro(D_k(6)))
+pt_maat = if(paaltype ≡ 1; b_p; d_pl)*mm
 #show
 #if paaltype ≡ 1
 b_p', schacht van de paal, mm<span class="alleen-scherm">: gekozen, of de kleinste die de grootste paalreactie draagt</span><span class="kolom-2"></span>'
 #else
 d_pl', diameter van de schacht, mm<span class="alleen-scherm">: gekozen, of de kleinste die de grootste paalreactie draagt</span><span class="kolom-2"></span>'
 #end if
+#if rcd_bron ≡ 2
+#hide
+UC_Rcd = 0
+#show
+#else
 UC_Rcd = R_paal/R_cd', paalreactie tegen het draagvermogen van de paal<span class="kolom-2"></span>'
+#end if
 UC_sch = R_paal/R_pl', paalreactie tegen wat de schacht draagt, R = 'round(R_pl/kN)' kN (indicatief)<span class="kolom-2"></span>'
 #if paaltype > 1
 '<details class="alleen-scherm" style="margin:2px 0 8px"><summary style="cursor:pointer; color:#64748b; font-size:0.9em">Toelichting: de schacht van een paal die in de grond gevormd wordt</summary><i>Wat de schacht draagt is het beton alleen: C25/30 ongewapend, f<sub>cd</sub> met α<sub>cc,pl</sub> = 0,8 (12.3.1) en γ<sub>c</sub> maal k<sub>f</sub> = 1,5 × 1,1 (2.4.2.5(2)), over een diameter die volgens 2.3.4.2(2) verminderd is voor de maatafwijking zonder buis: d − 20 mm onder 400 mm, anders 0,95·d. Indicatief: het draagvermogen in de grond (R<sub>c;d</sub>) komt uit het paalfunderingsadvies, en een wapeningskorf, een hogere sterkteklasse of een verbrede voet vallen buiten deze toets.</i></details><span class="alleen-scherm"></span>
@@ -2191,7 +2223,11 @@ alles = bool(gerekend*ger_3*ger_w*if(fnl_aan ≡ 1; ger_fnl; 1) ≡ 1)
 '<tr style="border-bottom:1px solid #e5e7eb;"><td style="padding:1px 8px;">Momenten per zone en pons</td><td style="text-align:right; padding:1px 8px;">–</td><td style="padding:1px 8px; color:#b91c1c; font-weight:700;">nog niet gerekend</td></tr>
 #end if
 #if gerekend ≡ 1
+#if rcd_bron ≡ 2
+'<tr style="border-bottom:1px solid #e5e7eb;"><td style="padding:1px 8px;">Paal: reactie tegen de schacht; het draagvermogen in een eigen blad</td><td style="text-align:right; padding:1px 8px; font-weight:700; color:'kleur(UC_sch)'">'round(UC_sch; 2)'</td><td style="padding:1px 8px; color:'kleur(UC_sch)'">'oordeel(UC_sch)'</td></tr>
+#else
 '<tr style="border-bottom:1px solid #e5e7eb;"><td style="padding:1px 8px;">Paal: reactie tegen het draagvermogen en de schacht</td><td style="text-align:right; padding:1px 8px; font-weight:700; color:'kleur(max(UC_Rcd; UC_sch))'">'round(max(UC_Rcd; UC_sch); 2)'</td><td style="padding:1px 8px; color:'kleur(max(UC_Rcd; UC_sch))'">'oordeel(max(UC_Rcd; UC_sch))'</td></tr>
+#end if
 #end if
 #if And(heftruck ≥ 1; gerekend ≡ 1)
 '<tr style="border-bottom:1px solid #e5e7eb;"><td style="padding:1px 8px;">Heftruck: veldmoment en pons onder het wiel</td><td style="text-align:right; padding:1px 8px; font-weight:700; color:'kleur(max(UC_hm; UC_hp0; UC_hp1))'">'round(max(UC_hm; UC_hp0; UC_hp1); 2)'</td><td style="padding:1px 8px; color:'kleur(max(UC_hm; UC_hp0; UC_hp1))'">'oordeel(max(UC_hm; UC_hp0; UC_hp1))'</td></tr>

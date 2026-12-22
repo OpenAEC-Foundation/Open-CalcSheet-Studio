@@ -756,7 +756,8 @@ export function vloerOpPalenInvoerUitScope(scope: Record<string, unknown>): Vloe
   const reacties: VloerOpPalenInvoer['reacties'] = {};
   for (const naam of ['R_binnen', 'R_rand', 'R_hoek', 'R_paal'] as const) {
     const w = kN(naam);
-    if (w !== undefined) reacties[naam] = w;
+    // Zonder antwoord staat R_paal in het blad op 0 kN: dat is geen reactie.
+    if (gerekend && w !== undefined) reacties[naam] = w;
   }
   // Per paal de grootste over de UGT-combinaties, zoals het blad R_binnen, R_rand en R_hoek bepaalt.
   const n = (Math.round(nr!) + 1) ** 2;

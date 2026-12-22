@@ -62,7 +62,7 @@ export function beginVelden(templateId: string | undefined, gekozen: readonly st
 /**
  * Het eerste model van een blad: de kosten als hoofddoel als het blad ze heeft (`K` of
  * een naam met "kost"/"cost"), daarnaast CO₂ als Pareto-doel; de velden die al in de tabel
- * variëren als variabelen; elke deel-UC als randvoorwaarde ≤ 1.
+ * variëren als variabelen; elke deel-UC, en de hoogste UC van elk blad eronder, als randvoorwaarde ≤ 1.
  */
 export function beginModel(velden: readonly Invoerveld[], waarden: Record<string, string>, uitkomsten: readonly string[], gekozen: readonly (string | OptVariabele)[]): OptModel {
   const m = leegModel();
@@ -75,13 +75,16 @@ export function beginModel(velden: readonly Invoerveld[], waarden: Record<string
     const veld = velden.find((v) => v.naam === naam);
     if (veld) m.variabelen.push(typeof keuze === "string" ? beginVariabele(veld, waarden[naam]) : { ...keuze });
   }
-  for (const u of uitkomsten) if (/^UC_/i.test(u) && u !== "UC_max") m.voorwaarden.push({ uitkomst: u, teken: "<=", grens: 1 });
+  for (const u of uitkomsten) if ((/^UC_/i.test(u) && u !== "UC_max") || ONDERDEEL_UC.test(u)) m.voorwaarden.push({ uitkomst: u, teken: "<=", grens: 1 });
   return m;
 }
 
-/** De getallen die als toets tellen: UC_max eerst, dan de andere UC's in de volgorde van het blad. */
+/** De maatgevende UC van een blad eronder: `3.UC_max` (rekenen/varianten.ts, `groepVan`). */
+const ONDERDEEL_UC = /^[A-Za-z0-9_]+\.UC_max$/;
+
+/** De getallen die als toets tellen: UC_max eerst, dan de andere UC's in de volgorde van het blad, en per blad eronder de hoogste. */
 export function toetsNamen(getallen: Record<string, number>): string[] {
-  const namen = Object.keys(getallen).filter((n) => /^UC(_|$)/i.test(n));
+  const namen = Object.keys(getallen).filter((n) => /^UC(_|$)/i.test(n) || ONDERDEEL_UC.test(n));
   return [...namen.filter((n) => n === "UC_max"), ...namen.filter((n) => n !== "UC_max")];
 }
 

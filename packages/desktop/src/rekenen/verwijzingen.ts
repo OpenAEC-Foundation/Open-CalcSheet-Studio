@@ -161,6 +161,8 @@ export function scopeMetVerwijzingen(
   bladen: readonly VerwijsBlad[],
   opties: ParseOptions,
   evalOpties: EvalOpties,
+  /** De scope van bladen die al doorgerekend zijn; wat hier rekent, komt erbij. */
+  doorgerekend: Map<string, Record<string, unknown> | null> = new Map(),
 ): Record<string, unknown> {
   // De gekoppelde cellen, voor dit blad en voor elk blad dat het eerst doorrekent.
   let metCellen = scope;
@@ -169,7 +171,6 @@ export function scopeMetVerwijzingen(
   if (nodig.length === 0) return metCellen;
   scope = metCellen;
   const perRef = new Map(bladen.map((b) => [b.ref, b]));
-  const doorgerekend = new Map<string, Record<string, unknown> | null>();
 
   // Een blad dat via via weer bij zichzelf uitkomt: de hele keten levert niets,
   // zodat het blad dat erom vraagt een fout toont in plaats van een half getal.

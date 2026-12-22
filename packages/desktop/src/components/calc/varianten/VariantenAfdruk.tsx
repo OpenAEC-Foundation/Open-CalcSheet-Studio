@@ -4,9 +4,9 @@ import { useProjectStore, type Exemplaar } from "../../../store/projectStore";
 import { projectScope } from "../../../store/projectGegevens";
 import { evalOptiesVan } from "../../../store/projectEenheden";
 import { variantInvoer, type Variant, type Zoektocht } from "../../../store/varianten";
-import { oordeelVan, papierTabellen, rekenVariant, type VariantUitkomst } from "../../../rekenen/varianten";
+import { groepNaam, groepVan, oordeelVan, papierTabellen, rekenVariant, type VariantUitkomst } from "../../../rekenen/varianten";
 import { metToetsingen } from "../../../rekenen/toetsCache";
-import { verwezenBladen } from "../../../rekenen/verwijzingen";
+import { isLosBlad } from "../../../store/spreadsheetBlad";
 import { useToetsVersie } from "../../../rekenen/femToetsing";
 import { ucTekst } from "../bladLezen";
 import { leesBlad } from "../bladResultaat";
@@ -42,7 +42,7 @@ export default function VariantenAfdruk({ ex }: { ex: Exemplaar }) {
   const toetsV = useToetsVersie();
   const vs = ex.varianten;
   const uitvoer = useMemo(() => bronVoorUitvoer(ex.source, taal), [ex.source, taal]);
-  const toon = (naam: string) => uitvoer.namen?.[naam] ?? naam;
+  const toon = (naam: string) => groepNaam(naam, exemplaren, (n) => uitvoer.namen?.[n] ?? n);
   const velden = useMemo(() => {
     try {
       return variantVelden(leesBlad(uitvoer.bron), uitvoer.namen);
@@ -57,7 +57,7 @@ export default function VariantenAfdruk({ ex }: { ex: Exemplaar }) {
     const evalOpties = metToetsingen(evalOptiesVan(gegevens), "lezen", taal);
     const reken = (id: string, waarden: Record<string, string>) => {
       try {
-        kaart.set(id, rekenVariant(ex.source, waarden, scope, ex.naam, { evalOpties, verwijzingen: verwezenBladen(ex.source, waarden, exemplaren) }));
+        kaart.set(id, rekenVariant(ex.source, waarden, scope, ex.naam, { evalOpties, ...groepVan(ex, waarden, exemplaren, (b) => !isLosBlad(b)) }));
       } catch {
         kaart.set(id, null);
       }

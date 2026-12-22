@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { moduleVan } from "../../invoer/vloerOpPalen";
 import { useProjectStore, type Exemplaar } from "../../../../store/projectStore";
 import { nieuweVariant, type Varianten } from "../../../../store/varianten";
 import { rekenEenmalig, type VariantenUitkomst } from "../../../../rekenen/variantRekenen";
@@ -34,7 +35,7 @@ interface Props {
 /** Het model van het blad: de bewaarde tekst, of een eerste voorstel uit het blad. */
 function modelVan(vs: Varianten | undefined, velden: VariantVeld[], ex: Exemplaar, uitkomsten: string[]): OptModel {
   if (vs?.optimalisatie) return leesModel(vs.optimalisatie).model;
-  return beginModel(velden, ex.waarden, uitkomsten, beginVelden(ex.templateId, vs?.velden ?? []));
+  return beginModel(velden, ex.waarden, uitkomsten, beginVelden(moduleVan(ex), vs?.velden ?? []));
 }
 
 /**
@@ -56,7 +57,7 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon, 
   useEffect(() => {
     if (voorgesteld.current || !uitkomstNamen.length) return;
     voorgesteld.current = true;
-    setModel(beginModel(velden, ex.waarden, uitkomstNamen, beginVelden(ex.templateId, vs?.velden ?? [])));
+    setModel(beginModel(velden, ex.waarden, uitkomstNamen, beginVelden(moduleVan(ex), vs?.velden ?? [])));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uitkomstNamen]);
 
@@ -93,7 +94,7 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon, 
         const r = await rekenEenmalig(ex.id, { ...ex.waarden, ...combo });
         return r ? { resultaat: r.resultaat, getallen: r.getallen, ...(r.fout ? { fout: r.fout } : {}) } : null;
       },
-      { afbreken: () => afbreken.current, voortgang: setStand, start: ex.waarden },
+      { afbreken: () => afbreken.current, voortgang: setStand, start: ex.waarden, tegelijk: 4 },
     );
     setStand(null);
     setUitkomst(u);
@@ -148,7 +149,7 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon, 
           <h2>{t("optimalisatie.titel", { blad: ex.naam })}</h2>
           <p>{t("optimalisatie.ondertitel")}</p>
         </div>
-        <button className="oa-button opt-knop" onClick={() => bewaar(beginModel(velden, ex.waarden, uitkomstNamen, beginVelden(ex.templateId, vs?.velden ?? [])))}>↺ {t("optimalisatie.herstellen")}</button>
+        <button className="oa-button opt-knop" onClick={() => bewaar(beginModel(velden, ex.waarden, uitkomstNamen, beginVelden(moduleVan(ex), vs?.velden ?? [])))}>↺ {t("optimalisatie.herstellen")}</button>
       </div>
 
       <div className="opt-raster">

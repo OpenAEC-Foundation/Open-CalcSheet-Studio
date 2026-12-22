@@ -13,7 +13,7 @@
  */
 import { invoerNaarBron, isVerwijzingInvoer, toonInvoer, type EvaluatedNode } from "@ifc-calc/core";
 import { isCanvasBlad } from "../../../store/canvasBlad.ts";
-import { VLOER_OP_PALEN, VLOER_VEREIST } from "./vloerOpPalen.ts";
+import { moduleVan, VLOER_OP_PALEN, VLOER_VEREIST } from "./vloerOpPalen.ts";
 
 /** Een stukje toelichting; `stand` voor een index of een macht. */
 export interface TekstDeel {
@@ -284,13 +284,13 @@ export function pauzeVoor(source: string): number {
  *   - `null`: geen. Het blad heeft een eigen parametrisch beeld (designerKeuze.tsx), een
  *     eigen scherm (een canvas) of geen invoer;
  *   - `vloer-op-palen`: het formulier met de plattegrond en de doorsnede erboven. Hangt aan
- *     het `templateId` van de module uit de modulebibliotheek, en alleen zolang de tekst de
- *     maten van de vloer nog als invoer heeft;
+ *     de module uit de modulebibliotheek (`moduleVan`, ook als bovenste blad van een component),
+ *     en alleen zolang de tekst de maten van de vloer nog als invoer heeft;
  *   - `paneel`: het formulier uit de velden van het blad.
  */
 export function schermSoort(ex: { templateId?: string; source: string }, eigenBeeld: boolean): "vloer-op-palen" | "paneel" | null {
   if (eigenBeeld || isCanvasBlad(ex) || !heeftInvoer(ex.source)) return null;
-  if (ex.templateId === VLOER_OP_PALEN) {
+  if (moduleVan(ex) === VLOER_OP_PALEN) {
     const velden = standaardInvoer(ex.source);
     if (VLOER_VEREIST.every((naam) => velden[naam])) return "vloer-op-palen";
   }

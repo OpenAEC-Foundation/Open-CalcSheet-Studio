@@ -49,10 +49,18 @@ function meld() {
 // rapport en de werkruimte rekenen dan opnieuw (ze volgen allemaal deze versie).
 abonneerOpModel(meld);
 
+/** Een vastgelegd antwoord houdt zo hetzelfde object: de variantworker krijgt het dan maar één keer. */
+const vastAlsAntwoord = new WeakMap<VastgelegdeToets, ToetsAntwoord>();
+function antwoordVan(v: VastgelegdeToets): ToetsAntwoord {
+  let a = vastAlsAntwoord.get(v);
+  if (!a) vastAlsAntwoord.set(v, (a = alsAntwoord(v)));
+  return a;
+}
+
 /** Alle antwoorden, voor `EvalOpties.toetsingen`. */
 export function toetsingenNu(): Record<string, ToetsAntwoord> {
   const uit: Record<string, ToetsAntwoord> = {};
-  for (const [hash, v] of vastgelegd) uit[hash] = alsAntwoord(v);
+  for (const [hash, v] of vastgelegd) uit[hash] = antwoordVan(v);
   for (const [hash, a] of sessie) {
     const vorig = uit[hash];
     uit[hash] = a.ok || !vorig?.ok ? a : { ...vorig, waarschuwing: a.melding };

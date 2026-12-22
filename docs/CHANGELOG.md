@@ -13,6 +13,9 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 - Een blad van een component kan vervallen door een keuze op een blad erboven, zoals de gording bij een sporenkap. Het staat dan als vervallen in de groep en telt niet mee in de hoogste UC.
 - Een blad met een eigen tekening houdt die tekening, ook als in de titel de naam van een ingebouwde module staat, zoals "Balklaag plat dak".
 - Module toevoegen: met *Module van schijf…* lees je een modulebestand (`.ocsmodule`) in.
+- Varianten en optimaliseren rekenen de bladen onder een blad mee. Een combinatie voldoet pas als ook elk onderdeel voldoet, en de hoogste UC per onderdeel (zoals "Ponstoets binnenpaal · UC_max") is als randvoorwaarde en in de tabel te gebruiken.
+- Een keuzelijst neemt nu ook de keuze van een ander blad over, zoals de betonsterkte van de vloer in de ponstoets.
+- Bedrijfsvloer op palen: *Optimaliseren* staat bij de kosten in de invoer en opent de optimalisatie. Bij het paaldraagvermogen kies je ook *getoetst in een eigen blad voor de paal*.
 - API (MCP en REST): `sheet_add` geeft bij een component ook de bladen eronder, `sheets_list` noemt bij elk blad het blad erboven, en `sheet_remove` meldt hoeveel bladen er weg zijn.
 
 ## v2026.52.0 — 2026-12-21

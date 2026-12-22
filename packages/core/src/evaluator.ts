@@ -2392,12 +2392,21 @@ function evaluateNodes(nodes: AstNode[], scope: Scope, selectValues: SelectValue
         break;
 
       case 'select': {
-        const selectedValue = selectValues[node.name] ?? node.options[0]?.value ?? '0';
+        const standaard = node.options[0]?.value ?? '0';
+        let selectedValue = selectValues[node.name] ?? standaard;
+        // Een keuze uit een ander blad (`#1.betonklasse`), zoals bij een invoerveld: de app zet de
+        // waarde vooraf in de scope. Onbekend: de eerste keuze.
+        const ref = leesVerwijzing(selectedValue);
+        const gevonden = ref ? scope[verwijzingNaam(ref.ref, ref.naam)] : undefined;
+        if (ref) selectedValue = gevonden === undefined ? standaard : String(gevonden);
         // Always bind to scope; only emit when not hidden.
-        try {
-          scope[node.name] = math.evaluate(selectedValue, {});
-        } catch {
-          scope[node.name] = parseFloat(selectedValue) || 0;
+        if (gevonden !== undefined) scope[node.name] = gevonden;
+        else {
+          try {
+            scope[node.name] = math.evaluate(selectedValue, {});
+          } catch {
+            scope[node.name] = parseFloat(selectedValue) || 0;
+          }
         }
         if (!node.hidden) {
           result.push({

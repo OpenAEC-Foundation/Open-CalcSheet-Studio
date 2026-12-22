@@ -14,7 +14,7 @@
  */
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import i18next from "i18next";
-import type { EvalOpties, IncludeStaat } from "@ifc-calc/core";
+import type { EvalOpties, IncludeStaat, ToetsAntwoord } from "@ifc-calc/core";
 import { useProjectStore, type Exemplaar } from "../store/projectStore";
 import { evalOptiesVan } from "../store/projectEenheden";
 import { projectTekstVan } from "../store/projectBlad";
@@ -23,11 +23,13 @@ import { projectScope, type ProjectGegevens } from "../store/projectGegevens";
 import { variantInvoer } from "../store/varianten";
 import { abonneerOpIncludes, rekentaalIncludes, rekentaalIncludeStaat, rekentaalIncludeVersie, rekentaalImageUrls } from "../templates/rekentaal-includes";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
-import { verwezenBladen, type VerwijsBlad } from "./verwijzingen";
+import type { VerwijsBlad } from "./verwijzingen";
 import { HEEFT_FEM_BLOK, metToetsingen, toetsingenNu, toetsVersie } from "./toetsCache";
 import { kenFemStudio, legToetsingenVast, useToetsVersie, vraagToetsingen } from "./femToetsing";
 import { hoekmodusNu } from "./doorrekening";
-import { toetsDeel, type VariantUitkomst } from "./varianten";
+import { onder } from "../store/bladBoom";
+import { isLosBlad } from "../store/spreadsheetBlad";
+import { groepVan, toetsDeel, type OnderBlad, type VariantUitkomst } from "./varianten";
 
 export interface VariantVerzoek {
   sleutel: string;
@@ -36,13 +38,19 @@ export interface VariantVerzoek {
   scope: Record<string, unknown>;
   naam: string;
   hoekmodus: string;
-  /** Met de antwoorden van FEM Studio erin: de worker heeft geen eigen cache. */
+  /** De antwoorden van FEM Studio gaan apart (`toetsBij`): zie `verstuur`. */
   evalOpties?: EvalOpties;
+  /** De antwoorden die de worker nog niet had of die veranderd zijn, en wat er vervalt. */
+  toetsBij?: Record<string, ToetsAntwoord>;
+  toetsWeg?: string[];
   includes: [string, string][];
   /** Waarom een `#include`-bestand er niet (vers) is, per sleutel (core: include.ts). */
   includeStaat?: [string, IncludeStaat][];
   imageUrls: [string, string][];
   verwijzingen?: VerwijsBlad[];
+  /** Het kenmerk van het blad en de bladen eronder, die meerekenen (`groepVan`). */
+  ref?: string;
+  onder?: OnderBlad[];
 }
 
 export interface VariantAntwoord {
@@ -75,6 +83,8 @@ let wachtrij: InRij[] = [];
 let bezig: InRij | null = null;
 const wachters = new Map<string, ((a: VariantAntwoord) => void)[]>();
 let worker: Worker | null = null;
+/** De antwoorden van FEM Studio die de worker al heeft. */
+let bijWorker = new Map<string, ToetsAntwoord>();
 let versie = 0;
 const luisteraars = new Set<() => void>();
 
@@ -92,6 +102,7 @@ function abonneer(l: () => void) {
 
 function deWorker(): Worker {
   if (!worker) {
+    bijWorker = new Map();
     worker = new Worker(new URL("./variantWorker.ts", import.meta.url), { type: "module" });
     worker.onmessage = (e: MessageEvent<VariantAntwoord>) => klaar(e.data);
     // Valt de worker zelf om, dan krijgt het verzoek van nu een fout in plaats van geen
@@ -116,8 +127,10 @@ function klaar(a: VariantAntwoord) {
   if (a.uitkomst?.verzoeken.length) void vraagToetsingen(a.uitkomst.verzoeken);
   pomp();
   meld();
-  // Na het tonen: de antwoorden bij het blad vastleggen, net als de werkruimte.
-  if (was && a.uitkomst?.toetsen.length) {
+  // Na het tonen: de antwoorden bij het blad vastleggen, net als de werkruimte. Niet bij
+  // optimaliseren: het blad kreeg dan de antwoorden van elke combinatie erbij, en het hele
+  // project rekende bij elke stap opnieuw. Wie een combinatie overneemt, legt ze alsnog vast.
+  if (was && !was.vast && a.uitkomst?.toetsen.length) {
     kenFemStudio();
     legToetsingenVast(was.blad, a.uitkomst.toetsen);
   }
@@ -126,7 +139,21 @@ function klaar(a: VariantAntwoord) {
 function pomp() {
   if (bezig || !wachtrij.length) return;
   bezig = wachtrij.shift()!;
-  deWorker().postMessage(bezig.v);
+  verstuur(bezig.v);
+}
+
+/**
+ * De worker houdt de antwoorden van FEM Studio zelf vast; mee gaat alleen wat nieuw of
+ * veranderd is. Alles meesturen werd bij optimaliseren met elke combinatie trager.
+ */
+function verstuur(v: VariantVerzoek) {
+  const w = deWorker();
+  const nu = toetsingenNu();
+  const toetsBij: Record<string, ToetsAntwoord> = {};
+  for (const [hash, a] of Object.entries(nu)) if (bijWorker.get(hash) !== a) toetsBij[hash] = a;
+  const toetsWeg = [...bijWorker.keys()].filter((hash) => !(hash in nu));
+  bijWorker = new Map(Object.entries(nu));
+  w.postMessage({ ...v, evalOpties: { ...v.evalOpties, toetsingen: {} }, toetsBij, toetsWeg } satisfies VariantVerzoek);
 }
 
 function zetInRij(lijst: readonly VariantVerzoek[], blad: string, vast: boolean) {
@@ -173,11 +200,12 @@ function verzoekVoor(ex: Exemplaar, waarden: Record<string, string>, omg: Omgevi
   const project = projectTekstVan(omg.gegevens, omg.belastingen, omg.rapportTaal, omg.exemplaren);
   const basis = { ...evalOptiesVan(omg.gegevens), ...(project ? { project } : {}) };
   const scope = projectScope(omg.gegevens);
-  const verwijzingen = verwezenBladen(ex.source, waarden, omg.exemplaren);
+  const groep = groepVan(ex, waarden, omg.exemplaren, (b) => !isLosBlad(b));
+  const verwijzingen = [...(groep.verwijzingen ?? [])];
   const hoek = hoekmodusNu();
   const sleutel = [
     hoek, omg.taal, JSON.stringify(basis), toets, ex.naam, JSON.stringify(scope),
-    JSON.stringify(waarden), ex.source, verwijzingen.length ? JSON.stringify(verwijzingen) : "",
+    JSON.stringify(waarden), ex.source, verwijzingen.length ? JSON.stringify(verwijzingen) : "", groep.onder ? JSON.stringify(groep.onder) : "",
     // De `#include`-bestanden van het project (templates/rekentaal-includes.ts).
     `i${rekentaalIncludeVersie()}`,
   ].join("\u0000");
@@ -193,6 +221,7 @@ function verzoekVoor(ex: Exemplaar, waarden: Record<string, string>, omg: Omgevi
     includeStaat: [...rekentaalIncludeStaat],
     imageUrls: [...rekentaalImageUrls],
     ...(verwijzingen.length ? { verwijzingen } : {}),
+    ...(groep.onder ? { ref: groep.ref, onder: [...groep.onder] } : {}),
   };
 }
 
@@ -222,8 +251,11 @@ export function useVariantUitkomsten(ex: Exemplaar): VariantenUitkomst {
     const omg = { gegevens, exemplaren, taal, belastingen, rapportTaal };
     const vs = stil.varianten;
     // Alleen bij een blad met @toets: per kolom de antwoorden die zijn vorige uitkomst gebruikte.
-    const antwoorden = HEEFT_FEM_BLOK.test(stil.source) ? toetsingenNu() : {};
-    const toets = (id: string) => toetsDeel(stil.source, vorige.current.get(id)?.uitkomst?.toetsen, antwoorden);
+    // De bladen eronder rekenen mee, dus ook hun blokken tellen.
+    const eigen = exemplaren.find((e) => e.id === stil.id);
+    const bron = [stil.source, ...(eigen ? onder(exemplaren, eigen).map((b) => b.source) : [])].join("\n");
+    const antwoorden = HEEFT_FEM_BLOK.test(bron) ? toetsingenNu() : {};
+    const toets = (id: string) => toetsDeel(bron, vorige.current.get(id)?.uitkomst?.toetsen, antwoorden);
     return [
       { id: BLAD, v: verzoekVoor(stil, stil.waarden, omg, toets(BLAD)) },
       ...(vs?.lijst ?? []).map((v) => ({ id: v.id, v: verzoekVoor(stil, variantInvoer(stil.waarden, v, vs!.velden), omg, toets(v.id)) })),
