@@ -426,7 +426,10 @@ async function hoofd() {
           };
           try {
             start();
-            // De knop begint met een vraag aan de schil en de dialoog: pas daarna is hij bezig.
+            // De knop begint met een vraag aan de schil en de dialoog: pas daarna is hij bezig. Op een
+            // trage computer duurt dat langer dan een vaste pauze, dus wachten tot hij begonnen is.
+            const begonnen = () => usePrintStore.getState().bezig || r.geschreven.length + r.print.length + r.meldingen.length > 0 || (dialoog === null && r.bestandsnamen.length > 0);
+            for (let i = 0; i < 300 && !begonnen(); i++) await new Promise((klaar) => setTimeout(klaar, 100));
             await new Promise((klaar) => setTimeout(klaar, 500));
             for (let i = 0; i < 600 && usePrintStore.getState().bezig; i++) await new Promise((klaar) => setTimeout(klaar, 100));
             r.bezig = usePrintStore.getState().bezig;
