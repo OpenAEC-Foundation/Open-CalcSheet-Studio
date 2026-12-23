@@ -7,6 +7,7 @@ import { prijslijstVan } from "../../store/projectPrijzen";
 import {
   artikelPost, bewaarRecepten, bewaardeRecepten, legePost, metRecept, postIsAf, vindKostenBlok, zetKostenBlok, zonderRecept, type KostenRecept,
 } from "../../store/kostenRecept";
+import { tekstInTaal } from "../../templates/vertalingen";
 import type { BladInvoer } from "./invoer/velden";
 import "./KostenVenster.css";
 
@@ -47,8 +48,13 @@ export default function KostenVenster({ bladId, bron, symbool, invoer, getallen,
   const plek = useMemo(() => vindKostenBlok(bron, symbool), [bron, symbool]);
   // De posten zoals ze in het venster staan: ook een regel die nog niet af is. Het blad
   // krijgt alleen de regels die af zijn, anders rekent het hele blok niet.
-  const [regels, setRegels] = useState<KostenRegel[]>(() => plek?.blok.regels ?? []);
-  const [naam, setNaam] = useState(plek?.blok.naam ?? "");
+  // In beeld staan de omschrijvingen in de taal van de app; het blad houdt de tekst van de bron.
+  const inBeeld = (r: KostenRegel): KostenRegel => ({ ...r, omschrijving: tekstInTaal(bron, i18n.language, r.omschrijving) });
+  const [regels, setRegels] = useState<KostenRegel[]>(() => (plek?.blok.regels ?? []).map(inBeeld));
+  const [naam, setNaam] = useState(() => tekstInTaal(bron, i18n.language, plek?.blok.naam ?? ""));
+  const [bronTekst] = useState(() => new Map([plek?.blok.naam ?? "", ...(plek?.blok.regels ?? []).map((r) => r.omschrijving)].map((x) => [tekstInTaal(bron, i18n.language, x), x])));
+  /** De posten zoals het blad ze krijgt: wat niet is aangepast, blijft letterlijk de bron. */
+  const naarBron = (lijst: KostenRegel[]) => lijst.filter(postIsAf).map((r) => ({ ...r, omschrijving: bronTekst.get(r.omschrijving) ?? r.omschrijving }));
   const [recepten, setRecepten] = useState<KostenRecept[]>(bewaardeRecepten);
   const [receptNaam, setReceptNaam] = useState<string | null>(null);
   const bronRef = useRef(bron);
@@ -62,7 +68,7 @@ export default function KostenVenster({ bladId, bron, symbool, invoer, getallen,
       return;
     }
     const klok = window.setTimeout(() => {
-      const nieuw = zetKostenBlok(bronRef.current, symbool, { naam, regels: regels.filter(postIsAf) });
+      const nieuw = zetKostenBlok(bronRef.current, symbool, { naam: bronTekst.get(naam) ?? naam, regels: naarBron(regels) });
       if (nieuw !== bronRef.current) zetBron(bladId, nieuw);
     }, 350);
     return () => window.clearTimeout(klok);
@@ -97,14 +103,14 @@ export default function KostenVenster({ bladId, bron, symbool, invoer, getallen,
   const bewaar = () => {
     const kaal = (receptNaam ?? "").trim();
     if (!kaal) return;
-    const lijst = metRecept(recepten, { naam: kaal, blok: naam, regels: regels.filter(postIsAf) });
+    const lijst = metRecept(recepten, { naam: kaal, blok: bronTekst.get(naam) ?? naam, regels: naarBron(regels) });
     bewaarRecepten(lijst);
     setRecepten(lijst);
     setReceptNaam(null);
   };
   const laad = (kies: string) => {
     const r = recepten.find((x) => x.naam === kies);
-    if (r) setRegels(r.regels.map((p) => ({ ...p })));
+    if (r) setRegels(r.regels.map(inBeeld));
   };
   const vergeet = (kies: string) => {
     const lijst = zonderRecept(recepten, kies);

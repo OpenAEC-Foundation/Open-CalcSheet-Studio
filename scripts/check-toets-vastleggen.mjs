@@ -144,5 +144,20 @@ console.log("\nOpenen, zonder FEM Studio");
   cache.zetVastgelegd([]);
 }
 
+console.log("\nAlleen opnieuw rekenen wat een antwoord gebruikt");
+{
+  let v = cache.toetsVersie();
+  cache.zetToetsAntwoord("blad-a", { ok: false, melding: "a" });
+  meld(cache.veranderdSinds(v, ["blad-a", "x"]) && cache.veranderdSinds(v, null), "een blad dat het antwoord gebruikt, of waarvan dat niet bekend is, is verouderd");
+  meld(!cache.veranderdSinds(v, ["blad-b"]) && !cache.veranderdSinds(v, []), "een blad met andere antwoorden, of zonder, niet");
+  v = cache.toetsVersie();
+  meld(!cache.veranderdSinds(v, ["blad-a"]) && !cache.veranderdSinds(v, null), "daarna is het weer bij");
+  cache.zetOpnieuw("blad-a");
+  meld(cache.veranderdSinds(v, ["blad-a"]), "opnieuw toetsen telt als een wijziging");
+  v = cache.toetsVersie();
+  cache.wisSessie();
+  meld(cache.veranderdSinds(v, []), "een ander project raakt elk blad");
+}
+
 console.log(fouten === 0 ? "\nAlles klopt." : `\n${fouten} fout(en).`);
 process.exit(fouten === 0 ? 0 : 1);

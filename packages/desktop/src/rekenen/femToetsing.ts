@@ -68,6 +68,12 @@ interface FemNu {
 }
 
 const onderweg = new Map<string, Promise<void>>();
+
+/**
+ * Is Open FEM Studio met dit verzoek bezig? Een antwoord wordt gemeld voordat het verzoek
+ * van de lijst af is; wie op die melding kijkt, moet al "nee" horen.
+ */
+export const isOnderweg = (hash: string): boolean => onderweg.has(hash) && !heeftToetsAntwoord(hash);
 let nu: Promise<FemNu> | null = null;
 /** Wat `nu` gaf, zodra het er is. */
 let nuBekend: FemNu | null = null;

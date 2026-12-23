@@ -55,6 +55,8 @@ import { FemStaafModel, femStaaf3D } from './femStaafResultaat.js';
  * lijn, zwart, grijs, wit, rood, blauw, groen, geel, of `#rrggbb`. Zonder
  * kleur is een balk staal, een plaat of doos beton en een last amber.
  *
+ * De Engelse woorden (DRIE_D_ENGELS: beam, column, plate, dimension, …) werken ook.
+ *
  * Instellingen, waar ook in het blok:
  *   eenheid mm|cm|m              de eenheid van de maten (standaard mm)
  *   camera iso|voor|boven|zij    het eerste standpunt (standaard iso: schuin van voren)
@@ -144,6 +146,27 @@ const SOORTEN: Readonly<Record<string, Soort>> = {
   },
 };
 
+/**
+ * De Engelse woorden van het blok, naast de Nederlandse: beide werken, ook door elkaar
+ * (net als FEM_ENGELS in femBlok.ts). Het blok leest ze als het Nederlandse woord.
+ */
+export const DRIE_D_ENGELS: Readonly<Record<string, string>> = {
+  beam: 'balk', ibeam: 'ibalk', column: 'kolom', pipe: 'buis', plate: 'plaat', box: 'doos', line: 'staaf', node: 'knoop',
+  text: 'tekst', arrow: 'pijl', lineload: 'lijnlast', support: 'oplegging', dimension: 'maat', field: 'veld',
+  unit: 'eenheid', grid: 'raster', axes: 'assen', height: 'hoogte',
+};
+/** De Engelse waarden: kleuren, standpunten, opleggingen, aan en uit. */
+const WAARDE_ENGELS: Readonly<Record<string, string>> = {
+  timber: 'hout', steel: 'staal', concrete: 'beton', masonry: 'metselwerk', glass: 'glas', soil: 'grond', load: 'last',
+  support: 'oplegging', line: 'lijn', black: 'zwart', grey: 'grijs', gray: 'grijs', white: 'wit', red: 'rood', blue: 'blauw',
+  green: 'groen', yellow: 'geel', front: 'voor', top: 'boven', side: 'zij', pin: 'scharnier', roller: 'rol', fixed: 'inklemming',
+  on: 'aan', off: 'uit',
+};
+const inNederlands = (lijst: Readonly<Record<string, string>>, woord: string): string => {
+  const w = woord.toLowerCase();
+  return Object.prototype.hasOwnProperty.call(lijst, w) ? lijst[w] : w;
+};
+
 const INSTELLINGEN = ['eenheid', 'camera', 'raster', 'assen', 'hoogte'];
 const CAMERAS = ['iso', 'voor', 'boven', 'zij'] as const;
 /** Millimeters per eenheid. */
@@ -178,7 +201,7 @@ const isMaat = (deel: string) => GETAL_RE.test(deel) || isFormule(deel);
 
 /** Een kleur bij naam of als `#rgb`/`#rrggbb`, als `#rrggbb`; anders null. */
 function leesKleur(woord: string): string | null {
-  const naam = DRIE_D_KLEUREN[woord.toLowerCase()];
+  const naam = DRIE_D_KLEUREN[inNederlands(WAARDE_ENGELS, woord)];
   if (naam) return naam;
   if (!KLEUR_RE.test(woord)) return null;
   return woord.length === 4
@@ -306,7 +329,7 @@ export function leesDrieD(
         continue;
       }
       if (delen.length === 0) continue;
-      const naam = delen[0].toLowerCase();
+      const naam = inNederlands(DRIE_D_ENGELS, delen[0]);
       const rest = delen.slice(1);
 
       if (INSTELLINGEN.includes(naam)) {
@@ -352,7 +375,7 @@ export function leesDrieD(
   }
 
   function instelling(nr: number, naam: string, delen: string[]) {
-    const woord = (delen[0] ?? '').toLowerCase();
+    const woord = inNederlands(WAARDE_ENGELS, delen[0] ?? '');
     if (delen.length !== 1) {
       meld(nr, `${naam} verwacht één waarde`);
       return;
@@ -392,8 +415,8 @@ export function leesDrieD(
         tekst = norm(deel.slice(1, -1));
       } else if (isMaat(deel)) {
         maten.push(norm(deel));
-      } else if (soort.opties?.includes(deel.toLowerCase())) {
-        optie = deel.toLowerCase();
+      } else if (soort.opties?.includes(inNederlands(WAARDE_ENGELS, deel))) {
+        optie = inNederlands(WAARDE_ENGELS, deel);
       } else if (leesKleur(deel)) {
         kleur = leesKleur(deel)!;
       } else if (/^[-+.\d]/.test(deel) || deel.includes('{')) {

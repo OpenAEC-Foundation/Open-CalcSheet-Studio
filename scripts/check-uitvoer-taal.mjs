@@ -78,6 +78,29 @@ const MODULES = [
  */
 const NOG_ZONDER_VERTALING = new Set([]);
 
+// ── 0. Het oordeel ────────────────────────────────────────────────────────
+// leesResultaat (bladLezen.ts) leest het oordeel uit de slotzin en zoekt in het Engels naar "OK" en "not OK".
+console.log("\n0. Elk oordeel is ook in het Engels als oordeel te lezen");
+for (const { naam, bron, v } of MODULES) {
+  const zinnen = [...bron.matchAll(/class="oordeel"[^>]*>[^<]*<b>([^<']*voldoe[nt][^<']*)<\/b>/g)].map((m) => m[1].trim());
+  const mis = [...new Set(zinnen)].filter((z) => {
+    const en = v.tekst[z] ?? "";
+    return / niet/.test(z) ? !/\bnot OK\b/.test(en) : !/\bOK\b/.test(en) || /\bnot OK\b/.test(en);
+  });
+  meld(mis.length === 0, `${naam}: ${new Set(zinnen).size} oordelen`, mis.map((z) => `${z} -> ${v.tekst[z]}`).join("; "));
+}
+
+// ── 0b. De opdracht aan een rekenkern ─────────────────────────────────────
+// Een @kern- of @toets-blok gaat naar een ander programma: dat kent alleen de woorden van de bron.
+console.log("\n0b. De opdracht aan een rekenkern blijft in elke taal gelijk");
+for (const { naam, bron, v } of MODULES) {
+  const blokken = (t) => t.match(/^[ \t]*@(?:kern|toets)\b[\s\S]*?^[ \t]*@end\b/gm) ?? [];
+  const a = blokken(bron), b = blokken(vertaalBron(bron, v, "en"));
+  if (a.length === 0) continue;
+  const mis = a.filter((x, j) => x !== b[j]);
+  meld(a.length === b.length && mis.length === 0, `${naam}: ${a.length} opdrachten`, mis.map((x) => x.split("\n")[0]).join("; "));
+}
+
 // ── 1. Het mechanisme ─────────────────────────────────────────────────────
 console.log("\n1. Het mechanisme");
 {
@@ -133,11 +156,13 @@ console.log("\n1. Het mechanisme");
 console.log("\n2. De vertaaltabellen");
 /** Woorden waaraan een onvertaald stukje te herkennen is; symbolen, eenheden en normnummers vallen erbuiten. */
 const NL_WOORD = /\b(?:de|het|een|en|van|op|bij|met|voor|uit|naar|niet|geen|alleen|maar|ook|dan|als|is|zijn|wordt|worden|staat|staan|veld|balk|balken|ligger|steunpunt|oplegging|opleggingen|overstek|doorbuiging|buiging|afschuiving|oplegdruk|kip|knik|trilling|trillingen|raveelbalk|wisselbalk|sparing|onderslag|balklaag|veranderlijk|voldoet|voldoen|toets|toetsing|invoer|hoogte|breedte|lengte|lasten|last|puntlast|belasting|belastingen|belastinggeval|combinatie|combinaties|omhullende|maatgevend|maatgevende|eigen|gewicht|kruip|eindstand|bijkomend|momentaan|grootste|kleinste|zakking|dwarskracht|moment|hart|staal|hout|profiel|materiaal|doorsnede|klasse|tabel|formule|samenvatting|aangenomen|nader|onderzoek|tekst|blad|rekenblad)\b/i;
+/** Vakwoorden die geen lidwoord bij zich hebben, zoals in een kostenpost of een keuzelijst. */
+const VAKWOORD = /(?:\b(?:uur|uren|uurtarief|kosten|zand|klei|veen|leem|geleverd|beknopt|opgeven|raster|maat|punt|draagt|tegen|paal|palen|sondering|laag|lagen|onder|boven|beton|wapening|vloer|heftruck)\b|ponskop|paalkop|paalpunt|bekisting|draagvermogen|grondsoort|waterstand|weerstand|onderkant|bovenkant)/i;
 const OMITSYMBOL = (t) => t.replace(/<(sub|sup|code)>[^<]*<\/\1>/g, " ").replace(/<[^>]+>/g, " ").replace(/\bEN \d[\d-]*/g, " ");
 for (const { naam, bron, v } of MODULES) {
   const alle = zichtbareTeksten(bron);
   const zonder = alle.filter((k) => !(k in v.tekst));
-  const nederlands = zonder.filter((k) => NL_WOORD.test(OMITSYMBOL(k)));
+  const nederlands = zonder.filter((k) => NL_WOORD.test(OMITSYMBOL(k)) || VAKWOORD.test(OMITSYMBOL(k)));
   meld(nederlands.length === 0, `${naam}: ${alle.length} teksten, ${Object.keys(v.tekst).length} in de tabel, geen onvertaalde tekst`,
     `onvertaald:\n         ${nederlands.join("\n         ")}`);
   const ongebruikt = Object.keys(v.tekst).filter((k) => !alle.includes(k) && /\p{L}/u.test(k));

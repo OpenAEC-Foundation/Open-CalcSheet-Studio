@@ -15,7 +15,7 @@
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import i18next from "i18next";
 import { setAngleMode, type AngleMode, type EvalOpties, type EvaluatedFemBeeld, type IncludeStaat, type ToetsVerzoek } from "@ifc-calc/core";
-import { useProjectStore } from "../store/projectStore";
+import { useProjectStore, type Exemplaar } from "../store/projectStore";
 import { evalOptiesVan } from "../store/projectEenheden";
 import { projectScope } from "../store/projectGegevens";
 import { projectTekstVan } from "../store/projectBlad";
@@ -25,7 +25,7 @@ import type { BladInvoer } from "../components/calc/invoer/velden";
 import { abonneerOpIncludes, rekentaalIncludes, rekentaalIncludeStaat, rekentaalIncludeVersie, rekentaalImageUrls } from "../templates/rekentaal-includes";
 import { verwezenBladen, type VerwijsBlad } from "./verwijzingen";
 import { globaleSleutel } from "./globalen";
-import { metToetsingen } from "./toetsCache";
+import { HEEFT_FEM_BLOK, metToetsingen, toetsVersie, veranderdSinds } from "./toetsCache";
 import { kenFemStudio, legToetsingenVast, useToetsVersie, vraagToetsingen } from "./femToetsing";
 import { vraagFemBeelden } from "./femBeelden";
 import { HEEFT_MODELTABEL, abonneerOpModel, modelSleutel } from "./modelCache";
@@ -46,6 +46,8 @@ export interface RekenVerzoek {
   taal?: string;
   /** Het eenhedenstelsel en de eigen eenheden van het project (store/projectEenheden.ts). */
   evalOpties?: EvalOpties;
+  /** De versie van de antwoorden in `evalOpties` (toetsCache.ts). */
+  toetsV: number;
   includes: [string, string][];
   /** Waarom een `#include`-bestand er niet (vers) is, per sleutel (core: include.ts). */
   includeStaat?: [string, IncludeStaat][];
@@ -92,6 +94,25 @@ let achterrij: RekenVerzoek[] = [];
 /** Per blad de sleutel waarmee het op de achtergrond het laatst is gevraagd. */
 const achtergrond = new Map<string, string>();
 const uitkomsten = new Map<string, Doorrekening>();
+/**
+ * Per blad de antwoorden van FEM Studio die het gebruikt (hashes; null: niet bekend) en de versie
+ * waarmee het rekende. Een antwoord voor een ander blad rekent dit blad dan niet opnieuw.
+ */
+const gebruikt = new Map<string, { hashes: readonly string[] | null; toetsV: number }>();
+/** Per blad dat openstaat de versie van de antwoorden in zijn sleutel. */
+const openVersie = new Map<string, number>();
+
+/** De antwoorden waar een blad van afhangt: die van zichzelf en van de bladen waarnaar het verwijst. */
+function hangtAfVan(id: string | undefined, source: string, verwijzingen: readonly VerwijsBlad[], alle: readonly Exemplaar[]): readonly string[] | null {
+  const uit: string[] = [];
+  for (const b of [{ id, source }, ...verwijzingen.map((v) => ({ id: v.project ? undefined : alle.find((e) => e.ref === v.ref)?.id, source: v.source }))]) {
+    if (!HEEFT_FEM_BLOK.test(b.source)) continue;
+    const hashes = b.id ? gebruikt.get(b.id)?.hashes : null;
+    if (!hashes) return null;
+    uit.push(...hashes);
+  }
+  return uit;
+}
 /** De laatst bekende uitkomst per blad, voor de UC in de projectboom. */
 const perBlad = new Map<string, Resultaat>();
 const luisteraars = new Set<() => void>();
@@ -106,6 +127,7 @@ function deWorker(): Worker {
     worker.onmessage = (e: MessageEvent<RekenAntwoord>) => {
       const { sleutel, html, eenheden, uitkomst, verzoeken, toetsen, invoer, femBeelden } = e.data;
       const blad = bezig?.blad;
+      if (bezig && blad) gebruikt.set(blad, { hashes: uitkomst ? toetsen ?? [] : null, toetsV: bezig.toetsV });
       if (verzoeken?.length) void vraagToetsingen(verzoeken);
       if (bezig?.achtergrond) {
         // Alleen de UC en het oordeel: de uitwerking zou die van het open blad uit de cache drukken.
@@ -176,19 +198,22 @@ export function useGroepenDoorrekenen(): void {
       const project = projectTekstVan(gegevens, rapport.belastingen, rapport.taal, exemplaren);
       const basisOpties = { ...evalOptiesVan(gegevens), ...(project ? { project } : {}) };
       const { model: _model, ...evalOpties } = metToetsingen(basisOpties, "vragen", taal);
+      const versie = toetsVersie();
       const nieuw: RekenVerzoek[] = [];
       for (const e of exemplaren) {
         if (e.id === activeId || !e.source.trim() || (!e.ouder && !ouders.has(e.ref))) continue;
         const verwijzingen = verwezenBladen(e.source, e.waarden, exemplaren);
-        const sleutel = [hoekmodus, taal, toetsV, e.naam, JSON.stringify([basisOpties, scope, e.waarden, verwijzingen]), e.source].join("\u0000");
-        if (achtergrond.get(e.id) === sleutel) {
-          const wacht = achterrij.find((v) => v.blad === e.id);
-          if (wacht) nieuw.push(wacht);
-          continue;
+        const sleutel = [hoekmodus, taal, e.naam, JSON.stringify([basisOpties, scope, e.waarden, verwijzingen]), e.source].join("\u0000");
+        if (achtergrond.get(e.id) === sleutel && !achterrij.some((v) => v.blad === e.id)) {
+          // Al gerekend: alleen opnieuw als een antwoord veranderde dat dit blad gebruikt. Is het
+          // nu aan de beurt, dan zijn die nog niet bekend en telt elk nieuw antwoord.
+          const nu = bezig?.blad === e.id;
+          const met = nu ? bezig!.toetsV : gebruikt.get(e.id)?.toetsV;
+          if (met !== undefined && !veranderdSinds(met, nu ? null : hangtAfVan(e.id, e.source, verwijzingen, exemplaren))) continue;
         }
         achtergrond.set(e.id, sleutel);
         nieuw.push({
-          sleutel, achtergrond: true, blad: e.id, source: e.source, waarden: e.waarden, scope, naam: e.naam, hoekmodus, taal, evalOpties,
+          sleutel, achtergrond: true, blad: e.id, source: e.source, waarden: e.waarden, scope, naam: e.naam, hoekmodus, taal, evalOpties, toetsV: versie,
           includes: [...rekentaalIncludes], includeStaat: [...rekentaalIncludeStaat], imageUrls: [...rekentaalImageUrls],
           ...(verwijzingen.length ? { verwijzingen } : {}),
         });
@@ -259,8 +284,7 @@ export function useDoorrekening(
     const project = projectTekstVan(gegevens, belastingen, rapportTaal, useProjectStore.getState().exemplaren);
     return { ...evalOptiesVan(gegevens), ...(project ? { project } : {}) };
   }, [gegevens, belastingen, rapportTaal, globaal]);
-  // Een nieuw antwoord van FEM Studio maakt elke doorrekening verouderd; de antwoorden
-  // zelf staan niet in de sleutel (ze zijn groot), hun versie wel.
+  // De antwoorden van FEM Studio staan niet in de sleutel (ze zijn groot), hun versie wel.
   const toetsV = useToetsVersie();
   // Een blad met een tabel uit het model rekent met de gelezen modellen: die worden dan gelezen,
   // en een ander model geeft een nieuwe sleutel. Een blad zonder tabel krijgt het model niet mee:
@@ -277,10 +301,14 @@ export function useDoorrekening(
     // modelV: een ander model geeft andere opties
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [basisOpties, toetsV, taal, metModel, modelV]);
-  const optiesSleutel = JSON.stringify(basisOpties) + "|t" + toetsV + (metModel ? "|m" + modelV : "");
   // De bladen waarnaar dit blad verwijst gaan mee, en horen in de sleutel: verandert
   // de invoer van blad 1, dan rekent een blad met #1.R_paal opnieuw.
   const verwijzingen = useMemo(() => verwezenBladen(source, waarden, exemplaren), [source, waarden, exemplaren]);
+  // Alleen een antwoord dat dit blad gebruikt, maakt zijn doorrekening verouderd.
+  let versie = blad ? openVersie.get(blad) : undefined;
+  if (versie === undefined || veranderdSinds(versie, hangtAfVan(blad, source, verwijzingen, exemplaren))) versie = toetsV;
+  if (blad) openVersie.set(blad, versie);
+  const optiesSleutel = JSON.stringify(basisOpties) + "|t" + versie + (metModel ? "|m" + modelV : "");
   const verwijsSleutel = verwijzingen.length ? JSON.stringify(verwijzingen) : "";
   // De `#include`-bestanden van het project (templates/rekentaal-includes.ts): een nieuwe
   // lezing of een andere stand geeft een nieuwe sleutel.
@@ -292,7 +320,7 @@ export function useDoorrekening(
   useEffect(() => {
     if (!source.trim()) return;
     vraag({
-      sleutel, blad, source, waarden, scope, naam, hoekmodus, taal, evalOpties,
+      sleutel, blad, source, waarden, scope, naam, hoekmodus, taal, evalOpties, toetsV,
       includes: [...rekentaalIncludes], includeStaat: [...rekentaalIncludeStaat], imageUrls: [...rekentaalImageUrls],
       ...(verwijzingen.length ? { verwijzingen } : {}),
     });

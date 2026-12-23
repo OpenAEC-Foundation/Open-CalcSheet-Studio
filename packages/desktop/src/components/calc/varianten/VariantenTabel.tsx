@@ -98,7 +98,7 @@ export default function VariantenTabel({ ex, vs, velden, uitkomsten, toon, gekoz
     }, velden.map((v) => v.naam)));
 
   const ucCel = (k: Kolom) => {
-    if (k.uitkomst === undefined) return <td className="var-uit bezig">…</td>;
+    if (k.uitkomst === undefined || k.wacht) return <td className="var-uit bezig">…</td>;
     if (k.uitkomst === null) return <td className="var-uit fout" title={k.fout}>{t("varianten.fout")}</td>;
     const { uc, voldoet } = k.uitkomst.resultaat;
     const tekst = uc === null ? "—" : ucTekst(uc, i18n.language);
@@ -111,7 +111,7 @@ export default function VariantenTabel({ ex, vs, velden, uitkomsten, toon, gekoz
     );
   };
   const oordeelCel = (k: Kolom) => {
-    if (!k.uitkomst) return <td className="var-uit">{k.uitkomst === undefined ? "…" : "—"}</td>;
+    if (!k.uitkomst || k.wacht) return <td className="var-uit">{k.uitkomst === null ? "—" : "…"}</td>;
     // Een regel met een fout is nooit "voldoet" (oordeelVan): dan niet getoetst, met de fout erbij.
     const oordeel = oordeelVan(k.uitkomst);
     const klasse = oordeel === "voldoet" ? "groen" : oordeel === "voldoetNiet" ? "rood" : "";

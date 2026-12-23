@@ -7,6 +7,13 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Sneller: na een antwoord van Open FEM Studio rekenen alleen de bladen opnieuw die dat antwoord gebruiken. In een project met veel onderdelen scheelt dat minuten.
+- Bedrijfsvloer op palen: de controle fysisch niet-lineair (GL+FNL) rekent weer. Hij gaf een fout zodra de paal gekozen was.
+- Bedrijfsvloer op palen in het Engels: het kostenrecept, de grondlagen en de paalgegevens zijn vertaald. Het venster Kosten toont de posten in de taal van de app.
+- Bedrijfsvloer op palen in het Engels: de fysisch niet-lineaire controle rekent weer; de naam van de rekenmethode ging vertaald naar Open FEM Studio.
+- 3D-blok (`@3d`): Engelse woorden werken ook, zoals `column`, `beam`, `plate` en `dimension`, net als bij `@fem`.
+- Bedrijfsvloer op palen in het Engels: een vloer die voldoet, meldt dat nu ook in het Engels. Hij stond daar op "fails". Het paaltype en een paar losse woorden zijn vertaald.
+- Varianten: een kolom die nog op Open FEM Studio wacht toont geen oordeel meer, en de tabel meldt pas "Alles doorgerekend" als elk antwoord binnen is.
 - Huisstijl overal: een gekozen huisstijl geldt nu ook voor het constructierapport, een project met een eigen voorblad, losse rekenbladen, tekenbladen en de export naar Word en ODT. Omslag, briefpapier, letters, kleuren, tabelkoppen en logo komen uit hetzelfde pakket.
 - De huisstijl kies je in het afdrukvoorbeeld, en onderaan in de statusbalk staat welke geldt. Een klik daarop opent de instellingen, waar je een map met een huisstijl toevoegt.
 - In een rapport van losse bladen is elk rekenblad een hoofdstuk en staan de paragrafen eronder, ook in de inhoudsopgave. Eén rekenblad drukt af zonder omslag, op het papier van het bureau.

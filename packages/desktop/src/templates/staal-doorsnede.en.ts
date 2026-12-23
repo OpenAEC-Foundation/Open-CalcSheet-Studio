@@ -10,6 +10,7 @@ export const staalDoorsnedeEn: BladVertaling = {
   marker: "\"Staaldoorsnede op spanningen —",
   markerVertaald: "\"Steel cross-section stresses —",
   tekst: {
+    "Punt": "Point",
     "Staaldoorsnede op spanningen — NEN-EN 1993-1-1, 6.2": "Steel cross-section stresses — EN 1993-1-1, 6.2",
     "Toelichting: wat dit blad toetst": "Note: what this sheet checks",
     "Een gewalst I- of H-profiel onder een normaalkracht, dwarskrachten en buigende momenten. De spanningstoets (6.2.1(5)) kijkt naar de vergelijkingsspanning op vier punten: de flensrand, het begin van het lijf onder de afronding, het zwaartepunt en het midden van de flens. De toets naar de doorsnedeklasse (tabel 5.2) rekent klasse 1 en 2 plastisch en klasse 3 elastisch. Stabiliteit (knik, kip) en de plaatselijke krachtsinleiding vallen buiten dit blad": "A rolled I or H section under an axial force, shear forces and bending moments. The stress check (6.2.1(5)) looks at the equivalent stress at four points: the flange tip, the start of the web below the root radius, the centroid and the middle of the flange. The check by cross-section class (table 5.2) uses plastic resistances for class 1 and 2 and elastic resistances for class 3. Stability (buckling, lateral torsional buckling) and local load introduction are outside this sheet",

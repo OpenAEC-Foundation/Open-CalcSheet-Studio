@@ -24,6 +24,20 @@ try {
   const { verwezenBladen, scopeMetVerwijzingen } = await server.ssrLoadModule("/src/rekenen/verwijzingen.ts");
   const kern = await server.ssrLoadModule("@ifc-calc/core");
   const s = () => useProjectStore.getState();
+  // Een antwoord van FEM Studio melden en het verzoek afsluiten: wie op de melding tekent, mag niet blijven wachten.
+  {
+    const fem = await server.ssrLoadModule("/src/rekenen/femToetsing.ts");
+    const cache = await server.ssrLoadModule("/src/rekenen/toetsCache.ts");
+    const gezien = [];
+    const los = cache.abonneerToetsingen(() => gezien.push(fem.isOnderweg("volgorde")));
+    const klaar = fem.vraagToetsingen([{ hash: "volgorde", tool: "check_steel_beam", argumenten: {} }]);
+    assert.equal(fem.isOnderweg("volgorde"), true, "een gevraagd antwoord is onderweg");
+    await klaar;
+    los();
+    assert.equal(gezien.at(-1), false, "bij de melding van het antwoord is het verzoek niet meer onderweg");
+    ok("een antwoord dat binnen is, houdt de variantentabel niet op");
+  }
+
   const lijst = () => s().exemplaren.map((e) => `${e.ref}${e.ouder ? `<${e.ouder}` : ""}`).join(" ");
 
   const component = {

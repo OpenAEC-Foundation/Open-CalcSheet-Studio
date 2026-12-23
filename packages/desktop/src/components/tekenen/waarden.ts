@@ -70,6 +70,7 @@ function reken(source: string, waarden: Record<string, string>, scope: Record<st
   const sleutel = `tekproef-${++volgnummer}`;
   const verzoek: RekenVerzoek = {
     sleutel,
+    toetsV: 0,
     source,
     waarden,
     scope,

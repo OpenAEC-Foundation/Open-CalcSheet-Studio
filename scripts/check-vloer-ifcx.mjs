@@ -377,5 +377,15 @@ console.log("\n7. Onzin tijdens het typen");
   }
 }
 
+// ── 8. De controle fysisch niet-lineair ─────────────────────────────────────
+console.log("\n8. De controle fysisch niet-lineair is te rekenen");
+if (fixture) {
+  // Met de lineaire antwoorden is de paal gekozen; dan pas komt het model van de controle aan de beurt.
+  const { nodes } = evaluateMetScope(parse(VLOER, PARSE), { ...MET_FEM, krachtsverdeling: "1" }, SCOPE, { toetsingen: antwoorden, toetsModus: "lezen" });
+  const tekst = render(nodes);
+  const meldingen = tekst.match(/regel \d+: [^<]{0,120}/g) ?? [];
+  waar("het model van de controle heeft geen fouten", tekst.includes("GL+FNL") && meldingen.length === 0, meldingen.join(" | "));
+}
+
 console.log(`\nVloer op palen in IFC: ${getest} controles, ${fouten} fout(en).`);
 process.exit(fouten === 0 ? 0 : 1);

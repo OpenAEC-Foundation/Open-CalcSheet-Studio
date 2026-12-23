@@ -1,6 +1,7 @@
 import {
   bronNaBewerking,
   uitvoerBron,
+  vertaalStuk,
   vertaalTerug,
   vertaalVoorCode,
   type BladVertaling,
@@ -94,6 +95,12 @@ export function hoortBij(bron: string, marker: string): boolean {
   if (bron.includes(marker)) return true;
   const vertaald = KOP_VERTAALD[marker];
   return vertaald !== undefined && bron.includes(vertaald);
+}
+
+/** Eén stukje tekst uit een blad in deze taal, voor een venster dat het blad zelf leest (KostenVenster.tsx). */
+export function tekstInTaal(bron: string, taal: string | undefined, tekst: string): string {
+  const v = vertalingVoor(bron, taal);
+  return v ? vertaalStuk(tekst, v) : tekst;
 }
 
 /** De naam zoals hij in de uitvoer staat, voor wat een beeld over een invoer zegt. */

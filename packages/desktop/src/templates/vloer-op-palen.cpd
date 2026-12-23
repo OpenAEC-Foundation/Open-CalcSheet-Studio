@@ -236,12 +236,12 @@ e_sc(r) = if(r ≡ 1; st_y; st_x)*b_s/2
 e_k = kop*b_k/2
 'De paal-as langs r van paal i, en de paalrij dwars daarop.
 a_p(r; i) = a_r + i*L_a(r)
-b_p(r; j) = a_r + j*L_b(r)
+b_rij(r; j) = a_r + j*L_b(r)
 'Binnenpaal p_b en eerste binnenpaal 1, beide in paalrij p_b; veldmidden, rand van de verdikking rond de paal.
 s_0(r) = a_p(r; p_b)
 s_1(r) = a_p(r; 1)
 s_m(r) = s_0(r) + L_a(r)/2
-b_0(r) = b_p(r; p_b)
+b_0(r) = b_rij(r; p_b)
 c_v(r) = max(e_k; e_sc(r))
 t_as(r) = if(e_sc(r) > 0 m; t_sd; h)
 'De punten van de wapeningsberekening, in de richting met de grootste paalafstand (r_m): de plek langs r (S) en dwars (T).
@@ -255,7 +255,7 @@ e_dg = max(L_a(r_m)/8; e_k + a_m; e_sc(r_m) + a_m)
 e_dt = max(L_b(r_m)/8; e_k + a_m; e_sa(r_m) + a_m)
 n_pt = if(c_v(r_m) > 0 m; 11; 10)
 S_pt = [s_m(r_m); s_m(r_m); s_0(r_m) + d_kop/2 - e_1; a_r + 0.4*L_a(r_m); a_r + 0.4*L_a(r_m); a_r + 0.4*L_a(r_m); a_r + 0.4*L_a(r_m); a_p(r_m; 1) - e_dg; a_r + d_kop/2 - e_1; s_0(r_m); s_0(r_m) + c_v(r_m) + e_1]
-T_pt = [b_0(r_m) + L_b(r_m)/2; b_0(r_m); b_0(r_m); b_0(r_m) + L_b(r_m)/2; b_0(r_m); a_r/2; a_r + 0.4*L_b(r_m); b_p(r_m; 1) - e_dt; b_0(r_m); e_1; b_0(r_m)]
+T_pt = [b_0(r_m) + L_b(r_m)/2; b_0(r_m); b_0(r_m); b_0(r_m) + L_b(r_m)/2; b_0(r_m); a_r/2; a_r + 0.4*L_b(r_m); b_rij(r_m; 1) - e_dt; b_0(r_m); e_1; b_0(r_m)]
 #if r_m ≡ 1
 X_V = S_pt
 Y_V = T_pt

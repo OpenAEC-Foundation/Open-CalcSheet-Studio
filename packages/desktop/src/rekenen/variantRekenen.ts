@@ -25,7 +25,7 @@ import { abonneerOpIncludes, rekentaalIncludes, rekentaalIncludeStaat, rekentaal
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import type { VerwijsBlad } from "./verwijzingen";
 import { HEEFT_FEM_BLOK, metToetsingen, toetsingenNu, toetsVersie } from "./toetsCache";
-import { kenFemStudio, legToetsingenVast, useToetsVersie, vraagToetsingen } from "./femToetsing";
+import { isOnderweg, kenFemStudio, legToetsingenVast, useToetsVersie, vraagToetsingen } from "./femToetsing";
 import { hoekmodusNu } from "./doorrekening";
 import { onder } from "../store/bladBoom";
 import { isLosBlad } from "../store/spreadsheetBlad";
@@ -66,6 +66,8 @@ export interface Kolom {
   fout?: string;
   /** Er komt een nieuwere uitkomst; tot dan staat de vorige er. */
   bezig: boolean;
+  /** Een model van deze kolom is nog bij Open FEM Studio: de uitkomst is nog niet af. */
+  wacht?: boolean;
 }
 
 /** De sleutel van de kolom met het blad zelf. */
@@ -293,8 +295,10 @@ export function useVariantUitkomsten(ex: Exemplaar): VariantenUitkomst {
     const a = sleutel ? bewaard.get(sleutel) : undefined;
     if (a) vorige.current.set(id, a);
     const toon = a ?? vorige.current.get(id);
-    const kolom: Kolom = { bezig: !a, ...(toon ? { uitkomst: toon.uitkomst } : {}), ...(toon?.fout ? { fout: toon.fout } : {}) };
-    if (a) klaar++;
+    // Doorgerekend, maar een model is nog bij Open FEM Studio: dan is deze kolom nog niet klaar.
+    const wacht = !!a?.uitkomst?.verzoeken.some((v) => isOnderweg(v.hash));
+    const kolom: Kolom = { bezig: !a || wacht, ...(wacht ? { wacht } : {}), ...(toon ? { uitkomst: toon.uitkomst } : {}), ...(toon?.fout ? { fout: toon.fout } : {}) };
+    if (a && !wacht) klaar++;
     perVariant.set(id, kolom);
   }
   const blad = perVariant.get(BLAD)!;

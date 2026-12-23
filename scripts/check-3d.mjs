@@ -270,5 +270,14 @@ console.log("\nMaten van invoervelden");
   meld(fout.drieD[0].meldingen.length === 2, "een onvolledige maat of een onbekende naam geeft een melding", fout.drieD[0].meldingen.join(" | "));
 }
 
+
+console.log("\nEngelse woorden");
+{
+  const nlBlok = "eenheid m\ncamera voor\nraster uit\nhoogte 400\nkolom 0 0 0 {{L}} 0.1 0.2 staal\nbalk 0 0 3 {{L}} 0 3 0.1 0.4 hout\nplaat 0 0 3 4 4 0.2\noplegging 0 0 0 inklemming\nmaat 0 -1 0 {{L}} -1 0 L";
+  const enBlok = "unit m\ncamera front\ngrid off\nheight 400\ncolumn 0 0 0 {{L}} 0.1 0.2 steel\nbeam 0 0 3 {{L}} 0 3 0.1 0.4 timber\nplate 0 0 3 4 4 0.2\nsupport 0 0 0 fixed\ndimension 0 -1 0 {{L}} -1 0 L";
+  const [a, b] = [nlBlok, enBlok].map((x) => doorreken(`"T\nL = ?{5}*(m)\n@3d\n${x}\n@end\n`).drieD[0]);
+  meld(a.meldingen.length === 0 && b.meldingen.length === 0, "beide talen zonder melding", [...a.meldingen, ...b.meldingen].join(" | "));
+  meld(a.scene.elementen.length === 5 && JSON.stringify(a.scene) === JSON.stringify(b.scene), "Engels en Nederlands geven precies hetzelfde beeld");
+}
 console.log(fouten === 0 ? "\nAlle 3D-controles groen." : `\n${fouten} 3D-controle(s) gezakt.`);
 process.exit(fouten === 0 ? 0 : 1);

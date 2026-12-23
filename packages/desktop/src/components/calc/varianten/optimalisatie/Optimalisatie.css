@@ -79,7 +79,7 @@
 .opt-model {
   position: sticky; top: 44px;
   background: var(--oa-panel); border: 1px solid var(--oa-border); border-radius: var(--oa-radius-large);
-  display: flex; flex-direction: column; max-height: calc(100vh - 160px); overflow: hidden;
+  display: flex; flex-direction: column; max-height: calc(100vh - 250px); overflow: hidden;
 }
 .opt-model-kop { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--oa-border); }
 .opt-model-kop h3 { margin: 0; font: 600 var(--oa-size-panel-heading) var(--oa-font-heading); }
