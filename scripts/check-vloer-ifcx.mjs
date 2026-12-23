@@ -223,7 +223,7 @@ console.log("\n3. Het raster en de maten, zonder FEM-antwoorden");
   waar("de toetsen: niet gerekend, zonder UC", toetsen?.oordeel === "niet gerekend" && Object.keys(toetsen).length === 1, JSON.stringify(toetsen));
   waar("geen krachtsverdeling en geen paalreacties zonder antwoord", !plaat.attributen["openaec::calcsheet::set::Krachtsverdeling"] && !plaat.attributen["openaec::calcsheet::set::Paalreacties"]);
   const wap = plaat.attributen["openaec::calcsheet::set::Wapening"];
-  waar("de wapening als set", wap?.net_onder === "Ø12-150" && wap.net_boven === "Ø10-150" && wap.bijleg_boven === "Ø12-150" && wap.bijleg_onder === "Ø16-150" && wap.c_nom?.waarde === 30);
+  waar("de wapening als set", wap?.net_onder === "Ø12-150" && wap.net_boven === "Ø10-150" && wap.bijleg_boven === "Ø12-125" && wap.bijleg_onder === "Ø16-150" && wap.c_nom?.waarde === 30);
   const invoer = vloerOpPalenInvoerUitScope(scope);
   waar("de generator leest het blad zelf, het blok voegt niets toe", JSON.stringify(vloerOpPalenIfcxDocument(invoer)) === JSON.stringify(blok.document));
 }
@@ -267,7 +267,7 @@ if (!fixture) {
   waar("de bijleg ligt in de bovenste lagen", bijleg.every((b) => b.grenzen.max[2] <= -0.03 + 1e-9 && b.grenzen.min[2] > -0.1));
   const hoek = bijleg.find((b) => b.naam === "Bijleg boven paal 1");
   waar("bij de hoekpaal stopt de bijleg op de dekking", hoek && dichtbij(hoek.grenzen.min[0], 0.03, 1e-6) && dichtbij(hoek.grenzen.min[1], 0.03, 1e-6));
-  waar("de wapening noemt de lengte van de bijleg", /Ø12-150, 2\.5 × 2\.5 m/.test(plaat.attributen["openaec::calcsheet::set::Wapening"].bijleg_boven), plaat.attributen["openaec::calcsheet::set::Wapening"].bijleg_boven);
+  waar("de wapening noemt de lengte van de bijleg", /Ø12-125, 2\.5 × 2\.5 m/.test(plaat.attributen["openaec::calcsheet::set::Wapening"].bijleg_boven), plaat.attributen["openaec::calcsheet::set::Wapening"].bijleg_boven);
   const vormen = blok.document.data.filter((k) => k.attributes?.["usd::usdgeom::mesh"]).length;
   waar("gelijke vormen één keer: palen en bijleg delen hun vorm", vormen <= 1 + 1 + 2 + 9, String(vormen));
 }

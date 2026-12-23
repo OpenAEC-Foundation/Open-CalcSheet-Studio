@@ -40,6 +40,16 @@ d_kop = ?{280}*(mm)', paalkop (diameter)<span class="alleen-scherm">: de betonop
 d_kop = ?{400}*(mm)', paalkop (diameter)<span class="kolom-3"></span>'
 #end if
 #end if
+#if paaltype ≤ 4
+@select kop_breed "Paalkop bij de pons"
+  even groot als de paal = 0
+  verbreed tot de opgegeven diameter = 1
+@end
+#else
+#hide
+kop_breed = 1
+#show
+#end if
 k_paal = ?{150}*(MN/m)', veer per paal<span class="kolom-3"></span>'
 @select betonklasse "Betonsterkteklasse"
   C25/30 = 25
@@ -131,6 +141,8 @@ V_ho = 0 kN
 ρ_ho = 0
 d_1 = 0 mm
 d_0 = 0 mm
+'Het steunvlak van de pons: de paalkop, maar zonder verbreding niet groter dan de paal (zie Pons).
+c_dr = d_kop
 ponswap = 0
 ø_pw = 12 mm
 n_p1 = 3
@@ -230,15 +242,15 @@ t_as(r) = if(e_sc(r) > 0 m; t_sd; h)
 'De punten van de wapeningsberekening, in de richting met de grootste paalafstand (r_m): de plek langs r (S) en dwars (T).
 '1 binnenveld midden, 2 binnenveld op de paallijn, 3 binnenpaal naast de paalkop, 4 randveld midden, 5 randveld op de paallijn,
 '6 randstrook langs de vrije rand, 7 hoekveld midden, 8 hoekveld op de diagonaal bij de eerste binnenpaal, 9 randpaal naast de
-'paalkop, 10 naast de ponskop of de dwarse strook bij de binnenpaal (alleen als die er is). Een punt naast een paalkop ligt 1 mm
-'binnen de kop en punt 10 ligt 1 mm buiten de verdikking: zo ligt geen punt op een rand tussen twee dikten.
+'paalkop, 10 vrije rand ter plaatse van de randpaal (het steunmoment langs de rand), 11 naast de ponskop of de dwarse strook bij de binnenpaal (alleen als die er is). Een punt naast een paalkop ligt 1 mm
+'binnen de kop en punt 11 ligt 1 mm buiten de verdikking: zo ligt geen punt op een rand tussen twee dikten.
 r_m = if(L_x ≥ L_y; 1; 2)
 e_1 = 1 mm
 e_dg = max(L_a(r_m)/8; e_k + a_m; e_sc(r_m) + a_m)
 e_dt = max(L_b(r_m)/8; e_k + a_m; e_sa(r_m) + a_m)
-n_pt = if(c_v(r_m) > 0 m; 10; 9)
-S_pt = [s_m(r_m); s_m(r_m); s_0(r_m) + d_kop/2 - e_1; a_r + 0.4*L_a(r_m); a_r + 0.4*L_a(r_m); a_r + 0.4*L_a(r_m); a_r + 0.4*L_a(r_m); a_p(r_m; 1) - e_dg; a_r + d_kop/2 - e_1; s_0(r_m) + c_v(r_m) + e_1]
-T_pt = [b_0(r_m) + L_b(r_m)/2; b_0(r_m); b_0(r_m); b_0(r_m) + L_b(r_m)/2; b_0(r_m); a_r/2; a_r + 0.4*L_b(r_m); b_p(r_m; 1) - e_dt; b_0(r_m); b_0(r_m)]
+n_pt = if(c_v(r_m) > 0 m; 11; 10)
+S_pt = [s_m(r_m); s_m(r_m); s_0(r_m) + d_kop/2 - e_1; a_r + 0.4*L_a(r_m); a_r + 0.4*L_a(r_m); a_r + 0.4*L_a(r_m); a_r + 0.4*L_a(r_m); a_p(r_m; 1) - e_dg; a_r + d_kop/2 - e_1; s_0(r_m); s_0(r_m) + c_v(r_m) + e_1]
+T_pt = [b_0(r_m) + L_b(r_m)/2; b_0(r_m); b_0(r_m); b_0(r_m) + L_b(r_m)/2; b_0(r_m); a_r/2; a_r + 0.4*L_b(r_m); b_p(r_m; 1) - e_dt; b_0(r_m); e_1; b_0(r_m)]
 #if r_m ≡ 1
 X_V = S_pt
 Y_V = T_pt
@@ -248,7 +260,7 @@ Y_V = S_pt
 #end if
 X_pt(p) = take(p; X_V)
 Y_pt(p) = take(p; Y_V)
-N_pt = ["Binnenveld midden"; "Binnenveld paallijn"; "Binnenpaal naast kop"; "Randveld midden"; "Randveld paallijn"; "Randstrook vrije rand"; "Hoekveld midden"; "Hoekveld diagonaal"; "Randpaal naast kop"; "Naast de verdikking"]
+N_pt = ["Binnenveld midden"; "Binnenveld paallijn"; "Binnenpaal naast kop"; "Randveld midden"; "Randveld paallijn"; "Randstrook vrije rand"; "Hoekveld midden"; "Hoekveld diagonaal"; "Randpaal naast kop"; "Vrije rand bij randpaal"; "Naast de verdikking"]
 'De dikte op een plek: de afstand tot de dichtstbijzijnde paallijn in x (u) en in y (v) zegt of er een ponskop of strook ligt.
 u_x(x) = x - a_r - round((x - a_r)/L_x)*L_x
 v_y(y) = y - a_r - round((y - a_r)/L_y)*L_y
@@ -261,7 +273,7 @@ T_V = []
 K_V = []
 SX_V = []
 SY_V = []
-#for p = 1 : 10
+#for p = 1 : 11
 T_V = concat(T_V; [t_xy(X_pt(p); Y_pt(p))])
 K_V = concat(K_V; [i_k(X_pt(p); Y_pt(p))])
 SX_V = concat(SX_V; [i_sx(X_pt(p); Y_pt(p))])
@@ -652,7 +664,7 @@ O_S = krn.options.shaftRdKn
 #else if o_n ≡ 0
 '<span style="color:#b91c1c">De paalkern vindt geen paal: 'krn.message'</span>
 #else
-'De paalkern rekende <b>'o_n'</b> palen door<span class="alleen-scherm">: elke maat op elk puntniveau in het zand, met een halve meter ertussen</span>. Netto draagvermogen van 'round(min(O_R))' tot 'round(max(O_R))' kN.
+'De paalkern rekende <b>'o_n'</b> palen door<span class="alleen-scherm">: elke maat op elk puntniveau dat in aanmerking komt</span>. Netto draagvermogen van 'round(min(O_R))' tot 'round(max(O_R))' kN.
 #end if
 '<details class="alleen-scherm" style="margin:2px 0 8px"><summary style="cursor:pointer; color:#64748b; font-size:0.9em">Toelichting: de paalkern</summary><i>Dit is de rekenkern van Open Geotechniek Studio, die in deze app zit. Hij rekent punt en schacht met de factoren van tabel 7.c van NEN 9997-1, uit de conusweerstand langs de paal, met ξ = 1,39 (één sondering) en γ<sub>R</sub> = 1,2. Negatieve kleef gaat eraf tot de bovenkant van het zandpakket waar de punt in staat. Leem rekent als klei. Bij meer sonderingen telt per paal het laagste draagvermogen. Een paal die dieper staat maar niet meer draagt, doet niet mee. Een ingevulde laag heeft één conusweerstand over de hele dikte; de uitkomst is dan een schatting voor het ontwerp, geen funderingsadvies.</i></details><span class="alleen-scherm"></span>
 #else
@@ -1034,7 +1046,7 @@ s_o = ?{150}*(mm)', net onder, h.o.h.<span class="kolom-4"></span>'
 ø_b = ?{10}*(mm)', net boven, Ø<span class="kolom-4"></span>'
 s_b = ?{150}*(mm)', net boven, h.o.h.<span class="kolom-4"></span>'
 ø_bb = ?{16}*(mm)', bijleg boven de palen, Ø<span class="kolom-4"></span>'
-s_bb = ?{150}*(mm)', bijleg boven de palen, h.o.h.<span class="kolom-4"></span>'
+s_bb = ?{125}*(mm)', bijleg boven de palen, h.o.h.<span class="kolom-4"></span>'
 #if stroken > 0
 ø_bs = ?{16}*(mm)', bijleg onder in de stroken, Ø<span class="kolom-4"></span>'
 s_bs = ?{150}*(mm)', bijleg onder in de stroken, h.o.h.<span class="kolom-4"></span>'
@@ -1161,18 +1173,36 @@ h_st = h - 2*c_nom - 2*ø_o - 2*ø_b
   7 hoekveld midden = 7
   8 hoekveld diagonaal bij de paal = 8
   9 randpaal naast de paalkop = 9
-  10 naast de verdikking bij de paal (als die er is) = 10
+  10 vrije rand bij de randpaal = 10
+  11 naast de verdikking bij de paal (als die er is) = 11
 @end
 #show
 #hide
 'De buitenlagen van het drielagenmodel liggen om het hart van de twee staaflagen van een net: a is de afstand van dat hart tot
 'het vlak, de laag is 2·a dik en de arm tussen de lagen z = t − a_onder − a_boven. In een strook ligt de bijleg onderin.
+'Waar de bijleg boven ligt, telt de dikste staaf (a_bo): de arm is daar kleiner.
 a_lb = c_nom + ø_b
 a_st = c_nom + if(st_x + st_y > 1; ø_bs; ø_bs/2)
 'Per punt één keer: a onder (AO), of de bijleg boven er ligt (BX voor de x-staven: l_bx lang en een half veld breed; BY voor de
 'y-staven), en de aanwezige wapening per meter in de vier lagen: 1 onder x, 2 onder y, 3 boven x, 4 boven y. In een strook ligt
 'het net hoger dan de bijleg: het telt mee naar zijn arm (f_n0).
+'Punt 6 (de randstrook) schuift naar de plek met het grootste veldmoment langs de rand: die ligt tussen 0,35 en 0,55 van de
+'overspanning en verschilt per vloer. Gezocht op |m| + |m_xy| over volle belasting en de twee schaakborden.
+F_6 = 0.4
+M_6 = 0 kN
+C_6 = ["UGT_vol"; "UGT_sb1"; "UGT_sb2"]
+#for i_6 = 7 : 11
+S_6 = a_r + 0.05*i_6*L_a(r_m)
+#for c_6 = 1 : 3
+W_6 = fem_waarde(vloer; take(c_6; C_6); if(r_m ≡ 1; "mx"; "my"); if(r_m ≡ 1; S_6; a_r/2); if(r_m ≡ 1; a_r/2; S_6)) + abs(fem_waarde(vloer; take(c_6; C_6); "mxy"; if(r_m ≡ 1; S_6; a_r/2); if(r_m ≡ 1; a_r/2; S_6)))
+F_6 = if(W_6 > M_6; 0.05*i_6; F_6)
+M_6 = max(W_6; M_6)
+#loop
+#loop
+X_pt(p) = if(And(p ≡ 6; r_m ≡ 1); a_r + F_6*L_a(r_m); take(p; X_V))
+Y_pt(p) = if(And(p ≡ 6; r_m ≡ 2); a_r + F_6*L_a(r_m); take(p; Y_V))
 AO_V = []
+AB_V = []
 BX_V = []
 BY_V = []
 A1_V = []
@@ -1181,10 +1211,13 @@ A3_V = []
 A4_V = []
 #for p = 1 : n_pt
 a_l0 = if(SS_pt(p) ≡ 1; a_st; c_nom + ø_o)
-f_n0 = if(SS_pt(p) ≡ 1; (h - c_nom - ø_o - a_lb)/(t_pt(p) - a_l0 - a_lb); 1)
 b_x0 = if(And(abs(u_x(X_pt(p))) ≤ l_bx/2; abs(v_y(Y_pt(p))) ≤ L_y/4); 1; 0)
 b_y0 = if(And(abs(v_y(Y_pt(p))) ≤ l_by/2; abs(u_x(X_pt(p))) ≤ L_x/4); 1; 0)
+'In de randstrook (punt 6) loopt de bijleg tot bijna halverwege, waar het veldmoment nog even groot is: ook daar de kleinste arm.
+a_b0 = if(Or(b_x0 + b_y0 > 0; p ≡ 6); c_nom + max(ø_b; ø_bb); a_lb)
+f_n0 = if(SS_pt(p) ≡ 1; (h - c_nom - ø_o - a_b0)/(t_pt(p) - a_l0 - a_b0); 1)
 AO_V = concat(AO_V; [a_l0])
+AB_V = concat(AB_V; [a_b0])
 BX_V = concat(BX_V; [b_x0])
 BY_V = concat(BY_V; [b_y0])
 A1_V = concat(A1_V; [(a_o*f_n0 + SS_pt(p)*SX_pt(p)*a_bs)*b_s1])
@@ -1193,14 +1226,15 @@ A3_V = concat(A3_V; [(a_b + b_x0*a_bb)*b_s1])
 A4_V = concat(A4_V; [(a_b + b_y0*a_bb)*b_s1])
 #loop
 a_lo(p) = take(p; AO_V)
-z_pt(p) = t_pt(p) - a_lo(p) - a_lb
+a_bo(p) = take(p; AB_V)
+z_pt(p) = t_pt(p) - a_lo(p) - a_bo(p)
 A_3(p; j) = if(j ≡ 1; take(p; A1_V); if(j ≡ 2; take(p; A2_V); if(j ≡ 3; take(p; A3_V); take(p; A4_V)))) to mm^2
 'De momenten in een punt bij combinatie c: 1 UGT vol, 2 en 3 UGT schaakbord, 4 frequent vol, 5 en 6 frequent schaakbord.
 c_n(c) = if(c ≡ 1; "UGT_vol"; if(c ≡ 2; "UGT_sb1"; if(c ≡ 3; "UGT_sb2"; if(c ≡ 4; "BGT_fr"; if(c ≡ 5; "BGT_f1"; "BGT_f2")))))
 N_c = ["vol"; "sb 1"; "sb 2"]
 N_j = ["onder x"; "onder y"; "boven x"; "boven y"]
 m_0(c; q; p) = fem_waarde(vloer; c; q; X_pt(p); Y_pt(p))
-'Punt 10 ligt aan de rand van een verdikking: daar middelt FEM Studio de momenten per plaat, van één kant. Daar telt de grootste
+'Punt 11 ligt aan de rand van een verdikking: daar middelt FEM Studio de momenten per plaat, van één kant. Daar telt de grootste
 'van de waarde op de rand en de waarde die vanuit de dunnere plaat (op 1, 2 en 3 mazen) naar de rand is doorgetrokken.
 m_k(c; q; p; k) = fem_waarde(vloer; c; q; X_pt(p) + if(r_m ≡ 1; k*a_m; 0 m); Y_pt(p) + if(r_m ≡ 1; 0 m; k*a_m))
 m_e(c; q; p) = 3*m_k(c; q; p; 1) - 3*m_k(c; q; p; 2) + m_k(c; q; p; 3)
@@ -1215,13 +1249,13 @@ h_s = if(heftruck ≥ 1; if(z_hs("UGT_ht1"; p) > max(z_hs("UGT_vol"; p); z_hs("U
 HC_V = concat(HC_V; [h_s])
 #loop
 c_np(c; p) = if(c ≡ 1; take(take(p; HC_V); ["UGT_vol"; "UGT_ht1"; "UGT_ht2"]); c_n(c))
-N_cp(p) = if(c_g(p) ≡ 1; take(take(p; HC_V); ["vol"; "heftruck veld"; "heftruck paal"]); N_cp(p))
+N_cp(p) = if(c_g(p) ≡ 1; take(take(p; HC_V); ["vol"; "heftruck veld"; "heftruck paal"]); take(c_g(p); N_c))
 MX_V = []
 MY_V = []
 MXY_V = []
 #for p = 1 : n_pt
 #for c = 1 : 6
-#if p ≡ 10
+#if p ≡ 11
 MX_V = concat(MX_V; [m_r(c_np(c; p); "mx"; p)])
 MY_V = concat(MY_V; [m_r(c_np(c; p); "my"; p)])
 MXY_V = concat(MXY_V; [m_r(c_np(c; p); "mxy"; p)])
@@ -1236,8 +1270,8 @@ mx_pt(p; c) = take(6*(p - 1) + c; MX_V)
 my_pt(p; c) = take(6*(p - 1) + c; MY_V)
 mxy_pt(p; c) = take(6*(p - 1) + c; MXY_V)
 #show
-#if 2*a_lb + 2*(c_nom + ø_o) ≥ h
-'<b style="color:#b91c1c">Let op:</b> de twee buitenlagen van het drielagenmodel (samen 'round((2*a_lb + 2*(c_nom + ø_o))/mm)' mm) passen niet in de vloerdikte. Met deze dekking en staven rekent het model niet.
+#if 2*(c_nom + max(ø_b; ø_bb)) + 2*(c_nom + ø_o) ≥ h
+'<b style="color:#b91c1c">Let op:</b> de twee buitenlagen van het drielagenmodel (samen 'round((2*(c_nom + max(ø_b; ø_bb)) + 2*(c_nom + ø_o))/mm)' mm) passen niet in de vloerdikte. Met deze dekking en staven rekent het model niet.
 #end if
 @kern drie = solve_native_fem
   // per punt zes aanroepen: de drie UGT-combinaties en de drie frequente
@@ -1253,7 +1287,7 @@ mxy_pt(p; c) = take(6*(p - 1) + c; MXY_V)
   inputs.input.forces.vx = 0
   inputs.input.forces.vy = 0
   inputs.input.thicknessMm = t_pt(ceil(k/6))
-  inputs.input.topSkinMm = 2*a_lb
+  inputs.input.topSkinMm = 2*a_bo(ceil(k/6))
   inputs.input.bottomSkinMm = 2*a_lo(ceil(k/6))
   inputs.input.topReinforcement.asX = take(ceil(k/6); A3_V)/(1 mm^2)
   inputs.input.topReinforcement.asY = take(ceil(k/6); A4_V)/(1 mm^2)
@@ -1346,7 +1380,7 @@ m_xu = mx_pt(p_u; c_g(p_u))', m<sub>x</sub> uit het FEM-model (trek onder is pos
 m_yu = my_pt(p_u; c_g(p_u))', m<sub>y</sub>'
 m_xyu = mxy_pt(p_u; c_g(p_u))', m<sub>xy</sub>'
 t_lo = 2*a_lo(p_u)', buitenlaag onder: twee keer de afstand van het hart van de wapening tot de onderkant'
-t_lb = 2*a_lb', buitenlaag boven'
+t_lb = 2*a_bo(p_u)', buitenlaag boven'
 z_u = z_pt(p_u)', arm tussen de middens van de buitenlagen'
 'De momenten als krachten in de buitenlagen: onder n = m/z, boven n = −m/z (trek positief).
 n_xu = m_xu/z_u to kN/m', n<sub>x</sub> in de onderste laag'
@@ -1572,8 +1606,10 @@ p_zz = L_x/n_zz
 z_st1 = z_b2 - ø_b/2 - 3 mm
 z_st0 = z_o2 + ø_o/2 + 3 mm
 t_loc(u; v) = max(h; if(And(kop ≡ 1; abs(u) ≤ b_k/2; abs(v) ≤ b_k/2); t_kd; h); if(And(st_x ≡ 1; abs(v) ≤ b_s/2); t_sd; h); if(And(st_y ≡ 1; abs(u) ≤ b_s/2); t_sd; h))
-d_pw = d_b(t_p)
-r_pw(i_w) = d_kop/2 + 0.5*d_pw + i_w*0.75*d_pw
+'De rails beginnen aan het belaste vlak waar de ponstoets van uitgaat: de paalkop, of de ponskop.
+d_pw = d_1
+r_bv = if(kop ≡ 1; 0.56*b_k; d_kop/2)
+r_pw(i_w) = r_bv + 0.5*d_pw + i_w*0.75*d_pw
 n_p = round(max(n_pw; 1))
 n_rr = round(max(n_rl; 4))
 'De deuvels per rail ook onder een eigen naam: n_p is verderop het aantal palen per m².
@@ -1698,7 +1734,7 @@ buis {{r_pw(jj)*cos(k*2*π/n_rr)}} {{r_pw(jj)*sin(k*2*π/n_rr)}} {{-c_nom - 0.6*
 '<span style="color:#7c3aed">■</span> bijleg onder in de strook Ø'ø_bs/mm'-'s_bs/mm'
 #end if
 #if ponswap ≡ 1
-'<span style="color:#0f766e">■</span> ponswapening: 'n_rr' deuvelrails Ø'ø_pw/mm' met 'n_p' deuvels, de eerste op 0,5·d van de paalkop, dan om de 0,75·d (d = 'round(d_pw/mm)' mm)
+'<span style="color:#0f766e">■</span> ponswapening: 'n_rr' deuvelrails Ø'ø_pw/mm' met 'n_p' deuvels, de eerste op 0,5·d van het belaste vlak, dan om de 0,75·d (d = 'round(d_pw/mm)' mm)
 #end if
 '<i>De wapening rond een binnenpaal, een veld groot, met de beton als omtrek; de netten lopen door over de hele vloer. Draai het beeld met de muis.</i><span class="alleen-scherm"></span>
 #post
@@ -2415,10 +2451,13 @@ V_bi = if(r_ij ≡ 0; max(V_bi; R_ij); V_bi)
 #loop
 #loop
 #end if
-'Het belaste vlak als cirkel: de paalkop, of met een ponskop de kop als cirkel met straal 0,56·b_k (6.4.2(9)). De omtrek op
+'Het steunvlak c_dr: de paalkop, maar zonder verbreding niet groter dan de paal. Een vierkante paal b telt als cirkel 4·b/π:
+'die heeft dezelfde omtrek, ook op afstand.
+c_dr = if(kop_breed ≡ 1; d_kop; min(d_kop; pt_maat*if(paaltype ≡ 1; 4/π; 1)))
+'Het belaste vlak als cirkel: de paalkop, of met een ponskop de kop als cirkel met straal 0,56·b_k (6.4.2(8)). De omtrek op
 'afstand e, bij n vrije randen dichtbij (0 binnen, 1 rand, 2 hoek); de paal staat a_r uit de rand. Aan een rand en in een hoek
 'de kleinste van de gesloten omtrek en de omtrek die haaks naar de rand loopt (6.4.2(4)).
-r_c = if(kop ≡ 1; 0.56*b_k; d_kop/2)
+r_c = if(kop ≡ 1; 0.56*b_k; c_dr/2)
 u_c(r; e; n) = if(n ≡ 0; 2*π*(r + e); if(n ≡ 1; min(2*π*(r + e); π*(r + e) + 2*a_r); min(2*π*(r + e); π*(r + e)/2 + 2*a_r)))
 'ρ_l (6.4.4(1)): de aanwezige bovenwapening gemiddeld over de breedte van het belaste vlak plus 3d aan weerszijden, tot de
 'vloerrand (a is de afstand van de paal tot die rand). Het net ligt overal; de bijleg ligt over de kolomstrook, een half veld
@@ -2451,21 +2490,21 @@ UC_pb = v_bi/vR_bi
 UC_pr = v_ra/vR_ra
 UC_ph = v_ho/vR_ho
 'Met een ponskop die verder uitsteekt dan twee keer zijn verdikking ook de omtrek in de kop, op 2d van de paalkop met d van de
-'kop (6.4.2(11)); ρ_l met dezelfde wapening en die d.
+'kop (6.4.2(9) en (10)); ρ_l met dezelfde wapening en die d.
 d_k = d_p(t_kd)
-in_k = bool(And(kop ≡ 1; (b_k - d_kop)/2 > 2*(t_kd - h)))
+in_k = bool(And(kop ≡ 1; (b_k - c_dr)/2 > 2*(t_kd - h)))
 k_dk = min(1 + sqrt(200 mm/d_k); 2)
 v_Rk(ρ) = max(0.18/γ_c*k_dk*(100*ρ*f_ck/MPa)^(1/3)*MPa; 0.035*k_dk^1.5*sqrt(f_ck/MPa)*MPa)
-UC_pkb = 1.15*V_bi/(u_c(d_kop/2; 2*d_k; 0)*d_k)/v_Rk(ρ_bi*d_1/d_k)
-UC_pkr = 1.4*V_ra/(u_c(d_kop/2; 2*d_k; 1)*d_k)/v_Rk(ρ_ra*d_1/d_k)
-UC_pkh = 1.5*V_ho/(u_c(d_kop/2; 2*d_k; 2)*d_k)/v_Rk(ρ_ho*d_1/d_k)
+UC_pkb = 1.15*V_bi/(u_c(c_dr/2; 2*d_k; 0)*d_k)/v_Rk(ρ_bi*d_1/d_k)
+UC_pkr = 1.4*V_ra/(u_c(c_dr/2; 2*d_k; 1)*d_k)/v_Rk(ρ_ra*d_1/d_k)
+UC_pkh = 1.5*V_ho/(u_c(c_dr/2; 2*d_k; 2)*d_k)/v_Rk(ρ_ho*d_1/d_k)
 UC_pk1 = in_k*max(UC_pkb; UC_pkr; UC_pkh)
 'Bij de paalkop (6.4.5(3)), met de dikte bij de paal; aan een rand en in een hoek de omtrek van een randkolom, hooguit de hele paalkop.
 d_0 = d_p(t_p)
 v_Rmax = 0.4*0.6*(1 - f_ck/(250 N/mm^2))*f_cd to N/mm^2
-u_0b = π*d_kop
-u_0r = min(u_0b; d_kop + 3*d_0; 3*d_kop)
-u_0h = min(u_0b; 3*d_0; 2*d_kop)
+u_0b = π*c_dr
+u_0r = min(u_0b; c_dr + 3*d_0; 3*c_dr)
+u_0h = min(u_0b; 3*d_0; 2*c_dr)
 v_0 = max(1.15*V_bi/(u_0b*d_0); 1.4*V_ra/(u_0r*d_0); 1.5*V_ho/(u_0h*d_0)) to N/mm^2
 UC_p0 = v_0/v_Rmax
 UC_p1 = max(UC_pb; UC_pr; UC_ph; UC_pk1)
@@ -2478,11 +2517,14 @@ A_n(v; vR; u) = max((v - 0.75*vR)*u*s_rp/(1.5*f_ywe); 0 mm^2) to mm^2
 n_ra(u) = max(floor(n_rr*u/(2*π*(r_c + 2*d_1))); 1)
 UC_sw = max(A_n(v_bi; vR_bi; u_bi)/(n_rr*A_d); A_n(v_ra; vR_ra; u_ra)/(n_ra(u_ra)*A_d); A_n(v_ho; vR_ho; u_ho)/(n_ra(u_ho)*A_d))
 a_ou(u; n) = if(n ≡ 0; u/(2*π) - r_c; if(n ≡ 1; max(u/(2*π) - r_c; (u - 2*a_r)/π - r_c); max(u/(2*π) - r_c; 2*(u - 2*a_r)/π - r_c)))
-n_o(v; vR; u; n) = max(1; ceil((a_ou(v/vR*u; n) - 2*d_1)/s_rp) + 1)
+n_o(v; vR; u; n) = max(2; ceil((a_ou(v/vR*u; n) - 2*d_1)/s_rp) + 1)
 n_om = max(n_o(v_bi; vR_bi; u_bi; 0); n_o(v_ra; vR_ra; u_ra; 1); n_o(v_ho; vR_ho; u_ho; 2))
 'De rails liggen op u_1 hooguit 1,5·d uit elkaar (9.4.3(1)); v_Ed hooguit 1,5·v_Rd,c (6.4.5(1)).
-n_rmin = ceil(u_bi/(1.5*d_1))
-UC_pw = max(UC_p1/1.5; UC_sw; n_om/n_p; n_rmin/n_rr)
+'en op de buitenste omtrek hooguit 2·d. Minstens twee omtrekken (9.4.3(1)), per deuvel de minimumwapening (9.11) bij
+'s_t = 1,5·d, en een vloer van minstens 200 mm (9.3.2(1)). De deuvels liggen buiten de ponskop: de kop zelf krijgt ze niet.
+n_rmin = max(ceil(u_bi/(1.5*d_1)); ceil(2*π*(r_c + 0.5*d_1 + (n_p - 1)*s_rp)/(2*d_1)))
+A_dmin = 0.08*sqrt(f_ck/MPa)/500*s_rp*1.5*d_1/1.5 to mm^2
+UC_pw = max(max(UC_pb; UC_pr; UC_ph)/1.5; UC_pk1; UC_sw; n_om/n_p; n_rmin/n_rr; A_dmin/A_d; 200 mm/h)
 UC_pons = if(UC_p1 ≤ 1; UC_p1; if(ponswap ≡ 1; UC_pw; UC_p1))
 #show
 '<table style="width:100%; border-collapse:collapse; font-size:0.9em;">
@@ -2491,7 +2533,10 @@ UC_pons = if(UC_p1 ≤ 1; UC_p1; if(ponswap ≡ 1; UC_pw; UC_p1))
 '<tr style="border-bottom:1px solid #e5e7eb;"><td style="padding:1px 6px;">Randpaal</td><td style="text-align:right; padding:1px 6px;">'round(V_ra/kN)'</td><td style="text-align:right; padding:1px 6px;">1,4</td><td style="text-align:right; padding:1px 6px;">'round(u_ra/mm)'</td><td style="text-align:right; padding:1px 6px;">'round(100*ρ_ra; 2)'</td><td style="text-align:right; padding:1px 6px;">'round(v_ra/(N/mm^2); 2)'</td><td style="text-align:right; padding:1px 6px;">'round(vR_ra/(N/mm^2); 2)'</td><td style="text-align:right; padding:1px 6px; font-weight:700; color:'kleur(UC_pr)'">'round(UC_pr; 2)'</td></tr>
 '<tr style="border-bottom:1px solid #e5e7eb;"><td style="padding:1px 6px;">Hoekpaal</td><td style="text-align:right; padding:1px 6px;">'round(V_ho/kN)'</td><td style="text-align:right; padding:1px 6px;">1,5</td><td style="text-align:right; padding:1px 6px;">'round(u_ho/mm)'</td><td style="text-align:right; padding:1px 6px;">'round(100*ρ_ho; 2)'</td><td style="text-align:right; padding:1px 6px;">'round(v_ho/(N/mm^2); 2)'</td><td style="text-align:right; padding:1px 6px;">'round(vR_ho/(N/mm^2); 2)'</td><td style="text-align:right; padding:1px 6px; font-weight:700; color:'kleur(UC_ph)'">'round(UC_ph; 2)'</td></tr>
 '</table>
-'<i class="ook-afdruk">u<sub>1</sub> op 2d van 'if(kop ≡ 1; "de ponskop (6.4.2(9))"; "de paalkop")', d = 'round(d_1/mm)' mm; ρ<sub>l</sub> gemiddeld over c + 6d = 'round((c_p + 6*d_1)/mm)' mm (6.4.4(1)); β figuur 6.21N.</i>
+'<i class="ook-afdruk">u<sub>1</sub> op 2d van 'if(kop ≡ 1; "de ponskop (6.4.2(8))"; "de paalkop")', d = 'round(d_1/mm)' mm; ρ<sub>l</sub> gemiddeld over c + 6d = 'round((c_p + 6*d_1)/mm)' mm (6.4.4(1)); β figuur 6.21N.</i>
+#if c_dr < d_kop - 1 mm
+'<b style="color:#b45309">Let op:</b> de paal is smaller dan de opgegeven paalkop. De pons rekent met de paal, als cirkel Ø'round(c_dr/mm)' mm. Is de paalkop verbreed, kies dat dan bij de invoer.
+#end if
 UC_p0', bij de paalkop: v<sub>Ed</sub> = 'round(v_0/(N/mm^2); 2)' tegen v<sub>Rd,max</sub> = 'round(v_Rmax/(N/mm^2); 2)' N/mm² (6.4.5(3))<span class="kolom-2"></span><span class="alleen-scherm"></span>'
 UC_pons', op u<sub>1</sub>, zonder ponswapening 'round(UC_p1; 2)' (6.4.4)<span class="kolom-2"></span><span class="alleen-scherm"></span>'
 #if in_k ≡ 1
@@ -2500,12 +2545,12 @@ UC_pons', op u<sub>1</sub>, zonder ponswapening 'round(UC_p1; 2)' (6.4.4)<span c
 #if UC_p1 > 1
 #if ponswap ≡ 1
 UC_pw', met ponswapening (6.4.5)<span class="kolom-2"></span><span class="alleen-scherm"></span>'
-'<i class="ook-afdruk">Ponswapening 'n_rr' rails Ø'ø_pw/mm' × 'n_p' om de 'round(s_rp/mm)' mm: A<sub>sw</sub> 'round(A_n(v_bi; vR_bi; u_bi)/mm^2)'/'round(n_rr*A_d/mm^2)' mm² (6.52), omtrekken 'n_om'/'n_p' (6.54), rails 'n_rmin'/'n_rr' (9.4.3): UC = 'round(UC_pw; 2)'.</i>
+'<i class="ook-afdruk">Ponswapening 'n_rr' rails Ø'ø_pw/mm' × 'n_p' om de 'round(s_rp/mm)' mm: A<sub>sw</sub> 'round(A_n(v_bi; vR_bi; u_bi)/mm^2)'/'round(n_rr*A_d/mm^2)' mm² (6.52), omtrekken 'n_om'/'n_p' (6.54), rails 'n_rmin'/'n_rr' (9.4.3), deuvel 'round(A_dmin/mm^2)'/'round(A_d/mm^2)' mm² (9.11): UC = 'round(UC_pw; 2)'.</i>
 #else
 '<b style="color:#b91c1c">Ponswapening nodig</b>, of een dikkere vloer, een ponskop of een grotere paalkop. Kies bij Bijleg en wapening rond een paal de deuvelrails: dan toetst het blad de ponswapening.
 #end if
 #end if
-'<details class="alleen-scherm" style="margin:2px 0 8px"><summary style="cursor:pointer; color:#64748b; font-size:0.9em">Toelichting: de ponstoets</summary><i>V<sub>Ed</sub> is de grootste paalreactie per soort paal uit het lineaire model, en met de controle fysisch niet-lineair de grootste van beide. De omtrek ligt in de vloer van 'h/mm' mm; aan een rand en in een hoek loopt hij naar de vloerrand als dat korter is. De last binnen de omtrek is niet afgetrokken. Met ponswapening is de UC de grootste van vier, elk als nodig/aanwezig: A<sub>sw</sub> per omtrek bij de binnenpaal (en zo ook bij de rand- en hoekpaal), het aantal omtrekken, de afstand tussen de rails op u<sub>1</sub> (hooguit 1,5·d) en v<sub>Ed</sub> hooguit 1,5·v<sub>Rd,c</sub>. De bijleg telt mee in ρ<sub>l</sub> naar het deel van de breedte dat hij dekt; zijn lengte is daarop afgestemd (minstens tot l<sub>bd</sub> voorbij u<sub>1</sub>). Met stroken zonder ponskop is de omtrek in de vloerdikte gerekend: dat is veilig. Een ponskop telt als belast vlak; steekt hij verder uit dan twee keer zijn verdikking, dan is ook de omtrek in de kop getoetst. Niet in deze toets: een moment uit de paal anders dan via β, en openingen bij de paal.</i></details><span class="alleen-scherm"></span>
+'<details class="alleen-scherm" style="margin:2px 0 8px"><summary style="cursor:pointer; color:#64748b; font-size:0.9em">Toelichting: de ponstoets</summary><i>V<sub>Ed</sub> is de grootste paalreactie per soort paal uit het lineaire model, en met de controle fysisch niet-lineair de grootste van beide. De omtrek ligt in de vloer van 'h/mm' mm; aan een rand en in een hoek loopt hij naar de vloerrand als dat korter is. De last binnen de omtrek is niet afgetrokken. Met ponswapening is de UC de grootste van de deeltoetsen, elk als nodig/aanwezig: A<sub>sw</sub> per omtrek bij de binnenpaal (en zo ook bij de rand- en hoekpaal), het aantal omtrekken (minstens twee), de afstand tussen de rails (hooguit 1,5·d op u<sub>1</sub> en 2·d op de buitenste omtrek), de minimumwapening per deuvel, een vloer van minstens 200 mm en v<sub>Ed</sub> hooguit 1,5·v<sub>Rd,c</sub>. Deuvels liggen naast de ponskop: is de kop zelf te dun, dan helpen ze niet. De bijleg telt mee in ρ<sub>l</sub> naar het deel van de breedte dat hij dekt; zijn lengte is daarop afgestemd (minstens tot l<sub>bd</sub> voorbij u<sub>1</sub>). Met stroken zonder ponskop is de omtrek in de vloerdikte gerekend: dat is veilig. Zonder verbrede paalkop is het steunvlak niet groter dan de paal. Een ponskop telt als belast vlak; steekt hij verder uit dan twee keer zijn verdikking, dan is ook de omtrek in de kop getoetst. Niet in deze toets: een moment uit de paal anders dan via β, en openingen bij de paal.</i></details><span class="alleen-scherm"></span>
 #else
 '<b style="color:#b91c1c">Nog niet gerekend.</b> De pons rekent met de paalreacties uit Open FEM Studio.
 #end if

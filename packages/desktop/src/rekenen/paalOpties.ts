@@ -160,12 +160,15 @@ export function paalOpties(argumenten: Record<string, unknown>, grond?: PaalGron
 
   for (const maat of maten.length ? maten : DEFAULT_SIZES[typeId] ?? []) {
     const gevraagd = lijst(argumenten.toeNaps);
-    const niveaus = (gevraagd.length ? gevraagd : niveausVoor(profiel, bodem, kop, maat, stap)).filter((z) => z < kop - 1).sort((a, b) => b - a);
+    // De grondopbouw van een berekening stopt vaak boven het zand: dan gelden de niveaus uit haar draagvermogentabel.
+    const uitTabel = (grond?.basis?.capacityTable?.toeNaps ?? []).filter((z) => z >= bodem + (4 * maat) / 1000 - 1e-9);
+    const niveaus = (gevraagd.length ? gevraagd : uitTabel.length ? uitTabel : niveausVoor(profiel, bodem, kop, maat, stap)).filter((z) => z < kop - 1).sort((a, b) => b - a);
     let hoogste = 0;
     for (const punt of niveaus) {
       const onderKleef = kleef ? Math.min(kop, Math.max(punt, kleefNap ?? onderkantNegatieveKleef(profiel, punt))) : kop;
       // Zonder negatieve kleef draagt de schacht pas vanaf het zand: slappe lagen tellen niet mee.
-      const bovenSchacht = kleef ? undefined : Math.min(kop, Math.max(punt, onderkantNegatieveKleef(profiel, punt)));
+      const eigenSchacht = grond?.basis?.posKleefTopNap;
+      const bovenSchacht = eigenSchacht === undefined && kleef ? undefined : Math.min(kop, Math.max(punt, eigenSchacht ?? onderkantNegatieveKleef(profiel, punt)));
       // Hout blijft onder de grondwaterstand: de las een halve meter eronder, minstens 1 m opzetter.
       const las = Math.min(water - 0.5, kop - 1);
       if (opzetter && las <= punt + 1) continue;
