@@ -47,7 +47,7 @@ function useVak(ref: RefObject<HTMLElement | null>) {
 }
 
 const gelijk = (a: readonly Plek[], b: readonly Plek[]) =>
-  a.length === b.length && a.every((p, i) => p.invoer === b[i].invoer && p.tekst === b[i].tekst && p.x === b[i].x && p.y === b[i].y);
+  a.length === b.length && a.every((p, i) => p.invoer === b[i].invoer && p.tekst === b[i].tekst && p.x === b[i].x && p.y === b[i].y && p.cel === b[i].cel);
 
 function DrieD({ html, opPlekken }: { html: string; opPlekken: (p: Plek[]) => void }) {
   const { t } = useTranslation("rekentaal");
@@ -96,13 +96,15 @@ function Aanzicht({ html, vak, velden, opPlekken }: {
     el.innerHTML = html;
     const kader = el.getBoundingClientRect();
     const plekken: Plek[] = [];
+    const tabel = el.querySelector<SVGSVGElement>("svg[data-tabel]");
+    const schaal = tabel?.getScreenCTM()?.a ?? 1;
     for (const tekst of el.querySelectorAll<SVGElement>("[data-invoer]")) {
       const invoer = tekst.getAttribute("data-invoer") ?? "";
       if (!velden.has(invoer)) continue;
       const r = tekst.getBoundingClientRect();
       // Buiten de tekening gezet: het blad toont deze maat nu niet.
       if (r.right < kader.left || r.left > kader.right || r.bottom < kader.top || r.top > kader.bottom) continue;
-      plekken.push({ invoer, tekst: tekst.textContent ?? "", x: Math.round(r.left + r.width / 2 - kader.left), y: Math.round(r.top + r.height / 2 - kader.top) });
+      plekken.push({ invoer, tekst: tekst.textContent ?? "", x: Math.round(r.left + r.width / 2 - kader.left), y: Math.round(r.top + r.height / 2 - kader.top), ...(tabel && { cel: parseFloat(getComputedStyle(tekst).fontSize) * schaal }) });
       // Op deze plek komt het veld; de tekst van het blad blijft staan voor papier.
       tekst.style.visibility = "hidden";
     }
@@ -157,7 +159,7 @@ export default function BladBeeld({ bladId, source, html, velden, lees, zet }: B
             </button>
           ))}
         </div>
-        <span className="ip-legenda-tekst">{t("vloerOpPalen.klik")}</span>
+        <span className="ip-legenda-tekst">{t("bladBeeld.klik")}</span>
       </div>
       <div ref={vakRef} className="ip-blad-vak">
         {tekening.soort === "3d"
@@ -185,7 +187,7 @@ export default function BladBeeld({ bladId, source, html, velden, lees, zet }: B
             <Dim
               key={`${p.invoer}-${i}`} ctx={bron ? { ...ctx, set: (_, w) => zetWaarde(bron.blad.id, bron.naam, String(w)) } : ctx} id={`${p.invoer}-${i}`} name={p.invoer}
               title={bron ? t("bladBeeld.ookIn", { blad: bron.blad.naam }) : undefined} value={waarde} x={p.x} y={p.y}
-              label={<Naam naam={p.invoer} />} dec={decimalenVan(ruw)} step={STAP[eenheid] ?? 0.1} eenheid={eenheid || undefined} metEenheid
+              label={p.cel ? undefined : <Naam naam={p.invoer} />} cel={p.cel ? { tekst: p.tekst, grootte: p.cel } : undefined} dec={decimalenVan(ruw)} step={STAP[eenheid] ?? 0.1} eenheid={eenheid || undefined} metEenheid
             />
           );
         })}

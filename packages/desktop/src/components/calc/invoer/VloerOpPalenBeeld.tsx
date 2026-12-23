@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Defs, Dim, HDim, VDim, useBeeldEenheden, type DesignerCtx } from "../designerKit";
 import type { BeeldProps } from "./InvoerPaneel";
+import { StavenKiezer, WapeningOpschrift, WapeningStaven } from "./WapeningInTekening";
 import { standaardInvoer } from "./velden";
 import {
   beeldIndeling,
@@ -77,7 +78,7 @@ function PlattegrondTekening({ p, m, ctx }: { p: Plattegrond; m: VloerModel; ctx
   );
 }
 
-function DoorsnedeTekening({ d, ctx }: { d: Doorsnede; ctx: DesignerCtx }) {
+function DoorsnedeTekening({ d, m, ctx, laag, zetLaag }: { d: Doorsnede; m: VloerModel; ctx: DesignerCtx; laag: string | null; zetLaag: (id: string | null) => void }) {
   const punten = (lijst: { x: number; y: number }[]) => lijst.map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(" ");
   const [links, rechts] = d.breuk;
   const top = d.beton[0].y;
@@ -107,9 +108,12 @@ function DoorsnedeTekening({ d, ctx }: { d: Doorsnede; ctx: DesignerCtx }) {
         <polyline className="ip-betonlijn" points={punten(d.beton.slice(2))} />
         <path className="ip-breuk" d={zigzag(links, top, d.beton[d.beton.length - 1].y)} />
         <path className="ip-breuk" d={zigzag(rechts, top, d.beton[2].y)} />
+        <WapeningStaven lagen={d.wapening} deuvels={d.deuvels} open={laag} />
         <Maatlijnen k="vd" lijnen={d.lijnen} />
+        {m.uitBerekening && <text className="ip-vaste-maat" x={d.paal.x + d.paal.b / 2} y={paalOnder + 26} textAnchor="middle">{m.vierkant ? "□" : "Ø"} {Math.round(m.dKop)}</text>}
       </svg>
       <Maten ctx={ctx} maten={d.maten} />
+      {d.wapening.map((l) => <WapeningOpschrift key={l.id} laag={l} open={laag === l.id} zetOpen={zetLaag} />)}
     </div>
   );
 }
@@ -120,10 +124,12 @@ function eenheidVan(maten: Maat[], ctx: DesignerCtx): string {
   return eenheden.length === 1 && ctx.eenheden.doel(eenheden[0]) === null ? ` (${eenheden[0]})` : "";
 }
 
-export default function VloerOpPalenBeeld({ source, lees, zet }: BeeldProps) {
+export default function VloerOpPalenBeeld({ source, lees, zet, getallen }: BeeldProps) {
   const { t } = useTranslation("beelden");
   const eenheden = useBeeldEenheden();
   const [editing, setEditing] = useState<string | null>(null);
+  // De wapeningslaag waarvan de keuze openstaat.
+  const [laag, zetLaag] = useState<string | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 480, h: 230 });
   useEffect(() => {
@@ -139,7 +145,7 @@ export default function VloerOpPalenBeeld({ source, lees, zet }: BeeldProps) {
 
   const standaard = useMemo(() => standaardInvoer(source), [source]);
   const invoer = vloerInvoer(standaard, lees);
-  const model = vloerModel(invoer);
+  const model = vloerModel(invoer, getallen?.b_p || getallen?.d_pl);
   // Halverwege het typen van een maat (een nul, een minteken) is er even geen model: dan
   // blijft de laatste tekening staan, gedimd en met de reden erbij.
   const laatste = useRef<{ model: VloerModel; invoer: VloerInvoer } | null>(null);
@@ -167,15 +173,17 @@ export default function VloerOpPalenBeeld({ source, lees, zet }: BeeldProps) {
     naast = indeling.naast;
     const p = tekenPlattegrond(toon.model, toon.invoer, indeling.plattegrond.b, indeling.plattegrond.h);
     const d = tekenDoorsnede(toon.model, toon.invoer, indeling.doorsnede.b, indeling.doorsnede.h);
+    const gekozen = d.wapening.find((l) => l.id === laag);
     tekeningen = (
       <>
         <figure className="ip-figuur">
           <figcaption className="ip-bijschrift">{t("vloerOpPalen.plattegrond")}<span>{eenheidVan(p.maten, ctx)}</span></figcaption>
           <PlattegrondTekening p={p} m={toon.model} ctx={ctx} />
+          {gekozen && <StavenKiezer laag={gekozen} zet={zet} sluit={() => zetLaag(null)} />}
         </figure>
         <figure className="ip-figuur">
           <figcaption className="ip-bijschrift">{t("vloerOpPalen.doorsnede")}<span>{eenheidVan(d.maten, ctx)}</span></figcaption>
-          <DoorsnedeTekening d={d} ctx={ctx} />
+          <DoorsnedeTekening d={d} m={toon.model} ctx={ctx} laag={laag} zetLaag={zetLaag} />
         </figure>
       </>
     );

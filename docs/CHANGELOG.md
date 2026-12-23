@@ -7,6 +7,10 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Huisstijl overal: een gekozen huisstijl geldt nu ook voor het constructierapport, een project met een eigen voorblad, losse rekenbladen, tekenbladen en de export naar Word en ODT. Omslag, briefpapier, letters, kleuren, tabelkoppen en logo komen uit hetzelfde pakket.
+- De huisstijl kies je in het afdrukvoorbeeld, en onderaan in de statusbalk staat welke geldt. Een klik daarop opent de instellingen, waar je een map met een huisstijl toevoegt.
+- In een rapport van losse bladen is elk rekenblad een hoofdstuk en staan de paragrafen eronder, ook in de inhoudsopgave. Eén rekenblad drukt af zonder omslag, op het papier van het bureau.
+- Afdruk: een toelichting die naar de volgende regel loopt, begint niet meer met een komma, en een formule over twee regels raakt de breuk erboven niet meer.
 - Bladen in lagen: een rekenblad kan onder een ander blad hangen. Het project toont de lagen als boom, die je per groep in- en uitklapt, met bij elke groep de hoogste UC van alles eronder. Het bovenste blad toont zijn onderdelen in een tabel met hun UC, op het scherm en op papier. Verplaatsen, dupliceren en verwijderen neemt de hele groep mee.
 - Componenten: een module kan uit meer bladen bestaan die al aan elkaar gekoppeld zijn. Je voegt hem in één keer toe; een maat op het bovenste blad werkt door tot de toets van elk onderdeel.
 - Een maat die van een ander blad komt, typ je ook in de tekening: de waarde gaat naar het blad waar hij vandaan komt, en alle bladen die hem gebruiken rekenen mee.
@@ -32,9 +36,24 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 - Optimalisatie: gelaagd zoeken. Eerst de maten die een nieuw rekenmodel vragen (vloerdikte, paalafstand, ponskop, paaltype), daarbinnen de lichtste wapening. Wat al zeker duurder is dan de beste, rekent niet door.
 - Optimalisatie: ontwerpvariabelen koppelen, zoals de paalafstand in y aan die in x, en de ontwerpen naast elkaar, zoals het beste ontwerp per paaltype.
 - Optimalisatie: eenheden bij elk getal, variabelen per onderdeel gegroepeerd en toetsen in gewone woorden.
-- Het venster Funderingsadvies toont ook de paalkern in de app en het funderingsadvies als bron.
+- De tab Funderingsadvies toont ook de paalkern in de app en het funderingsadvies als bron.
+- Bedrijfsvloer op palen: de paalprijs is opnieuw opgebouwd, per type en maat, geleverd en aangebracht, uit het CROW Handboek Funderingen met de prijsindex van het CBS. De schroefpunt, het doormeten en de aan- en afvoer van de stelling tellen nu mee. Heb je een offerte, dan schaal je de prijs met een percentage.
+- Bedrijfsvloer op palen: de CO₂-uitstoot van beton, wapening en palen per m² vloer, met invulbare waarden. Prefab en houten palen rekenen met de waarden uit de Nationale Milieudatabase. Alleen de productie van het materiaal; geen MPG-berekening.
+- Optimalisatie: *Optimaliseren* zoekt elk paaltype apart, een HSP-paal en een houten paal op een kleiner raster. Van de HSP-paal doen de drie buismaten mee. Een grafiek toont per paaltype hoe het zoeken naar de beste toe loopt, een tweede waaruit de kosten en de CO₂-uitstoot bestaan.
+- Bedrijfsvloer op palen: kies het doel van Optimaliseren met een klik: laagste kosten, minste beton, minste wapening of minste CO₂. Bij evenveel beton of wapening wint het goedkoopste ontwerp. Het blad toont het beton en de wapening per m² vloer, met die van de ponskop.
+- Optimalisatie: de wapening kies je uit standaarddiameters (Ø8 tot en met Ø20) en vaste afstanden (75 tot 250 mm), als knoppen op schaal. Klik een maat aan of sleep over een reeks. Eronder staan de lichtste en de zwaarste wapening die meedoen, met de mm² per meter.
+- Optimalisatie: drie paaltypen zoeken tegelijk, als de computer daar genoeg kernen voor heeft.
+- Vormgeving: één lettertype in het hele scherm, iets grotere letters, donkerder tekst en duidelijker randen om invoervelden. De optimalisatie heeft een rustiger indeling, met de uitslag bovenaan.
 - Projectpaneel: een icoon per soort onderdeel, zoals een balklaag, een paal of een ponstoets.
 - De tekening van een blad toont een gekoppelde maat met de waarde waarmee het blad rekent, ook in de afdruk. Een maat die je in de tekening wijzigt, gaat naar het blad waar hij is ingevuld.
+- Complete rapporten: bij *Rapport toevoegen* staat een groep met hele rapporten, zoals de bedrijfsvloer op palen. Je krijgt in één keer het rapport met titel, projectomschrijving, uitvoering en belastingklassen ingevuld, en alle rekenbladen met hun toetsen. Een modulebestand (`.ocsmodule`) kan zo'n rapport meebrengen.
+- Bedrijfsvloer op palen: de module zet de ponstoetsen van de binnen-, rand- en hoekpaal en de paaltoets meteen als eigen bladen onder de vloer, gekoppeld aan de vloer.
+- Bedrijfsvloer op palen: de invoer is verdeeld over vier tabs, *Vloer*, *Belasting*, *Funderingsadvies* en *Overig*. De wapening staat op schaal in de doorsnede; klik erop om de diameter en de afstand te kiezen.
+- Bedrijfsvloer op palen: het funderingsadvies is één koppeling op een eigen tab. De keuzes om zonder advies te rekenen staan ingeklapt.
+- In de uitwerking staan invoervelden als gewone regels, zonder gekleurd vlak.
+- Vensters van een blad: *Code*, *Visueel* en *Uitwerking* zet je met een knop elk aan of uit, ook alle drie naast elkaar of één alleen. De app onthoudt je keuze. De knoppen en tabs hebben een icoon.
+- Optimalisatie: vier zoekmethoden erbij: *Convex optimaliseren*, *Simulated annealing*, *Gradient descent* en *Exacte controle*. Onder elk zoekblok staat wat het doet.
+- API: `view_set` kent ook één venster alleen (`code`, `visual`, `output`) en alle drie (`code-visual-output`).
 
 ## v2026.52.0 — 2026-12-21
 

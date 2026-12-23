@@ -493,7 +493,12 @@ export async function draaiProef({ browser, bundel, startbestand, meld, log = co
     b?.proc.kill();
     await server.sluit();
     await wacht(300);
-    rmSync(profiel, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    // Chrome houdt zijn profielmap op Windows soms nog even vast. Dat zegt niets over de proef zelf.
+    try {
+      rmSync(profiel, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+    } catch (e) {
+      console.log(`  (de tijdelijke map ${profiel} is niet opgeruimd: ${e.code})`);
+    }
   }
 }
 

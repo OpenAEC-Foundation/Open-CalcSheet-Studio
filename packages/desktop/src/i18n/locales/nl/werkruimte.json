@@ -39,9 +39,8 @@
     "codeUitleg": "De rekentekst achter dit document"
   },
   "weergave": {
-    "codeVisueel": "Code + Visueel",
-    "codeUitwerking": "Code + Uitwerking",
-    "visueelUitwerking": "Visueel + Uitwerking"
+    "vensters": "Vensters",
+    "vensterUitleg": "Zet een venster aan of uit. Eén blijft altijd open."
   },
   "leeg": {
     "titel": "Waar wil je mee beginnen?",
@@ -1866,6 +1865,28 @@
     "van": "van",
     "tot": "tot",
     "stap": "stap",
+    "doelsoort": {
+      "kosten": "Kosten",
+      "beton": "Beton",
+      "wapening": "Wapening",
+      "co2": "CO₂-uitstoot"
+    },
+    "minste": {
+      "kosten": "Laagste kosten",
+      "beton": "Minste beton",
+      "wapening": "Minste wapening",
+      "co2": "Minste CO₂"
+    },
+    "minsteUitleg": {
+      "kosten": "Zoekt het goedkoopste ontwerp: vloer, wapening, palen en ponskop samen.",
+      "beton": "Zoekt het ontwerp met het minste beton in vloer en ponskop samen; de palen tellen niet mee. Zijn er meer met evenveel beton, dan wint de goedkoopste.",
+      "wapening": "Zoekt het ontwerp met de minste kilo’s staal in vloer en ponskop. De vloer wordt dan vanzelf dikker. Bij gelijke wapening wint de goedkoopste.",
+      "co2": "Zoekt de laagste uitstoot van beton, wapening en palen samen, alleen de productie van het materiaal."
+    },
+    "staafdiameter": "Diameter (mm)",
+    "staafafstand": "Hart op hart (mm)",
+    "lichtste": "lichtste",
+    "zwaarste": "zwaarste",
     "variabeleToevoegen": "Variabele toevoegen",
     "voorwaarden": "Randvoorwaarden",
     "actief": "{{actief}} van {{totaal}} actief",
@@ -1881,11 +1902,26 @@
     "auto": "auto",
     "automatischUitleg": "Kiest zelf: alles doorrekenen als de zoekruimte klein is, in twee lagen als de wapening apart te zoeken is, en anders verkennen, genetisch zoeken en verfijnen.",
     "blok": {
-      "rooster": "Alles doorrekenen",
+      "rooster": "Alles doorrekenen (brute force)",
       "verkennen": "Verkennen",
       "genetisch": "Genetisch algoritme",
-      "patroon": "Patroonzoeken",
-      "gelaagd": "In twee lagen"
+      "patroon": "Patroonzoeken (pattern search)",
+      "gelaagd": "In twee lagen",
+      "convex": "Convex optimaliseren",
+      "afkoelen": "Simulated annealing",
+      "gradient": "Gradient descent",
+      "exact": "Exacte controle"
+    },
+    "blokUitleg": {
+      "rooster": "Rekent elke combinatie door. Het optimum is dan bewezen.",
+      "verkennen": "Rekent willekeurige combinaties, verspreid over het bereik.",
+      "genetisch": "Combineert de beste ontwerpen tot nieuwe, generatie na generatie.",
+      "patroon": "Stapt vanaf het beste ontwerp op en neer, met steeds kleinere stappen.",
+      "gelaagd": "Zoekt eerst de hoofdmaten, en bij elk daarvan de lichtste wapening.",
+      "convex": "Benadert doel en toetsen met een machtsfunctie, bepaalt het optimum op de grens van wat voldoet en rekent de waarden eromheen na. Keuzelijsten loopt hij apart na.",
+      "afkoelen": "Neemt in het begin ook slechtere stappen, later bijna niet meer. Zo blijft het zoeken niet hangen.",
+      "gradient": "Meet per variabele hoe het doel verandert en stapt in de richting van de sterkste daling.",
+      "exact": "Rekent alle combinaties rond het beste ontwerp door, één stap lager en hoger per variabele."
     },
     "blokToevoegen": "Zoekblok toevoegen",
     "strategieToevoegen": "Strategie toevoegen",
@@ -1934,7 +1970,9 @@
     "afgerond": "Afgerond",
     "blokMelding": {
       "teGroot": "zoekruimte te groot om alles door te rekenen",
-      "afgebroken": "afgebroken"
+      "afgebroken": "afgebroken",
+      "omgevingBewezen": "geen betere combinatie in de directe omgeving",
+      "omgevingNietAf": "omgeving niet helemaal doorgerekend, verhoog max."
     },
     "verloopSamenvatting": "{{berekeningen}} keer doorgerekend en {{afgevallen}} keer afgevallen vóór het rekenmodel, van {{ruimte}} combinaties. Een combinatie rekent maar één keer.",
     "niets": "niets geldig",
@@ -1962,7 +2000,7 @@
     "naastElkaar": "Ontwerpen naast elkaar",
     "naastElkaarUitleg": "Van elke keuze het beste ontwerp dat gevonden is. Klik op een rij om het ontwerp boven te bekijken.",
     "zoekPer": "Elke keuze apart zoeken",
-    "zoekPerUitleg": "Zoekt voor elke keuze apart verder, zodat elke keuze een eigen beste ontwerp krijgt. Dat duurt langer.",
+    "zoekPerUitleg": "Zoekt voor elke keuze verder vanaf wat er al gevonden is. Dat duurt even.",
     "nietBekeken": "niet bekeken",
     "groep": {
       "vloerdikte": "Vloerdikte",
@@ -1975,11 +2013,15 @@
       "overig": "Overig"
     },
     "afgeleid": {
+      "kosten": "Kosten",
+      "beton": "Beton",
+      "wapening": "Wapening",
       "paalmaat": "Paalmaat",
       "puntniveau": "Puntniveau",
       "paallengte": "Paallengte",
       "paalbelasting": "Paalbelasting",
-      "draagvermogen": "Draagvermogen"
+      "draagvermogen": "Draagvermogen",
+      "co2": "CO₂-uitstoot"
     },
     "zoek": {
       "tijd": "Tijd",
@@ -1990,7 +2032,7 @@
       "voldoen": "voldoen",
       "besteTotNu": "beste tot nu toe",
       "sindsStart": "sinds de eerste die voldeed",
-      "duurder": "duurder dan de beste",
+      "duurder": "slechter dan de beste",
       "zeker": "zeker te zwaar belast",
       "voldoetNiet": "voldoet niet",
       "rekenfout": "rekent niet door",
@@ -2053,6 +2095,33 @@
         "UC_zf": "Wapening niet-lineair",
         "UC_Amin": "Minimumwapening krimp",
         "UC_krimp": "Scheurwijdte door krimp"
+      }
+    },
+    "perDeel": "Per keuze gezocht",
+    "verloopPer": "Hoe elk ontwerp naar zijn beste zoekt",
+    "bovenBeste": "% boven eigen beste",
+    "bekekenAs": "bekeken combinaties",
+    "naCombinaties_one": "Na 1 combinatie",
+    "naCombinaties_other": "Na {{count}} combinaties",
+    "verloopPerUitleg": "Elke lijn is het beste ontwerp dat tot dan toe gevonden is. Loopt een lijn lang vlak, dan vond het zoeken niets beters meer. Dat is een sterke aanwijzing voor het optimum, geen bewijs.",
+    "fijnerUitleg": "Voor {{keuzes}} zoekt hij een kleiner raster: {{van}} tot {{tot}} {{eenheid}}, stap {{stap}}.",
+    "opbouw": {
+      "titel": "Waaruit het bedrag bestaat",
+      "soort": {
+        "kosten": "Kosten",
+        "co2": "CO₂"
+      },
+      "tabel": "Als tabel",
+      "balken": "Als balken",
+      "samen": "Samen",
+      "paal": "Palen",
+      "stelling": "Stelling",
+      "ponskop": "Ponskop",
+      "wapening": "Wapening",
+      "beton": "Beton",
+      "uitleg": {
+        "kosten": "Directe kosten per m² vloer, zonder btw. De prijzen komen uit het kostenrecept van het blad; daar staat ook de bron.",
+        "co2": "Alleen de productie van het materiaal (A1 tot en met A3), in kg CO₂-equivalent per m² vloer. Geen MPG-berekening."
       }
     }
   },

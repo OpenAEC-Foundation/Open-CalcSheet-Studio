@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { score, type Dimensie, type Fase, type OptModel, type OptPunt, type OptStand, type OptStap, type OptUitkomst } from "../../../../rekenen/optimalisatie";
 import { asVerdeling, getalTekst } from "../grafiek";
 import { oorzaakVan, telStand } from "./zoekTelling";
+import Teken from "./Teken";
 
 interface Props {
   model: OptModel;
@@ -101,7 +102,7 @@ export default function Zoekbeeld(p: Props) {
           <small role="status" aria-live="polite">{bezig && p.naam ? <><b>{p.naam}</b>: </> : null}{tekstNu}</small>
         </h3>
         {(p.sinds !== null || p.duur !== null) && <span className="opt-stil-tekst">{t("optimalisatie.zoek.tijd")} <b>{p.sinds !== null ? <Klok sinds={p.sinds} /> : tijd(p.duur!)}</b></span>}
-        {bezig && <button className="oa-button opt-knop" onClick={p.onAfbreken}>■ {t("optimalisatie.afbreken")}</button>}
+        {bezig && <button className="oa-button opt-knop" onClick={p.onAfbreken}><Teken naam="stop" /> {t("optimalisatie.afbreken")}</button>}
       </div>
 
       {/* Het schema: van mogelijk naar beste, met wat er onderweg afvalt. */}
@@ -127,7 +128,7 @@ export default function Zoekbeeld(p: Props) {
         <li className={`beste${beste !== undefined ? " er" : ""}`}>
           <b>{beste !== undefined && doel ? p.metEenheid(doel.uitkomst, punten[beste].getallen[doel.uitkomst]) : "–"}</b>
           <span>{t("optimalisatie.zoek.besteTotNu")}</span>
-          {tel.winst > 0.0005 && <em className="winst">{doel?.richting === "max" ? "▲" : "▼"} {getalTekst(tel.winst * 100, taal, 1)} % {t("optimalisatie.zoek.sindsStart")}</em>}
+          {tel.winst > 0.0005 && <em className="winst">{doel?.richting === "max" ? "+" : "−"} {getalTekst(tel.winst * 100, taal, 1)} % {t("optimalisatie.zoek.sindsStart")}</em>}
         </li>
       </ol>
 
@@ -145,7 +146,7 @@ export default function Zoekbeeld(p: Props) {
         })}
         {dims.some((d) => d.binnen) && (
           <li className={`opt-lus${fase === "binnen" && !klaarFase ? " actief" : ""}`} title={t("optimalisatie.zoek.uitleg.binnen")}>
-            <span>↻ {t("optimalisatie.zoek.fase.binnen")}</span>
+            <span><Teken naam="lus" /> {t("optimalisatie.zoek.fase.binnen")}</span>
             {!!tel.perFase.binnen && <small>{aantal(tel.perFase.binnen)}</small>}
           </li>
         )}
@@ -161,7 +162,7 @@ export default function Zoekbeeld(p: Props) {
       {stappen.length > 1 && (
         <div className="opt-speelbalk">
           <button className="oa-icon-button oa-icon-button--small opt-icoonknop" disabled={bezig} title={t(speelt ? "optimalisatie.zoek.pauze" : "optimalisatie.zoek.afspelen")}
-            onClick={() => { if (!speelt && tot === null) setTot(0); setSpeelt(!speelt); }}>{speelt ? "❚❚" : "▶"}</button>
+            onClick={() => { if (!speelt && tot === null) setTot(0); setSpeelt(!speelt); }}><Teken naam={speelt ? "pauze" : "start"} /></button>
           <input type="range" min={1} max={stappen.length} value={Math.max(1, n)} aria-label={t("optimalisatie.zoek.stap")}
             onChange={(e) => { setSpeelt(false); const v = Number(e.target.value); setTot(v >= stappen.length ? null : v); }} />
           <span>{t("optimalisatie.zoek.stapVan", { nr: aantal(n), totaal: aantal(stappen.length) })}</span>
@@ -208,7 +209,7 @@ function Kaart({ model, dims, punten, stappen, n, nu, beste, bezig, kies, label,
   if (!X || !Y) return <p className="opt-uitleg">{t("optimalisatie.ruimteTweeNodig")}</p>;
 
   const langsteY = Math.max(...Y.waarden.map((w) => kort(waardeTekst(Y.veld, w)).length));
-  const W = 440, H = 290, L = Math.max(46, 24 + langsteY * 5.4), B = 40, T = 8, R = 8;
+  const W = 440, H = 290, L = Math.max(48, 30 + langsteY * 6.1), B = 40, T = 8, R = 8;
   const cw = (W - L - R) / X.waarden.length;
   const ch = (H - B - T) / Y.waarden.length;
   const mx = (k: number) => L + (k + 0.5) * cw;
@@ -250,8 +251,8 @@ function Kaart({ model, dims, punten, stappen, n, nu, beste, bezig, kies, label,
     <div className="opt-zoek-deel">
       <div className="opt-zoek-kop">
         <h4>{t("optimalisatie.zoek.kaart")}</h4>
-        {kiezer(vx, (v) => setAs([v, v === vy ? vx : vy]), "→")}
-        {kiezer(vy, (v) => setAs([v === vx ? vy : vx, v]), "↑")}
+        {kiezer(vx, (v) => setAs([v, v === vy ? vx : vy]), "x")}
+        {kiezer(vy, (v) => setAs([v === vx ? vy : vx, v]), "y")}
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="opt-svg" role="img" aria-label={`${t("optimalisatie.zoek.kaart")}: ${titel(X)}, ${titel(Y)}`}>
         <defs>
@@ -289,7 +290,7 @@ function Kaart({ model, dims, punten, stappen, n, nu, beste, bezig, kies, label,
         {ss.length > 0 && <span className="opt-kleurbalk">{metEenheid(doel?.uitkomst ?? "", doel?.richting === "max" ? -lo : lo)}<i />{metEenheid(doel?.uitkomst ?? "", doel?.richting === "max" ? -hi : hi)}</span>}
         <span><i className="opt-stip hier" /> {t("optimalisatie.zoek.hier")}</span>
         <span><i className="opt-stip topcel" /> {t("optimalisatie.zoek.beste")}</span>
-        <span>× {t("optimalisatie.voldoetNiet")}</span>
+        <span className="opt-legenda-fout"><Teken naam="fout" /> {t("optimalisatie.voldoetNiet")}</span>
         <span><i className="opt-stip arcering" /> {t("optimalisatie.zoek.duurder")}</span>
       </div>
     </div>
@@ -377,8 +378,8 @@ function Convergentie({ model, punten, stappen, n, kies, metEenheid, waardeTekst
           <>
             <span><i className="opt-stip lijn" /> {t("optimalisatie.zoek.besteTotNu")}</span>
             <span><i className="opt-stip poging" /> {t("optimalisatie.zoek.poging")}</span>
-            <span>× {t("optimalisatie.voldoetNiet")}</span>
-            <span>❘ {t("optimalisatie.zoek.afgevallen")}</span>
+            <span className="opt-legenda-fout"><Teken naam="fout" /> {t("optimalisatie.voldoetNiet")}</span>
+            <span><i className="opt-streepje" /> {t("optimalisatie.zoek.afgevallen")}</span>
           </>
         )}
       </div>
@@ -474,7 +475,7 @@ function Logboek({ model, punten, stappen, n, gekozen, kies, label, waardeTekst,
         </td>
         <td>{p.geldig ? metEenheid(doel?.uitkomst ?? "", p.getallen[doel?.uitkomst ?? ""]) : "–"}</td>
         <td className={p.geldig ? "goed" : p.reden === "duurder" || p.reden === "zeker" ? "stil" : "fout"}>
-          {beter ? `★ ${t("optimalisatie.zoek.nieuweBeste")}` : p.geldig ? t("optimalisatie.voldoet") : redenTekst(p, model, t, toon, i18n.language)}
+          {beter ? t("optimalisatie.zoek.nieuweBeste") : p.geldig ? t("optimalisatie.voldoet") : redenTekst(p, model, t, toon, i18n.language)}
         </td>
       </tr>,
     );

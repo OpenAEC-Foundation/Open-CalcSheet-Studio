@@ -155,6 +155,65 @@ console.log("\nRandvoorwaarden");
   meld(zonder.beste === undefined && zonder.punten.every((p) => !p.geldig && p.reden !== null), "een randvoorwaarde zonder getal: nooit geldig");
 }
 
+console.log("\nConvex, simulated annealing, gradient descent en exacte controle");
+{
+  const { lineair } = await import("../packages/desktop/src/rekenen/zoekmethoden.ts");
+  // max 3x + 2y met x + y <= 4, x + 3y <= 6, x <= 3: x = 3, y = 1.
+  const lp = lineair([-3, -2], [[1, 1], [1, 3]], [4, 6], [3, 10]);
+  meld(dichtbij(lp[0], 3, 1e-9) && dichtbij(lp[1], 1, 1e-9), "het lineaire programma vindt het hoekpunt", json(lp));
+  // min x + y met x + 2y >= 4 (x = 0 voldoet niet): y = 2.
+  const lp2 = lineair([1, 1], [[-1, -2]], [-4], [10, 10]);
+  meld(dichtbij(lp2[0], 0, 1e-9) && dichtbij(lp2[1], 2, 1e-9), "ook als het beginpunt niet voldoet", json(lp2));
+  meld(dichtbij(lineair([1], [[-1]], [-4], [3])[0], 3, 1e-9), "kan het niet, dan zo dicht mogelijk bij de grens");
+
+  const tekst = `${BASIS}\nstrategie "C"\n  convex max 80\nstrategie "S"\n  afkoelen max 150 zaad 2\nstrategie "G"\n  gradient max 80\nstrategie "E"\n  convex max 80\n  exact max 300`;
+  const { model, fouten: f } = leesModel(tekst);
+  meld(f.length === 0 && json(leesModel(modelTekst(model)).model) === json(model) && json(leesModel(modelTekst(model, "en")).model) === json(model), "de blokken gaan heen en terug door de tekst, ook in het Engels", json(f));
+  meld(/^  anneal max 150 seed 2$/m.test(modelTekst(model, "en")), "simulated annealing heet anneal in de Engelse tekst");
+  for (const [naam, h, s] of [["dun, te hoge UC", "200", "5.4"], ["dik, dicht op elkaar", "450", "2.4"], ["midden", "300", "3.6"]]) {
+    telOpnieuw();
+    const u = await optimaliseer(model, velden, beoordeel, { start: { h, s, beton: "1" } });
+    const k = u.strategieen.map((x) => u.punten[x.beste]?.getallen.K);
+    meld(dichtbij(k[0], 82.24, 0.83), `${naam}: convex binnen 1 % van het optimum (${u.strategieen[0].blokken[0].nieuw} berekeningen)`, json(k));
+    meld(dichtbij(k[1], 82.24, 4.2), `${naam}: simulated annealing binnen 5 %`, json(k));
+    const begin = u.punten[u.strategieen[2].bezocht[0]];
+    meld(k[2] !== undefined && (!begin.geldig || k[2] < begin.getallen.K), `${naam}: gradient descent komt op een beter ontwerp dat voldoet`, json([begin.getallen.K, k[2]]));
+    meld(u.strategieen.every((x) => x.beste === undefined || (u.punten[x.beste].geldig && u.punten[x.beste].uc <= 1)), `${naam}: elk gekozen ontwerp voldoet`);
+    meld(u.strategieen[0].blokken[0].evaluaties <= 80 && u.strategieen[1].blokken[0].evaluaties <= 150 && u.strategieen[2].blokken[0].evaluaties <= 80 && dubbel === 0, `${naam}: binnen het aantal, en geen combinatie dubbel`, json(u.strategieen.map((x) => x.blokken.map((b) => b.evaluaties))));
+    const e = u.strategieen[3];
+    const best = u.punten[e.beste];
+    const D = dimensies(model, velden);
+    const op = (p) => D.map((d) => d.waarden.indexOf(p.waarden[d.veld]));
+    const rond = u.punten.filter((p) => op(p).every((x, i) => Math.abs(x - op(best)[i]) <= 1 || D[i].veld === "beton"));
+    meld(e.blokken[1].melding === "omgevingBewezen" && rond.every((p) => !p.geldig || p.getallen.K >= best.getallen.K - 1e-9) && !e.bewezen, `${naam}: de exacte controle rekent de omgeving na en claimt geen bewijs voor alles`, json([e.blokken, rond.length]));
+  }
+  // Een profiel uit een lijst: het beginprofiel voldoet bij geen enkele afstand.
+  const W = [100, 420, 160, 300, 220];
+  const balk = async (w) => {
+    const uc = (Number(w.a) * 0.9) / W[Number(w.profiel) - 1];
+    return { resultaat: { uc, voldoet: uc <= 1 }, getallen: { K: (4000 + 25 * W[Number(w.profiel) - 1]) / Number(w.a), UC: uc } };
+  };
+  const vb = [getalVeld("a"), { naam: "profiel", soort: "keuze", beginwaarde: "1", eenheid: "", keuzes: W.map((_, i) => ({ text: `P${i}`, value: String(i + 1) })) }];
+  const pb = 'doel min K\nvariabele a van 300 tot 600 stap 50\nvariabele profiel keuzes 1 | 2 | 3 | 4 | 5\ngrens 1';
+  const ub = await optimaliseer(leesModel(`${pb}\nstrategie "C"\n  convex max 80\nstrategie "R"\n  rooster`).model, vb, balk, { start: { a: "600", profiel: "1" } });
+  const kb = ub.strategieen.map((x) => ub.punten[x.beste]?.getallen.K);
+  meld(ub.punten[ub.strategieen[0].beste]?.geldig && kb[0] <= kb[1] * 1.05, "convex kiest ook een ander profiel als dat nodig is", json(kb));
+  const kort = await optimaliseer(leesModel(`${BASIS}\nstrategie "E"\n  exact max 5`).model, velden, beoordeel, {});
+  meld(kort.strategieen[0].blokken[0].melding === "omgevingNietAf", "te weinig berekeningen: dat staat erbij");
+  const serie = await optimaliseer(model, velden, beoordeel, { start: { h: "300", s: "3.6", beton: "1" } });
+  const naast = await optimaliseer(model, velden, beoordeel, { start: { h: "300", s: "3.6", beton: "1" }, tegelijk: 4 });
+  meld(json(serie.strategieen.map((x) => [x.bezocht, x.beste])) === json(naast.strategieen.map((x) => [x.bezocht, x.beste])), "vier tegelijk geeft dezelfde zoektocht");
+}
+
+console.log("\nDe vensters van een blad");
+{
+  const { wisselVenster, vensterModus } = await import("../packages/desktop/src/components/calc/vensters.ts");
+  meld(wisselVenster("vu", "c", true) === "cvu" && wisselVenster("cvu", "v", true) === "cu" && wisselVenster("cu", "c", true) === "u", "een klik zet een venster aan of uit");
+  meld(wisselVenster("u", "u", true) === "u", "het laatste venster blijft open");
+  meld(wisselVenster("vu", "u", false) === "vu" && wisselVenster("vu", "c", false) === "cvu", "vanuit een voorbeeld komt een venster terug, en gaat er geen dicht");
+  meld(vensterModus("vu", false) === "cu" && vensterModus("u", false) === "u" && vensterModus("cvu", true) === "cvu", "een blad zonder beeld toont code en uitwerking");
+}
+
 console.log("\nAutomatisch, genetisch en patroonzoeken");
 {
   telOpnieuw();
@@ -200,7 +259,7 @@ console.log("\nHet eerste model van een module");
   meld(beginVelden("balklaag", ["hoh"]).join() === "hoh", "wat al in de tabel varieert, gaat voor");
   meld(beginVelden("leeg", []).length === 0 && beginVelden(undefined, []).length === 0, "een eigen blad begint zonder");
   const vop = beginVelden("vloer-op-palen", []);
-  meld(vop.slice(0, 5).map((v) => v.veld).join() === "h,L_x,L_y,paaltype,ponskop" && vop.find((v) => v.veld === "L_y").gelijk === "L_x", "de bedrijfsvloer op palen: dikte, raster (y gekoppeld aan x), paaltype en ponskop", json(vop));
+  meld(vop.slice(0, 6).map((v) => v.veld).join() === "h,L_x,L_y,paaltype,paal_h,ponskop" && vop.find((v) => v.veld === "L_y").gelijk === "L_x", "de bedrijfsvloer op palen: dikte, raster (y gekoppeld aan x), paaltype, maat van de HSP-paal en ponskop", json(vop));
   meld(vop.find((v) => v.veld === "betonklasse").keuzes.join() === "20,25", "beton: C20/25 en C25/30, de rest is aan te vinken");
   {
     const vv = [{ naam: "h", soort: "getal" }, { naam: "L_x", soort: "getal" }, { naam: "L_y", soort: "getal" }, { naam: "paaltype", soort: "keuze", keuzes: ["1", "2", "3", "4", "5", "6", "7"].map((value) => ({ value, label: value })) }];
@@ -208,9 +267,44 @@ console.log("\nHet eerste model van een module");
     const ruimte = dimensies(mv, vv).reduce((n, d) => n * d.waarden.length, 1);
     meld(ruimte === 245, "5 diktes × 7 rasters × 7 paaltypes = 245: een gekoppelde maat telt niet mee", String(ruimte));
   }
+  {
+    const { staafmaatVan, wapeningVan } = await import("../packages/desktop/src/components/calc/varianten/optimalisatie/modelHulp.ts");
+    const vv = ["ø_o", "s_o"].map((naam) => ({ naam, soort: "getal" }));
+    const mv = beginModel(vv, {}, ["K"], vop);
+    const d = dimensies(mv, vv);
+    meld(json(d.map((x) => x.waarden)) === json([["8", "10", "12", "16", "20"], ["100", "125", "150", "175", "200"]]) && d.every((x) => x.geordend && x.binnen), "wapening: standaarddiameters en vaste afstanden, op volgorde", json(d));
+    meld(modelTekst(leesModel(modelTekst(mv)).model) === modelTekst(mv) && json(dimensies(leesModel(modelTekst(mv)).model, vv)) === json(d), "een vaste lijst voor een getal: tekst heen en terug", modelTekst(mv));
+    meld(json(dimensies({ ...mv, variabelen: [{ veld: "ø_o", keuzes: ["20", "8,0", "x", "8"] }] }, vv)[0].waarden) === json(["8", "20"]), "gesorteerd, zonder dubbele en zonder tekst");
+    meld(json(dimensies({ ...mv, variabelen: [{ veld: "ø_o", van: "8", tot: "12", stap: "2" }] }, vv)[0].waarden) === json(["8", "10", "12"]), "een bewaard model met een bereik blijft werken");
+    meld(staafmaatVan("vloer-op-palen", "ø_bb").standaard.join() === "8,10,12,14,16,20" && staafmaatVan("vloer-op-palen", "h") === undefined && Math.abs(wapeningVan(12, 150) - 754) < 0.1, "de lijsten horen bij de wapening; Ø12-150 is 754 mm²/m");
+  }
   const velden = [{ naam: "profiel", soort: "keuze", keuzes: [{ value: "1" }, { value: "2" }] }, { naam: "hoh", soort: "getal", beginwaarde: "600" }];
   const m = beginModel(velden, {}, ["K", "UC_max", "UC_buiging"], beginVelden("balklaag", []));
   meld(m.variabelen.map((v) => v.veld).join() === "profiel,hoh", "een voorgesteld veld dat het blad niet heeft, valt weg", json(m.variabelen));
+}
+
+// Een ander doel dan de kosten: bij gelijk beton wint de goedkoopste, en de ondergrens gooit die niet weg.
+console.log("\nMinste beton, en bij gelijk de goedkoopste");
+{
+  const { metKostenErna, doelenVan } = await import("../packages/desktop/src/components/calc/varianten/optimalisatie/modelHulp.ts");
+  const vv = ["h", "s", "d"].map((naam) => ({ naam, soort: "getal", beginwaarde: { h: "300", s: "4", d: "16" }[naam] }));
+  const { model } = leesModel('doel min V\nvariabele h van 200 tot 400 stap 50\nvariabele s van 3 tot 6 stap 0.5\nvariabele d binnen van 8 tot 20 stap 2\ngrens 1\nstrategie "G"\n  gelaagd buiten 60 binnen 12 zaad 1');
+  const m = metKostenErna(model, ["K", "V"]);
+  meld(m.doelen[0].daarna === "K" && modelTekst(m) === modelTekst(model) && metKostenErna(leesModel("doel min K").model, ["K"]).doelen[0].daarna === undefined, "de kosten als tweede staan niet in de tekst, en niet bij het doel kosten");
+  const K = (w) => 0.3 * w.h + 400 / w.s + 2 * w.d;
+  const UC = (w) => 0.4 * (w.s / 4) ** 2 * (300 / w.h) * (16 / w.d);
+  let alles = [];
+  for (let h = 200; h <= 400; h += 50) for (let s = 3; s <= 6; s += 0.5) for (let d = 8; d <= 20; d += 2) if (UC({ h, s, d }) <= 1) alles.push({ h, s, d });
+  alles.sort((a, b) => a.h - b.h || K(a) - K(b));
+  const u = await optimaliseer(m, vv, async (t, stop) => {
+    const w = Object.fromEntries(Object.entries(t).map(([k, x]) => [k, Number(x)]));
+    const o = { V_ogr: w.h / 1000, V_buiten_ogr: w.h / 1000, K_ogr: K(w) - 1, K_buiten_ogr: K({ ...w, d: 8 }) - 1 };
+    if (stop?.(o)) return { resultaat: { uc: null, voldoet: null }, getallen: {}, ondergrenzen: o, afgevallen: true };
+    return { resultaat: { uc: UC(w), voldoet: UC(w) <= 1 }, getallen: { V: w.h / 1000, K: K(w), UC_max: UC(w) }, ondergrenzen: o };
+  });
+  const g = u.punten[u.beste];
+  meld(g.getallen.V === alles[0].h / 1000 && Math.abs(g.getallen.K - K(alles[0])) < 1e-9 && u.afgevallen > 0, "minste beton, en daarvan de goedkoopste", json([g.waarden, alles[0], u.afgevallen]));
+  meld(doelenVan("vloer-op-palen").map((d) => d.id).join() === "kosten,beton,wapening,co2" && doelenVan("leeg").length === 0, "de vloer op palen biedt vier doelen aan");
 }
 
 // Gelaagd: de buitenste maten bepalen het dure rekenmodel, de binnenste (wapening) niet.
@@ -247,9 +341,45 @@ console.log("\nGelaagd zoeken, met afvallen op een ondergrens");
   const dun = await optimaliseer(leesModel(tekst.replace("tot 400 stap 50", "tot 200 stap 50")).model, vv, reken);
   const samen = voegSamen(dun, u, model.doelen);
   meld(samen.punten.length === dun.punten.length + u.punten.length && dichtbij(samen.punten[samen.beste].getallen.K, optimum, 1e-9), "twee zoektochten samen: de beste van beide");
+  meld(samen.stappen.every((x, i, l) => !i || l[i - 1].beste === undefined || samen.punten[x.beste].getallen.K <= samen.punten[l[i - 1].beste].getallen.K), "en de beste tot dan wordt over de naad heen nooit slechter");
   meld(oorzaakVan({ getallen: { UC_max: 1.4, UC_a: 1.1, UC_b: 1.4 } }, model) === "UC_b", "de toets die het verst over de grens gaat, telt");
   const g = metToetsen("vloer-op-palen", { K: 1 }, { UC_pons: 0.8, UC_p1: 1.3 });
   meld(g.UC_pons === 0.8 && !("UC_p1" in g) && json(metToetsen("balklaag", { K: 1 }, { UC_x: 2 })) === json({ K: 1 }), "pons zonder ponswapening is een tussenstap, geen randvoorwaarde", json(g));
+}
+
+// Per keuze: het verloop, de opbouw en het kleinere raster voor een lichte paal.
+console.log("\nPer keuze zoeken");
+{
+  const { reeksenPer, opbouwVan } = await import("../packages/desktop/src/components/calc/varianten/optimalisatie/reeksen.ts");
+  const { alleDimensies, beginModel, beginVelden, opbouwSoorten, perKeuzeVan, variabelenPer } = await import("../packages/desktop/src/components/calc/varianten/optimalisatie/modelHulp.ts");
+  const doel = { uitkomst: "K", richting: "min" };
+  const p = (w, K, geldig = true) => ({ waarden: { t: w }, getallen: geldig ? { K } : {}, geldig, uc: null, strategie: 0 });
+  const punten = [p("1", 0, false), p("1", 120), p("2", 90), p("1", 130), p("1", 100), p("2", 95)];
+  const stappen = [0, 1, 2, 1, 3, 4, 5].map((i) => ({ p: i, fase: "start", strategie: 0 }));
+  const r = reeksenPer([{ punten, stappen }], "t", ["1", "2", "3"], doel);
+  meld(json(r) === json([{ w: "1", verloop: [null, 120, 120, 100], eind: 100, stil: 0 }, { w: "2", verloop: [90, 90], eind: 90, stil: 1 }, { w: "3", verloop: [], stil: 0 }]), "het verloop per keuze: alleen beter telt, een herhaling niet", json(r));
+  const { Samenloop } = await import("../packages/desktop/src/components/calc/varianten/optimalisatie/reeksen.ts");
+  const loop = new Samenloop(doel);
+  const A = { punten: [p("1", 120), p("1", 100)], stappen: [{ p: 0, fase: "start", strategie: 0, beste: 0 }] };
+  const Bz = { punten: [p("2", 110)], stappen: [{ p: 0, fase: "start", strategie: 0, beste: 0 }] };
+  loop.neem("a", A); loop.neem("b", Bz); A.stappen.push({ p: 1, fase: "start", strategie: 0, beste: 1 }); loop.neem("a", A); loop.neem("a", A);
+  meld(json(loop.stappen.map((x) => loop.punten[x.beste].getallen.K)) === json([120, 110, 100]) && loop.punten.length === 3, "tegelijk zoeken: één lijst met stappen, de beste loopt over alle zoektochten", json(loop.stappen));
+  const [kosten, co2] = opbouwSoorten("vloer-op-palen");
+  const g = { K_1: 41.25, K_2: 11, K_3: 27.85, K_4: 13.93, K_5: 75.14, K_6: 5.54, K_7: 4.24 };
+  const o = opbouwVan(g, kosten.delen);
+  meld(dichtbij(o.reduce((x, d) => x + d.bedrag, 0), 178.95, 1e-6) && dichtbij(o.find((d) => d.id === "paal").bedrag, 79.38, 1e-6), "de opbouw telt op tot het totaal: 178,95, waarvan 79,38 palen", json(o));
+  const namen = kosten.delen.flatMap((d) => d.namen);
+  meld(new Set(namen).size === 13 && Array.from({ length: 13 }, (_, i) => `K_${i + 1}`).every((n) => namen.includes(n)), "elke post van de begroting staat in precies één deel");
+  meld(opbouwVan({ K: 1 }, co2.delen).length === 0, "zonder posten in het blad geen opbouw");
+  const vv = [{ naam: "h", soort: "getal" }, { naam: "L_x", soort: "getal" }, { naam: "paaltype", soort: "keuze", keuzes: ["1", "5"].map((value) => ({ value, text: value })) }, { naam: "s_o", soort: "getal" }];
+  const m = beginModel(vv, {}, ["K", "CO2"], beginVelden("vloer-op-palen", []));
+  meld(json(m.doelen) === json([doel]), "bij een duur rekenmodel is CO₂ geen tweede doel, anders valt niets op prijs af", json(m.doelen));
+  const per = perKeuzeVan("vloer-op-palen");
+  const van = (w) => dimensies({ ...m, variabelen: variabelenPer(m, per, "paaltype", w) }, vv);
+  const L = (d) => d.find((x) => x.veld === "L_x").waarden.map(Number);
+  meld(json(L(van("5"))) === json([1.2, 1.5, 1.8, 2.1, 2.4, 2.7, 3]) && Math.min(...L(van("1"))) === 3, "HSP zoekt van 1,2 tot 3 m, prefab het gewone raster", json(L(van("5"))));
+  const alle = alleDimensies(dimensies(m, vv), [van("1"), van("5")]);
+  meld(L(alle).length === 13 && L(alle).every((x, i, l) => !i || x > l[i - 1]), "de kaart krijgt alle rasters op volgorde", json(L(alle)));
 }
 
 // Het icoon in het projectpaneel zegt wat een blad rekent.

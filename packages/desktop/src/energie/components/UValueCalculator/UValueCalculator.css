@@ -12,7 +12,7 @@
   font-weight: 600;
   margin-bottom: 16px;
   color: var(--theme-text);
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: var(--oa-font-heading);
   letter-spacing: -0.02em;
 }
 
@@ -40,7 +40,7 @@
   font-weight: 600;
   color: var(--theme-text);
   margin: 0;
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: var(--oa-font-heading);
   letter-spacing: -0.02em;
 }
 
@@ -81,7 +81,7 @@
 
 .uvalue-surface-rsi-rse {
   font-size: var(--oa-size-label);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--oa-font-numbers);
   opacity: 0.7;
 }
 
@@ -115,7 +115,7 @@
   font-size: var(--oa-size-page-heading);
   font-weight: 700;
   color: var(--theme-text);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--oa-font-numbers);
 }
 
 .uvalue-result-unit {
@@ -219,7 +219,7 @@
 }
 
 .uvalue-td-mono {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--oa-font-numbers);
   text-align: right;
 }
 
@@ -244,7 +244,7 @@
 .uvalue-input-num {
   width: 80px;
   text-align: right;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--oa-font-numbers);
 }
 
 .uvalue-select {

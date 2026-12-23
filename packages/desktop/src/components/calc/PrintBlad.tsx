@@ -147,9 +147,11 @@ function KopOordeel({ ex, r }: { ex: Exemplaar; r: Resultaat }) {
  *
  * `anker`: de plek van de kop voor de inhoudsopgave van het rapport.
  */
-export function PrintBlad({ ex, html, nummer, resultaat, projectregel, titelInKop = false, maten = MATEN.bladen, anker, eenheden }: {
+export function PrintBlad({ ex, html, nummer, resultaat, projectregel, titelInKop = false, maten = MATEN.bladen, anker, eenheden, klasse = "" }: {
   ex: Exemplaar; html: string; nummer: number | string; resultaat: Resultaat; projectregel?: ReactNode;
   titelInKop?: boolean; maten?: Maten; anker?: string; eenheden?: CanvasUitwerking[];
+  /** Extra klassen op de sectie: de opmaak van het huisstijlpakket. */
+  klasse?: string;
 }) {
   const { t, i18n } = useTranslation("beelden");
   const soort = bladSoortVan(ex);
@@ -197,7 +199,7 @@ export function PrintBlad({ ex, html, nummer, resultaat, projectregel, titelInKo
     .filter(Boolean)
     .join(" · ");
   return (
-    <section className={titelInKop && resultaat.norm ? "print-blad print-titel-in-kop" : "print-blad"}>
+    <section className={["print-blad", titelInKop && resultaat.norm ? "print-titel-in-kop" : "", klasse].filter(Boolean).join(" ")}>
       <header className="print-blad-kop" data-inhoud={anker}>
         <span className="print-blad-nr">{nummer}</span>
         <span className="print-blad-titel">

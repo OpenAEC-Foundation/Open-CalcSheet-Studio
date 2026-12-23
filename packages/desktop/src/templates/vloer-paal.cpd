@@ -1,0 +1,62 @@
+"Paaltoets — funderingspaal onder de vloer
+
+'De grootste paalreactie van de vloer tegen wat de grond draagt en wat de schacht draagt. De paal en zijn draagvermogen komen uit het funderingsadvies bij de vloer.<span class="alleen-scherm"></span>
+
+#hide
+ok = 0
+#show
+# Paal en belasting
+
+F_c,d = ?{0}*(kN)', grootste paalreactie, rekenwaarde<span class="kolom-3"></span>'
+R_c,d = ?{0}*(kN)', draagvermogen van de paal in de grond, rekenwaarde<span class="kolom-3"></span>'
+R_s,d = ?{0}*(kN)', wat de schacht draagt, rekenwaarde<span class="kolom-3"></span>'
+@select vorm "Doorsnede van de paal"
+  rond = 1
+  vierkant = 2
+@end
+b_s = ?{290}*(mm)', maat van de schacht<span class="kolom-3"></span>'
+L_p = ?{0}*(m)', lengte van de paal<span class="kolom-3"></span>'
+z_p = ?{0}*(m)', paalpuntniveau, NAP<span class="kolom-3"></span>'
+#hide
+ok = bool(F_c,d > 0 kN and R_c,d > 0 kN and R_s,d > 0 kN and b_s > 0 mm)
+TK_b = max(16; min(60; b_s/(1 mm)/8))
+TK_1 = 120 - TK_b/2
+TK_2 = 120 + TK_b/2
+TK_3 = round(F_c,d/(1 kN); 0)
+TK_4 = round(R_c,d/(1 kN); 0)
+TK_5 = round(b_s/(1 mm); 0)
+TK_6 = round(L_p/(1 m); 1)
+TK_7 = round(z_p/(1 m); 2)
+#show
+#if ok ≡ 1
+@svg
+<svg data-titel="Paaltoets" viewBox="0 0 420 300" style="width:100%; max-width:420px; font-size:12px; font-family:sans-serif">
+  <rect x="20" y="46" width="200" height="26" style="fill:#eef1f4; stroke:#334155; stroke-width:1.5"/>
+  <path d="M {{TK_1}} 72 V 246 L 120 262 L {{TK_2}} 246 V 72 Z" style="fill:#d5dbe3; stroke:#334155; stroke-width:1.5"/>
+  <path d="M 120 14 V 38 M 115 30 L 120 40 L 125 30" style="fill:none; stroke:#b45309; stroke-width:2"/>
+  <text data-invoer="F_c,d" x="132" y="28" style="fill:#b45309">F = {{TK_3}} kN</text>
+  <path d="M 120 292 V 270 M 115 278 L 120 268 L 125 278" style="fill:none; stroke:#334155; stroke-width:2"/>
+  <text data-invoer="R_c,d" x="132" y="290" style="fill:#334155">R = {{TK_4}} kN</text>
+  <text data-invoer="b_s" x="240" y="120" style="fill:#334155">schacht {{TK_5}} mm</text>
+  <path d="M 200 72 V 262 M 195 72 H 205 M 195 262 H 205" style="fill:none; stroke:#64748b"/>
+  <text data-invoer="L_p" x="240" y="170" style="fill:#334155">lengte {{TK_6}} m</text>
+  <text data-invoer="z_p" x="240" y="266" style="fill:#334155">punt NAP {{TK_7}} m</text>
+</svg>
+@end
+
+# Toets
+
+UC_grond = F_c,d/R_c,d', in de grond (NEN 9997-1, 2.4.7.3)<span class="kolom-2"></span>'
+UC_schacht = F_c,d/R_s,d', in de schacht<span class="kolom-2"></span>'
+
+# Samenvatting
+
+UC_max = max(UC_grond; UC_schacht)
+#if UC_max ≤ 1
+'<b>Maatgevende UC = 'UC_max'</b><span class="oordeel" style="color: green"> ≤ 1,0 → <b>de paal voldoet</b></span>
+#else
+'<b>Maatgevende UC = 'UC_max'</b><span class="oordeel" style="color: red"> > 1,0 → <b>de paal voldoet niet</b></span>
+#end if
+#else
+'<b style="color:#b91c1c">Eindoordeel: niet getoetst</b>: de paalreactie of het draagvermogen ontbreekt nog. Reken eerst de vloer, en koppel daar het funderingsadvies.
+#end if

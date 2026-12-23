@@ -118,12 +118,12 @@
 }
 
 .lb-symbool {
-  font-family: var(--oa-font-mono, monospace);
+  font-family: var(--oa-font-numbers);
   font-weight: 600;
 }
 
 .lb-getal {
-  font-family: var(--oa-font-mono, monospace);
+  font-family: var(--oa-font-numbers);
   font-size: 11.5px;
   text-align: right;
 }

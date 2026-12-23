@@ -39,9 +39,8 @@
     "codeUitleg": "Šio dokumento skaičiavimo tekstas"
   },
   "weergave": {
-    "codeVisueel": "Kodas + vaizdas",
-    "codeUitwerking": "Kodas + išvestis",
-    "visueelUitwerking": "Vaizdas + išvestis"
+    "vensters": "Langai",
+    "vensterUitleg": "Įjunkite arba išjunkite langą. Vienas visada lieka atidarytas."
   },
   "leeg": {
     "titel": "Nuo ko norite pradėti?",
@@ -1916,6 +1915,28 @@
     "van": "nuo",
     "tot": "iki",
     "stap": "žingsnis",
+    "doelsoort": {
+      "kosten": "Kaina",
+      "beton": "Betonas",
+      "wapening": "Armatūra",
+      "co2": "CO₂ emisija"
+    },
+    "minste": {
+      "kosten": "Mažiausia kaina",
+      "beton": "Mažiausiai betono",
+      "wapening": "Mažiausiai armatūros",
+      "co2": "Mažiausiai CO₂"
+    },
+    "minsteUitleg": {
+      "kosten": "Ieško pigiausio sprendimo: plokštė, armatūra, poliai ir kapitelis kartu.",
+      "beton": "Ieško sprendimo su mažiausiu betono kiekiu plokštėje ir kapitelyje; poliai neįskaičiuojami. Jei betono kiekis vienodas, laimi pigiausias.",
+      "wapening": "Ieško sprendimo su mažiausiu plieno kiekiu plokštėje ir kapitelyje. Plokštė tada storėja. Jei armatūros kiekis vienodas, laimi pigiausias.",
+      "co2": "Ieško mažiausios betono, armatūros ir polių emisijos, tik medžiagų gamyba."
+    },
+    "staafdiameter": "Skersmuo (mm)",
+    "staafafstand": "Žingsnis (mm)",
+    "lichtste": "lengviausia",
+    "zwaarste": "sunkiausia",
     "variabeleToevoegen": "Pridėti kintamąjį",
     "voorwaarden": "Apribojimai",
     "actief": "aktyvūs {{actief}} iš {{totaal}}",
@@ -1933,11 +1954,26 @@
     "auto": "auto",
     "automatischUitleg": "Parenka pati: skaičiuoja viską, jei paieškos erdvė maža, ieško dviem sluoksniais, jei armatūrą galima ieškoti atskirai, kitaip žvalgo, ieško genetiškai ir tikslina.",
     "blok": {
-      "rooster": "Apskaičiuoti viską",
+      "rooster": "Apskaičiuoti viską (brute force)",
       "verkennen": "Tyrinėti",
       "genetisch": "Genetinis algoritmas",
-      "patroon": "Šabloninė paieška",
-      "gelaagd": "Dviem sluoksniais"
+      "patroon": "Šabloninė paieška (pattern search)",
+      "gelaagd": "Dviem sluoksniais",
+      "convex": "Iškilasis optimizavimas",
+      "afkoelen": "Modeliuojamas atkaitinimas",
+      "gradient": "Gradientinis nusileidimas",
+      "exact": "Tikslus patikrinimas"
+    },
+    "blokUitleg": {
+      "rooster": "Apskaičiuoja kiekvieną derinį. Tada optimumas yra įrodytas.",
+      "verkennen": "Skaičiuoja atsitiktinius derinius visame intervale.",
+      "genetisch": "Iš geriausių projektų kuria naujus, karta po kartos.",
+      "patroon": "Nuo geriausio projekto žengia aukštyn ir žemyn vis mažesniais žingsniais.",
+      "gelaagd": "Pirmiausia ieško pagrindinių matmenų, o kiekvienam jų – lengviausios armatūros.",
+      "convex": "Tikslą ir patikras aproksimuoja laipsnine funkcija, randa optimumą ties leistina riba ir apskaičiuoja gretimas reikšmes. Pasirinkimų sąrašus peržiūri atskirai.",
+      "afkoelen": "Pradžioje priima ir blogesnius žingsnius, vėliau beveik nebe. Taip paieška neužstringa.",
+      "gradient": "Išmatuoja, kaip tikslas kinta pagal kiekvieną kintamąjį, ir žengia didžiausio mažėjimo kryptimi.",
+      "exact": "Apskaičiuoja visus derinius aplink geriausią projektą, po vieną žingsnį žemyn ir aukštyn."
     },
     "blokToevoegen": "Pridėti paieškos bloką",
     "strategieToevoegen": "Pridėti strategiją",
@@ -1988,7 +2024,9 @@
     "afgerond": "Baigta",
     "blokMelding": {
       "teGroot": "paieškos erdvė per didelė viskam apskaičiuoti",
-      "afgebroken": "nutraukta"
+      "afgebroken": "nutraukta",
+      "omgevingBewezen": "artimoje aplinkoje geresnio derinio nėra",
+      "omgevingNietAf": "aplinka apskaičiuota ne visa, padidinkite maks."
     },
     "verloopSamenvatting": "Apskaičiuota {{berekeningen}} kartų, atmesta prieš skaičiavimo modelį {{afgevallen}}, iš {{ruimte}} derinių. Derinys skaičiuojamas tik kartą.",
     "niets": "nieko galiojančio",
@@ -2022,7 +2060,7 @@
     "naastElkaar": "Projektai greta",
     "naastElkaarUitleg": "Geriausias rastas kiekvieno pasirinkimo projektas. Spustelėkite eilutę, kad jį pamatytumėte viršuje.",
     "zoekPer": "Ieškoti kiekvieno atskirai",
-    "zoekPerUitleg": "Toliau ieško kiekvienam pasirinkimui atskirai, kad kiekvienas turėtų savo geriausią projektą. Tai trunka ilgiau.",
+    "zoekPerUitleg": "Tęsia kiekvieno pasirinkimo paiešką nuo jau rasto rezultato. Tai trunka.",
     "nietBekeken": "nebandyta",
     "groep": {
       "vloerdikte": "Plokštės storis",
@@ -2035,11 +2073,15 @@
       "overig": "Kita"
     },
     "afgeleid": {
+      "kosten": "Kaina",
+      "beton": "Betonas",
+      "wapening": "Armatūra",
       "paalmaat": "Polio matmuo",
       "puntniveau": "Pado lygis",
       "paallengte": "Polio ilgis",
       "paalbelasting": "Polio apkrova",
-      "draagvermogen": "Laikomoji galia"
+      "draagvermogen": "Laikomoji galia",
+      "co2": "CO₂ emisijos"
     },
     "zoek": {
       "tijd": "Laikas",
@@ -2050,7 +2092,7 @@
       "voldoen": "tenkina",
       "besteTotNu": "geriausias iki šiol",
       "sindsStart": "nuo pirmo tenkinusio",
-      "duurder": "brangiau už geriausią",
+      "duurder": "blogiau už geriausią",
       "zeker": "tikrai perkrauta",
       "voldoetNiet": "netenkina",
       "rekenfout": "neapskaičiuojama",
@@ -2113,6 +2155,35 @@
         "UC_zf": "Armatūra netiesinė",
         "UC_Amin": "Mažiausia armatūra traukumui",
         "UC_krimp": "Plyšio plotis dėl traukumo"
+      }
+    },
+    "perDeel": "Ieškota pagal pasirinkimą",
+    "verloopPer": "Kaip kiekvienas projektas artėja prie geriausio",
+    "bovenBeste": "% virš savo geriausio",
+    "bekekenAs": "peržiūrėti deriniai",
+    "naCombinaties_one": "Po {{count}} derinio",
+    "naCombinaties_few": "Po {{count}} derinių",
+    "naCombinaties_many": "Po {{count}} derinio",
+    "naCombinaties_other": "Po {{count}} derinių",
+    "verloopPerUitleg": "Kiekviena linija rodo geriausią iki tol rastą projektą. Jei linija ilgai lygi, paieška nieko geresnio neberado. Tai stiprus optimumo požymis, bet ne įrodymas.",
+    "fijnerUitleg": "{{keuzes}}: ieškoma mažesniu atstumu, nuo {{van}} iki {{tot}} {{eenheid}}, žingsnis {{stap}}.",
+    "opbouw": {
+      "titel": "Iš ko susideda suma",
+      "soort": {
+        "kosten": "Kaina",
+        "co2": "CO₂"
+      },
+      "tabel": "Lentelė",
+      "balken": "Juostos",
+      "samen": "Iš viso",
+      "paal": "Poliai",
+      "stelling": "Įranga",
+      "ponskop": "Polio galvena",
+      "wapening": "Armatūra",
+      "beton": "Betonas",
+      "uitleg": {
+        "kosten": "Tiesioginė kaina už m² plokštės be PVM. Kainos imamos iš lapo sąmatos, ten nurodytas ir šaltinis.",
+        "co2": "Tik medžiagų gamyba (A1–A3), kg CO₂ ekvivalento m² plokštės. Tai nėra pastato aplinkosauginio veiksmingumo skaičiavimas."
       }
     }
   },

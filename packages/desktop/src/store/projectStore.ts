@@ -45,6 +45,7 @@ import { MARIMO_BLAD, type MarimoNotebook } from "./marimoBlad";
 import { metBladRefs } from "./bladRefs";
 import { metNieuweKenmerken, onder, verplaatsInBoom, volgendKenmerk, waardenMetKenmerken, type Component } from "./bladBoom";
 import { componenten } from "./componenten";
+import { ingebouwdeComponenten } from "../templates/onderdelen";
 import { variantInvoer, type Varianten } from "./varianten";
 import type { Controle } from "./controle";
 import type { IncludeKopie } from "./includes";
@@ -753,7 +754,9 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
 
   voegToe: (templateId, basisNaam, source) => {
     const component = componenten[templateId];
-    if (component) return get().voegComponentToe(templateId, basisNaam, component);
+    // Een ingebouwde groep hoort bij de tekst van de module zelf; een aangepaste tekst is een los blad.
+    const aangepast = component === ingebouwdeComponenten[templateId] && source !== component?.delen[0].blad;
+    if (component && !aangepast) return get().voegComponentToe(templateId, basisNaam, component);
     const id = nieuweId();
     set((s) => ({
       ...metGeschiedenis(s, null),

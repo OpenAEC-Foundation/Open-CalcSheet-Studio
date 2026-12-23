@@ -141,6 +141,11 @@ V_ho = 0 kN
 ρ_ho = 0
 d_1 = 0 mm
 d_0 = 0 mm
+'Voor het blad van de paaltoets: draagvermogen in de grond en in de schacht, lengte en puntniveau.
+R_ptd = 0 kN
+S_ptd = 0 kN
+L_pt = 0 m
+z_pt = 0 m
 'Het steunvlak van de pons: de paalkop, maar zonder verbreding niet groter dan de paal (zie Pons).
 c_dr = d_kop
 ponswap = 0
@@ -675,17 +680,24 @@ R_cd = ?{1200}*(kN)', paaldraagvermogen, rekenwaarde R<sub>c;d</sub> (uit het pa
 #end if
 #end if
 #hide
-'De prijs van de paal per meter, naar type en maat; ook voor de begroting onderaan.
-p_pf(b) = if(b ≡ 220; 26; if(b ≡ 250; 31; if(b ≡ 290; 39; if(b ≡ 320; 46; if(b ≡ 350; 54; if(b ≡ 400; 68; 85))))))
-p_vb(d) = if(d ≤ 356; 32; if(d ≤ 406; 38; if(d ≤ 457; 45; if(d ≤ 508; 53; if(d ≤ 559; 61; 70)))))
-p_sp(d) = if(d ≤ 300; 38; if(d ≤ 350; 44; if(d ≤ 400; 51; if(d ≤ 450; 59; if(d ≤ 500; 67; 76)))))
-p_bo(d) = if(d ≤ 300; 34; if(d ≤ 350; 40; if(d ≤ 400; 47; if(d ≤ 450; 55; if(d ≤ 500; 63; 80)))))
-p_hs(d) = if(d ≤ 180; 20; if(d ≤ 220; 25; 33))
-'Een stalen buis naar gewicht, 2 € per kg en 3 € per meter voor de betonvulling; een houten paal 12 € per meter bij Ø200, met een opzetter van 85 €.
-p_ste(d) = π*(d - t_bw/mm)*(t_bw/mm)*0.00785*2 + 3
-p_hou(d) = 12*(d/200)^2
-p_ext = if(paaltype ≡ 7; 85; 0)
-p_pm(d) = if(paaltype ≡ 1; p_pf(d); if(paaltype ≡ 2; p_vb(d); if(paaltype ≡ 3; p_sp(d); if(paaltype ≡ 4; p_bo(d); if(paaltype ≡ 5; p_hs(d); if(paaltype ≡ 6; p_ste(d); p_hou(d)))))))
+'De prijs van de paal, geleverd en aangebracht, naar type en maat; ook voor de begroting onderaan. De bedragen zijn directe
+'kosten zonder btw uit het CROW Handboek Funderingen deel A, A 6100, paragraaf 2.7, prijspeil maart 2008. Naar nu met de
+'inputprijsindex GWW van het CBS (81139ned, 42/43): april 2008 137,2 en oktober 2026 236,9, dus 1,73.
+i_08 = 1.73
+'Per meter: prefab (kopen en heien), vibro en avegaar (alles in), schroef (beton, wapening 55 kg/m³ en schroeven), stalen buis (alles in,
+'goed bereikbaar terrein), hout (kopen en heien). HSP staat niet in het handboek: een aanname, beton en wapening plus het heien van een vibropaal.
+p_pf(b) = if(b ≡ 220; 19.7; if(b ≡ 250; 24.2; if(b ≡ 290; 30.3; if(b ≡ 320; 34.7; if(b ≡ 350; 39; if(b ≡ 400; 47.4; 56.6))))))
+p_vb(d) = if(d ≤ 356; 33; if(d ≤ 406; 40.5; if(d ≤ 457; 48; if(d ≤ 508; 57.9; if(d ≤ 559; 67.6; 77.3)))))
+p_sp(d) = if(d ≤ 300; 28.6; if(d ≤ 350; 38.5; if(d ≤ 400; 49.2; if(d ≤ 450; 60.6; if(d ≤ 500; 72.8; 85.7)))))
+p_bo(d) = if(d ≤ 300; 23.6; if(d ≤ 350; 30; if(d ≤ 400; 37; if(d ≤ 450; 47; if(d ≤ 500; 57.5; 77.5)))))
+p_hs(d) = if(d ≤ 180; 17; if(d ≤ 220; 19; 23))
+p_ste(d) = 70 + (d - 150)/3
+p_hou(d) = 7*(d/200)^2 + 4.5
+p_pm(d) = i_08*if(paaltype ≡ 1; p_pf(d); if(paaltype ≡ 2; p_vb(d); if(paaltype ≡ 3; p_sp(d); if(paaltype ≡ 4; p_bo(d); if(paaltype ≡ 5; p_hs(d); if(paaltype ≡ 6; p_ste(d); p_hou(d)))))))
+'Per paal: uitzetten 17,50; in de grond gevormd ook akoestisch doormeten 12; de schroefpunt 100 bij Ø300 tot 200 bij Ø550; de opzetter van een houten paal 60.
+p_ex(d) = i_08*(17.5 + if(And(paaltype ≥ 2; paaltype ≤ 5); 12; 0) + if(paaltype ≡ 3; 100 + 0.4*(d - 300); 0) + if(paaltype ≡ 7; 60; 0))
+'De stelling, aan- en afvoer, één keer per werk: prefab naar het gewicht van de stelling; vibro als de zwaarste; HSP als een lichte (aanname).
+p_rg(d; l) = i_08*if(paaltype ≡ 1; if(And(d ≤ 290; l ≤ 11); 1600; if(And(d ≤ 350; l ≤ 17); 2200; if(And(d ≤ 400; l ≤ 19); 3200; 5000))); if(paaltype ≡ 2; 5000; if(paaltype ≡ 3; 7500; if(paaltype ≡ 4; 5250; if(paaltype ≡ 5; 2200; if(paaltype ≡ 6; 6000; 2000))))))
 #show
 
 '<a id="vop-model"></a><span class="alleen-scherm"></span>
@@ -1989,7 +2001,7 @@ S_i = take(i; O_S)
 #else
 S_i = if(paaltype ≡ 1; R_sch(d_i); R_sd(d_i))/(1 kN) - F_i
 #end if
-P_i = p_pm(d_i)*take(i; O_L) + p_ext
+P_i = p_pm(d_i)*take(i; O_L) + p_ex(d_i)
 mee_i = t_i*if(adv_kz ≡ 0; 1; bool(abs(d_i - adv_kz) ≤ 2))*if(z_bron ≡ 1; bool(abs(z_i - z_opg/(1 m)) ≤ 0.01); 1)
 draagt_i = mee_i*bool(min(R_i; S_i) ≥ R_paal/(1 kN))
 nu_i = draagt_i*if(i_adv ≡ 0; 1; bool(P_i < P_adv))
@@ -2048,7 +2060,7 @@ q_per = R_paal/(L_x*L_y)/(1 kN/m^2)
 i = (k - 1)*stap_o + 1
 R_i = if(paaltype ≥ 6; min(take(i; O_R); take(i; O_S)); take(i; O_R))
 L_i = sqrt(max(R_i; 0)/q_per)
-P_i = p_pm(take(i; O_d))*take(i; O_L) + p_ext
+P_i = p_pm(take(i; O_d))*take(i; O_L) + p_ex(take(i; O_d))
 #show
 #pre
 '<span style="display:inline-block; width:15.5%">'take(i; O_d)'</span><span style="display:inline-block; width:15.5%">'round(take(i; O_z)*10)/10'</span><span style="display:inline-block; width:15.5%">'round(take(i; O_L)*10)/10'</span><span style="display:inline-block; width:15.5%">'round(R_i)'</span><span style="display:inline-block; width:15.5%">'round(L_i*10)/10' × 'round(L_i*10)/10'</span><span style="display:inline-block; width:15.5%">'round(P_i/max(L_i^2; 0.01)*100)/100'</span>
@@ -2073,6 +2085,12 @@ UC_Rcd = R_paal/R_cd', paalreactie tegen het draagvermogen van de paal<span clas
 #hide
 'Zonder netto draagvermogen voldoet de paal niet.
 UC_gr = if(R_cd > 0 kN; UC_Rcd; 99)
+R_ptd = max(R_cd; 1 kN)
+S_ptd = R_pl
+#if k_adv > 0
+L_pt = L_adv
+z_pt = z_punt
+#end if
 #show
 #end if
 UC_sch = R_paal/R_pl', paalreactie tegen wat de schacht draagt, R = 'round(R_pl/kN)' kN (indicatief)<span class="kolom-2"></span>'
@@ -2727,7 +2745,8 @@ L_paal = L_adv', paallengte<span class="alleen-scherm">, van de gekozen paal</sp
 #else
 L_paal = ?{18}*(m)', paallengte<span class="kolom-4"></span>'
 #end if
-P_hei = ?{130}', aanbrengen, € per paal<span class="alleen-scherm">: heien, trillen, schroeven of boren</span><span class="kolom-4"></span>'
+f_pl = ?{100}', paalprijs, % van de prijs uit de tabel<span class="alleen-scherm">: heb je een offerte, zet hier dan de verhouding</span><span class="kolom-4"></span>'
+A_werk = ?{1000}', vloer van het hele werk, m²<span class="alleen-scherm">: over zoveel vloer verdeelt het blad de aan- en afvoer van de stelling</span><span class="kolom-4"></span>'
 u_snel = ?{1}', paalkop snellen, uur per paal<span class="kolom-4"></span>'
 #if ponskop ≡ 1
 P_ont = ?{25}', ponskop ontgraven, materieel, € per m³<span class="kolom-4"></span>'
@@ -2781,7 +2800,9 @@ V_bs = π*ø_bs^2/4/s_bs*b_s*(st_x*L_x + st_y*L_y)
 t_wap = 2*π*ø_o^2/4/s_o + 2*π*ø_b^2/4/s_b + (V_bb + V_bs)/A_veld
 'De paal: de paal van de paalreactie hierboven (gekozen of de kleinste die draagt), met de prijs per meter bij die maat.
 R_p = R_paal
-p_m = p_pm(if(paaltype ≡ 1; b_p; d_pl))
+d_p1 = if(paaltype ≡ 1; b_p; d_pl)
+p_m = p_pm(d_p1)*f_pl/100
+P_st = p_rg(d_p1; L_paal/(1 m))*f_pl/100
 #show
 m_wap = t_wap*(1 m^2)*ρ_st*(1 + f_wap/100) to kg', wapening per m² vloer<span class="alleen-scherm">: de staven maal hun doorsnede en 7850 kg/m³, met de toeslag</span><span class="kolom-2"></span>'
 R_p', paalbelasting<span class="alleen-scherm">: de grootste rekenwaarde van de paalreactie</span><span class="kolom-2"></span>'
@@ -2790,7 +2811,10 @@ b_p', schacht van de prefab betonpaal, mm<span class="alleen-scherm">: zie de pa
 #else
 d_pl', diameter van de schacht, mm<span class="alleen-scherm">: zie de paalreactie</span><span class="kolom-2"></span>'
 #end if
-P_paal = p_m*L_paal/(1 m) + p_ext', paal, € per stuk<span class="alleen-scherm">: de prijs per meter bij deze schacht maal de paallengte</span><span class="kolom-2"></span>'
+P_paal = p_m*L_paal/(1 m) + p_ex(d_p1)*f_pl/100', paal, € per stuk<span class="alleen-scherm">, geleverd en aangebracht: de prijs per meter bij deze schacht maal de paallengte, plus wat elke paal los kost</span><span class="kolom-2"></span>'
+p_m', waarvan per meter, €<span class="kolom-2"></span>'
+P_st', aan- en afvoer van de stelling, € voor het hele werk<span class="kolom-2"></span>'
+'<details class="alleen-scherm" style="margin:2px 0 8px"><summary style="cursor:pointer; color:#64748b; font-size:0.9em">Toelichting: waar de paalprijs vandaan komt</summary><i>De prijzen per paaltype komen uit het CROW Handboek Funderingen deel A (A 6100, paragraaf 2.7): directe kosten zonder btw, prijspeil maart 2008. Het blad brengt ze naar nu met de inputprijsindex voor de grond-, weg- en waterbouw van het CBS: 1,73. Per meter telt de paal met het aanbrengen, per stuk het uitzetten, het doormeten, de schroefpunt of de houten opzetter, en per werk de stelling. De schroefpaal en de dunste avegaarpaal zijn opgebouwd uit beton, 55 kg wapening per m³ en het schroeven. De HSP-paal staat niet in het handboek: die prijs is een aanname. Bouwplaatskosten, algemene kosten en winst zitten er niet in.</i></details><span class="alleen-scherm"></span>
 n_1000 = 1000*n_p', palen per 1000 m² vloer<span class="kolom-2"></span>'
 #if paaltype ≡ 1
 #if R_p > 2500 kN
@@ -2809,13 +2833,15 @@ U_tot = u_vl + u_wap*m_wap/(1 kg) + n_p*(u_snel + u_kop)', uren per m² vloer<sp
 u_kop', uren per ponskop<span class="alleen-scherm">: ontgraven, bekisten en vlechten</span><span class="kolom-2"></span>'
 K_kop', kosten van één ponskop, €<span class="kolom-2"></span>'
 #end if
+V_b = (t_bet + V_kop/A_veld)*(1 m^2) to m^3', beton per m² vloer<span class="alleen-scherm">, met de ponskop, zonder de palen</span><span class="kolom-2"></span>'
+M_w = m_wap + m_kop*(1 kg) to kg', wapening per m² vloer<span class="alleen-scherm">, met die van de ponskop, zonder de deuvels</span><span class="kolom-2"></span>'
 @kosten K "Vloer op palen, per m² vloer"
   "Beton"; t_bet*(1 m^2); m^3; P_bt
   "Storten en afwerken, uren"; u_vl; uur; P_uur; arbeid
   "Wapening, geleverd"; m_wap; kg; P_wap
   "Wapening vlechten, uren"; u_wap*m_wap/(1 kg); uur; P_uur; arbeid
-  "Paal, geleverd"; n_p; st; P_paal
-  "Paal, aanbrengen"; n_p; st; P_hei; onderaannemer
+  "Paal, geleverd en aangebracht"; n_p; st; P_paal; onderaannemer
+  "Stelling, aan- en afvoer"; 1/A_werk; st; P_st; materieel
   "Paalkop snellen, uren"; n_p*u_snel; uur; P_uur; arbeid
   "Ponskop, extra beton"; V_kop/A_veld*(1 m^2); m^3; P_bt
   "Ponskop, wapening"; m_kop*(1 kg); kg; P_wap
@@ -2826,7 +2852,11 @@ K_kop', kosten van één ponskop, €<span class="kolom-2"></span>'
 @end
 #hide
 K_ogr = K
-K_buiten_ogr = K - m_wap/(1 kg)*(P_wap + u_wap*P_uur) - n_p*n_dv*P_dv
+K_buiten_ogr = K - (m_wap/(1 kg) + m_kop)*(P_wap + u_wap*P_uur) - n_p*n_dv*P_dv
+V_b_ogr = V_b/(1 m^3)
+V_b_buiten_ogr = V_b_ogr
+M_w_ogr = M_w/(1 kg)
+M_w_buiten_ogr = 0
 #show
 '<span class="alleen-scherm"><i>De begroting geldt voor een binnenveld met één paal en staat per m² vloer. Het beton is de vloer, plus wat de stroken dikker zijn; waar ze elkaar kruisen telt dat dubbel. Een ponskop heeft eigen posten: het extra beton, een net van U-staven onderin, de put (rondom een halve kopdikte ruimer), de randbekisting en de uren. Zonder ponskop staan die op nul. De uren zijn normen per m², kg, m³ of paal maal het uurtarief. De wapening is het net onder en het net boven in twee richtingen, de bijleg boven de paal en de bijleg onder in de stroken. Een prefab betonpaal: schacht 220 tot 550 kN, 250 tot 750 kN, 290 tot 1000 kN, 320 tot 1250 kN, 350 tot 1500 kN, 400 tot 1950 kN en 450 tot 2500 kN, voor 26, 31, 39, 46, 54, 68 en 85 € per meter. Een paal die in de grond gevormd wordt (vibro-, schroef-, boor- of HSP-paal) draagt wat zijn schacht van ongewapend beton draagt (zie de paalreactie), voor 20 tot 80 € per meter naar type en diameter; de prijs van de HSP-paal (20, 25 en 33 € per meter) is een aanname zonder openbare bron. Ook voor staal en hout zijn het aannamen: de stalen buispaal 2 € per kg en 3 € per meter vulling, de houten paal 12 € per meter bij Ø 200 (naar de doorsnede) en 85 € voor de opzetter. Een groter raster vraagt minder palen, maar een zwaardere paal, meer wapening en eerder een dikkere vloer; de begroting weegt dat tegen elkaar af. De prijzen, de urennormen en de grenzen per schacht zijn richtwaarden: vul die van het werk in, en toets de paal zelf aan de sondering. Ponswapening telt per deuvel, met een aangenomen prijs. Voegen, de vloerrand en het grondwerk zitten er niet in. Het totaal K is als doel te kiezen bij Optimaliseren in Varianten: de goedkoopste vloer die voldoet.</i></span>
 #else
@@ -2842,26 +2872,103 @@ R_mx = 0.001
 #for i = 1 : o_n
 #if And(ger_krn ≡ 1; paaltype ≥ 6)
 S_i = take(i; O_S)
+#else if And(ger_krn ≡ 1; paaltype > 1)
+S_i = R_sd(take(i; O_d))/(1 kN) - take(i; O_F)
 #else
 S_i = if(paaltype ≡ 1; 2500; 99999)
 #end if
 T_i = if(ger_krn ≡ 1; min(take(i; O_R); S_i); take(i; O_R))
 R_mx = max(R_mx; T_i)
-P_i = p_pm(take(i; O_d))*take(i; O_L) + p_ext
+P_i = p_pm(take(i; O_d))*take(i; O_L) + p_ex(take(i; O_d))
 P_og = if(And(T_i ≥ R_gem/(1 kN); Or(P_og ≡ 0; P_i < P_og)); P_i; P_og)
 #loop
 UC_max_ogr = if(And(ger_krn ≡ 1; o_n > 0; P_og ≡ 0); R_gem/(1 kN)/R_mx; 0)
 #end if
 t_w0 = 2*π*ø_o^2/4/s_o + 2*π*ø_b^2/4/s_b
 m_w0 = t_w0*(1 m^2)*ρ_st*(1 + f_wap/100)/(1 kg)
-K_ogr = t_bet/(1 m)*P_bt + u_vl*P_uur + m_w0*(P_wap + u_wap*P_uur) + n_p*(P_og + P_hei + u_snel*P_uur + K_kop + n_dv*P_dv)
+K_ogr = t_bet/(1 m)*P_bt + u_vl*P_uur + m_w0*(P_wap + u_wap*P_uur) + n_p*(P_og*f_pl/100 + u_snel*P_uur + K_kop + n_dv*P_dv) + p_rg(0; 0)*f_pl/100/A_werk
 'Bij elke wapening: zonder een kilo staal. Is dat al duurder dan de beste, dan is deze vloer met dit raster klaar.
-K_buiten_ogr = K_ogr - m_w0*(P_wap + u_wap*P_uur) - n_p*n_dv*P_dv
+K_buiten_ogr = K_ogr - (m_w0 + m_kop)*(P_wap + u_wap*P_uur) - n_p*n_dv*P_dv
+'Dezelfde grenzen voor minste beton (dat ligt al vast) en minste wapening (de netten en de ponskop, nog zonder bijleg).
+V_b_ogr = (t_bet + V_kop/A_veld)/(1 m)
+V_b_buiten_ogr = V_b_ogr
+M_w_ogr = m_w0 + m_kop
+M_w_buiten_ogr = 0
 #show
 #if adv_goed ≡ 0
 'De begroting volgt zodra de paal bekend is.
 #end if
 'De begroting volgt zodra de vloer gerekend is: de lengte van de bijleg boven de palen komt uit de krachtsverdeling.
+#end if
+
+'<a id="vop-co2"></a><span class="alleen-scherm"></span>
+# CO₂-uitstoot
+
+e_bet = ?{222}', beton C25/30, kg CO₂ per m³<span class="alleen-scherm">; een andere klasse schaalt mee</span><span class="kolom-4"></span>'
+e_wap = ?{0.64}', wapening, kg CO₂ per kg<span class="kolom-4"></span>'
+#if paaltype ≡ 1
+e_pre = ?{470}', prefab paal met wapening, kg CO₂ per m³<span class="kolom-4"></span>'
+#else
+#hide
+e_pre = 470
+#show
+#end if
+#if And(paaltype ≥ 2; paaltype ≤ 5)
+f_mo = ?{10}', extra beton in de grond, % van de schacht<span class="alleen-scherm">: een aanname</span><span class="kolom-4"></span>'
+g_wp = ?{55}', wapening van de paal, kg per m³<span class="alleen-scherm">: een aanname</span><span class="kolom-4"></span>'
+#else
+#hide
+f_mo = 10
+g_wp = 55
+#show
+#end if
+#if paaltype ≡ 6
+e_sta = ?{2.49}', stalen buis, kg CO₂ per kg<span class="kolom-4"></span>'
+#else
+#hide
+e_sta = 2.49
+#show
+#end if
+#if paaltype ≡ 7
+e_ho = ?{183}', hout van de paal, kg CO₂ per m³<span class="alleen-scherm">, zonder de vastgelegde koolstof</span><span class="kolom-4"></span>'
+e_op = ?{65}', betonopzetter, kg CO₂ per stuk<span class="kolom-4"></span>'
+#else
+#hide
+e_ho = 183
+e_op = 65
+#show
+#end if
+#if gerekend*adv_goed ≡ 1
+#hide
+'Per m² vloer, de productie van het materiaal (A1-A3). De paal per meter: prefab de volle doorsnede; in de grond gevormd met extra
+'beton en wapening; de stalen buis met zijn betonvulling; hout met een betonnen opzetter van 2,5 m, die van de lengte afgaat.
+e_bt = e_bet*if(betonklasse ≡ 20; 0.9; if(betonklasse ≡ 25; 1; if(betonklasse ≡ 28; 1.08; if(betonklasse ≡ 30; 1.16; 1.22))))
+A_pm = if(paaltype ≡ 1; (d_p1/1000)^2; π*(d_p1/1000)^2/4)
+m_bw = if(paaltype ≡ 6; π*(d_p1 - t_bw/mm)*(t_bw/mm)*0.00785; 0)
+E_pm = if(paaltype ≡ 1; A_pm*e_pre; if(paaltype ≤ 5; A_pm*((1 + f_mo/100)*e_bet + g_wp*e_wap); if(paaltype ≡ 6; m_bw*e_sta + (A_pm - m_bw/7850)*e_bet; A_pm*e_ho)))
+E_bt = t_bet/(1 m)*e_bt*(1 kg)
+E_wp = m_wap/(1 kg)*e_wap*(1 kg)
+E_kp = (V_kop/(1 m^3)*n_p*e_bt + m_kop*e_wap)*(1 kg)
+E_pl = n_p*if(paaltype ≡ 7; E_pm*max(L_paal/(1 m) - 2.5; 0) + e_op; E_pm*L_paal/(1 m))*(1 kg)
+CO2 = E_bt + E_wp + E_kp + E_pl
+CO2_ogr = CO2/(1 kg)
+CO2_buiten_ogr = CO2_ogr - (m_wap/(1 kg) + m_kop)*e_wap
+#show
+E_bt', beton van de vloer<span class="kolom-2"></span>'
+E_wp', wapening van de vloer<span class="kolom-2"></span>'
+#if kop ≡ 1
+E_kp', ponskop, beton en wapening<span class="kolom-2"></span>'
+#end if
+E_pl', palen<span class="kolom-2"></span>'
+CO2', CO₂-uitstoot per m² vloer<span class="kolom-2"></span>'
+'<span class="alleen-scherm"><i>Alleen de productie van het materiaal (modules A1 tot en met A3), in kg CO₂-equivalent. Beton, betonstaal en de stalen buis komen uit de Duitse database ÖKOBAUDAT, algemene datasets 2026: beton C20/25 200, C25/30 222 en C30/37 258 kg per m³, betonstaal 0,64 en stalen buis 2,49 kg per kg. De prefab en de houten paal komen uit de Nationale Milieudatabase (hoofdstuk 41 Funderingsconstructies): een prefab paal van 400 × 400 mm 75,4 kg per meter, een houten paal Ø 200 mm 5,76 kg per meter en een betonopzetter van 2,5 m 65,2 kg per stuk. Voor een paal die in de grond gevormd wordt, is geen kaart gevonden: het extra beton en de wapening zijn aannames. Beton met hoogovencement, in Nederland gewoon, zit vaak lager: vul de waarde van je leverancier in. Vervoer, het heien, ponswapening en de sloop tellen niet mee; bij die prefab paal komt er voor vervoer en heien 10 kg per meter bij. Dit is geen MPG-berekening.</i></span>
+#else
+#hide
+'Een ondergrens voor Optimaliseren: het beton, de netten en de ponskop, zonder bijleg en zonder palen.
+CO2_buiten_ogr = V_b_ogr*e_bet*if(betonklasse ≡ 20; 0.9; if(betonklasse ≡ 25; 1; if(betonklasse ≡ 28; 1.08; if(betonklasse ≡ 30; 1.16; 1.22))))
+CO2_ogr = CO2_buiten_ogr + (m_w0 + m_kop)*e_wap
+#show
+'De CO₂-uitstoot volgt zodra de vloer gerekend is.
 #end if
 
 '<a id="vop-ifc"></a><span class="alleen-scherm"></span>

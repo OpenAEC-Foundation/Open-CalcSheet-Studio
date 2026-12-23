@@ -53,6 +53,8 @@ import {
   VLOER_OP_PALEN,
   beeldIndeling,
   tekenDoorsnede,
+  tabVan,
+  IN_TEKENING,
   tekenPlattegrond,
   vloerInvoer,
   vloerModel,
@@ -462,6 +464,23 @@ console.log("\nDe vloer op palen: de tekening");
     meld(m.tk === 350 && json(staand.sort((a, b) => a - b)) === json([250, 300, 350]) && d.maten.find((x) => x.naam === "t_k")?.waarde === 300,
       "een kop dunner dan de strook: getekend op 350 mm, gemeten wat er is ingevuld (300)", json(staand));
   }
+  // De wapening in de doorsnede, met de echte invoer van het blad.
+  const echt = standaardInvoer(readFileSync(join(SRC, "templates/vloer-op-palen.cpd"), "utf8"));
+  const lagen = (w = {}) => {
+    const inv = vloerInvoer(echt, (n) => w[n]);
+    return tekenDoorsnede(vloerModel(inv, 290), inv, 340, 300);
+  };
+  const net = lagen();
+  meld(json(net.wapening.map((l) => l.id).sort()) === json(["bijleg", "boven", "onder"]) && net.wapening.every((l) => l.stippen.every((q) => q.y > net.beton[0].y)) && net.deuvels.length === 0,
+    "het net boven, het net onder en de bijleg staan in de doorsnede", json(net.wapening.map((l) => l.id)));
+  meld(lagen({ stroken: "1" }).wapening.some((l) => l.id === "strook") && lagen({ ponswap: "1" }).deuvels.length > 0, "met stroken de staven van de strook, met ponswapening de deuvels");
+  const boven = (w) => lagen(w).wapening.find((l) => l.id === "boven");
+  meld(boven({ s_b: "100" }).stippen.length > boven({ s_b: "200" }).stippen.length && boven({ ø_b: "16" }).d === 16, "een kleinere afstand geeft meer staven, een andere diameter dikkere");
+  meld(vloerModel(vloerInvoer(echt, () => undefined), 290).dKop === 290 && !net.maten.some((x) => x.naam === "d_kop") && vloerModel(vloerInvoer(echt, (n) => ({ kop_breed: "1", d_kop: "400" })[n]), 290).dKop === 400,
+    "zonder verbrede kop is de paal zo dik als het funderingsadvies zegt; met een verbrede kop is de maat in te vullen");
+  meld(tabVan("rcd_bron", ["rcd_bron"], false) === "fundering" && tabVan("q_k", ["q_k"], false) === "belasting" && IN_TEKENING.has("ø_b") && IN_TEKENING.has("h"),
+    "de velden staan op hun tab: het funderingsadvies apart, de maten en de wapening in de tekening");
+
   const invoer = vloerInvoer(st, (n) => ({ ponskop: "1", L_x: "4.2" })[n]);
   const p = tekenPlattegrond(vloerModel(invoer), invoer, 250, 230);
   const Lx = p.maten.find((x) => x.naam === "L_x");

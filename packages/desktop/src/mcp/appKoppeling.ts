@@ -4,7 +4,10 @@
  * elke render door, zodat view_get/view_set en settings_set ze kunnen lezen en
  * zetten. Tot App getekend is, staat hier niets.
  */
-export type SplitModus = "cv" | "cu" | "vu";
+/** Een venster van een rekenblad: code, beeld (visueel) of uitwerking. */
+export type Venster = "c" | "v" | "u";
+/** De vensters die openstaan, in deze volgorde. */
+export type SplitModus = "c" | "v" | "u" | "cv" | "cu" | "vu" | "cvu";
 
 export interface AppKoppeling {
   splitMode: SplitModus;

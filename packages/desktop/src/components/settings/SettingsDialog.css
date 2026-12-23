@@ -444,6 +444,8 @@
 .bureau-rechts {
   display: flex;
   justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
 /* Constructeurs: naam, telefoon, e-mail en een verwijderknop per rij */

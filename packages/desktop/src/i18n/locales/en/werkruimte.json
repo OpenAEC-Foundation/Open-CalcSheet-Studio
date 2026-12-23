@@ -39,9 +39,8 @@
     "codeUitleg": "The calculation text behind this document"
   },
   "weergave": {
-    "codeVisueel": "Code + visual",
-    "codeUitwerking": "Code + output",
-    "visueelUitwerking": "Visual + output"
+    "vensters": "Panes",
+    "vensterUitleg": "Switch a pane on or off. One always stays open."
   },
   "leeg": {
     "titel": "Where do you want to start?",
@@ -1866,6 +1865,28 @@
     "van": "from",
     "tot": "to",
     "stap": "step",
+    "doelsoort": {
+      "kosten": "Costs",
+      "beton": "Concrete",
+      "wapening": "Reinforcement",
+      "co2": "CO₂ emissions"
+    },
+    "minste": {
+      "kosten": "Lowest costs",
+      "beton": "Least concrete",
+      "wapening": "Least reinforcement",
+      "co2": "Least CO₂"
+    },
+    "minsteUitleg": {
+      "kosten": "Finds the cheapest design: slab, reinforcement, piles and drop panel together.",
+      "beton": "Finds the design with the least concrete in slab and drop panel together; the piles do not count. If several use the same amount, the cheapest wins.",
+      "wapening": "Finds the design with the least steel in slab and drop panel. The slab gets thicker as a result. With equal reinforcement, the cheapest wins.",
+      "co2": "Finds the lowest emissions of concrete, reinforcement and piles together, for the production of the material only."
+    },
+    "staafdiameter": "Diameter (mm)",
+    "staafafstand": "Spacing (mm)",
+    "lichtste": "lightest",
+    "zwaarste": "heaviest",
     "variabeleToevoegen": "Add variable",
     "voorwaarden": "Constraints",
     "actief": "{{actief}} of {{totaal}} active",
@@ -1881,11 +1902,26 @@
     "auto": "auto",
     "automatischUitleg": "Decides itself: calculate everything if the search space is small, search in two layers if the reinforcement can be searched separately, and otherwise explore, search genetically and refine.",
     "blok": {
-      "rooster": "Calculate everything",
+      "rooster": "Calculate everything (brute force)",
       "verkennen": "Explore",
       "genetisch": "Genetic algorithm",
       "patroon": "Pattern search",
-      "gelaagd": "In two layers"
+      "gelaagd": "In two layers",
+      "convex": "Convex optimisation",
+      "afkoelen": "Simulated annealing",
+      "gradient": "Gradient descent",
+      "exact": "Exact check"
+    },
+    "blokUitleg": {
+      "rooster": "Calculates every combination. The optimum is then proven.",
+      "verkennen": "Calculates random combinations across the range.",
+      "genetisch": "Combines the best designs into new ones, generation after generation.",
+      "patroon": "Steps up and down from the best design, with ever smaller steps.",
+      "gelaagd": "Searches the main dimensions first, and the lightest reinforcement for each.",
+      "convex": "Approximates objective and checks with a power function, finds the optimum on the limit of what passes and calculates the values around it. It goes through choice lists separately.",
+      "afkoelen": "Also accepts worse steps at first, and hardly any later on. This keeps the search from getting stuck.",
+      "gradient": "Measures how the objective changes per variable and steps in the direction of the steepest descent.",
+      "exact": "Calculates all combinations around the best design, one step lower and higher per variable."
     },
     "blokToevoegen": "Add search block",
     "strategieToevoegen": "Add strategy",
@@ -1934,7 +1970,9 @@
     "afgerond": "Finished",
     "blokMelding": {
       "teGroot": "search space too large to calculate everything",
-      "afgebroken": "stopped"
+      "afgebroken": "stopped",
+      "omgevingBewezen": "no better combination in the direct surroundings",
+      "omgevingNietAf": "surroundings not fully calculated, increase max."
     },
     "verloopSamenvatting": "Calculated {{berekeningen}} times and dropped {{afgevallen}} before the analysis model, out of {{ruimte}} combinations. A combination is calculated only once.",
     "niets": "nothing valid",
@@ -1962,7 +2000,7 @@
     "naastElkaar": "Designs side by side",
     "naastElkaarUitleg": "The best design found for each choice. Click a row to view that design above.",
     "zoekPer": "Search each choice",
-    "zoekPerUitleg": "Continues searching for each choice separately, so that each has its own best design. This takes longer.",
+    "zoekPerUitleg": "Continues the search for each choice from what was already found. This takes a while.",
     "nietBekeken": "not tried",
     "groep": {
       "vloerdikte": "Slab thickness",
@@ -1975,11 +2013,15 @@
       "overig": "Other"
     },
     "afgeleid": {
+      "kosten": "Costs",
+      "beton": "Concrete",
+      "wapening": "Reinforcement",
       "paalmaat": "Pile size",
       "puntniveau": "Toe level",
       "paallengte": "Pile length",
       "paalbelasting": "Pile load",
-      "draagvermogen": "Capacity"
+      "draagvermogen": "Capacity",
+      "co2": "CO₂ emissions"
     },
     "zoek": {
       "tijd": "Time",
@@ -1990,7 +2032,7 @@
       "voldoen": "pass",
       "besteTotNu": "best so far",
       "sindsStart": "since the first that passed",
-      "duurder": "more expensive than the best",
+      "duurder": "worse than the best",
       "zeker": "certainly overloaded",
       "voldoetNiet": "fails",
       "rekenfout": "does not calculate",
@@ -2053,6 +2095,33 @@
         "UC_zf": "Reinforcement non-linear",
         "UC_Amin": "Minimum reinforcement for shrinkage",
         "UC_krimp": "Crack width from shrinkage"
+      }
+    },
+    "perDeel": "Searched per choice",
+    "verloopPer": "How each design closes in on its best",
+    "bovenBeste": "% above own best",
+    "bekekenAs": "combinations tried",
+    "naCombinaties_one": "After 1 combination",
+    "naCombinaties_other": "After {{count}} combinations",
+    "verloopPerUitleg": "Each line is the best design found so far. A line that stays flat for long means the search found nothing better. That strongly suggests the optimum, but does not prove it.",
+    "fijnerUitleg": "For {{keuzes}} the search uses a smaller spacing: {{van}} to {{tot}} {{eenheid}}, step {{stap}}.",
+    "opbouw": {
+      "titel": "What the amount consists of",
+      "soort": {
+        "kosten": "Cost",
+        "co2": "CO₂"
+      },
+      "tabel": "As table",
+      "balken": "As bars",
+      "samen": "Total",
+      "paal": "Piles",
+      "stelling": "Rig",
+      "ponskop": "Drop panel",
+      "wapening": "Reinforcement",
+      "beton": "Concrete",
+      "uitleg": {
+        "kosten": "Direct cost per m² of slab, excluding VAT. The prices come from the cost recipe of the sheet, which also states the source.",
+        "co2": "Production of the material only (A1 to A3), in kg CO₂ equivalent per m² of slab. Not a building environmental performance calculation."
       }
     }
   },

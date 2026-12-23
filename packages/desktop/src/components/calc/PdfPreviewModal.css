@@ -30,7 +30,7 @@
 }
 
 .pdf-preview-state small {
-  font-family: var(--font-mono);
+  font-family: var(--oa-font-numbers);
   font-size: 0.78rem;
 }
 

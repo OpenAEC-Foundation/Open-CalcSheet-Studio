@@ -20,7 +20,6 @@
 .kv-formule input { flex: 1; font-family: var(--oa-font-mono, ui-monospace, Consolas, monospace); }
 .kv-formule select { flex: none; width: 38px; padding: 0 2px; text-align: center; }
 .kv-tabel input[data-kv="prijs"],
-.kv-tabel input[data-kv="eenheid"] { font-family: var(--oa-font-mono, ui-monospace, Consolas, monospace); }
 .kv-vast { color: var(--theme-text-muted); padding: 0 6px; }
 .kv-niet-af td:first-child { box-shadow: inset 3px 0 0 var(--oa-warning); }
 .kv-knoppen { white-space: nowrap; text-align: right; }

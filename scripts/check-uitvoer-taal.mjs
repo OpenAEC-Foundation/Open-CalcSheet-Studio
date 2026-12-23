@@ -29,6 +29,8 @@ const { meerpaalspoerEn } = await import("../packages/desktop/src/templates/meer
 const { doorsnedeSpanningenEn } = await import("../packages/desktop/src/templates/doorsnede-spanningen.en.ts");
 const { voorgespannenHeipaalEn } = await import("../packages/desktop/src/templates/voorgespannen-heipaal.en.ts");
 const { vloerOpPalenEn } = await import("../packages/desktop/src/templates/vloer-op-palen.en.ts");
+const { vloerPonsEn } = await import("../packages/desktop/src/templates/vloer-pons.en.ts");
+const { vloerPaalEn } = await import("../packages/desktop/src/templates/vloer-paal.en.ts");
 const { ponsEn } = await import("../packages/desktop/src/templates/pons.en.ts");
 const { staalDoorsnedeEn } = await import("../packages/desktop/src/templates/staal-doorsnede.en.ts");
 const { laplengteEn } = await import("../packages/desktop/src/templates/laplengte.en.ts");
@@ -58,6 +60,8 @@ const MODULES = [
   { naam: "doorsnede", bron: blad("doorsnede-spanningen.ts", '"Spanningen in een doorsnede —'), v: doorsnedeSpanningenEn },
   { naam: "voorgespannen paal", bron: readFileSync("packages/desktop/src/templates/voorgespannen-heipaal.cpd", "utf8").replace(/\r\n/g, "\n"), v: voorgespannenHeipaalEn },
   { naam: "vloer op palen", bron: readFileSync("packages/desktop/src/templates/vloer-op-palen.cpd", "utf8").replace(/\r\n/g, "\n"), v: vloerOpPalenEn },
+  { naam: "ponstoets onder de vloer", bron: readFileSync("packages/desktop/src/templates/vloer-pons.cpd", "utf8").replace(/\r\n/g, "\n"), v: vloerPonsEn },
+  { naam: "paaltoets onder de vloer", bron: readFileSync("packages/desktop/src/templates/vloer-paal.cpd", "utf8").replace(/\r\n/g, "\n"), v: vloerPaalEn },
   { naam: "pons", bron: readFileSync("packages/desktop/src/templates/pons.cpd", "utf8").replace(/\r\n/g, "\n"), v: ponsEn },
   { naam: "staaldoorsnede", bron: readFileSync("packages/desktop/src/templates/staal-doorsnede.cpd", "utf8").replace(/\r\n/g, "\n"), v: staalDoorsnedeEn },
   { naam: "laplengte", bron: blad("laplengte.ts", '"Verankerings- en overlappingslengte —'), v: laplengteEn },

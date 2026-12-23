@@ -6,7 +6,10 @@ import i18next from "../../i18n/config";
 import Icoon from "../../components/Icoon";
 import { useProjectStore } from "../../store/projectStore";
 import { useEigenTemplates } from "./eigenTemplates";
-import { bewaarRapportAlsTemplate, heeftRequirementsBladen, voegTemplateToe } from "./inApp";
+import { bewaarRapportAlsTemplate, heeftRequirementsBladen, voegCompleetRapportToe, voegTemplateToe } from "./inApp";
+import { componenten, moduleRapporten } from "../../store/componenten";
+import { useModuleBibliotheek } from "../../store/moduleBibliotheek";
+import ModuleAfbeelding from "../../components/calc/ModuleAfbeelding";
 import { GROEPEN, INGEBOUWD, inTaal, isEigen, naarBestand, pastBijLand, uitBestand, type RapportTemplate } from "./rapporttemplates";
 import { bewaarTemplateBestand, kiesTemplateBestand } from "./templateBestand";
 import { bladOmschrijving, templateIcoon, templatePast } from "./templateTeksten";
@@ -28,6 +31,20 @@ import "./RapporttemplatesSectie.css";
 /** Het voorvoegsel van een keuze in de kiezer; de rest is het id van het template. */
 export const TEMPLATE_KEUZE = "rapporttemplate:";
 
+/** Een compleet rapport van een module (store/moduleRapport.ts); de rest is het id van de module. */
+export const COMPLEET_KEUZE = `${TEMPLATE_KEUZE}compleet/`;
+
+/** De complete rapporten die bij de zoektekst en het land passen. De modules rekenen naar de Nederlandse bijlagen. */
+function useComplete(zoek: string, land: string | null) {
+  const { t, i18n } = useTranslation("rapporttemplates");
+  const geinstalleerd = useModuleBibliotheek((s) => s.geinstalleerd);
+  const z = zoek.trim().toLowerCase();
+  if (land && land !== "NL") return [];
+  return Object.entries(moduleRapporten).filter(([id]) => componenten[id]).map(([id, r]) => ({
+    id, naam: inTaal(r.titel, i18n.language), delen: componenten[id].delen, beeldUrl: geinstalleerd[id]?.beeldData,
+  })).filter((x) => !z || [x.naam, t("compleet.kop"), ...x.delen.map((d) => inTaal(d.naam, i18n.language))].some((w) => w.toLowerCase().includes(z)));
+}
+
 /** Het template achter een keuze uit de kiezer, of undefined. */
 export function templateVanKeuze(keuze: string): RapportTemplate | undefined {
   if (!keuze.startsWith(TEMPLATE_KEUZE)) return undefined;
@@ -41,6 +58,10 @@ export function templateVanKeuze(keuze: string): RapportTemplate | undefined {
  * Geeft de bladen terug die erbij kwamen.
  */
 export async function voegKeuzeToe(keuze: string, alsRapport = false): Promise<string[]> {
+  if (keuze.startsWith(COMPLEET_KEUZE)) {
+    const id = voegCompleetRapportToe(keuze.slice(COMPLEET_KEUZE.length), alsRapport);
+    return id ? [id] : [];
+  }
   const tpl = templateVanKeuze(keuze);
   if (!tpl) return [];
   try {
@@ -65,7 +86,11 @@ function useGevonden(zoek: string, land: string | null) {
 }
 
 /** Of er templates bij de zoektekst en het land passen; dan is "niets gevonden" in de kiezer niet waar. */
-export const useTemplateTreffers = (zoek: string, land: string | null = null) => useGevonden(zoek, land).length > 0;
+export const useTemplateTreffers = (zoek: string, land: string | null = null) => {
+  const templates = useGevonden(zoek, land);
+  const complete = useComplete(zoek, land);
+  return templates.length > 0 || complete.length > 0;
+};
 
 type Melding = { fout: boolean; tekst: string } | null;
 
@@ -161,8 +186,10 @@ export default function TemplateKiezer({ zoek, land = null, gekozen, onKies, onV
   const taal = i18n.language;
   const groepen = useGevonden(zoek, land);
   const [melding, setMelding] = useState<Melding>(null);
-  if (groepen.length === 0) return null;
-  const aantal = groepen.reduce((s, x) => s + x.lijst.length, 0);
+  const complete = useComplete(zoek, land);
+  if (groepen.length === 0 && complete.length === 0) return null;
+  const aantal = groepen.reduce((s, x) => s + x.lijst.length, 0) + complete.length;
+  const compleet = complete.find((x) => gekozen === `${COMPLEET_KEUZE}${x.id}`);
   const keus = gekozen ? templateVanKeuze(gekozen) : undefined;
 
   return (
@@ -174,6 +201,13 @@ export default function TemplateKiezer({ zoek, land = null, gekozen, onKies, onV
         <button className="oa-button" type="button" title={tw("rapporten.toevoegenUitleg")} onClick={() => { const s = useProjectStore.getState(); s.voegRapportToe(tw("rapporten.naamloos", { nr: s.rapporten.length + 1 })); sluit(); }}>{tw("rapporten.toevoegen")}</button>
         <button className="oa-button" type="button" title={tr("alsBladen.uitleg")} onClick={() => { useHoofdstukMaken.getState().maak([]); sluit(); }}>{tr("alsBladen.knop")}</button>
       </p>
+      {compleet && (
+        <div className="rt-keus" role="status">
+          <strong>{compleet.naam}</strong>
+          <p>{t("compleet.uitleg")}</p>
+          <p className="rt-keus-bladen">{t("maaktBladen")} {compleet.delen.map((d) => inTaal(d.naam, taal)).join(" · ")}</p>
+        </div>
+      )}
       {/* Het gekozen rapport: wat het is en welke bladen het in het project zet. */}
       {keus && (
         <div className="rt-keus" role="status">
@@ -188,6 +222,26 @@ export default function TemplateKiezer({ zoek, land = null, gekozen, onKies, onV
         </div>
       )}
       {melding && <p className={`lib-melding${melding.fout ? " rt-fout" : ""}`} role={melding.fout ? "alert" : "status"}>{melding.tekst}</p>}
+      {complete.length > 0 && (
+        <section className="mk-groep mk-niveau-1" data-groep="compleet">
+          <h4>{t("compleet.kop")} <span className="mk-aantal">{complete.length}</span></h4>
+          <div className="mk-tegels">
+            {complete.map((x) => {
+              const keuze = `${COMPLEET_KEUZE}${x.id}`;
+              return (
+                <button key={x.id} type="button" className={`mk-tegel${gekozen === keuze ? " gekozen" : ""}`} aria-pressed={gekozen === keuze}
+                  title={`${x.naam}\n${t("compleet.uitleg")}`}
+                  onClick={() => onKies(keuze, x.naam)} onDoubleClick={() => onVoegToe(keuze, x.naam)}
+                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onVoegToe(keuze, x.naam); } }}>
+                  <ModuleAfbeelding templateId={x.id} beeldUrl={x.beeldUrl} />
+                  <span className="mk-kop"><span className="mk-naam">{x.naam}</span></span>
+                  <span className="mk-onder zonder-stip"><span className="mk-status">{t("aantalBladen", { count: x.delen.length })}</span><span className="rt-merk">NL</span></span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
       {groepen.map(({ g, lijst }) => (
         <section key={g} className="mk-groep mk-niveau-1">
           <h4>{t(`groep.${g}`)} <span className="mk-aantal">{lijst.length}</span></h4>

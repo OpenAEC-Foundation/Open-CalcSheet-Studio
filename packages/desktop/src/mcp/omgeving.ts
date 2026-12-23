@@ -91,8 +91,8 @@ function alsModule(m: CatalogusModule): McpBibliotheekModule {
   };
 }
 
-const SPLIT: Record<SplitModus, McpWeergave> = { cv: "code-visual", cu: "code-output", vu: "visual-output" };
-const TERUG: Partial<Record<McpWeergave, SplitModus>> = { "code-visual": "cv", "code-output": "cu", "visual-output": "vu" };
+const SPLIT: Record<SplitModus, McpWeergave> = { c: "code", v: "visual", u: "output", cv: "code-visual", cu: "code-output", vu: "visual-output", cvu: "code-visual-output" };
+const TERUG: Partial<Record<McpWeergave, SplitModus>> = Object.fromEntries(Object.entries(SPLIT).map(([m, w]) => [w, m as SplitModus]));
 
 async function leesInstellingen(): Promise<McpInstellingen> {
   const [theme, language, textSize, units] = await Promise.all([

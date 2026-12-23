@@ -164,8 +164,10 @@ export function Dim(props: {
   metEenheid?: boolean;
   /** Onderscheidt twee chips van hetzelfde veld in één tekening. */
   id?: string;
+  /** Een cel in een tabel: alleen de tekst van het blad, in de letter van de tekening (px). */
+  cel?: { tekst: string; grootte: number };
 }) {
-  const { ctx, name, value, x, y, step = 10, label, dec = 0, title, eenheid, metEenheid, id = props.name } = props;
+  const { ctx, name, value, x, y, step = 10, label, dec = 0, title, eenheid, metEenheid, cel, id = props.name } = props;
   const { t } = useTranslation("beelden");
   const isEd = ctx.editing === id;
   const chip = useChip(ctx, name, value, eenheid, dec, step);
@@ -181,10 +183,10 @@ export function Dim(props: {
             if (e.key === "Escape") ctx.setEditing(null);
           }} />
       ) : (
-        <button className="vd-dim-num" style={{ whiteSpace: "nowrap" }}
+        <button className={cel ? "vd-dim-num vd-dim-cel" : "vd-dim-num"} style={{ whiteSpace: "nowrap", fontSize: cel?.grootte }}
           title={title ?? t("kit.klikWijzig", { naam: typeof label === "string" ? label : name })}
           onClick={() => { if (!ctx.vast?.(name)) ctx.setEditing(id); }}>
-          {label ? <>{label}=</> : ""}{chip.getal}{(chip.omgerekend || metEenheid) && chip.eenheid && <small>{/^(deg|°)$/.test(chip.eenheid) ? "°" : ` ${chip.eenheid}`}</small>}
+          {cel ? cel.tekst : <>{label ? <>{label}=</> : ""}{chip.getal}{(chip.omgerekend || metEenheid) && chip.eenheid && <small>{/^(deg|°)$/.test(chip.eenheid) ? "°" : ` ${chip.eenheid}`}</small>}</>}
         </button>
       )}
     </div>

@@ -144,7 +144,7 @@ export interface McpProjectStand {
 }
 
 /** De weergave van een geopend blad. */
-export type McpWeergave = "code-visual" | "code-output" | "visual-output" | "print-preview" | "ifc";
+export type McpWeergave = "code" | "visual" | "output" | "code-visual-output" | "code-visual" | "code-output" | "visual-output" | "print-preview" | "ifc";
 
 export interface McpEenheden {
   angleMode: "deg" | "rad" | "gra";

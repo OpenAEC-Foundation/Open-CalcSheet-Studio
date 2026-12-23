@@ -92,7 +92,7 @@ const EENHEDEN_SCHEMA = objectSchema({
   },
 });
 
-const WEERGAVEN: McpWeergave[] = ["code-visual", "code-output", "visual-output", "print-preview", "ifc"];
+const WEERGAVEN: McpWeergave[] = ["code", "visual", "output", "code-visual", "code-output", "visual-output", "code-visual-output", "print-preview", "ifc"];
 
 export const OVERIGE_TOOLS: McpToolDef[] = [
   {
@@ -339,7 +339,7 @@ export const OVERIGE_TOOLS: McpToolDef[] = [
   {
     name: "view_get",
     kind: "read",
-    description: "The view of the open sheet in the app: code-visual, code-output, visual-output, print-preview or ifc.",
+    description: "The view of the open sheet in the app: the panes that are open (code, visual, output, code-visual, code-output, visual-output, code-visual-output), print-preview or ifc.",
     inputSchema: objectSchema({}),
     annotations: LEZEN,
     rest: [{ method: "GET", path: "/view" }],
@@ -354,7 +354,7 @@ export const OVERIGE_TOOLS: McpToolDef[] = [
     name: "view_set",
     kind: "ui",
     description:
-      "Choose the view of the open sheet in the app: 'code-visual' (code and drawing), 'code-output' (code and worked-out calculation), 'visual-output' (drawing and calculation), " +
+      "Choose the view of the open sheet in the app: 'code-visual' (code and drawing), 'code-output' (code and worked-out calculation), 'visual-output' (drawing and calculation), 'code-visual-output' (all three), or one pane alone: 'code', 'visual', 'output', " +
       "'print-preview' (the printout of the open sheet, or of the report when the report is open), or 'ifc' (the IFC of the whole project). A sheet without a drawing shows code and calculation.",
     inputSchema: objectSchema({ view: { type: "string", enum: WEERGAVEN, description: "The view." } }, ["view"]),
     annotations: { ...LEZEN, readOnlyHint: false },

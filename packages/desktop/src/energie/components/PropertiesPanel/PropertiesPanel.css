@@ -95,6 +95,6 @@
 .property-value {
   color: var(--theme-text);
   font-weight: 500;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--oa-font-numbers);
   font-size: var(--oa-size-label);
 }

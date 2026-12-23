@@ -4,6 +4,8 @@
  * de projectstore, de kern en de eigen templates.
  */
 import i18next from "../../i18n/config";
+import { componenten, moduleRapporten } from "../../store/componenten";
+import { vulRapport } from "../../store/moduleRapport";
 import { useProjectStore } from "../../store/projectStore";
 import { isRequirementsBlad } from "../../store/spreadsheetBlad";
 import { kernApi, laadKern } from "../kern";
@@ -120,6 +122,27 @@ export async function voegTemplateToe(t: RapportTemplate, alsRapport?: string): 
   // zelf, dan wordt het daar ook gekoppeld.
   if (model) void koppelIngeslotenModel().catch((err) => console.warn("Het model koppelen voor de aanzichten mislukt:", err));
   return nieuw;
+}
+
+/**
+ * Zet een compleet rapport in het project: de bladen van de module met alles eronder, en het
+ * rapport eromheen met de titel, de teksten en de belastingklassen van de module
+ * (store/moduleRapport.ts). Als nieuw rapport, of in het open rapport als dat nog leeg is; staan
+ * daar al bladen, dan komen alleen de bladen erbij en blijft het rapport zoals het is. Eén stap
+ * ongedaan maken. Geeft het id van het bovenste blad, of null als de module er niet (meer) is.
+ */
+export function voegCompleetRapportToe(moduleId: string, alsRapport: boolean): string | null {
+  const component = componenten[moduleId];
+  const rapport = moduleRapporten[moduleId];
+  if (!component || !rapport) return null;
+  return inEenStap(() => {
+    const s = () => useProjectStore.getState();
+    const leeg = s().exemplaren.length === 0;
+    if (alsRapport) s().voegRapportToe(inTaal(rapport.titel, i18next.language));
+    const id = s().voegComponentToe(moduleId, inTaal(component.delen[0].naam, i18next.language), component);
+    if (alsRapport || leeg) useProjectStore.setState((p) => ({ rapport: vulRapport(p.rapport, rapport) }));
+    return id;
+  });
 }
 
 /**

@@ -7,7 +7,7 @@
  */
 import { create } from "zustand";
 import { getSetting, setSetting } from "../store";
-import { letterFamilie, normaliseerPakket, type Huisstijlpakket } from "../rapport/huisstijlPakket";
+import { letterFamilie, normaliseerPakket, pakketFamilie, type Huisstijlpakket } from "../rapport/huisstijlPakket";
 
 const SLEUTEL = "huisstijlen";
 
@@ -39,13 +39,19 @@ const geladen = new Set<string>();
 /** De letters van een pakket bij de browser aanmelden; één keer per letter. */
 export function laadLetters(p: Huisstijlpakket): void {
   if (typeof FontFace === "undefined") return;
-  for (const [letter, data] of Object.entries(p.letters)) {
-    const familie = letterFamilie(p, letter);
-    const sleutel = `${familie}|${data.length}`;
+  // Elke letter onder zijn eigen naam, en de gewone, vette en cursieve ook samen als één familie.
+  const aan: [string, string, FontFaceDescriptors][] = Object.keys(p.letters).map((l) => [l, letterFamilie(p, l), {}]);
+  if (p.gewoon) aan.push([p.gewoon, pakketFamilie(p), { weight: "400" }]);
+  if (p.vet && p.vet !== p.gewoon) aan.push([p.vet, pakketFamilie(p), { weight: "700" }]);
+  if (p.cursief && p.cursief !== p.gewoon) aan.push([p.cursief, pakketFamilie(p), { weight: "400", style: "italic" }]);
+  for (const [letter, familie, soort] of aan) {
+    const data = p.letters[letter];
+    if (!data) continue;
+    const sleutel = `${familie}|${soort.weight ?? ""}${soort.style ?? ""}|${data.length}`;
     if (geladen.has(sleutel)) continue;
     geladen.add(sleutel);
     // Als bytes: een data-adres houdt het beveiligingsbeleid van de app tegen.
-    const f = new FontFace(familie, Uint8Array.from(atob(data.slice(data.indexOf(",") + 1)), (c) => c.charCodeAt(0)));
+    const f = new FontFace(familie, Uint8Array.from(atob(data.slice(data.indexOf(",") + 1)), (c) => c.charCodeAt(0)), soort);
     document.fonts.add(f);
     f.load().catch((err) => console.error(`Letter ${letter} laden mislukt:`, err));
   }

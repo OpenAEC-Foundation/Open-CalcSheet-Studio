@@ -13,10 +13,10 @@
 }
 
 .load-case-label {
-  font-family: var(--font-mono);
+  font-family: var(--oa-font-numbers);
   font-size: var(--oa-size-label);
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0;
   text-transform: none;
   color: var(--theme-text-secondary);
   flex-shrink: 0;

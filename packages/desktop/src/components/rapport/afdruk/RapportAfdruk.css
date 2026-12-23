@@ -353,7 +353,7 @@
 
 .rpa-wortel .rpa-kop-donker {
   background: var(--rpa-hoofd);
-  color: var(--rpa-accent);
+  color: #fff;
   font-weight: 700;
 }
 

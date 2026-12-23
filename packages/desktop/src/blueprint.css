@@ -61,13 +61,13 @@
 :is(.av-schakel, .var-weergave, .opt-schakel) button:hover { color: var(--oa-text); }
 :is(.av-schakel, .var-weergave, .opt-schakel) button:is(.actief, .aan) { background: var(--oa-panel); color: var(--oa-text); box-shadow: var(--oa-shadow-panel); }
 
-/* ── Kleine kopjes: het mono-label van de Blueprint ── */
+/* ── Kleine kopjes ── */
 .panel-section-header, .left-panel-title, .werk-paneel-titel, .ribbon-group-label, .tk-titel, .rekentaal-menu-kop, .left-panel-collapsed-tab span, .mk-groep h3, .mk-groep h4, .vd-ctrl-h {
-  font-family: var(--oa-font-mono);
+  font-family: var(--oa-font-body);
   font-size: var(--oa-size-label);
-  font-weight: var(--oa-weight-regular);
-  letter-spacing: var(--oa-letter-spacing-mono-label);
-  text-transform: uppercase;
+  font-weight: var(--oa-weight-semibold);
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--oa-text-secondary);
 }
 .vd-ctrl-h { border-bottom: 0; padding-bottom: 2px; }
@@ -129,7 +129,7 @@
 .av-balk .av-tel { white-space: nowrap; }
 
 /* ── Vaste statuslabels: de vorm van .oa-status ── */
-.vd-uc, .pb-uc { border: 1px solid currentColor; border-radius: var(--oa-radius-full); font-family: var(--oa-font-mono); font-size: var(--oa-size-label); font-weight: var(--oa-weight-regular); line-height: 1.4; padding: 1px 8px; white-space: nowrap; }
+.vd-uc, .pb-uc { border: 1px solid currentColor; border-radius: var(--oa-radius-full); font-family: var(--oa-font-numbers); font-size: var(--oa-size-label); font-weight: var(--oa-weight-regular); line-height: 1.4; padding: 1px 8px; white-space: nowrap; }
 
 /* ── Vensters: wit, de titel zonder balk, ruime marge ── */
 .modal-dialog { max-width: calc(100vw - 32px); overflow: hidden; border: 0; border-radius: var(--oa-radius-large); background: var(--oa-raised); box-shadow: var(--oa-shadow-dialog); }

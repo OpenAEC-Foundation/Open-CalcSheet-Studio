@@ -6,7 +6,7 @@
 .envelope-view h2 {
   font-size: var(--oa-size-dialog-heading);
   font-weight: 700;
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: var(--oa-font-heading);
   letter-spacing: -0.02em;
   margin-bottom: 16px;
   color: var(--theme-text);
@@ -45,7 +45,7 @@
 .envelope-zone-meta {
   font-size: var(--oa-size-body);
   color: var(--theme-text-secondary);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--oa-font-numbers);
 }
 
 .envelope-section {
@@ -70,7 +70,7 @@
 .envelope-meta {
   font-size: var(--oa-size-panel-heading);
   color: var(--theme-text);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--oa-font-numbers);
 }
 
 .envelope-table {

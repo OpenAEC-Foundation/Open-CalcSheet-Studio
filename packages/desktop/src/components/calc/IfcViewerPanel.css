@@ -72,7 +72,7 @@
 .ifc-viewer-table {
   border-collapse: collapse;
   width: 100%;
-  font-family: var(--oa-font-mono);
+  font-family: var(--oa-font-numbers);
   font-size: var(--oa-size-body);
   line-height: 1.6;
 }
@@ -300,7 +300,7 @@
 
 .ifc-inhoud-attribuut h4 {
   margin: 0 0 4px;
-  font-family: var(--oa-font-mono);
+  font-family: var(--oa-font-numbers);
   font-size: var(--oa-size-label);
   font-weight: 600;
   color: var(--theme-accent-tint);
@@ -391,7 +391,7 @@
 .ifc-uitkomst-tabel td {
   padding: 2px 8px 2px 0;
   border-bottom: 1px solid var(--theme-border);
-  font-family: var(--oa-font-mono);
+  font-family: var(--oa-font-numbers);
   vertical-align: top;
   word-break: break-word;
 }

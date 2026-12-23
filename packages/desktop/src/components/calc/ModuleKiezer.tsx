@@ -29,9 +29,10 @@ import {
   type GeinstalleerdeModule,
   type Tweetalig,
 } from "../../store/moduleBibliotheek";
+import { moduleRapporten } from "../../store/componenten";
 import ModuleAfbeelding from "./ModuleAfbeelding";
 import LokaleNormen from "./LokaleNormen";
-import TemplateKiezer, { TEMPLATE_KEUZE, useTemplateTreffers, voegKeuzeToe } from "../../requirements/templates/TemplateKiezer";
+import TemplateKiezer, { COMPLEET_KEUZE, TEMPLATE_KEUZE, useTemplateTreffers, voegKeuzeToe } from "../../requirements/templates/TemplateKiezer";
 import { INGEBOUWD, landenVan } from "../../requirements/templates/rapporttemplates";
 import { useEigenTemplates } from "../../requirements/templates/eigenTemplates";
 import { LANDEN } from "../../rapport/normen/landen";
@@ -575,6 +576,12 @@ export default function ModuleKiezer() {
     if (tekst === null) return;
     const uit = useModuleBibliotheek.getState().installeerBestand(tekst);
     if ("fout" in uit) { alert(tw("kiezer.vanSchijfFout", { fout: uit.fout })); return; }
+    // Bij de rapporten staat het complete rapport van de module dan gekozen klaar.
+    if (tab === "rapporten" && moduleRapporten[uit.id]) {
+      setGekozen({ kind: "item", id: `${COMPLEET_KEUZE}${uit.id}`, label: inTaal(moduleRapporten[uit.id].titel) });
+      setZoek("");
+      return;
+    }
     voegToe(uit.id);
     setGekozen(null);
     setZoek("");
@@ -594,7 +601,7 @@ export default function ModuleKiezer() {
   const footer = (
     <>
       {kiest && tab !== "rapporten" && <Legenda />}
-      {tab === "modules" && (
+      {(tab === "modules" || tab === "rapporten") && (
         <button className="mk-bron" title={tw("kiezer.vanSchijfUitleg")} onClick={() => void vanSchijf()}>{tw("kiezer.vanSchijf")}</button>
       )}
       {tab === "online" && (

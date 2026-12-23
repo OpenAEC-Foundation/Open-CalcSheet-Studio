@@ -1,7 +1,9 @@
 import { create } from "zustand";
 import { getSetting, setSetting } from "../store";
 import { templates } from "../templates";
-import { componenten } from "./componenten";
+import { componenten, moduleRapporten } from "./componenten";
+import { moduleRapportFout, type ModuleRapport } from "./moduleRapport";
+import { ingebouwdeComponenten, ingebouwdeRapporten } from "../templates/onderdelen";
 import { componentFout, type Component } from "./bladBoom";
 import { modulesPerTemplate, normLabels, type ModuleStatus } from "../components/calc/projectTree";
 import i18next from "i18next";
@@ -53,6 +55,8 @@ export interface GeinstalleerdeModule extends CatalogusModule {
   beeldData: string | null;
   /** Een module van meer bladen in lagen (store/bladBoom.ts); `bron` is dan het bovenste blad. */
   component?: Component;
+  /** Het complete rapport dat deze module kan maken (store/moduleRapport.ts). */
+  rapport?: ModuleRapport;
 }
 
 /** Het beeld van een module in de online bibliotheek, voor hij is geïnstalleerd. */
@@ -77,6 +81,8 @@ function registreer(m: GeinstalleerdeModule) {
   templates[m.id] = m.bron;
   if (m.component) componenten[m.id] = m.component;
   else delete componenten[m.id];
+  if (m.rapport) moduleRapporten[m.id] = m.rapport;
+  else delete moduleRapporten[m.id];
   modulesPerTemplate[m.id] = {
     templateId: m.id,
     label: m.naam.nl,
@@ -88,7 +94,10 @@ function registreer(m: GeinstalleerdeModule) {
 }
 
 function afmelden(id: string) {
-  delete componenten[id];
+  if (ingebouwdeComponenten[id]) componenten[id] = ingebouwdeComponenten[id];
+  else delete componenten[id];
+  if (ingebouwdeRapporten[id]) moduleRapporten[id] = ingebouwdeRapporten[id];
+  else delete moduleRapporten[id];
   if (ingebouwd[id] !== undefined) templates[id] = ingebouwd[id];
   else {
     delete templates[id];
@@ -179,7 +188,8 @@ export const useModuleBibliotheek = create<ModuleBibliotheek>((set, get) => ({
     // Een ingebouwde module vervang je niet met een bestand.
     if (ingebouwd[m.id] !== undefined) return { fout: m.id };
     const fout = m.component ? componentFout(m.component) : typeof m.bron === "string" && m.bron.trim() ? null : "bron";
-    if (fout) return { fout };
+    const rapportFout = m.rapport ? moduleRapportFout(m.rapport) : null;
+    if (fout || rapportFout) return { fout: (fout || rapportFout)! };
     const module: GeinstalleerdeModule = {
       id: m.id,
       versie: typeof m.versie === "string" ? m.versie : "0",
@@ -193,6 +203,7 @@ export const useModuleBibliotheek = create<ModuleBibliotheek>((set, get) => ({
       bron: m.component ? m.component.delen[0].blad : m.bron!,
       beeldData: typeof m.beeldData === "string" && m.beeldData.startsWith("data:image/") ? m.beeldData : null,
       ...(m.component ? { component: m.component } : {}),
+      ...(m.rapport ? { rapport: m.rapport } : {}),
     };
     registreer(module);
     const geinstalleerd = { ...get().geinstalleerd, [module.id]: module };
@@ -213,7 +224,7 @@ export const useModuleBibliotheek = create<ModuleBibliotheek>((set, get) => ({
 // Bij het opstarten: de geïnstalleerde modules terug in de catalogus.
 void getSetting<Record<string, GeinstalleerdeModule>>(INSTELLING, {}).then((opgeslagen) => {
   const geldig = Object.fromEntries(
-    Object.entries(opgeslagen ?? {}).filter(([, m]) => m && typeof m.bron === "string" && typeof m.id === "string" && (!m.component || !componentFout(m.component))),
+    Object.entries(opgeslagen ?? {}).filter(([, m]) => m && typeof m.bron === "string" && typeof m.id === "string" && (!m.component || !componentFout(m.component)) && (!m.rapport || !moduleRapportFout(m.rapport))),
   );
   for (const m of Object.values(geldig)) registreer(m);
   useModuleBibliotheek.setState({ geinstalleerd: geldig });

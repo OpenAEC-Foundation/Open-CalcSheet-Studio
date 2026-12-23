@@ -263,7 +263,7 @@ export function maakApp({ sjablonen = { ligger: laadTemplate("ligger.ts") }, bur
     },
     weergave: {
       huidige: () => ({
-        weergave: app.voorbeeld ? "print-preview" : app.activeView === "ifc" ? "ifc" : { cv: "code-visual", cu: "code-output", vu: "visual-output" }[app.splitMode],
+        weergave: app.voorbeeld ? "print-preview" : app.activeView === "ifc" ? "ifc" : { c: "code", v: "visual", u: "output", cv: "code-visual", cu: "code-output", vu: "visual-output", cvu: "code-visual-output" }[app.splitMode],
         voorbeeld: app.voorbeeld,
       }),
       kies: (w) => {
@@ -277,7 +277,7 @@ export function maakApp({ sjablonen = { ligger: laadTemplate("ligger.ts") }, bur
         if (w === "ifc") app.activeView = "ifc";
         else {
           app.activeView = "default";
-          app.splitMode = { "code-visual": "cv", "code-output": "cu", "visual-output": "vu" }[w];
+          app.splitMode = { code: "c", visual: "v", output: "u", "code-visual": "cv", "code-output": "cu", "visual-output": "vu", "code-visual-output": "cvu" }[w];
         }
         return null;
       },

@@ -80,11 +80,19 @@ interface InRij {
   vast: boolean;
 }
 let wachtrij: InRij[] = [];
-let bezig: InRij | null = null;
+/**
+ * De workers. Een blad in de tabel rekent in de eerste; zoekt optimaliseren op meer plekken
+ * tegelijk, dan komen er bij, hoogstens drie en niet meer dan een kwart van de processor.
+ */
+interface Plek {
+  worker: Worker | null;
+  bezig: InRij | null;
+  /** De antwoorden van FEM Studio die deze worker al heeft. */
+  heeft: Map<string, ToetsAntwoord>;
+}
+export const MAX_WORKERS = Math.max(1, Math.min(3, Math.floor((globalThis.navigator?.hardwareConcurrency ?? 4) / 4)));
+const plekken: Plek[] = Array.from({ length: MAX_WORKERS }, () => ({ worker: null, bezig: null, heeft: new Map() }));
 const wachters = new Map<string, ((a: VariantAntwoord) => void)[]>();
-let worker: Worker | null = null;
-/** De antwoorden van FEM Studio die de worker al heeft. */
-let bijWorker = new Map<string, ToetsAntwoord>();
 let versie = 0;
 const luisteraars = new Set<() => void>();
 
@@ -100,26 +108,27 @@ function abonneer(l: () => void) {
   };
 }
 
-function deWorker(): Worker {
-  if (!worker) {
-    bijWorker = new Map();
-    worker = new Worker(new URL("./variantWorker.ts", import.meta.url), { type: "module" });
-    worker.onmessage = (e: MessageEvent<VariantAntwoord>) => klaar(e.data);
+function deWorker(p: Plek): Worker {
+  if (!p.worker) {
+    p.heeft = new Map();
+    const worker = new Worker(new URL("./variantWorker.ts", import.meta.url), { type: "module" });
+    worker.onmessage = (e: MessageEvent<VariantAntwoord>) => klaar(p, e.data);
     // Valt de worker zelf om, dan krijgt het verzoek van nu een fout in plaats van geen
     // antwoord: anders wacht optimaliseren eeuwig. Een nieuwe worker neemt het daarna over.
     worker.onerror = (e: ErrorEvent) => {
       e.preventDefault();
-      worker?.terminate();
-      worker = null;
-      if (bezig) klaar({ sleutel: bezig.v.sleutel, uitkomst: null, fout: e.message || "worker" });
+      worker.terminate();
+      p.worker = null;
+      if (p.bezig) klaar(p, { sleutel: p.bezig.v.sleutel, uitkomst: null, fout: e.message || "worker" });
     };
+    p.worker = worker;
   }
-  return worker;
+  return p.worker;
 }
 
-function klaar(a: VariantAntwoord) {
-  const was = bezig;
-  bezig = null;
+function klaar(p: Plek, a: VariantAntwoord) {
+  const was = p.bezig;
+  p.bezig = null;
   bewaard.set(a.sleutel, a);
   while (bewaard.size > BEWAARD) bewaard.delete(bewaard.keys().next().value!);
   for (const w of wachters.get(a.sleutel) ?? []) w(a);
@@ -138,28 +147,34 @@ function klaar(a: VariantAntwoord) {
 }
 
 function pomp() {
-  if (bezig || !wachtrij.length) return;
-  bezig = wachtrij.shift()!;
-  verstuur(bezig.v);
+  for (const p of plekken) {
+    if (p.bezig) continue;
+    if (!wachtrij.length) return;
+    // Alleen optimaliseren gebruikt meer dan één worker: de tabel hoeft er geen bij te starten.
+    const i = p === plekken[0] ? 0 : wachtrij.findIndex((r) => r.vast);
+    if (i < 0) return;
+    p.bezig = wachtrij.splice(i, 1)[0];
+    verstuur(p, p.bezig.v);
+  }
 }
 
 /**
  * De worker houdt de antwoorden van FEM Studio zelf vast; mee gaat alleen wat nieuw of
  * veranderd is. Alles meesturen werd bij optimaliseren met elke combinatie trager.
  */
-function verstuur(v: VariantVerzoek) {
-  const w = deWorker();
+function verstuur(p: Plek, v: VariantVerzoek) {
+  const w = deWorker(p);
   const nu = toetsingenNu();
   const toetsBij: Record<string, ToetsAntwoord> = {};
-  for (const [hash, a] of Object.entries(nu)) if (bijWorker.get(hash) !== a) toetsBij[hash] = a;
-  const toetsWeg = [...bijWorker.keys()].filter((hash) => !(hash in nu));
-  bijWorker = new Map(Object.entries(nu));
+  for (const [hash, a] of Object.entries(nu)) if (p.heeft.get(hash) !== a) toetsBij[hash] = a;
+  const toetsWeg = [...p.heeft.keys()].filter((hash) => !(hash in nu));
+  p.heeft = new Map(Object.entries(nu));
   w.postMessage({ ...v, evalOpties: { ...v.evalOpties, toetsingen: {} }, toetsBij, toetsWeg } satisfies VariantVerzoek);
 }
 
 function zetInRij(lijst: readonly VariantVerzoek[], blad: string, vast: boolean) {
   for (const v of lijst) {
-    if (bewaard.has(v.sleutel) || bezig?.v.sleutel === v.sleutel) continue;
+    if (bewaard.has(v.sleutel) || plekken.some((p) => p.bezig?.v.sleutel === v.sleutel)) continue;
     const al = wachtrij.find((r) => r.v.sleutel === v.sleutel);
     if (al) al.vast ||= vast;
     else wachtrij.push({ v, blad, vast });

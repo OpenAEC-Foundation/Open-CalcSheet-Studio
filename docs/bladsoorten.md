@@ -337,8 +337,9 @@ deze bladen heeft (`requirements/kernOpAfroep.ts`); tot hij er is, staat het ond
 
 ## Het invoerscherm van een rekenblad
 
-Een rekenblad heeft naast de uitwerking een scherm om in te vullen (de tabs *Code + Visueel* en
-*Visueel + Uitwerking*). Welk scherm dat is, kiest de werkruimte in deze volgorde:
+Een rekenblad heeft drie vensters: *Code*, *Visueel* (of *Invoer*) en *Uitwerking*. De knoppen
+links in de balk zetten ze elk aan of uit; één, twee of alle drie naast elkaar, en minstens één
+blijft open. De app onthoudt de keuze. *Visueel* is het scherm om in te vullen. Welk scherm dat is, kiest de werkruimte in deze volgorde:
 
 1. **Een eigen parametrisch beeld** (`components/calc/designerKeuze.tsx`): de ingebouwde modules,
    herkend aan een tekst in de kop van het blad. Dat beeld staat ook op papier.
@@ -350,10 +351,10 @@ Een rekenblad heeft naast de uitwerking een scherm om in te vullen (de tabs *Cod
 3. **Het formulier uit de velden van het blad** (`components/calc/invoer/InvoerPaneel.tsx`): elk
    ander rekenblad met een `?`-veld of een keuzelijst. Een module hoeft er niets voor te doen.
 
-Een canvas houdt zijn eigen scherm, en een blad zonder invoer heeft alleen *Code + Uitwerking*.
+Een canvas houdt zijn eigen scherm, en een blad zonder invoer heeft alleen *Code* en *Uitwerking*.
 
 Een module opent met haar invoerscherm. Een blad waar je de rekentekst schrijft of leest, opent
-met de code en heeft het invoerscherm als tab erbij: een eigen rekenblad (ook een voorbeeld uit
+met de code en heeft het invoerscherm als venster erbij: een eigen rekenblad (ook een voorbeeld uit
 de bibliotheek), een los geopend bestand en de demo van de rekentaal (`opentMetInvoer` in
 `invoer/velden.ts`). Krijgt zo'n blad tijdens het typen zijn eerste invoerveld, dan blijft de
 editor staan.

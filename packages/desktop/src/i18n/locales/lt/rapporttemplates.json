@@ -95,5 +95,9 @@
   "concept": "juodraštis",
   "conceptUitleg": "Juodraštis: struktūra paruošta, turinys dar neperžiūrėtas. Prielaidas patikrinkite patys.",
   "uitModel": "iš modelio",
-  "uitModelUitleg": "Sugeneruojama iš projekto IFC modelio: patalpos su plotu ir aukščiu, stačiakampių patalpų plotis ir langai fasade. Lapas įsimena, iš kurio modelio jis sukurtas, ir praneša, kai modelis pasikeičia. Be modelio lapas pridedamas tuščias."
+  "uitModelUitleg": "Sugeneruojama iš projekto IFC modelio: patalpos su plotu ir aukščiu, stačiakampių patalpų plotis ir langai fasade. Lapas įsimena, iš kurio modelio jis sukurtas, ir praneša, kai modelis pasikeičia. Be modelio lapas pridedamas tuščias.",
+  "compleet": {
+    "kop": "Visos ataskaitos",
+    "uitleg": "Visa ataskaita iš karto: titulinis lapas, projekto aprašymas, vykdymas, projektavimo pagrindai ir apkrovos jau užpildyti, su visais skaičiavimais ir patikromis."
+  }
 }

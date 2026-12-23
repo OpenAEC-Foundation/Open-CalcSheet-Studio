@@ -7,7 +7,7 @@
   font-weight: 600;
   color: var(--theme-text);
   margin-bottom: 12px;
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: var(--oa-font-heading);
   letter-spacing: -0.02em;
 }
 
@@ -111,7 +111,7 @@
   padding: 4px 8px;
   text-align: end;
   color: var(--theme-text);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--oa-font-numbers);
   font-size: var(--oa-size-label);
   border-bottom: 1px solid var(--theme-border);
 }

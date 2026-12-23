@@ -178,6 +178,52 @@ try {
   assert.deepEqual([vier.punten.map((p) => p.waarden), vier.beste, vier.berekeningen], [eenVoorEen.punten.map((p) => p.waarden), eenVoorEen.beste, eenVoorEen.berekeningen]);
   assert.deepEqual([hoogst, aanroepen], [4, vier.punten.length]);
   ok("vier combinaties tegelijk geeft dezelfde volgorde en uitkomst, en rekent niets dubbel");
+
+  // De ingebouwde bedrijfsvloer komt als groep, en elk complete rapport vult zijn rapport.
+  const { componenten, moduleRapporten } = await server.ssrLoadModule("/src/store/componenten.ts");
+  const { moduleRapportFout, vulRapport } = await server.ssrLoadModule("/src/store/moduleRapport.ts");
+  const { TEKST_IDS } = await server.ssrLoadModule("/src/rapport/opzet.ts");
+  const { categorie } = await server.ssrLoadModule("/src/rapport/normwaarden.ts");
+  const vloer = componenten["vloer-op-palen"];
+  assert.equal(boom.componentFout(vloer), null);
+  for (const d of vloer.delen) for (const naam of Object.keys(d.waarden ?? {})) {
+    assert.ok(new RegExp(`^ *(?:${naam.replace(/_/g, "[_,]")} = \\?|@select ${naam} )`, "m").test(d.blad), `${d.sleutel}: geen veld ${naam}`);
+    const uit = d.waarden[naam].match(/^@vloer\.(.+)$/)?.[1];
+    assert.ok(!uit || new RegExp(`^ *(?:@select ${uit} |${uit.replace(/_/g, "[_,]")} = )`, "m").test(vloer.delen[0].blad), `${d.sleutel}: de vloer heeft geen ${uit}`);
+  }
+  s().nieuwProject();
+  s().voegToe("vloer-op-palen", "Vloer", vloer.delen[0].blad);
+  assert.deepEqual(s().exemplaren.map((e) => e.templateId), ["vloer-op-palen", ...["pons_bi", "pons_ra", "pons_ho", "paal"].map((x) => `vloer-op-palen/${x}`)]);
+  s().nieuwProject();
+  s().voegToe("vloer-op-palen", "Vloer", `${vloer.delen[0].blad}\n'eigen regel`);
+  assert.equal(s().exemplaren.length, 1);
+  ok("de bedrijfsvloer op palen komt met zijn pons- en paaltoetsen in het project; een aangepaste tekst als los blad");
+
+  for (const [id, r] of Object.entries(moduleRapporten)) {
+    assert.equal(moduleRapportFout(r), null, id);
+    for (const t of Object.keys(r.teksten ?? {})) assert.ok(TEKST_IDS.includes(t), `${id}: tekst ${t}`);
+    for (const k of r.klassen ?? []) assert.ok(categorie(k.categorie), `${id}: klasse ${k.categorie}`);
+  }
+  assert.match(moduleRapportFout({ titel: { nl: "x" } }), /titel/);
+  assert.match(moduleRapportFout({ titel: { nl: "x", en: "x" }, teksten: { inleiding: "x" } }), /inleiding/);
+  const { voegCompleetRapportToe } = await server.ssrLoadModule("/src/requirements/templates/inApp.ts");
+  s().nieuwProject();
+  s().voegToe("los", "Los", '"Los\n');
+  const eersteRapport = s().rapportId;
+  assert.ok(voegCompleetRapportToe("vloer-op-palen", true));
+  const r = moduleRapporten["vloer-op-palen"], taal = s().rapport.taal === "nl" ? "nl" : "en";
+  assert.equal(s().rapport.titel, r.titel[taal]);
+  assert.equal(s().rapport.teksten.wijziging, r.teksten.wijziging[taal]);
+  assert.deepEqual([s().rapporten.length, s().exemplaren.length], [2, 5]);
+  assert.notEqual(s().rapportId, eersteRapport);
+  s().ongedaan();
+  assert.deepEqual([s().rapporten.length, s().exemplaren.length, s().rapportId], [1, 1, eersteRapport]);
+  const titel = s().rapport.titel;
+  voegCompleetRapportToe("vloer-op-palen", false);
+  assert.deepEqual([s().rapport.titel, s().exemplaren.length], [titel, 6]);
+  assert.equal(vulRapport(s().rapport, { titel: { nl: "A", en: "A" }, bestaand: true }).uitgangspunten.bestaand.opnemen, true);
+  assert.equal(voegCompleetRapportToe("bestaat-niet", true), null);
+  ok("een compleet rapport komt met titel, teksten en bladen in één stap; in een rapport met bladen blijven de teksten staan");
 } finally {
   await server.close();
 }

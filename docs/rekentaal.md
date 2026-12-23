@@ -689,7 +689,8 @@ my_pi
   een `@svg`, of in een `@3d` een regel `maat x1 y1 z1 x2 y2 z2 L` (maatlijn) of
   `veld x y z L` (alleen het getal). Is `L` een invoerveld, dan staat de tekening boven het
   invoerformulier en wijzig je de maat door erop te klikken. `<svg data-titel="Aanzicht">`
-  geeft het tabje een naam. `balk … b h draai` draait de doorsnede om de as, in graden.
+  geeft het tabje een naam. Is de tekening een tabel, zet dan `data-tabel="ja"` op de `<svg>`:
+  elk getal staat in zijn cel zonder de naam ervoor. `balk … b h draai` draait de doorsnede om de as, in graden.
 - **`@img(file.svg)`:** een SVG-bestand komt in het blad, via dezelfde weg als `#include`
 - **`@img(file.png|jpg|…)`:** een afbeelding
 - **`@iframe https://… hoogte=120mm`:** een externe pagina, laadt pas na bevestiging, in een
@@ -815,10 +816,13 @@ K_vloer = K*A_vloer
   en de balklaag hebben een sectie Kosten met zo een blok. De hoeveelheden komen uit de
   invoer van het blad, de prijzen zijn invoervelden (`P_bet`, `P_wap`, `P_bek`, `P_paal`) met een
   beginwaarde, en `f_wap` is de toeslag op de wapening in procenten. Bij de vloer op palen
-  volgt de prijs van de paal uit de paalbelasting: het blad kiest de kleinste schacht van
-  een prefab betonpaal die de reactie van de binnenpaal draagt, en rekent de prijs per
-  meter bij die schacht maal de paallengte `L_paal`; storten en afwerken (`P_vl`) en heien
-  en koppensnellen (`P_hei`) zijn eigen posten. De balklaag rekent per m² vloer: het
+  volgt de prijs van de paal uit het paaltype en de maat: een prijs per meter, geleverd en
+  aangebracht, maal de paallengte `L_paal`, plus wat elke paal los kost (uitzetten,
+  doormeten, schroefpunt). De aan- en afvoer van de stelling (`P_st`) verdeelt het blad over
+  de vloer van het hele werk (`A_werk`); met `f_pl` schaal je de paalprijs naar een offerte.
+  De tabel volgt het CROW Handboek Funderingen (prijspeil 2008) en de inputprijsindex van
+  het CBS. Het blad telt ook de CO₂-uitstoot van de materialen per m² vloer (`CO2`, alleen
+  A1 tot en met A3). De balklaag rekent per m² vloer: het
   hout van de balken (b × h maal de lengte, gedeeld door h.o.h. maal de lengte van de
   vloer) tegen een prijs per m³ die bij de sterkteklasse hoort (`P_C18` tot en met
   `P_GL28h`), de vloerplaat (`P_pl` per m³), oplegging en bevestiging per steunpunt

@@ -12,7 +12,7 @@
   font-weight: 600;
   margin-bottom: 16px;
   color: var(--theme-text);
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: var(--oa-font-heading);
   letter-spacing: -0.02em;
 }
 
@@ -47,7 +47,7 @@
   font-size: var(--oa-size-page-heading);
   font-weight: 700;
   color: var(--theme-text);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--oa-font-numbers);
 }
 
 .hp-result-unit {
@@ -89,7 +89,7 @@
   font-weight: 600;
   color: var(--theme-text);
   margin: 0;
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: var(--oa-font-heading);
   letter-spacing: -0.02em;
 }
 
@@ -125,7 +125,7 @@
   
   
   
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--oa-font-numbers);
   width: 100px;
   text-align: right;
 }
@@ -183,7 +183,7 @@
 }
 
 .hp-td-mono {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--oa-font-numbers);
   text-align: right;
 }
 
@@ -224,7 +224,7 @@
 .hp-summary-value {
   font-size: var(--oa-size-panel-heading);
   font-weight: 600;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--oa-font-numbers);
   color: var(--theme-text);
 }
 
@@ -257,7 +257,7 @@
 
 .hp-zone-badge {
   font-size: var(--oa-size-label);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--oa-font-numbers);
   padding: 2px 8px;
   border-radius: var(--oa-radius-large);
   background: var(--theme-bg-lighter);
@@ -308,7 +308,7 @@
 
 .hp-param-badge {
   font-size: var(--oa-size-label);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--oa-font-numbers);
   padding: 2px 8px;
   border-radius: var(--oa-radius-large);
   background: var(--theme-content-bg);

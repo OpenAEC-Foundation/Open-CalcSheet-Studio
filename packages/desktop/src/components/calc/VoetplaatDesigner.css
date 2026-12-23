@@ -436,6 +436,8 @@
   cursor: pointer;
   font-variant-numeric: tabular-nums;
 }
+/* Een getal in een cel van een tabel: de letter van de tekening, met ruimte om op te klikken. */
+.vd-dim-cel { min-width: 2em; padding: 0.15em 0.4em; line-height: 1.2; text-align: center; }
 .vd-dim-num:hover { background: var(--oa-info-tint); outline: 1px solid var(--oa-info); }
 
 /* sleepgreep op het eind van een maatlijn */

@@ -1,3 +1,5 @@
+import { ADV_REKEN, adviesMaten } from "../rapport/advies/AdviesRapport";
+import { useRapportPakket } from "../rapport/afdruk/useRapportWeergave";
 import { useMemo } from "react";
 import i18next from "i18next";
 import { BIJLAGE_ANKER, bijlageBladen, heeftEigenVoorblad, isRapportBlad } from "../../rapport/inhoudVanBladen";
@@ -294,6 +296,8 @@ function EigenRapport({ uitdraai }: { uitdraai: Uitdraai }) {
   const taal = useProjectStore((s) => s.rapport.taal);
   const rapport = useProjectStore((s) => s.rapport);
   const { bladen, alleBladen } = uitdraai;
+  const pakket = useRapportPakket();
+  const maten = pakket ? adviesMaten(pakket) : MATEN.rapport;
   const nummers = new Map(bijlageBladen(alleBladen, (b) => !!bladSoortVan(b), inBerekeningen(rapport, alleBladen)).map(({ blad, nummer }) => [blad.id, nummer]));
   const hoofdstukken = bladen.filter((b) => isRapportBlad(b.ex.source));
   const bijlage = bladen.filter((b) => nummers.has(b.ex.id));
@@ -315,11 +319,11 @@ function EigenRapport({ uitdraai }: { uitdraai: Uitdraai }) {
       )}
       {bijlage.map(({ ex, html, resultaat, eenheden }) => (
         <PrintBlad key={ex.id} ex={ex} html={html} nummer={nummers.get(ex.id) ?? ""} resultaat={resultaat} titelInKop eenheden={eenheden}
-          maten={MATEN.rapport} anker={bladAnker(ex.id)} />
+          maten={maten} klasse={pakket ? ADV_REKEN : ""} anker={bladAnker(ex.id)} />
       ))}
       {los.map(({ ex, html, resultaat, eenheden }, i) => (
         <PrintBlad key={ex.id} ex={ex} html={html} nummer={i + 1} resultaat={resultaat} titelInKop eenheden={eenheden}
-          maten={MATEN.rapport} anker={bladAnker(ex.id)} />
+          maten={maten} klasse={pakket ? ADV_REKEN : ""} anker={bladAnker(ex.id)} />
       ))}
     </AfdrukTaal>
   );

@@ -288,14 +288,34 @@ invoer en de toetsen van het blad naar de beste combinatie, zonder het blad te w
   of te maximaliseren. Het eerste is het hoofddoel: daarop zoeken de zoekblokken. De andere
   doelen tellen mee voor het Pareto-front. Heeft het blad kosten (`K`), dan staan die er
   al. Een uitkomst met CO₂ in de naam komt erbij als tweede doel.
+  De bedrijfsvloer op palen biedt vier hoofddoelen met een klik: kosten, beton, wapening en
+  CO₂. Is het hoofddoel niet de kosten, dan wint bij gelijke uitkomst het goedkoopste ontwerp.
 - *Ontwerpvariabelen*: invoervelden van het blad. Een getal heeft van, tot en stap; een
-  keuzelijst een rij keuzes die je aan- en uitzet. Het aantal combinaties staat erboven.
+  keuzelijst een rij keuzes die je aan- en uitzet. Een getal kan ook een vaste lijst hebben
+  (`variabele ø_o binnen keuzes 8 | 10 | 12`): de wapening kies je zo uit standaarddiameters en
+  vaste afstanden, met een klik per maat of slepend over een reeks. Het aantal combinaties
+  staat erboven.
 - *Randvoorwaarden*: de grens voor de maatgevende UC van het blad, en per deel-UC (of een
   andere uitkomst) een grens die je aan- of uitzet. Elke `UC_…` van het blad staat er al.
-- *Zoekstrategieën*: elke strategie is een rij zoekblokken: *Alles doorrekenen*,
-  *Verkennen* (willekeurige combinaties), *Genetisch algoritme* en *Patroonzoeken* (vanaf
-  de beste tot nu één stap per variabele, tot er niets beters is). Elk blok gaat verder
-  vanaf de beste combinatie tot dan. *Automatisch* kiest zelf: tot 1000 combinaties
+- *Zoekstrategieën*: elke strategie is een rij zoekblokken: elk met zijn
+  eigen instellingen (`rekenen/optimalisatie.ts` en `rekenen/zoekmethoden.ts`):
+  - *In twee lagen*: eerst de hoofdmaten, en bij elk daarvan de lichtste wapening.
+  - *Convex optimaliseren*: benadert het doel en elke toets rond het beste ontwerp met een
+    machtsfunctie, bepaalt het optimum op de grens van wat voldoet en rekent de waarden
+    eromheen na. Een keuzelijst, zoals een profiel,
+    loopt hij na als de maten niet verder komen.
+  - *Genetisch algoritme*: combineert de beste ontwerpen tot nieuwe.
+  - *Simulated annealing*: neemt in het begin ook slechtere stappen, later bijna niet meer.
+  - *Gradient descent*: stapt in de richting van de sterkste daling van het doel.
+  - *Patroonzoeken*: vanaf de beste tot nu één stap per variabele, tot er niets beters is.
+  - *Exacte controle*: rekent alle combinaties rond het beste ontwerp door, één waarde lager
+    en hoger per variabele. Is er geen betere, dan is dat bewezen voor die omgeving, niet voor
+    de hele zoekruimte.
+  - *Alles doorrekenen* (brute force): elke combinatie, tot 2000. Alleen dan is het optimum bewezen.
+  - *Verkennen*: willekeurige combinaties.
+
+  Elke combinatie rekent het blad echt door; een benadering kiest alleen waar er gekeken wordt.
+  Elk blok gaat verder vanaf de beste combinatie tot dan. *Automatisch* kiest zelf: tot 1000 combinaties
   alles doorrekenen, anders verkennen, genetisch zoeken en verfijnen.
 
 *Visueel* en *Code* bewerken hetzelfde model. De code is één regel per onderdeel, in de
@@ -315,7 +335,8 @@ strategie "Alles"
 ```
 
 In het Engels: `objective`, `variable … from … to … step`, `choices`, `constraint`, `off`,
-`limit`, `strategy`, `automatic`, `grid`, `explore`, `genetic`, `pattern`. Een regel die
+`limit`, `strategy`, `automatic`, `grid`, `explore`, `genetic`, `pattern`,
+`layered`, `convex`, `anneal`, `gradient`, `exact`. Een regel die
 niet klopt, staat met zijn nummer onder de tekst en telt niet mee.
 
 **Rechts staat de uitkomst**: het hoofddoel en de eerste variabelen als kerncijfers, het

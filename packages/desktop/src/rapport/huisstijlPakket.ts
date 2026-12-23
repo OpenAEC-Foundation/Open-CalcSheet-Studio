@@ -16,6 +16,7 @@
  * Maten staan in punten. Dit bestand is puur: het tekenen van een pdf gebeurt via `beeld`.
  */
 import { leesYaml, type Yaml } from "./miniYaml.ts";
+import type { BureauProfiel } from "./model.ts";
 
 /** Waar een tekst staat: x van links en y (grondlijn) van boven, in punten. */
 export interface Tekstplek {
@@ -36,6 +37,10 @@ export interface Huisstijlpakket {
   naam: string;
   /** De regel met het adres, uit brand.yaml. */
   adres: string;
+  /** Het logo als data-URL, voor waar geen briefpapier ligt (een tekening). Ontbreekt in een pakket van vóór dit veld. */
+  logo?: string;
+  /** De naam van de gewone letter zoals een tekstverwerker hem kent. */
+  letternaam?: string;
   kleuren: { hoofd: string; accent: string; tekst: string; kop2: string; tabelkop: string; tabelkoptekst: string; lijn: string };
   /** Naam → data-URL. */
   letters: Record<string, string>;
@@ -194,6 +199,8 @@ export async function leesHuisstijlpakket(bron: Pakketbestanden, beeld: MaakBeel
   const colofonBeeld = await papier(str(obj(colofon.background).file));
   const bijlageBeeld = await papier(str(obj(bijlage.page).background));
   const bf = obj(bijlage.dynamic_fields);
+  const logoPad = str(obj(merk.logos).main);
+  const logo = logoPad && bestanden.has(logoPad) ? await beeld(logoPad, bestanden.get(logoPad)!) : "";
   const achter = [...bestanden.keys()].find((p) => /^stationery\/(achterblad|backcover[^/]*)\.(pdf|png|jpe?g|svg)$/i.test(p));
 
   return {
@@ -201,6 +208,8 @@ export async function leesHuisstijlpakket(bron: Pakketbestanden, beeld: MaakBeel
     slug,
     naam,
     adres: str(obj(merk.contact).address),
+    ...(logo ? { logo } : {}),
+    ...(str(f.body) ? { letternaam: str(f.body) } : {}),
     kleuren,
     letters,
     gewoon,
@@ -247,3 +256,27 @@ export function normaliseerPakket(x: unknown): Huisstijlpakket | null {
 
 /** De CSS-familie van een letter uit een pakket. */
 export const letterFamilie = (p: Pick<Huisstijlpakket, "slug">, letter: string) => `hs-${p.slug}-${letter}`;
+
+/** De familie met de gewone, de vette en de cursieve letter samen: `font-weight: 700` geeft dan de echte vette letter. */
+export const pakketFamilie = (p: Pick<Huisstijlpakket, "slug">) => `hs-${p.slug}`;
+
+/**
+ * Het bureau op papier met de huisstijl van een pakket: kleuren, letter en logo komen uit het
+ * pakket, de gegevens van het bureau blijven staan waar ze zijn ingevuld. Zo volgt alles wat
+ * een bureau op papier zet (rapport, los blad, tekening, tekstdocument) hetzelfde pakket.
+ */
+export function bureauMetPakket(b: BureauProfiel, p: Huisstijlpakket): BureauProfiel {
+  const letters = [p.gewoon && pakketFamilie(p), p.letternaam].filter(Boolean).map((l) => `"${l}", `).join("");
+  return {
+    ...b,
+    naam: b.naam || p.naam,
+    ...(p.logo ? { logo: p.logo } : {}),
+    huisstijl: {
+      hoofdkleur: p.kleuren.hoofd,
+      accentkleur: p.kleuren.kop2,
+      tabeltekst: p.kleuren.tekst,
+      invoerkleur: p.kleuren.kop2,
+      lettertype: `${letters}Inter, "Segoe UI", Arial, sans-serif`,
+    },
+  };
+}

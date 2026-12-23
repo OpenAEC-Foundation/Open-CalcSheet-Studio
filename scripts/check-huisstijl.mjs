@@ -13,7 +13,7 @@ let n = 0;
 const ok = (t) => { n++; console.log(`  OK  ${t}`); };
 try {
   const { leesYaml } = await server.ssrLoadModule("/src/rapport/miniYaml.ts");
-  const { leesHuisstijlpakket, normaliseerPakket } = await server.ssrLoadModule("/src/rapport/huisstijlPakket.ts");
+  const { leesHuisstijlpakket, normaliseerPakket, bureauMetPakket } = await server.ssrLoadModule("/src/rapport/huisstijlPakket.ts");
   const { pakketUitHuisstijl1 } = await server.ssrLoadModule("/src/rapport/huisstijlSupercloud.ts");
   const enc = (s) => new TextEncoder().encode(s);
   const beeld = async (pad) => `data:image/png;naam=${pad}`;
@@ -54,6 +54,26 @@ try {
   assert.equal(zonder.pagina.nummer.vet, undefined, "het paginanummer niet");
   assert.equal(p.omslag.titel.vet, undefined, "met de eigen letter geen kunstmatig gewicht");
   ok("zonder letterbestanden: de terugvalletter, met vet waar de naam van de letter dat zegt");
+
+  // Het bureau op papier (rapport, los blad, tekening, tekstdocument) neemt de stijl van het pakket over.
+  const metLogo = await leesHuisstijlpakket(new Map([...map, ["x/brand.yaml", enc('brand:\n  name: "Bureau Proef"\ncolors:\n  primary: "#112233"\n  secondary: "#445566"\nfonts:\n  body: "Proef"\nlogos:\n  main: "logos/merk.png"\n')], ["x/logos/merk.png", enc("L")]]), beeld);
+  assert.equal(metLogo.logo, "data:image/png;naam=logos/merk.png");
+  assert.equal(p.logo, undefined, "zonder logo in brand.yaml blijft het veld weg");
+  const kaal = { naam: "", adres: "Straat 1", logo: "eigen", huisstijl: { hoofdkleur: "#000" } };
+  const opPapier = bureauMetPakket(kaal, metLogo);
+  assert.deepEqual([opPapier.naam, opPapier.adres, opPapier.logo], ["Bureau Proef", "Straat 1", metLogo.logo]);
+  assert.equal(opPapier.huisstijl.hoofdkleur, "#112233");
+  assert(opPapier.huisstijl.lettertype.startsWith('"hs-bureau-proef", "Proef", '), "eerst de meegeleverde letter, dan die van de computer");
+  assert.equal(bureauMetPakket({ ...kaal, naam: "Eigen naam" }, p).naam, "Eigen naam", "een ingevuld profiel houdt zijn naam");
+  assert.equal(bureauMetPakket(kaal, p).logo, "eigen", "zonder logo in het pakket blijft dat van het profiel");
+  ok("het bureau op papier volgt het pakket: kleuren, letter, logo en naam");
+
+  // Welk blad een berekening is (bladkop, geen eigen omslag) en welk een verslag.
+  const { isToetsblad, isVerslag } = await server.ssrLoadModule("/src/rapport/bladOpPapier.ts");
+  assert(isToetsblad("\"Toets\nUC_max = 0.5") && !isToetsblad("\"Memo\nx = 1"));
+  const verslag = `'<h1 class="rb-los">Verslag</h1>\nUC_a = 0.5`;
+  assert(isVerslag(verslag) && !isToetsblad(verslag), "een verslag met een toets erin blijft een verslag");
+  ok("een berekening krijgt een bladkop, een verslag met een toets erin niet");
 
   const h1 = {
     schema: "huisstijl/1", handelsnaam: { naam: "Bureau Wolk", telefoon: "010 1234567", adressen: { bezoek: { straat: "Kade 1", postcode: "1000 AA", plaats: "Stad" } } },

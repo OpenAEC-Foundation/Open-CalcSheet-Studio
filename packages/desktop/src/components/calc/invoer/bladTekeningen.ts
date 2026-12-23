@@ -5,7 +5,8 @@
  *   @3d   met een maatlijn of een los getal: `maat 0 0 0 {{L}} 0 0 L`, `veld 0 0 {{H}} H`
  *         (packages/core/src/drieD.ts);
  *   @svg  met `data-invoer="L"` op de tekst bij de maat, en desgewenst een naam voor het
- *         tabje op de tekening zelf: `<svg data-titel="Aanzicht" …>`.
+ *         tabje op de tekening zelf: `<svg data-titel="Aanzicht" …>`. Met `data-tabel` erbij is
+ *         het een tabel: elk getal staat dan zonder naam in zijn cel, in de letter van de tekening.
  * Elke maat waarvan de naam een invoerveld van het blad is, wordt aanklikbaar.
  */
 
@@ -39,6 +40,8 @@ export interface Plek {
   tekst: string;
   x: number;
   y: number;
+  /** Een cel in een tabel: de lettergrootte in beeld. Hij blijft op zijn plek en toont alleen het getal. */
+  cel?: number;
 }
 
 /** Een maat op zijn plek in beeld; `ax`, `ay`: het punt waar hij bij hoort, als hij daarnaast staat. */
@@ -63,6 +66,10 @@ export function schuifUit(plekken: readonly Plek[], vak: { b: number; h: number 
   const vol: Kader[] = [...bezet];
   const gezet: GezettePlek[] = [];
   for (const p of plekken) {
+    if (p.cel) {
+      gezet.push({ ...p, ax: p.x, ay: p.y });
+      continue;
+    }
     const half = (p.tekst.length * TEKEN) / 2 + 3;
     const op = (x: number, y: number) => ({ x: klem(x, half, vak.b - half), y: klem(y, REGEL / 2, vak.h - REGEL / 2) });
     const kader = (q: { x: number; y: number }): Kader => ({ x0: q.x - half, x1: q.x + half, y0: q.y - REGEL / 2, y1: q.y + REGEL / 2 });

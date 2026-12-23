@@ -37,7 +37,7 @@ async function beeld(pad: string, inhoud: Uint8Array): Promise<string> {
 }
 
 /** Alleen wat een pakket gebruikt; een map met van alles erin kost dan geen geheugen. */
-const NODIG = /(^|\/)(brand\.yaml|(fonts|stationery|templates)\/[^/]+)$/i;
+const NODIG = /(^|\/)(brand\.yaml|(fonts|stationery|templates|logos)\/[^/]+)$/i;
 
 export async function huisstijlUitBestanden(lijst: Iterable<File>): Promise<Huisstijlpakket> {
   const bestanden: Pakketbestanden = new Map();

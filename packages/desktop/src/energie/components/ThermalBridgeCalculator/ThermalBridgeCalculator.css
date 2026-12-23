@@ -17,7 +17,7 @@
   font-weight: 600;
   color: var(--theme-text);
   margin: 0 0 4px 0;
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: var(--oa-font-heading);
   letter-spacing: -0.02em;
 }
 

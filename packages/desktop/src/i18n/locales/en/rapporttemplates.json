@@ -91,5 +91,9 @@
   "concept": "draft",
   "conceptUitleg": "Draft: the structure is there, the content has not been reviewed yet. Check the assumptions yourself.",
   "uitModel": "from model",
-  "uitModelUitleg": "Generated from the IFC model of the project: the spaces with their area and height, the width of rectangular spaces and the windows in the facade. The sheet remembers which model it came from and reports when the model changes. Without a model the sheet is added empty."
+  "uitModelUitleg": "Generated from the IFC model of the project: the spaces with their area and height, the width of rectangular spaces and the windows in the facade. The sheet remembers which model it came from and reports when the model changes. Without a model the sheet is added empty.",
+  "compleet": {
+    "kop": "Complete reports",
+    "uitleg": "The whole report at once: cover, project description, execution, design basis and loads already filled in, with all calculations and checks."
+  }
 }

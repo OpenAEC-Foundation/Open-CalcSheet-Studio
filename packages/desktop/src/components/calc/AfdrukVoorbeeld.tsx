@@ -13,7 +13,7 @@ import { useInhoudPaginas } from "../../store/inhoudPaginas";
 import { paginasVan } from "../../rapport/plek";
 import { useRapportPlek } from "./RapportPlek";
 import { huisstijlVariabelen } from "../../rapport/model";
-import { useRapportBureau } from "../rapport/afdruk/useRapportWeergave";
+import { useRapportBureau, useRapportPakket } from "../rapport/afdruk/useRapportWeergave";
 import {
   meetBlokken,
   paginaVanAnkers,
@@ -26,8 +26,8 @@ import {
   type Blok,
   type Maten,
 } from "./paginering";
-import AdviesRapport, { adviesMaten, adviesNummer, adviesVariabelen } from "../rapport/advies/AdviesRapport";
-import { laadLetters, useHuisstijl } from "../../store/huisstijlen";
+import AdviesRapport, { InOmslag, adviesMaten, adviesNummer, adviesVariabelen } from "../rapport/advies/AdviesRapport";
+import { laadLetters, useHuisstijlen } from "../../store/huisstijlen";
 import { useIframeVersie, vulIframesIn } from "./iframeBlok";
 import { useJsVersie, vulJsIn } from "./jsBlok";
 import "./PrintDocument.css";
@@ -112,6 +112,27 @@ function rapportVoet(nummer: number, voetafbeelding: string, bureaunaam: string,
  * De balk erboven en het nummer onder elk vel volgen de taal van de app, net als wat op
  * een los blad staat. Wat op een vel van het rapport staat, volgt de taal van het rapport.
  */
+/**
+ * De komma waarmee een toelichting begint in een eigen vak: loopt de toelichting door op een
+ * nieuwe regel, dan valt hij weg (PrintDocument.css). Op het papier en niet in de rekenkern,
+ * want wat die schrijft is vastgelegd in de referentieset van de rekentaal.
+ */
+function zetKommasApart(bron: HTMLElement) {
+  for (const uitleg of bron.querySelectorAll<HTMLElement>(".calc-comment:not(:has(.calc-komma))")) {
+    const teksten = document.createTreeWalker(uitleg, NodeFilter.SHOW_TEXT);
+    let tekst = teksten.nextNode();
+    while (tekst && !tekst.nodeValue?.trim()) tekst = teksten.nextNode();
+    const treffer = /^\s*,\s*/.exec(tekst?.nodeValue ?? "");
+    if (!tekst || !treffer) continue;
+    tekst.nodeValue = tekst.nodeValue!.slice(treffer[0].length);
+    (tekst as Text).before(Object.assign(document.createElement("span"), { className: "calc-komma", textContent: ", " }));
+  }
+}
+
+/** De keuzes in de lijst Huisstijl naast het bureau en OpenAEC. */
+const PAKKET = "pakket:";
+const TOEVOEGEN = "toevoegen";
+
 export default function AfdrukVoorbeeld({ ingebed }: {
   /**
    * Het voorbeeld staat naast het invulpaneel en toont altijd deze soort, los van wat
@@ -155,10 +176,13 @@ export default function AfdrukVoorbeeld({ ingebed }: {
   // het rapport: dezelfde bladspiegel, de voet van het bureau en het logo, geen loopkop.
   const eigenRapport = !rapport && alleBladen.some((ex) => ex.source.includes(INHOUD_PLEK));
   const rapportOpmaak = rapport || eigenRapport;
-  // Met een huisstijl gekozen zijn de bladen een rapport van het bureau: omslag, inhoud en
-  // briefpapier. Een project met een eigen voorblad heeft zijn eigen opmaak al.
-  const pakket = useHuisstijl();
-  const advies = pakket && !rapport && !eigenRapport && uitdraai.bladen.length > 0 ? pakket : null;
+  // Met een huisstijl gekozen komt alles op het papier van het bureau. Losse bladen worden een
+  // rapport met omslag en inhoud (AdviesRapport); het constructierapport en een project met een
+  // eigen voorblad houden hun indeling, tussen de omslag en het achterblad.
+  const pakket = useRapportPakket();
+  const pakketten = useHuisstijlen((s) => s.pakketten);
+  const advies = rapportOpmaak || uitdraai.bladen.length > 0 ? pakket : null;
+  const heelProject = rapport || uitdraai.bladen.length === alleBladen.length;
   const [letters, setLetters] = useState(0);
   useEffect(() => {
     if (!advies) return;
@@ -293,6 +317,7 @@ export default function AfdrukVoorbeeld({ ingebed }: {
     // ResizeObserver opnieuw.
     if (bron.offsetHeight === 0) return;
 
+    zetKommasApart(bron);
     const mm = pxPerMm();
     // Elke sectie begint op een vers vel en wordt apart verdeeld, met een
     // eigen bladhoogte: een rekenblad (ook in bijlage A) rekent met de
@@ -327,7 +352,7 @@ export default function AfdrukVoorbeeld({ ingebed }: {
     const eersten = new Set<HTMLElement>();
     paginas.forEach((pagina, i) => {
       const vel = document.createElement("div");
-      vel.className = advies ? "av-pagina print-opmaak adv-pagina" : rapportOpmaak ? "av-pagina print-opmaak rpa-wortel" : "av-pagina print-opmaak";
+      vel.className = advies ? `av-pagina print-opmaak adv-pagina${rapportOpmaak ? " rpa-wortel adv-rapport" : ""}` : rapportOpmaak ? "av-pagina print-opmaak rpa-wortel" : "av-pagina print-opmaak";
       // De huisstijl staat als CSS-variabelen op de wortel in de meetopstelling. Een vel
       // staat daar los van, dus krijgt hij ze mee.
       for (const [naam, waarde] of Object.entries(huisstijl)) vel.style.setProperty(naam, waarde);
@@ -376,7 +401,7 @@ export default function AfdrukVoorbeeld({ ingebed }: {
       if (eigenVel) {
         vel.append(inhoud);
         // In het rapport loopt de nummering ook over een vel op eigen formaat door.
-        if (rapportOpmaak && !advies) {
+        if (rapportOpmaak && !inhoud.querySelector(".adv-vel")) {
           const nr = document.createElement("div");
           nr.className = "av-rapport-nummer";
           nr.textContent = String(i + 1);
@@ -652,17 +677,25 @@ export default function AfdrukVoorbeeld({ ingebed }: {
           <label htmlFor="av-huisstijl">{t("afdruk.huisstijl")}</label>
           <select
             id="av-huisstijl"
-            value={huisstijlBron}
+            value={huisstijlBron === "openaec" ? "openaec" : pakket ? PAKKET + pakket.slug : "bureau"}
             title={t("afdruk.huisstijlUitleg")}
             onChange={(e) => {
               const bron = e.target.value;
+              if (bron === TOEVOEGEN) {
+                window.dispatchEvent(new CustomEvent("open-instellingen", { detail: "bureau" }));
+                return;
+              }
+              // Een pakket geldt voor de app, de OpenAEC-stijl voor dit project.
+              if (bron !== "openaec") useHuisstijlen.getState().kies(bron.startsWith(PAKKET) ? bron.slice(PAKKET.length) : "");
               useProjectStore.getState().werkRapportBij((r) => {
                 const { huisstijlBron: _oud, ...rest } = r;
                 return bron === "openaec" ? { ...rest, huisstijlBron: "openaec" } : rest;
               });
             }}
           >
+            {pakketten.map((p) => <option key={p.slug} value={PAKKET + p.slug}>{p.naam}</option>)}
             {HUISSTIJL_BRONNEN.map((b) => <option key={b} value={b}>{t(`afdruk.huisstijlBron.${b}`)}</option>)}
+            <option value={TOEVOEGEN}>{t("afdruk.huisstijlToevoegen")}</option>
           </select>
         </span>
         <span className="av-rek" />
@@ -695,12 +728,14 @@ export default function AfdrukVoorbeeld({ ingebed }: {
 
       {/* De meetopstelling: buiten beeld, op de breedte van de bladspiegel van deze soort. */}
       <div
-        className={`av-meet print-opmaak${advies ? " adv-bron" : ""}`}
+        className={`av-meet print-opmaak${advies ? ` adv-bron${rapportOpmaak ? " adv-rapport" : ""}` : ""}`}
         ref={meetRef}
         aria-hidden="true"
         style={{ ...huisstijl, width: `${maten.inhoud.breedte}mm` } as CSSProperties}
       >
-        {rapport ? <RapportAfdruk /> : advies ? <AdviesRapport key={uitdraai.bladen[0].ex.id} bladen={uitdraai.bladen} pakket={advies} datum={datum} /> : <UitdraaiInhoud uitdraai={uitdraai} />}
+        {advies && rapportOpmaak ? (
+          heelProject ? <InOmslag p={advies} datum={datum}>{rapport ? <RapportAfdruk /> : <UitdraaiInhoud uitdraai={uitdraai} />}</InOmslag> : <UitdraaiInhoud uitdraai={uitdraai} />
+        ) : rapport ? <RapportAfdruk /> : advies ? <AdviesRapport key={uitdraai.bladen[0].ex.id} bladen={uitdraai.bladen} pakket={advies} datum={datum} /> : <UitdraaiInhoud uitdraai={uitdraai} />}
       </div>
     </div>
   );

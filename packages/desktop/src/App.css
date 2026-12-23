@@ -407,17 +407,43 @@ body,
    de OpenAEC Blueprint (ontwerp 0.4); pas die daar aan, niet hier.
    ════════════════════════════════════════════════════════════════ */
 
-/* Lettertypen voor de rekenbladen, de editor en het rapport. */
+/* Lettertypen. Op het scherm staat alles in de broodletter van de Blueprint: koppen, cijfers en
+   labels ook. De vaste-breedteletter is alleen voor code. Het afgedrukte rapport heeft zijn
+   eigen letter (PrintDocument.css). */
 :root {
-  --font-heading: var(--oa-font-heading);
+  --oa-font-heading: var(--oa-font-body);
+  --font-heading: var(--oa-font-body);
   --font-body: var(--oa-font-body);
   --font-mono: var(--oa-font-mono);
 }
 
-/* Koppen in Space Grotesk Medium, zoals de Blueprint voorschrijft. */
+/* De standaard tekstgrootte een maat groter; Compact en Groot blijven zoals de Blueprint ze geeft. */
+:root:not([data-oa-text]) {
+  --oa-size-label: 12px;
+  --oa-size-body: 13px;
+  --oa-size-panel-heading: 14px;
+  --oa-size-dialog-heading: 17px;
+}
+
+/* Licht thema: donkerder tekst en zichtbaarder randen. */
+:root:not([data-oa-theme]), [data-oa-theme="light"] {
+  --oa-text: #1B1B21;
+  --oa-text-secondary: #494950;
+  --oa-text-muted: #5A5A61;
+  --oa-border: #C5C5CC;
+  --oa-border-subtle: #E1E1E5;
+}
+
+.oa-mono-label, .oa-status, .oa-chip, .oa-count, .oa-pill-letter, .oa-meta, .oa-menu kbd, .oa-table th {
+  font-family: var(--oa-font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.oa-mono-label, .oa-table th { font-weight: 600; }
+
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 code, kbd, samp, pre {

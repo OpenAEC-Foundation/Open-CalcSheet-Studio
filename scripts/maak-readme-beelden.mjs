@@ -260,6 +260,15 @@ const kiesBlad = async (naam) => {
   await wacht(900);
 };
 const lint = async (re) => { await klik(metTekst(".ribbon-tab", re)); await wacht(500); };
+/** Zet precies deze vensters van het blad open. */
+const vensters = async (...namen) => {
+  await s.wachtOp(() => s.voerUit(`document.querySelector(".venster-knop") ? 1 : 0`), { tekst: "de vensterknoppen", ms: 30000 });
+  for (const aan of [true, false]) {
+    await s.voerUit(`[...document.querySelectorAll(".venster-knop")].filter((k) => (${JSON.stringify(namen)}.includes(k.textContent.trim())) === ${aan} && (k.getAttribute("aria-pressed") === "true") !== ${aan}).forEach((k) => k.click())`);
+    await wacht(400);
+  }
+  await wacht(1200);
+};
 const weergave = async (re) => { await klik(metTekst(".split-tab", re)); await wacht(1200); };
 /** Zet een waarde zoals de gebruiker dat doet: de app hoort het aan de gebeurtenissen. */
 const ZET = `(el, v) => {
@@ -305,12 +314,12 @@ try {
   const BEELDEN = {
     hero: async () => {
       await kiesBlad(NAAM.vloer);
-      await weergave(/^Visual [+] output$/);
+      await vensters("Visual", "Output");
       await kiesVloer();
     },
     "code-output": async () => {
       await kiesBlad(NAAM.vloer);
-      await weergave(/^Code [+] output$/);
+      await vensters("Code", "Output");
       await s.voerUit(`(() => {
         const regel = document.querySelector(".cm-line")?.getBoundingClientRect().height ?? 18;
         document.querySelector(".cm-scroller").scrollTop = (${TOETS_REGEL} + 40) * regel;
@@ -322,7 +331,7 @@ try {
     },
     "two-pile-cap": async () => {
       await kiesBlad(NAAM.poer);
-      await weergave(/^Visual [+] output$/);
+      await vensters("Visual", "Output");
     },
     report: async () => {
       await klik(`[...document.querySelectorAll('.pb-naam')].find((e) => /^Report$/.test(e.textContent.trim())).closest('button')`);

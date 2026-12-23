@@ -152,7 +152,7 @@ console.log("\n5. De bedrijfsvloer op palen");
 {
   const VLOER = lees("packages/desktop/src/templates/vloer-op-palen.cpd");
   const begin = VLOER.indexOf('@select rcd_bron "Paaldraagvermogen"');
-  const eind = VLOER.indexOf("#hide\n'De prijs van de paal per meter");
+  const eind = VLOER.indexOf("#hide\n'De prijs van de paal, geleverd en aangebracht");
   meld(begin > 0 && eind > begin, "de vloer heeft de keuze Paaldraagvermogen bij de paalreactie");
   const deel = `R_paal = 900 kN\npaaltype = 1\n${VLOER.slice(begin, eind)}UC_Rcd = R_paal/R_cd\n`;
   const antwoorden = { [hash]: { ok: true, uitkomst: ANTWOORD, datum: "2026-12-18T12:00:00.000Z" } };

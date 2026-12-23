@@ -20,6 +20,7 @@
 import type { Invoerveld } from "../components/calc/bladVersie.ts";
 import { kandidaten, voldoetAan } from "./varianten.ts";
 import { toevalVan } from "./genetisch.ts";
+import { afkoelen, convex, exact, gradient, type ZoekOmgeving } from "./zoekmethoden.ts";
 
 export type Richting = "min" | "max";
 
@@ -27,6 +28,8 @@ export interface OptDoel {
   /** Een uitkomst van het blad die een getal is, zoals de kosten `K`. */
   uitkomst: string;
   richting: Richting;
+  /** Bij een gelijk doel wint de laagste van deze uitkomst: bij minste beton de goedkoopste. Niet in de tekst van het model. */
+  daarna?: string;
 }
 
 export interface OptVariabele {
@@ -35,7 +38,7 @@ export interface OptVariabele {
   van?: string;
   tot?: string;
   stap?: string;
-  /** Bij een keuzelijst: de waarden van de keuzes die meedoen. */
+  /** Bij een keuzelijst: de waarden van de keuzes die meedoen. Bij een getal: een vaste lijst in plaats van een bereik, zoals staafdiameters. */
   keuzes?: string[];
   /**
    * Een binnenste variabele, zoals de wapening: een andere waarde vraagt geen nieuw duur
@@ -59,7 +62,11 @@ export type OptBlok =
   | { soort: "verkennen"; aantal: number; zaad: number }
   | { soort: "genetisch"; populatie: number; generaties: number; zaad: number }
   | { soort: "patroon"; max: number }
-  | { soort: "gelaagd"; buiten: number; binnen: number; zaad: number };
+  | { soort: "gelaagd"; buiten: number; binnen: number; zaad: number }
+  | { soort: "convex"; max: number }
+  | { soort: "afkoelen"; max: number; zaad: number }
+  | { soort: "gradient"; max: number }
+  | { soort: "exact"; max: number };
 
 export interface OptStrategie {
   naam: string;
@@ -90,6 +97,10 @@ export const BLOK_STANDAARD: Record<OptBlok["soort"], OptBlok> = {
   genetisch: { soort: "genetisch", populatie: 16, generaties: 12, zaad: 1 },
   patroon: { soort: "patroon", max: 80 },
   gelaagd: { soort: "gelaagd", buiten: 40, binnen: 24, zaad: 1 },
+  convex: { soort: "convex", max: 80 },
+  afkoelen: { soort: "afkoelen", max: 150, zaad: 1 },
+  gradient: { soort: "gradient", max: 80 },
+  exact: { soort: "exact", max: 300 },
 };
 
 export function leegModel(): OptModel {
@@ -119,6 +130,12 @@ const metAanhalingstekens = (t: string) => `"${t.replace(/"/g, "'")}"`;
  *       patroon max 80
  *     strategie "Gelaagd"
  *       gelaagd buiten 40 binnen 24 zaad 1
+ *     strategie "Convex"
+ *       convex max 80
+ *       exact max 300
+ *     strategie "Dalen"
+ *       gradient max 80
+ *       afkoelen max 150 zaad 1
  */
 export function modelTekst(m: OptModel, taal = "nl"): string {
   const nl = modelTekstNl(m);
@@ -135,6 +152,7 @@ const NAAR_EN: Record<string, string> = {
   rooster: "grid", verkennen: "explore", genetisch: "genetic", patroon: "pattern",
   aantal: "count", zaad: "seed", populatie: "population", generaties: "generations", max: "max",
   gelaagd: "layered", buiten: "outer", binnen: "inner", gelijk: "equal",
+  afkoelen: "anneal", gradient: "gradient", convex: "convex", exact: "exact",
 };
 const NAAR_NL: Record<string, string> = Object.fromEntries(Object.entries(NAAR_EN).map(([a, b]) => [b, a]));
 
@@ -168,7 +186,7 @@ function zetWoorden(regel: string, kaart: Record<string, string>): string {
     }
     for (const i of o ? [2, 3, 5, 7] : [2, 4, 6]) delen[i] = w(delen[i])!;
   } else if (nl === "voorwaarde") delen[4] = w(delen[4])!;
-  else if (["rooster", "verkennen", "genetisch", "patroon", "gelaagd"].includes(nl)) for (let i = 1; i < delen.length; i += 2) delen[i] = w(delen[i])!;
+  else if (nl in BLOK_STANDAARD) for (let i = 1; i < delen.length; i += 2) delen[i] = w(delen[i])!;
   return inspring + delen.filter((d) => d !== undefined).join(" ");
 }
 
@@ -190,7 +208,7 @@ function modelTekstNl(m: OptModel): string {
       else if (b.soort === "verkennen") r.push(`  verkennen aantal ${b.aantal} zaad ${b.zaad}`);
       else if (b.soort === "genetisch") r.push(`  genetisch populatie ${b.populatie} generaties ${b.generaties} zaad ${b.zaad}`);
       else if (b.soort === "gelaagd") r.push(`  gelaagd buiten ${b.buiten} binnen ${b.binnen} zaad ${b.zaad}`);
-      else r.push(`  patroon max ${b.max}`);
+      else r.push(`  ${b.soort} max ${b.max}${b.soort === "afkoelen" ? ` zaad ${b.zaad}` : ""}`);
     }
   }
   return r.join("\n");
@@ -264,7 +282,7 @@ export function leesModel(tekst: string): { model: OptModel; fouten: TekstFout[]
       const m = /^strategie\s+"([^"]*)"\s*(automatisch)?\s*$/.exec(regel);
       if (!m) return fout("strategie");
       model.strategieen.push({ naam: m[1], ...(m[2] ? { automatisch: true } : {}), blokken: [] });
-    } else if (opdracht === "rooster" || opdracht === "verkennen" || opdracht === "genetisch" || opdracht === "patroon" || opdracht === "gelaagd") {
+    } else if (opdracht in BLOK_STANDAARD) {
       const s = model.strategieen[model.strategieen.length - 1];
       if (!s) return fout("zonderStrategie");
       if (s.automatisch) return fout("automatisch");
@@ -275,7 +293,9 @@ export function leesModel(tekst: string): { model: OptModel; fouten: TekstFout[]
         s.blokken.push({ soort: "genetisch", populatie: heelGetal(p.populatie, 16, 4, 200), generaties: heelGetal(p.generaties, 12, 1, 200), zaad: heelGetal(p.zaad, 1, 0, 2 ** 31) });
       } else if (opdracht === "gelaagd") {
         s.blokken.push({ soort: "gelaagd", buiten: heelGetal(p.buiten, 40, 1, 2000), binnen: heelGetal(p.binnen, 24, 1, 500), zaad: heelGetal(p.zaad, 1, 0, 2 ** 31) });
-      } else s.blokken.push({ soort: "patroon", max: heelGetal(p.max, 80, 1, 2000) });
+      } else if (opdracht === "afkoelen") s.blokken.push({ soort: "afkoelen", max: heelGetal(p.max, 150, 1, 2000), zaad: heelGetal(p.zaad, 1, 0, 2 ** 31) });
+      else if (opdracht === "exact") s.blokken.push({ soort: "exact", max: heelGetal(p.max, 300, 1, 2000) });
+      else s.blokken.push({ soort: opdracht as "patroon" | "convex" | "gradient", max: heelGetal(p.max, 80, 1, 2000) });
     } else fout("onbekend");
   });
   if (!model.strategieen.length) model.strategieen.push({ naam: "", automatisch: true, blokken: [] });
@@ -290,6 +310,8 @@ export interface Dimensie {
   waarden: string[];
   /** Een getal: buren liggen naast elkaar. Een keuzelijst: alleen bij een geordende lijst. */
   geordend: boolean;
+  /** Een keuzelijst: de waarden zijn nummers van keuzes, geen maten. */
+  keuze?: boolean;
   /** Zie `OptVariabele.binnen`. */
   binnen?: boolean;
   /** Doet alleen mee bij deze keuze van een ander veld, zoals de maat van een ponskop bij "ja". */
@@ -306,8 +328,10 @@ export function dimensies(model: OptModel, velden: readonly OptVeld[]): Dimensie
     if (!veld || v.gelijk) continue;
     const waarden = veld.soort === "keuze"
       ? kandidaten(veld, { van: "", tot: "", keuzes: v.keuzes ?? veld.keuzes.map((k) => k.value) })
+      : v.keuzes
+      ? [...new Set(v.keuzes.map(getal).filter(Number.isFinite))].sort((a, b) => a - b).slice(0, MAX_WAARDEN).map(String)
       : kandidaten(veld, { van: v.van ?? "", tot: v.tot ?? "", stap: v.stap ?? "" }, MAX_WAARDEN);
-    if (waarden.length) uit.push({ veld: v.veld, waarden, geordend: veld.soort !== "keuze" || waarden.every((w) => Number.isFinite(getal(w))), ...(v.binnen ? { binnen: true } : {}), ...(veld.voorwaarde ? { voorwaarde: veld.voorwaarde } : {}) });
+    if (waarden.length) uit.push({ veld: v.veld, waarden, geordend: veld.soort !== "keuze" || waarden.every((w) => Number.isFinite(getal(w))), ...(veld.soort === "keuze" ? { keuze: true } : {}), ...(v.binnen ? { binnen: true } : {}), ...(veld.voorwaarde ? { voorwaarde: veld.voorwaarde } : {}) });
   }
   return uit;
 }
@@ -408,7 +432,7 @@ export interface BlokVerloop {
   /** Het beste hoofddoel van de strategie na dit blok; null zonder geldige combinatie. */
   beste: number | null;
   /** Waarom het blok niet (helemaal) liep. */
-  melding?: "teGroot" | "afgebroken";
+  melding?: "teGroot" | "afgebroken" | "omgevingBewezen" | "omgevingNietAf";
 }
 
 export interface StrategieUitkomst {
@@ -497,13 +521,21 @@ export function beoordeelPunt(b: Beoordeeld | null, model: OptModel): { geldig: 
   return { geldig: true, reden: null };
 }
 
+/** Binnen deze afstand zijn twee doelen gelijk: afronding in het blad telt niet. */
+const gelijkMarge = (x: number) => 1e-9 * Math.max(1, Math.abs(x));
+
 /**
  * Vergelijkt twee punten om de beste te kiezen: negatief als `a` beter is. Geldig wint
  * altijd van ongeldig; tussen geldige het laagste hoofddoel; tussen ongeldige de kleinste UC.
  */
 export function vergelijkPunten(a: OptPunt, b: OptPunt, doel: OptDoel | undefined): number {
   if (a.geldig !== b.geldig) return a.geldig ? -1 : 1;
-  if (a.geldig) return score(a, doel) - score(b, doel);
+  if (a.geldig) {
+    const [x, y] = [score(a, doel), score(b, doel)];
+    if (!doel?.daarna || Math.abs(x - y) > gelijkMarge(y)) return x - y;
+    const s = score(a, { uitkomst: doel.daarna, richting: "min" }) - score(b, { uitkomst: doel.daarna, richting: "min" });
+    return Number.isNaN(s) ? 0 : s;
+  }
   const uc = (p: OptPunt) => (p.uc !== null && Number.isFinite(p.uc) ? p.uc : Infinity);
   const d = uc(a) - uc(b);
   if (d && !Number.isNaN(d)) return d;
@@ -588,10 +620,29 @@ export async function optimaliseer(
   const oordeel = (g: readonly number[]) => Promise.resolve().then(() => beoordeel(puntWaarden(g), (o) => valtAf(o))).catch(() => null);
   /** Het laagste hoofddoel van de strategie die loopt, als er iets voldoet. */
   let drempel = Infinity;
-  const teDuur = (o: Record<string, number> | undefined, naam: string) =>
-    !ondergrensFout && model.doelen.length === 1 && doel.richting === "min" && (o?.[naam] ?? -Infinity) >= drempel;
+  /** Bij een gelijk doel telt de tweede uitkomst (`daarna`): dan pas te duur als ook die niet lager kan. */
+  let drempelDaarna = Infinity;
+  const teDuur = (o: Record<string, number> | undefined, soort: "_ogr" | "_buiten_ogr") => {
+    if (ondergrensFout || model.doelen.length !== 1 || doel.richting !== "min") return false;
+    const x = o?.[doel.uitkomst + soort] ?? -Infinity;
+    if (!doel.daarna || !(drempel < Infinity)) return x >= drempel;
+    return x > drempel + gelijkMarge(drempel) || (x >= drempel - gelijkMarge(drempel) && (o?.[doel.daarna + soort] ?? -Infinity) >= drempelDaarna);
+  };
+  /** Een helling meten kan alleen met de echte uitkomst: dan valt niets vooraf af op prijs. */
+  let helling = false;
   /** Alleen bij één doel: met een tweede doel kan een duurdere combinatie op het front liggen. */
-  const valtAf = (o: Record<string, number>) => (o.UC_max_ogr ?? 0) > model.grens || teDuur(o, `${doel?.uitkomst}_ogr`);
+  const valtAf = (o: Record<string, number>) => (o.UC_max_ogr ?? 0) > model.grens || (!helling && teDuur(o, "_ogr"));
+
+  /** Laat combinaties die eraan komen alvast rekenen, zoveel als er tegelijk mogen. */
+  const alvast = (lijst: number[][]) => {
+    const tegelijk = Math.max(1, opties.tegelijk ?? 1);
+    if (tegelijk === 1 || afbreken()) return;
+    for (const ruw of lijst.slice(0, tegelijk)) {
+      const g = normaal(ruw);
+      const k = sleutel(g);
+      if (!index.has(k) && !vooruit.has(k)) vooruit.set(k, oordeel(g));
+    }
+  };
 
   for (let si = 0; si < model.strategieen.length && dims.length; si++) {
     const s = model.strategieen[si];
@@ -601,6 +652,7 @@ export async function optimaliseer(
     const bezocht = new Set<number>();
     let fase: Fase = "start";
     drempel = Infinity;
+    drempelDaarna = Infinity;
     let beste: number | undefined;
     let besteGenoom: number[] | undefined;
     let laatste: OptPunt | undefined;
@@ -643,7 +695,10 @@ export async function optimaliseer(
       if (beste === undefined || vergelijkPunten(p, punten[beste], doel) < 0) {
         beste = i;
         besteGenoom = [...g];
-        if (p.geldig) drempel = score(p, doel);
+        if (p.geldig) {
+          drempel = score(p, doel);
+          drempelDaarna = doel?.daarna ? score(p, { uitkomst: doel.daarna, richting: "min" }) : Infinity;
+        }
       }
       stappen.push({ p: i, strategie: si, blok: bi, fase, ...(beste !== undefined && punten[beste].geldig ? { beste } : {}) });
       su.verloop.push(beste !== undefined && punten[beste].geldig ? score(punten[beste], doel) * (doel?.richting === "max" ? -1 : 1) : null);
@@ -718,15 +773,16 @@ export async function optimaliseer(
           return i !== undefined && bezocht.has(i);
         });
       } else if (blok.soort === "gelaagd") {
-        const tegelijk = Math.max(1, opties.tegelijk ?? 1);
-        await gelaagd(blok, dims, toeval, besteGenoom ?? startGenoom(dims, opties.start), normaal, (g) => reken(g, bi), doel, (lijst) => {
-          if (tegelijk === 1 || afbreken()) return;
-          for (const ruw of lijst.slice(0, tegelijk)) {
-            const g = normaal(ruw);
-            const k = sleutel(g);
-            if (!index.has(k) && !vooruit.has(k)) vooruit.set(k, oordeel(g));
-          }
-        }, (f) => { fase = f; }, (p) => p.reden === "zeker" || teDuur(p.ondergrenzen, `${doel?.uitkomst}_buiten_ogr`));
+        await gelaagd(blok, dims, toeval, besteGenoom ?? startGenoom(dims, opties.start), normaal, (g) => reken(g, bi), doel, alvast, (f) => { fase = f; }, (p) => p.reden === "zeker" || teDuur(p.ondergrenzen, "_buiten_ogr"));
+      } else if (blok.soort !== "patroon") {
+        fase = "richting";
+        const omgeving: ZoekOmgeving = { model, dims, start: besteGenoom ?? startGenoom(dims, opties.start), toeval, reken: (g) => reken(g, bi), alvast };
+        helling = blok.soort === "gradient" || blok.soort === "convex";
+        if (blok.soort === "convex") await convex(blok.max, omgeving);
+        else if (blok.soort === "gradient") await gradient(blok.max, omgeving);
+        else if (blok.soort === "afkoelen") await afkoelen(blok.max, omgeving);
+        else verloop.melding = (await exact(blok.max, omgeving)) ? "omgevingBewezen" : "omgevingNietAf";
+        helling = false;
       } else {
         fase = "richting";
         await patroon(blok, dims, besteGenoom ?? startGenoom(dims, opties.start), (g) => reken(g, bi), doel, () => afgebroken);
@@ -762,6 +818,14 @@ export function voegSamen(a: OptUitkomst, b: OptUitkomst, doelen: readonly OptDo
   const op = (i: number | undefined) => (i === undefined ? undefined : i + n);
   const besten = [a.beste, op(b.beste)].filter((i): i is number => i !== undefined);
   const beste = besten.sort((x, y) => vergelijkPunten(punten[x], punten[y], doelen[0]))[0];
+  // De beste tot dan loopt door over beide zoektochten: na de naad begint hij niet opnieuw.
+  let tot = a.stappen[a.stappen.length - 1]?.beste;
+  const vervolg = b.stappen.map((x) => {
+    const hier = op(x.beste);
+    if (hier !== undefined && (tot === undefined || vergelijkPunten(punten[hier], punten[tot], doelen[0]) < 0)) tot = hier;
+    const { beste: _eigen, ...rest } = x;
+    return { ...rest, p: x.p + n, strategie: x.strategie + s, ...(tot !== undefined ? { beste: tot } : {}) };
+  });
   return {
     punten,
     strategieen: [...a.strategieen, ...b.strategieen.map((x) => ({ ...x, bezocht: x.bezocht.map((i) => i + n), ...(x.beste !== undefined ? { beste: x.beste + n } : {}) }))],
@@ -772,7 +836,7 @@ export function voegSamen(a: OptUitkomst, b: OptUitkomst, doelen: readonly OptDo
     berekeningen: a.berekeningen + b.berekeningen,
     afgevallen: a.afgevallen + b.afgevallen,
     ...(a.ondergrensFout || b.ondergrensFout ? { ondergrensFout: true } : {}),
-    stappen: [...a.stappen, ...b.stappen.map((x) => ({ ...x, p: x.p + n, strategie: x.strategie + s, ...(x.beste !== undefined ? { beste: x.beste + n } : {}) }))],
+    stappen: [...a.stappen, ...vervolg],
     afgebroken: a.afgebroken || b.afgebroken,
   };
 }
@@ -921,8 +985,10 @@ async function gelaagd(
     if (!beste || beter(p, beste.p)) beste = v;
     return v;
   };
+  /** Het budget is voor ontwerpen die echt rekenen. Wat vooraf al afvalt kost bijna niets, maar het houdt een keer op. */
+  const vol = () => bekend.size >= 4 * blok.buiten || [...bekend.values()].filter((v) => !kansloos(v.p)).length >= blok.buiten;
   const reeks = async (lijst: number[][], stop?: (v: Vondst) => boolean): Promise<Vondst | null | undefined> => {
-    for (let i = 0; i < lijst.length && bekend.size < blok.buiten; i++) {
+    for (let i = 0; i < lijst.length && !vol(); i++) {
       alvast(lijst.slice(i).filter((g) => !bekend.has(sleutel(g))).map(samen));
       const v = await vraag(lijst[i]);
       if (!v) return null;
@@ -953,10 +1019,10 @@ async function gelaagd(
   if ((await reeks(gespreid)) === null) return;
 
   const verlaten = new Set<Vondst>();
-  while (bekend.size < blok.buiten) {
+  while (!vol()) {
     let hier = [...bekend.values()].filter((v) => !verlaten.has(v)).sort((a, b) => vergelijkPunten(a.p, b.p, doel))[0];
     if (!hier) return;
-    for (let verder = true; verder && bekend.size < blok.buiten;) {
+    for (let verder = true; verder && !vol();) {
       verder = false;
       const buur = (stappen: [number, number][]) => {
         const g = [...hier.g];

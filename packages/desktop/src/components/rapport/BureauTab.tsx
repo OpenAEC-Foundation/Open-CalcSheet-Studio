@@ -105,6 +105,8 @@ export default function BureauTab({
       <p className="settings-description bureau-intro">{t("bureau.intro")}</p>
       {!inTauri && <p className="settings-description bureau-sessie">{t("bureau.alleenSessie")}</p>}
 
+      <HuisstijlpakketVeld />
+
       <div className="settings-section">
         <h3>{t("bureau.gegevens")}</h3>
         <Tekstveld label={t("bureau.naam")} waarde={profiel.naam} onWaarde={(v) => patch({ naam: v })} />
@@ -181,8 +183,6 @@ export default function BureauTab({
         </label>
         <p className="settings-description bureau-hint">{t("bureau.kopVoetHint")}</p>
       </div>
-
-      <HuisstijlpakketVeld />
 
       <div className="settings-section">
         <h3>{t("bureau.huisstijl")}</h3>
