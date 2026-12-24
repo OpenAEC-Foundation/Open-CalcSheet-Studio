@@ -222,6 +222,18 @@ function plat(args: unknown[]): unknown[] {
   return uit;
 }
 
+/**
+ * De rij zelf van een vector met alleen getallen, zonder kopie; anders null. Een blad dat
+ * duizenden uitkomsten van een rekenkern een voor een opvraagt, vouwt de vector zo niet
+ * telkens opnieuw uit. Alleen om te lezen.
+ */
+function getallen(v: unknown): number[] | null {
+  const d = math.isDenseMatrix(v) ? (v as unknown as { _data: unknown })._data : null;
+  if (!Array.isArray(d) || d.length === 0) return null;
+  for (let i = 0; i < d.length; i++) if (typeof d[i] !== 'number') return null;
+  return d as number[];
+}
+
 /** Een matrix (2D) als rijen; een vector wordt één kolom, een scalar 1 × 1. */
 function alsRijen(v: unknown): unknown[][] {
   const a = toArrayLike(v);
@@ -271,7 +283,7 @@ math.import(
           return rijen[i][j];
         }
       }
-      const lijst = plat(args.slice(1));
+      const lijst = (args.length === 2 && getallen(args[1])) || plat(args.slice(1));
       if (lijst.length === 0) return 0;
       const i = Math.min(Math.max(indexGetal(args[0], 'take'), 1), lijst.length) - 1;
       return lijst[i];

@@ -12,6 +12,7 @@
  *   5. Het 3D-beeld bij de scheefstand.
  *   6. De wapening: zonder Open FEM Studio de melding, nooit een uitkomst.
  *      De wanden: de waterdruk met de hand, en het model van de hele bak dat het blad verstuurt.
+ *      Het transport met de duwboot: stroming, duwkracht, vrijboord, pons en het verstuurde model.
  *   7. Het Engelse blad rekent hetzelfde als het Nederlandse.
  *
  * Draaien:  node scripts/check-insluiten.mjs
@@ -172,11 +173,79 @@ const verzoekVan = (tekst, waarden = {}) => {
   waar("een te dunne wand: melding en geen model", doorreken(NL, { t_w: "180" }).tekst.includes("passen niet in de wand") && !verzoekVan(NL, { t_w: "180" }));
 }
 
+// Het transport. v = 12/3,6 = 3,3333 m/s; p_st = ½ · 1000 · 3,3333² = 5,5556 kN/m²; p_v = 1,44 · 5,5556 = 8 kN/m²;
+//    h_st = 3,3333² / 19,62 = 0,56632 m.
+//    Leeg: T = 850,5 / (9,81 · 84) = 1,03211 m; F = 8 · 7 · 1,03211 = 57,798 kN.
+//    Met woning: W = 1200,5 kN; T = 1200,5 / 824,04 = 1,45685 m; F = 81,583 kN.
+//    Voorwand: h_v = min(8/9,81; 2 − 1,45685) = 0,54315 m;
+//    V = 1,35 · 9,81 · 1,45685²/2 + 1,5 · (8 · 1,45685 + 8 · 0,54315 − 9,81 · 0,54315²/2) = 14,054 + 21,829 = 35,883 kN/m.
+//    Duwblok: 1,5 · 1,5 · 81,583 / 2 = 91,781 kN. d = 200 − 35 − 12 − 6 = 147 mm; de rand ligt op 300 mm > 2d = 294 mm;
+//    u = 2 · (500 + 600) + 4π · 147 = 4047,3 mm; v = 1,15 · 91781 / (4047,3 · 147) = 0,17741 N/mm².
+//    Boeg met woning: GL = 0,72843 + 144/(12 · 1,45685) − KG, KG = (850,5 · 0,50772 + 350 · 3,2)/1200,5 = 1,29264 m, dus 7,67277 m;
+//    duik = 6 · 81,583 · (1,4 − 0,72843)/(1200,5 · 7,67277) = 0,03569 m; vrijboord = 2 − 1,45685 − 0,03569 − 0,56632 = −0,05885 m.
+console.log("6c. Transport met de duwboot (zonder Open FEM Studio)");
+toets(std, { p_st: 5.55556, p_v: 8, h_st: 0.566316, T_l: 1.03211, F_l: 57.7982, T_m: 1.45685, F_m: 81.5834, V_v: 35.883, V_p: 91.7813, v_Ed: 0.17741 });
+waar("met woning komt het water bij 12 km/u over de rand, en een snelheid die wel kan", std.tekst.includes("Het water komt aan de boeg over de rand") && std.tekst.includes("-0.06"));
+waar("twee tekeningen met de duwboot", (std.html.match(/>duwboot</g) ?? []).length === 2);
+waar("geen benutting van het transport zonder antwoord", std.uit["UC_tr,l"] === undefined && std.uit.UC_tr_l === undefined);
+{
+  const verzoeken = (tekst, waarden = {}) => {
+    const uit = [];
+    const gezien = new Set();
+    const zoek = (x) => {
+      if (!x || typeof x !== "object" || gezien.has(x)) return;
+      gezien.add(x);
+      if (typeof x.hash === "string" && x.argumenten?.shellElements) uit.push(x.argumenten);
+      else Object.values(x).forEach(zoek);
+    };
+    zoek(evaluateMetScope(parse(tekst), waarden, { CC: 2 }, { toetsModus: "vragen", toetsingen: {} }).nodes);
+    return uit;
+  };
+  const m = verzoeken(NL)[1];
+  waar("het blad verstuurt het model voor het transport", !!m?.nodalLoads);
+  const p = new Map(m.nodes.map((n) => [n.id, n]));
+  waar("knopen doorgenummerd, elke knoop op een eigen plek", m.nodes.every((n, i) => n.id === i + 1) && new Set(m.nodes.map((n) => [n.x, n.y, n.z].map((v) => v.toFixed(6)).join())).size === m.nodes.length);
+  const opp = new Map();
+  for (const e of m.shellElements) {
+    const [a, b, , d] = e.nodeIds.map((i) => p.get(i));
+    const lengte = (q) => Math.hypot(q.x - a.x, q.y - a.y, q.z - a.z);
+    opp.set(e.plateId, (opp.get(e.plateId) ?? 0) + lengte(b) * lengte(d));
+  }
+  const [P, N] = [m.plates.length / 2, m.nodes.length / 2];
+  const vlak = (s, as) => m.surfaceLoads.filter((l) => Math.floor((l.plateId - 1) / P) === s).reduce((t, l) => t + l[as] * opp.get(l.plateId), 0);
+  const knoop = (s, as) => m.nodalLoads.filter((l) => Math.floor((l.nodeId - 1) / N) === s).reduce((t, l) => t + l[as], 0);
+  // Halve bak, 3,4 m breed. Het staande water op voor- en achterwand heft elkaar op; over blijft de stroming boven
+  // het hart van de bodem. Leeg: 1,5 · 3,4 · (8 · (1,03211 − 0,125) + 8 · 0,81549/2) = 53,646 kN naar achteren.
+  // Het duwblok: 1,5 · 1,5 · 57,798/2 = 65,023 kN leeg en 91,781 kN met woning.
+  waar("stroming op de voorwand, leeg: 53,65 kN", gelijk(vlak(0, "qxKnPerM2"), -53.646), vlak(0, "qxKnPerM2"));
+  waar("duwblok leeg 65,02 kN", gelijk(knoop(0, "fx"), 65.023), knoop(0, "fx"));
+  waar("duwblok met woning 91,78 kN", gelijk(knoop(1, "fx"), 91.781), knoop(1, "fx"));
+  // Het blok staat op y = 3,4 − 1,5 = 1,9 m uit het hart van de zijwand en z = 1,4 − 0,125 = 1,275 m boven dat van de bodem.
+  const zw = (as) => m.nodalLoads.filter((l) => l.nodeId <= N).reduce((t, l) => t + l.fx * p.get(l.nodeId)[as], 0) / knoop(0, "fx");
+  waar("de duwkracht grijpt aan op het duwblok", Math.abs(zw("y") - 1.9) < 0.06 && Math.abs(zw("z") - 1.275) < 0.06, `${zw("y")} ${zw("z")}`);
+  waar("woning op de halve bovenrand: 236,25 kN", gelijk(knoop(1, "fz"), -236.25), knoop(1, "fz"));
+  waar("verticaal in evenwicht, leeg en met woning", [0, 1].every((s) => Math.abs(vlak(s, "qzKnPerM2") + knoop(s, "fz")) < 1e-3));
+  waar("Engels: hetzelfde model", JSON.stringify({ ...verzoeken(EN)[1], materials: 0 }) === JSON.stringify({ ...m, materials: 0 }));
+  const zonder = doorreken(NL, { transport: "0" });
+  geenFouten(zonder, "zonder transport");
+  waar("zonder transport: geen hoofdstuk en geen model", !zonder.tekst.includes("9. Transport") && verzoeken(NL, { transport: "0" }).length === 1);
+  const stil = doorreken(NL, { v_t: "0" });
+  geenFouten(stil, "stilliggend");
+  waar("stilliggend: geen weerstand", stil.uit.F_m === 0);
+  // 8 km/u en 4 km/u stroom tegen is hetzelfde als 12 km/u in stil water.
+  waar("vaarsnelheid en stroming tellen op", gelijk(doorreken(NL, { v_t: "8", v_s: "4" }).uit.F_m, 81.5834));
+  const hoog = doorreken(NL, { z_d: "1.9" });
+  geenFouten(hoog, "duwblok te hoog");
+  waar("duwblok buiten de wand: melding en geen model", hoog.tekst.includes("vallen buiten de achterwand") && verzoeken(NL, { z_d: "1.9" }).length === 1);
+  const rand = doorreken(NL, { z_d: "1.6" });
+  waar("duwblok vlak bij de rand: β = 1,4", rand.uit.β === 1.4, rand.uit.β);
+}
+
 // 7. Het Engelse blad: dezelfde uitkomsten onder zijn eigen namen.
 console.log("7. Engels blad");
 const en = doorreken(EN);
 geenFouten(en, "Engels");
-for (const [nl, eng] of [["V_bak", "V_hull"], ["W", "W"], ["T", "T"], ["f", "f"], ["KG", "KG"], ["GM", "GM"], ["φ", "φ"], ["f_laag", "f_low"], ["p_G", "p_G"], ["p_Q", "p_Q"]]) {
+for (const [nl, eng] of [["V_bak", "V_hull"], ["W", "W"], ["T", "T"], ["f", "f"], ["KG", "KG"], ["GM", "GM"], ["φ", "φ"], ["f_laag", "f_low"], ["p_G", "p_G"], ["p_Q", "p_Q"], ["F_l", "F_l"], ["F_m", "F_m"], ["V_v", "V_v"], ["v_Ed", "v_Ed"]]) {
   waar(`${eng} gelijk aan ${nl}`, gelijk(en.uit[eng], std.uit[nl], 1e-9));
 }
 waar("Engels: twee 3D-beelden (scheefstand en wapening)", (en.html.match(/class="calc-3d"/g) ?? []).length === 2);

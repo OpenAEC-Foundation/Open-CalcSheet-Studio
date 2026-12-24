@@ -109,6 +109,18 @@ Een woning op een holle betonnen bak:
 - **Bodem, twee modellen:** vrij opgelegd voor het midden, vast aan de wanden voor de rand.
 - **Niet getoetst bij de bak:** scheurwijdte en waterdichtheid, verankering in de hoeken,
   sparingen, en stoten door boten of ijs.
+- **Transport met een duwboot** (uit te zetten in de invoer), in twee situaties: de lege bak, en de bak
+  met de woning erop zonder inrichting en bewoners. Een bodem zonder wanden drijft niet.
+  - De weerstand van het water is F = ½ · k · ρ · T · B · v² met k = 1,44 (NEN-EN 1991-1-6, 4.9). De
+    snelheid v is de vaarsnelheid plus de stroming tegen. Voor de bak stuwt het water v²/2g op.
+  - De duwkracht is die weerstand keer een toeslag voor optrekken, remmen, golven en kleine stoten.
+    De toeslag (1,5) en de maat en plek van de duwblokken zijn aannames in de invoer.
+  - Het blad geeft per situatie de diepgang, de duwkracht, het vermogen, het vrijboord aan de boeg
+    boven het opgestuwde water en GM, met een tekening van de duwboot en de bak.
+  - Het model (`@kern tr`) is de halve bak over de hele lengte, twee keer in één berekening. Hij drijft:
+    de bodem ligt op veren van γ<sub>w</sub>. De bovenrand is vrij.
+  - Wapening per wand en van de bodem, dwarskracht in de voorwand (6.2.2) en pons bij een duwblok (6.4).
+  - **Niet meegenomen:** golven, aanvaring, slepen aan bolders, hijsen, wind, en smal of ondiep vaarwater.
 - **Niet getoetst:** de eisen aan vrijboord en helling, want die verschillen per project.
 
 De doorsnede tekent de bak in het water en kantelt mee.
@@ -135,6 +147,16 @@ Ter controle:
 - Midden in een bak van 60 m draagt de lange wand alleen staand. Het voetmoment is dan
   p · d² / 6 = 5,14 kNm/m; het model geeft 4,99, het moment halverwege de onderste strook van 4 cm.
 - Een net met drie keer zoveel knopen geeft dezelfde benutting (0,396).
+
+Het transport bij 12 km/u, met dezelfde invoer:
+- duwkracht 58 kN leeg en 82 kN met woning, zonder toeslag;
+- een benutting van de wapening van 0,45 leeg en 0,73 met woning, in de achterwand bij de duwblokken;
+- 0,36 voor de dwarskracht in de voorwand en 0,26 voor de pons;
+- met woning een vrijboord aan de boeg van −0,06 m: het water komt over de rand, tot ongeveer 11 km/u gaat het goed.
+
+Ter controle:
+- De reacties zijn gelijk aan de lasten, en verticaal is de bak zonder oplegging in evenwicht.
+- Een net met ongeveer vier keer zoveel knopen geeft 0,47 leeg en 0,77 met woning, 5% meer.
 
 De controle staat in `scripts/check-insluiten.mjs`: alles behalve de antwoorden van FEM
 Studio.

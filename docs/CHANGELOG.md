@@ -8,6 +8,8 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 ## Nog niet uitgebracht
 
 - Drijvende woning: ook de wanden van de betonnen bak worden berekend. Open FEM Studio rekent bodem en wanden als één geheel, met de waterdruk op de wanden. Het blad geeft per wand de benodigde wapening aan de waterkant en de binnenkant, en toetst de dwarskracht. De wanden kunnen eigen staven krijgen.
+- Drijvende woning: transport met een duwboot. Voor de lege bak en de bak met de woning erop volgt uit de vaarsnelheid en de stroming hoeveel kracht het water geeft en hoe hard de duwboot moet duwen. Het blad toetst de wanden en de bodem daarop, met de duwblokken op de achterwand, en laat zien of het water over de boeg komt. Met een tekening per situatie.
+- Sneller: een blad dat duizenden uitkomsten van Open FEM Studio een voor een opvraagt, rekent in minder tijd door.
 - Optimaliseren, bedrijfsvloer op palen: de beste ontwerpen worden na het zoeken nagerekend met de fysisch niet-lineaire controle. De uitslag is het goedkoopste gevonden ontwerp dat beide haalt.
 - Varianten van een blad met de fysisch niet-lineaire controle rekenen niet meer allemaal tegelijk. Zes varianten vroegen samen ruim 9 GB geheugen, en al het andere rekenwerk wachtte erop.
 - Sneller: na een antwoord van Open FEM Studio rekenen alleen de bladen opnieuw die dat antwoord gebruiken. In een project met veel onderdelen scheelt dat minuten.

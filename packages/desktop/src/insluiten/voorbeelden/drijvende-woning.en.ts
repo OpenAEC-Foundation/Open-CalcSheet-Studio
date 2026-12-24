@@ -76,6 +76,22 @@ s_v = ?{100}*(mm)', bar spacing of the vertical bars'
   Supported by the floor of the home = 1
 @end
 
+## 1.4 Transport by water
+
+@select transport "Transport with a pusher tug"
+  Include = 1
+  Leave out = 0
+@end
+#if transport ≡ 1
+v_t = ?{12}*(km/h)', speed over the ground'
+v_s = ?{0}*(km/h)', current against the direction of travel'
+k_d = ?{1.5}', factor on the pushing force for speeding up, braking, waves and small bumps; an assumption, agree it with the carrier'
+z_d = ?{1.4}*(m)', height of the centre of the push pads above the underside of the hull'
+a_d = ?{3}*(m)', centre-to-centre distance of the two push pads'
+b_d = ?{0.5}*(m)', width of a push pad'
+h_d = ?{0.6}*(m)', height of a push pad'
+#end if
+
 #hide
 input_ok = bool(L > 0 m)*bool(B > 0 m)*bool(H > 0 m)*bool(t_w > 0 mm)*bool(t_b > 0 mm)*bool(2*t_w < B)*bool(t_b < H)
 #show
@@ -200,24 +216,24 @@ input_ok = bool(L > 0 m)*bool(B > 0 m)*bool(H > 0 m)*bool(t_w > 0 mm)*bool(t_b >
     Hn = H/(1 m)
     Tn = min(T/(1 m); Hn)
     hn = max(2*(z_h/(1 m) - Hn); 1)
-    s = min(380/Bn; 200/(Hn + hn))
+    s_d = min(380/Bn; 200/(Hn + hn))
     x0 = 240
     yw = 160
-    yb = yw + Tn*s
-    yt = yb - Hn*s
+    yb = yw + Tn*s_d
+    yt = yb - Hn*s_d
     angle = if(T < H; if(GM > 0 m; atan(P*e/(W*GM))/atan(1)*45; 0); 0)
-    kg_y = yb - KG/(1 m)*s
-    kb_y = yb - T/(2 m)*s
-    km_y = if(T < H; yb - (T/(2 m) + L*B^3/12/(L*B*T)/(1 m))*s; yb)
-    xp = x0 + max(min(e/(1 m); Bn/2); -Bn/2)*s
+    kg_y = yb - KG/(1 m)*s_d
+    kb_y = yb - T/(2 m)*s_d
+    km_y = if(T < H; yb - (T/(2 m) + L*B^3/12/(L*B*T)/(1 m))*s_d; yb)
+    xp = x0 + max(min(e/(1 m); Bn/2); -Bn/2)*s_d
     #show
     '<svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:560px; font-family:sans-serif; font-size:11px;">
     '  <rect x="0" y="'yw'" width="480" height="'300 - yw'" style="fill:#bae6fd"/>
     '  <line x1="0" y1="'yw'" x2="480" y2="'yw'" style="stroke:#0284c7; stroke-width:1.4"/>
     '  <g transform="rotate('angle' 'x0' 'yw')">
-    '    <rect x="'x0 - Bn*s/2'" y="'yt'" width="'Bn*s'" height="'Hn*s'" style="fill:#d6d3d1; stroke:#57534e; stroke-width:1"/>
-    '    <rect x="'x0 - Bn*s/2 + max(t_w/(1 m)*s; 2)'" y="'yt'" width="'Bn*s - 2*max(t_w/(1 m)*s; 2)'" height="'Hn*s - max(t_b/(1 m)*s; 2)'" style="fill:#f5f5f4; stroke:#a8a29e; stroke-width:0.6"/>
-    '    <rect x="'x0 - Bn*s/2 + 0.08*Bn*s'" y="'yt - hn*s'" width="'0.84*Bn*s'" height="'hn*s'" style="fill:#fef3c7; stroke:#92400e; stroke-width:1"/>
+    '    <rect x="'x0 - Bn*s_d/2'" y="'yt'" width="'Bn*s_d'" height="'Hn*s_d'" style="fill:#d6d3d1; stroke:#57534e; stroke-width:1"/>
+    '    <rect x="'x0 - Bn*s_d/2 + max(t_w/(1 m)*s_d; 2)'" y="'yt'" width="'Bn*s_d - 2*max(t_w/(1 m)*s_d; 2)'" height="'Hn*s_d - max(t_b/(1 m)*s_d; 2)'" style="fill:#f5f5f4; stroke:#a8a29e; stroke-width:0.6"/>
+    '    <rect x="'x0 - Bn*s_d/2 + 0.08*Bn*s_d'" y="'yt - hn*s_d'" width="'0.84*Bn*s_d'" height="'hn*s_d'" style="fill:#fef3c7; stroke:#92400e; stroke-width:1"/>
     '    <line x1="'x0'" y1="'yb + 6'" x2="'x0'" y2="'min(km_y; kg_y) - 14'" style="stroke:#64748b; stroke-width:0.8; stroke-dasharray:6 3"/>
     '    <circle cx="'x0'" cy="'kg_y'" r="4" style="fill:#1e293b"/>
     '    <text x="'x0 + 7'" y="'kg_y + 4'" style="fill:#1e293b">G</text>
@@ -229,8 +245,8 @@ input_ok = bool(L > 0 m)*bool(B > 0 m)*bool(H > 0 m)*bool(t_w > 0 mm)*bool(t_b >
     '  <circle cx="'x0'" cy="'km_y'" r="4" style="fill:#047857"/>
     '  <text x="'x0 - 16'" y="'km_y + 4'" style="fill:#047857">M</text>
     '  <text x="6" y="'yw - 5'" style="fill:#0369a1">waterline</text>
-    '  <path d="M'x0 + Bn*s/2 + 16' 'yw'V'yb'M'x0 + Bn*s/2 + 12' 'yw'h8M'x0 + Bn*s/2 + 12' 'yb'h8" style="stroke:#b45309; stroke-width:1; fill:none"/>
-    '  <text x="'x0 + Bn*s/2 + 22'" y="'(yw + yb)/2 + 4'" style="fill:#b45309">T</text>
+    '  <path d="M'x0 + Bn*s_d/2 + 16' 'yw'V'yb'M'x0 + Bn*s_d/2 + 12' 'yw'h8M'x0 + Bn*s_d/2 + 12' 'yb'h8" style="stroke:#b45309; stroke-width:1; fill:none"/>
+    '  <text x="'x0 + Bn*s_d/2 + 22'" y="'(yw + yb)/2 + 4'" style="fill:#b45309">T</text>
     '</svg>
 
     '<i>Blue is the water, around the hull. G is the centre of gravity, B the centre of buoyancy and M the metacentre. The home heels about the waterline under the extra load P.</i>
@@ -782,6 +798,448 @@ input_ok = bool(L > 0 m)*bool(B > 0 m)*bool(H > 0 m)*bool(t_w > 0 mm)*bool(t_b >
             #end if
         #else
             '<b style="color:#b91c1c">Not calculated yet.</b> Open FEM Studio calculates the moments in the walls. That happens in the desktop app of Open CalcSheet Studio; in the browser there is no result here.
+        #end if
+        #end if
+
+        #if transport ≡ 1
+
+        # 9. Transport with the pusher tug
+
+        '<i>A pusher tug brings the hull to its place by water. The sheet covers two situations: the empty hull, and the hull with the home on it, without furniture and occupants. A bottom without walls does not float: concrete is heavier than water. For the water it makes no difference whether the hull moves or the water flows; the two speeds add up.</i>
+
+        ## 9.1 The force of the water
+
+        v = v_t + v_s to m/s', speed of the water past the hull'
+        p_st = 1/2*ρ_w*v^2 to kN/m^2', stagnation pressure'
+        k_wa = 1.44', shape factor for a rectangle (EN 1991-1-6, 4.9)'
+        p_v = k_wa*p_st to kN/m^2', pressure of the flow on the front wall'
+        h_st = v^2/(2*9.81 m/s^2) to m', height the water builds up in front of the hull'
+
+        '<b>Empty</b>
+        W_l = G_hull', weight: the hull only'
+        T_l = W_l/(γ_w*L*B) to m', draught'
+        F_l = p_v*B*T_l to kN', resistance of the water: ½ · k · ρ · T · B · v² (EN 1991-1-6, 4.1)'
+
+        '<b>With the home</b>
+        W_m = G_hull + G_h', weight: the hull and the home'
+        T_m = W_m/(γ_w*L*B) to m', draught'
+        F_m = p_v*B*T_m to kN', resistance of the water'
+
+        #hide
+        // Langsscheepse stabiliteit: de duwkracht grijpt hoger aan dan de weerstand, dus de boeg duikt.
+        KG_l = z_hull
+        KG_m = (G_hull*z_hull + G_h*z_h)/W_m to m
+        GM_l = T_l/2 + B^2/(12*T_l) - KG_l to m
+        GM_m = T_m/2 + B^2/(12*T_m) - KG_m to m
+        GL_l = T_l/2 + L^2/(12*T_l) - KG_l to m
+        GL_m = T_m/2 + L^2/(12*T_m) - KG_m to m
+        d_bl = L/2*F_l*(z_d - T_l/2)/(W_l*GL_l) to m
+        d_bm = L/2*F_m*(z_d - T_m/2)/(W_m*GL_m) to m
+        f_bl = H - T_l - d_bl - h_st to m
+        f_bm = H - T_m - d_bm - h_st to m
+        v_max = sqrt(2*9.81*max(min(H - T_l - d_bl; H - T_m - d_bm)/(1 m); 0))*3.6
+        nl2(x) = round(x; 2)
+        #show
+        '<table style="border-collapse:collapse; font-size:0.9em;">
+        '<tr style="border-bottom:1.5px solid #6b7280;"><th style="padding:1px 10px; text-align:left;">At 'round(v/(1 km/h); 1)' km/h</th><th style="padding:1px 10px; text-align:right;">empty</th><th style="padding:1px 10px; text-align:right;">with the home</th></tr>
+        '<tr><td style="padding:0 10px;">draught [m]</td><td style="padding:0 10px; text-align:right;">'nl2(T_l/(1 m))'</td><td style="padding:0 10px; text-align:right;">'nl2(T_m/(1 m))'</td></tr>
+        '<tr><td style="padding:0 10px;">resistance, so the pushing force at constant speed [kN]</td><td style="padding:0 10px; text-align:right;">'round(F_l/(1 kN); 1)'</td><td style="padding:0 10px; text-align:right;">'round(F_m/(1 kN); 1)'</td></tr>
+        '<tr><td style="padding:0 10px;">pushing force with the factor [kN]</td><td style="padding:0 10px; text-align:right;">'round(k_d*F_l/(1 kN); 1)'</td><td style="padding:0 10px; text-align:right;">'round(k_d*F_m/(1 kN); 1)'</td></tr>
+        '<tr><td style="padding:0 10px;">power to push the hull, F · v [kW]</td><td style="padding:0 10px; text-align:right;">'round(F_l/(1 kN)*v/(1 m/s))'</td><td style="padding:0 10px; text-align:right;">'round(F_m/(1 kN)*v/(1 m/s))'</td></tr>
+        '<tr><td style="padding:0 10px;">bow dips from the pushing force [m]</td><td style="padding:0 10px; text-align:right;">'nl2(d_bl/(1 m))'</td><td style="padding:0 10px; text-align:right;">'nl2(d_bm/(1 m))'</td></tr>
+        '<tr><td style="padding:0 10px;">freeboard at the bow, above the raised water [m]</td><td style="padding:0 10px; text-align:right;">'nl2(f_bl/(1 m))'</td><td style="padding:0 10px; text-align:right;">'nl2(f_bm/(1 m))'</td></tr>
+        '<tr><td style="padding:0 10px;">metacentric height GM, across [m]</td><td style="padding:0 10px; text-align:right;">'nl2(GM_l/(1 m))'</td><td style="padding:0 10px; text-align:right;">'nl2(GM_m/(1 m))'</td></tr>
+        '</table>
+        '<i>The shape factor from the standard is for flow past a fixed block. Friction along the sides and the bottom, wind, and shallow or narrow water are not included separately. In a narrow canal the resistance is higher.</i>
+        #if min(f_bl; f_bm) ≤ 0 m
+            '<b style="color:#b91c1c">Water comes over the rim at the bow</b> if nothing sticks up above the hull. Sail slower than about 'round(v_max; 1)' km/h, or put a bulkhead on the bow.
+        #end if
+        #if min(GM_l; GM_m) ≤ 0 m
+            '<b style="color:#b91c1c">GM is not positive: the hull capsizes during transport.</b>
+        #end if
+
+        #hide
+        n_L = L/(1 m)
+        n_H = H/(1 m)
+        n_D = z_d/(1 m)
+        n_S = h_st/(1 m)
+        s_t = min(250/n_L; 60/n_H)
+        x_a = 190
+        x_b = x_a + n_L*s_t
+        y_w = 110
+        #show
+        #for i = 1 : 2
+        #hide
+        d_t = if(i ≡ 1; T_l; T_m)/(1 m)
+        F_t = if(i ≡ 1; F_l; F_m)/(1 kN)
+        y_o = y_w + d_t*s_t
+        y_r = y_o - n_H*s_t
+        y_d = y_o - n_D*s_t
+        y_f = y_w + d_t*s_t/2
+        #show
+        '<svg viewBox="0 0 580 185" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:660px; font-family:sans-serif; font-size:11px;">
+        '  <rect x="0" y="'y_w'" width="580" height="'185 - y_w'" style="fill:#bae6fd"/>
+        '  <path d="M'x_b' 'y_w'V'y_w - min(n_S; n_H - d_t)*s_t'Q'x_b + 14' 'y_w - 2' 'x_b + 44' 'y_w'Z" style="fill:#bae6fd; stroke:#0284c7; stroke-width:1.2"/>
+        '  <line x1="0" y1="'y_w'" x2="'x_a'" y2="'y_w'" style="stroke:#0284c7; stroke-width:1.2"/>
+        '  <line x1="'x_b + 44'" y1="'y_w'" x2="580" y2="'y_w'" style="stroke:#0284c7; stroke-width:1.2"/>
+        '  <path d="M24 'y_w - 12'H'x_a - 12'V'y_w + 16'Q'x_a - 14' 'y_w + 24' 'x_a - 28' 'y_w + 24'H44Q28 'y_w + 22' 24 'y_w - 12'Z" style="fill:#475569; stroke:#1e293b; stroke-width:1"/>
+        '  <path d="M62 'y_w - 12'v-22h62v22z" style="fill:#f8fafc; stroke:#1e293b; stroke-width:1"/>
+        '  <path d="M78 'y_w - 34'v-22h34v22z" style="fill:#f8fafc; stroke:#1e293b; stroke-width:1"/>
+        '  <path d="M84 'y_w - 51'h22v9h-22z" style="fill:#7dd3fc; stroke:#1e293b; stroke-width:0.6"/>
+        '  <path d="M'x_a - 24' 'max(y_w - 12; y_d + h_d/(2 m)*s_t)'V'y_d - h_d/(2 m)*s_t'H'x_a - 12'V'y_w - 12'Z" style="fill:#475569; stroke:#1e293b; stroke-width:1"/>
+        '  <rect x="'x_a - 12'" y="'y_d - h_d/(2 m)*s_t'" width="12" height="'h_d/(1 m)*s_t'" style="fill:#1e293b"/>
+        '  <text x="93" y="'y_w + 8'" text-anchor="middle" style="fill:#ffffff">pusher tug</text>
+        '  <rect x="'x_a'" y="'y_r'" width="'n_L*s_t'" height="'n_H*s_t'" style="fill:#d6d3d1; stroke:#57534e; stroke-width:1"/>
+        '  <rect x="'x_a + max(t_w/(1 m)*s_t; 2)'" y="'y_r'" width="'n_L*s_t - 2*max(t_w/(1 m)*s_t; 2)'" height="'n_H*s_t - max(t_b/(1 m)*s_t; 2)'" style="fill:#f5f5f4; stroke:#a8a29e; stroke-width:0.6"/>
+        #if i ≡ 2
+        '  <path d="M'x_a + 0.06*n_L*s_t' 'y_r'v-34h'0.88*n_L*s_t'v34z" style="fill:#fef3c7; stroke:#92400e; stroke-width:1"/>
+        '  <text x="'(x_a + x_b)/2'" y="'y_r - 13'" text-anchor="middle" style="fill:#92400e">home</text>
+        #end if
+        '  <path d="M'x_a + 4' 'y_d'h44m-8 -5 8 5 -8 5" style="stroke:#047857; stroke-width:2.4; fill:none"/>
+        '  <text x="'x_a + 54'" y="'y_d + 4'" style="fill:#047857">push</text>
+        '  <path d="M'x_b + 52' 'y_f'H'x_b + 4'm8 -5 -8 5 8 5" style="stroke:#b91c1c; stroke-width:2.4; fill:none"/>
+        '  <text x="'x_b + 57'" y="'y_f + 4'" style="fill:#b91c1c">F = 'round(F_t)' kN</text>
+        '  <path d="M570 'y_o + 9'h-60m7 -4 -7 4 7 4M500 'y_o + 9'h-60m7 -4 -7 4 7 4" style="stroke:#0369a1; stroke-width:1.2; fill:none"/>
+        '  <text x="570" y="'y_o + 23'" text-anchor="end" style="fill:#0369a1">water past the hull 'round(v/(1 km/h); 1)' km/h</text>
+        '  <path d="M'x_a + 110' 'y_w'V'y_o'm-4 0h8M'x_a + 106' 'y_w'h8" style="stroke:#b45309; stroke-width:1; fill:none"/>
+        '  <text x="'x_a + 118'" y="'y_f + 4'" style="fill:#b45309">T = 'nl2(d_t)' m</text>
+        #if i ≡ 1
+        '  <text x="8" y="16" style="fill:#1e293b; font-weight:bold; font-size:12px;">Empty during transport</text>
+        #else
+        '  <text x="8" y="16" style="fill:#1e293b; font-weight:bold; font-size:12px;">With the home on it</text>
+        #end if
+        '</svg>
+        #loop
+        '<i>The pusher tug stands against the rear wall and pushes on two pads. The water pushes back on the front wall and builds up there. The tug is not to scale.</i>
+
+        ## 9.2 The reinforcement during transport
+
+        #hide
+        blok_ok = bool(b_d > 0 m)*bool(h_d > 0 m)*bool(a_d ≥ b_d)*bool(a_d + b_d ≤ B - 2*t_w)*bool(z_d - h_d/2 ≥ t_b)*bool(z_d + h_d/2 ≤ H)
+        #show
+        #if blok_ok ≡ 0
+            '<b style="color:#b91c1c">The push pads fall outside the rear wall or overlap.</b> Change the height, the distance or the size of the pads.
+        #else if 4*a_ww ≥ t_w
+            '<b style="color:#b91c1c">The reinforcement does not fit in the wall; see chapter 8.</b>
+        #else if 4*a_w ≥ t_b
+            '<b style="color:#b91c1c">The reinforcement does not fit in the bottom; see chapter 7.</b>
+        #else
+
+        '<i>Open FEM Studio calculates the whole hull for both situations, floating on the water. All walls carry the water pressure of that draught. On the front wall the pressure of the flow is added, also on the raised water. The two push pads press on the rear wall. The top edge is free: the stiffness of the home is not counted.</i>
+
+        F_dl = γ_Q*k_d*F_l to kN', design value of the pushing force, empty'
+        F_dm = γ_Q*k_d*F_m to kN', design value of the pushing force, with the home'
+
+        #hide
+        // De halve bak in de breedte, over de hele lengte, twee keer naast elkaar: s = 0 leeg, s = 1 met woning.
+        // x van de achterwand (0) naar de voorwand, y van de zijwand (0) naar het midden, z omhoog; in m, op de harten.
+        u_i = 20
+        u_j = 10
+        u_k = 8
+        u_m = u_i + 2*u_j
+        N_b = (u_i + 1)*(u_j + 1)
+        N_s = N_b + u_k*(u_m + 1)
+        E_s = u_i*u_j + u_k*u_m
+        P_s = 1 + 3*u_k
+        L_c = (L - t_w)/(1 m)
+        B_c = (B - t_w)/(2 m)
+        z_h0 = t_b/(2 m)
+        H_c = H/(1 m) - z_h0
+        x_t(i) = if(i ≤ u_i/2; L_c/2*(2*i/u_i)^1.4; L_c - L_c/2*(2*(u_i - i)/u_i)^1.4)
+        y_t(j) = B_c*(j/u_j)^1.2
+        z_t(k) = H_c*k/u_k
+        // De rand rond: van het midden van de achterwand langs de zijwand naar het midden van de voorwand.
+        i_m(m) = min(max(m - u_j; 0); u_i)
+        j_m(m) = if(m < u_j; u_j - m; max(m - u_j - u_i; 0))
+        k_b(s; i; j) = s*N_s + j*(u_i + 1) + i + 1
+        k_r(s; m; k) = if(k ≡ 0; k_b(s; i_m(m); j_m(m)); s*N_s + N_b + (k - 1)*(u_m + 1) + m + 1)
+        w_m(m) = if(m ≤ u_j; 0; if(m ≤ u_j + u_i; 1; 2))
+        // Waterdruk per strook, gemiddeld tussen twee hoogten: staand water, en het deel van de stroming daarbovenop.
+        g_n = γ_w/(1 kN/m^3)
+        p_n = p_v/(1 kN/m^2)
+        // Getallen zonder eenheid: in een lus met m als teller is m geen meter meer.
+        T_ln = T_l/(1 m)
+        T_mn = T_m/(1 m)
+        b_n = b_d/(1 m)
+        h_n = h_d/(1 m)
+        T_t(s) = if(s ≡ 0; T_ln; T_mn)
+        F_n(s) = if(s ≡ 0; F_dl; F_dm)/(1 kN)
+        dr(u) = max(u; 0)^2/2
+        q_w(s; k) = g_n*(dr(T_t(s) - z_h0 - z_t(k - 1)) - dr(T_t(s) - z_h0 - z_t(k)))/(H_c/u_k)
+        q_v(s; k) = g_n*(dr(T_t(s) + p_n/g_n - z_h0 - z_t(k - 1)) - dr(T_t(s) + p_n/g_n - z_h0 - z_t(k)))/(H_c/u_k) - q_w(s; k)
+        // De opwaartse druk draagt precies het gewicht van wanden en woning; de vloer draagt zichzelf in het water.
+        g_t = γ_Gd*γ_c/(1 kN/m^3)*t_w/(1 m)
+        o_t = 2*(L_c + 2*B_c)
+        G_n(s) = s*γ_Gd*G_h/(1 kN)
+        q_o(s) = (g_t*o_t*H_c + G_n(s))/(2*L_c*B_c)
+        // Het gewicht van de woning over de bovenrand, per knoop.
+        r_m(m) = if(m ≤ u_j; B_c - y_t(j_m(m)); if(m ≤ u_j + u_i; B_c + x_t(i_m(m)); B_c + L_c + y_t(j_m(m))))
+        l_m(m) = (r_m(min(m + 1; u_m)) - r_m(max(m - 1; 0)))/2
+        // Het duwblok over de knopen: het deel van het blok dat in het vlak van de knoop valt.
+        ov(a; b; c; d) = max(min(b; d) - max(a; c); 0)
+        y_d1 = B_c - a_d/(2 m) - b_d/(2 m)
+        z_d1 = (z_d - h_d/2)/(1 m) - z_h0
+        o_y(j) = ov((y_t(max(j - 1; 0)) + y_t(j))/2; (y_t(j) + y_t(min(j + 1; u_j)))/2; y_d1; y_d1 + b_n)/b_n
+        o_z(k) = ov((z_t(max(k - 1; 0)) + z_t(k))/2; (z_t(k) + z_t(min(k + 1; u_k)))/2; z_d1; z_d1 + h_n)/h_n
+        #show
+        @kern tr = solve_open_fem_3d
+          analysis = "linear"
+          bucklingModes = 0
+          schemaVersion = 2
+          materials[1].id = 1
+          materials[1].name = "concrete"
+          materials[1].eMpa = round(E_cm/(1 MPa))
+          materials[1].nu = 0.2
+          #for s = 0 : 1
+          #for j = 0 : u_j
+          #for i = 0 : u_i
+          nodes[k_b(s; i; j)].id = k_b(s; i; j)
+          nodes[k_b(s; i; j)].x = x_t(i)
+          nodes[k_b(s; i; j)].y = y_t(j) + 3*s*B_c
+          nodes[k_b(s; i; j)].z = 0
+          // drijvend: verticaal de veer van het water, in de lengte overal een gelijke kleine veer, en symmetrie in het midden
+          supports[s*(N_b + 2*u_k) + j*(u_i + 1) + i + 1].nodeId = k_b(s; i; j)
+          supports[s*(N_b + 2*u_k) + j*(u_i + 1) + i + 1].ux = false
+          supports[s*(N_b + 2*u_k) + j*(u_i + 1) + i + 1].uy = j ≡ u_j
+          supports[s*(N_b + 2*u_k) + j*(u_i + 1) + i + 1].uz = false
+          supports[s*(N_b + 2*u_k) + j*(u_i + 1) + i + 1].rx = j ≡ u_j
+          supports[s*(N_b + 2*u_k) + j*(u_i + 1) + i + 1].ry = false
+          supports[s*(N_b + 2*u_k) + j*(u_i + 1) + i + 1].rz = j ≡ u_j
+          supports[s*(N_b + 2*u_k) + j*(u_i + 1) + i + 1].kxKnPerM = 1000 kN/m
+          #loop
+          #loop
+          #for k = 1 : u_k
+          #for m = 0 : u_m
+          nodes[k_r(s; m; k)].id = k_r(s; m; k)
+          nodes[k_r(s; m; k)].x = x_t(i_m(m))
+          nodes[k_r(s; m; k)].y = y_t(j_m(m)) + 3*s*B_c
+          nodes[k_r(s; m; k)].z = z_t(k)
+          #loop
+          #for w = 0 : 1
+          supports[s*(N_b + 2*u_k) + N_b + 2*(k - 1) + w + 1].nodeId = k_r(s; w*u_m; k)
+          supports[s*(N_b + 2*u_k) + N_b + 2*(k - 1) + w + 1].ux = false
+          supports[s*(N_b + 2*u_k) + N_b + 2*(k - 1) + w + 1].uy = true
+          supports[s*(N_b + 2*u_k) + N_b + 2*(k - 1) + w + 1].uz = false
+          supports[s*(N_b + 2*u_k) + N_b + 2*(k - 1) + w + 1].rx = true
+          supports[s*(N_b + 2*u_k) + N_b + 2*(k - 1) + w + 1].ry = false
+          supports[s*(N_b + 2*u_k) + N_b + 2*(k - 1) + w + 1].rz = true
+          #loop
+          #loop
+          // de bodem op het water; daarna per strook de achterwand, de zijwand en de voorwand
+          plates[s*P_s + 1].id = s*P_s + 1
+          plates[s*P_s + 1].materialId = 1
+          plates[s*P_s + 1].thicknessM = t_b/(1 m)
+          plates[s*P_s + 1].bedding.kKnPerM3 = g_n
+          surfaceLoads[s*P_s + 1].id = s*P_s + 1
+          surfaceLoads[s*P_s + 1].plateId = s*P_s + 1
+          surfaceLoads[s*P_s + 1].qxKnPerM2 = 0
+          surfaceLoads[s*P_s + 1].qyKnPerM2 = 0
+          surfaceLoads[s*P_s + 1].qzKnPerM2 = q_o(s)
+          #for w = 0 : 2
+          #for k = 1 : u_k
+          plates[s*P_s + 1 + w*u_k + k].id = s*P_s + 1 + w*u_k + k
+          plates[s*P_s + 1 + w*u_k + k].materialId = 1
+          plates[s*P_s + 1 + w*u_k + k].thicknessM = t_w/(1 m)
+          surfaceLoads[s*P_s + 1 + w*u_k + k].id = s*P_s + 1 + w*u_k + k
+          surfaceLoads[s*P_s + 1 + w*u_k + k].plateId = s*P_s + 1 + w*u_k + k
+          surfaceLoads[s*P_s + 1 + w*u_k + k].qxKnPerM2 = if(w ≡ 0; γ_Gd*q_w(s; k); if(w ≡ 2; -γ_Gd*q_w(s; k) - γ_Q*q_v(s; k); 0))
+          surfaceLoads[s*P_s + 1 + w*u_k + k].qyKnPerM2 = if(w ≡ 1; γ_Gd*q_w(s; k); 0)
+          surfaceLoads[s*P_s + 1 + w*u_k + k].qzKnPerM2 = -g_t
+          #loop
+          #loop
+          #for j = 1 : u_j
+          #for i = 1 : u_i
+          shellElements[s*E_s + (j - 1)*u_i + i].id = s*E_s + (j - 1)*u_i + i
+          shellElements[s*E_s + (j - 1)*u_i + i].plateId = s*P_s + 1
+          shellElements[s*E_s + (j - 1)*u_i + i].nodeIds = [k_b(s; i - 1; j - 1); k_b(s; i; j - 1); k_b(s; i; j); k_b(s; i - 1; j)]
+          #loop
+          #loop
+          #for k = 1 : u_k
+          #for m = 1 : u_m
+          shellElements[s*E_s + u_i*u_j + (k - 1)*u_m + m].id = s*E_s + u_i*u_j + (k - 1)*u_m + m
+          shellElements[s*E_s + u_i*u_j + (k - 1)*u_m + m].plateId = s*P_s + 1 + w_m(m)*u_k + k
+          shellElements[s*E_s + u_i*u_j + (k - 1)*u_m + m].nodeIds = [k_r(s; m - 1; k - 1); k_r(s; m; k - 1); k_r(s; m; k); k_r(s; m - 1; k)]
+          #loop
+          #loop
+          // de woning op de bovenrand, en het duwblok op de achterwand; de kern weigert een last van precies nul
+          #for m = 0 : u_m
+          nodalLoads[s*(u_m + 1) + m + 1].id = s*(u_m + 1) + m + 1
+          nodalLoads[s*(u_m + 1) + m + 1].nodeId = k_r(s; m; u_k)
+          nodalLoads[s*(u_m + 1) + m + 1].fx = 0
+          nodalLoads[s*(u_m + 1) + m + 1].fy = 0
+          nodalLoads[s*(u_m + 1) + m + 1].fz = -G_n(s)/o_t*l_m(m) - 1e-9
+          nodalLoads[s*(u_m + 1) + m + 1].mx = 0
+          nodalLoads[s*(u_m + 1) + m + 1].my = 0
+          nodalLoads[s*(u_m + 1) + m + 1].mz = 0
+          #loop
+          #for k = 0 : u_k
+          #for m = 0 : u_j
+          nodalLoads[2*(u_m + 1) + s*(u_k + 1)*(u_j + 1) + k*(u_j + 1) + m + 1].id = 2*(u_m + 1) + s*(u_k + 1)*(u_j + 1) + k*(u_j + 1) + m + 1
+          nodalLoads[2*(u_m + 1) + s*(u_k + 1)*(u_j + 1) + k*(u_j + 1) + m + 1].nodeId = k_r(s; m; k)
+          nodalLoads[2*(u_m + 1) + s*(u_k + 1)*(u_j + 1) + k*(u_j + 1) + m + 1].fx = F_n(s)/2*o_y(u_j - m)*o_z(k) + 1e-9
+          nodalLoads[2*(u_m + 1) + s*(u_k + 1)*(u_j + 1) + k*(u_j + 1) + m + 1].fy = 0
+          nodalLoads[2*(u_m + 1) + s*(u_k + 1)*(u_j + 1) + k*(u_j + 1) + m + 1].fz = 0
+          nodalLoads[2*(u_m + 1) + s*(u_k + 1)*(u_j + 1) + k*(u_j + 1) + m + 1].mx = 0
+          nodalLoads[2*(u_m + 1) + s*(u_k + 1)*(u_j + 1) + k*(u_j + 1) + m + 1].my = 0
+          nodalLoads[2*(u_m + 1) + s*(u_k + 1)*(u_j + 1) + k*(u_j + 1) + m + 1].mz = 0
+          #loop
+          #loop
+          #loop
+        @end
+
+        #hide
+        ger_t = bool(max(tr.shellNodes.plateId) ≡ 2*P_s)
+        #show
+        #if ger_t ≡ 1
+            #hide
+            // Per bak eerst de knopen van de bodem, dan die van de drie wanden, elke strook met twee rijen.
+            t_pl = tr.shellNodes.plateId
+            t_mx = tr.shellNodes.mxxKnmPerM
+            t_my = tr.shellNodes.myyKnmPerM
+            t_mxy = tr.shellNodes.mxyKnmPerM
+            t_nx = tr.shellNodes.nxxKnPerM
+            t_ny = tr.shellNodes.nyyKnPerM
+            t_nxy = tr.shellNodes.nxyKnPerM
+            N_w = 2*u_k*(u_i + 1 + 2*(u_j + 1))
+            i_w(n) = n + if(n ≤ N_w; N_b; 2*N_b)
+            i_v(n) = n + if(n ≤ N_b; 0; N_w)
+            #show
+            @kern t_w1 = solve_native_fem
+              inputs.kind = "threeLayerBatch"
+              inputs.input.configuration.thicknessMm = t_w
+              inputs.input.configuration.topSkinMm = 2*a_ww
+              inputs.input.configuration.bottomSkinMm = 2*a_ww
+              inputs.input.configuration.topReinforcement.asX = a_sh
+              inputs.input.configuration.topReinforcement.asY = a_sv
+              inputs.input.configuration.bottomReinforcement.asX = a_sh
+              inputs.input.configuration.bottomReinforcement.asY = a_sv
+              inputs.input.configuration.fcdMpa = f_cd
+              inputs.input.configuration.fydMpa = f_yd
+              inputs.input.configuration.nuPrime = ν_1
+              inputs.input.configuration.compressionModel = "ec2AnnexF"
+              #for n = 1 : 2*N_w
+              inputs.input.samples[n].id = string(n)
+              inputs.input.samples[n].positionM = [0; n]
+              inputs.input.samples[n].forces.nx = round(max(take(i_w(n); t_nx); 0); 3)
+              inputs.input.samples[n].forces.ny = round(max(take(i_w(n); t_ny); 0); 3)
+              inputs.input.samples[n].forces.nxy = round(take(i_w(n); t_nxy); 3)
+              inputs.input.samples[n].forces.mx = round(take(i_w(n); t_mx); 3)
+              inputs.input.samples[n].forces.my = round(take(i_w(n); t_my); 3)
+              inputs.input.samples[n].forces.mxy = round(take(i_w(n); t_mxy); 3)
+              inputs.input.samples[n].forces.vx = 0
+              inputs.input.samples[n].forces.vy = 0
+              #loop
+            @end
+            @kern t_b1 = solve_native_fem
+              inputs.kind = "threeLayerBatch"
+              inputs.input.configuration.thicknessMm = t_b
+              inputs.input.configuration.topSkinMm = 2*a_w
+              inputs.input.configuration.bottomSkinMm = 2*a_w
+              inputs.input.configuration.topReinforcement.asX = a_sx
+              inputs.input.configuration.topReinforcement.asY = a_sy
+              inputs.input.configuration.bottomReinforcement.asX = a_sx
+              inputs.input.configuration.bottomReinforcement.asY = a_sy
+              inputs.input.configuration.fcdMpa = f_cd
+              inputs.input.configuration.fydMpa = f_yd
+              inputs.input.configuration.nuPrime = ν_1
+              inputs.input.configuration.compressionModel = "ec2AnnexF"
+              #for n = 1 : 2*N_b
+              inputs.input.samples[n].id = string(n)
+              inputs.input.samples[n].positionM = [0; n]
+              inputs.input.samples[n].forces.nx = round(max(take(i_v(n); t_nx); 0); 3)
+              inputs.input.samples[n].forces.ny = round(max(take(i_v(n); t_ny); 0); 3)
+              inputs.input.samples[n].forces.nxy = round(take(i_v(n); t_nxy); 3)
+              inputs.input.samples[n].forces.mx = round(take(i_v(n); t_mx); 3)
+              inputs.input.samples[n].forces.my = round(take(i_v(n); t_my); 3)
+              inputs.input.samples[n].forces.mxy = round(take(i_v(n); t_mxy); 3)
+              inputs.input.samples[n].forces.vx = 0
+              inputs.input.samples[n].forces.vy = 0
+              #loop
+            @end
+            #hide
+            ger_tw = bool(t_w1.result.checkedPoints > 0)*bool(t_b1.result.checkedPoints > 0)
+            #show
+            #if ger_tw ≡ 1
+                #hide
+                r_w = 1:2*N_w
+                r_b = 1:2*N_b
+                w_tx = t_w1.result.results.result.top.requiredAsXmm2PerM/a_sh
+                w_ty = t_w1.result.results.result.top.requiredAsYmm2PerM/a_sv
+                w_bx = t_w1.result.results.result.bottom.requiredAsXmm2PerM/a_sh
+                w_by = t_w1.result.results.result.bottom.requiredAsYmm2PerM/a_sv
+                b_tx = t_b1.result.results.result.top.requiredAsXmm2PerM/a_sx
+                b_ty = t_b1.result.results.result.top.requiredAsYmm2PerM/a_sy
+                b_bx = t_b1.result.results.result.bottom.requiredAsXmm2PerM/a_sx
+                b_by = t_b1.result.results.result.bottom.requiredAsYmm2PerM/a_sy
+                in_w(a; b) = dotMultiply(larger(r_w; a); smaller(r_w; b + 1))
+                in_b(a; b) = dotMultiply(larger(r_b; a); smaller(r_b; b + 1))
+                U_w(a; b) = max(max(dotMultiply(w_tx; in_w(a; b))); max(dotMultiply(w_ty; in_w(a; b))); max(dotMultiply(w_bx; in_w(a; b))); max(dotMultiply(w_by; in_w(a; b))))
+                U_b(a; b) = max(max(dotMultiply(b_tx; in_b(a; b))); max(dotMultiply(b_ty; in_b(a; b))); max(dotMultiply(b_bx; in_b(a; b))); max(dotMultiply(b_by; in_b(a; b))))
+                n_1 = 2*u_k*(u_j + 1)
+                n_2 = n_1 + 2*u_k*(u_i + 1)
+                U_al = U_w(0; n_1)
+                U_zl = U_w(n_1; n_2)
+                U_vl = U_w(n_2; N_w)
+                U_am = U_w(N_w; N_w + n_1)
+                U_zm = U_w(N_w + n_1; N_w + n_2)
+                U_vm = U_w(N_w + n_2; 2*N_w)
+                U_bl = U_b(0; N_b)
+                U_bm = U_b(N_b; 2*N_b)
+                #show
+                '<table style="border-collapse:collapse; font-size:0.9em;">
+                '<tr style="border-bottom:1.5px solid #6b7280;"><th style="padding:1px 10px; text-align:left;">Utilisation of the reinforcement</th><th style="padding:1px 10px; text-align:right;">empty</th><th style="padding:1px 10px; text-align:right;">with the home</th></tr>
+                '<tr><td style="padding:0 10px;">rear wall, at the push pads</td><td style="padding:0 10px; text-align:right;">'nl2(U_al)'</td><td style="padding:0 10px; text-align:right;">'nl2(U_am)'</td></tr>
+                '<tr><td style="padding:0 10px;">front wall, facing the flow</td><td style="padding:0 10px; text-align:right;">'nl2(U_vl)'</td><td style="padding:0 10px; text-align:right;">'nl2(U_vm)'</td></tr>
+                '<tr><td style="padding:0 10px;">side walls</td><td style="padding:0 10px; text-align:right;">'nl2(U_zl)'</td><td style="padding:0 10px; text-align:right;">'nl2(U_zm)'</td></tr>
+                '<tr><td style="padding:0 10px;">bottom</td><td style="padding:0 10px; text-align:right;">'nl2(U_bl)'</td><td style="padding:0 10px; text-align:right;">'nl2(U_bm)'</td></tr>
+                '</table>
+                UC_tr,l = max(U_al; U_vl; U_zl; U_bl)', utilisation of the reinforcement, empty'
+                UC_tr,m = max(U_am; U_vm; U_zm; U_bm)', utilisation of the reinforcement, with the home'
+                '<i>Close to the push pads the result depends somewhat on how fine the mesh is: a mesh with about four times as many nodes gives 5% more there in the example. Leave room for that.</i>
+            #else
+                '<b style="color:#b91c1c">Not calculated yet.</b> The reinforcement follows from the three-layer model of Open FEM Studio and appears here once the answer is in.
+            #end if
+        #else
+            '<b style="color:#b91c1c">Not calculated yet.</b> Open FEM Studio calculates the moments during transport. That happens in the desktop app of Open CalcSheet Studio; in the browser there is no result here.
+        #end if
+
+        ## 9.3 Shear and punching in the walls
+
+        #hide
+        d_t1 = t_w - c_nom - ø_h - ø_v/2
+        k_t1 = min(1 + sqrt(200 mm/d_t1); 2)
+        ρ_t1 = min(a_sv/(1000*d_t1/(1 mm)); 0.02)
+        ρ_t2 = min(sqrt(a_sv*a_sh)/(1000*d_t1/(1 mm)); 0.02)
+        f_t1 = f_ck/(1 N/mm^2)
+        v_c1 = max(0.12*k_t1*(100*ρ_t1*f_t1)^(1/3); 0.035*k_t1^1.5*sqrt(f_t1))*N/mm^2
+        v_c2 = max(0.12*k_t1*(100*ρ_t2*f_t1)^(1/3); 0.035*k_t1^1.5*sqrt(f_t1))*N/mm^2
+        T_x = max(T_l; T_m)
+        h_v = min(p_v/γ_w; H - T_x)
+        // Afstand van het blok tot de bovenrand: ligt die binnen 2d, dan loopt de ponsomtrek tot de rand.
+        c_r1 = H - z_d - h_d/2
+        u_r = b_d + 2*(h_d + c_r1) + 2*π*d_t1
+        u_v = 2*(b_d + h_d) + 4*π*d_t1
+        aan_rand = bool(c_r1 < 2*d_t1)
+        #show
+        '<i>The front wall: all pressure on a strip of one metre goes to the bottom, on the safe side. The rear wall: a push pad can punch through the wall (EN 1992-1-1, 6.4).</i>
+        V_v = γ_Gd*γ_w*T_x^2/2 + γ_Q*(p_v*T_x + p_v*h_v - γ_w*h_v^2/2) to kN/m', shear force at the foot of the front wall, at the largest draught: still water, flow and raised water'
+        V_c = v_c1*d_t1 to kN/m', resistance (6.2.2)'
+        UC_V,tr = V_v/V_c', utilisation in shear of the front wall'
+        #if blok_ok ≡ 1
+        V_p = max(F_dl; F_dm)/2 to kN', design value per push pad'
+        #if aan_rand ≡ 1
+            β = 1.4', factor for a load at the edge (6.4.3)'
+            u_1 = min(u_r; u_v) to mm', perimeter at 2d around the pad, up to the top edge'
+        #else
+            β = 1.15', factor for a load inside the slab (6.4.3)'
+            u_1 = u_v to mm', perimeter at 2d around the pad'
+        #end if
+        v_Ed = β*V_p/(u_1*d_t1) to N/mm^2', shear stress on that perimeter'
+        v_Rd = v_c2 to N/mm^2', shear stress the concrete can take (6.4.4)'
+        UC_pons = v_Ed/v_Rd', utilisation in punching at a push pad'
+        #end if
+        '<i>Not checked for the transport: waves, collision, towing on bollards, lifting, and sailing through narrow or shallow water.</i>
+
         #end if
         #end if
     #end if
