@@ -7,6 +7,7 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Drijvende woning: ook de wanden van de betonnen bak worden berekend. Open FEM Studio rekent bodem en wanden als één geheel, met de waterdruk op de wanden. Het blad geeft per wand de benodigde wapening aan de waterkant en de binnenkant, en toetst de dwarskracht. De wanden kunnen eigen staven krijgen.
 - Sneller: na een antwoord van Open FEM Studio rekenen alleen de bladen opnieuw die dat antwoord gebruiken. In een project met veel onderdelen scheelt dat minuten.
 - Bedrijfsvloer op palen: de controle fysisch niet-lineair (GL+FNL) rekent weer. Hij gaf een fout zodra de paal gekozen was.
 - Bedrijfsvloer op palen in het Engels: het kostenrecept, de grondlagen en de paalgegevens zijn vertaald. Het venster Kosten toont de posten in de taal van de app.

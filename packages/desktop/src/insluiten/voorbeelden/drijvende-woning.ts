@@ -38,7 +38,7 @@ e = ?{3}*(m)', afstand van die last tot het midden van de bak'
   Zout water = 1025
 @end
 
-## 1.3 Beton en wapening van de bodem
+## 1.3 Beton en wapening
 
 @select betonklasse "Betonsterkteklasse"
   C30/37 = 30
@@ -68,6 +68,20 @@ s_x = ?{100}*(mm)', hart-op-hartafstand van de staven in de lengte'
 ø_y = ?{12}*(mm)', staafdiameter van de staven dwars (y)'
 s_y = ?{100}*(mm)', hart-op-hartafstand van de staven dwars'
 #end if
+@select wap_wand "Wapening van de wanden"
+  Zoals de bodem = 1
+  Eigen staven = 2
+@end
+#if wap_wand ≡ 2
+ø_h = ?{12}*(mm)', staafdiameter van de liggende staven in de wanden'
+s_h = ?{100}*(mm)', hart-op-hartafstand van de liggende staven'
+ø_v = ?{12}*(mm)', staafdiameter van de staande staven in de wanden'
+s_v = ?{100}*(mm)', hart-op-hartafstand van de staande staven'
+#end if
+@select wandkop "Bovenrand van de wanden"
+  Vrij = 0
+  Gesteund door de vloer van de woning = 1
+@end
 
 #hide
 invoer_ok = bool(L > 0 m)*bool(B > 0 m)*bool(H > 0 m)*bool(t_w > 0 mm)*bool(t_v > 0 mm)*bool(2*t_w < B)*bool(t_v < H)
@@ -257,6 +271,16 @@ invoer_ok = bool(L > 0 m)*bool(B > 0 m)*bool(H > 0 m)*bool(t_w > 0 mm)*bool(t_v 
         #end if
         // Het hart van een laag (twee staven op elkaar) ligt gemiddeld op c + ¾·ø_x + ¼·ø_y van de rand.
         a_w = c_nom + 3*ø_x/4 + ø_y/4
+        #if wap_wand ≡ 1
+            ø_h = ø_x
+            s_h = s_x
+            ø_v = ø_y
+            s_v = s_y
+        #end if
+        // In de wanden liggen de liggende staven aan de buitenkant van elke laag.
+        a_ww = c_nom + 3*ø_h/4 + ø_v/4
+        a_sh = 1000*π*(ø_h/(1 mm))^2/(4*s_h/(1 mm))
+        a_sv = 1000*π*(ø_v/(1 mm))^2/(4*s_v/(1 mm))
         a_sx = 1000*π*(ø_x/(1 mm))^2/(4*s_x/(1 mm))
         a_sy = 1000*π*(ø_y/(1 mm))^2/(4*s_y/(1 mm))
         p_G = (G_bak + G_op)/(L*B) to kN/m^2
@@ -271,6 +295,7 @@ invoer_ok = bool(L > 0 m)*bool(B > 0 m)*bool(H > 0 m)*bool(t_w > 0 mm)*bool(t_v 
         #else
             'Wapening boven en onder: maatwerkstaven, in de lengte ø'ø_x/(1 mm)' – 'round(s_x/(1 mm))' mm ('round(a_sx)' mm²/m) en dwars ø'ø_y/(1 mm)' – 'round(s_y/(1 mm))' mm ('round(a_sy)' mm²/m).
         #end if
+        'Wapening van de wanden, binnen en buiten: liggend ø'ø_h/(1 mm)' – 'round(s_h/(1 mm))' mm ('round(a_sh)' mm²/m) en staand ø'ø_v/(1 mm)' – 'round(s_v/(1 mm))' mm ('round(a_sv)' mm²/m).
 
         ## 7.1 De wapening van de bak in 3D
 
@@ -290,12 +315,12 @@ invoer_ok = bool(L > 0 m)*bool(B > 0 m)*bool(H > 0 m)*bool(t_w > 0 mm)*bool(t_v 
         x1(i) = min(c_nom + i*st_x + l_net; L - c_nom)
         y0(j) = c_nom + j*st_y
         y1(j) = min(c_nom + j*st_y + b_net; B - c_nom)
-        // De wanden: liggende staven op afstand s_x en staande op s_y, aan beide kanten op de dekking.
-        d_1 = c_nom + ø_x/2
-        d_2 = c_nom + ø_x + ø_y/2
-        n_h = floor((H - 2*c_nom)/s_x)
-        n_lx = floor((L - 2*c_nom)/s_y)
-        n_ly = floor((B - 2*c_nom)/s_y)
+        // De wanden: liggende staven op afstand s_h en staande op s_v, aan beide kanten op de dekking.
+        d_1 = c_nom + ø_h/2
+        d_2 = c_nom + ø_h + ø_v/2
+        n_h = floor((H - 2*c_nom)/s_h)
+        n_lx = floor((L - 2*c_nom)/s_v)
+        n_ly = floor((B - 2*c_nom)/s_v)
         #show
         @3d
         eenheid m
@@ -346,31 +371,31 @@ invoer_ok = bool(L > 0 m)*bool(B > 0 m)*bool(H > 0 m)*bool(t_w > 0 mm)*bool(t_v 
         #end if
         // de vier wanden: liggende staven rondom, dan de staande in de lange en de korte wanden
         #for k = 0 : n_h
-        staaf {{c_nom}} {{d_1}} {{c_nom + k*s_x}} {{L - c_nom}} {{d_1}} {{c_nom + k*s_x}} blauw
-        staaf {{c_nom}} {{t_w - d_1}} {{c_nom + k*s_x}} {{L - c_nom}} {{t_w - d_1}} {{c_nom + k*s_x}} rood
-        staaf {{c_nom}} {{B - d_1}} {{c_nom + k*s_x}} {{L - c_nom}} {{B - d_1}} {{c_nom + k*s_x}} blauw
-        staaf {{c_nom}} {{B - t_w + d_1}} {{c_nom + k*s_x}} {{L - c_nom}} {{B - t_w + d_1}} {{c_nom + k*s_x}} rood
-        staaf {{d_1}} {{c_nom}} {{c_nom + k*s_x}} {{d_1}} {{B - c_nom}} {{c_nom + k*s_x}} blauw
-        staaf {{t_w - d_1}} {{c_nom}} {{c_nom + k*s_x}} {{t_w - d_1}} {{B - c_nom}} {{c_nom + k*s_x}} rood
-        staaf {{L - d_1}} {{c_nom}} {{c_nom + k*s_x}} {{L - d_1}} {{B - c_nom}} {{c_nom + k*s_x}} blauw
-        staaf {{L - t_w + d_1}} {{c_nom}} {{c_nom + k*s_x}} {{L - t_w + d_1}} {{B - c_nom}} {{c_nom + k*s_x}} rood
+        staaf {{c_nom}} {{d_1}} {{c_nom + k*s_h}} {{L - c_nom}} {{d_1}} {{c_nom + k*s_h}} blauw
+        staaf {{c_nom}} {{t_w - d_1}} {{c_nom + k*s_h}} {{L - c_nom}} {{t_w - d_1}} {{c_nom + k*s_h}} rood
+        staaf {{c_nom}} {{B - d_1}} {{c_nom + k*s_h}} {{L - c_nom}} {{B - d_1}} {{c_nom + k*s_h}} blauw
+        staaf {{c_nom}} {{B - t_w + d_1}} {{c_nom + k*s_h}} {{L - c_nom}} {{B - t_w + d_1}} {{c_nom + k*s_h}} rood
+        staaf {{d_1}} {{c_nom}} {{c_nom + k*s_h}} {{d_1}} {{B - c_nom}} {{c_nom + k*s_h}} blauw
+        staaf {{t_w - d_1}} {{c_nom}} {{c_nom + k*s_h}} {{t_w - d_1}} {{B - c_nom}} {{c_nom + k*s_h}} rood
+        staaf {{L - d_1}} {{c_nom}} {{c_nom + k*s_h}} {{L - d_1}} {{B - c_nom}} {{c_nom + k*s_h}} blauw
+        staaf {{L - t_w + d_1}} {{c_nom}} {{c_nom + k*s_h}} {{L - t_w + d_1}} {{B - c_nom}} {{c_nom + k*s_h}} rood
         #loop
         #for k = 0 : n_lx
-        staaf {{c_nom + k*s_y}} {{d_2}} {{c_nom}} {{c_nom + k*s_y}} {{d_2}} {{H - c_nom}} blauw
-        staaf {{c_nom + k*s_y}} {{t_w - d_2}} {{c_nom}} {{c_nom + k*s_y}} {{t_w - d_2}} {{H - c_nom}} rood
-        staaf {{c_nom + k*s_y}} {{B - d_2}} {{c_nom}} {{c_nom + k*s_y}} {{B - d_2}} {{H - c_nom}} blauw
-        staaf {{c_nom + k*s_y}} {{B - t_w + d_2}} {{c_nom}} {{c_nom + k*s_y}} {{B - t_w + d_2}} {{H - c_nom}} rood
+        staaf {{c_nom + k*s_v}} {{d_2}} {{c_nom}} {{c_nom + k*s_v}} {{d_2}} {{H - c_nom}} blauw
+        staaf {{c_nom + k*s_v}} {{t_w - d_2}} {{c_nom}} {{c_nom + k*s_v}} {{t_w - d_2}} {{H - c_nom}} rood
+        staaf {{c_nom + k*s_v}} {{B - d_2}} {{c_nom}} {{c_nom + k*s_v}} {{B - d_2}} {{H - c_nom}} blauw
+        staaf {{c_nom + k*s_v}} {{B - t_w + d_2}} {{c_nom}} {{c_nom + k*s_v}} {{B - t_w + d_2}} {{H - c_nom}} rood
         #loop
         #for k = 0 : n_ly
-        staaf {{d_2}} {{c_nom + k*s_y}} {{c_nom}} {{d_2}} {{c_nom + k*s_y}} {{H - c_nom}} blauw
-        staaf {{t_w - d_2}} {{c_nom + k*s_y}} {{c_nom}} {{t_w - d_2}} {{c_nom + k*s_y}} {{H - c_nom}} rood
-        staaf {{L - d_2}} {{c_nom + k*s_y}} {{c_nom}} {{L - d_2}} {{c_nom + k*s_y}} {{H - c_nom}} blauw
-        staaf {{L - t_w + d_2}} {{c_nom + k*s_y}} {{c_nom}} {{L - t_w + d_2}} {{c_nom + k*s_y}} {{H - c_nom}} rood
+        staaf {{d_2}} {{c_nom + k*s_v}} {{c_nom}} {{d_2}} {{c_nom + k*s_v}} {{H - c_nom}} blauw
+        staaf {{t_w - d_2}} {{c_nom + k*s_v}} {{c_nom}} {{t_w - d_2}} {{c_nom + k*s_v}} {{H - c_nom}} rood
+        staaf {{L - d_2}} {{c_nom + k*s_v}} {{c_nom}} {{L - d_2}} {{c_nom + k*s_v}} {{H - c_nom}} blauw
+        staaf {{L - t_w + d_2}} {{c_nom + k*s_v}} {{c_nom}} {{L - t_w + d_2}} {{c_nom + k*s_v}} {{H - c_nom}} rood
         #loop
         @end
-        '<i>De wapening van de hele bak: blauw aan de buitenkant, waar het water tegen de bak drukt, rood aan de binnenkant. In de bodem zijn de netten of staven getekend zoals gekozen; in de wanden staan liggende en staande staven met dezelfde diameter en afstand, doorgaand getekend. Alleen de wapening van de bodem is berekend (hieronder, door Open FEM Studio); die van de wanden is aangenomen gelijk aan die van de bodem en wordt in dit blad niet getoetst. Draai en zoom het beeld met de muis.</i>
+        '<i>De wapening van de hele bak: blauw aan de buitenkant, waar het water tegen de bak drukt, rood aan de binnenkant. In de bodem zijn de netten of staven getekend zoals gekozen; in de wanden liggen de liggende staven aan de buitenkant van elke laag en de staande daarbinnen, doorgaand getekend. Hieronder toetst het blad eerst de bodem en daarna de wanden. Draai en zoom het beeld met de muis.</i>
 
-        '<i>Het model: de bodem als plaat van L × B, aan de vier randen opgelegd op de wanden. Belastinggeval G is de waterdruk door alles wat blijvend is, met het eigen gewicht van de bodem omlaag; geval Q de waterdruk door de vloerlast en de extra last, gelijk verdeeld. De scheefstand en de vaste inklemming in de wanden zitten er niet in.</i>
+        '<i>Het model: de bodem als plaat van L × B, aan de vier randen opgelegd op de wanden. Belastinggeval G is de waterdruk door alles wat blijvend is, met het eigen gewicht van de bodem omlaag; geval Q de waterdruk door de vloerlast en de extra last, gelijk verdeeld. De scheefstand en de vaste inklemming in de wanden zitten er niet in; de inklemming komt bij de wanden aan bod.</i>
 
         @fem bodem
           materiaal E_cm; 0.2
@@ -456,6 +481,315 @@ invoer_ok = bool(L > 0 m)*bool(B > 0 m)*bool(H > 0 m)*bool(t_w > 0 mm)*bool(t_v 
             #end if
         #else
             '<b style="color:#b91c1c">Nog niet gerekend.</b> De momenten in de bodem rekent Open FEM Studio. Dat gebeurt in de desktop-app van Open CalcSheet Studio; in de browser staat hier geen uitkomst.
+        #end if
+
+        # 8. Wapening van de wanden
+
+        '<i>Het water drukt de wanden naar binnen, onderaan het hardst. Elke wand zit vast aan de bodem en aan de twee wanden naast hem. Daardoor buigt hij in twee richtingen: staand vanuit de bodem en liggend tussen de hoeken. In de hoeken en onderaan zit de trek aan de waterkant, in het midden van de wand aan de binnenkant.</i>
+
+        #hide
+        tan_w = if(GM > 0 m; P*e/(W*GM); 0)
+        #show
+        d_l = min(T + B/2*abs(tan_w); H) to m', waterdiepte aan de lage kant, met de scheefstand door P'
+        p_vd = γ_Gd*p_G + γ_Q*p_Q to kN/m^2', rekenwaarde van de waterdruk onder de bodem'
+        p_w = p_vd*d_l/T to kN/m^2', rekenwaarde van de waterdruk onderaan de wand; naar de waterlijn loopt hij recht af naar nul'
+
+        #if 4*a_ww ≥ t_w
+            '<b style="color:#b91c1c">De twee wapeningsnetten passen niet in de wand:</b> binnen en buiten samen 'round(4*a_ww/(1 mm))' mm, de wand is 'round(t_w/(1 mm))' mm. Kies een dunnere staaf, minder dekking of een dikkere wand.
+        #else
+
+        ## 8.1 Het model van de bak
+
+        '<i>Bodem en wanden als één geheel van platen, stijf aan elkaar. De bak is symmetrisch, dus rekent Open FEM Studio een kwart. De wanden krijgen aan alle kanten de waterdruk van de lage kant; dat is aan de veilige kant. Het gewicht van de woning staat op de bovenrand van de wanden, die daar verticaal vastzit.</i>
+
+        #hide
+        // Een kwart: x van het midden (0) naar de korte wand, y van de lange wand (0) naar het midden, z omhoog; alles in m, op de harten van de platen.
+        L_k = (L/(1 m) - t_w/(1 m))/2
+        B_k = (B/(1 m) - t_w/(1 m))/2
+        z_v = t_v/(2 m)
+        H_k = H/(1 m) - z_v
+        n_i = min(max(ceil(L_k/0.4); 4); 24)
+        n_j = min(max(ceil(B_k/0.4); 4); 24)
+        n_k = 10
+        n_v = (n_i + 1)*(n_j + 1)
+        n_r = n_i + n_j + 1
+        n_q = n_i*n_j
+        // Knoopnummers: eerst de bodem, dan per hoogte de lange wand (van midden naar hoek) en de korte wand (van hoek naar midden).
+        kn_b(i; j) = j*(n_i + 1) + i + 1
+        kn_w(m; k) = if(k ≡ 0; if(m ≤ n_i; m + 1; kn_b(n_i; m - n_i)); n_v + (k - 1)*n_r + m + 1)
+        // Het net is fijn bij de voet en de hoeken, waar de momenten het snelst veranderen, en grover naar het midden.
+        x_k(i) = L_k*(1 - (1 - i/n_i)^1.7)
+        y_k(j) = B_k*(j/n_j)^1.7
+        z_k(k) = H_k*(k/n_k)^1.7
+        // Gemiddelde waterdruk op een strook van de wand tussen twee hoogten boven de onderkant van de bak.
+        d_ln = d_l/(1 m)
+        nat(z) = max(d_ln - z; 0)
+        p_wn = p_w/(1 kN/m^2)
+        q_str(k) = p_wn/d_ln*(nat(z_v + z_k(k - 1))^2 - nat(z_v + z_k(k))^2)/(2*(z_k(k) - z_k(k - 1)))
+        γ_bn = γ_b/(1 kN/m^3)
+        q_b = p_vd/(1 kN/m^2) - γ_Gd*γ_bn*t_v/(1 m)
+        g_wn = γ_Gd*γ_bn*t_w/(1 m)
+        #show
+        @kern bak = solve_open_fem_3d
+          analysis = "linear"
+          bucklingModes = 0
+          schemaVersion = 2
+          materials[1].id = 1
+          materials[1].name = "beton"
+          materials[1].eMpa = round(E_cm/(1 MPa))
+          materials[1].nu = 0.2
+          // de knopen
+          #for j = 0 : n_j
+          #for i = 0 : n_i
+          nodes[kn_b(i; j)].id = kn_b(i; j)
+          nodes[kn_b(i; j)].x = x_k(i)
+          nodes[kn_b(i; j)].y = y_k(j)
+          nodes[kn_b(i; j)].z = 0
+          #loop
+          #loop
+          #for k = 1 : n_k
+          #for m = 0 : n_i + n_j
+          nodes[kn_w(m; k)].id = kn_w(m; k)
+          nodes[kn_w(m; k)].x = x_k(min(m; n_i))
+          nodes[kn_w(m; k)].y = y_k(max(m - n_i; 0))
+          nodes[kn_w(m; k)].z = z_k(k)
+          #loop
+          #loop
+          // plaat 1 is de bodem, dan per strook in de hoogte de lange wand en daarna de korte
+          plates[1].id = 1
+          plates[1].materialId = 1
+          plates[1].thicknessM = t_v/(1 m)
+          surfaceLoads[1].id = 1
+          surfaceLoads[1].plateId = 1
+          surfaceLoads[1].qxKnPerM2 = 0
+          surfaceLoads[1].qyKnPerM2 = 0
+          surfaceLoads[1].qzKnPerM2 = q_b
+          #for w = 0 : 1
+          #for k = 1 : n_k
+          plates[1 + w*n_k + k].id = 1 + w*n_k + k
+          plates[1 + w*n_k + k].materialId = 1
+          plates[1 + w*n_k + k].thicknessM = t_w/(1 m)
+          surfaceLoads[1 + w*n_k + k].id = 1 + w*n_k + k
+          surfaceLoads[1 + w*n_k + k].plateId = 1 + w*n_k + k
+          surfaceLoads[1 + w*n_k + k].qxKnPerM2 = -w*q_str(k)
+          surfaceLoads[1 + w*n_k + k].qyKnPerM2 = (1 - w)*q_str(k)
+          surfaceLoads[1 + w*n_k + k].qzKnPerM2 = -g_wn
+          #loop
+          #loop
+          #for j = 1 : n_j
+          #for i = 1 : n_i
+          shellElements[(j - 1)*n_i + i].id = (j - 1)*n_i + i
+          shellElements[(j - 1)*n_i + i].plateId = 1
+          shellElements[(j - 1)*n_i + i].nodeIds = [kn_b(i - 1; j - 1); kn_b(i; j - 1); kn_b(i; j); kn_b(i - 1; j)]
+          #loop
+          #loop
+          #for k = 1 : n_k
+          #for m = 1 : n_i + n_j
+          shellElements[n_q + (k - 1)*(n_i + n_j) + m].id = n_q + (k - 1)*(n_i + n_j) + m
+          shellElements[n_q + (k - 1)*(n_i + n_j) + m].plateId = 1 + k + if(m > n_i; n_k; 0)
+          shellElements[n_q + (k - 1)*(n_i + n_j) + m].nodeIds = [kn_w(m - 1; k - 1); kn_w(m; k - 1); kn_w(m; k); kn_w(m - 1; k)]
+          #loop
+          #loop
+          // symmetrie in het midden van de bodem en de wanden
+          #for j = 0 : n_j
+          supports[j + 1].nodeId = kn_b(0; j)
+          supports[j + 1].ux = true
+          supports[j + 1].uy = j ≡ n_j
+          supports[j + 1].uz = false
+          supports[j + 1].rx = j ≡ n_j
+          supports[j + 1].ry = true
+          supports[j + 1].rz = true
+          #loop
+          #for i = 1 : n_i
+          supports[n_j + 1 + i].nodeId = kn_b(i; n_j)
+          supports[n_j + 1 + i].ux = false
+          supports[n_j + 1 + i].uy = true
+          supports[n_j + 1 + i].uz = false
+          supports[n_j + 1 + i].rx = true
+          supports[n_j + 1 + i].ry = false
+          supports[n_j + 1 + i].rz = true
+          #loop
+          #for k = 1 : n_k - 1
+          #for w = 0 : 1
+          supports[n_r + 2*(k - 1) + w + 1].nodeId = kn_w(w*(n_i + n_j); k)
+          supports[n_r + 2*(k - 1) + w + 1].ux = w ≡ 0
+          supports[n_r + 2*(k - 1) + w + 1].uy = w ≡ 1
+          supports[n_r + 2*(k - 1) + w + 1].uz = false
+          supports[n_r + 2*(k - 1) + w + 1].rx = w ≡ 1
+          supports[n_r + 2*(k - 1) + w + 1].ry = w ≡ 0
+          supports[n_r + 2*(k - 1) + w + 1].rz = true
+          #loop
+          #loop
+          // de bovenrand: verticaal vast onder de woning, en eventueel ook horizontaal
+          #for m = 0 : n_i + n_j
+          supports[n_r + 2*(n_k - 1) + m + 1].nodeId = kn_w(m; n_k)
+          supports[n_r + 2*(n_k - 1) + m + 1].ux = if(m ≡ 0; true; if(m ≥ n_i; wandkop ≡ 1; false))
+          supports[n_r + 2*(n_k - 1) + m + 1].uy = if(m ≡ n_i + n_j; true; if(m ≤ n_i; wandkop ≡ 1; false))
+          supports[n_r + 2*(n_k - 1) + m + 1].uz = true
+          supports[n_r + 2*(n_k - 1) + m + 1].rx = m ≡ n_i + n_j
+          supports[n_r + 2*(n_k - 1) + m + 1].ry = m ≡ 0
+          supports[n_r + 2*(n_k - 1) + m + 1].rz = if(m ≡ 0; true; m ≡ n_i + n_j)
+          #loop
+        @end
+
+        #hide
+        ger_b = bool(max(bak.shellNodes.plateId) ≡ 1 + 2*n_k)
+        #show
+        #if ger_b ≡ 1
+            #hide
+            // De uitkomsten staan per plaat: eerst de bodem, dan de stroken van de lange en van de korte wand, elk met twee rijen knopen.
+            n_lw = 2*n_k*(n_i + 1)
+            n_kw = 2*n_k*(n_j + 1)
+            b_pl = bak.shellNodes.plateId
+            b_mx = bak.shellNodes.mxxKnmPerM
+            b_my = bak.shellNodes.myyKnmPerM
+            b_mxy = bak.shellNodes.mxyKnmPerM
+            b_nx = bak.shellNodes.nxxKnPerM
+            b_ny = bak.shellNodes.nyyKnPerM
+            b_nxy = bak.shellNodes.nxyKnPerM
+            is_l = dotMultiply(larger(b_pl; 1); smaller(b_pl; n_k + 2))
+            is_k = larger(b_pl; n_k + 1)*1
+            #show
+            m_v,l = min(dotMultiply(b_my; is_l))*kN', lange wand: staand moment per meter onderaan; negatief is trek aan de waterkant'
+            m_h,l = min(dotMultiply(b_mx; is_l))*kN', lange wand: liggend moment per meter bij de hoek'
+            m_v,k = min(dotMultiply(b_my; is_k))*kN', korte wand: staand moment per meter onderaan'
+            m_h,k = min(dotMultiply(b_mx; is_k))*kN', korte wand: liggend moment per meter bij de hoek'
+
+            ## 8.2 De wapening
+
+            '<i>In elk punt van de wanden en de bodem bepaalt het drielagenmodel de benodigde wapening uit de momenten. Trek in het vlak van de plaat telt mee; druk niet, dat is aan de veilige kant.</i>
+
+            @kern w_l = solve_native_fem
+              inputs.kind = "threeLayerBatch"
+              inputs.input.configuration.thicknessMm = t_w
+              inputs.input.configuration.topSkinMm = 2*a_ww
+              inputs.input.configuration.bottomSkinMm = 2*a_ww
+              inputs.input.configuration.topReinforcement.asX = a_sh
+              inputs.input.configuration.topReinforcement.asY = a_sv
+              inputs.input.configuration.bottomReinforcement.asX = a_sh
+              inputs.input.configuration.bottomReinforcement.asY = a_sv
+              inputs.input.configuration.fcdMpa = f_cd
+              inputs.input.configuration.fydMpa = f_yd
+              inputs.input.configuration.nuPrime = ν_1
+              inputs.input.configuration.compressionModel = "ec2AnnexF"
+              #for k = 1 : n_lw
+              inputs.input.samples[k].id = string(k)
+              inputs.input.samples[k].positionM = [0; k]
+              inputs.input.samples[k].forces.nx = round(max(take(n_v + k; b_nx); 0); 3)
+              inputs.input.samples[k].forces.ny = round(max(take(n_v + k; b_ny); 0); 3)
+              inputs.input.samples[k].forces.nxy = round(take(n_v + k; b_nxy); 3)
+              inputs.input.samples[k].forces.mx = round(take(n_v + k; b_mx); 3)
+              inputs.input.samples[k].forces.my = round(take(n_v + k; b_my); 3)
+              inputs.input.samples[k].forces.mxy = round(take(n_v + k; b_mxy); 3)
+              inputs.input.samples[k].forces.vx = 0
+              inputs.input.samples[k].forces.vy = 0
+              #loop
+            @end
+            @kern w_k = solve_native_fem
+              inputs.kind = "threeLayerBatch"
+              inputs.input.configuration.thicknessMm = t_w
+              inputs.input.configuration.topSkinMm = 2*a_ww
+              inputs.input.configuration.bottomSkinMm = 2*a_ww
+              inputs.input.configuration.topReinforcement.asX = a_sh
+              inputs.input.configuration.topReinforcement.asY = a_sv
+              inputs.input.configuration.bottomReinforcement.asX = a_sh
+              inputs.input.configuration.bottomReinforcement.asY = a_sv
+              inputs.input.configuration.fcdMpa = f_cd
+              inputs.input.configuration.fydMpa = f_yd
+              inputs.input.configuration.nuPrime = ν_1
+              inputs.input.configuration.compressionModel = "ec2AnnexF"
+              #for k = 1 : n_kw
+              inputs.input.samples[k].id = string(k)
+              inputs.input.samples[k].positionM = [0; k]
+              inputs.input.samples[k].forces.nx = round(max(take(n_v + n_lw + k; b_nx); 0); 3)
+              inputs.input.samples[k].forces.ny = round(max(take(n_v + n_lw + k; b_ny); 0); 3)
+              inputs.input.samples[k].forces.nxy = round(take(n_v + n_lw + k; b_nxy); 3)
+              inputs.input.samples[k].forces.mx = round(take(n_v + n_lw + k; b_mx); 3)
+              inputs.input.samples[k].forces.my = round(take(n_v + n_lw + k; b_my); 3)
+              inputs.input.samples[k].forces.mxy = round(take(n_v + n_lw + k; b_mxy); 3)
+              inputs.input.samples[k].forces.vx = 0
+              inputs.input.samples[k].forces.vy = 0
+              #loop
+            @end
+            @kern w_b = solve_native_fem
+              inputs.kind = "threeLayerBatch"
+              inputs.input.configuration.thicknessMm = t_v
+              inputs.input.configuration.topSkinMm = 2*a_w
+              inputs.input.configuration.bottomSkinMm = 2*a_w
+              inputs.input.configuration.topReinforcement.asX = a_sx
+              inputs.input.configuration.topReinforcement.asY = a_sy
+              inputs.input.configuration.bottomReinforcement.asX = a_sx
+              inputs.input.configuration.bottomReinforcement.asY = a_sy
+              inputs.input.configuration.fcdMpa = f_cd
+              inputs.input.configuration.fydMpa = f_yd
+              inputs.input.configuration.nuPrime = ν_1
+              inputs.input.configuration.compressionModel = "ec2AnnexF"
+              #for k = 1 : n_v
+              inputs.input.samples[k].id = string(k)
+              inputs.input.samples[k].positionM = [0; k]
+              inputs.input.samples[k].forces.nx = round(max(take(k; b_nx); 0); 3)
+              inputs.input.samples[k].forces.ny = round(max(take(k; b_ny); 0); 3)
+              inputs.input.samples[k].forces.nxy = round(take(k; b_nxy); 3)
+              inputs.input.samples[k].forces.mx = round(take(k; b_mx); 3)
+              inputs.input.samples[k].forces.my = round(take(k; b_my); 3)
+              inputs.input.samples[k].forces.mxy = round(take(k; b_mxy); 3)
+              inputs.input.samples[k].forces.vx = 0
+              inputs.input.samples[k].forces.vy = 0
+              #loop
+            @end
+            #hide
+            ger_ww = bool(w_l.result.checkedPoints > 0)*bool(w_k.result.checkedPoints > 0)*bool(w_b.result.checkedPoints > 0)
+            #show
+            #if ger_ww ≡ 1
+                #hide
+                A_luh = max(w_l.result.results.result.top.requiredAsXmm2PerM)
+                A_luv = max(w_l.result.results.result.top.requiredAsYmm2PerM)
+                A_lih = max(w_l.result.results.result.bottom.requiredAsXmm2PerM)
+                A_liv = max(w_l.result.results.result.bottom.requiredAsYmm2PerM)
+                A_kuh = max(w_k.result.results.result.top.requiredAsXmm2PerM)
+                A_kuv = max(w_k.result.results.result.top.requiredAsYmm2PerM)
+                A_kih = max(w_k.result.results.result.bottom.requiredAsXmm2PerM)
+                A_kiv = max(w_k.result.results.result.bottom.requiredAsYmm2PerM)
+                A_buh = max(w_b.result.results.result.bottom.requiredAsXmm2PerM)
+                A_buv = max(w_b.result.results.result.bottom.requiredAsYmm2PerM)
+                A_bih = max(w_b.result.results.result.top.requiredAsXmm2PerM)
+                A_biv = max(w_b.result.results.result.top.requiredAsYmm2PerM)
+                #show
+                '<table style="border-collapse:collapse; font-size:0.9em;">
+                '<tr style="border-bottom:1.5px solid #6b7280;"><th style="padding:1px 10px; text-align:left;">Laag</th><th style="padding:1px 10px; text-align:right;">nodig liggend (x)</th><th style="padding:1px 10px; text-align:right;">aanwezig</th><th style="padding:1px 10px; text-align:right;">nodig staand (y)</th><th style="padding:1px 10px; text-align:right;">aanwezig</th></tr>
+                '<tr><td style="padding:0 10px;">lange wand, waterkant</td><td style="padding:0 10px; text-align:right;">'round(A_luh)'</td><td style="padding:0 10px; text-align:right;">'round(a_sh)'</td><td style="padding:0 10px; text-align:right;">'round(A_luv)'</td><td style="padding:0 10px; text-align:right;">'round(a_sv)'</td></tr>
+                '<tr><td style="padding:0 10px;">lange wand, binnenkant</td><td style="padding:0 10px; text-align:right;">'round(A_lih)'</td><td style="padding:0 10px; text-align:right;">'round(a_sh)'</td><td style="padding:0 10px; text-align:right;">'round(A_liv)'</td><td style="padding:0 10px; text-align:right;">'round(a_sv)'</td></tr>
+                '<tr><td style="padding:0 10px;">korte wand, waterkant</td><td style="padding:0 10px; text-align:right;">'round(A_kuh)'</td><td style="padding:0 10px; text-align:right;">'round(a_sh)'</td><td style="padding:0 10px; text-align:right;">'round(A_kuv)'</td><td style="padding:0 10px; text-align:right;">'round(a_sv)'</td></tr>
+                '<tr><td style="padding:0 10px;">korte wand, binnenkant</td><td style="padding:0 10px; text-align:right;">'round(A_kih)'</td><td style="padding:0 10px; text-align:right;">'round(a_sh)'</td><td style="padding:0 10px; text-align:right;">'round(A_kiv)'</td><td style="padding:0 10px; text-align:right;">'round(a_sv)'</td></tr>
+                '<tr><td style="padding:0 10px;">bodem, waterkant</td><td style="padding:0 10px; text-align:right;">'round(A_buh)'</td><td style="padding:0 10px; text-align:right;">'round(a_sx)'</td><td style="padding:0 10px; text-align:right;">'round(A_buv)'</td><td style="padding:0 10px; text-align:right;">'round(a_sy)'</td></tr>
+                '<tr><td style="padding:0 10px;">bodem, binnenkant</td><td style="padding:0 10px; text-align:right;">'round(A_bih)'</td><td style="padding:0 10px; text-align:right;">'round(a_sx)'</td><td style="padding:0 10px; text-align:right;">'round(A_biv)'</td><td style="padding:0 10px; text-align:right;">'round(a_sy)'</td></tr>
+                '</table>
+                '<i>In mm² per meter, het grootste van alle punten van dat deel. De bodem staat hier nog eens, nu vast aan de wanden: langs de rand zit de trek dan aan de waterkant. In het midden is de vrij opgelegde bodem van hoofdstuk 7 maatgevend.</i>
+                UC_wand = max(A_luh/a_sh; A_luv/a_sv; A_lih/a_sh; A_liv/a_sv; A_kuh/a_sh; A_kuv/a_sv; A_kih/a_sh; A_kiv/a_sv)', benutting van de wapening van de wanden'
+                UC_rand = max(A_buh/a_sx; A_buv/a_sy; A_bih/a_sx; A_biv/a_sy)', benutting van de wapening van de bodem, vast aan de wanden'
+
+                ## 8.3 Dwarskracht in de wand
+
+                '<i>Zonder beugels moet het beton de dwarskracht alleen dragen (NEN-EN 1992-1-1, 6.2.2). Veilig gerekend: alle waterdruk op een strook van een meter gaat naar de bodem, niets naar de hoeken.</i>
+
+                V_Ed = p_w*d_l/2 to kN/m', dwarskracht onderaan de wand'
+                #hide
+                d_w = t_w - c_nom - ø_h - ø_v/2
+                k_w = min(1 + sqrt(200 mm/d_w); 2)
+                ρ_l = min(a_sv/(1000*d_w/(1 mm)); 0.02)
+                f_n = f_ck/(1 N/mm^2)
+                #show
+                d_w', nuttige hoogte van de staande staven'
+                v_Rdc = max(0.12*k_w*(100*ρ_l*f_n)^(1/3); 0.035*k_w^1.5*sqrt(f_n))*N/mm^2', schuifspanning die het beton opneemt'
+                V_Rdc = v_Rdc*d_w to kN/m', weerstand'
+                UC_V = V_Ed/V_Rdc', benutting van de dwarskracht'
+                '<i>Niet getoetst in dit blad: de scheurwijdte en de waterdichtheid, de verankering van de staven in de hoeken, sparingen, en stoten door boten of ijs.</i>
+            #else
+                '<b style="color:#b91c1c">Nog niet gerekend.</b> De wapening van de wanden volgt uit het drielagenmodel van Open FEM Studio en staat hier zodra het antwoord er is.
+            #end if
+        #else
+            '<b style="color:#b91c1c">Nog niet gerekend.</b> De momenten in de wanden rekent Open FEM Studio. Dat gebeurt in de desktop-app van Open CalcSheet Studio; in de browser staat hier geen uitkomst.
+        #end if
         #end if
     #end if
 

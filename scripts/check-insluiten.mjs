@@ -11,6 +11,7 @@
  *   4. Een te zware woning: de bak zinkt.
  *   5. Het 3D-beeld bij de scheefstand.
  *   6. De wapening: zonder Open FEM Studio de melding, nooit een uitkomst.
+ *      De wanden: de waterdruk met de hand, en het model van de hele bak dat het blad verstuurt.
  *   7. Het Engelse blad rekent hetzelfde als het Nederlandse.
  *
  * Draaien:  node scripts/check-insluiten.mjs
@@ -19,7 +20,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parse, evaluate, render, setAngleMode } from "../packages/core/dist/index.js";
+import { parse, evaluate, evaluateMetScope, render, setAngleMode } from "../packages/core/dist/index.js";
 
 const { leesGetallen } = await import("../packages/desktop/src/components/calc/bladLezen.ts");
 
@@ -123,6 +124,53 @@ toets(std, { γ_Gd: 1.35, γ_Q: 1.5, p_G: 14.2917, p_Q: 1.2381 });
 waar("FEM-model in het blad zonder fouten in de regels", std.tekst.includes("FEM-model") && !/regel \d+:/.test(std.tekst));
 waar("melding nog niet gerekend", std.tekst.includes("Nog niet gerekend"));
 waar("geen benutting zonder antwoord", std.uit.UC_wap === undefined);
+
+// De wanden. Waterdiepte aan de lage kant d_l = 1,58305 + 3,5 · 0,022748 = 1,66267 m;
+//    p_vd = 1,35 · 14,2917 + 1,5 · 1,2381 = 21,1509 kN/m²; p_w = 21,1509 · 1,66267 / 1,58305 = 22,2147 kN/m².
+//    Een kwart van de bak op de harten van de platen: 5,9 × 3,4 m, wand 1,875 m boven het hart van de bodem.
+//    Vanaf dat hart (0,125 m) is de waterdruk per meter wand ½ · (22,2147 / 1,66267) · (1,66267 − 0,125)² = 15,7955 kN/m.
+//    Lange wand: 15,7955 · 5,9 = 93,193 kN in +y; korte wand: 15,7955 · 3,4 = 53,705 kN in −x.
+//    Verticaal: (21,1509 − 1,35 · 25 · 0,25) · 5,9 · 3,4 − 1,35 · 25 · 0,2 · 1,875 · (5,9 + 3,4) = 137,33 kN omhoog.
+console.log("6b. Wanden (zonder Open FEM Studio)");
+toets(std, { d_l: 1.66267, p_vd: 21.1509, p_w: 22.2147 });
+const verzoekVan = (tekst, waarden = {}) => {
+  const uit = [];
+  const gezien = new Set();
+  const zoek = (x) => {
+    if (!x || typeof x !== "object" || gezien.has(x)) return;
+    gezien.add(x);
+    if (typeof x.hash === "string" && x.argumenten?.shellElements) uit.push(x.argumenten);
+    else Object.values(x).forEach(zoek);
+  };
+  zoek(evaluateMetScope(parse(tekst), waarden, { CC: 2 }, { toetsModus: "vragen", toetsingen: {} }).nodes);
+  return uit[0];
+};
+{
+  const m = verzoekVan(NL);
+  waar("het blad verstuurt het model van bodem en wanden", !!m);
+  const p = new Map(m.nodes.map((n) => [n.id, n]));
+  waar("knopen doorgenummerd, elke knoop op een eigen plek", m.nodes.every((n, i) => n.id === i + 1) && new Set(m.nodes.map((n) => [n.x, n.y, n.z].map((v) => v.toFixed(6)).join())).size === m.nodes.length);
+  const opp = new Map();
+  for (const e of m.shellElements) {
+    const [a, b, , d] = e.nodeIds.map((i) => p.get(i));
+    const lengte = (q) => Math.hypot(q.x - a.x, q.y - a.y, q.z - a.z);
+    opp.set(e.plateId, (opp.get(e.plateId) ?? 0) + lengte(b) * lengte(d));
+  }
+  const som = (as) => m.surfaceLoads.reduce((s, l) => s + l[as] * opp.get(l.plateId), 0);
+  waar("waterdruk op de lange wand 93,19 kN naar binnen", gelijk(som("qyKnPerM2"), 93.193), som("qyKnPerM2"));
+  waar("waterdruk op de korte wand 53,70 kN naar binnen", gelijk(som("qxKnPerM2"), -53.705), som("qxKnPerM2"));
+  waar("verticaal 137,33 kN omhoog", gelijk(som("qzKnPerM2"), 137.33), som("qzKnPerM2"));
+  const boven = (mm) => mm.supports.filter((s) => Math.abs(p.get(s.nodeId).z - 1.875) < 1e-6);
+  waar("bovenrand vrij: horizontaal alleen de symmetrie vast", boven(m).filter((s) => s.ux || s.uy).length === 2 && boven(m).every((s) => s.uz));
+  waar("bovenrand gesteund: elke knoop horizontaal vast", boven(verzoekVan(NL, { wandkop: "1" })).every((s) => s.ux || s.uy));
+  waar("Engels: hetzelfde model", JSON.stringify({ ...verzoekVan(EN), materials: 0 }) === JSON.stringify({ ...m, materials: 0 }));
+  waar("wapening van de wanden zoals de bodem", /buiten: liggend ø ?12 – ?100 mm \( ?1131 mm²\/m\) en staand ø ?12 – ?100 mm \( ?1131 mm²\/m\)/.test(std.tekst));
+  const eigen = doorreken(NL, { wap_wand: "2", ø_h: "10", s_h: "150", ø_v: "8", s_v: "100" });
+  geenFouten(eigen, "eigen wandwapening");
+  waar("eigen wapening van de wanden: 524 en 503 mm²/m", /liggend ø ?10 – ?150 mm \( ?524 mm²\/m\) en staand ø ?8 – ?100 mm \( ?503 mm²\/m\)/.test(eigen.tekst));
+  // Netten: 4 · (35 + 9 + 3) = 188 mm past in 200 mm, niet in 180 mm.
+  waar("een te dunne wand: melding en geen model", doorreken(NL, { t_w: "180" }).tekst.includes("passen niet in de wand") && !verzoekVan(NL, { t_w: "180" }));
+}
 
 // 7. Het Engelse blad: dezelfde uitkomsten onder zijn eigen namen.
 console.log("7. Engels blad");

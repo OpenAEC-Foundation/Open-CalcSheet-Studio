@@ -96,7 +96,19 @@ Een woning op een holle betonnen bak:
   model is de bodem als plaat, aan vier randen opgelegd op de wanden. Hij krijgt de waterdruk
   omhoog en zijn eigen gewicht omlaag. De belastingfactoren volgen uit de gevolgklasse van
   het project (NEN-EN 1990, 6.10a).
-- **Niet meegenomen:** de scheefstand en de inklemming in de wanden.
+- **Wapening van de wanden:** bodem en wanden als één geheel van platen, stijf aan elkaar
+  (`@kern bak = solve_open_fem_3d`). De bak is symmetrisch, dus het blad rekent een kwart.
+  - De waterdruk loopt van de waterlijn recht af tot onderaan de wand. Alle wanden krijgen de
+    waterdiepte van de lage kant bij scheefstand.
+  - De bovenrand staat verticaal vast onder de woning. Horizontaal is hij vrij, of gesteund
+    door de vloer van de woning (een keuze in de invoer).
+  - In elk punt van de wanden en de bodem bepaalt het drielagenmodel de wapening
+    (`threeLayerBatch`). Trek in het vlak van de plaat telt mee, druk niet.
+  - De wanden hebben de wapening van de bodem, of eigen staven.
+  - De dwarskracht onderaan de wand toetst het blad zelf (NEN-EN 1992-1-1, 6.2.2).
+- **Bodem, twee modellen:** vrij opgelegd voor het midden, vast aan de wanden voor de rand.
+- **Niet getoetst bij de bak:** scheurwijdte en waterdichtheid, verankering in de hoeken,
+  sparingen, en stoten door boten of ijs.
 - **Niet getoetst:** de eisen aan vrijboord en helling, want die verschillen per project.
 
 De doorsnede tekent de bak in het water en kantelt mee.
@@ -111,6 +123,18 @@ standaardinvoer (CC2, bodem 250 mm, C30/37, ø12-100) gaf FEM Studio 2026.46.3:
 
 Ter controle: een vrij opgelegde plaat met zijden 12 × 7 m heeft β ≈ 0,090. Dat geeft
 0,090 · 12,7 kN/m² · 7² ≈ 56 kNm/m, met de netto rekendruk 1,35 · (14,29 − 6,25) + 1,5 · 1,24 = 12,7 kN/m².
+
+De wanden (200 mm, bovenrand vrij, wapening zoals de bodem), met dezelfde invoer:
+- waterdruk onderaan 22,2 kN/m² (rekenwaarde), bij een waterdiepte van 1,66 m;
+- staand moment onderaan de lange wand −15,1 kNm/m;
+- een benutting van 0,40 voor de wanden, 0,52 voor de bodem vast aan de wanden, en 0,18 voor
+  de dwarskracht. Met een gesteunde bovenrand is het 0,62 voor de wanden.
+
+Ter controle:
+- De reacties zijn in alle richtingen gelijk aan de lasten.
+- Midden in een bak van 60 m draagt de lange wand alleen staand. Het voetmoment is dan
+  p · d² / 6 = 5,14 kNm/m; het model geeft 4,99, het moment halverwege de onderste strook van 4 cm.
+- Een net met drie keer zoveel knopen geeft dezelfde benutting (0,396).
 
 De controle staat in `scripts/check-insluiten.mjs`: alles behalve de antwoorden van FEM
 Studio.

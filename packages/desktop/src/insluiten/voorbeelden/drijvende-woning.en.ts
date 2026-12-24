@@ -31,7 +31,7 @@ e = ?{3}*(m)', distance of that load from the centre of the hull'
   Sea water = 1025
 @end
 
-## 1.3 Concrete and reinforcement of the bottom
+## 1.3 Concrete and reinforcement
 
 @select concrete "Concrete strength class"
   C30/37 = 30
@@ -61,6 +61,20 @@ s_x = ?{100}*(mm)', bar spacing of the bars along the length'
 ø_y = ?{12}*(mm)', bar diameter of the bars across (y)'
 s_y = ?{100}*(mm)', bar spacing of the bars across'
 #end if
+@select reinf_wall "Reinforcement of the walls"
+  Same as the bottom = 1
+  Own bars = 2
+@end
+#if reinf_wall ≡ 2
+ø_h = ?{12}*(mm)', bar diameter of the horizontal bars in the walls'
+s_h = ?{100}*(mm)', bar spacing of the horizontal bars'
+ø_v = ?{12}*(mm)', bar diameter of the vertical bars in the walls'
+s_v = ?{100}*(mm)', bar spacing of the vertical bars'
+#end if
+@select wall_top "Top edge of the walls"
+  Free = 0
+  Supported by the floor of the home = 1
+@end
 
 #hide
 input_ok = bool(L > 0 m)*bool(B > 0 m)*bool(H > 0 m)*bool(t_w > 0 mm)*bool(t_b > 0 mm)*bool(2*t_w < B)*bool(t_b < H)
@@ -250,6 +264,16 @@ input_ok = bool(L > 0 m)*bool(B > 0 m)*bool(H > 0 m)*bool(t_w > 0 mm)*bool(t_b >
         #end if
         // The centre of a layer (two bars on top of each other) lies on average at c + ¾·ø_x + ¼·ø_y from the face.
         a_w = c_nom + 3*ø_x/4 + ø_y/4
+        #if reinf_wall ≡ 1
+            ø_h = ø_x
+            s_h = s_x
+            ø_v = ø_y
+            s_v = s_y
+        #end if
+        // In the walls the horizontal bars lie on the outside of each layer.
+        a_ww = c_nom + 3*ø_h/4 + ø_v/4
+        a_sh = 1000*π*(ø_h/(1 mm))^2/(4*s_h/(1 mm))
+        a_sv = 1000*π*(ø_v/(1 mm))^2/(4*s_v/(1 mm))
         a_sx = 1000*π*(ø_x/(1 mm))^2/(4*s_x/(1 mm))
         a_sy = 1000*π*(ø_y/(1 mm))^2/(4*s_y/(1 mm))
         p_G = (G_hull + G_h)/(L*B) to kN/m^2
@@ -264,6 +288,7 @@ input_ok = bool(L > 0 m)*bool(B > 0 m)*bool(H > 0 m)*bool(t_w > 0 mm)*bool(t_b >
         #else
             'Reinforcement top and bottom: custom bars, along the length ø'ø_x/(1 mm)' – 'round(s_x/(1 mm))' mm ('round(a_sx)' mm²/m) and across ø'ø_y/(1 mm)' – 'round(s_y/(1 mm))' mm ('round(a_sy)' mm²/m).
         #end if
+        'Reinforcement of the walls, inside and outside: horizontal ø'ø_h/(1 mm)' – 'round(s_h/(1 mm))' mm ('round(a_sh)' mm²/m) and vertical ø'ø_v/(1 mm)' – 'round(s_v/(1 mm))' mm ('round(a_sv)' mm²/m).
 
         ## 7.1 The reinforcement of the hull in 3D
 
@@ -283,12 +308,12 @@ input_ok = bool(L > 0 m)*bool(B > 0 m)*bool(H > 0 m)*bool(t_w > 0 mm)*bool(t_b >
         x1(i) = min(c_nom + i*st_x + l_mesh; L - c_nom)
         y0(j) = c_nom + j*st_y
         y1(j) = min(c_nom + j*st_y + b_mesh; B - c_nom)
-        // The walls: horizontal bars at spacing s_x and vertical ones at s_y, on both faces at the cover.
-        d_1 = c_nom + ø_x/2
-        d_2 = c_nom + ø_x + ø_y/2
-        n_h = floor((H - 2*c_nom)/s_x)
-        n_lx = floor((L - 2*c_nom)/s_y)
-        n_ly = floor((B - 2*c_nom)/s_y)
+        // The walls: horizontal bars at spacing s_h and vertical ones at s_v, on both faces at the cover.
+        d_1 = c_nom + ø_h/2
+        d_2 = c_nom + ø_h + ø_v/2
+        n_h = floor((H - 2*c_nom)/s_h)
+        n_lx = floor((L - 2*c_nom)/s_v)
+        n_ly = floor((B - 2*c_nom)/s_v)
         #show
         @3d
         eenheid m
@@ -339,31 +364,31 @@ input_ok = bool(L > 0 m)*bool(B > 0 m)*bool(H > 0 m)*bool(t_w > 0 mm)*bool(t_b >
         #end if
         // the four walls: horizontal bars all round, then the vertical ones in the long and the short walls
         #for k = 0 : n_h
-        staaf {{c_nom}} {{d_1}} {{c_nom + k*s_x}} {{L - c_nom}} {{d_1}} {{c_nom + k*s_x}} blauw
-        staaf {{c_nom}} {{t_w - d_1}} {{c_nom + k*s_x}} {{L - c_nom}} {{t_w - d_1}} {{c_nom + k*s_x}} rood
-        staaf {{c_nom}} {{B - d_1}} {{c_nom + k*s_x}} {{L - c_nom}} {{B - d_1}} {{c_nom + k*s_x}} blauw
-        staaf {{c_nom}} {{B - t_w + d_1}} {{c_nom + k*s_x}} {{L - c_nom}} {{B - t_w + d_1}} {{c_nom + k*s_x}} rood
-        staaf {{d_1}} {{c_nom}} {{c_nom + k*s_x}} {{d_1}} {{B - c_nom}} {{c_nom + k*s_x}} blauw
-        staaf {{t_w - d_1}} {{c_nom}} {{c_nom + k*s_x}} {{t_w - d_1}} {{B - c_nom}} {{c_nom + k*s_x}} rood
-        staaf {{L - d_1}} {{c_nom}} {{c_nom + k*s_x}} {{L - d_1}} {{B - c_nom}} {{c_nom + k*s_x}} blauw
-        staaf {{L - t_w + d_1}} {{c_nom}} {{c_nom + k*s_x}} {{L - t_w + d_1}} {{B - c_nom}} {{c_nom + k*s_x}} rood
+        staaf {{c_nom}} {{d_1}} {{c_nom + k*s_h}} {{L - c_nom}} {{d_1}} {{c_nom + k*s_h}} blauw
+        staaf {{c_nom}} {{t_w - d_1}} {{c_nom + k*s_h}} {{L - c_nom}} {{t_w - d_1}} {{c_nom + k*s_h}} rood
+        staaf {{c_nom}} {{B - d_1}} {{c_nom + k*s_h}} {{L - c_nom}} {{B - d_1}} {{c_nom + k*s_h}} blauw
+        staaf {{c_nom}} {{B - t_w + d_1}} {{c_nom + k*s_h}} {{L - c_nom}} {{B - t_w + d_1}} {{c_nom + k*s_h}} rood
+        staaf {{d_1}} {{c_nom}} {{c_nom + k*s_h}} {{d_1}} {{B - c_nom}} {{c_nom + k*s_h}} blauw
+        staaf {{t_w - d_1}} {{c_nom}} {{c_nom + k*s_h}} {{t_w - d_1}} {{B - c_nom}} {{c_nom + k*s_h}} rood
+        staaf {{L - d_1}} {{c_nom}} {{c_nom + k*s_h}} {{L - d_1}} {{B - c_nom}} {{c_nom + k*s_h}} blauw
+        staaf {{L - t_w + d_1}} {{c_nom}} {{c_nom + k*s_h}} {{L - t_w + d_1}} {{B - c_nom}} {{c_nom + k*s_h}} rood
         #loop
         #for k = 0 : n_lx
-        staaf {{c_nom + k*s_y}} {{d_2}} {{c_nom}} {{c_nom + k*s_y}} {{d_2}} {{H - c_nom}} blauw
-        staaf {{c_nom + k*s_y}} {{t_w - d_2}} {{c_nom}} {{c_nom + k*s_y}} {{t_w - d_2}} {{H - c_nom}} rood
-        staaf {{c_nom + k*s_y}} {{B - d_2}} {{c_nom}} {{c_nom + k*s_y}} {{B - d_2}} {{H - c_nom}} blauw
-        staaf {{c_nom + k*s_y}} {{B - t_w + d_2}} {{c_nom}} {{c_nom + k*s_y}} {{B - t_w + d_2}} {{H - c_nom}} rood
+        staaf {{c_nom + k*s_v}} {{d_2}} {{c_nom}} {{c_nom + k*s_v}} {{d_2}} {{H - c_nom}} blauw
+        staaf {{c_nom + k*s_v}} {{t_w - d_2}} {{c_nom}} {{c_nom + k*s_v}} {{t_w - d_2}} {{H - c_nom}} rood
+        staaf {{c_nom + k*s_v}} {{B - d_2}} {{c_nom}} {{c_nom + k*s_v}} {{B - d_2}} {{H - c_nom}} blauw
+        staaf {{c_nom + k*s_v}} {{B - t_w + d_2}} {{c_nom}} {{c_nom + k*s_v}} {{B - t_w + d_2}} {{H - c_nom}} rood
         #loop
         #for k = 0 : n_ly
-        staaf {{d_2}} {{c_nom + k*s_y}} {{c_nom}} {{d_2}} {{c_nom + k*s_y}} {{H - c_nom}} blauw
-        staaf {{t_w - d_2}} {{c_nom + k*s_y}} {{c_nom}} {{t_w - d_2}} {{c_nom + k*s_y}} {{H - c_nom}} rood
-        staaf {{L - d_2}} {{c_nom + k*s_y}} {{c_nom}} {{L - d_2}} {{c_nom + k*s_y}} {{H - c_nom}} blauw
-        staaf {{L - t_w + d_2}} {{c_nom + k*s_y}} {{c_nom}} {{L - t_w + d_2}} {{c_nom + k*s_y}} {{H - c_nom}} rood
+        staaf {{d_2}} {{c_nom + k*s_v}} {{c_nom}} {{d_2}} {{c_nom + k*s_v}} {{H - c_nom}} blauw
+        staaf {{t_w - d_2}} {{c_nom + k*s_v}} {{c_nom}} {{t_w - d_2}} {{c_nom + k*s_v}} {{H - c_nom}} rood
+        staaf {{L - d_2}} {{c_nom + k*s_v}} {{c_nom}} {{L - d_2}} {{c_nom + k*s_v}} {{H - c_nom}} blauw
+        staaf {{L - t_w + d_2}} {{c_nom + k*s_v}} {{c_nom}} {{L - t_w + d_2}} {{c_nom + k*s_v}} {{H - c_nom}} rood
         #loop
         @end
-        '<i>The reinforcement of the whole hull: blue on the outside, where the water presses against the hull, red on the inside. In the bottom the meshes or bars are drawn as chosen; in the walls there are horizontal and vertical bars with the same diameter and spacing, drawn continuous. Only the reinforcement of the bottom is calculated (below, by Open FEM Studio); that of the walls is assumed equal to the bottom and is not checked in this sheet. Turn and zoom the view with the mouse.</i>
+        '<i>The reinforcement of the whole hull: blue on the outside, where the water presses against the hull, red on the inside. In the bottom the meshes or bars are drawn as chosen; in the walls the horizontal bars lie on the outside of each layer and the vertical ones inside them, drawn as continuous. Below, the sheet checks first the bottom and then the walls. Turn and zoom the view with the mouse.</i>
 
-        '<i>The model: the bottom as a slab of L × B, supported on the walls along its four edges. Load case G is the water pressure from everything permanent, with the self-weight of the bottom downwards; case Q the water pressure from the floor load and the extra load, uniformly distributed. The heel and the fixity in the walls are not included.</i>
+        '<i>The model: the bottom as a slab of L × B, supported on the walls along its four edges. Load case G is the water pressure from everything permanent, with the self-weight of the bottom downwards; case Q the water pressure from the floor load and the extra load, uniformly distributed. The heel and the fixity in the walls are not included; the fixity is dealt with at the walls.</i>
 
         @fem bottom
           materiaal E_cm; 0.2
@@ -449,6 +474,315 @@ input_ok = bool(L > 0 m)*bool(B > 0 m)*bool(H > 0 m)*bool(t_w > 0 mm)*bool(t_b >
             #end if
         #else
             '<b style="color:#b91c1c">Not calculated yet.</b> Open FEM Studio calculates the moments in the bottom. That happens in the desktop app of Open CalcSheet Studio; in the browser there is no result here.
+        #end if
+
+        # 8. Reinforcement of the walls
+
+        '<i>The water pushes the walls inwards, hardest at the foot. Each wall is fixed to the bottom and to the two walls next to it. So it bends in two directions: vertically from the bottom and horizontally between the corners. In the corners and at the foot the tension is on the water side, in the middle of the wall on the inside.</i>
+
+        #hide
+        tan_w = if(GM > 0 m; P*e/(W*GM); 0)
+        #show
+        d_l = min(T + B/2*abs(tan_w); H) to m', water depth on the low side, with the heel caused by P'
+        p_vd = γ_Gd*p_G + γ_Q*p_Q to kN/m^2', design value of the water pressure below the bottom'
+        p_w = p_vd*d_l/T to kN/m^2', design value of the water pressure at the foot of the wall; it falls linearly to zero at the waterline'
+
+        #if 4*a_ww ≥ t_w
+            '<b style="color:#b91c1c">The two reinforcement meshes do not fit in the wall:</b> inside and outside together 'round(4*a_ww/(1 mm))' mm, the wall is 'round(t_w/(1 mm))' mm. Choose a thinner bar, less cover or a thicker wall.
+        #else
+
+        ## 8.1 The model of the hull
+
+        '<i>Bottom and walls as one whole of plates, rigidly connected. The hull is symmetrical, so Open FEM Studio calculates a quarter. The walls get the water pressure of the low side all around, which is on the safe side. The weight of the home stands on the top edge of the walls, which is held vertically there.</i>
+
+        #hide
+        // A quarter: x from the centre (0) to the short wall, y from the long wall (0) to the centre, z upwards; all in m, on the centre planes of the plates.
+        L_k = (L/(1 m) - t_w/(1 m))/2
+        B_k = (B/(1 m) - t_w/(1 m))/2
+        z_v = t_b/(2 m)
+        H_k = H/(1 m) - z_v
+        n_i = min(max(ceil(L_k/0.4); 4); 24)
+        n_j = min(max(ceil(B_k/0.4); 4); 24)
+        n_k = 10
+        n_v = (n_i + 1)*(n_j + 1)
+        n_r = n_i + n_j + 1
+        n_q = n_i*n_j
+        // Node numbers: first the bottom, then per height the long wall (from centre to corner) and the short wall (from corner to centre).
+        kn_b(i; j) = j*(n_i + 1) + i + 1
+        kn_w(m; k) = if(k ≡ 0; if(m ≤ n_i; m + 1; kn_b(n_i; m - n_i)); n_v + (k - 1)*n_r + m + 1)
+        // The mesh is fine at the foot and the corners, where the moments change fastest, and coarser towards the centre.
+        x_k(i) = L_k*(1 - (1 - i/n_i)^1.7)
+        y_k(j) = B_k*(j/n_j)^1.7
+        z_k(k) = H_k*(k/n_k)^1.7
+        // Average water pressure on a strip of the wall between two heights above the underside of the hull.
+        d_ln = d_l/(1 m)
+        nat(z) = max(d_ln - z; 0)
+        p_wn = p_w/(1 kN/m^2)
+        q_str(k) = p_wn/d_ln*(nat(z_v + z_k(k - 1))^2 - nat(z_v + z_k(k))^2)/(2*(z_k(k) - z_k(k - 1)))
+        γ_cn = γ_c/(1 kN/m^3)
+        q_b = p_vd/(1 kN/m^2) - γ_Gd*γ_cn*t_b/(1 m)
+        g_wn = γ_Gd*γ_cn*t_w/(1 m)
+        #show
+        @kern hull = solve_open_fem_3d
+          analysis = "linear"
+          bucklingModes = 0
+          schemaVersion = 2
+          materials[1].id = 1
+          materials[1].name = "concrete"
+          materials[1].eMpa = round(E_cm/(1 MPa))
+          materials[1].nu = 0.2
+          // the nodes
+          #for j = 0 : n_j
+          #for i = 0 : n_i
+          nodes[kn_b(i; j)].id = kn_b(i; j)
+          nodes[kn_b(i; j)].x = x_k(i)
+          nodes[kn_b(i; j)].y = y_k(j)
+          nodes[kn_b(i; j)].z = 0
+          #loop
+          #loop
+          #for k = 1 : n_k
+          #for m = 0 : n_i + n_j
+          nodes[kn_w(m; k)].id = kn_w(m; k)
+          nodes[kn_w(m; k)].x = x_k(min(m; n_i))
+          nodes[kn_w(m; k)].y = y_k(max(m - n_i; 0))
+          nodes[kn_w(m; k)].z = z_k(k)
+          #loop
+          #loop
+          // plate 1 is the bottom, then per strip in height the long wall and after it the short one
+          plates[1].id = 1
+          plates[1].materialId = 1
+          plates[1].thicknessM = t_b/(1 m)
+          surfaceLoads[1].id = 1
+          surfaceLoads[1].plateId = 1
+          surfaceLoads[1].qxKnPerM2 = 0
+          surfaceLoads[1].qyKnPerM2 = 0
+          surfaceLoads[1].qzKnPerM2 = q_b
+          #for w = 0 : 1
+          #for k = 1 : n_k
+          plates[1 + w*n_k + k].id = 1 + w*n_k + k
+          plates[1 + w*n_k + k].materialId = 1
+          plates[1 + w*n_k + k].thicknessM = t_w/(1 m)
+          surfaceLoads[1 + w*n_k + k].id = 1 + w*n_k + k
+          surfaceLoads[1 + w*n_k + k].plateId = 1 + w*n_k + k
+          surfaceLoads[1 + w*n_k + k].qxKnPerM2 = -w*q_str(k)
+          surfaceLoads[1 + w*n_k + k].qyKnPerM2 = (1 - w)*q_str(k)
+          surfaceLoads[1 + w*n_k + k].qzKnPerM2 = -g_wn
+          #loop
+          #loop
+          #for j = 1 : n_j
+          #for i = 1 : n_i
+          shellElements[(j - 1)*n_i + i].id = (j - 1)*n_i + i
+          shellElements[(j - 1)*n_i + i].plateId = 1
+          shellElements[(j - 1)*n_i + i].nodeIds = [kn_b(i - 1; j - 1); kn_b(i; j - 1); kn_b(i; j); kn_b(i - 1; j)]
+          #loop
+          #loop
+          #for k = 1 : n_k
+          #for m = 1 : n_i + n_j
+          shellElements[n_q + (k - 1)*(n_i + n_j) + m].id = n_q + (k - 1)*(n_i + n_j) + m
+          shellElements[n_q + (k - 1)*(n_i + n_j) + m].plateId = 1 + k + if(m > n_i; n_k; 0)
+          shellElements[n_q + (k - 1)*(n_i + n_j) + m].nodeIds = [kn_w(m - 1; k - 1); kn_w(m; k - 1); kn_w(m; k); kn_w(m - 1; k)]
+          #loop
+          #loop
+          // symmetry at the centre of the bottom and the walls
+          #for j = 0 : n_j
+          supports[j + 1].nodeId = kn_b(0; j)
+          supports[j + 1].ux = true
+          supports[j + 1].uy = j ≡ n_j
+          supports[j + 1].uz = false
+          supports[j + 1].rx = j ≡ n_j
+          supports[j + 1].ry = true
+          supports[j + 1].rz = true
+          #loop
+          #for i = 1 : n_i
+          supports[n_j + 1 + i].nodeId = kn_b(i; n_j)
+          supports[n_j + 1 + i].ux = false
+          supports[n_j + 1 + i].uy = true
+          supports[n_j + 1 + i].uz = false
+          supports[n_j + 1 + i].rx = true
+          supports[n_j + 1 + i].ry = false
+          supports[n_j + 1 + i].rz = true
+          #loop
+          #for k = 1 : n_k - 1
+          #for w = 0 : 1
+          supports[n_r + 2*(k - 1) + w + 1].nodeId = kn_w(w*(n_i + n_j); k)
+          supports[n_r + 2*(k - 1) + w + 1].ux = w ≡ 0
+          supports[n_r + 2*(k - 1) + w + 1].uy = w ≡ 1
+          supports[n_r + 2*(k - 1) + w + 1].uz = false
+          supports[n_r + 2*(k - 1) + w + 1].rx = w ≡ 1
+          supports[n_r + 2*(k - 1) + w + 1].ry = w ≡ 0
+          supports[n_r + 2*(k - 1) + w + 1].rz = true
+          #loop
+          #loop
+          // the top edge: held vertically under the home, and if chosen also horizontally
+          #for m = 0 : n_i + n_j
+          supports[n_r + 2*(n_k - 1) + m + 1].nodeId = kn_w(m; n_k)
+          supports[n_r + 2*(n_k - 1) + m + 1].ux = if(m ≡ 0; true; if(m ≥ n_i; wall_top ≡ 1; false))
+          supports[n_r + 2*(n_k - 1) + m + 1].uy = if(m ≡ n_i + n_j; true; if(m ≤ n_i; wall_top ≡ 1; false))
+          supports[n_r + 2*(n_k - 1) + m + 1].uz = true
+          supports[n_r + 2*(n_k - 1) + m + 1].rx = m ≡ n_i + n_j
+          supports[n_r + 2*(n_k - 1) + m + 1].ry = m ≡ 0
+          supports[n_r + 2*(n_k - 1) + m + 1].rz = if(m ≡ 0; true; m ≡ n_i + n_j)
+          #loop
+        @end
+
+        #hide
+        ger_b = bool(max(hull.shellNodes.plateId) ≡ 1 + 2*n_k)
+        #show
+        #if ger_b ≡ 1
+            #hide
+            // The results are listed per plate: first the bottom, then the strips of the long and of the short wall, each with two rows of nodes.
+            n_lw = 2*n_k*(n_i + 1)
+            n_kw = 2*n_k*(n_j + 1)
+            b_pl = hull.shellNodes.plateId
+            b_mx = hull.shellNodes.mxxKnmPerM
+            b_my = hull.shellNodes.myyKnmPerM
+            b_mxy = hull.shellNodes.mxyKnmPerM
+            b_nx = hull.shellNodes.nxxKnPerM
+            b_ny = hull.shellNodes.nyyKnPerM
+            b_nxy = hull.shellNodes.nxyKnPerM
+            is_l = dotMultiply(larger(b_pl; 1); smaller(b_pl; n_k + 2))
+            is_k = larger(b_pl; n_k + 1)*1
+            #show
+            m_v,l = min(dotMultiply(b_my; is_l))*kN', long wall: vertical moment per metre at the foot; negative is tension on the water side'
+            m_h,l = min(dotMultiply(b_mx; is_l))*kN', long wall: horizontal moment per metre at the corner'
+            m_v,k = min(dotMultiply(b_my; is_k))*kN', short wall: vertical moment per metre at the foot'
+            m_h,k = min(dotMultiply(b_mx; is_k))*kN', short wall: horizontal moment per metre at the corner'
+
+            ## 8.2 The reinforcement
+
+            '<i>At every point of the walls and the bottom the three-layer model gives the required reinforcement from the moments. Tension in the plane of the plate is included; compression is not, which is on the safe side.</i>
+
+            @kern w_l = solve_native_fem
+              inputs.kind = "threeLayerBatch"
+              inputs.input.configuration.thicknessMm = t_w
+              inputs.input.configuration.topSkinMm = 2*a_ww
+              inputs.input.configuration.bottomSkinMm = 2*a_ww
+              inputs.input.configuration.topReinforcement.asX = a_sh
+              inputs.input.configuration.topReinforcement.asY = a_sv
+              inputs.input.configuration.bottomReinforcement.asX = a_sh
+              inputs.input.configuration.bottomReinforcement.asY = a_sv
+              inputs.input.configuration.fcdMpa = f_cd
+              inputs.input.configuration.fydMpa = f_yd
+              inputs.input.configuration.nuPrime = ν_1
+              inputs.input.configuration.compressionModel = "ec2AnnexF"
+              #for k = 1 : n_lw
+              inputs.input.samples[k].id = string(k)
+              inputs.input.samples[k].positionM = [0; k]
+              inputs.input.samples[k].forces.nx = round(max(take(n_v + k; b_nx); 0); 3)
+              inputs.input.samples[k].forces.ny = round(max(take(n_v + k; b_ny); 0); 3)
+              inputs.input.samples[k].forces.nxy = round(take(n_v + k; b_nxy); 3)
+              inputs.input.samples[k].forces.mx = round(take(n_v + k; b_mx); 3)
+              inputs.input.samples[k].forces.my = round(take(n_v + k; b_my); 3)
+              inputs.input.samples[k].forces.mxy = round(take(n_v + k; b_mxy); 3)
+              inputs.input.samples[k].forces.vx = 0
+              inputs.input.samples[k].forces.vy = 0
+              #loop
+            @end
+            @kern w_k = solve_native_fem
+              inputs.kind = "threeLayerBatch"
+              inputs.input.configuration.thicknessMm = t_w
+              inputs.input.configuration.topSkinMm = 2*a_ww
+              inputs.input.configuration.bottomSkinMm = 2*a_ww
+              inputs.input.configuration.topReinforcement.asX = a_sh
+              inputs.input.configuration.topReinforcement.asY = a_sv
+              inputs.input.configuration.bottomReinforcement.asX = a_sh
+              inputs.input.configuration.bottomReinforcement.asY = a_sv
+              inputs.input.configuration.fcdMpa = f_cd
+              inputs.input.configuration.fydMpa = f_yd
+              inputs.input.configuration.nuPrime = ν_1
+              inputs.input.configuration.compressionModel = "ec2AnnexF"
+              #for k = 1 : n_kw
+              inputs.input.samples[k].id = string(k)
+              inputs.input.samples[k].positionM = [0; k]
+              inputs.input.samples[k].forces.nx = round(max(take(n_v + n_lw + k; b_nx); 0); 3)
+              inputs.input.samples[k].forces.ny = round(max(take(n_v + n_lw + k; b_ny); 0); 3)
+              inputs.input.samples[k].forces.nxy = round(take(n_v + n_lw + k; b_nxy); 3)
+              inputs.input.samples[k].forces.mx = round(take(n_v + n_lw + k; b_mx); 3)
+              inputs.input.samples[k].forces.my = round(take(n_v + n_lw + k; b_my); 3)
+              inputs.input.samples[k].forces.mxy = round(take(n_v + n_lw + k; b_mxy); 3)
+              inputs.input.samples[k].forces.vx = 0
+              inputs.input.samples[k].forces.vy = 0
+              #loop
+            @end
+            @kern w_b = solve_native_fem
+              inputs.kind = "threeLayerBatch"
+              inputs.input.configuration.thicknessMm = t_b
+              inputs.input.configuration.topSkinMm = 2*a_w
+              inputs.input.configuration.bottomSkinMm = 2*a_w
+              inputs.input.configuration.topReinforcement.asX = a_sx
+              inputs.input.configuration.topReinforcement.asY = a_sy
+              inputs.input.configuration.bottomReinforcement.asX = a_sx
+              inputs.input.configuration.bottomReinforcement.asY = a_sy
+              inputs.input.configuration.fcdMpa = f_cd
+              inputs.input.configuration.fydMpa = f_yd
+              inputs.input.configuration.nuPrime = ν_1
+              inputs.input.configuration.compressionModel = "ec2AnnexF"
+              #for k = 1 : n_v
+              inputs.input.samples[k].id = string(k)
+              inputs.input.samples[k].positionM = [0; k]
+              inputs.input.samples[k].forces.nx = round(max(take(k; b_nx); 0); 3)
+              inputs.input.samples[k].forces.ny = round(max(take(k; b_ny); 0); 3)
+              inputs.input.samples[k].forces.nxy = round(take(k; b_nxy); 3)
+              inputs.input.samples[k].forces.mx = round(take(k; b_mx); 3)
+              inputs.input.samples[k].forces.my = round(take(k; b_my); 3)
+              inputs.input.samples[k].forces.mxy = round(take(k; b_mxy); 3)
+              inputs.input.samples[k].forces.vx = 0
+              inputs.input.samples[k].forces.vy = 0
+              #loop
+            @end
+            #hide
+            ger_ww = bool(w_l.result.checkedPoints > 0)*bool(w_k.result.checkedPoints > 0)*bool(w_b.result.checkedPoints > 0)
+            #show
+            #if ger_ww ≡ 1
+                #hide
+                A_luh = max(w_l.result.results.result.top.requiredAsXmm2PerM)
+                A_luv = max(w_l.result.results.result.top.requiredAsYmm2PerM)
+                A_lih = max(w_l.result.results.result.bottom.requiredAsXmm2PerM)
+                A_liv = max(w_l.result.results.result.bottom.requiredAsYmm2PerM)
+                A_kuh = max(w_k.result.results.result.top.requiredAsXmm2PerM)
+                A_kuv = max(w_k.result.results.result.top.requiredAsYmm2PerM)
+                A_kih = max(w_k.result.results.result.bottom.requiredAsXmm2PerM)
+                A_kiv = max(w_k.result.results.result.bottom.requiredAsYmm2PerM)
+                A_buh = max(w_b.result.results.result.bottom.requiredAsXmm2PerM)
+                A_buv = max(w_b.result.results.result.bottom.requiredAsYmm2PerM)
+                A_bih = max(w_b.result.results.result.top.requiredAsXmm2PerM)
+                A_biv = max(w_b.result.results.result.top.requiredAsYmm2PerM)
+                #show
+                '<table style="border-collapse:collapse; font-size:0.9em;">
+                '<tr style="border-bottom:1.5px solid #6b7280;"><th style="padding:1px 10px; text-align:left;">Layer</th><th style="padding:1px 10px; text-align:right;">required horizontal (x)</th><th style="padding:1px 10px; text-align:right;">provided</th><th style="padding:1px 10px; text-align:right;">required vertical (y)</th><th style="padding:1px 10px; text-align:right;">provided</th></tr>
+                '<tr><td style="padding:0 10px;">long wall, water side</td><td style="padding:0 10px; text-align:right;">'round(A_luh)'</td><td style="padding:0 10px; text-align:right;">'round(a_sh)'</td><td style="padding:0 10px; text-align:right;">'round(A_luv)'</td><td style="padding:0 10px; text-align:right;">'round(a_sv)'</td></tr>
+                '<tr><td style="padding:0 10px;">long wall, inside</td><td style="padding:0 10px; text-align:right;">'round(A_lih)'</td><td style="padding:0 10px; text-align:right;">'round(a_sh)'</td><td style="padding:0 10px; text-align:right;">'round(A_liv)'</td><td style="padding:0 10px; text-align:right;">'round(a_sv)'</td></tr>
+                '<tr><td style="padding:0 10px;">short wall, water side</td><td style="padding:0 10px; text-align:right;">'round(A_kuh)'</td><td style="padding:0 10px; text-align:right;">'round(a_sh)'</td><td style="padding:0 10px; text-align:right;">'round(A_kuv)'</td><td style="padding:0 10px; text-align:right;">'round(a_sv)'</td></tr>
+                '<tr><td style="padding:0 10px;">short wall, inside</td><td style="padding:0 10px; text-align:right;">'round(A_kih)'</td><td style="padding:0 10px; text-align:right;">'round(a_sh)'</td><td style="padding:0 10px; text-align:right;">'round(A_kiv)'</td><td style="padding:0 10px; text-align:right;">'round(a_sv)'</td></tr>
+                '<tr><td style="padding:0 10px;">bottom, water side</td><td style="padding:0 10px; text-align:right;">'round(A_buh)'</td><td style="padding:0 10px; text-align:right;">'round(a_sx)'</td><td style="padding:0 10px; text-align:right;">'round(A_buv)'</td><td style="padding:0 10px; text-align:right;">'round(a_sy)'</td></tr>
+                '<tr><td style="padding:0 10px;">bottom, inside</td><td style="padding:0 10px; text-align:right;">'round(A_bih)'</td><td style="padding:0 10px; text-align:right;">'round(a_sx)'</td><td style="padding:0 10px; text-align:right;">'round(A_biv)'</td><td style="padding:0 10px; text-align:right;">'round(a_sy)'</td></tr>
+                '</table>
+                '<i>In mm² per metre, the largest of all points of that part. The bottom is listed once more, now fixed to the walls: along the edge the tension is then on the water side. In the centre the simply supported bottom of chapter 7 governs.</i>
+                UC_wall = max(A_luh/a_sh; A_luv/a_sv; A_lih/a_sh; A_liv/a_sv; A_kuh/a_sh; A_kuv/a_sv; A_kih/a_sh; A_kiv/a_sv)', utilisation of the reinforcement of the walls'
+                UC_edge = max(A_buh/a_sx; A_buv/a_sy; A_bih/a_sx; A_biv/a_sy)', utilisation of the reinforcement of the bottom, fixed to the walls'
+
+                ## 8.3 Shear in the wall
+
+                '<i>Without stirrups the concrete has to carry the shear force alone (NEN-EN 1992-1-1, 6.2.2). Calculated on the safe side: all water pressure on a strip of one metre goes to the bottom, nothing to the corners.</i>
+
+                V_Ed = p_w*d_l/2 to kN/m', shear force at the foot of the wall'
+                #hide
+                d_w = t_w - c_nom - ø_h - ø_v/2
+                k_w = min(1 + sqrt(200 mm/d_w); 2)
+                ρ_l = min(a_sv/(1000*d_w/(1 mm)); 0.02)
+                f_n = f_ck/(1 N/mm^2)
+                #show
+                d_w', effective depth of the vertical bars'
+                v_Rdc = max(0.12*k_w*(100*ρ_l*f_n)^(1/3); 0.035*k_w^1.5*sqrt(f_n))*N/mm^2', shear stress the concrete can take'
+                V_Rdc = v_Rdc*d_w to kN/m', resistance'
+                UC_V = V_Ed/V_Rdc', utilisation in shear'
+                '<i>Not checked in this sheet: the crack width and the watertightness, the anchorage of the bars in the corners, openings, and impact by boats or ice.</i>
+            #else
+                '<b style="color:#b91c1c">Not calculated yet.</b> The reinforcement of the walls follows from the three-layer model of Open FEM Studio and appears here once the answer is in.
+            #end if
+        #else
+            '<b style="color:#b91c1c">Not calculated yet.</b> Open FEM Studio calculates the moments in the walls. That happens in the desktop app of Open CalcSheet Studio; in the browser there is no result here.
+        #end if
         #end if
     #end if
 
