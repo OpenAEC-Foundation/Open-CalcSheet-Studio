@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { moduleVan } from "../../invoer/vloerOpPalen";
 import { useProjectStore, type Exemplaar } from "../../../../store/projectStore";
 import { nieuweVariant, type Varianten } from "../../../../store/varianten";
-import { MAX_WORKERS, rekenEenmalig, type VariantenUitkomst } from "../../../../rekenen/variantRekenen";
+import { MAX_ZWAAR } from "../../../../rekenen/femStudio";
+import { MAX_WORKERS, breekRekenenAf, rekenEenmalig, type VariantenUitkomst } from "../../../../rekenen/variantRekenen";
 import {
   dimensies,
   koppelingen,
@@ -13,11 +14,13 @@ import {
   ruimteVan,
   voegSamen,
   score,
+  type Beoordeeld,
   type OptModel,
   type OptPunt,
   type OptStand,
   type OptUitkomst,
 } from "../../../../rekenen/optimalisatie";
+import { lichteInvoer, narekenen, narekenVolgorde, type NarekenStand } from "../../../../rekenen/narekenen";
 import type { VariantVeld } from "../velden";
 import { getalTekst } from "../grafiek";
 import ModelPaneel from "./ModelPaneel";
@@ -25,7 +28,7 @@ import Beeld from "./Beeld";
 import Zoekbeeld from "./Zoekbeeld";
 import Ontwerpen from "./Ontwerpen";
 import { ParetoGrafiek, VerloopLijn } from "./Grafieken";
-import { LETTERS, afgeleidVan, alleDimensies, beginModel, decimalenVoor, doelenVan, metKostenErna, metToetsen, perKeuzeVan, toetsNamen, beginVelden, variabelenPer } from "./modelHulp";
+import { LETTERS, afgeleidVan, alleDimensies, beginModel, controleVan, decimalenVoor, doelenVan, metKostenErna, metToetsen, perKeuzeVan, toetsNamen, beginVelden, variabelenPer } from "./modelHulp";
 import { Samenloop } from "./reeksen";
 import Teken from "./Teken";
 import "./Optimalisatie.css";
@@ -108,10 +111,14 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon: 
   const [zoektNaam, setZoektNaam] = useState("");
   const [overnemen, setOvernemen] = useState(false);
   const [melding, setMelding] = useState<string | null>(null);
+  const [nareken, setNareken] = useState<NarekenStand | null>(null);
   const afbreken = useRef(false);
   const verloopRef = useRef<HTMLDivElement>(null);
   const dims = useMemo(() => dimensies(model, velden), [model, velden]);
-  const bezig = stand !== null;
+  const bezig = stand !== null || nareken !== null;
+  /** De zwaardere controle; niet als het model haar zelf als variabele heeft. */
+  const controleBlad = controleVan(module);
+  const controle = controleBlad && !model.variabelen.some((v) => v.veld === controleBlad.veld) ? controleBlad : undefined;
   const per = perKeuzeVan(module);
   /** De keuze die *Optimaliseren* per waarde apart zoekt: alleen met de automatische strategie en meer dan één waarde. */
   const perVeld = per && model.strategieen.length === 1 && model.strategieen[0].automatisch && (dims.find((d) => d.veld === per.veld)?.waarden.length ?? 0) > 1 ? per.veld : undefined;
@@ -124,13 +131,14 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon: 
   }, [dims, model, velden, per, perVeld]);
   const [zoektW, setZoektW] = useState<string[]>([]);
 
+  const beoordeel = async (combo: Record<string, string>, stop?: (o: Record<string, number>) => boolean): Promise<Beoordeeld | null> => {
+    const r = await rekenEenmalig(ex.id, { ...lichteInvoer(ex.waarden, controle), ...combo }, stop);
+    return r ? { resultaat: r.resultaat, getallen: metToetsen(module, r.getallen, r.ucs), ondergrenzen: r.ondergrenzen, ...(r.afgevallen ? { afgevallen: true } : {}), ...(r.fout ? { fout: r.fout } : {}) } : null;
+  };
   const zoek = (gebruikt: OptModel, begin: Record<string, string>, voortgang: (s: OptStand) => void = setStand, tegelijk = 4) => optimaliseer(
     gebruikt,
     velden,
-    async (combo, stop) => {
-      const r = await rekenEenmalig(ex.id, { ...ex.waarden, ...combo }, stop);
-      return r ? { resultaat: r.resultaat, getallen: metToetsen(module, r.getallen, r.ucs), ondergrenzen: r.ondergrenzen, ...(r.afgevallen ? { afgevallen: true } : {}), ...(r.fout ? { fout: r.fout } : {}) } : null;
-    },
+    beoordeel,
     { afbreken: () => afbreken.current, voortgang, start: begin, tegelijk },
   );
   const naarZoekbeeld = () => setTimeout(() => verloopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
@@ -141,7 +149,7 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon: 
     const t0 = Date.now();
     setSinds(t0);
     naarZoekbeeld();
-    const u = await werk();
+    let u = await werk();
     setStand(null);
     setZoektNaam("");
     setZoektW([]);
@@ -149,7 +157,13 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon: 
     setDuur(Date.now() - t0);
     setUitkomst(u);
     setGekozen(u.beste);
-    setVast([...new Set([u.beste, ...u.uitersten].filter((i): i is number => i !== undefined))].slice(0, 4));
+    if (controle && u.beste !== undefined && !afbreken.current) {
+      u = await narekenen(u, model, controle, beoordeel, { afbreken: () => afbreken.current, voortgang: setNareken, tegelijk: MAX_ZWAAR, stop: breekRekenenAf });
+      setNareken(null);
+      setUitkomst(u);
+      setGekozen(u.beste);
+    }
+    setVast([...new Set([u.beste, ...(controle ? narekenVolgorde(u, model).slice(0, 1) : []), ...u.uitersten].filter((i): i is number => i !== undefined))].slice(0, 4));
     if (u.beste === undefined) setMelding(t("optimalisatie.geenGeldig"));
   };
   const start = () => (perVeld ? startPer(perVeld, null) : metKlok(() => zoek(model, ex.waarden)));
@@ -233,14 +247,31 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon: 
     return e.startsWith("€") ? `€ ${getal(x)}${e.length > 1 ? ` ${e.slice(1)}` : ""}` : `${getal(x)}${e ? ` ${e}` : ""}`;
   };
   const punt: OptPunt | undefined = uitkomst && gekozen !== undefined ? uitkomst.punten[gekozen] : undefined;
+  /** De getallen van het gekozen ontwerp, met de zwaardere controle als die liep; anders die van het blad. */
+  const getallenNu = punt ? (punt.nagerekend && punt.nagerekend.voldoet !== null ? punt.nagerekend.getallen : punt.getallen) : getallenBlad;
+  /** De invoer van een ontwerp voor het blad: is het nagerekend, dan met die controle aan. */
+  const invoerVan = (p: OptPunt) => (controleBlad && p.nagerekend ? { ...p.waarden, [controleBlad.veld]: controleBlad.waarde } : p.waarden);
+  /** Eén ontwerp narekenen, op verzoek. */
+  const rekenNa = async (i: number) => {
+    if (!uitkomst || !controle) return;
+    afbreken.current = false;
+    const een = await narekenen({ ...uitkomst, punten: uitkomst.punten.map((p, k) => (k === i ? p : { ...p, geldig: false, reden: null })) }, model, controle, beoordeel, { afbreken: () => afbreken.current, voortgang: setNareken });
+    setNareken(null);
+    const n = een.punten[i].nagerekend;
+    if (n) setUitkomst({ ...uitkomst, punten: uitkomst.punten.map((p, k) => (k === i ? { ...p, nagerekend: n } : p)) });
+  };
+  /** Het goedkoopste ontwerp van het zoeken, en wat de controle daarvan zegt. */
+  const eerste = controle && uitkomst ? narekenVolgorde(uitkomst, model)[0] : undefined;
+  const gezakt = uitkomst ? uitkomst.punten.filter((p) => p.nagerekend?.voldoet === false).length : 0;
+  const besteNa = uitkomst?.beste !== undefined ? uitkomst.punten[uitkomst.beste].nagerekend : undefined;
   const hoofddoel = model.doelen[0];
-  const toetsen = toetsNamen(punt ? punt.getallen : getallenBlad).filter((n) => (punt ? punt.getallen : getallenBlad)[n] !== 0);
+  const toetsen = toetsNamen(getallenNu).filter((n) => getallenNu[n] !== 0);
   /** Wat het blad er zelf bij koos, zoals de maat en het puntniveau van de paal. */
   const afgeleid = (g: Record<string, number>) => afgeleidVan(module).filter((a) => !hoofddoel || !a.namen.includes(hoofddoel.uitkomst)).flatMap(({ id, namen, eenheid }) => {
     const x = namen.map((n) => g[n]).find((v) => Number.isFinite(v) && v !== 0);
     return x === undefined ? [] : [{ id, naam: t(`optimalisatie.afgeleid.${id}`), tekst: getalTekst(x, taal, Number.isInteger(x) || Math.abs(x) >= 100 ? 0 : Math.abs(x) < 1 ? 3 : 1), eenheid }];
   });
-  const co2 = afgeleid(punt ? punt.getallen : getallenBlad).find((x) => x.id === "co2");
+  const co2 = afgeleid(getallenNu).find((x) => x.id === "co2");
   const vrij = model.variabelen.filter((v) => !v.gelijk);
   const meedoet = (waarden: Record<string, string> | undefined) => vrij.filter((v) => !waarden || waarden[v.veld] !== undefined);
   const gekoppeld = (veld: string) => koppelingen(model, dims).filter((k) => k.van === veld).map((k) => label(k.veld));
@@ -249,14 +280,14 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon: 
   /** Varianten toevoegen aan de tabel: elk vastgezet punt een variant met de waarden van de variabelen. */
   const alsVarianten = (lijst: number[]) => {
     if (!uitkomst) return;
-    const namen = model.variabelen.map((v) => v.veld).filter((n) => lijst.some((i) => uitkomst.punten[i].waarden[n] !== undefined));
+    const namen = [...model.variabelen.map((v) => v.veld), ...(controleBlad ? [controleBlad.veld] : [])].filter((n) => lijst.some((i) => invoerVan(uitkomst.punten[i])[n] !== undefined));
     let basis: Varianten = vs ?? { velden: [], uitkomsten: [], lijst: [] };
     basis = { ...basis, velden: [...basis.velden, ...namen.filter((n) => !basis.velden.includes(n))], optimalisatie: modelTekst(model) };
     const doelen = model.doelen.map((d) => d.uitkomst).filter((n) => !basis.uitkomsten.includes(n));
     basis = { ...basis, uitkomsten: [...basis.uitkomsten, ...doelen] };
     const nieuw = [...basis.lijst];
     for (const i of lijst) {
-      const v = nieuweVariant(nieuw, uitkomst.punten[i].waarden);
+      const v = nieuweVariant(nieuw, invoerVan(uitkomst.punten[i]));
       nieuw.push({ ...v, gezocht: Object.keys(uitkomst.punten[i].waarden) });
     }
     zet({ ...basis, lijst: nieuw });
@@ -292,7 +323,7 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon: 
 
         <div className="opt-hoofd">
           {/* Tijdens het zoeken staat het zoekbeeld boven, daarna onder de uitslag. */}
-          <div ref={verloopRef} className="opt-anker" style={{ order: bezig || !uitkomst ? 0 : 2 }}>
+          <div ref={verloopRef} className="opt-anker" style={{ order: stand || !uitkomst ? 0 : 2 }}>
             <Zoekbeeld
               model={model} dims={toonDims} ruimte={ruimte} stand={stand} uitkomst={uitkomst} start={ex.waarden}
               naam={zoektNaam} sinds={sinds} duur={duur} gekozen={bezig ? undefined : gekozen} kies={bezig ? () => {} : setGekozen} onAfbreken={() => { afbreken.current = true; }}
@@ -300,6 +331,21 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon: 
             />
           </div>
           {melding && <div className="opt-melding">{melding}</div>}
+          {nareken && (
+            <div className="opt-bezig" role="status">
+              <span className="opt-draaier" aria-hidden />
+              <span className="opt-nareken-tekst"><b>{t("optimalisatie.nareken.bezig", { klaar: nareken.klaar, totaal: nareken.totaal, loopt: nareken.loopt })}</b> {t("optimalisatie.nareken.duur")}{nareken.gezakt > 0 ? ` · ${t("optimalisatie.nareken.gezakt", { count: nareken.gezakt })}` : ""}</span>
+              <button className="oa-button opt-knop" onClick={() => { afbreken.current = true; if (nareken) breekRekenenAf(); }}><Teken naam="stop" /> {t("optimalisatie.afbreken")}</button>
+            </div>
+          )}
+          {!bezig && uitkomst && hoofddoel && eerste !== undefined && uitkomst.beste !== undefined && (uitkomst.beste !== eerste || uitkomst.punten[eerste].nagerekend?.voldoet === false) && (
+            <div className="opt-melding">
+              <span className="opt-nareken-tekst">{besteNa?.voldoet
+                ? t(uitkomst.punten[eerste].nagerekend?.voldoet === false ? "optimalisatie.nareken.gewisseld" : "optimalisatie.nareken.eersteOnbekend", { eerste: metEenheid(hoofddoel.uitkomst, uitkomst.punten[eerste].getallen[hoofddoel.uitkomst]), beste: metEenheid(hoofddoel.uitkomst, uitkomst.punten[uitkomst.beste].getallen[hoofddoel.uitkomst]) })
+                : t("optimalisatie.nareken.geen", { count: gezakt })} {t("optimalisatie.nareken.streng")}</span>
+              {gekozen !== eerste && <button className="oa-button opt-knop" onClick={() => setGekozen(eerste)}>{t("optimalisatie.nareken.toonEerste")}</button>}
+            </div>
+          )}
 
           {/* De beste (of gekozen) combinatie */}
           <section className="opt-kaart opt-uitslag">
@@ -307,7 +353,7 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon: 
               {hoofddoel && (
                 <div className="opt-kerncijfer hoofd">
                   <small>{doelNaam(hoofddoel.uitkomst)}</small>
-                  <b>{metEenheid(hoofddoel.uitkomst, (punt ? punt.getallen : getallenBlad)[hoofddoel.uitkomst] ?? NaN)}</b>
+                  <b>{metEenheid(hoofddoel.uitkomst, getallenNu[hoofddoel.uitkomst] ?? NaN)}</b>
                 </div>
               )}
               {co2 && (
@@ -325,7 +371,7 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon: 
             </div>
             <dl className="opt-band">
               {[
-                ...afgeleid(punt ? punt.getallen : getallenBlad).filter((x) => x !== co2 && x.id !== "co2"),
+                ...afgeleid(getallenNu).filter((x) => x !== co2 && x.id !== "co2"),
                 ...(punt ? meedoet(punt.waarden).filter((v) => dims.find((d) => d.veld === v.veld)?.binnen).map((v) => ({ id: v.veld, naam: label(v.veld), tekst: waardeTekst(v.veld, punt.waarden[v.veld]), eenheid: eenheidVeld(v.veld) })) : []),
               ].map((x) => <div key={x.id}><dt>{x.naam}</dt><dd>{x.tekst} <em>{x.eenheid}</em></dd></div>)}
               {!punt && <div><dt>{t("optimalisatie.bladNu")}</dt></div>}
@@ -333,7 +379,7 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon: 
             <div className="opt-uitslag-midden">
               <div className="opt-beeld">
                 {punt && gekozen === uitkomst?.beste && (
-                  <span className="opt-label-goed"><Teken naam="goed" /> {t(bewezen ? "optimalisatie.bewezenOptimum" : "optimalisatie.besteGevonden")}</span>
+                  <span className={punt.nagerekend?.voldoet === false ? "opt-label-fout" : "opt-label-goed"}>{punt.nagerekend?.voldoet !== false && <Teken naam="goed" />} {t(punt.nagerekend?.voldoet ? "optimalisatie.nareken.besteNagerekend" : punt.nagerekend?.voldoet === false ? "optimalisatie.nareken.alleenLineair" : bewezen ? "optimalisatie.bewezenOptimum" : "optimalisatie.besteGevonden")}</span>
                 )}
                 <Beeld ex={ex} waarden={punt?.waarden} />
               </div>
@@ -341,14 +387,14 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon: 
                 <div className="opt-rij">
                   <h4>{t("optimalisatie.toetsen")}</h4>
                   {(() => {
-                    const g = punt ? punt.getallen : getallenBlad;
+                    const g = getallenNu;
                     const ok = toetsen.filter((n) => g[n] <= model.grens).length;
                     return <span className={`opt-label-${ok === toetsen.length ? "goed" : "fout"}`}>{t("optimalisatie.geldigAantal", { ok, totaal: toetsen.length })}</span>;
                   })()}
                 </div>
                 {toetsen.length === 0 && <p className="opt-uitleg">{t("optimalisatie.geenToetsen")}</p>}
                 {toetsen.map((n) => {
-                  const x = (punt ? punt.getallen : getallenBlad)[n];
+                  const x = getallenNu[n];
                   const c = model.voorwaarden.find((v) => v.uitkomst === n && !v.uit);
                   const grens = c?.grens ?? model.grens;
                   const goed = Number.isFinite(x) && x <= grens;
@@ -362,8 +408,12 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon: 
                     </div>
                   );
                 })}
+                {punt && controleBlad && (controle || punt.nagerekend) && (
+                  <p className="opt-uitleg">{t(`optimalisatie.nareken.${punt.nagerekend ? (punt.nagerekend.voldoet ? "voldoet" : punt.nagerekend.voldoet === false ? "zakt" : "onbekend") : "nogNiet"}`)}</p>
+                )}
                 {punt && (
                   <div className="opt-acties">
+                    {controle && punt.geldig && (punt.nagerekend?.voldoet ?? null) === null && <button className="oa-button opt-knop" disabled={bezig} onClick={() => void rekenNa(gekozen!)}><Teken naam="lus" /> {t("optimalisatie.nareken.knop")}</button>}
                     <button className="oa-button opt-knop" onClick={() => alsVarianten([gekozen!])}><Teken naam="plus" /> {t("optimalisatie.alsVariant")}</button>
                     <button className="oa-button oa-button--primary opt-knop hoofd" disabled={!punt.geldig} onClick={() => setOvernemen(true)}>{t("optimalisatie.overnemen")}</button>
                   </div>
@@ -377,11 +427,12 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon: 
                   {meedoet(punt.waarden).map((v) => (
                     <li key={v.veld}>{label(v.veld)}: {waardeTekst(v.veld, ex.waarden[v.veld] ?? veldVan(v.veld)?.beginwaarde ?? "")} → <b>{waardeTekst(v.veld, punt.waarden[v.veld])}</b> {eenheidVeld(v.veld)}</li>
                   ))}
+                  {controle && punt.nagerekend && <li>{t("optimalisatie.nareken.controle")}: <b>{t("optimalisatie.nareken.aan")}</b></li>}
                 </ul>
                 <div className="opt-acties">
                   <button className="oa-button opt-knop" onClick={() => setOvernemen(false)}>{t("optimalisatie.annuleren")}</button>
                   <button className="oa-button oa-button--primary opt-knop hoofd" onClick={() => {
-                    zetWaarden(ex.id, { ...ex.waarden, ...punt.waarden });
+                    zetWaarden(ex.id, { ...ex.waarden, ...invoerVan(punt) });
                     setOvernemen(false);
                     setMelding(t("optimalisatie.overgenomen"));
                   }}>{t("optimalisatie.overnemen")}</button>
@@ -448,7 +499,7 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon: 
                             </tr>
                           );
                         })}
-                        {toetsNamen(uitkomst.punten[vast[0]].getallen).map((n) => (
+                        {toetsNamen(uitkomst.punten[vast[0]].getallen).filter((n) => vast.some((i) => uitkomst.punten[i].getallen[n] !== 0)).map((n) => (
                           <tr key={n}>
                             <th>{toon(n)} <em>≤ {getalTekst(model.voorwaarden.find((c) => c.uitkomst === n)?.grens ?? model.grens, taal, 2)}</em></th>
                             {vast.map((i) => <td key={i}>{getal(uitkomst.punten[i].getallen[n])}</td>)}
@@ -460,6 +511,12 @@ export default function OptimalisatiePaneel({ ex, vs, velden, uitkomsten, toon: 
                             <td key={i} className={uitkomst.punten[i].geldig ? "goed" : "fout"}>{t(uitkomst.punten[i].geldig ? "optimalisatie.voldoet" : "optimalisatie.voldoetNiet")}</td>
                           ))}
                         </tr>
+                        {vast.some((i) => uitkomst.punten[i].nagerekend) && (
+                          <tr>
+                            <th>{t("optimalisatie.nareken.controle")}</th>
+                            {vast.map((i) => { const n = uitkomst.punten[i].nagerekend; return <td key={i} className={n?.voldoet ? "goed" : n?.voldoet === false ? "fout" : ""}>{n && n.voldoet !== null ? `${getal(n.uc ?? undefined)} ${t(n.voldoet ? "optimalisatie.voldoet" : "optimalisatie.voldoetNiet")}` : "–"}</td>; })}
+                          </tr>
+                        )}
                       </tbody>
                     </table>
                   </div>

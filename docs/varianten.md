@@ -396,6 +396,25 @@ geen bewijs van het optimum: dat geeft alleen het blok `rooster`.
 Het *zoekverloop* toont dit live. *Elke keuze apart zoeken* zoekt per waarde van een
 variabele, zoals elk paaltype, zodat de ontwerpen eerlijk naast elkaar staan.
 
+**Narekenen.** Het zoeken gebruikt het lineaire model. Heeft een module een zwaardere controle
+(`controleVan` in `modelHulp.ts`; bij de bedrijfsvloer op palen de fysisch niet-lineaire), dan
+rekent *Optimaliseren* daarna de ontwerpen die voldoen ermee na, het goedkoopste eerst, tot er
+een voldoet, met een grens van vijftien. Tot vier ontwerpen rekenen tegelijk (`MAX_ZWAAR`), elk in
+een eigen proces van Open FEM Studio: in één proces lopen ze elkaar in de weg, en alleen zo is
+de controle af te breken. Elk vraagt tot ruim 1 GB geheugen; is dat er niet, dan wacht een
+volgende. Dezelfde wachtrij (`zwareRij.ts`) geldt voor de niet-lineaire berekening van een blad en
+van zijn varianten: die krijgen hoogstens de helft van de plekken, en het narekenen gaat voor. Een
+ontwerp dat zakt rekent langer dan een dat voldoet, dus de volgende wachten daar niet op.
+Ontwerpen die het zoeken oversloeg omdat ze duurder waren dan de beste van dat moment, doen op
+volgorde van prijs weer mee: die rekenen eerst alsnog met het lineaire model (hoogstens zestig).
+Het goedkoopste dat voldoet wordt de uitslag. Haalt het goedkoopste de controle niet, dan staat dat erbij en blijft het te kiezen. Geeft de controle geen uitkomst, dan
+telt dat niet als voldoen. Het resultaat is het goedkoopste *gevonden* ontwerp dat beide haalt:
+er wordt niet opnieuw gezocht met de zwaardere controle. *Overnemen in blad* zet de controle in
+het blad mee aan. *Niet-lineair narekenen* doet hetzelfde voor één gekozen ontwerp. Staat de
+controle in het blad al aan, bijvoorbeeld na het overnemen, dan zoekt *Optimaliseren* toch met het
+lineaire model en rekent het daarna na. Alleen als de controle zelf een variabele van het model is,
+rekent het zoeken haar bij elke stap en vervalt het narekenen.
+
 De rekenkern van de optimalisatie staat in `packages/desktop/src/rekenen/optimalisatie.ts`,
 zonder React; de tab in `components/calc/varianten/optimalisatie/`.
 

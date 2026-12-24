@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { vergelijkPunten, type Dimensie, type OptModel, type OptUitkomst } from "../../../../rekenen/optimalisatie";
+import { vergelijkPunten, type Dimensie, type OptModel, type OptPunt, type OptUitkomst } from "../../../../rekenen/optimalisatie";
 import { getalTekst } from "../grafiek";
 import { oorzaakVan } from "./zoekTelling";
 import { opbouwSoorten } from "./modelHulp";
@@ -41,11 +41,14 @@ export default function Ontwerpen({ uitkomst, module, live, model, dims, bezig, 
   const dim = mogelijk.find((d) => d.veld === gekozenVeld) ?? [...mogelijk].sort((a, b) => Number(keuze.includes(b.veld)) - Number(keuze.includes(a.veld)) || b.waarden.length - a.waarden.length)[0];
   if (!dim) return null;
   const doel = model.doelen[0];
+  // Een ontwerp dat de niet-lineaire controle niet haalt, komt pas na een ontwerp waarvoor dat niet geldt.
+  const gezakt = (p: OptPunt) => Number(p.geldig && p.nagerekend?.voldoet === false);
+  const vergelijk = (a: OptPunt, b: OptPunt) => (a.geldig && b.geldig ? gezakt(a) - gezakt(b) : 0) || vergelijkPunten(a, b, doel);
   const rijen = dim.waarden.map((w) => {
     const lijst = uitkomst.punten.map((p, i) => ({ p, i })).filter((x) => x.p.waarden[dim.veld] === w);
-    const beste = lijst.reduce<(typeof lijst)[number] | undefined>((b, x) => (!b || vergelijkPunten(x.p, b.p, doel) < 0 ? x : b), undefined);
+    const beste = lijst.reduce<(typeof lijst)[number] | undefined>((b, x) => (!b || vergelijk(x.p, b.p) < 0 ? x : b), undefined);
     return { w, n: lijst.length, beste };
-  }).sort((a, b) => (a.beste && b.beste ? vergelijkPunten(a.beste.p, b.beste.p, doel) : a.beste ? -1 : b.beste ? 1 : 0));
+  }).sort((a, b) => (a.beste && b.beste ? vergelijk(a.beste.p, b.beste.p) : a.beste ? -1 : b.beste ? 1 : 0));
   const top = rijen[0]?.beste?.p.geldig ? rijen[0].beste.p.getallen[doel?.uitkomst ?? ""] : NaN;
   const velden = dims.filter((d) => d !== dim && !d.binnen);
   const af = rijen.map((r) => (r.beste ? afgeleid(r.beste.p.getallen) : []));
@@ -85,13 +88,13 @@ export default function Ontwerpen({ uitkomst, module, live, model, dims, bezig, 
                 <tr key={w} className={beste && beste.i === gekozen ? "gekozen" : "keus"} onClick={() => beste && kies(beste.i)}>
                   <th>{tekst(w)}</th>
                   <td className={r === 0 && p?.geldig ? "beste" : ""}>
-                    {x !== undefined ? <>{metEenheid(doel?.uitkomst ?? "", x)}{r > 0 && Number.isFinite(top) && <small> +{getalTekst(((x - top) / Math.abs(top)) * 100, i18n.language, 0)} %</small>}</> : "–"}
+                    {x !== undefined ? <>{metEenheid(doel?.uitkomst ?? "", x)}{r > 0 && Number.isFinite(top) && <small> {x >= top ? "+" : "−"}{getalTekst(Math.abs(((x - top) / Math.abs(top)) * 100), i18n.language, 0)} %</small>}</> : "–"}
                   </td>
                   {kolommen.map((k) => <td key={k.id}>{af[r].find((a) => a.id === k.id)?.tekst ?? "–"}</td>)}
                   {velden.map((d) => <td key={d.veld}>{p?.waarden[d.veld] !== undefined ? waardeTekst(d.veld, p.waarden[d.veld]) : "–"}</td>)}
                   <td>{p?.uc != null && Number.isFinite(p.uc) ? getalTekst(p.uc, i18n.language, 2) : "–"}</td>
                   <td className={p?.geldig ? "goed" : p ? "fout" : ""}>
-                    {!n ? t("optimalisatie.nietBekeken") : p!.geldig ? t("optimalisatie.voldoet") : p!.reden === "duurder" ? t("optimalisatie.zoek.duurder") : p!.reden === "zeker" ? t("optimalisatie.zoek.zeker") : oorzaak ? `${toon(oorzaak)} ${getalTekst(p!.getallen[oorzaak], i18n.language, 2)}` : t("optimalisatie.voldoetNiet")}
+                    {!n ? t("optimalisatie.nietBekeken") : p!.geldig ? t(p!.nagerekend?.voldoet === false ? "optimalisatie.nareken.alleenLineair" : p!.nagerekend?.voldoet ? "optimalisatie.nareken.ookNa" : "optimalisatie.voldoet") : p!.reden === "duurder" ? t("optimalisatie.zoek.duurder") : p!.reden === "zeker" ? t("optimalisatie.zoek.zeker") : oorzaak ? `${toon(oorzaak)} ${getalTekst(p!.getallen[oorzaak], i18n.language, 2)}` : t("optimalisatie.voldoetNiet")}
                   </td>
                 </tr>
               );

@@ -13,7 +13,8 @@
  *     optimum, met dezelfde startwaarde dezelfde uitkomst, geen combinatie twee keer gerekend;
  *   • het Pareto-front over kosten en CO₂: geen punt op het front wordt door een ander
  *     gedomineerd, en de uitersten zijn de beste per doel;
- *   • afbreken: wat tot dan is gevonden, blijft.
+ *   • afbreken: wat tot dan is gevonden, blijft;
+ *   • narekenen: het goedkoopste ontwerp dat ook de zwaardere controle haalt.
  *
  * Het blad (zie ook check-varianten.mjs, "genetisch algoritme"):
  *   UC = 0,97 · (s/3,6 · 250/h)² / k_b, k_b = 0,8 + 0,2·klasse
@@ -392,6 +393,96 @@ console.log("\nHet icoon per onderdeel");
   for (const [naam, soort] of [["Balklaag plat dak", "balklaag"], ["Houttoets opvangbalk", "toets"], ["Bedrijfsvloer op palen 1", "vloer"], ["Funderingspaal", "paal"], ["Ponstoets binnenpaal", "toets"], ["Iets anders", "rekenblad"]])
     meld(op(naam) === `onderdeel.${soort}` && sprite.includes(`onderdeel.${soort}"`), `${naam}: ${soort}`, op(naam));
   meld(op("Dak", "# Balklaag\nh = 1") === "onderdeel.balklaag", "zegt de naam niets, dan telt de titel in de tekst");
+}
+
+// Na het zoeken: het goedkoopste ontwerp dat ook de zwaardere controle haalt.
+console.log("\nNarekenen met de zwaardere controle");
+{
+  const { lichteInvoer, narekenen, narekenVolgorde } = await import("../packages/desktop/src/rekenen/narekenen.ts");
+  const { controleVan, metToetsen } = await import("../packages/desktop/src/components/calc/varianten/optimalisatie/modelHulp.ts");
+  const controle = controleVan("vloer-op-palen");
+  const model = { doelen: [{ uitkomst: "K", richting: "min" }], variabelen: [], voorwaarden: [], grens: 1, strategieen: [] };
+  const maak = (rijen) => ({ punten: rijen.map(([K, geldig]) => ({ waarden: { h: String(K) }, getallen: { K }, uc: geldig ? 0.9 : 1.2, geldig, reden: null, strategie: 0, blok: 0 })), strategieen: [], pareto: [], uitersten: [], ruimte: 9, berekeningen: 9, afgevallen: 0, stappen: [], afgebroken: false });
+  const u = { ...maak([[185, true], [160, false], [170, true], [178, true], [200, true]]), beste: 2 };
+  /** `fnl`: de UC van de controle per ontwerp; null: Open FEM Studio gaf niets. */
+  const kern = (fnl, gevraagd = [], duur = {}) => async (w) => {
+    gevraagd.push(Number(w.h));
+    if (w[controle.veld] !== controle.waarde) throw new Error("zonder controle");
+    if (duur[w.h]) await new Promise((ok) => setTimeout(ok, duur[w.h]));
+    const x = fnl[w.h];
+    return x === null ? { resultaat: { uc: 0.9, voldoet: true }, getallen: { K: Number(w.h), UC_fnl: 0 } } : { resultaat: { uc: x, voldoet: x <= 1 }, getallen: { K: Number(w.h), UC_fnl: x } };
+  };
+  meld(json(narekenVolgorde(u, model)) === json([2, 3, 0, 4]), "het goedkoopste eerst, en wat niet voldoet doet niet mee", json(narekenVolgorde(u, model)));
+  const vraag = [];
+  const a = await narekenen(u, model, controle, kern({ 170: 1.48, 178: 1.1, 185: 0.88, 200: 0.5 }, vraag));
+  meld(a.beste === 0 && json(vraag) === json([170, 178, 185]), "170 en 178 zakken, 185 voldoet: dat wordt de beste, en 200 rekent niet", json([a.beste, vraag]));
+  meld(a.punten[2].nagerekend.voldoet === false && a.punten[2].geldig && a.punten[0].nagerekend.voldoet === true && !a.punten[4].nagerekend, "het afgekeurde ontwerp blijft lineair geldig, met zijn oordeel erbij");
+  meld(u.beste === 2 && !u.punten[2].nagerekend, "de uitkomst van het zoeken zelf verandert niet");
+  const nog = [];
+  const b = await narekenen(a, model, controle, kern({}, nog));
+  meld(b.beste === 0 && nog.length === 0, "wat al een oordeel heeft, rekent niet nog eens", json(nog));
+  const c = await narekenen(u, model, controle, kern({ 170: 0.9, 178: 0.9, 185: 0.9, 200: 0.9 }, [], { 170: 60 }), { tegelijk: 2 });
+  meld(c.beste === 2, "tegelijk rekenen: de goedkoopste wint, ook als hij later klaar is", json(c.beste));
+  const d = await narekenen(u, model, controle, kern({ 170: null, 178: 0.9 }));
+  meld(d.beste === 3 && d.punten[2].nagerekend.voldoet === null, "zonder uitkomst van de controle geen oordeel, en nooit de beste", json(d.punten[2].nagerekend));
+  const e = await narekenen(u, model, controle, kern({ 170: 2, 178: 2, 185: 2, 200: 2 }));
+  meld(e.beste === 2 && e.punten[2].nagerekend.voldoet === false, "voldoet er geen, dan blijft het goedkoopste staan, met zijn afkeuring");
+  const max = [];
+  await narekenen(u, model, controle, kern({ 170: 2, 178: 2, 185: 2, 200: 2 }, max), { max: 2 });
+  meld(max.length === 2, "niet meer dan het hoogste aantal", json(max));
+  const plek = [];
+  let gestopt = 0;
+  const g = await narekenen(u, model, controle, kern({ 170: 2, 178: 0.9, 185: 2, 200: 2 }, plek, { 170: 80, 185: 400 }), { tegelijk: 2, stop: () => { gestopt++; } });
+  meld(g.beste === 3 && json(plek) === json([170, 178]) && gestopt === 0, "na een ontwerp dat voldoet, start er niets duurders", json([g.beste, plek, gestopt]));
+  const vrij = [];
+  const h = await narekenen(u, model, controle, kern({ 170: 2, 178: 2, 185: 0.9, 200: 0.9 }, vrij, { 170: 120, 185: 30, 200: 2000 }), { tegelijk: 3, stop: () => { gestopt++; } });
+  meld(h.beste === 0 && vrij.length === 4 && gestopt === 1 && !h.punten[4].nagerekend, "een vrije plek wacht niet op een trage, en wat overbodig nog loopt stopt", json([h.beste, vrij, gestopt]));
+  let stop = false;
+  setTimeout(() => { stop = true; }, 50);
+  const t0 = Date.now();
+  const f = await narekenen(u, model, controle, kern({ 170: 0.9 }, [], { 170: 3000 }), { afbreken: () => stop });
+  meld(Date.now() - t0 < 1500 && f.beste === 2 && !f.punten[2].nagerekend, "afbreken wacht niet op de controle die loopt, en geeft geen oordeel", String(Date.now() - t0));
+  // 172 en 176 sloeg het zoeken over: hun ondergrens was hoger dan 170.
+  const over = { ...maak([[185, true], [170, true], [172, false], [176, false], [190, false]]), beste: 1, afgevallen: 3 };
+  for (const [i, ogr] of [[2, 171], [3, 175], [4, 189]]) over.punten[i] = { ...over.punten[i], getallen: {}, uc: null, reden: "duurder", ondergrenzen: { K_ogr: ogr } };
+  const beide = (lijst, fnl, lineair) => async (w) => {
+    const met = w[controle.veld] === controle.waarde;
+    lijst.push(`${w.h}${met ? "!" : ""}`);
+    const x = met ? fnl[w.h] : lineair[w.h] ?? 0.9;
+    return { resultaat: { uc: x, voldoet: x <= 1 }, getallen: { K: Number(w.h), UC_fnl: met ? x : 0 } };
+  };
+  const l1 = [];
+  const o1 = await narekenen(over, model, controle, beide(l1, { 170: 1.3, 176: 0.95, 185: 0.8 }, { 172: 1.4 }));
+  meld(o1.beste === 3 && o1.punten[3].geldig && o1.punten[2].reden === "blad" && !l1.some((x) => x.startsWith("190")), "een ontwerp dat het zoeken op prijs oversloeg, wint alsnog", json([o1.beste, l1]));
+  meld(o1.afgevallen === 1 && over.punten[3].reden === "duurder", "de telling klopt, en het zoeken zelf blijft zoals het was", String(o1.afgevallen));
+  const l2 = [];
+  const o2 = await narekenen(over, model, controle, beide(l2, { 170: 0.9 }, {}));
+  meld(o2.beste === 1 && json(l2) === json(["170!"]), "voldoet de goedkoopste meteen, dan rekent er niets extra", json(l2));
+  const o3 = await narekenen(over, model, controle, beide([], { 170: 1.3, 176: 0.95, 185: 0.8 }, { 172: 1.4 }), { tegelijk: 4 });
+  meld(o3.beste === 3, "met vier tegelijk komt er hetzelfde uit", String(o3.beste));
+  const { zwareRij, plekkenBlad } = await import("../packages/desktop/src/rekenen/zwareRij.ts");
+  const rust = () => new Promise((r) => setTimeout(r, 5));
+  const zr = zwareRij(4);
+  const los = {}, begonnen = [];
+  const zet = (naam, groep, voor, mis) => zr.doe(groep, voor, () => { begonnen.push(naam); return new Promise((ok, nee) => { los[naam] = () => (mis ? nee(new Error("mis")) : ok(naam)); }); }).catch((e) => e.message);
+  const zes = [1, 2, 3, 4, 5, 6].map((n) => zet(`b${n}`, "blad", false, n === 1));
+  await rust();
+  meld(json(begonnen) === json(["b1", "b2"]) && plekkenBlad(1) === 1, "van zes zware varianten rekenen er twee tegelijk", json(begonnen));
+  const drie = [1, 2, 3].map((n) => zet(`o${n}`, "opt", true));
+  await rust();
+  meld(json(begonnen.slice(2)) === json(["o1", "o2"]), "het narekenen heeft plekken die de varianten niet innemen", json(begonnen));
+  los.b1(); await rust();
+  meld(begonnen.at(-1) === "o3" && (await zes[0]) === "mis", "het narekenen gaat voor, en een fout geeft zijn plek vrij", json(begonnen));
+  const vier = zet("o4", "opt", true);
+  zr.vervalt("opt"); await rust();
+  meld((await vier) === "afgebroken" && !begonnen.includes("o4"), "wat na afbreken nog wacht, begint niet");
+  for (const n of ["b2", "o1", "o2", "o3", "b3", "b4", "b5", "b6"]) { los[n]?.(); await rust(); }
+  meld((await Promise.all([...zes, ...drie])).length === 9 && begonnen.length === 9, "daarna rekent alles af", json(begonnen));
+  const zwaarBlad = { h: "275", [controle.veld]: controle.waarde };
+  meld(json(lichteInvoer(zwaarBlad, controle)) === json({ h: "275", [controle.veld]: controle.uit }) && controle.uit !== controle.waarde && zwaarBlad[controle.veld] === controle.waarde && lichteInvoer(zwaarBlad, undefined) === zwaarBlad, "zoeken rekent zonder de zware controle, ook als het blad haar aan heeft");
+  meld(metToetsen("vloer-op-palen", { K: 1 }, { [controle.bewijs]: 0.5 })[controle.bewijs] === 0.5, "het bewijs van de controle staat bij de getallen van het blad");
+  const bron = (await import("node:fs")).readFileSync(new URL("../packages/desktop/src/templates/vloer-op-palen.cpd", import.meta.url), "utf8");
+  meld(new RegExp(`@select ${controle.veld} [\\s\\S]*?= ${controle.waarde}\\s`).test(bron) && bron.includes(`${controle.bewijs} = 0`), "het blad kent de keuze, en zonder controle staat het bewijs op nul");
 }
 
 console.log(fouten === 0 ? "\nAlle controles geslaagd." : `\n${fouten} controle(s) gezakt.`);

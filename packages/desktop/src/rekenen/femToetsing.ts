@@ -35,7 +35,7 @@ import {
   type ToetsVerzoek,
   type VastgelegdeToets,
 } from "@ifc-calc/core";
-import { femStudioAanroep, femStudioStatus, femStudioTools, FemFout } from "./femStudio";
+import { femStudioAanroep, femStudioAfbreken, femStudioStatus, femStudioTools, FemFout } from "./femStudio";
 import { geoStudioAanroep, paalKernAanroep } from "./geoStudio";
 import { PAALKERN_COMMIT } from "./paalkern/kern.gen.mjs";
 import {
@@ -68,6 +68,15 @@ interface FemNu {
 }
 
 const onderweg = new Map<string, Promise<void>>();
+/** Hoe vaak een groep is afgebroken: een aanroep van vóór het afbreken legt geen fout vast. */
+const rondes = new Map<string, number>();
+export const rondeVan = (groep?: string) => (groep ? rondes.get(groep) ?? 0 : 0);
+
+/** Stopt de zware aanroepen van een groep. */
+export function breekToetsingenAf(groep: string): void {
+  rondes.set(groep, rondeVan(groep) + 1);
+  void femStudioAfbreken(groep);
+}
 
 /**
  * Is Open FEM Studio met dit verzoek bezig? Een antwoord wordt gemeld voordat het verzoek
@@ -120,9 +129,11 @@ function herkomstVoor(n: FemNu, tool: string): ToetsHerkomst {
 
 /**
  * Stuurt elk nieuw verzoek één keer; wat al beantwoord is, slaat hij over. Klaar als
- * alle antwoorden er zijn, ook die al onderweg waren.
+ * alle antwoorden er zijn, ook die al onderweg waren. Met een `groep` zijn de zware aanroepen
+ * af te breken (`breekToetsingenAf`); wat afgebroken is, geeft geen antwoord, ook geen fout.
  */
-export function vraagToetsingen(verzoeken: readonly ToetsVerzoek[]): Promise<void> {
+export function vraagToetsingen(verzoeken: readonly ToetsVerzoek[], groep?: string): Promise<void> {
+  const ronde = rondeVan(groep);
   const wacht: Promise<void>[] = [];
   for (const v of verzoeken) {
     const al = onderweg.get(v.hash);
@@ -141,7 +152,7 @@ export function vraagToetsingen(verzoeken: readonly ToetsVerzoek[]): Promise<voi
         // `pile_options` rekent CalcSheet zelf, met de paalkern van die app (paalOpties.ts).
         const geo = isGeoTool(v.tool);
         const paal = v.tool === PAAL_TOOL;
-        const ruw = v.bewaar ? await femStudioAanroep(v.tool, femVerzoekArgumenten(v)) : await kernAanroepen(v, paal ? paalKernAanroep : geo ? geoStudioAanroep : femStudioAanroep);
+        const ruw = v.bewaar ? await femStudioAanroep(v.tool, femVerzoekArgumenten(v)) : await kernAanroepen(v, paal ? paalKernAanroep : geo ? geoStudioAanroep : (tool, a) => femStudioAanroep(tool, a, groep));
         const vast: VastgelegdeToets = {
           tool: v.tool,
           verzoek: (v.bewaar as unknown as Record<string, unknown> | undefined) ?? kernVerzoekBewaard(v),
@@ -151,6 +162,7 @@ export function vraagToetsingen(verzoeken: readonly ToetsVerzoek[]): Promise<voi
         };
         zetToetsAntwoord(v.hash, alsAntwoord(vast), vast);
       } catch (e) {
+        if (rondeVan(groep) !== ronde) return;
         const melding =
           e instanceof FemFout && e.code === "geenDesktop"
             ? i18next.t("werkruimte:toets.geenDesktop")

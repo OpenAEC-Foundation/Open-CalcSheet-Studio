@@ -132,6 +132,12 @@ pub async fn fem_studio_tools(app: AppHandle) -> Result<Value, String> {
     .map_err(|e| e.to_string())?
 }
 
+/// Breekt de aanroepen van een groep af. Hun antwoord wordt een fout.
+#[tauri::command]
+pub async fn fem_studio_afbreken(app: AppHandle, groep: String) {
+    let _ = tauri::async_runtime::spawn_blocking(move || app.state::<FemStudio>().stop_groep(&groep)).await;
+}
+
 /// De beelden van een `@fembeeld`-blok: alleen `gui_status`, `gui_start_app` en
 /// `gui_render_views` (`BEELD_TOOLS` in de FEM-brug). Een aparte opdracht naast
 /// `fem_studio_aanroep`, die `gui_*` voor rekenbladen blijft weigeren: alleen de app roept
@@ -151,10 +157,15 @@ pub async fn fem_studio_beelden(app: AppHandle, tool: String, argumenten: Value)
 }
 
 /// Eén toets of opzoeking (`tools/call`); alleen de reken- en opzoektools mogen.
-/// Een fout is `{melding, gestructureerd?}`.
+/// Een fout is `{melding, gestructureerd?}`. Met een `groep` rekent de aanroep in een eigen
+/// proces, dat `fem_studio_afbreken` kan stoppen.
 #[tauri::command]
-pub async fn fem_studio_aanroep(app: AppHandle, tool: String, argumenten: Value) -> Result<Value, Value> {
+pub async fn fem_studio_aanroep(app: AppHandle, tool: String, argumenten: Value, groep: Option<String>) -> Result<Value, Value> {
     tauri::async_runtime::spawn_blocking(move || {
+        if let Some(groep) = groep {
+            let pad = vind_server(&app).map_err(|m| json!({ "melding": m }))?;
+            return app.state::<FemStudio>().apart(&pad, &groep, &tool, argumenten);
+        }
         let proces = app
             .state::<FemStudio>()
             .proces_via(|| vind_server(&app))

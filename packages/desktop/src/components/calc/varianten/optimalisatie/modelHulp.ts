@@ -3,6 +3,7 @@
  * getallen zoals het scherm ze toont. Zuiver, zonder React.
  */
 import { leegModel, type Dimensie, type OptModel, type OptVariabele } from "../../../../rekenen/optimalisatie.ts";
+import type { Controle } from "../../../../rekenen/narekenen.ts";
 import type { Invoerveld } from "../../bladVersie.ts";
 import type { Opbouwdeel } from "./reeksen.ts";
 
@@ -141,6 +142,15 @@ export function metToetsen(templateId: string | undefined, getallen: Record<stri
   const namen = TOETSEN[templateId ?? ""];
   return namen ? { ...Object.fromEntries(namen.filter((n) => ucs[n] !== undefined).map((n) => [n, ucs[n]])), ...getallen } : getallen;
 }
+
+/**
+ * De controle die te zwaar is voor elke stap van het zoeken: daarmee rekent *Optimaliseren* na
+ * afloop de beste ontwerpen na. De bedrijfsvloer: gescheurd beton met de gekozen wapening.
+ */
+const CONTROLE: Record<string, Controle> = {
+  "vloer-op-palen": { veld: "krachtsverdeling", waarde: "1", uit: "0", bewijs: "UC_fnl" },
+};
+export const controleVan = (templateId: string | undefined): Controle | undefined => CONTROLE[templateId ?? ""];
 
 export const afgeleidVan = (templateId: string | undefined) => AFGELEID[templateId ?? ""] ?? [];
 

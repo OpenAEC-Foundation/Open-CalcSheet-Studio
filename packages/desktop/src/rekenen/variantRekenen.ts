@@ -25,7 +25,7 @@ import { abonneerOpIncludes, rekentaalIncludes, rekentaalIncludeStaat, rekentaal
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import type { VerwijsBlad } from "./verwijzingen";
 import { HEEFT_FEM_BLOK, metToetsingen, toetsingenNu, toetsVersie } from "./toetsCache";
-import { isOnderweg, kenFemStudio, legToetsingenVast, useToetsVersie, vraagToetsingen } from "./femToetsing";
+import { breekToetsingenAf, isOnderweg, kenFemStudio, legToetsingenVast, rondeVan, useToetsVersie, vraagToetsingen } from "./femToetsing";
 import { hoekmodusNu } from "./doorrekening";
 import { onder } from "../store/bladBoom";
 import { isLosBlad } from "../store/spreadsheetBlad";
@@ -92,6 +92,10 @@ interface Plek {
   /** De antwoorden van FEM Studio die deze worker al heeft. */
   heeft: Map<string, ToetsAntwoord>;
 }
+/** De groep van de aanroepen van optimaliseren bij FEM Studio. */
+const OPTIMALISEREN = "optimaliseren";
+/** Stopt wat optimaliseren nog bij FEM Studio heeft lopen; die berekeningen geven geen uitkomst. */
+export const breekRekenenAf = () => breekToetsingenAf(OPTIMALISEREN);
 export const MAX_WORKERS = Math.max(1, Math.min(3, Math.floor((globalThis.navigator?.hardwareConcurrency ?? 4) / 4)));
 const plekken: Plek[] = Array.from({ length: MAX_WORKERS }, () => ({ worker: null, bezig: null, heeft: new Map() }));
 const wachters = new Map<string, ((a: VariantAntwoord) => void)[]>();
@@ -323,6 +327,7 @@ export async function rekenEenmalig(
   stop?: (ondergrenzen: Record<string, number>) => boolean,
 ): Promise<(VariantUitkomst & { afgevallen?: boolean }) | null> {
   let eerste: Record<string, number> = {};
+  const begin = rondeVan(OPTIMALISEREN);
   for (let ronde = 0; ronde < MAX_RONDES; ronde++) {
     const { exemplaren, gegevens } = useProjectStore.getState();
     const ex = exemplaren.find((e) => e.id === exId);
@@ -335,7 +340,8 @@ export async function rekenEenmalig(
     if (Object.keys(a.uitkomst.ondergrenzen).length) eerste = a.uitkomst.ondergrenzen;
     if (stop?.(eerste)) return { ...a.uitkomst, ondergrenzen: eerste, afgevallen: true };
     const paal = stop ? a.uitkomst.verzoeken.filter((v) => v.tool === PAAL_TOOL) : [];
-    await vraagToetsingen(paal.length ? paal : a.uitkomst.verzoeken);
+    await vraagToetsingen(paal.length ? paal : a.uitkomst.verzoeken, OPTIMALISEREN);
+    if (rondeVan(OPTIMALISEREN) !== begin) return null;
   }
   return null;
 }

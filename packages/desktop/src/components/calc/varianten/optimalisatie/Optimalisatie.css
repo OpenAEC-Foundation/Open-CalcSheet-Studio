@@ -150,6 +150,7 @@
   display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--oa-radius-small);
   background: color-mix(in oklab, var(--oa-info) 12%, transparent); border: 1px solid color-mix(in oklab, var(--oa-info) 40%, transparent);
 }
+.opt-nareken-tekst { flex: 1; min-width: 0; }
 .opt-draaier { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--oa-info); border-right-color: transparent; animation: opt-draai 0.8s linear infinite; }
 @keyframes opt-draai { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .opt-draaier { animation: none; } }
@@ -176,7 +177,7 @@
   background-image: linear-gradient(var(--oa-border-subtle) 1px, transparent 1px), linear-gradient(90deg, var(--oa-border-subtle) 1px, transparent 1px);
   background-size: 22px 22px;
 }
-.opt-beeld .opt-label-goed { position: absolute; top: 18px; right: 18px; z-index: 5; box-shadow: 0 0 0 1px var(--oa-panel); }
+.opt-beeld .opt-label-goed, .opt-beeld .opt-label-fout { position: absolute; top: 18px; right: 18px; z-index: 5; box-shadow: 0 0 0 1px var(--oa-panel); }
 .opt-beeld-vlak { height: 100%; min-height: 356px; max-height: 520px; overflow: auto; display: grid; place-items: center; border-radius: var(--oa-radius-small); background: #fff; color: var(--oa-text-on-accent); }
 .opt-beeld-vlak > svg, .opt-beeld-vlak > img { max-width: 100%; max-height: 500px; height: auto; }
 .opt-beeld-vlak.leeg { background: transparent; color: var(--oa-text-secondary); }

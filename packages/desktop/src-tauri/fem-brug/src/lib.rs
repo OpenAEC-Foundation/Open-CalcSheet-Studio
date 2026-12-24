@@ -365,10 +365,51 @@ impl Drop for Proces {
 
 // ── Eén proces of geen ───────────────────────────────────────────────────────
 
-/// De staat in de app: één proces of geen; het start bij de eerste aanroep.
+/// De staat in de app: één proces of geen; het start bij de eerste aanroep. Een aanroep die
+/// minuten duurt en naast andere loopt, krijgt een eigen proces (`apart`).
 #[derive(Default)]
 pub struct FemStudio {
     proces: Mutex<Option<Arc<Proces>>>,
+    apart: Mutex<Vec<(String, Arc<Proces>)>>,
+    /// Wie een eigen proces start, doet dat na elkaar: anders zien ze elkaars geheugen niet.
+    starten: Mutex<()>,
+    /// Hoe vaak een groep is afgebroken: wie nog wacht op geheugen, start dan niet meer.
+    afgebroken: Mutex<HashMap<String, u64>>,
+}
+
+/// Zoveel geheugen kan één zware aanroep vragen (gemeten: 1,2 GB bij 3600 elementen).
+const GEHEUGEN_PER_PROCES: u64 = 1_500_000_000;
+
+/// Mag er een proces bij? Het eerste altijd; daarna alleen met ruimte voor alle die lopen,
+/// want die zijn misschien nog niet op hun top. Onbekend geheugen: hoogstens twee.
+fn past_erbij(lopend: usize, vrij: Option<u64>) -> bool {
+    lopend == 0 || vrij.map_or(lopend < 2, |v| v >= (lopend as u64 + 1) * GEHEUGEN_PER_PROCES)
+}
+
+/// Het geheugen dat nu vrij is, in bytes.
+#[cfg(windows)]
+fn vrij_geheugen() -> Option<u64> {
+    #[repr(C)]
+    struct Stand {
+        lengte: u32,
+        belasting: u32,
+        /// Totaal en vrij: fysiek, wisselbestand, virtueel; daarna het uitgebreide vrije deel.
+        waarden: [u64; 7],
+    }
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GlobalMemoryStatusEx(stand: *mut Stand) -> i32;
+    }
+    let mut stand = Stand { lengte: std::mem::size_of::<Stand>() as u32, belasting: 0, waarden: [0; 7] };
+    // SAFETY: `Stand` is MEMORYSTATUSEX, met zijn eigen lengte erin.
+    (unsafe { GlobalMemoryStatusEx(&mut stand) } != 0).then_some(stand.waarden[1])
+}
+
+#[cfg(not(windows))]
+fn vrij_geheugen() -> Option<u64> {
+    let tekst = std::fs::read_to_string("/proc/meminfo").ok()?;
+    let regel = tekst.lines().find(|r| r.starts_with("MemAvailable:"))?;
+    regel.split_whitespace().nth(1)?.parse::<u64>().ok().map(|kb| kb * 1024)
 }
 
 impl FemStudio {
@@ -389,8 +430,61 @@ impl FemStudio {
         Ok(proces)
     }
 
+    /// Eén aanroep in een eigen proces, dat daarna stopt. In één proces lopen zware aanroepen
+    /// elkaar in de weg: twee tegelijk duren samen langer dan na elkaar. `groep` is wat
+    /// `stop_groep` in één keer afbreekt.
+    pub fn apart(&self, pad: &Path, groep: &str, tool: &str, argumenten: Value) -> Result<Value, Value> {
+        let ronde = self.ronde(groep);
+        let proces = {
+            let _een = self.starten.lock().unwrap();
+            loop {
+                if self.ronde(groep) != ronde {
+                    return Err(json!({ "melding": GESTOPT }));
+                }
+                if past_erbij(self.apart.lock().unwrap().len(), vrij_geheugen()) {
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(250));
+            }
+            let proces = Arc::new(Proces::start(pad).map_err(|m| json!({ "melding": m }))?);
+            self.apart.lock().unwrap().push((groep.to_owned(), proces.clone()));
+            proces
+        };
+        // Afgebroken tijdens het starten: `stop_groep` zag dit proces nog niet.
+        if self.ronde(groep) != ronde {
+            self.apart.lock().unwrap().retain(|(_, p)| !Arc::ptr_eq(p, &proces));
+            proces.stop();
+            return Err(json!({ "melding": GESTOPT }));
+        }
+        let uit = proces.tool(tool, argumenten);
+        self.apart.lock().unwrap().retain(|(_, p)| !Arc::ptr_eq(p, &proces));
+        proces.stop();
+        uit
+    }
+
+    fn ronde(&self, groep: &str) -> u64 {
+        self.afgebroken.lock().unwrap().get(groep).copied().unwrap_or(0)
+    }
+
+    /// Breekt de aanroepen van een groep af, door hun processen te stoppen.
+    pub fn stop_groep(&self, groep: &str) {
+        *self.afgebroken.lock().unwrap().entry(groep.to_owned()).or_default() += 1;
+        let weg: Vec<Arc<Proces>> = {
+            let mut apart = self.apart.lock().unwrap();
+            let weg = apart.iter().filter(|(g, _)| g == groep).map(|(_, p)| p.clone()).collect();
+            apart.retain(|(g, _)| g != groep);
+            weg
+        };
+        for p in weg {
+            p.stop();
+        }
+    }
+
     /// Bij het afsluiten van de app.
     pub fn stop(&self) {
+        for (_, p) in self.apart.lock().unwrap().drain(..) {
+            p.stop();
+        }
         if let Some(p) = self.proces.lock().unwrap().take() {
             p.stop();
         }
@@ -434,6 +528,17 @@ pub fn geinstalleerd() -> Vec<PathBuf> {
 mod tests {
     use super::*;
     use std::io::Cursor;
+
+    #[test]
+    fn een_proces_erbij_vraagt_geheugen() {
+        assert!(past_erbij(0, Some(0)), "het eerste rekent altijd");
+        assert!(!past_erbij(1, Some(2_900_000_000)));
+        assert!(past_erbij(1, Some(3_000_000_000)));
+        assert!(!past_erbij(3, Some(5_000_000_000)));
+        assert!(past_erbij(1, None) && !past_erbij(2, None));
+        #[cfg(any(windows, target_os = "linux"))]
+        assert!(vrij_geheugen().is_some_and(|v| v > 1_000_000 && v < 1 << 45));
+    }
 
     #[test]
     fn sha256_van_een_bestand() {
@@ -587,6 +692,9 @@ mod tests {
         let namen: Vec<&str> = lijst["tools"].as_array().unwrap().iter().filter_map(|t| t["name"].as_str()).collect();
         assert!(namen.contains(&"check_steel_beam"), "geen check_steel_beam: verkeerde editie?");
         assert!(proces.tool("list_steel_grades", json!({})).is_ok());
+        let staat = FemStudio::default();
+        assert!(staat.apart(&echte(), "proef", "list_steel_grades", json!({})).is_ok());
+        assert!(staat.apart.lock().unwrap().is_empty(), "het eigen proces is weg na de aanroep");
         assert!(proces.tool("check_steel_beam", json!({})).is_err());
         assert!(proces.tool("gui_quit", json!({})).is_err());
     }

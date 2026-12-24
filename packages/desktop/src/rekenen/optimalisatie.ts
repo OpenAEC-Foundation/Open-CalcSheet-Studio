@@ -21,6 +21,7 @@ import type { Invoerveld } from "../components/calc/bladVersie.ts";
 import { kandidaten, voldoetAan } from "./varianten.ts";
 import { toevalVan } from "./genetisch.ts";
 import { afkoelen, convex, exact, gradient, type ZoekOmgeving } from "./zoekmethoden.ts";
+import type { Nagerekend } from "./narekenen.ts";
 
 export type Richting = "min" | "max";
 
@@ -404,6 +405,8 @@ export interface OptPunt {
   strategie: number;
   blok: number;
   ondergrenzen?: Record<string, number>;
+  /** Het oordeel van de zwaardere controle van het blad, als die dit ontwerp narekende (narekenen.ts). */
+  nagerekend?: Nagerekend;
 }
 
 /** Eén stap van het zoeken: welk punt, en waarom daar gekeken is. */
