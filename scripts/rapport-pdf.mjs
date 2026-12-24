@@ -176,7 +176,9 @@ function startBrowser(pad, profiel, schaal) {
 /** De poort die de browser koos, uit <profiel>/DevToolsActivePort. */
 async function debugPoort(b, profiel) {
   const bestand = join(profiel, "DevToolsActivePort");
-  for (let i = 0; i < 150; i++) {
+  // Ruim: een drukke machine start de browser soms pas na meer dan 15 s.
+  const tot = Date.now() + 60_000;
+  while (Date.now() < tot) {
     if (b.fout) stop(`kan de browser niet starten: ${b.fout.message}`);
     if (b.gestopt) stop(`de browser stopte meteen.\n${b.stderr.trim()}`);
     if (existsSync(bestand)) {
@@ -185,7 +187,7 @@ async function debugPoort(b, profiel) {
     }
     await wacht(100);
   }
-  stop(`de browser gaf binnen 15 s geen debugpoort.\n${b.stderr.trim()}`);
+  stop(`de browser gaf binnen 60 s geen debugpoort.\n${b.stderr.trim()}`);
 }
 
 /** Minimale DevTools-client: commando's met antwoord, en luisteraars voor gebeurtenissen. */
