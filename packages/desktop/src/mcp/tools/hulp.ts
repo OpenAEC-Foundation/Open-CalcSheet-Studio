@@ -153,6 +153,36 @@ export function kiesKeuze(v: Invoerveld, invoer: string): string | null {
   return v.keuzes.find((k) => k.text.trim().toLowerCase() === klein)?.value ?? null;
 }
 
+/** Het veld met deze naam; ook zoals het in de tekst staat, met een komma: `v_b,0` is `v_b_0`. */
+export function veldMetNaam(velden: readonly Invoerveld[], naam: string): Invoerveld | undefined {
+  return velden.find((v) => v.naam === naam) ?? velden.find((v) => v.naam === naam.replace(/,/g, "_"));
+}
+
+/**
+ * De invoer bij een losse rekentekst: elke naam zoals het veld heet, en van een keuzelijst alleen
+ * een waarde die erin staat. Een naam zonder veld gaat mee zoals hij is.
+ */
+export function waardenVoorTekst(source: string, ruw: unknown): { waarden: Record<string, string> } | { fout: McpToolResultaat } {
+  const waarden: Record<string, string> = {};
+  if (!ruw || typeof ruw !== "object") return { waarden };
+  const { velden } = veldenVan(source);
+  for (const [naam, w] of Object.entries(ruw as Record<string, unknown>)) {
+    const tekst = alsTekst(w);
+    if (tekst === null) continue;
+    const veld = veldMetNaam(velden, naam);
+    if (veld?.soort !== "keuze") {
+      waarden[veld?.naam ?? naam] = tekst;
+      continue;
+    }
+    const gekozen = kiesKeuze(veld, tekst);
+    if (gekozen === null) {
+      return { fout: fout("VALIDATION", `"${tekst}" is not an option of ${naam}.`, { options: veld.keuzes.map((k) => ({ value: k.value, text: k.text })) }) };
+    }
+    waarden[veld.naam] = gekozen;
+  }
+  return { waarden };
+}
+
 // ── Uitkomsten die deze server al kent ─────────────────────────────────────
 
 /**

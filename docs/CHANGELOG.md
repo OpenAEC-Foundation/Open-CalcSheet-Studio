@@ -7,6 +7,10 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Een blad waarvan de laatste `UC_max` niet te rekenen is (0/0, een onbekende naam), staat nu als niet getoetst. Eerder bleef een oudere, goedgekeurde UC staan.
+- Rekentaal: heet een variabele als een eenheid (`m = 5 kg`) en staat daarna `2 m` in het blad, dan meldt die regel dat m daar de variabele is. Omrekenen naar een eenheid (`to N/mm^2`) werkt nu ook als het blad een variabele `N` heeft.
+- API (MCP en REST): `calc_evaluate` weigert een keuze die niet in de lijst staat, net als `sheet_set_input`. Een naam met een komma mag zoals hij in de tekst staat (`v_b,0`).
+- Het menu Bestand toont bij *Over* de versie van het IFCX-schema waarmee de app opslaat, en bij *Openen* die van elk recent bestand.
 - Drijvende woning: ook de wanden van de betonnen bak worden berekend. Open FEM Studio rekent bodem en wanden als één geheel, met de waterdruk op de wanden. Het blad geeft per wand de benodigde wapening aan de waterkant en de binnenkant, en toetst de dwarskracht. De wanden kunnen eigen staven krijgen.
 - Drijvende woning: transport met een duwboot. Voor de lege bak en de bak met de woning erop volgt uit de vaarsnelheid en de stroming hoeveel kracht het water geeft en hoe hard de duwboot moet duwen. Het blad toetst de wanden en de bodem daarop, met de duwblokken op de achterwand, en laat zien of het water over de boeg komt. Met een tekening per situatie.
 - Sneller: een blad dat duizenden uitkomsten van Open FEM Studio een voor een opvraagt, rekent in minder tijd door.

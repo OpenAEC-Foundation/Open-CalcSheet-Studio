@@ -184,6 +184,20 @@ S_a = U*I to VA
   meld(schaduw.uit.I?.result === "3000 mm^2", "een variabele A gaat voor de ampère", schaduw.uit.I?.result);
 }
 
+// ─── Een variabele met de naam van een eenheid ───────────────────
+{
+  console.log("\nEen variabele met de naam van een eenheid");
+  const massa = reken("x_1 = 2 m\nm = 5 kg\nx_2 = 2 m\nq = 5 kN/m\nA_1 = 3 m^2\nM = 2*m\n");
+  meld(!massa.uit.x_1?.waarschuwing && !massa.uit.m?.waarschuwing, "vóór m = 5 kg is 2 m een lengte, zonder melding");
+  meld(["x_2", "q", "A_1"].every((n) => /\bm\b/.test(massa.uit[n]?.waarschuwing ?? "")), "na m = 5 kg: een melding bij 2 m, 5 kN/m en 3 m²", JSON.stringify(massa.uit.x_2));
+  meld(!massa.uit.M?.waarschuwing, "2*m met een maalteken is de variabele: geen melding");
+  const kracht = reken("N = 50 kN\nA_s = 2000 mm^2\nF = 10 kN\ns_4 = F/A_s to N/mm^2\ns_5 = N/A_s to N/mm^2\n");
+  meld(kracht.uit.s_4?.result === "5 N / mm^2", "omrekenen naar N/mm² met een variabele N", kracht.uit.s_4?.result);
+  meld(kracht.uit.s_5?.result === "25 N / mm^2", "links van to is N de variabele, rechts de eenheid", kracht.uit.s_5?.result);
+  const maten = reken("h = 200 mm\nb = 100 mm\nW = 2 h\nk = 2 b\n");
+  meld(maten.uit.W?.result === "400 mm" && !maten.uit.W?.waarschuwing && !maten.uit.k?.waarschuwing, "2 h en 2 b zijn de hoogte en de breedte: geen melding", maten.uit.W?.result);
+}
+
 // ─── Eigen eenheid uit een samengestelde eenheid ─────────────────
 {
   console.log("\nEigen eenheid: .mph = 1 mi/h");

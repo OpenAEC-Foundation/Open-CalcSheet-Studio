@@ -1,4 +1,5 @@
 import i18next from "i18next";
+import { SCHEMA_VERSIE, schemaVersieVan } from "@ifc-calc/core";
 import { groepNaam, moduleNaam } from "../components/calc/moduleNaam";
 import { useProjectStore, PROJECT_ID, RAPPORT_ID } from "../store/projectStore";
 import { usePrintStore } from "../store/printStore";
@@ -61,10 +62,10 @@ function bestandsnaam(pad: string): string {
  * en useRecentFiles dat doen: bovenaan, hooguit tien, en de lijsten in de app
  * horen het via het event.
  */
-async function onthoud(pad: string): Promise<void> {
+async function onthoud(pad: string, schema: string | null): Promise<void> {
   const huidig = await getSetting<{ path: string }[]>("recentFiles", []);
   const nieuw = [
-    { path: pad, name: bestandsnaam(pad), type: "report", timestamp: Date.now() },
+    { path: pad, name: bestandsnaam(pad), type: "report", timestamp: Date.now(), schema: schema ?? undefined },
     ...huidig.filter((f) => f.path !== pad),
   ].slice(0, 10);
   await setSetting("recentFiles", nieuw);
@@ -163,13 +164,13 @@ export const liveOmgeving: McpOmgeving = {
       const store = useProjectStore.getState();
       store.laadProject(leesProjectBestand(raw, bestandsnaam(pad)));
       store.markeerOpgeslagen(pad);
-      await onthoud(pad);
+      await onthoud(pad, schemaVersieVan(raw));
     },
     bewaarProject: async (pad) => {
       await bewaarOudeVersie(pad);
       await (await fs()).writeTextFile(pad, projectInhoud());
       useProjectStore.getState().markeerOpgeslagen(pad);
-      await onthoud(pad);
+      await onthoud(pad, SCHEMA_VERSIE);
     },
     recent: async () => {
       const lijst = await getSetting<{ path: string; name: string; timestamp: number }[]>("recentFiles", []);

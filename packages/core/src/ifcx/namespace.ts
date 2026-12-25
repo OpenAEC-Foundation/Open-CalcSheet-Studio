@@ -87,6 +87,18 @@ export const SCHEMA_VERSIE = '2026.52.1';
 const RELEASE_RE = /^https:\/\/github\.com\/OpenAEC-Foundation\/ifcx-schema\/releases\/download\/v(\d+)\.(\d+)\.(\d+)\/openaec\.ifcx$/;
 const OPENAEC_URI = `https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v${SCHEMA_VERSIE}/openaec.ifcx`;
 
+/**
+ * De versie van het gedeelde schema waarmee een IFCX-bestand is opgeslagen: uit de import, en
+ * anders uit `header.openaecSchema` (oudere bestanden); null als het bestand er geen noemt.
+ * Leest alleen wat vóór `data` staat: daar horen de kop en de imports.
+ */
+export function schemaVersieVan(raw: string): string | null {
+  const eind = raw.search(/"data"\s*:\s*\[/);
+  const kop = eind < 0 ? raw.slice(0, 100_000) : raw.slice(0, eind);
+  const m = /ifcx-schema\/releases\/download\/v(\d+\.\d+\.\d+)\/openaec\.ifcx/.exec(kop) ?? /"openaecSchema"\s*:\s*"v?(\d+\.\d+\.\d+)"/.exec(kop);
+  return m ? m[1] : null;
+}
+
 /** De eigen naamruimte, en hoe die in oudere bestanden heet. */
 export const EIGEN_NAAMRUIMTE = 'openaec::calcsheet::';
 const OUDE_NAAMRUIMTEN = ['ocss::', 'oscs::'];

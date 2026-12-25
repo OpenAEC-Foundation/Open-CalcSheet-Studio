@@ -232,6 +232,7 @@
   "about": {
     "appName": "Open CalcSheet Studio",
     "version": "Version",
+    "schema": "IFCX schema",
     "framework": "Framework",
     "license": "License",
     "description": "Structural calculation sheets with live output, parametric views and a structural report. Part of the OpenAEC family.",

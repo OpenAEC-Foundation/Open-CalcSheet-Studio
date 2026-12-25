@@ -132,7 +132,7 @@ export {
 } from './ifcx/document.js';
 export { metVreemdeGegevens, vreemdeGegevens, type IfcxVreemd } from './ifcx/vreemd.js';
 export { bouwProjectStep, type StepOpties } from './ifcx/step.js';
-export { ATTR as IFCX_ATTR, OCSS_SCHEMAS, ifcKlasse } from './ifcx/namespace.js';
+export { ATTR as IFCX_ATTR, OCSS_SCHEMAS, SCHEMA_VERSIE, ifcKlasse, schemaVersieVan } from './ifcx/namespace.js';
 export { afgeleideProjectId, ifcGuid, leesProjectId, nieuweProjectId, padVanElement, uuidUitIfcGuid, uuidVan } from './ifcx/identiteit.js';
 export type {
   BladFiguur,

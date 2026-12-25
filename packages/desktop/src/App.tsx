@@ -82,7 +82,7 @@ import { useMcpBrug } from "./mcp/useMcpBrug";
 import { useBestandActies } from "./hooks/useBestandActies";
 import { GeenProjectFout, leesProjectBestand } from "./store/projectBestand";
 import { isDocsPad, openUitDocs, startbestand } from "./tauri/fileOps";
-import type { AngleMode } from "@ifc-calc/core";
+import { schemaVersieVan, type AngleMode } from "@ifc-calc/core";
 import { zetHoekmodus, useBladResultaat } from "./rekenen/doorrekening";
 import { werkToetsingenBij } from "./rekenen/femToetsing";
 import { UNITS_DEFAULTS, type UnitsSettings } from "./components/settings/SettingsDialog";
@@ -519,7 +519,7 @@ export default function App() {
       const name = path.split(/[/\\]/).pop()?.replace(/\.[^.]+$/, "") ?? path;
       laadProject(leesProjectBestand(raw, name));
       markeerOpgeslagen(path);
-      await addRecentFile(path);
+      await addRecentFile({ path, name, type: "report", timestamp: Date.now(), schema: schemaVersieVan(raw) ?? undefined });
     } catch (err) {
       const fout = err instanceof GeenProjectFout ? i18next.t("werkruimte:bestandDialoog.geenProject") : (err as Error).message;
       alert(i18next.t("werkruimte:bestand.openenMislukt", { fout }));

@@ -232,6 +232,7 @@
   "about": {
     "appName": "Open CalcSheet Studio",
     "version": "Versija",
+    "schema": "IFCX schema",
     "framework": "Karkasas",
     "license": "Licencija",
     "description": "Konstrukcijų skaičiavimo lapai su tiesiogine išvestimi, parametriniais vaizdais ir konstrukcijų ataskaita. OpenAEC šeimos dalis.",

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
+import { SCHEMA_VERSIE } from "@ifc-calc/core";
 import { LANGUAGES, STANDAARD_TAAL, changeLanguage } from "../../i18n/config";
 import { getSetting, setSetting } from "../../store";
 import { openBuiten } from "../../werkplek/werkplek";
@@ -662,6 +663,7 @@ function AboutTabContent() {
       <h3>{t("about.appName")}</h3>
       <div style={{ fontSize: "var(--oa-size-body)", lineHeight: 1.8 }}>
         <p><strong>{t("about.version")}:</strong> {versie}</p>
+        <p><strong>{t("about.schema")}:</strong> {SCHEMA_VERSIE}</p>
         <p title={fem?.reden ?? fem?.pad ?? undefined}><strong>{t("about.femStudio")}:</strong> {femTekst}</p>
         {fem?.beschikbaar && (
           <p>

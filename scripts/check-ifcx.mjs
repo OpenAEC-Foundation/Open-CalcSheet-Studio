@@ -53,6 +53,7 @@ import {
   parse,
   platteKnopen,
   uuidUitIfcGuid,
+  SCHEMA_VERSIE, schemaVersieVan,
 } from "../packages/core/dist/index.js";
 import {
   bouwProjectBestand,
@@ -924,6 +925,15 @@ console.log("De identiteit in de app:");
   store.getState().laadProject({ projectNaam: "Uit oude opslag", gegevens: { project_nummer: "9" }, exemplaren: [] });
   meld(id() === afgeleideProjectId("Uit oude opslag", "9"), "een stand zonder id: de id uit nummer en naam");
   store.getState().nieuwProject();
+}
+
+// De schemaversie in de kop van het bestand (Bestand, Openen en Over).
+{
+  const uri = (v) => `https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v${v}/openaec.ifcx`;
+  meld(schemaVersieVan(tekst1) === SCHEMA_VERSIE, "een opgeslagen project noemt de schemaversie van de app");
+  meld(schemaVersieVan(`{"header":{"openaecSchema":"2026.51.0"},"imports":[{"uri":"${uri("2026.52.0")}"}],"data":[]}`) === "2026.52.0", "de import gaat voor de header");
+  meld(schemaVersieVan('{"header":{"openaecSchema":"2026.51.0"},"imports":[],"data":[]}') === "2026.51.0", "een ouder bestand: de versie uit de header");
+  meld(schemaVersieVan(`{"header":{},"imports":[],"data":[{"tekst":"${uri("2026.52.0")}"}]}`) === null, "een adres in de gegevens telt niet");
 }
 
 console.log(`\n${aantal - fouten} van de ${aantal} controles in orde.`);

@@ -663,6 +663,7 @@ function renderAssignment(node: {
   getoond?: string;
   inStelsel?: InStelsel;
   weergave?: 'val' | 'noc' | 'nosub' | 'novar';
+  waarschuwing?: string;
 }): string {
   // Error case
   if (node.result.startsWith('Error:')) {
@@ -726,7 +727,8 @@ function renderAssignment(node: {
     fullLatex = `${nameTex} = ${exprTex} = ${subTex()} = ${uitkomst}`;
   }
 
-  return `<div class="calc-line">${renderLatex(fullLatex, true)}</div>`;
+  const melding = node.waarschuwing ? `\n<p class="calc-text calc-include-melding">${escapeHtml(node.waarschuwing)}</p>` : '';
+  return `<div class="calc-line">${renderLatex(fullLatex, true)}</div>${melding}`;
 }
 
 /** Split a result string like "150000 mm^2" into number and unit */

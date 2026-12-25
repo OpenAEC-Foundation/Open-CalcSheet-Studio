@@ -7,6 +7,8 @@ export interface RecentFile {
   type: "report" | "ifc" | "project" | "unknown";
   timestamp: number;
   tenant?: string;
+  /** De versie van het gedeelde IFCX-schema in het bestand, bij het laatste openen of opslaan. */
+  schema?: string;
 }
 
 const STORE_KEY = "recentFiles";

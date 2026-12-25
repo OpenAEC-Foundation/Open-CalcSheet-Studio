@@ -672,6 +672,8 @@ export interface EvaluatedAssignment {
    * dit veld: formule, invulling en uitkomst (`#equ` met `#varsub`).
    */
   weergave?: 'val' | 'noc' | 'nosub' | 'novar';
+  /** Een variabele verbergt een eenheid in deze regel (`m = 5 kg`, daarna `2 m`): de melding. */
+  waarschuwing?: string;
   hidden?: boolean;
   /** Alleen op het scherm, niet op papier (`#pre`). */
   scherm?: boolean;

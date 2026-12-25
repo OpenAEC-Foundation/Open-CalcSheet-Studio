@@ -23,7 +23,7 @@ import {
   LEEG_BLAD, LEEG_BLAD_NAAM, LEEG_BLAD_TEKST, LEZEN, NIEUW, WEG, WIJZIGEN,
   alsTekst, bekendeUitkomst, bladSoort, bladUit, fout, geenBlad, geenPdfBlad, idOptioneel, idVerplicht, invoerJson,
   kiesKeuze, korteNaam, objectSchema, ok, pdfUit, rekenBlad, resultaatJson, ruimUitkomstenOp, tekstOfGetal,
-  veldenVan, vergeetBlad, zoekBlad,
+  veldenVan, veldMetNaam, vergeetBlad, waardenVoorTekst, zoekBlad,
 } from "./hulp.ts";
 
 /** `sheetId` mag ook, voor de beeldtools: dan is dat de id. */
@@ -356,13 +356,12 @@ export const BLADTOOLS: McpToolDef[] = [
       if (gevraagd.length === 0) return fout("VALIDATION", "Pass name and value, or values.");
 
       const { velden } = veldenVan(blad.source);
-      const perNaam = new Map(velden.map((v) => [v.naam, v]));
       // Eerst alles controleren, dan pas schrijven: geen half uitgevoerde reeks.
       const zetten: [string, string][] = [];
       for (const [naam, ruw] of gevraagd) {
         const tekst = alsTekst(ruw);
         if (tekst === null) return fout("VALIDATION", `Value of ${naam} must be a string or a number.`);
-        const veld = perNaam.get(naam);
+        const veld = veldMetNaam(velden, naam);
         if (!veld) {
           // Een beeld bewaart soms eigen instellingen in de invoer van het blad; die mogen ook.
           if (blad.waarden[naam] !== undefined) {
@@ -378,9 +377,9 @@ export const BLADTOOLS: McpToolDef[] = [
               options: veld.keuzes.map((k) => ({ value: k.value, text: k.text })),
             });
           }
-          zetten.push([naam, gekozen]);
+          zetten.push([veld.naam, gekozen]);
         } else {
-          zetten.push([naam, tekst]);
+          zetten.push([veld.naam, tekst]);
         }
       }
       for (const [naam, waarde] of zetten) ctx.omgeving.acties.zetWaarde(blad.id, naam, waarde);
@@ -728,13 +727,9 @@ export const BLADTOOLS: McpToolDef[] = [
     rest: [{ method: "POST", path: "/evaluate" }],
     handler: (args, ctx) => {
       const source = String(args.source);
-      const waarden: Record<string, string> = {};
-      if (args.values && typeof args.values === "object") {
-        for (const [k, w] of Object.entries(args.values as Record<string, unknown>)) {
-          const t = alsTekst(w);
-          if (t !== null) waarden[k] = t;
-        }
-      }
+      const invoer = waardenVoorTekst(source, args.values);
+      if ("fout" in invoer) return invoer.fout;
+      const { waarden } = invoer;
       const metProject = args.useProjectData !== false;
       const scope = metProject ? projectScope(ctx.omgeving.stand().gegevens) : {};
       let d: Doorrekening;
