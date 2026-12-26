@@ -11,7 +11,11 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 - Een IFCX-bestand van een ander programma opent nu als leeg project in plaats van een foutmelding. Opslaan zet de berekeningen erbij, in hetzelfde bestand.
 - Bij elke keer opslaan gaat de vorige versie van het bestand naar de reservekopieën van OpenAEC (in de instellingenmap van de gebruiker).
 
-## v2026.52.0 — 2026-12-26
+## v2026.52.1 — 2026-12-26
+
+- De AppImage opent weer op computers met een nieuwe Linux. Daar bleef het venster leeg.
+
+## v2026.52.0 — 2026-12-21
 
 - Een rekenblad insluiten met één regel HTML: het component `<ocs-blad voorbeeld="drijvende-woning" taal="nl">`, na het script `ocs-blad.js` van de webversie. Bij elke release staat nu ook de webversie als zip (`*_web.zip`), om zelf te hosten op bijvoorbeeld de site van een academy: uitpakken in een map, en het component wijst vanzelf naar die kopie. Zie docs/insluiten.md
 
