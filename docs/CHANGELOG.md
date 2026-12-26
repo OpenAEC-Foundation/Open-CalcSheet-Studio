@@ -7,6 +7,8 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+## v2026.52.1 — 2026-12-26
+
 - De AppImage opent weer op computers met een nieuwe Linux. Daar bleef het venster leeg.
 
 ## v2026.52.0 — 2026-12-21
