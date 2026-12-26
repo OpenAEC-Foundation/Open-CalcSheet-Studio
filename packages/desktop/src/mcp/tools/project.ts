@@ -126,7 +126,7 @@ async function leesBeelden(pad: string, waarde: unknown, ctx: McpContext): Promi
 const EXTENSIE = ".ifccalculation";
 
 function metExtensie(pad: string): string {
-  return /\.ifccalculation$/i.test(pad) ? pad : `${pad}${EXTENSIE}`;
+  return /\.(ifccalculation|ifcx)$/i.test(pad) ? pad : `${pad}${EXTENSIE}`;
 }
 
 function zonderBureaublad(ctx: McpContext): ReturnType<typeof fout> | null {
@@ -269,7 +269,7 @@ export const PROJECTTOOLS: McpToolDef[] = [
       const geen = zonderBureaublad(ctx);
       if (geen) return geen;
       const eigen = ctx.omgeving.stand().bestandspad;
-      const pad = typeof args.path === "string" ? metExtensie(args.path) : eigen && /\.ifccalculation$/i.test(eigen) ? eigen : null;
+      const pad = typeof args.path === "string" ? metExtensie(args.path) : eigen && /\.(ifccalculation|ifcx)$/i.test(eigen) ? eigen : null;
       if (!pad) {
         return fout("VALIDATION", eigen
           ? `The project was opened from ${eigen}, an older format that is not overwritten silently. Pass a path (project_save_as).`

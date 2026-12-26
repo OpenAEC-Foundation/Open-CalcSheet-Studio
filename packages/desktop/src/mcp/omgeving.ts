@@ -27,7 +27,7 @@ import { useEigenTemplates } from "../requirements/templates/eigenTemplates";
 import { inEenStap } from "../requirements/templates/inApp";
 import { appKoppeling, type SplitModus } from "./appKoppeling";
 import { kanRapportPdfSchrijven } from "../tauri/rapportPdf";
-import { bewaarIfcx, onthoudGeopend, vergeetGeopend } from "../tauri/geopendBestand";
+import { bewaarIfcx, onthoudGeopend, OpslaanGeweigerd, vergeetGeopend } from "../tauri/geopendBestand";
 import { huidigeAppVersie } from "../store/moduleVersie";
 import { McpFout, type McpBibliotheekModule, type McpInstellingen, type McpOmgeving, type McpWeergave } from "./contracts";
 
@@ -175,7 +175,13 @@ export const liveOmgeving: McpOmgeving = {
     bewaarProject: async (pad) => {
       await bewaarOudeVersie(pad);
       // Het eigen bestand: samenvoegen met wat er nu staat. Een ander pad is uitdrukkelijk gekozen.
-      await bewaarIfcx(pad, projectInhoud(), pad === useProjectStore.getState().bestandspad);
+      try {
+        await bewaarIfcx(pad, projectInhoud(), pad === useProjectStore.getState().bestandspad);
+      } catch (e) {
+        // Een ander wijzigde dezelfde plek, of het bestand is niet te lezen: niets geschreven.
+        if (e instanceof OpslaanGeweigerd) throw new McpFout("CONFLICT", e.message);
+        throw e;
+      }
       useProjectStore.getState().markeerOpgeslagen(pad);
       await onthoud(pad, SCHEMA_VERSIE);
     },
