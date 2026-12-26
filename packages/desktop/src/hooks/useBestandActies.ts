@@ -1,3 +1,4 @@
+import { onthoudGeopend, vergeetGeopend } from "../tauri/geopendBestand";
 import { SCHEMA_VERSIE, schemaVersieVan } from "@ifc-calc/core";
 import { useCallback } from "react";
 import { useProjectStore } from "../store/projectStore";
@@ -60,6 +61,7 @@ export function useBestandActies() {
       if (!ok) return;
     }
     useProjectStore.getState().nieuwProject();
+    vergeetGeopend();
   }, []);
 
   const openen = useCallback(async () => {
@@ -69,6 +71,7 @@ export function useBestandActies() {
       const store = useProjectStore.getState();
       store.laadProject(leesProjectBestand(file.raw, file.name));
       store.markeerOpgeslagen(file.path);
+      onthoudGeopend(file.path, file.raw, projectInhoud);
       await onthoud(file.path, schemaVersieVan(file.raw));
     } catch (err) {
       console.error("Open file failed:", err);

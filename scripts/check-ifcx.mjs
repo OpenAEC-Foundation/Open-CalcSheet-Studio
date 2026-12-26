@@ -543,13 +543,8 @@ console.log("Oude bestanden blijven openen:");
   meld(verschillen(zonderTijd(t1), zonderTijd(t2)).length === 0, "en blijft daarna gelijk");
   meld(verschillen(leesProjectIfcx(JSON.parse(t1)).rapport, g.rapport).length === 0, "het rapport uit de kern is hetzelfde");
 
-  let melding = "";
-  try {
-    leesProjectBestand(JSON.stringify({ header: { id: "a", ifcxVersion: "ifcx_alpha", dataVersion: "1", author: "a", timestamp: "t" }, imports: [], schemas: {}, data: [{ path: "x" }] }), "vreemd");
-  } catch (e) {
-    melding = e.message;
-  }
-  meld(/does not contain a project/.test(melding), "IFCX van een ander programma geeft een melding en wordt geen rekentekst", melding);
+  const vanAnder = leesProjectBestand(JSON.stringify({ header: { id: "a", ifcxVersion: "ifcx_alpha", dataVersion: "1", author: "a", timestamp: "t" }, imports: [], schemas: {}, data: [{ path: "x", attributes: { "ander::naam": "Wand" } }] }), "vreemd");
+  meld(vanAnder.exemplaren.length === 0 && vanAnder.projectNaam === "vreemd" && vanAnder.vreemd?.knopen.length === 1, "IFCX van een ander programma opent als leeg project, met wat erin stond apart", JSON.stringify([vanAnder.exemplaren.length, vanAnder.vreemd?.knopen.length]));
 }
 
 console.log("De kopie van een oud bestand:");

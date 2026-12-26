@@ -306,15 +306,15 @@ function sanitizeFileName(name: string): string {
 /**
  * Kan "Opslaan" zonder dialoog over dit bestand heen schrijven? Alleen in de
  * app (de browser kent geen pad) en alleen over een bestand in het eigen
- * formaat: een geopend `.cpd` of een oud `.ifc-calculation` overschrijf je
+ * formaat (`.ifccalculation`, of `.ifcx`: dezelfde inhoud): een geopend `.cpd` of een oud `.ifc-calculation` overschrijf je
  * niet ongemerkt, daarvoor komt eerst de dialoog.
  */
 export function kanDirectOpslaan(path: string | null): path is string {
   if (path && isDocsPad(path)) {
     const docs = docsBestanden.get(path);
-    return !!docs && !docs.readOnly && /\.ifccalculation$/i.test(docs.name);
+    return !!docs && !docs.readOnly && /\.(ifccalculation|ifcx)$/i.test(docs.name);
   }
-  return !!path && /\.ifccalculation$/i.test(path) &&
+  return !!path && /\.(ifccalculation|ifcx)$/i.test(path) &&
     (isTauri() || (browserHandle !== null && browserBestandsnaam === path));
 }
 
@@ -333,9 +333,10 @@ export async function schrijfCalculationFile(path: string, payload: string): Pro
     await writable.close();
     return path;
   }
-  const { writeTextFile } = await import("@tauri-apps/plugin-fs");
   await bewaarOudeVersie(path);
-  await writeTextFile(path, payload);
+  // Pas hier geladen: alleen de desktop-app voegt samen (tauri/geopendBestand.ts).
+  const { bewaarIfcx } = await import("./geopendBestand.ts");
+  await bewaarIfcx(path, payload, true);
   alNieuw.add(path);
   return path;
 }
@@ -364,7 +365,6 @@ export async function saveCalculationFile(
 
   if (isTauri()) {
     const { save } = await import("@tauri-apps/plugin-dialog");
-    const { writeTextFile } = await import("@tauri-apps/plugin-fs");
     const scheiding = huidigPad?.match(/[\\/]/)?.[0];
     const map = huidigPad && scheiding ? huidigPad.slice(0, huidigPad.lastIndexOf(scheiding)) : null;
     const path = await save({
@@ -372,12 +372,15 @@ export async function saveCalculationFile(
       defaultPath: map ? `${map}${scheiding}${defaultFile}` : defaultFile,
       filters: [
         { name: "OpenAEC Calculation (IFCX)", extensions: ["ifccalculation"] },
+        { name: "IFCX", extensions: ["ifcx"] },
         { name: i18next.t("werkruimte:bestandDialoog.alleBestanden"), extensions: ["*"] },
       ],
     });
     if (!path) return null;
     await bewaarOudeVersie(path);
-    await writeTextFile(path, payload);
+    // De gebruiker koos dit pad zelf: wat er stond mag weg, wat in het geopende bestand stond gaat mee.
+    const { bewaarIfcx } = await import("./geopendBestand.ts");
+    await bewaarIfcx(path, payload, false);
     alNieuw.add(path);
     return path;
   }

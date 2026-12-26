@@ -79,7 +79,8 @@ import { useCodeVerzoek } from "./store/codeVerzoek";
 import { useRecentFiles } from "./hooks/useRecentFiles";
 import { useSneltoetsen } from "./hooks/useSneltoetsen";
 import { useMcpBrug } from "./mcp/useMcpBrug";
-import { useBestandActies } from "./hooks/useBestandActies";
+import { projectInhoud, useBestandActies } from "./hooks/useBestandActies";
+import { onthoudGeopend } from "./tauri/geopendBestand";
 import { GeenProjectFout, leesProjectBestand } from "./store/projectBestand";
 import { isDocsPad, openUitDocs, startbestand } from "./tauri/fileOps";
 import { schemaVersieVan, type AngleMode } from "@ifc-calc/core";
@@ -519,6 +520,7 @@ export default function App() {
       const name = path.split(/[/\\]/).pop()?.replace(/\.[^.]+$/, "") ?? path;
       laadProject(leesProjectBestand(raw, name));
       markeerOpgeslagen(path);
+      onthoudGeopend(path, raw, projectInhoud);
       await addRecentFile({ path, name, type: "report", timestamp: Date.now(), schema: schemaVersieVan(raw) ?? undefined });
     } catch (err) {
       const fout = err instanceof GeenProjectFout ? i18next.t("werkruimte:bestandDialoog.geenProject") : (err as Error).message;
