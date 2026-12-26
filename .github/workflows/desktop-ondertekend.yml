@@ -286,6 +286,11 @@ jobs:
     name: Desktop (linux)
     runs-on: ubuntu-22.04
     timeout-minutes: 60
+    env:
+      # De schermbibliotheken komen van de computer zelf. Een oudere versie in de
+      # AppImage botst met een nieuwere Mesa, en dan blijft het venster leeg
+      # (EGL_BAD_PARAMETER). linux-controleren.sh kijkt dit na.
+      LINUXDEPLOY_EXCLUDED_LIBRARIES: 'libwayland-client.so*;libwayland-cursor.so*;libwayland-egl.so*;libwayland-server.so*;libxkbcommon.so*;libxcb-randr.so*;libxcb-render.so*;libxcb-shm.so*;libXau.so*;libXdmcp.so*'
     outputs:
       fem-studio: ${{ steps.fem.outputs.status }}
       fem-studio-versie: ${{ steps.fem.outputs.versie }}
