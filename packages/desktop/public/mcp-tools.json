@@ -3518,7 +3518,7 @@
   },
   {
     "name": "calcsheet_library_list",
-    "description": "The online module library (the public module repository of the OpenAEC Foundation): every module with id, version, name, category, status and norms, and whether it is installed (and an update is available). refresh=true fetches the catalog again. Needs internet.",
+    "description": "The online module library (the public module repository of the OpenAEC Foundation): every module with id, version, name, category, status and norms, whether it is installed (and an update is available), and whether it works in this app (compatible; minimaleAppVersie is the oldest app version it needs). refresh=true fetches the catalog again. Needs internet.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -3532,7 +3532,7 @@
   },
   {
     "name": "calcsheet_library_install",
-    "description": "Install (or update) a module from the online module library by id (see library_list). It then appears in modules_list and can be added with sheet_add; existing sheets keep their own copy of the text. Needs internet.",
+    "description": "Install (or update) a module from the online module library by id (see library_list). It then appears in modules_list and can be added with sheet_add; existing sheets keep their own copy of the text. A module that needs a newer app is refused (CONFLICT, reason APP_TOO_OLD) and the installed version stays. Needs internet.",
     "inputSchema": {
       "type": "object",
       "properties": {
