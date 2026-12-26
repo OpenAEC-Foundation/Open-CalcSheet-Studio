@@ -27,6 +27,7 @@ import { useEigenTemplates } from "../requirements/templates/eigenTemplates";
 import { inEenStap } from "../requirements/templates/inApp";
 import { appKoppeling, type SplitModus } from "./appKoppeling";
 import { kanRapportPdfSchrijven } from "../tauri/rapportPdf";
+import { huidigeAppVersie } from "../store/moduleVersie";
 import { McpFout, type McpBibliotheekModule, type McpInstellingen, type McpOmgeving, type McpWeergave } from "./contracts";
 
 /**
@@ -236,6 +237,7 @@ export const liveOmgeving: McpOmgeving = {
     },
     geinstalleerd: () =>
       Object.fromEntries(Object.entries(useModuleBibliotheek.getState().geinstalleerd).map(([id, m]) => [id, alsModule(m)])),
+    appVersie: huidigeAppVersie,
     installeer: async (id) => {
       const m = useModuleBibliotheek.getState().catalogus?.find((x) => x.id === id);
       if (!m) return `module "${id}" is not in the catalog`;

@@ -33,7 +33,7 @@ const werkruimte = (taal) => JSON.parse(readFileSync(new URL(`../../packages/des
 /** Een klein, echt PDF-bestand (base64). */
 export const PROEF_PDF = Buffer.from("%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n").toString("base64");
 
-export function maakApp({ sjablonen = { ligger: laadTemplate("ligger.ts") }, bureaublad = true } = {}) {
+export function maakApp({ sjablonen = { ligger: laadTemplate("ligger.ts") }, bureaublad = true, appVersie = "" } = {}) {
   const leeg = () => ({
     projectNaam: "Proefproject",
     bestandspad: null,
@@ -76,6 +76,7 @@ export function maakApp({ sjablonen = { ligger: laadTemplate("ligger.ts") }, bur
   };
   const catalogus = [
     { id: "kolom", versie: "2026.40.1", naam: { nl: "Kolom", en: "Column" }, omschrijving: { nl: "", en: "" }, categorie: "Staal", status: "concept", gepubliceerd: false, normen: ["NEN-EN 1993-1-1"] },
+    { id: "toekomst", versie: "2099.1.0", naam: { nl: "Toekomst", en: "Future" }, omschrijving: { nl: "", en: "" }, categorie: "Staal", status: "concept", gepubliceerd: false, normen: [], minimaleAppVersie: "2099.1.0" },
   ];
   const geinstalleerd = {};
   let instellingen = {
@@ -242,6 +243,7 @@ export function maakApp({ sjablonen = { ligger: laadTemplate("ligger.ts") }, bur
     bibliotheek: {
       catalogus: async () => ({ modules: catalogus.map((m) => ({ ...m })), fout: null }),
       geinstalleerd: () => ({ ...geinstalleerd }),
+      appVersie: () => appVersie,
       installeer: async (id) => {
         const m = catalogus.find((x) => x.id === id);
         if (!m) return "not in the catalog";

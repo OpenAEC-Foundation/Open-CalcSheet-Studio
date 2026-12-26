@@ -241,6 +241,8 @@ export interface McpOmgeving {
   bibliotheek: {
     catalogus(vernieuw: boolean): Promise<{ modules: McpBibliotheekModule[]; fout: string | null }>;
     geinstalleerd(): Record<string, McpBibliotheekModule>;
+    /** De versie van de app, voor `minimaleAppVersie`; leeg als die onbekend is. */
+    appVersie(): string;
     /** Installeert een module uit de catalogus; geeft een foutmelding of null. */
     installeer(id: string): Promise<string | null>;
     verwijder(id: string): void;

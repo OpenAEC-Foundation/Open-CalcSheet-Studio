@@ -323,6 +323,7 @@ export function maakGeheugenProject(opties: GeheugenOpties): GeheugenProject {
       bibliotheek: {
         catalogus: async () => ({ modules: [], fout: "The calculation service has no online module library." }),
         geinstalleerd: () => ({}),
+        appVersie: () => "",
         installeer: async () => "The calculation service has no online module library.",
         verwijder: () => {},
       },

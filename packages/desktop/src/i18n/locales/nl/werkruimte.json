@@ -204,6 +204,7 @@
       "geinstalleerd": "Geïnstalleerd · v{{versie}}",
       "verwijderen": "Verwijderen",
       "bijdragen": "Een module bijdragen…",
+      "teOud": "Vraagt Open CalcSheet Studio {{vereist}} of nieuwer; dit is {{huidig}}. Werk eerst de app bij.",
       "uitBibliotheek": "Uit de online modulebibliotheek"
     },
     "leeg": {

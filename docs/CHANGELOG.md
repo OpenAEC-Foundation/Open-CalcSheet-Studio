@@ -7,6 +7,7 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Modulebibliotheek: een module die een nieuwere versie van de app vraagt, wordt niet geïnstalleerd of bijgewerkt. De kiezer zegt welke versie nodig is, en de module die je al had blijft werken. De API weigert hem op dezelfde manier, en `library_list` noemt per module of hij past (`compatible`).
 - Een blad waarvan de laatste `UC_max` niet te rekenen is (0/0, een onbekende naam), staat nu als niet getoetst. Eerder bleef een oudere, goedgekeurde UC staan.
 - Rekentaal: heet een variabele als een eenheid (`m = 5 kg`) en staat daarna `2 m` in het blad, dan meldt die regel dat m daar de variabele is. Omrekenen naar een eenheid (`to N/mm^2`) werkt nu ook als het blad een variabele `N` heeft.
 - API (MCP en REST): `calc_evaluate` weigert een keuze die niet in de lijst staat, net als `sheet_set_input`. Een naam met een komma mag zoals hij in de tekst staat (`v_b,0`).

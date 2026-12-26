@@ -1,3 +1,4 @@
+import { pastBijApp } from "../../store/moduleVersie";
 import { useEffect, useMemo, useState } from "react";
 import { useWizard } from "../../modules/wizardStand";
 import { useTranslation } from "react-i18next";
@@ -23,6 +24,7 @@ import { voegLeegMarimoToe } from "./marimoBlad";
 import {
   useModuleBibliotheek,
   vergelijkVersie,
+  teOudTekst,
   bibliotheekBeeld,
   BIBLIOTHEEK_REPO,
   type CatalogusModule,
@@ -753,6 +755,7 @@ function OnlineBibliotheek({ zoek }: { zoek: string }) {
       {lijst.map((m) => {
         const eigen = geinstalleerd[m.id];
         const nieuwer = !!eigen && vergelijkVersie(eigen.versie, m.versie) < 0;
+        const past = pastBijApp(m.minimaleAppVersie);
         return (
           <div key={m.id} className="mk-online-rij">
             <ModuleAfbeelding templateId={m.id} beeldUrl={eigen?.beeldData ?? bibliotheekBeeld(m)} />
@@ -770,14 +773,15 @@ function OnlineBibliotheek({ zoek }: { zoek: string }) {
               <NormLabels normen={m.normen ?? []} actief={null} />
             </div>
             <div className="mk-online-acties">
-              {(!eigen || nieuwer) && (
+              {(!eigen || nieuwer) && !past && <span className="mk-online-fout">{teOudTekst(m)}</span>}
+              {(!eigen || nieuwer) && past && (
                 <button className="oa-button settings-btn oa-button--primary settings-btn-primary" disabled={bezig === m.id} onClick={() => void installeer(m)}>
                   {bezig === m.id
                     ? tw("kiezer.online.bezig")
                     : eigen ? tw("kiezer.online.bijwerken", { versie: m.versie }) : tw("kiezer.online.installeren")}
                 </button>
               )}
-              {eigen && !nieuwer && <span className="mk-online-klaar">{tw("kiezer.online.geinstalleerd", { versie: eigen.versie })}</span>}
+              {eigen && (!nieuwer || !past) && <span className="mk-online-klaar">{tw("kiezer.online.geinstalleerd", { versie: eigen.versie })}</span>}
               {eigen && (
                 <button className="oa-button settings-btn settings-btn-secondary" onClick={() => verwijder(m.id)}>
                   {tw("kiezer.online.verwijderen")}

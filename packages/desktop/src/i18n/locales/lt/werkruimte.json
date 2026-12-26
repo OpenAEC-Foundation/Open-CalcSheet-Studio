@@ -206,6 +206,7 @@
       "geinstalleerd": "Įdiegta · v{{versie}}",
       "verwijderen": "Pašalinti",
       "bijdragen": "Pasiūlyti modulį…",
+      "teOud": "Reikia Open CalcSheet Studio {{vereist}} arba naujesnės; ši versija yra {{huidig}}. Pirmiausia atnaujinkite programą.",
       "uitBibliotheek": "Iš internetinės modulių bibliotekos"
     },
     "leeg": {

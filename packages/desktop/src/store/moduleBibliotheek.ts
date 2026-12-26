@@ -8,6 +8,9 @@ import { componentFout, type Component } from "./bladBoom";
 import { modulesPerTemplate, normLabels, type ModuleStatus } from "../components/calc/projectTree";
 import i18next from "i18next";
 import { IN_WERKPLEK, nietInWerkplek } from "../werkplek/werkplek";
+import { huidigeAppVersie, pastBijApp, teOudMelding, vergelijkVersie } from "./moduleVersie";
+
+export { vergelijkVersie };
 
 /**
  * De online modulebibliotheek: rekenmodules uit de openbare repository
@@ -62,16 +65,11 @@ export interface GeinstalleerdeModule extends CatalogusModule {
 /** Het beeld van een module in de online bibliotheek, voor hij is geïnstalleerd. */
 export const bibliotheekBeeld = (m: CatalogusModule) => (IN_WERKPLEK ? "" : `${RAW}/${m.map}/${m.beeld}`);
 
-/** Versies als jaar.week.nummer vergelijken: negatief als a ouder is dan b. */
-export function vergelijkVersie(a: string, b: string): number {
-  const pa = a.split(".").map(Number);
-  const pb = b.split(".").map(Number);
-  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
-    if (d !== 0) return d;
-  }
-  return 0;
-}
+/** De melding in de taal van de app als een module een nieuwere app vraagt. */
+export const teOudTekst = (m: { minimaleAppVersie: string }) => {
+  const tekst = i18next.t("werkruimte:kiezer.online.teOud", { vereist: m.minimaleAppVersie, huidig: huidigeAppVersie(), defaultValue: "" });
+  return tekst || teOudMelding(m.minimaleAppVersie);
+};
 
 /** De ingebouwde rekenteksten, om bij verwijderen naar terug te kunnen. */
 const ingebouwd: Record<string, string> = { ...templates };
@@ -123,6 +121,11 @@ async function alsDataUrl(url: string): Promise<string | null> {
 
 interface ModuleBibliotheek {
   geinstalleerd: Record<string, GeinstalleerdeModule>;
+  /**
+   * Bewaarde modules die een nieuwere app vragen dan deze. Ze staan niet in de catalogus van de
+   * app en vervangen geen ingebouwde module; ze blijven bewaard tot de app is bijgewerkt.
+   */
+  teNieuw: Record<string, GeinstalleerdeModule>;
   catalogus: CatalogusModule[] | null;
   laden: boolean;
   fout: string | null;
@@ -137,6 +140,7 @@ interface ModuleBibliotheek {
 
 export const useModuleBibliotheek = create<ModuleBibliotheek>((set, get) => ({
   geinstalleerd: {},
+  teNieuw: {},
   catalogus: null,
   laden: false,
   fout: null,
@@ -164,6 +168,11 @@ export const useModuleBibliotheek = create<ModuleBibliotheek>((set, get) => ({
       set({ fout: nietInWerkplek(i18next.t("werkruimte:werkplek.onlineBibliotheek")) });
       return;
     }
+    // Vóór alles: een module voor een nieuwere app raakt niets aan, ook de oude versie niet.
+    if (!pastBijApp(m.minimaleAppVersie)) {
+      set({ fout: teOudTekst(m) });
+      return;
+    }
     set({ bezig: m.id, fout: null });
     try {
       const antwoord = await fetch(`${RAW}/${m.map}/${m.blad}`, { cache: "no-store" });
@@ -174,7 +183,7 @@ export const useModuleBibliotheek = create<ModuleBibliotheek>((set, get) => ({
       registreer(module);
       const geinstalleerd = { ...get().geinstalleerd, [m.id]: module };
       set({ geinstalleerd, bezig: null });
-      void setSetting(INSTELLING, geinstalleerd);
+      bewaar();
     } catch (err) {
       set({ bezig: null, fout: (err as Error).message });
     }
@@ -187,6 +196,7 @@ export const useModuleBibliotheek = create<ModuleBibliotheek>((set, get) => ({
     if (!m || typeof m.id !== "string" || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(m.id) || !tweetalig(m.naam)) return { fout: "id, naam" };
     // Een ingebouwde module vervang je niet met een bestand.
     if (ingebouwd[m.id] !== undefined) return { fout: m.id };
+    if (typeof m.minimaleAppVersie === "string" && !pastBijApp(m.minimaleAppVersie)) return { fout: teOudTekst({ minimaleAppVersie: m.minimaleAppVersie }) };
     const fout = m.component ? componentFout(m.component) : typeof m.bron === "string" && m.bron.trim() ? null : "bron";
     const rapportFout = m.rapport ? moduleRapportFout(m.rapport) : null;
     if (fout || rapportFout) return { fout: (fout || rapportFout)! };
@@ -208,7 +218,7 @@ export const useModuleBibliotheek = create<ModuleBibliotheek>((set, get) => ({
     registreer(module);
     const geinstalleerd = { ...get().geinstalleerd, [module.id]: module };
     set({ geinstalleerd });
-    void setSetting(INSTELLING, geinstalleerd);
+    bewaar();
     return { id: module.id };
   },
 
@@ -217,15 +227,28 @@ export const useModuleBibliotheek = create<ModuleBibliotheek>((set, get) => ({
     const geinstalleerd = { ...get().geinstalleerd };
     delete geinstalleerd[id];
     set({ geinstalleerd });
-    void setSetting(INSTELLING, geinstalleerd);
+    bewaar();
   },
 }));
 
-// Bij het opstarten: de geïnstalleerde modules terug in de catalogus.
-void getSetting<Record<string, GeinstalleerdeModule>>(INSTELLING, {}).then((opgeslagen) => {
-  const geldig = Object.fromEntries(
-    Object.entries(opgeslagen ?? {}).filter(([, m]) => m && typeof m.bron === "string" && typeof m.id === "string" && (!m.component || !componentFout(m.component)) && (!m.rapport || !moduleRapportFout(m.rapport))),
-  );
+/** Alles wat bewaard hoort: de modules die werken en die op een nieuwere app wachten. */
+function bewaar() {
+  const s = useModuleBibliotheek.getState();
+  void setSetting(INSTELLING, { ...s.teNieuw, ...s.geinstalleerd });
+}
+
+/**
+ * De bewaarde modules terug in de catalogus van de app. Een module die een nieuwere app vraagt
+ * (de app is teruggezet, of de instellingen komen van een andere computer) wordt niet
+ * geregistreerd: de ingebouwde module met dat id blijft gelden.
+ */
+export function herstelModules(opgeslagen: Record<string, GeinstalleerdeModule> | null | undefined): void {
+  const heel = Object.entries(opgeslagen ?? {}).filter(([, m]) => m && typeof m.bron === "string" && typeof m.id === "string" && (!m.component || !componentFout(m.component)) && (!m.rapport || !moduleRapportFout(m.rapport)));
+  const geldig = Object.fromEntries(heel.filter(([, m]) => pastBijApp(m.minimaleAppVersie)));
+  const teNieuw = Object.fromEntries(heel.filter(([, m]) => !pastBijApp(m.minimaleAppVersie)));
   for (const m of Object.values(geldig)) registreer(m);
-  useModuleBibliotheek.setState({ geinstalleerd: geldig });
-});
+  useModuleBibliotheek.setState({ geinstalleerd: geldig, teNieuw });
+}
+
+// Bij het opstarten: de geïnstalleerde modules terug in de catalogus.
+void getSetting<Record<string, GeinstalleerdeModule>>(INSTELLING, {}).then(herstelModules);
