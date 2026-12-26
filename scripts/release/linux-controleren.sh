@@ -140,6 +140,10 @@ for appimage in "${APPIMAGE[@]}"; do
   install -m 755 "$appimage" "$doel/pakket.AppImage"
   (cd "$doel" && ./pakket.AppImage --appimage-extract >/dev/null)
   controleer_fem_server "$(basename "$appimage")" "$doel/squashfs-root" nee
+  if [ -n "$(find "$doel/squashfs-root" -name 'libwayland-*' -print -quit)" ]; then
+    echo "::error::$(basename "$appimage") bevat eigen libwayland-bibliotheken; op een nieuwere Linux blijft het venster dan leeg" >&2
+    exit 1
+  fi
   rm -rf "$doel"
 done
 

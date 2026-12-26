@@ -7,6 +7,8 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- De AppImage opent weer op computers met een nieuwe Linux. Daar bleef het venster leeg.
+
 ## v2026.52.0 — 2026-12-21
 
 - Een rekenblad insluiten met één regel HTML: het component `<ocs-blad voorbeeld="drijvende-woning" taal="nl">`, na het script `ocs-blad.js` van de webversie. Bij elke release staat nu ook de webversie als zip (`*_web.zip`), om zelf te hosten op bijvoorbeeld de site van een academy: uitpakken in een map, en het component wijst vanzelf naar die kopie. Zie docs/insluiten.md
