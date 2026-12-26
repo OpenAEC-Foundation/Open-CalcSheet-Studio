@@ -49,6 +49,10 @@ zeroize = "1"
 # Open FEM Studio headless (src/fem_studio.rs): het proces en het protocol, in een eigen
 # crate zonder Tauri, zodat de tests ook op Windows draaien (fem-brug/src/lib.rs).
 ocss-fem-brug = { path = "fem-brug" }
+# Opslaan zonder verlies (src/ifcx_bestand.rs): alleen wat de gebruiker wijzigde gaat in het
+# bestand zoals het op schijf staat. Uit de OpenAEC Blueprint; scripts/take_over.py daar
+# ververst de map openaec/.
+openaec-file = { path = "../../../openaec/crates/openaec-file" }
 
 # OpenAEC-rapportengine — optioneel, standaard uit.
 #

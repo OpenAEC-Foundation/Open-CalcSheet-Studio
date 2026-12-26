@@ -27,6 +27,7 @@ import { useEigenTemplates } from "../requirements/templates/eigenTemplates";
 import { inEenStap } from "../requirements/templates/inApp";
 import { appKoppeling, type SplitModus } from "./appKoppeling";
 import { kanRapportPdfSchrijven } from "../tauri/rapportPdf";
+import { bewaarIfcx, onthoudGeopend, vergeetGeopend } from "../tauri/geopendBestand";
 import { huidigeAppVersie } from "../store/moduleVersie";
 import { McpFout, type McpBibliotheekModule, type McpInstellingen, type McpOmgeving, type McpWeergave } from "./contracts";
 
@@ -159,17 +160,22 @@ export const liveOmgeving: McpOmgeving = {
 
   bestanden: {
     beschikbaar: isTauri,
-    nieuwProject: () => useProjectStore.getState().nieuwProject(),
+    nieuwProject: () => {
+      useProjectStore.getState().nieuwProject();
+      vergeetGeopend();
+    },
     openProject: async (pad) => {
       const raw = await lees(pad, async () => (await fs()).readTextFile(pad));
       const store = useProjectStore.getState();
       store.laadProject(leesProjectBestand(raw, bestandsnaam(pad)));
       store.markeerOpgeslagen(pad);
+      onthoudGeopend(pad, raw, projectInhoud);
       await onthoud(pad, schemaVersieVan(raw));
     },
     bewaarProject: async (pad) => {
       await bewaarOudeVersie(pad);
-      await (await fs()).writeTextFile(pad, projectInhoud());
+      // Het eigen bestand: samenvoegen met wat er nu staat. Een ander pad is uitdrukkelijk gekozen.
+      await bewaarIfcx(pad, projectInhoud(), pad === useProjectStore.getState().bestandspad);
       useProjectStore.getState().markeerOpgeslagen(pad);
       await onthoud(pad, SCHEMA_VERSIE);
     },

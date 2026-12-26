@@ -2,6 +2,7 @@ import { isOsf, uitOsf } from "../modules/osf.ts";
 import { isSuf, uitSuf } from "../modules/suf.ts";
 import {
   afgeleideProjectId,
+  nieuweProjectId,
   bouwProjectIfcx,
   leesProjectId,
   isIfcxBestand,
@@ -343,7 +344,8 @@ export class GeenProjectFout extends Error {
  *   3. oud      — JSON met `source.content` (één rekenblad)
  *   4. kaal     — losse rekentekst (`.cpd`)
  *
- * IFCX van een ander programma is geen rekentekst: dat geeft een fout.
+ * IFCX van een ander programma is geen rekentekst: het opent als leeg project, en wat erin
+ * staat gaat bij opslaan ongewijzigd mee.
  */
 export function leesProjectBestand(raw: string, bestandsnaam: string): GelezenProject {
   const trimmed = raw.trimStart();
@@ -369,7 +371,12 @@ export function leesProjectBestand(raw: string, bestandsnaam: string): GelezenPr
       const gegevens = b.gegevens ? losBlad(b.gegevens, "Gegevens").exemplaren : [];
       return { ...los, projectNaam: b.project || bestandsnaam, exemplaren: [...gegevens, ...los.exemplaren] };
     }
-    throw new GeenProjectFout();
+    // IFCX van een ander programma: een leeg project. Wat erin staat blijft staan, en opslaan
+    // zet het deel van deze app erbij, in hetzelfde bestand.
+    const leeg: GelezenProject = { projectId: nieuweProjectId(), projectNaam: bestandsnaam, gegevens: legeGegevens(), exemplaren: [] };
+    const vreemd = vreemdUit(parsed as unknown as IfcxBestand, leeg);
+    if (vreemd) leeg.vreemd = vreemd;
+    return leeg;
   }
 
   if (parsed) {

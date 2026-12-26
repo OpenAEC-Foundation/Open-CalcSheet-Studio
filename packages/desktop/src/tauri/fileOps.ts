@@ -333,9 +333,8 @@ export async function schrijfCalculationFile(path: string, payload: string): Pro
     await writable.close();
     return path;
   }
-  const { writeTextFile } = await import("@tauri-apps/plugin-fs");
   await bewaarOudeVersie(path);
-  await writeTextFile(path, payload);
+  await bewaarIfcx(path, payload, true);
   alNieuw.add(path);
   return path;
 }
@@ -364,7 +363,6 @@ export async function saveCalculationFile(
 
   if (isTauri()) {
     const { save } = await import("@tauri-apps/plugin-dialog");
-    const { writeTextFile } = await import("@tauri-apps/plugin-fs");
     const scheiding = huidigPad?.match(/[\\/]/)?.[0];
     const map = huidigPad && scheiding ? huidigPad.slice(0, huidigPad.lastIndexOf(scheiding)) : null;
     const path = await save({
@@ -377,7 +375,8 @@ export async function saveCalculationFile(
     });
     if (!path) return null;
     await bewaarOudeVersie(path);
-    await writeTextFile(path, payload);
+    // De gebruiker koos dit pad zelf: wat er stond mag weg, wat in het geopende bestand stond gaat mee.
+    await bewaarIfcx(path, payload, false);
     alNieuw.add(path);
     return path;
   }
@@ -412,5 +411,7 @@ export async function saveCalculationFile(
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
   return a.download;
-}import i18next from "i18next";
+}
+import { bewaarIfcx } from "./geopendBestand.ts";
+import i18next from "i18next";
 
