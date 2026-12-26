@@ -21,7 +21,7 @@
   overflow: hidden;
   margin-left: auto;
   padding-left: 12px;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-secondary);
   white-space: nowrap;
   user-select: none;
@@ -32,6 +32,7 @@
   align-items: center;
   gap: 4px;
   min-width: 0;
+  overflow: hidden;
   cursor: help;
 }
 
@@ -57,7 +58,7 @@
 .bv-tabel code,
 .bv-lijst code {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text);
 }
 
@@ -98,7 +99,7 @@
 .bv-rij-vlag {
   flex-shrink: 0;
   margin-left: 4px;
-  font-size: 10px;
+  font-size: var(--oa-size-label);
   color: var(--theme-accent);
 }
 
@@ -111,15 +112,15 @@
 .bv-inhoud {
   min-height: 0;
   padding: 12px 14px;
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   user-select: text;
 }
 
 .bv-intro {
   margin: 0 0 10px;
-  font-size: 11.5px;
+  font-size: var(--oa-size-label);
   line-height: 1.5;
-  color: var(--theme-dialog-content-secondary, var(--theme-text-secondary));
+  color: var(--theme-dialog-content-secondary);
 }
 
 .bv-tabel {
@@ -129,7 +130,7 @@
 
 .bv-tabel th {
   padding: 0 6px 5px;
-  font-size: 10.5px;
+  font-size: var(--oa-size-label);
   font-weight: 600;
   text-align: left;
   white-space: nowrap;
@@ -214,12 +215,12 @@
   padding: 8px 12px;
   background: var(--theme-bg-lighter);
   border-left: 2px solid var(--theme-border-subtle);
-  border-radius: 0 4px 4px 0;
+  border-radius: 0 var(--oa-radius-small) var(--oa-radius-small) 0;
 }
 
 .bv-details h4 {
   margin: 0 0 4px;
-  font-size: 10.5px;
+  font-size: var(--oa-size-label);
   font-weight: 600;
   color: var(--theme-text-secondary);
 }
@@ -235,7 +236,7 @@
 
 .bv-lijst {
   border-collapse: collapse;
-  font-size: 11.5px;
+  font-size: var(--oa-size-label);
 }
 
 .bv-lijst td {
@@ -252,12 +253,12 @@
 }
 
 .bv-label {
-  font-size: 10.5px;
+  font-size: var(--oa-size-label);
   font-weight: 600;
 }
 
 .bv-label.weg {
-  color: var(--theme-danger-color, #b91c1c);
+  color: var(--theme-danger-color);
 }
 
 .bv-label.bij {

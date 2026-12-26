@@ -1,7 +1,10 @@
-import { memo, useEffect, useId, useMemo, useRef, useState, type ComponentType } from "react";
+import { memo, useEffect, useId, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { celVerwijzingTekst, eenheidInBeeld, invoerNaarBron, leesCelVerwijzing, leesVerwijzing, type CelVerwijzing } from "@ifc-calc/core";
 import ThemedSelect from "../../ThemedSelect";
+import Icoon from "../../Icoon";
+import { toetsOpnieuw } from "../../../rekenen/femToetsing";
+import KostenVenster from "../KostenVenster";
 import { Kop, UitkomstKop } from "../designerKit";
 import { useActiefExemplaar, useProjectScope } from "../../../store/actiefBlad";
 import { useProjectStore, type Exemplaar } from "../../../store/projectStore";
@@ -14,6 +17,11 @@ import { leesCel, werkbladNamen } from "../../../rekenen/spreadsheetCellen";
 import { inBeeld, leesGetypt, naamDelen, pauzeVoor, platTekst, type BladInvoer, type PaneelVeld, type TekstDeel } from "./velden";
 import { useInvoerWachtrij } from "./useInvoerWachtrij";
 import type { InvoerWachtrij } from "./wachtrij";
+import { IN_TEKENING, tabVan, VLOER_TABS, type VloerTab } from "./vloerOpPalen";
+import BladBeeld from "./BladBeeld";
+import GroepOverzicht from "../GroepOverzicht";
+import { useVariantenWeergave } from "../../../store/variantenWeergave";
+import { heeftBladBeeld } from "./bladTekeningen";
 import "../../ThemedSelect.css";
 import "../VoetplaatDesigner.css";
 import "./InvoerPaneel.css";
@@ -30,6 +38,9 @@ import "./InvoerPaneel.css";
  * dan niet bij elke toetsaanslag. De kop toont of er gerekend wordt, en anders de
  * uitkomst van het blad.
  *
+ * Heeft het blad zelf een tekening met maten van zijn invoervelden, dan staat die erboven en
+ * wijzig je de maten in de tekening (BladBeeld.tsx).
+ *
  * Een module kan er een beeld boven krijgen dat de invoer volgt (`Beeld`, zie
  * invoerScherm.tsx). Dat beeld leest ook wat er nog wacht, en beweegt dus meteen mee.
  */
@@ -42,6 +53,8 @@ export interface BeeldProps {
   lees: (naam: string) => string | undefined;
   /** Zet een waarde meteen in het blad: een maat die in de tekening is gewijzigd. */
   zet: (naam: string, waarde: string) => void;
+  /** De getallen van de laatste doorrekening, voor wat het blad zelf bepaalt. */
+  getallen?: Record<string, number>;
 }
 
 /**
@@ -58,9 +71,10 @@ const BREED_PANEEL = 780;
  * niet in procenten: het vak van de tekeningen wordt opgemeten, en een hoogte die van de
  * inhoud afhangt zou dan meebewegen.
  */
-function beeldHoogte(paneel: { b: number; h: number }): number {
-  const hoogstens = Math.min(340, paneel.b / 2 + 8);
-  return Math.round(Math.min(hoogstens, Math.max(200, (paneel.h - 80) * 0.5)));
+function beeldHoogte(paneel: { b: number; h: number }, eenBeeld = false): number {
+  // Eén tekening benut de hele breedte en mag dus hoger zijn dan twee naast elkaar.
+  const hoogstens = eenBeeld ? Math.min(460, paneel.b * 0.7) : Math.min(340, paneel.b / 2 + 8);
+  return Math.round(Math.min(hoogstens, Math.max(200, (paneel.h - 80) * (eenBeeld ? 0.62 : 0.5))));
 }
 
 function Naam({ naam }: { naam: string }) {
@@ -133,7 +147,7 @@ function CelKiezer({ veld, bronnen, huidig, kies, sluit }: {
       <label className="ip-kiezer-naam" htmlFor={`${id}-cel`}>{t("invoer.koppeling.cel")}</label>
       <input
         id={`${id}-cel`}
-        className={celAdres ? "ip-veld" : "ip-veld ip-fout"}
+        className={celAdres ? "oa-field ip-veld" : "oa-field ip-veld ip-fout"}
         type="text"
         autoComplete="off"
         spellCheck={false}
@@ -145,7 +159,7 @@ function CelKiezer({ veld, bronnen, huidig, kies, sluit }: {
       <label className="ip-kiezer-naam" htmlFor={`${id}-eenheid`}>{t("invoer.koppeling.eenheid")}</label>
       <input
         id={`${id}-eenheid`}
-        className="ip-veld"
+        className="oa-field ip-veld"
         type="text"
         autoComplete="off"
         spellCheck={false}
@@ -166,7 +180,7 @@ function CelKiezer({ veld, bronnen, huidig, kies, sluit }: {
       <div className="ip-kiezer-knoppen">
         <button
           type="button"
-          className="settings-btn"
+          className="oa-button settings-btn"
           disabled={!klaar}
           onClick={() => {
             if (!klaar) return;
@@ -175,7 +189,7 @@ function CelKiezer({ veld, bronnen, huidig, kies, sluit }: {
         >
           {t("invoer.koppeling.koppel")}
         </button>
-        <button type="button" className="settings-btn settings-btn-secondary" onClick={sluit}>
+        <button type="button" className="oa-button settings-btn settings-btn-secondary" onClick={sluit}>
           {t("invoer.koppeling.annuleer")}
         </button>
       </div>
@@ -284,10 +298,10 @@ function UitkomstKiezer({ veld, bladen, huidig, kies, sluit }: {
       )}
       <p className="ip-kiezer-uitleg">{t("invoer.koppeling.bladUitleg")}</p>
       <div className="ip-kiezer-knoppen">
-        <button type="button" className="settings-btn" disabled={!gekozen} onClick={() => gekozen && kies(`#${ref}.${gekozen.u.naam}`)}>
+        <button type="button" className="oa-button settings-btn" disabled={!gekozen} onClick={() => gekozen && kies(`#${ref}.${gekozen.u.naam}`)}>
           {t("invoer.koppeling.koppel")}
         </button>
-        <button type="button" className="settings-btn settings-btn-secondary" onClick={sluit}>
+        <button type="button" className="oa-button settings-btn settings-btn-secondary" onClick={sluit}>
           {t("invoer.koppeling.annuleer")}
         </button>
       </div>
@@ -380,7 +394,7 @@ const GetalVeld = memo(function GetalVeld({ veld, opgeslagen, rij, bronnen, blad
       </span>
       <input
         id={id}
-        className={fout ? "ip-veld ip-fout" : "ip-veld"}
+        className={fout ? "oa-field ip-veld ip-fout" : "oa-field ip-veld"}
         type="text"
         inputMode="decimal"
         autoComplete="off"
@@ -480,6 +494,12 @@ const GetalVeld = memo(function GetalVeld({ veld, opgeslagen, rij, bronnen, blad
 
 /** Een keuzelijst: het label van het blad en de keuzes. Een keuze gaat meteen naar het blad. */
 const KeuzeVeld = memo(function KeuzeVeld({ veld, opgeslagen, rij }: { veld: PaneelVeld; opgeslagen: string | undefined; rij: InvoerWachtrij }) {
+  const keuzes = veld.keuzes.map((k) => ({ value: k.waarde, label: k.tekst }));
+  // Overgenomen uit een ander blad: de keuze die daar geldt, met waar hij vandaan komt.
+  if (opgeslagen !== undefined && leesVerwijzing(opgeslagen)) {
+    const daar = veld.keuzes.find((k) => k.waarde === veld.waarde);
+    keuzes.unshift({ value: opgeslagen, label: daar ? `${daar.tekst} (${opgeslagen})` : opgeslagen });
+  }
   return (
     <div className="ip-rij ip-keuze">
       <span className="ip-label" title={veld.toonNaam}>
@@ -487,15 +507,113 @@ const KeuzeVeld = memo(function KeuzeVeld({ veld, opgeslagen, rij }: { veld: Pan
       </span>
       <ThemedSelect
         value={opgeslagen ?? veld.standaard}
-        options={veld.keuzes.map((k) => ({ value: k.waarde, label: k.tekst }))}
+        options={keuzes}
         onChange={(waarde) => rij.zetNu(veld.naam, waarde)}
       />
     </div>
   );
 });
 
+/** Het eerste `@kosten`-blok van een blad: zijn symbool en zijn tekst, voor het subscherm Kostenrecept. */
+function kostenBlokIn(bron: string): { symbool: string; tekst: string; voor: string } | null {
+  const m = /^[ \t]*@kosten[ \t]+(\S+)[^\n]*\n([\s\S]*?)^[ \t]*@end/m.exec(bron);
+  return m ? { symbool: m[1], tekst: m[2], voor: bron.slice(0, m.index) } : null;
+}
+
+/** Komt deze naam als heel woord in de tekst voor? */
+const noemt = (tekst: string, naam: string) => new RegExp(`(^|[^\\p{L}\\p{N}_])${naam.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}\\p{N}_])`, "u").test(tekst);
+
+/** De bronnen van het paaldraagvermogen in de bedrijfsvloer op palen (docs/geotechniek.md). */
+const GEO_ADVIES = "3";
+const GEO_STUDIO = "1";
+const GEO_KERN = "4";
+/** De keuze waarbij een eigen blad de paal toetst (de paal onder de vloer in een component). */
+const GEO_IN_BLAD = "2";
+
+/** Het blok in de uitwerking dat uit Open Geotechniek Studio leest: zijn hash en of het nog wacht. */
+function geoBlokIn(html: string): { hash: string; wacht: boolean } | null {
+  const m = /<div class="calc-kern([^"]*)" data-kern="([^"]*)"><p class="calc-kern-kop"><strong>[^<]*<\/strong> — <code>(?:studio_|pile_options)/.exec(html);
+  return m && m[2] ? { hash: m[2], wacht: m[1].includes("calc-kern-wacht") } : null;
+}
+
+/**
+ * De tab Funderingsadvies: de koppeling met het advies in Open Geotechniek Studio, met de paal en het
+ * draagvermogen die eruit volgen. Zonder advies rekent de vloer voorlopig met een eigen bron; de
+ * velden daarvan staan dichtgeklapt onder de koppeling.
+ */
+function FunderingTab({ velden, bron, kiesBron, veld, getallen, html, bezig }: {
+  velden: readonly PaneelVeld[];
+  bron: string | undefined;
+  kiesBron: (waarde: string) => void;
+  veld: (v: PaneelVeld) => ReactNode;
+  getallen: Record<string, number> | undefined;
+  html: string;
+  bezig: boolean;
+}) {
+  const { t, i18n } = useTranslation("beelden");
+  const keuze = velden.find((v) => v.naam === "rcd_bron");
+  const nu = bron ?? keuze?.standaard ?? "0";
+  const gekoppeld = nu === GEO_ADVIES || nu === GEO_STUDIO;
+  const rekentZelf = gekoppeld || nu === GEO_KERN;
+  const inBlad = nu === GEO_IN_BLAD;
+  const blok = geoBlokIn(html);
+  const gevonden = getallen?.R_cd !== undefined && (!rekentZelf || getallen.z_punt !== undefined);
+  const wacht = rekentZelf && (bezig || !!blok?.wacht);
+  const getal = (x: number | undefined, eenheid: string, decimalen = 0) =>
+    x === undefined || !Number.isFinite(x) ? "–" : `${x.toLocaleString(i18n.language, { minimumFractionDigits: decimalen, maximumFractionDigits: decimalen })} ${eenheid}`.trim();
+  const uc = getallen?.UC_Rcd;
+  const soort = inBlad || wacht ? "info" : !gevonden ? "warning" : uc === undefined ? "info" : uc <= 1 ? "success" : "error";
+  const kop = gekoppeld ? (gevonden || wacht ? "gekoppeld" : "nietGevonden") : "los";
+  const uitleg = gekoppeld ? kop : nu === GEO_KERN ? "losKern" : inBlad ? "losBlad" : "losZelf";
+  return (
+    <div className="ip-advies">
+      <section className={`ip-advies-kaart ${kop}`}>
+        <Icoon id="onderdeel.paal" uit="rapport" />
+        <div>
+          <h3>{t(`invoer.advies.${kop}`)}</h3>
+          <p>{t(`invoer.advies.${uitleg}Uitleg`)}</p>
+        </div>
+        <div className="ip-advies-knoppen">
+          {gekoppeld ? (
+            <>
+              <button type="button" className="oa-button" data-geo-opnieuw disabled={!blok || wacht} onClick={() => blok && toetsOpnieuw(blok.hash)}>
+                <Icoon id="calculation.recalculate" uit="calculations" />{t("invoer.sub.geoOpnieuw")}
+              </button>
+              <button type="button" className="oa-button oa-button--ghost" onClick={() => kiesBron(GEO_KERN)}>{t("invoer.advies.ontkoppel")}</button>
+            </>
+          ) : (
+            <button type="button" className="oa-button oa-button--primary" data-geo-koppel onClick={() => kiesBron(GEO_ADVIES)}>{t("invoer.advies.koppel")}</button>
+          )}
+        </div>
+      </section>
+
+      <div className={`oa-banner oa-banner--${soort}`} role="status">
+        <Icoon id={`status.${soort}`} />
+        <span>
+          {inBlad ? t("invoer.sub.geoInBlad") : wacht ? t("invoer.sub.geoBezig") : !gevonden ? t(nu === GEO_KERN ? "invoer.sub.geoKernNiet" : "invoer.sub.geoNiet") : uc === undefined ? t("invoer.sub.kostenNog") : (
+            <><b>{t(uc <= 1 ? "invoer.sub.voldoet" : "invoer.sub.voldoetNiet")}</b> {t("invoer.sub.geoOordeel", { reactie: getal(getallen?.R_paal, "kN"), uc: getal(uc, "", 2) })}</>
+          )}
+        </span>
+      </div>
+      {!inBlad && (
+        <div className="ip-advies-uitkomst">
+          <div className="oa-property"><span>{t("invoer.sub.geoRcd")}</span><span>{getal(gevonden ? getallen?.R_cd : undefined, "kN")}</span></div>
+          <div className="oa-property"><span>{t("invoer.sub.geoMaat")}</span><span>{getal(gevonden ? getallen?.b_p || getallen?.d_pl : undefined, "mm")}</span></div>
+          <div className="oa-property"><span>{t("invoer.sub.geoPunt")}</span><span>{getallen?.z_punt !== undefined ? `NAP ${getal(getallen.z_punt, "m", 2)}` : "–"}</span></div>
+          {nu === GEO_STUDIO && <div className="oa-property"><span>{t("invoer.sub.geoVeer")}</span><span>{getal(getallen?.k_geo, "MN/m")}</span></div>}
+        </div>
+      )}
+
+      <details className="ip-meer">
+        <summary>{t(gekoppeld ? "invoer.advies.keuzePaal" : "invoer.advies.zonder")}</summary>
+        <div className="ip-groep">{velden.map(veld)}</div>
+      </details>
+    </div>
+  );
+}
+
 function Paneel({ exemplaar, Beeld }: { exemplaar: Exemplaar; Beeld?: ComponentType<BeeldProps> }) {
-  const { t } = useTranslation("beelden");
+  const { t, i18n } = useTranslation("beelden");
   const scope = useProjectScope();
   const { doorrekening, bezig } = useDoorrekening(exemplaar.id, exemplaar.source, exemplaar.waarden, scope, exemplaar.naam);
   // De spreadsheet-bladen van het project: daaruit kan een veld een cel nemen.
@@ -544,47 +662,143 @@ function Paneel({ exemplaar, Beeld }: { exemplaar: Exemplaar; Beeld?: ComponentT
   const rekent = rij.aantal === 0 && (bezig || !!invoer?.wachtOpFem);
 
   const lees = (naam: string) => rij.wacht(naam) ?? exemplaar.waarden[naam];
-  const metBeeld = !!Beeld && toonBeeld;
+  // Een veld dat per keuze een andere beginwaarde heeft (de paalkop per paaltype): die van het
+  // veld dat er nu staat, niet van het eerste in de tekst.
+  const leesInBeeld = (naam: string) => lees(naam) || invoer?.groepen.flatMap((g) => g.velden).find((v) => v.naam === naam && v.toonEenheid === v.eenheid)?.standaard;
+
+  // Het kostenrecept opent vanuit de invoer met een knop, in plaats van als velden tussen de rest.
+  const [sub, setSub] = useState<"kosten" | null>(null);
+  const optimaliseer = () => {
+    useVariantenWeergave.getState().zetWeergave("optimalisatie");
+    useVariantenWeergave.getState().zetOpen(true);
+  };
+  const kosten = useMemo(() => kostenBlokIn(exemplaar.source), [exemplaar.source]);
+  // De groep met de prijzen: die waarvan een veld in het kostenblok genoemd wordt.
+  const kostenGroep = kosten && invoer ? invoer.groepen.find((g) => g.velden.some((v) => noemt(kosten.tekst, v.naam))) ?? null : null;
+  // In het venster: de velden van die groep die vóór het blok staan. Wat erna komt (een keuze
+  // die niets met de kosten te maken heeft), blijft in de invoer.
+  const kostenVelden = kosten && kostenGroep
+    ? kostenGroep.velden.filter((v) => noemt(kosten.voor, v.naam))
+    : [];
+  // De vloer op palen verdeelt haar invoer over tabs: wat in de tekening staat, staat niet ook in
+  // het formulier, en het funderingsadvies heeft een eigen tab.
+  const alleVelden = invoer ? invoer.groepen.flatMap((g) => g.velden) : [];
+  const metTabs = !!Beeld && alleVelden.some((v) => v.naam === "rcd_bron") && alleVelden.some((v) => v.naam === "ø_o");
+  const [tab, setTab] = useState<VloerTab>("vloer");
+  const heftruck = (exemplaar.waarden.heftruck ?? "0") !== "0";
+  const getallen = doorrekening?.uitkomst?.getallen;
+  const euro = (x: number | undefined) => (x === undefined || !Number.isFinite(x) ? null : x.toLocaleString(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  const toonVeld = (veld: PaneelVeld) =>
+    veld.soort === "keuze" ? (
+      <KeuzeVeld key={veld.naam} veld={veld} opgeslagen={exemplaar.waarden[veld.naam]} rij={rij} />
+    ) : (
+      <GetalVeld key={veld.naam} veld={veld} opgeslagen={exemplaar.waarden[veld.naam]} rij={rij} bronnen={bronnen} bladen={bladen} />
+    );
+  // De tekening van het blad zelf; halverwege het typen, als er even geen uitwerking is, blijft de vorige staan.
+  const laatsteHtml = useRef("");
+  if (doorrekening?.html && !Beeld) laatsteHtml.current = doorrekening.html;
+  const bladBeeld = !Beeld && heeftBladBeeld(laatsteHtml.current);
+  const namen = invoer ? invoer.groepen.flatMap((g) => g.velden).filter((v) => v.soort !== "keuze").map((v) => v.naam).join(" ") : "";
+  const veldNamen = useMemo(() => new Set(namen.split(" ")), [namen]);
+  const kanBeeld = !!Beeld || bladBeeld;
+  const metBeeld = kanBeeld && toonBeeld && (!metTabs || tab === "vloer");
+  const kostenKnoppen = kosten && (
+    <>
+      <button type="button" className="oa-tile ip-open" data-sub="kosten" onClick={() => setSub("kosten")}>
+        <span><b>{t("invoer.sub.kosten")}</b><small>{t("invoer.sub.kostenUitleg")}</small></span>
+        <span className="ip-open-waarde">{euro(getallen?.[kosten.symbool]) ? `€ ${euro(getallen?.[kosten.symbool])}` : t("invoer.sub.kostenNog")}</span>
+      </button>
+      <button type="button" className="oa-tile ip-open" data-sub="optimaliseren" onClick={optimaliseer}>
+        <span><b>{t("invoer.sub.optimaliseren")}</b><small>{t("invoer.sub.optimaliserenUitleg")}</small></span>
+      </button>
+    </>
+  );
+  // De groepen van het blad met de velden die op deze tab horen; zonder tabs alles.
+  const groepen = !invoer ? [] : invoer.groepen.map((groep) => {
+    const vrij = groep === kostenGroep ? groep.velden.filter((v) => !kostenVelden.includes(v)) : groep.velden;
+    const namenHier = groep.velden.map((v) => v.naam);
+    const velden = !metTabs ? vrij : vrij.filter((v) => !IN_TEKENING.has(v.naam) && tabVan(v.naam, namenHier, heftruck) === tab);
+    return { kop: groep.kop, velden, kosten: !metTabs && groep === kostenGroep };
+  }).filter((g) => g.velden.length > 0 || g.kosten);
 
   return (
     <div ref={paneelRef} className={`vd-panel ip-paneel${breed ? " ip-breed" : ""}`}>
       {status ? <Kop titel={titel} badge={status} staat="info" /> : <UitkomstKop titel={titel} uitkomst={doorrekening?.uitkomst ?? null} />}
       <div className={rekent ? "ip-voortgang ip-loopt" : "ip-voortgang"} />
+      {metTabs && (
+        <div className="oa-tabs ip-tabs" role="tablist" aria-label={t("invoer.tab.titel")}>
+          {VLOER_TABS.map((naam) => (
+            <button key={naam} type="button" role="tab" data-tab={naam} aria-selected={tab === naam} onClick={() => setTab(naam)}>{t(`invoer.tab.${naam}`)}</button>
+          ))}
+        </div>
+      )}
 
-      <div className="ip-inhoud">
-        {Beeld && metBeeld && (
-          <div className="ip-beeld" style={breed ? undefined : { flexBasis: beeldHoogte(maat) }}>
-            <Beeld source={exemplaar.source} lees={lees} zet={(naam, waarde) => rij.zetNu(naam, waarde)} />
+      <div className={`ip-inhoud${metTabs && tab === "vloer" ? " ip-tekening-eerst" : ""}`}>
+        {metBeeld && (
+          <div className="ip-beeld" style={breed ? undefined : { flexBasis: metTabs ? Math.max(260, Math.round((maat.h - 110) * 0.62)) : beeldHoogte(maat, bladBeeld) }}>
+            {Beeld
+              ? <Beeld source={exemplaar.source} getallen={getallen} lees={leesInBeeld} zet={(naam, waarde) => rij.zetNu(naam, waarde)} />
+              : <BladBeeld bladId={exemplaar.id} source={exemplaar.source} html={laatsteHtml.current} velden={veldNamen} lees={lees} zet={(naam, waarde) => rij.zetNu(naam, waarde)} />}
           </div>
         )}
         <div className="ip-formulier">
+          {(!metTabs || tab === "vloer") && !(metTabs && breed) && <GroepOverzicht ex={exemplaar} />}
           {!invoer ? (
             <p className="ip-leeg">{t("invoer.eerst")}</p>
           ) : invoer.groepen.length === 0 ? (
             <p className="ip-leeg">{t("invoer.geenVelden")}</p>
+          ) : metTabs && tab === "fundering" ? (
+            <FunderingTab
+              velden={groepen.flatMap((g) => g.velden)}
+              bron={exemplaar.waarden.rcd_bron}
+              kiesBron={(waarde) => rij.zetNu("rcd_bron", waarde)}
+              veld={toonVeld}
+              getallen={getallen}
+              html={doorrekening?.html ?? ""}
+              bezig={rekent}
+            />
           ) : (
             <div className="ip-groepen">
-              {invoer.groepen.map((groep, i) => (
+              {groepen.map((groep, i) => (
                 <section key={`${i}-${groep.kop}`} className="ip-groep">
-                  {groep.kop && <div className="vd-ctrl-h">{groep.kop}</div>}
-                  {groep.velden.map((veld) =>
-                    veld.soort === "keuze" ? (
-                      <KeuzeVeld key={veld.naam} veld={veld} opgeslagen={exemplaar.waarden[veld.naam]} rij={rij} />
-                    ) : (
-                      <GetalVeld key={veld.naam} veld={veld} opgeslagen={exemplaar.waarden[veld.naam]} rij={rij} bronnen={bronnen} bladen={bladen} />
-                    ),
-                  )}
+                  {groep.kop && !(metTabs && tab === "vloer") && <div className="vd-ctrl-h">{groep.kop}</div>}
+                  {groep.kosten && kostenKnoppen}
+                  {groep.velden.map(toonVeld)}
                 </section>
               ))}
+              {metTabs && tab === "vloer" && <section className="ip-groep">{kostenKnoppen}</section>}
+              {metTabs && tab === "overig" && (
+                <details className="ip-meer">
+                  <summary>{t("invoer.tab.maten")}</summary>
+                  <div className="ip-groep">{alleVelden.filter((v) => IN_TEKENING.has(v.naam)).map(toonVeld)}</div>
+                </details>
+              )}
             </div>
           )}
+          {metTabs && breed && tab === "vloer" && <GroepOverzicht ex={exemplaar} />}
         </div>
       </div>
 
+      {sub === "kosten" && kosten && (
+        <KostenVenster
+          bladId={exemplaar.id}
+          bron={exemplaar.source}
+          symbool={kosten.symbool}
+          invoer={invoer ?? undefined}
+          getallen={getallen}
+          onSluit={() => setSub(null)}
+          boven={kostenGroep ? (
+            <div className="ip-sub-velden">
+              <div className="vd-ctrl-h">{t("invoer.sub.prijzen")}</div>
+              {kostenVelden.map(toonVeld)}
+            </div>
+          ) : undefined}
+        />
+      )}
       <div className="vd-foot ip-voet">
         <span title={t("invoer.uitleg")}>{t("invoer.uitleg")}</span>
-        {Beeld && (
-          <button type="button" className="settings-btn settings-btn-secondary" onClick={() => setToonBeeld((aan) => !aan)}>
+        {kanBeeld && (!metTabs || tab === "vloer") && (
+          <button type="button" className="oa-button settings-btn settings-btn-secondary" onClick={() => setToonBeeld((aan) => !aan)}>
             {toonBeeld ? t("invoer.verbergBeeld") : t("invoer.toonBeeld")}
           </button>
         )}

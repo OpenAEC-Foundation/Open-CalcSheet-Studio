@@ -39,7 +39,7 @@ const INGANG = `
   import { UitdraaiInhoud, useUitdraai } from "./components/calc/PrintDocument";
 
   export { i18next, useProjectStore, useBureauStore, useTemplateStore, useModuleKiezer, flushSync };
-  export { bladHashNu, bladUitkomsten } from "./components/calc/controleHash";
+  export { bladUitkomsten } from "./components/calc/bladUitkomstenNu";
   export { openBron, bronnenInvullen, bronSoort } from "./components/calc/bronnen";
 
   /** De losse uitdraai van de bladen (voorblad en bladen), zoals het afdrukvoorbeeld hem toont. */

@@ -151,7 +151,7 @@ export function OpbouwKaart({ opbouw, pad, index, bouwdelen, wijzig, symboolMeld
         titel={t(vlak ? "opbouw.laagUitBibliotheekTitel" : "opbouw.wandUitBibliotheekTitel")}
         groepen={bibliotheek}
       />
-      <button type="button" className="rapport-knop" title={tg("knop.laagUitleg")} onClick={() => setVenster(true)}>
+      <button type="button" className="oa-button rapport-knop" title={tg("knop.laagUitleg")} onClick={() => setVenster(true)}>
         {tg("knop.invoegen")}
       </button>
     </>
@@ -195,7 +195,7 @@ export function OpbouwKaart({ opbouw, pad, index, bouwdelen, wijzig, symboolMeld
         >
           ✕
         </button>
-        <button type="button" className="rapport-knop" onClick={onKlaar}>
+        <button type="button" className="oa-button rapport-knop" onClick={onKlaar}>
           {t("opbouw.klaar")}
         </button>
       </div>
@@ -328,7 +328,7 @@ export function BibliotheekMenu({ knop, titel, groepen }: { knop: string; titel:
     <div className="rapport-menu-anker" ref={ankerRef}>
       <button
         type="button"
-        className="rapport-knop"
+        className="oa-button rapport-knop"
         title={titel}
         aria-haspopup="menu"
         aria-expanded={open}

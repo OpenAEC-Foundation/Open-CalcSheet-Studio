@@ -39,9 +39,8 @@
     "codeUitleg": "The calculation text behind this document"
   },
   "weergave": {
-    "codeVisueel": "Code + visual",
-    "codeUitwerking": "Code + output",
-    "visueelUitwerking": "Visual + output"
+    "vensters": "Panes",
+    "vensterUitleg": "Switch a pane on or off. One always stays open."
   },
   "leeg": {
     "titel": "Where do you want to start?",
@@ -115,7 +114,14 @@
       "sjabloon": "Apply workbook template…"
     },
     "inhoud": "Contents",
-    "inhoudZonderPaginas": "The page numbers appear once you open the print preview of the report."
+    "inhoudZonderPaginas": "The page numbers appear once you open the print preview of the report.",
+    "groepDeels": "Highest UC so far {{uc}}; not every part has been checked",
+    "onderdelen_one": "{{count}} sheet under this calculation",
+    "onderdelen_other": "{{count}} sheets under this calculation",
+    "groepOpen": "Not every part has been calculated yet",
+    "groepUit": "Show parts",
+    "groepDicht": "Hide parts",
+    "verwijderenGroep": "Delete “{{naam}}” with {{aantal}} parts?"
   },
   "catalogus": {
     "groepen": {
@@ -198,6 +204,7 @@
       "geinstalleerd": "Installed · v{{versie}}",
       "verwijderen": "Remove",
       "bijdragen": "Contribute a module…",
+      "teOud": "Needs Open CalcSheet Studio {{vereist}} or newer; this is {{huidig}}. Update the app first.",
       "uitBibliotheek": "From the online module library"
     },
     "leeg": {
@@ -223,7 +230,10 @@
       "filter": "Show only the modules to {{norm}}",
       "wis": "Show all modules again",
       "uitleg": "Standards this module uses"
-    }
+    },
+    "vanSchijf": "Module from disk…",
+    "vanSchijfUitleg": "Add a module file (.ocsmodule) to your modules and to this project",
+    "vanSchijfFout": "This module file is not valid: {{fout}}"
   },
   "normen": {
     "terug": "← Standard files",
@@ -1684,54 +1694,6 @@
     "ontkoppelUitleg": "Break the link with the source. The text stays and can then be edited as usual.",
     "ontkoppelVraag": "Break the link of \"{{naam}}\"? The sheet will no longer update by itself."
   },
-  "controle": {
-    "tab": "Check",
-    "titel": "Check of this sheet (four-eyes principle)",
-    "uitleg": "A second engineer records who checked the sheet, when, the result and any remarks. Each check stores a SHA-256 hash of the calculation text, the input and the result. If the sheet changes after release, the release no longer applies.",
-    "standGeen": "Not checked yet.",
-    "standVrijgegeven": "Released by {{naam}} on {{datum}}; the sheet is unchanged since (hash {{hash}}).",
-    "standVervallen": "Released by {{naam}} on {{datum}}, but the release no longer applies: changed since then: {{delen}}.",
-    "standGecontroleerd": "Checked by {{naam}} on {{datum}}: {{uitkomst}}; not released.",
-    "standGecontroleerdGewijzigd": "Checked by {{naam}} on {{datum}}: {{uitkomst}}; not released, and changed since then: {{delen}}.",
-    "deel": {
-      "rekentekst": "calculation text",
-      "invoer": "input",
-      "uitkomst": "result"
-    },
-    "hashNu": "Hash of the sheet as it is now: {{hash}}",
-    "rekentNiet": "The sheet does not calculate now, so it cannot be recorded.",
-    "nieuw": "Record a check",
-    "controleur": "Checked by",
-    "datum": "Date",
-    "uitkomst": "Result",
-    "uitkomsten": {
-      "akkoord": "approved",
-      "opmerkingen": "approved with remarks",
-      "afgekeurd": "rejected"
-    },
-    "opmerkingen": "Remarks",
-    "vrijgeven": "Release the sheet (locks the current state with its hash)",
-    "vastleggen": "Record",
-    "vastgelegd": "Check recorded.",
-    "eerder": "Checks so far",
-    "geenEerder": "No checks recorded for this sheet.",
-    "vrijgave": "Released",
-    "hash": "Hash",
-    "ja": "yes",
-    "nee": "no",
-    "zelfde": "= now",
-    "zelfdeUitleg": "This check covers the sheet as it is now",
-    "exporteren": "Export",
-    "exportUitleg": "All checks of all sheets in this project, with whether each release still applies.",
-    "exportCsv": "Export as CSV",
-    "exportJson": "Export as JSON",
-    "exportTitel": "Export checks",
-    "geexporteerd": "Exported.",
-    "labelVrijgegeven": "Released",
-    "labelVervallen": "Release no longer applies",
-    "labelGecontroleerd": "Checked",
-    "labelUitleg": "Check of this sheet: see the Check tab"
-  },
   "bron": {
     "venster": "Source: {{naam}}",
     "vorige": "Previous",
@@ -1822,7 +1784,7 @@
     "geenModel": "The results of the model {{model}} have not been stored; calculate the model first."
   },
   "kostenVenster": {
-    "titel": "Costs",
+    "titel": "Cost recipe",
     "geenBlok": "The block {{symbool}} is no longer in this sheet.",
     "naam": "Name",
     "uitleg": "Each item is a quantity times a price. The quantity is a formula with the names of the sheet: pick an input field or a result with ƒ, or type a formula such as h*1 m^2. The sheet recalculates straight away.",
@@ -1863,7 +1825,7 @@
     "geenRecepten": "No recipes",
     "receptWeg": "Remove a saved recipe",
     "totaal": "Total",
-    "klaar": "Done"
+    "klaar": "Close"
   },
   "optimalisatie": {
     "titel": "Optimisation · {{blad}}",
@@ -1904,6 +1866,28 @@
     "van": "from",
     "tot": "to",
     "stap": "step",
+    "doelsoort": {
+      "kosten": "Costs",
+      "beton": "Concrete",
+      "wapening": "Reinforcement",
+      "co2": "CO₂ emissions"
+    },
+    "minste": {
+      "kosten": "Lowest costs",
+      "beton": "Least concrete",
+      "wapening": "Least reinforcement",
+      "co2": "Least CO₂"
+    },
+    "minsteUitleg": {
+      "kosten": "Finds the cheapest design: slab, reinforcement, piles and drop panel together.",
+      "beton": "Finds the design with the least concrete in slab and drop panel together; the piles do not count. If several use the same amount, the cheapest wins.",
+      "wapening": "Finds the design with the least steel in slab and drop panel. The slab gets thicker as a result. With equal reinforcement, the cheapest wins.",
+      "co2": "Finds the lowest emissions of concrete, reinforcement and piles together, for the production of the material only."
+    },
+    "staafdiameter": "Diameter (mm)",
+    "staafafstand": "Spacing (mm)",
+    "lichtste": "lightest",
+    "zwaarste": "heaviest",
     "variabeleToevoegen": "Add variable",
     "voorwaarden": "Constraints",
     "actief": "{{actief}} of {{totaal}} active",
@@ -1917,12 +1901,28 @@
     "automatisch": "Automatic",
     "strategie": "Strategy",
     "auto": "auto",
-    "automatischUitleg": "Chooses by itself: calculate everything when the search space is small, otherwise explore, search genetically and refine.",
+    "automatischUitleg": "Decides itself: calculate everything if the search space is small, search in two layers if the reinforcement can be searched separately, and otherwise explore, search genetically and refine.",
     "blok": {
-      "rooster": "Calculate everything",
+      "rooster": "Calculate everything (brute force)",
       "verkennen": "Explore",
       "genetisch": "Genetic algorithm",
-      "patroon": "Pattern search"
+      "patroon": "Pattern search",
+      "gelaagd": "In two layers",
+      "convex": "Convex optimisation",
+      "afkoelen": "Simulated annealing",
+      "gradient": "Gradient descent",
+      "exact": "Exact check"
+    },
+    "blokUitleg": {
+      "rooster": "Calculates every combination. The optimum is then proven.",
+      "verkennen": "Calculates random combinations across the range.",
+      "genetisch": "Combines the best designs into new ones, generation after generation.",
+      "patroon": "Steps up and down from the best design, with ever smaller steps.",
+      "gelaagd": "Searches the main dimensions first, and the lightest reinforcement for each.",
+      "convex": "Approximates objective and checks with a power function, finds the optimum on the limit of what passes and calculates the values around it. It goes through choice lists separately.",
+      "afkoelen": "Also accepts worse steps at first, and hardly any later on. This keeps the search from getting stuck.",
+      "gradient": "Measures how the objective changes per variable and steps in the direction of the steepest descent.",
+      "exact": "Calculates all combinations around the best design, one step lower and higher per variable."
     },
     "blokToevoegen": "Add search block",
     "strategieToevoegen": "Add strategy",
@@ -1932,7 +1932,9 @@
       "zaad": "seed",
       "populatie": "population",
       "generaties": "generations",
-      "max": "max."
+      "max": "max.",
+      "buiten": "designs",
+      "binnen": "reinforcement"
     },
     "afbreken": "Stop",
     "vergelijken": "Compare",
@@ -1943,12 +1945,33 @@
     "geenGeldig": "No combination passes the sheet and the constraints.",
     "toegevoegd_one": "1 variant added to the table.",
     "toegevoegd_other": "{{count}} variants added to the table.",
-    "rekent": "Strategy {{strategie}} calculating… {{aantal}} calculations",
     "voldoet": "Passes",
     "voldoetNiet": "Fails",
     "bladNu": "The sheet's current input",
     "bewezenOptimum": "Optimum, everything calculated",
     "besteGevonden": "Best combination found",
+    "nareken": {
+      "controle": "Non-linear check",
+      "aan": "on",
+      "knop": "Run non-linear check",
+      "bezig": "Non-linear check: {{klaar}} of at most {{totaal}} designs done, {{loopt}} running.",
+      "duur": "This takes a few minutes.",
+      "gezakt_one": "{{count}} design failed the check",
+      "gezakt_other": "{{count}} designs failed the check",
+      "gewisseld": "The cheapest design ({{eerste}}) passes the linear checks but fails the non-linear check. Shown is the cheapest design found that passes both: {{beste}}.",
+      "eersteOnbekend": "The non-linear check gave no result for the cheapest design ({{eerste}}). Shown is the cheapest design found that passes both: {{beste}}.",
+      "geen_one": "{{count}} design was checked and it fails the non-linear check. Shown is the cheapest that passes the linear checks.",
+      "geen_other": "{{count}} designs were checked and none passes the non-linear check. Shown is the cheapest that passes the linear checks.",
+      "streng": "The check is strict: it fails as soon as one point of the floor reaches its limit, often next to a pile.",
+      "toonEerste": "Show cheapest linear design",
+      "besteNagerekend": "Best, also non-linear",
+      "voldoet": "Also passes the non-linear check, with cracked concrete.",
+      "zakt": "Passes the linear checks but fails the non-linear check with cracked concrete.",
+      "onbekend": "The non-linear check gave no result. This design has only been checked linearly.",
+      "nogNiet": "Checked linearly only.",
+      "alleenLineair": "linear only",
+      "ookNa": "also non-linear"
+    },
     "toetsen": "Checks",
     "geldigAantal": "{{ok}} / {{totaal}} valid",
     "geenToetsen": "This sheet gives no UC.",
@@ -1957,8 +1980,6 @@
     "overnemenVraag": "Change the sheet's input?",
     "annuleren": "Cancel",
     "overgenomen": "The sheet's input has changed. Undo puts it back.",
-    "leegTitel": "Not searched yet",
-    "leegUitleg": "Set the objective, design variables and constraints on the left and click Optimise. You will then see the best combination, the search progress, the search space and the Pareto front here.",
     "ontwerpvarianten": "Design variants",
     "uitersten": "Compare extremes",
     "vastzetten": "Pin selected",
@@ -1970,39 +1991,162 @@
     "zoekverloop": "Search progress",
     "afgebroken": "Stopped",
     "afgerond": "Finished",
-    "stappenOpen": "Show steps",
-    "stappenDicht": "Hide steps",
     "blokMelding": {
       "teGroot": "search space too large to calculate everything",
-      "afgebroken": "stopped"
+      "afgebroken": "stopped",
+      "omgevingBewezen": "no better combination in the direct surroundings",
+      "omgevingNietAf": "surroundings not fully calculated, increase max."
     },
-    "blokTelling": "{{evaluaties}} evaluations, {{nieuw}} new",
-    "verloopSamenvatting": "Calculated {{berekeningen}} times out of {{ruimte}} combinations. A combination already calculated is not calculated again, not even in another strategy.",
+    "verloopSamenvatting": "Calculated {{berekeningen}} times and dropped {{afgevallen}} before the analysis model, out of {{ruimte}} combinations. A combination is calculated only once.",
     "niets": "nothing valid",
     "puntenBewezen_one": "1 point · proven",
     "puntenBewezen_other": "{{count}} points · proven",
     "puntenGezocht_one": "1 point · searched",
     "puntenGezocht_other": "{{count}} points · searched",
-    "zoekruimte": "Search space",
-    "ruimteUitleg": "Click a cell to view that combination. Hatched fails; empty was not calculated.",
-    "berekening": "Calculation",
-    "evaluaties": "Calculated",
-    "geldige": "Valid combinations",
     "status": "Result",
-    "geenOplossing": "No valid solution",
-    "gevondenDoor": "Found by strategy",
     "statusUitleg": "Proven means every combination was calculated. Otherwise it is the best combination the strategies found.",
     "pareto": "Pareto front",
     "paretoAantal_one": "1 variant",
     "paretoAantal_other": "{{count}} variants",
     "paretoUitleg": "On the front no objective can improve without another getting worse. Click a point to view its checks.",
     "ruimteTweeNodig": "The search space needs two design variables.",
-    "asX": "Horizontal",
-    "asY": "Vertical",
-    "perDoorsnede": "{{aantal}} per section",
-    "besteDoorsnede": "Best in this section",
     "paretoTweeNodig": "Add a second objective for the Pareto front.",
-    "geenBeeld": "This sheet has no drawing."
+    "geenBeeld": "This sheet has no drawing.",
+    "zoektNogGeen": "no combination that passes yet",
+    "kosten": "Cost",
+    "los": "free",
+    "koppelen": "Link to another dimension: both get the same value",
+    "aantalWaarden": "Number of values included",
+    "paalUitleg": "The sheet picks the size, toe level and capacity for each design: the cheapest pile from the pile engine that carries the pile load.",
+    "perStrategie": "Per strategy",
+    "per": "By",
+    "naastElkaar": "Designs side by side",
+    "naastElkaarUitleg": "The best design found for each choice. Click a row to view that design above.",
+    "zoekPer": "Search each choice",
+    "zoekPerUitleg": "Continues the search for each choice from what was already found. This takes a while.",
+    "nietBekeken": "not tried",
+    "groep": {
+      "vloerdikte": "Slab thickness",
+      "raster": "Pile spacing",
+      "paal": "Pile",
+      "ponskop": "Drop panel and punching",
+      "onder": "Bottom reinforcement",
+      "boven": "Top reinforcement",
+      "beton": "Concrete",
+      "overig": "Other"
+    },
+    "afgeleid": {
+      "kosten": "Costs",
+      "beton": "Concrete",
+      "wapening": "Reinforcement",
+      "paalmaat": "Pile size",
+      "puntniveau": "Toe level",
+      "paallengte": "Pile length",
+      "paalbelasting": "Pile load",
+      "draagvermogen": "Capacity",
+      "co2": "CO₂ emissions"
+    },
+    "zoek": {
+      "tijd": "Time",
+      "klaarVoorStart": "Click Optimise: you will then see live where the search is.",
+      "mogelijk": "combinations possible",
+      "bekeken": "tried",
+      "gerekend": "calculated",
+      "voldoen": "pass",
+      "besteTotNu": "best so far",
+      "sindsStart": "since the first that passed",
+      "duurder": "worse than the best",
+      "zeker": "certainly overloaded",
+      "voldoetNiet": "fails",
+      "rekenfout": "does not calculate",
+      "fase": {
+        "start": "Start",
+        "spreiden": "Explore",
+        "richting": "Follow best direction",
+        "sprong": "Two dimensions at once",
+        "binnen": "Reinforcement",
+        "alles": "Calculate everything",
+        "generatie": "Generations"
+      },
+      "uitleg": {
+        "start": "Starts from the input of the sheet.",
+        "spreiden": "Explores spread across the whole search space.",
+        "richting": "Moves one step at a time in the right direction from the best.",
+        "sprong": "Tries two dimensions at once from the best.",
+        "binnen": "Looks for the lightest reinforcement that passes in this design.",
+        "alles": "Calculates all combinations in order.",
+        "generatie": "Crosses and mutates the best combinations."
+      },
+      "kaart": "Where it is searching",
+      "convergentie": "How the best improves",
+      "hier": "searching here",
+      "beste": "best",
+      "poging": "attempt that passes",
+      "afgevallen": "dropped before the analysis model",
+      "start": "input of the sheet",
+      "nogLeeg": "Not searched yet",
+      "stap": "Step",
+      "stapNr": "Step {{nr}}",
+      "stapVan": "step {{nr}} of {{totaal}}",
+      "live": "Back to live",
+      "afspelen": "Play",
+      "pauze": "Pause",
+      "bezigMet": "Doing",
+      "andersDanBeste": "Different from the best until then",
+      "gelijkAanBeste": "starting point",
+      "nieuweBeste": "new best",
+      "meerStappen": "More steps",
+      "minderStappen": "Fewer steps",
+      "ondergrensFout": "The lower bound given by the sheet turned out higher than the result. Nothing was dropped on price after that."
+    },
+    "toets": {
+      "vloer-op-palen": {
+        "UC_max": "Governing check",
+        "UC_pt": "Reinforcement per point",
+        "UC_bt": "Concrete in the outer layers",
+        "UC_w": "Crack width",
+        "UC_o": "Bottom reinforcement per zone",
+        "UC_b": "Top reinforcement per zone",
+        "UC_pk": "Peak moment above the pile",
+        "UC_p0": "Punching at the pile head",
+        "UC_pons": "Punching around the pile",
+        "UC_Rcd": "Pile in the soil",
+        "UC_sch": "Pile shaft",
+        "UC_ht": "Forklift",
+        "UC_fnl": "Physically non-linear",
+        "UC_σs": "Steel stress",
+        "UC_zf": "Reinforcement non-linear",
+        "UC_Amin": "Minimum reinforcement for shrinkage",
+        "UC_krimp": "Crack width from shrinkage"
+      }
+    },
+    "perDeel": "Searched per choice",
+    "verloopPer": "How each design closes in on its best",
+    "bovenBeste": "% above own best",
+    "bekekenAs": "combinations tried",
+    "naCombinaties_one": "After 1 combination",
+    "naCombinaties_other": "After {{count}} combinations",
+    "verloopPerUitleg": "Each line is the best design found so far. A line that stays flat for long means the search found nothing better. That strongly suggests the optimum, but does not prove it.",
+    "fijnerUitleg": "For {{keuzes}} the search uses a smaller spacing: {{van}} to {{tot}} {{eenheid}}, step {{stap}}.",
+    "opbouw": {
+      "titel": "What the amount consists of",
+      "soort": {
+        "kosten": "Cost",
+        "co2": "CO₂"
+      },
+      "tabel": "As table",
+      "balken": "As bars",
+      "samen": "Total",
+      "paal": "Piles",
+      "stelling": "Rig",
+      "ponskop": "Drop panel",
+      "wapening": "Reinforcement",
+      "beton": "Concrete",
+      "uitleg": {
+        "kosten": "Direct cost per m² of slab, excluding VAT. The prices come from the cost recipe of the sheet, which also states the source.",
+        "co2": "Production of the material only (A1 to A3), in kg CO₂ equivalent per m² of slab. Not a building environmental performance calculation."
+      }
+    }
   },
   "insluiten": {
     "invoer": "Input",

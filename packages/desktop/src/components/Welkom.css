@@ -106,18 +106,18 @@
   align-items: center;
   gap: 4px;
   font-family: "Times New Roman", serif;
-  font-size: 14px;
+  font-size: var(--oa-size-panel-heading);
 }
 
 .welkom-uitkomst sub {
-  font-size: 10px;
+  font-size: var(--oa-size-label);
 }
 
 .welkom-breuk {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   line-height: 1.15;
 }
 

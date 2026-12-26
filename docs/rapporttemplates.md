@@ -30,6 +30,19 @@ template kan ze nog maken.
 
 Eén keer **ongedaan maken** haalt alle bladen van een rapport weer weg.
 
+## Complete rapporten
+
+Bovenaan de bibliotheek staan de **complete rapporten**: een module met al zijn toetsen, plus het
+rapport eromheen. De titel, de projectomschrijving, de beschrijving van de constructie, de
+aandachtspunten voor de uitvoering en de belastingklassen zijn dan al ingevuld; de rest houdt de
+standaard van een nieuw rapport. Alles blijft gewoon te wijzigen. Voeg je het rapport toe aan een
+rapport waar al bladen in staan, dan komen alleen de rekenbladen erbij.
+
+De bedrijfsvloer op palen is ingebouwd. Een modulebestand kan er een meebrengen met het veld
+`rapport` (`store/moduleRapport.ts`): `titel`, `teksten` per tekst-id van de rapportopzet,
+`bestaand` voor een verbouwing en `klassen` voor hoofdstuk Belastingen. Lees zo'n bestand in met
+**Module van schijf…** op hetzelfde tabblad.
+
 ## De tab Rapporten en Requirements
 
 De extensie heeft één tab in het lint, met één knop voor rapporten: **Rapport toevoegen**.

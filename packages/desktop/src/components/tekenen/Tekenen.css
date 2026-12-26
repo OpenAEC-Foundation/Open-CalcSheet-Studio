@@ -62,49 +62,15 @@
   margin-left: auto;
 }
 
-.tk-knop {
-  height: 22px;
-  padding: 0 12px;
-  border: 1px solid var(--theme-dialog-input-border);
-  border-radius: 2px;
-  background: var(--theme-btn-secondary-bg);
-  color: var(--theme-btn-secondary-text);
-  font: inherit;
-  font-size: var(--oa-size-label);
-  cursor: default;
-  white-space: nowrap;
-}
-
-.tk-knop:hover {
-  background: var(--theme-btn-secondary-hover-bg);
-  border-color: var(--theme-btn-secondary-hover-border);
-}
-
-.tk-knop.actief {
-  border-color: var(--theme-accent);
-  color: var(--theme-accent);
-}
-
-.tk-knop.primair {
-  background: var(--theme-btn-primary-bg);
-  color: var(--theme-btn-primary-text);
-  border-color: var(--theme-btn-primary-border);
-}
-
-.tk-knop.primair:hover {
-  background: var(--theme-btn-primary-hover-bg);
-  color: var(--theme-btn-primary-hover-text);
-}
-
 .tk-sluit {
   width: 26px;
   height: 22px;
   border: 0;
-  border-radius: 2px;
+  border-radius: var(--oa-radius-small);
   background: transparent;
   color: var(--theme-text-secondary);
   font: inherit;
-  font-size: 16px;
+  font-size: var(--oa-size-dialog-heading);
   line-height: 1;
   cursor: default;
 }
@@ -244,7 +210,7 @@
   background: var(--theme-content-bg);
   color: var(--theme-text);
   font-family: var(--oa-font-mono);
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   white-space: pre;
   resize: none;
   outline: none;
@@ -276,25 +242,6 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: none;
-}
-
-.tk-knop-klein {
-  padding: 1px 6px;
-  border: 1px solid var(--theme-dialog-input-border);
-  border-radius: 2px;
-  background: var(--theme-btn-secondary-bg);
-  color: var(--theme-btn-secondary-text);
-  font: inherit;
-  font-size: 10px;
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-  cursor: default;
-}
-
-.tk-knop-klein:hover {
-  border-color: var(--oa-error);
-  color: var(--oa-error);
 }
 
 .tk-rij {
@@ -334,7 +281,7 @@
   padding: 0;
   flex-shrink: 0;
   border: 1px solid var(--theme-dialog-input-border);
-  border-radius: 2px;
+  border-radius: var(--oa-radius-medium);
   background: none;
 }
 
@@ -342,22 +289,13 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  padding: 3px 6px;
-  border: 1px solid var(--theme-dialog-input-border);
-  border-radius: 2px;
-  background: var(--theme-dialog-input-bg);
-  color: var(--theme-dialog-input-text);
-  font: inherit;
-  font-size: var(--oa-size-label);
-}
-
-.tk-veld:focus {
-  outline: none;
-  border-color: var(--theme-accent);
-}
-
-.tk-veld:disabled {
-  opacity: 0.5;
+  
+  
+  
+  
+  
+  
+  
 }
 
 textarea.tk-veld {
@@ -397,7 +335,7 @@ textarea.tk-veld {
 
 .tk-maten-kop {
   color: var(--theme-text-secondary);
-  font-size: 10px;
+  font-size: var(--oa-size-label);
   letter-spacing: 0.04em;
   text-transform: none;
 }
@@ -430,7 +368,7 @@ textarea.tk-veld {
   position: absolute;
   right: 6px;
   color: var(--theme-text-secondary);
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   font-weight: 700;
 }
 
@@ -463,7 +401,7 @@ textarea.tk-veld {
 }
 
 .tk-code {
-  font-size: 11px;
+  font-size: var(--oa-size-label);
 }
 
 /* Een smal venster: de eigenschappen onder het tekenvlak. */
@@ -501,23 +439,12 @@ textarea.tk-veld {
   white-space: nowrap;
 }
 
-.tk-lint-rij select {
-  height: 18px;
-  padding: 0 2px;
-  border: 1px solid var(--theme-dialog-input-border);
-  border-radius: 2px;
-  background: var(--theme-dialog-input-bg);
-  color: var(--theme-dialog-input-text);
-  font: inherit;
-  font-size: var(--oa-size-label);
-}
-
 .tk-lint-rij :disabled {
   opacity: 0.45;
 }
 
 .tk-lint-rij.uit > span {
-  color: var(--theme-text-disabled, var(--theme-text-secondary));
+  color: var(--theme-text-disabled);
 }
 
 /* ─── Snappen, boog, symbolen ─────────────────────────────────────── */
@@ -634,7 +561,7 @@ textarea.tk-veld {
   padding: 2px;
   box-sizing: border-box;
   border: 1px solid var(--theme-dialog-input-border);
-  border-radius: 2px;
+  border-radius: var(--oa-radius-small);
   background: #ffffff;
 }
 
@@ -650,7 +577,7 @@ textarea.tk-veld {
   width: 20px;
   min-width: 20px;
   height: 20px;
-  border-radius: 2px;
+  border-radius: var(--oa-radius-small);
   background: #ffffff;
 }
 
@@ -661,7 +588,7 @@ textarea.tk-veld {
   margin-bottom: 6px;
   padding: 3px 6px;
   border: 1px solid var(--theme-border-subtle);
-  border-radius: 2px;
+  border-radius: var(--oa-radius-small);
   font-size: var(--oa-size-label);
 }
 

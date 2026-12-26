@@ -339,7 +339,7 @@ export default function BestekEditor({ ex }: { ex: Exemplaar }) {
                 <p className="plan-sub">{staat.heeftModel ? "Geen paragraaf van toepassing noemt een IFC-klasse die in het model staat." : "Lees in Model en bouwplaats een IFC-model in: dan komen hier de aantallen en maten per paragraaf."}</p>
               )}
               {voorstellen.length > 0 && (
-                <p><button onClick={aantallenInvullen}>{voorstellen.length} aantallen uit het model invullen</button> <span className="plan-sub">{voorstellen.map((v) => v.uitleg).join("; ")}</span></p>
+                <p><button className="oa-button" onClick={aantallenInvullen}>{voorstellen.length} aantallen uit het model invullen</button> <span className="plan-sub">{voorstellen.map((v) => v.uitleg).join("; ")}</span></p>
               )}
             </section>
           )}

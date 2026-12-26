@@ -473,9 +473,29 @@
   flex-shrink: 0;
 }
 
-/* De toelichting begint met een komma; die hoort tegen de eenheid aan. */
-.print-opmaak .print-blad .calc-input-prompt > .calc-comment {
-  margin-left: -0.4em;
+/* De toelichting begint met een komma, die tegen de formule of de eenheid aan hoort. Hij hangt
+   links buiten zijn vak, in de tussenruimte van de regel. Past de toelichting niet meer op de
+   regel, dan begint ze op de volgende, zonder tussenruimte: de komma valt dan buiten de regel
+   en wordt afgesneden, zodat geen regel met een komma begint. */
+.print-opmaak .print-blad :is(.calc-line, .calc-input-prompt):has(.calc-komma) {
+  column-gap: 0.5em;
+  overflow-x: clip;
+}
+
+/* Een formule die over twee regels loopt: de onderste raakt de breuk erboven niet. */
+.print-opmaak .print-blad .calc-line .katex-display > .katex > .katex-html {
+  row-gap: 0.4em;
+}
+
+.print-opmaak .print-blad .calc-comment:has(.calc-komma) {
+  text-indent: -0.5em;
+}
+
+.print-opmaak .print-blad .calc-komma {
+  display: inline-block;
+  width: 0.5em;
+  text-indent: 0;
+  white-space: pre;
 }
 
 /* Lege alinea's: de browser maakt ze rond een kop of tabel in een tekstregel.

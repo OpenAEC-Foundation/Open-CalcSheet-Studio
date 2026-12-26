@@ -100,20 +100,16 @@
 }
 
 .settings-select {
-  padding: 3px 6px;
-  font-size: var(--oa-size-label);
+  
+  
   font-family: inherit;
-  border: 1px solid var(--theme-dialog-input-border);
-  border-radius: 0;
-  background: var(--theme-dialog-input-bg);
-  color: var(--theme-dialog-input-text);
-  outline: none;
+  
+  
+  
+  
+  
   min-width: 100px;
-  cursor: default;
-}
-
-.settings-select:focus {
-  border-color: var(--theme-focus-color);
+  
 }
 
 .settings-select option {
@@ -122,19 +118,15 @@
 }
 
 .settings-input {
-  padding: 3px 6px;
-  font-size: var(--oa-size-label);
+  
+  
   font-family: inherit;
-  border: 1px solid var(--theme-dialog-input-border);
-  border-radius: 0;
-  background: var(--theme-dialog-input-bg);
-  color: var(--theme-dialog-input-text);
-  outline: none;
+  
+  
+  
+  
+  
   width: 100px;
-}
-
-.settings-input:focus {
-  border-color: var(--theme-focus-color);
 }
 
 .settings-checkbox-row {
@@ -166,41 +158,6 @@
   gap: 6px;
 }
 
-.settings-btn {
-  padding: 5px 20px;
-  border: 1px solid var(--theme-dialog-input-border);
-  border-radius: 2px;
-  font-size: var(--oa-size-label);
-  font-weight: 400;
-  font-family: inherit;
-  cursor: default;
-  transition: background 0.1s, border-color 0.1s;
-  min-width: 75px;
-}
-
-.settings-btn-primary {
-  background: var(--theme-btn-primary-bg);
-  color: var(--theme-btn-primary-text);
-  border-color: var(--theme-btn-primary-border);
-  box-shadow: inset 0 0 0 1px var(--theme-btn-primary-border);
-}
-
-.settings-btn-primary:hover {
-  background: var(--theme-btn-primary-hover-bg);
-  color: var(--theme-btn-primary-hover-text);
-  border-color: var(--theme-btn-primary-border);
-}
-
-.settings-btn-secondary {
-  background: var(--theme-btn-secondary-bg);
-  color: var(--theme-btn-secondary-text);
-}
-
-.settings-btn-secondary:hover {
-  background: var(--theme-btn-secondary-hover-bg);
-  border-color: var(--theme-btn-secondary-hover-border);
-}
-
 /* Theme Dropdown */
 .theme-dropdown {
   position: relative;
@@ -214,24 +171,15 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 5px 8px;
-  border: 1px solid var(--theme-dialog-input-border);
-  border-radius: 0;
-  background: var(--theme-dialog-input-bg);
-  color: var(--theme-dialog-content-text);
-  font-size: var(--oa-size-label);
+  
+  
+  
+  
+  
+  
   font-family: inherit;
-  cursor: default;
-  transition: border-color 0.1s;
-}
-
-.theme-dropdown-trigger:hover {
-  border-color: var(--theme-dialog-content-secondary);
-}
-
-.theme-dropdown-trigger:focus {
-  border-color: var(--theme-focus-color);
-  outline: none;
+  
+  
 }
 
 .theme-dropdown-chevron {
@@ -422,7 +370,7 @@
 }
 
 .bureau-beeldvak-leeg {
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   color: #9ca3af;
 }
 
@@ -433,21 +381,12 @@
 
 /* Kleinere knop dan de voetknoppen van het venster */
 .settings-btn.bureau-knop {
-  padding: 3px 10px;
+  
   min-width: 0;
 }
 
-.settings-btn.bureau-knop:disabled {
-  opacity: 0.5;
-}
-
-.settings-btn.bureau-knop:disabled:hover {
-  background: var(--theme-btn-secondary-bg);
-  border-color: var(--theme-dialog-input-border);
-}
-
 .bureau-fout {
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   color: var(--theme-danger-color);
 }
 
@@ -481,18 +420,18 @@
   border: 1px solid var(--theme-dialog-input-border);
   background: #ffffff;
   color: #000000;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   line-height: 1.6;
   user-select: none;
 }
 
 .bureau-proef-titel {
-  font-size: 16px;
+  font-size: var(--oa-size-dialog-heading);
   font-weight: 700;
 }
 
 .bureau-proef-paragraaf {
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   font-weight: 700;
 }
 
@@ -505,6 +444,8 @@
 .bureau-rechts {
   display: flex;
   justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
 /* Constructeurs: naam, telefoon, e-mail en een verwijderknop per rij */
@@ -521,7 +462,7 @@
 }
 
 .bureau-kolomkop {
-  font-size: 10px;
+  font-size: var(--oa-size-label);
   color: var(--theme-dialog-content-secondary);
 }
 
@@ -530,10 +471,10 @@
   height: 22px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 2px;
+  border-radius: var(--oa-radius-small);
   background: transparent;
   color: var(--theme-dialog-content-secondary);
-  font-size: 14px;
+  font-size: var(--oa-size-panel-heading);
   line-height: 1;
   cursor: default;
 }

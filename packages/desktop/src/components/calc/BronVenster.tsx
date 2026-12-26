@@ -64,9 +64,9 @@ export default function BronVenster() {
     <Modal open={!!pad} onClose={sluit} title={t("bron.venster", { naam })} width={820} height="88vh">
       <div className="bron-venster">
         <div className="bron-venster-balk">
-          <button type="button" disabled={pagina <= 1} onClick={() => zetPagina((p) => p - 1)}>{t("bron.vorige")}</button>
+          <button className="oa-button" type="button" disabled={pagina <= 1} onClick={() => zetPagina((p) => p - 1)}>{t("bron.vorige")}</button>
           <span>{beeld ? t("bron.paginaVan", { pagina, aantal: beeld.aantal }) : t("bron.laden")}</span>
-          <button type="button" disabled={!beeld || pagina >= beeld.aantal} onClick={() => zetPagina((p) => p + 1)}>{t("bron.volgende")}</button>
+          <button className="oa-button" type="button" disabled={!beeld || pagina >= beeld.aantal} onClick={() => zetPagina((p) => p + 1)}>{t("bron.volgende")}</button>
           <span className="bron-venster-pad" title={pad ?? ""}>{pad}</span>
         </div>
         {fout && <p className="bron-venster-fout">{fout}</p>}

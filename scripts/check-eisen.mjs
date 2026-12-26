@@ -11,7 +11,7 @@
  *   - de lijst voldoet pas als elke eis voldoet, en voldoet niet zodra er één niet voldoet;
  *   - de lijst rekent mee: een andere invoer in het rekenblad geeft een ander oordeel;
  *   - een grens met een komma is een getal; tekst is dat niet;
- *   - de lijst gaat mee in het projectbestand (ocss::blad::eisen, soort eisen) en terug, en
+ *   - de lijst gaat mee in het projectbestand (openaec::calcsheet::blad::eisen, soort eisen) en terug, en
  *     wat geen eis is valt bij het lezen weg;
  *   - een eisenblad is een los blad: geen rekentekst, geen invoer;
  *   - een rekenblad weet welke eisen het aantoont, uit alle eisenbladen van het project;
@@ -182,7 +182,7 @@ gelijk("een onbekende vergelijking wordt kleiner of gelijk; een grens die geen t
 
 console.log("\nIn het projectbestand");
 const bestand = bouwProjectBestand({ versie: PROJECT_FORMAAT_VERSIE, naam: "Proef", gegevens, exemplaren: [ligger, eisenblad] }, null);
-meld(bestand.includes('"ocss::blad::eisen"'), "het attribuut ocss::blad::eisen staat erin");
+meld(bestand.includes('"openaec::calcsheet::blad::eisen"'), "het attribuut openaec::calcsheet::blad::eisen staat erin");
 meld(/"soort":\s*"eisen"/.test(bestand), "het blad heeft de soort eisen");
 const terug = leesProjectBestand(bestand, "proef");
 const terugBlad = terug.exemplaren.find((e) => e.templateId === EISEN_BLAD);

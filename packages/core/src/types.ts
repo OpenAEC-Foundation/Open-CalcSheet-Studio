@@ -672,6 +672,8 @@ export interface EvaluatedAssignment {
    * dit veld: formule, invulling en uitkomst (`#equ` met `#varsub`).
    */
   weergave?: 'val' | 'noc' | 'nosub' | 'novar';
+  /** Een variabele verbergt een eenheid in deze regel (`m = 5 kg`, daarna `2 m`): de melding. */
+  waarschuwing?: string;
   hidden?: boolean;
   /** Alleen op het scherm, niet op papier (`#pre`). */
   scherm?: boolean;
@@ -761,14 +763,17 @@ export type Punt3D = [number, number, number];
  * `doos`, een `lijnlast` is een rij `pijl`en met een `staaf` erover.
  */
 export type DrieDElement =
-  | { soort: 'balk'; van: Punt3D; naar: Punt3D; b: number; h: number; kleur: string }
-  | { soort: 'ibalk'; van: Punt3D; naar: Punt3D; b: number; h: number; tw: number; tf: number; kleur: string }
+  /** `draai`: de doorsnede gedraaid om de as, in graden (een gording loodrecht op het dakvlak). */
+  | { soort: 'balk'; van: Punt3D; naar: Punt3D; b: number; h: number; draai?: number; kleur: string }
+  | { soort: 'ibalk'; van: Punt3D; naar: Punt3D; b: number; h: number; tw: number; tf: number; draai?: number; kleur: string }
   | { soort: 'buis'; van: Punt3D; naar: Punt3D; d: number; kleur: string }
   | { soort: 'doos'; hoek: Punt3D; maat: Punt3D; kleur: string }
   | { soort: 'staaf'; van: Punt3D; naar: Punt3D; kleur: string }
   | { soort: 'knoop'; plek: Punt3D; r: number; kleur: string }
   | { soort: 'tekst'; plek: Punt3D; tekst: string; kleur: string }
   | { soort: 'pijl'; van: Punt3D; naar: Punt3D; kleur: string }
+  /** Een maatlijn, of een los getal als `van` en `naar` gelijk zijn. `invoer`: het invoerveld waarvan dit de maat is. */
+  | { soort: 'maat'; van: Punt3D; naar: Punt3D; tekst: string; invoer?: string; kleur: string }
   | { soort: 'oplegging'; plek: Punt3D; type: 'scharnier' | 'rol' | 'inklemming'; grootte: number; kleur: string }
   /**
    * Een lichaam met vrije vlakken, gelezen uit een IFCX-document (ifcxLezen.ts);

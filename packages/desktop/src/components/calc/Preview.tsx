@@ -213,7 +213,8 @@ export default function Preview() {
       const varName = sel.dataset.var;
       if (!varName) continue;
       const stored = selectValues[varName];
-      if (stored !== undefined) sel.value = String(stored);
+      // Een keuze uit een ander blad (`#1.betonklasse`): de uitwerking toont al welke dat is.
+      if (stored !== undefined && !isVerwijzingInvoer(String(stored))) sel.value = String(stored);
       const handler = () => {
         if (varName) setSelectValue(varName, sel.value);
       };

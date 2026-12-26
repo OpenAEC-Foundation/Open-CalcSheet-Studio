@@ -13,7 +13,7 @@
  * `rapportenVan`.
  *
  * In het bestand staat het open rapport zoals altijd, als knopen van het project. De
- * andere staan in `ocss::project`, onder `rapporten`: zie projectBestand.ts.
+ * andere staan in `openaec::calcsheet::project`, onder `rapporten`: zie projectBestand.ts.
  *
  * Laadt zonder React of stores.
  */

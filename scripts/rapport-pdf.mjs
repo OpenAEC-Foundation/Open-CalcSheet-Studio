@@ -176,7 +176,9 @@ function startBrowser(pad, profiel, schaal) {
 /** De poort die de browser koos, uit <profiel>/DevToolsActivePort. */
 async function debugPoort(b, profiel) {
   const bestand = join(profiel, "DevToolsActivePort");
-  for (let i = 0; i < 150; i++) {
+  // Ruim: een drukke machine start de browser soms pas na meer dan 15 s.
+  const tot = Date.now() + 60_000;
+  while (Date.now() < tot) {
     if (b.fout) stop(`kan de browser niet starten: ${b.fout.message}`);
     if (b.gestopt) stop(`de browser stopte meteen.\n${b.stderr.trim()}`);
     if (existsSync(bestand)) {
@@ -185,7 +187,7 @@ async function debugPoort(b, profiel) {
     }
     await wacht(100);
   }
-  stop(`de browser gaf binnen 15 s geen debugpoort.\n${b.stderr.trim()}`);
+  stop(`de browser gaf binnen 60 s geen debugpoort.\n${b.stderr.trim()}`);
 }
 
 /** Minimale DevTools-client: commando's met antwoord, en luisteraars voor gebeurtenissen. */
@@ -426,7 +428,10 @@ async function hoofd() {
           };
           try {
             start();
-            // De knop begint met een vraag aan de schil en de dialoog: pas daarna is hij bezig.
+            // De knop begint met een vraag aan de schil en de dialoog: pas daarna is hij bezig. Op een
+            // trage computer duurt dat langer dan een vaste pauze, dus wachten tot hij begonnen is.
+            const begonnen = () => usePrintStore.getState().bezig || r.geschreven.length + r.print.length + r.meldingen.length > 0 || (dialoog === null && r.bestandsnamen.length > 0);
+            for (let i = 0; i < 300 && !begonnen(); i++) await new Promise((klaar) => setTimeout(klaar, 100));
             await new Promise((klaar) => setTimeout(klaar, 500));
             for (let i = 0; i < 600 && usePrintStore.getState().bezig; i++) await new Promise((klaar) => setTimeout(klaar, 100));
             r.bezig = usePrintStore.getState().bezig;
@@ -490,9 +495,13 @@ async function hoofd() {
     if (o.vellen) {
       const vellen = await evalueer(`[...document.querySelectorAll(".rpa-drukvellen .av-pagina")].map((vel) => {
         const inhoud = vel.querySelector(".av-pagina-inhoud");
+        // Op papier staat van een keuzelijst alleen de gekozen optie; textContent geeft ze allemaal.
+        const papier = inhoud?.cloneNode(true);
+        const keuzes = inhoud ? [...inhoud.querySelectorAll("select")] : [];
+        papier?.querySelectorAll("select").forEach((s, i) => { s.textContent = keuzes[i].selectedOptions[0]?.text ?? ""; });
         return {
           nummer: vel.querySelector(".av-rapport-nummer")?.textContent ?? "",
-          tekst: inhoud?.textContent ?? "",
+          tekst: papier?.textContent ?? "",
           formules: inhoud?.querySelector(".katex") !== null,
           loopt: inhoud ? inhoud.scrollHeight - inhoud.clientHeight : 0,
           // Hoeveel px een formule rechts buiten de bladspiegel steekt (0: niets).

@@ -1,5 +1,6 @@
-import { useState, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
+import { useState, type CSSProperties, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
 import { icoonVanBlad } from "../../modules/rapportIcoon";
+import { onderdeelIcoon } from "../../modules/onderdeelIcoon";
 import { browserVoorkeur } from "../../werkplek/werkplek";
 import { Trans, useTranslation } from "react-i18next";
 import { modulesPerTemplate } from "./projectTree";
@@ -7,8 +8,10 @@ import { useProjectStore, MODEL_ID, type Exemplaar } from "../../store/projectSt
 import { BOUWMODEL_ID } from "../../store/bouwmodel";
 import { useModuleKiezer } from "../../store/moduleKiezer";
 import { useBladBijwerken } from "../../store/bladBijwerken";
-import { useBladResultaat } from "../../rekenen/doorrekening";
+import { useBladResultaten, useGroepenDoorrekenen } from "../../rekenen/doorrekening";
+import { laagVan, onder, padVan } from "../../store/bladBoom";
 import { templates } from "../../templates";
+import type { Resultaat } from "./bladLezen";
 import { heeftEigenCode, huidigeModuletekst, isVerouderd, rekenversie } from "./bladVersie";
 import { isPdfBlad } from "../../store/pdfBijlage";
 import { isRequirementsBlad, isSpreadsheetBlad } from "../../store/spreadsheetBlad";
@@ -56,20 +59,33 @@ const Pijl = ({ omhoog }: { omhoog: boolean }) => (
  * De maatgevende UC van een blad als label: groen als het voldoet, rood als
  * het niet voldoet. Alleen als het blad in deze sessie al is doorgerekend.
  */
-function UcLabel({ id }: { id: string }) {
+function UcLabel({ id, delen }: { id: string; /** Wat onder het blad hangt: de hoogste UC telt. */ delen: string[] }) {
   const { t, i18n } = useTranslation("werkruimte");
-  const r = useBladResultaat(id);
+  const { t: beeld } = useTranslation("beelden");
+  const alle = useBladResultaten([id, ...delen]);
+  if (alle[0]?.vervalt) return <span className="pb-uc">{beeld("groep.vervalt")}</span>;
+  const r = maatgevend(alle);
   if (!r || r.uc === null) return null;
-  const voldoet = r.voldoet ?? r.uc <= 1;
+  // Een onderdeel dat nog niet gerekend is: nog geen getal. Is er een niet getoetst, dan zonder groen.
+  if (delen.length && r.uc <= 1 && !alle.some((x) => x?.voldoet === false) && alle.slice(1).some((x) => !x)) {
+    return <span className="pb-uc" title={t("browser.groepOpen")}>…</span>;
+  }
+  const deels = delen.length > 0 && alle.slice(1).some((x) => x?.nietGetoetst);
+  const voldoet = delen.length ? !alle.some((x) => x?.voldoet === false) && r.uc <= 1 : r.voldoet ?? r.uc <= 1;
   const getal = Number.isFinite(r.uc)
     ? r.uc.toLocaleString(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
     : "∞";
   return (
-    <span className={`pb-uc${voldoet ? " voldoet" : " voldoet-niet"}`}
-      title={t(voldoet ? "browser.ucVoldoet" : "browser.ucVoldoetNiet", { uc: getal })}>
+    <span className={`pb-uc${!voldoet ? " voldoet-niet" : deels ? "" : " voldoet"}`}
+      title={t(voldoet && deels ? "browser.groepDeels" : voldoet ? "browser.ucVoldoet" : "browser.ucVoldoetNiet", { uc: getal })}>
       {getal}
     </span>
   );
+}
+
+/** Het resultaat met de hoogste UC. */
+function maatgevend(lijst: readonly (Resultaat | null)[]): Resultaat | null {
+  return lijst.reduce<Resultaat | null>((m, r) => (r && r.uc !== null && (!m || r.uc > m.uc!) ? r : m), null);
 }
 
 /** Eén rekenblad in het project, met hernoemen en de knopjes ernaast. */
@@ -78,8 +94,18 @@ function ExemplaarRij({
   geselecteerd,
   metNaamInvoer,
   onNaamKlaar,
+  laag,
+  delen,
+  open,
+  onKlap,
 }: {
   ex: Exemplaar;
+  /** Het aantal lagen boven dit blad. */
+  laag: number;
+  /** De ids van alles wat onder dit blad hangt. */
+  delen: string[];
+  open: boolean;
+  onKlap: () => void;
   geselecteerd: boolean;
   /** Net ingevoegd: begin direct in de naamgeef-stand. */
   metNaamInvoer: boolean;
@@ -148,7 +174,12 @@ function ExemplaarRij({
     ? <Icoon id="data.chart" />
     : rapportIcoon
     ? <Icoon id={rapportIcoon.id} uit={rapportIcoon.uit} />
-    : <span className={`pb-stip${status ? ` pb-status-${status}` : ""}`} aria-hidden="true" />;
+    : (
+      <span className="pb-soort">
+        <Icoon id={onderdeelIcoon(ex)} uit="rapport" />
+        {status && <i className={`pb-stip pb-status-${status}`} aria-hidden="true" />}
+      </span>
+    );
   const uitleg = requirements
     ? `${ex.naam}\n${tw(requirementsTabSleutel(ex))}\n${tw("browser.dubbelklik")}`
     : pdf
@@ -200,7 +231,13 @@ function ExemplaarRij({
   }
 
   return (
-    <div className={`pb-rij pb-blad${geselecteerd ? " gekozen" : ""}`}>
+    <div className={`pb-rij pb-blad${geselecteerd ? " gekozen" : ""}${laag ? " pb-laag" : ""}${delen.length ? (laag ? " pb-tussen" : " pb-hoofd") : ""}`}
+      style={laag ? { "--pb-diepte": laag, paddingLeft: `${laag * 18 + (delen.length ? 0 : 18)}px` } as CSSProperties : undefined}>
+      {delen.length > 0 && (
+        <button type="button" className="pb-klap" aria-expanded={open} title={tw(open ? "browser.groepDicht" : "browser.groepUit")} onClick={onKlap}>
+          <Klap open={open} />
+        </button>
+      )}
       <button
         className="pb-open"
         onClick={() => selecteer(ex.id)}
@@ -211,8 +248,9 @@ function ExemplaarRij({
         <span className="pb-naam">{ex.naam}</span>
         {verouderd && <span className="bv-rij-vlag" aria-label={t("bladVersie.melding")}>↻</span>}
         {/* Het kenmerk voor verwijzingen: #1.R_paal in een ander blad (rekenen/verwijzingen.ts). */}
+        {delen.length > 0 && <span className="pb-aantal" title={tw("browser.onderdelen", { count: delen.length })}>{delen.length}</span>}
         {ex.ref && <span className="pb-ref" title={tw("browser.ref", { ref: ex.ref })}>#{ex.ref}</span>}
-        <UcLabel id={ex.id} />
+        <UcLabel id={ex.id} delen={delen} />
       </button>
       <span className="pb-acties">
         <button title={tw("browser.omhoog")} onClick={() => verplaats(ex.id, -1)}><Pijl omhoog /></button>
@@ -222,7 +260,7 @@ function ExemplaarRij({
         <button
           title={tw("browser.verwijderen")}
           onClick={() => {
-            if (confirm(tw("browser.verwijderenVraag", { naam: ex.naam }))) verwijder(ex.id);
+            if (confirm(delen.length ? tw("browser.verwijderenGroep", { naam: ex.naam, aantal: delen.length }) : tw("browser.verwijderenVraag", { naam: ex.naam }))) verwijder(ex.id);
           }}
         >
           <Icoon id="edit.delete" uit="calculations" />
@@ -377,6 +415,9 @@ export default function ProjectBrowser() {
   const kiesModel = useProjectStore((s) => s.selecteer);
   // De bladen van het open rapport ingeklapt, en het rapport waarvan de titel wordt getypt.
   const [ingeklapt, setIngeklapt] = useState(false);
+  // De bladen waarvan de onderdelen zijn ingeklapt (store/bladBoom.ts).
+  const [dicht, setDicht] = useState<ReadonlySet<string>>(new Set());
+  useGroepenDoorrekenen();
   const [titelVan, setTitelVan] = useState<string | null>(null);
   const { t } = useTranslation();
   const { t: tw } = useTranslation("werkruimte");
@@ -403,10 +444,14 @@ export default function ProjectBrowser() {
         </p>
       )}
 
-      {exemplaren.map((ex) => (
+      {exemplaren.filter((ex) => !padVan(exemplaren, ex).some((o) => dicht.has(o.id))).map((ex) => (
         <ExemplaarRij
           key={ex.id}
           ex={ex}
+          laag={laagVan(exemplaren, ex)}
+          delen={onder(exemplaren, ex).map((o) => o.id)}
+          open={!dicht.has(ex.id)}
+          onKlap={() => setDicht((d) => { const n = new Set(d); if (!n.delete(ex.id)) n.add(ex.id); return n; })}
           geselecteerd={ex.id === activeId}
           metNaamInvoer={ex.id === nieuwId}
           onNaamKlaar={naamKlaar}

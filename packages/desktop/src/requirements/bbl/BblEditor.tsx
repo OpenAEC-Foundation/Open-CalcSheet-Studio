@@ -117,7 +117,7 @@ function Ramen({ ramen, onChange }: { ramen: Raam[]; onChange: (r: Raam[]) => vo
               <td><Getal waarde={r.cb} onChange={(n) => zet(i, { cb: n })} titel="Belemmeringsfactor volgens NEN 2057" /></td>
               <td><Getal waarde={r.cu} onChange={(n) => zet(i, { cu: n })} titel="Reductiefactor voor een overstek of balkon; 1 als er niets boven zit" /></td>
               <td className="getal">{fmt(ae(r))}</td>
-              <td><button title="Raam verwijderen" onClick={() => onChange(ramen.filter((_, j) => j !== i))}>×</button></td>
+              <td><button className="oa-icon-button oa-icon-button--small" title="Raam verwijderen" onClick={() => onChange(ramen.filter((_, j) => j !== i))}>×</button></td>
             </tr>
           ))}
         </tbody>

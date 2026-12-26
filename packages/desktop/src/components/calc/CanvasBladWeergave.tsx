@@ -456,13 +456,13 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
       {blijvend && bladId && <BlijvendVenster bladId={bladId} onSluit={() => zetBlijvend(false)} />}
       {bronnen && !document_ && (
         <div className="canvas-balk">
-          <button type="button" title={t("lastblok.nieuwUitleg")} onClick={nieuweLast}>+ {t("lastblok.nieuw")}</button>
+          <button className="oa-button" type="button" title={t("lastblok.nieuwUitleg")} onClick={nieuweLast}>+ {t("lastblok.nieuw")}</button>
           <span>{t("lastblok.balkUitleg")}</span>
         </div>
       )}
       {vellen && losse > 0 && eenheden.length > 1 && (
         <div className="canvas-balk">
-          <button type="button" onClick={() => zetBron(schrijfEenheden(eenhedenRef.current.map((e) => ({ ...e, vast: true }))))}>{slotTekst.alles}</button>
+          <button className="oa-button" type="button" onClick={() => zetBron(schrijfEenheden(eenhedenRef.current.map((e) => ({ ...e, vast: true }))))}>{slotTekst.alles}</button>
         </div>
       )}
       <div className="canvas-schaal" style={{ "--canvas-zoom": zoom, height: papierHoogte * zoom } as CSSProperties}>

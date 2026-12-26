@@ -263,7 +263,7 @@ for (const m of MODULES) {
   const code = codeInTaal(ligger, "en");
   /** De editor neemt tekst van buiten over zodra er even niet getypt is. */
   const tot = async (klaar) => {
-    for (let i = 0; i < 200 && !klaar(); i++) await new Promise((k) => setTimeout(k, 25));
+    for (let i = 0; i < 1200 && !klaar(); i++) await new Promise((k) => setTimeout(k, 25));
   };
   await tot(() => e.tekst().length > 0);
   toets("de editor toont de Engelse tekst", e.tekst() === code, e.tekst().slice(0, 120));

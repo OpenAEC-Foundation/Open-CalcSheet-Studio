@@ -123,7 +123,7 @@ export function BestekSchrijver(p: {
           {t.ingevuld + t.gecontroleerd} van {t.paragrafen} paragrafen klaar · {t.deels} deels · {t.leeg} leeg · {t.openPlekken} open plekken
           {t.teBeslissen > 0 && ` · ${t.teBeslissen} paragrafen nog te beslissen`}
         </span>
-        {t.voorstellen > 0 && <button onClick={() => allesOvernemen(false)} title={stand.voorstellen.map((s) => `${s.veld}: ${s.waarde} (${s.uitleg})`).join("\n")}>Alle {t.voorstellen} voorstellen overnemen</button>}
+        {t.voorstellen > 0 && <button className="oa-button" onClick={() => allesOvernemen(false)} title={stand.voorstellen.map((s) => `${s.veld}: ${s.waarde} (${s.uitleg})`).join("\n")}>Alle {t.voorstellen} voorstellen overnemen</button>}
         <label className="plan-sub"><input type="checkbox" checked={alleenOpen} onChange={(e) => setAlleenOpen(e.target.checked)} /> alleen wat nog open is</label>
       </div>
       {stand.meldingen.filter((m) => m.niveau !== "info" || !m.tekst.startsWith("Van ")).length > 0 && (
@@ -151,10 +151,10 @@ export function BestekSchrijver(p: {
               <h3><span className="bestek-nr">{ps.nummer}</span> {c.titel}</h3>
               <span className={`bs-chip bs-${ps.stand}`}>{STAND_TEKST[ps.stand]}</span>
               <span className="bs-knoppen">
-                <button onClick={() => p.kies(volgendeOpen(stand, c.id))} title="Naar de volgende paragraaf die nog werk vraagt">Volgende open →</button>
+                <button className="oa-button" onClick={() => p.kies(volgendeOpen(stand, c.id))} title="Naar de volgende paragraaf die nog werk vraagt">Volgende open →</button>
                 {ps.stand !== "gecontroleerd"
-                  ? <button disabled={ps.open.length > 0} title={ps.open.length ? "Vul eerst alle open plekken in" : "De paragraaf is nagekeken"} onClick={() => p.werkBij(c.id, { status: "gecontroleerd" }, null, false)}>Gecontroleerd</button>
-                  : <button onClick={() => p.werkBij(c.id, { status: "concept" }, null, false)}>Weer openen</button>}
+                  ? <button className="oa-button" disabled={ps.open.length > 0} title={ps.open.length ? "Vul eerst alle open plekken in" : "De paragraaf is nagekeken"} onClick={() => p.werkBij(c.id, { status: "gecontroleerd" }, null, false)}>Gecontroleerd</button>
+                  : <button className="oa-button" onClick={() => p.werkBij(c.id, { status: "concept" }, null, false)}>Weer openen</button>}
               </span>
             </header>
 
@@ -236,7 +236,7 @@ export function BestekSchrijver(p: {
                           <td><input value={pr.type} onChange={(e) => zetPr({ type: e.target.value }, "type")} /></td>
                           <td><input value={pr.eigenschappen} onChange={(e) => zetPr({ eigenschappen: e.target.value }, "eig")} placeholder="bijv. kleur, formaat, U-waarde" /></td>
                           <td><input type="checkbox" checked={pr.gelijkwaardig} onChange={(e) => zetPr({ gelijkwaardig: e.target.checked }, "gw")} /></td>
-                          <td><button title="Verwijderen" onClick={() => probeer(() => kernApi.bestekProductZet(plan, c.id, null, pr.id))}>×</button></td>
+                          <td><button className="oa-icon-button oa-icon-button--small" title="Verwijderen" onClick={() => probeer(() => kernApi.bestekProductZet(plan, c.id, null, pr.id))}>×</button></td>
                         </tr>
                       );
                     })}

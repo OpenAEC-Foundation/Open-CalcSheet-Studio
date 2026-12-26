@@ -105,6 +105,8 @@ export default function BureauTab({
       <p className="settings-description bureau-intro">{t("bureau.intro")}</p>
       {!inTauri && <p className="settings-description bureau-sessie">{t("bureau.alleenSessie")}</p>}
 
+      <HuisstijlpakketVeld />
+
       <div className="settings-section">
         <h3>{t("bureau.gegevens")}</h3>
         <Tekstveld label={t("bureau.naam")} waarde={profiel.naam} onWaarde={(v) => patch({ naam: v })} />
@@ -182,8 +184,6 @@ export default function BureauTab({
         <p className="settings-description bureau-hint">{t("bureau.kopVoetHint")}</p>
       </div>
 
-      <HuisstijlpakketVeld />
-
       <div className="settings-section">
         <h3>{t("bureau.huisstijl")}</h3>
         {KLEUREN.map(({ veld, sleutel }) => (
@@ -221,7 +221,7 @@ export default function BureauTab({
         <div className="bureau-rechts">
           <button
             type="button"
-            className="settings-btn settings-btn-secondary bureau-knop"
+            className="oa-button settings-btn settings-btn-secondary bureau-knop"
             onClick={() => onChange((p) => ({ ...p, huisstijl: { ...STANDAARD_HUISSTIJL } }))}
           >
             {t("bureau.standaardHuisstijl")}
@@ -280,7 +280,7 @@ export default function BureauTab({
             ))}
           </div>
         )}
-        <button type="button" className="settings-btn settings-btn-secondary bureau-knop" onClick={voegConstructeurToe}>
+        <button type="button" className="oa-button settings-btn settings-btn-secondary bureau-knop" onClick={voegConstructeurToe}>
           {t("bureau.constructeurToevoegen")}
         </button>
       </div>
@@ -329,8 +329,8 @@ function HuisstijlpakketVeld() {
         />
       </div>
       <div className="bureau-rechts">
-        {gekozen && <button type="button" className="settings-btn settings-btn-secondary bureau-knop" onClick={() => verwijder(gekozen)}>{t("bureau.pakketVerwijderen")}</button>}
-        <button type="button" className="settings-btn settings-btn-secondary bureau-knop" disabled={bezig} onClick={() => invoer.current?.click()}>
+        {gekozen && <button type="button" className="oa-button settings-btn settings-btn-secondary bureau-knop" onClick={() => verwijder(gekozen)}>{t("bureau.pakketVerwijderen")}</button>}
+        <button type="button" className="oa-button settings-btn settings-btn-secondary bureau-knop" disabled={bezig} onClick={() => invoer.current?.click()}>
           {bezig ? t("bureau.pakketBezig") : t("bureau.pakketMap")}
         </button>
         <input
@@ -493,14 +493,14 @@ function AfbeeldingVeld({
         <div className="bureau-knoppen">
           <button
             type="button"
-            className="settings-btn settings-btn-secondary bureau-knop"
+            className="oa-button settings-btn settings-btn-secondary bureau-knop"
             onClick={() => invoer.current?.click()}
           >
             {t("bureau.kiezen")}
           </button>
           <button
             type="button"
-            className="settings-btn settings-btn-secondary bureau-knop"
+            className="oa-button settings-btn settings-btn-secondary bureau-knop"
             disabled={!waarde}
             onClick={() => {
               onWaarde("");

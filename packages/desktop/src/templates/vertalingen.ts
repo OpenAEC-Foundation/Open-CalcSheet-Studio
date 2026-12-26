@@ -1,6 +1,7 @@
 import {
   bronNaBewerking,
   uitvoerBron,
+  vertaalStuk,
   vertaalTerug,
   vertaalVoorCode,
   type BladVertaling,
@@ -16,6 +17,8 @@ import { laplengteEn } from "./laplengte.en.ts";
 import { voorgespannenHeipaalEn } from "./voorgespannen-heipaal.en.ts";
 import { vloerOpPalenEn } from "./vloer-op-palen.en.ts";
 import { ponsEn } from "./pons.en.ts";
+import { vloerPonsEn } from "./vloer-pons.en.ts";
+import { vloerPaalEn } from "./vloer-paal.en.ts";
 import { liggerDwarskrachtEn } from "./ligger-dwarskracht.en.ts";
 import { kolomvoetplaatEn } from "./kolomvoetplaat.en.ts";
 import { kopplaatMomentEn } from "./kopplaat-moment.en.ts";
@@ -30,7 +33,7 @@ export { bronNaBewerking };
  * net als bij de parametrische beelden (designerKeuze.tsx). De bron is Nederlands: in
  * die taal is er niets te vertalen.
  */
-const ENGELS: BladVertaling[] = [liggerEn, balklaagEn, tweepaalspoerEn, meerpaalspoerEn, laplengteEn, doorsnedeSpanningenEn, rekentaalDemoEn, voorgespannenHeipaalEn, vloerOpPalenEn, ponsEn, liggerDwarskrachtEn, kolomvoetplaatEn, kopplaatMomentEn, trekstaafBoutenEn, hoeklassenEn, staalDoorsnedeEn];
+const ENGELS: BladVertaling[] = [liggerEn, balklaagEn, tweepaalspoerEn, meerpaalspoerEn, laplengteEn, doorsnedeSpanningenEn, rekentaalDemoEn, voorgespannenHeipaalEn, vloerOpPalenEn, vloerPonsEn, vloerPaalEn, ponsEn, liggerDwarskrachtEn, kolomvoetplaatEn, kopplaatMomentEn, trekstaafBoutenEn, hoeklassenEn, staalDoorsnedeEn];
 
 const inNederlands = (taal: string | undefined) => !taal || taal.startsWith("nl");
 
@@ -82,11 +85,22 @@ const KOP_VERTAALD: Readonly<Record<string, string>> = {
   "Spanningen in een doorsnede": "Section stresses",
 };
 
-/** Hoort deze bladtekst bij het beeld met dit herkenningspunt? Ook als de kop in de vertaling is aangepast. */
+/**
+ * Hoort deze bladtekst bij het beeld met dit herkenningspunt? Ook als de kop in de vertaling is aangepast.
+ * Een blad met een eigen tekening om in te typen heeft dat beeld niet nodig: een blad "Balklaag plat dak" van
+ * een component is niet de module Balklaag.
+ */
 export function hoortBij(bron: string, marker: string): boolean {
+  if (bron.includes('data-invoer="')) return false;
   if (bron.includes(marker)) return true;
   const vertaald = KOP_VERTAALD[marker];
   return vertaald !== undefined && bron.includes(vertaald);
+}
+
+/** Eén stukje tekst uit een blad in deze taal, voor een venster dat het blad zelf leest (KostenVenster.tsx). */
+export function tekstInTaal(bron: string, taal: string | undefined, tekst: string): string {
+  const v = vertalingVoor(bron, taal);
+  return v ? vertaalStuk(tekst, v) : tekst;
 }
 
 /** De naam zoals hij in de uitvoer staat, voor wat een beeld over een invoer zegt. */

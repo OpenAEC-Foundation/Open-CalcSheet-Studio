@@ -6,11 +6,12 @@
  *
  * Zonder pakket blijft de gewone uitdraai gelden.
  */
+import { isToetsblad, isVerslag } from "../../../rapport/bladOpPapier";
 import { useTranslation } from "react-i18next";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { Exemplaar } from "../../../store/projectStore";
 import { useProjectStore } from "../../../store/projectStore";
-import { A4_PT, letterFamilie, type Huisstijlpakket, type Tekstplek } from "../../../rapport/huisstijlPakket";
+import { A4_PT, letterFamilie, pakketFamilie, type Huisstijlpakket, type Tekstplek } from "../../../rapport/huisstijlPakket";
 import { useModelBeeld } from "../../../requirements/model/ModelBeelden";
 import { PLANSTATUS_TEKST } from "../../../requirements/plan/PlanEditor";
 import { bladSoortVan } from "../../calc/bladSoorten";
@@ -44,6 +45,11 @@ export function adviesVariabelen(p: Huisstijlpakket): Record<string, string> {
     "--adv-tabelkop": p.kleuren.tabelkop,
     "--adv-tabelkoptekst": p.kleuren.tabelkoptekst,
     "--adv-lijn": p.kleuren.lijn,
+    "--adv-familie": `"${pakketFamilie(p)}", ${val}`,
+    // Het raster van het rapport telt tien kolommen op de bladspiegel van het pakket.
+    "--adv-kolom": `${(adviesMaten(p).inhoud.breedte / 10).toFixed(3)}mm`,
+    // En 43 regels, twee meer dan zonder pakket: op de smallere spiegel lopen teksten eerder door.
+    "--adv-rij": `${(Math.floor((adviesMaten(p).inhoud.hoogte / 43) * 1000) / 1000).toFixed(3)}mm`,
     "--adv-letter": `${f(p.gewoon)}${val}`,
     "--adv-vet": `${f(p.vet)}${val}`,
     "--adv-cursief": `${f(p.cursief)}${val}`,
@@ -63,8 +69,11 @@ export function adviesNummer(p: Huisstijlpakket, nummer: number): HTMLElement | 
   return el;
 }
 
+/** Een berekening: een blad met een beeld of een toets. Een verslag kan ook toetsregels bevatten, maar blijft een verslag. */
+export const isRekenblad = (ex: Exemplaar) => !bladSoortVan(ex) && (isToetsblad(ex.source) || (!isVerslag(ex.source) && !!designerVoor(ex.source)));
+
 /** Een blad dat alleen uit zijn rekentekst bestaat: geen eigen soort, geen getekend beeld erbij. */
-export const isTekstblad = (ex: Exemplaar) => !bladSoortVan(ex) && !designerVoor(ex.source) && !ex.source.includes("rpa-in-blad");
+export const isTekstblad = (ex: Exemplaar) => !bladSoortVan(ex) && !isRekenblad(ex) && !ex.source.includes("rpa-in-blad");
 
 const familie = (p: Huisstijlpakket, l: string): string => (l ? `"${letterFamilie(p, l)}", Inter, sans-serif` : "Inter, sans-serif");
 
@@ -79,6 +88,56 @@ function Plek({ p, plek, children, breed }: { p: Huisstijlpakket; plek?: Tekstpl
 
 const VEL = { "data-vel-pagina": "rapportvel", "data-vel-breedte": "210", "data-vel-hoogte": "297" };
 
+/** De omslag van een pakket: de foto met de laag eroverheen, de titel, het project en een regel met de gegevens. */
+export function Omslag({ p, titel, onder, regel }: { p: Huisstijlpakket; titel: string; onder: string; regel: string }) {
+  const foto = useModelBeeld("achter");
+  if (!p.omslag) return null;
+  const f = p.omslag.foto;
+  return (
+    <section className="adv-vol">
+      <div className="adv-vel" {...VEL}>
+        {f && (
+          <div className="adv-foto" style={{ left: `${f.x}pt`, top: `${f.y}pt`, width: `${f.b}pt`, height: `${f.h}pt`, ...(foto.url ? {} : { background: p.kleuren.accent }) }}>
+            {foto.url && <img src={foto.url} alt="" />}
+            {foto.bezig && <span data-afdruk-laadt="" />}
+          </div>
+        )}
+        <img className="adv-achtergrond" src={p.omslag.laag} alt="" />
+        <Plek p={p} plek={p.omslag.titel}>{titel}</Plek>
+        <Plek p={p} plek={p.omslag.ondertitel}>{onder}</Plek>
+        {p.omslag.ondertitel && <Plek p={p} plek={{ ...p.omslag.ondertitel, y: Math.min(p.omslag.ondertitel.y + 34, A4_PT.h - 24), pt: 9.5, kleur: p.kleuren.hoofd, letter: p.gewoon }}>{regel}</Plek>}
+      </div>
+    </section>
+  );
+}
+
+export function Achterblad({ p }: { p: Huisstijlpakket }) {
+  if (!p.achterblad) return null;
+  return (
+    <section className="adv-vol">
+      <div className="adv-vel" {...VEL}><img className="adv-achtergrond" src={p.achterblad} alt="" /></div>
+    </section>
+  );
+}
+
+/** Het constructierapport tussen de omslag en het achterblad van het pakket. */
+export function InOmslag({ p, datum, children }: { p: Huisstijlpakket; datum: string; children: ReactNode }) {
+  const g = useProjectStore((s) => s.gegevens);
+  const titel = useProjectStore((s) => s.rapport.titel);
+  const projectNaam = useProjectStore((s) => s.projectNaam);
+  const bureau = useRapportBureau();
+  const { t } = useTranslation("rapport");
+  const naam = g.project_naam || projectNaam;
+  return (
+    <>
+      <Omslag p={p} titel={titel || naam} onder={[naam, g.gemeente].filter(Boolean).join(", ")}
+        regel={[g.project_nummer && t("advies.projectNummer", { nummer: g.project_nummer }), datum, bureau.naam].filter(Boolean).join("  |  ")} />
+      {children}
+      <Achterblad p={p} />
+    </>
+  );
+}
+
 interface Kop { id: string; nr: string; tekst: string; diep?: boolean; deel?: string }
 
 /** Een blad met `@style specification`: de opmaak van een bestek. */
@@ -86,15 +145,19 @@ const isBestek = (html: string) => html.includes('class="rb-bestek"');
 /** De twee delen van een bestek, boven hun eerste hoofdstuk in de inhoudsopgave. */
 const DELEN = ["Administratieve bepalingen", "Technische bepalingen en werkbeschrijving"];
 
+/** De klassen van een berekening in de huisstijl: de koppen en letters van een tekstblad, met een bladkop. */
+export const ADV_REKEN = "adv-blad adv-tekst adv-reken";
+
 export default function AdviesRapport({ bladen, pakket: p, datum }: { bladen: Uitdraai["bladen"]; pakket: Huisstijlpakket; datum: string }) {
   const ex = bladen[0].ex;
   const meer = bladen.length > 1;
+  // Eén berekening is geen rapport: alleen het blad zelf, op het papier van het bureau.
+  const los = !meer && isRekenblad(ex);
   const { t } = useTranslation("rapport");
   const g = useProjectStore((s) => s.gegevens);
   const rapport = useProjectStore((s) => s.rapport);
   const projectNaam = useProjectStore((s) => s.projectNaam);
   const bureau = useRapportBureau();
-  const foto = useModelBeeld("achter");
   const maten = adviesMaten(p);
   const inhoud = useRef<HTMLElement>(null);
   const [koppen, setKoppen] = useState<Kop[]>([]);
@@ -106,9 +169,20 @@ export default function AdviesRapport({ bladen, pakket: p, datum }: { bladen: Ui
     if (!el) return;
     const lees = () => {
       let teller = 0;
-      const nu = [...el.querySelectorAll<HTMLElement>(`.adv-blad > .plan-papier-kop:not(.alleen-los), .adv-blad .ifc-calc > h1${bestek ? ", .adv-bestek .ifc-calc > h2" : ""}`)].map((k, i): Kop => {
+      const nu = [...el.querySelectorAll<HTMLElement>(`.adv-blad > .plan-papier-kop:not(.alleen-los), .adv-blad .ifc-calc > h1, .adv-reken > .print-blad-kop${bestek ? ", .adv-bestek .ifc-calc > h2" : ""}`)].filter((k) => k.offsetHeight > 0).map((k, i): Kop => {
         const id = `adv-${i}`;
         if (k.dataset.inhoud !== id) k.dataset.inhoud = id;
+        // Een berekening is een hoofdstuk: haar bladkop draagt het nummer, haar paragrafen staan eronder.
+        if (k.classList.contains("print-blad-kop")) {
+          const nr = String(++teller);
+          const vak = k.querySelector(".print-blad-nr");
+          if (vak && vak.textContent !== nr) vak.textContent = nr;
+          return { id, nr, tekst: k.querySelector(".print-blad-naam")?.textContent ?? "" };
+        }
+        if (k.closest(".adv-reken")) {
+          const m = /^(\d+[a-z]?)\.?\s+(.+)$/.exec(k.textContent ?? "");
+          return { id, nr: m ? `${teller}.${m[1]}` : "", tekst: m?.[2] ?? k.textContent ?? "", diep: true };
+        }
         // Een kop met een eigen nummer (een bestek: 00, 01, …; een bijlage: A) houdt dat, en
         // een kop met `class="rb-los"` heeft er geen.
         if (k.tagName === "H2") {
@@ -156,28 +230,12 @@ export default function AdviesRapport({ bladen, pakket: p, datum }: { bladen: Ui
     kenmerk: rapport.kenmerk || [g.project_nummer, titel].filter(Boolean).join(" "),
   };
   const onder = [naam, g.gemeente].filter(Boolean).join(", ");
-  const regel = [g.project_nummer && `Project ${g.project_nummer}`, datum, status ? PLANSTATUS_TEKST[status].toLowerCase() : "", advies].filter(Boolean).join("  |  ");
-  const f = p.omslag?.foto;
+  const regel = [g.project_nummer && t("advies.projectNummer", { nummer: g.project_nummer }), datum, status ? PLANSTATUS_TEKST[status].toLowerCase() : "", advies].filter(Boolean).join("  |  ");
 
   return (
     <>
-      {p.omslag && (
-        <section className="adv-vol">
-          <div className="adv-vel" {...VEL}>
-            {f && (
-              <div className="adv-foto" style={{ left: `${f.x}pt`, top: `${f.y}pt`, width: `${f.b}pt`, height: `${f.h}pt`, ...(foto.url ? {} : { background: p.kleuren.accent }) }}>
-                {foto.url && <img src={foto.url} alt="" />}
-                {foto.bezig && <span data-afdruk-laadt="" />}
-              </div>
-            )}
-            <img className="adv-achtergrond" src={p.omslag.laag} alt="" />
-            <Plek p={p} plek={p.omslag.titel}>{titel}</Plek>
-            <Plek p={p} plek={p.omslag.ondertitel}>{onder}</Plek>
-            {p.omslag.ondertitel && <Plek p={p} plek={{ ...p.omslag.ondertitel, y: Math.min(p.omslag.ondertitel.y + 34, A4_PT.h - 24), pt: 9.5, kleur: p.kleuren.hoofd, letter: p.gewoon }}>{regel}</Plek>}
-          </div>
-        </section>
-      )}
-      {p.colofon && (
+      {!los && <Omslag p={p} titel={titel} onder={onder} regel={regel} />}
+      {!los && p.colofon && (
         <section className="adv-vol">
           <div className="adv-vel" {...VEL}>
             <img className="adv-achtergrond" src={p.colofon.achtergrond} alt="" />
@@ -188,13 +246,13 @@ export default function AdviesRapport({ bladen, pakket: p, datum }: { bladen: Ui
           </div>
         </section>
       )}
-      <section className={`adv-blad adv-toc${bestek ? " adv-toc-bestek" : ""}`} ref={inhoud}>
+      {!los && <section className={`adv-blad adv-toc${bestek ? " adv-toc-bestek" : ""}`} ref={inhoud}>
         <h1 className="adv-toc-titel">{t("advies.inhoud")}</h1>
         {koppen.flatMap((k) => [
           k.deel && <div className="adv-toc-deel" key={`deel-${k.id}`}>{k.deel}</div>,
           <div className={`adv-toc-regel${k.diep ? " adv-toc-diep" : ""}`} key={k.id}><i>{k.nr}</i><span>{k.tekst}</span><b data-inhoud-doel={k.id} /></div>,
         ])}
-      </section>
+      </section>}
         {bladen.filter((b) => !isTekstblad(b.ex) || b.html.replace(/<[^>]*>/g, "").trim() !== "").map((b, i) => {
           const soort = bladSoortVan(b.ex);
           if (soort?.HeelBlad) return <soort.HeelBlad key={b.ex.id} ex={b.ex} nummer={i + 1} />;
@@ -208,15 +266,11 @@ export default function AdviesRapport({ bladen, pakket: p, datum }: { bladen: Ui
             );
           }
           if (!isTekstblad(b.ex)) {
-            return <PrintBlad key={b.ex.id} ex={b.ex} html={b.html} nummer={i + 1} resultaat={b.resultaat} titelInKop eenheden={b.eenheden} maten={maten} />;
+            return <PrintBlad key={b.ex.id} ex={b.ex} html={b.html} nummer={i + 1} resultaat={b.resultaat} titelInKop eenheden={b.eenheden} maten={maten} klasse={ADV_REKEN} />;
           }
           return <section key={b.ex.id} className={`print-blad adv-blad adv-tekst${isBestek(b.html) ? " adv-bestek" : ""}`}><UitwerkingHtml html={b.html} bladId={b.ex.id} /></section>;
         })}
-      {p.achterblad && (
-        <section className="adv-vol">
-          <div className="adv-vel" {...VEL}><img className="adv-achtergrond" src={p.achterblad} alt="" /></div>
-        </section>
-      )}
+      {!los && <Achterblad p={p} />}
     </>
   );
 }

@@ -59,22 +59,16 @@
 .feedback-veld textarea {
   box-sizing: border-box;
   width: 100%;
-  padding: 6px 8px;
-  font: inherit;
-  color: var(--theme-text);
-  background: var(--theme-bg-lighter);
-  border: 1px solid var(--theme-border);
-  border-radius: var(--oa-radius-small);
+  
+  
+  
+  
+  
+  
 }
 
 .feedback-veld textarea {
   resize: vertical;
-}
-
-.feedback-veld input:focus,
-.feedback-veld textarea:focus {
-  outline: none;
-  border-color: var(--theme-accent-tint);
 }
 
 .feedback-rij {
@@ -101,7 +95,7 @@
   width: 28px;
   height: 28px;
   padding: 0;
-  font-size: 15px;
+  font-size: var(--oa-size-dialog-heading);
 }
 
 .feedback-bestanden {

@@ -3,9 +3,10 @@ import { useProjectStore } from "../store/projectStore";
 import { usePrintStore } from "../store/printStore";
 import { version } from "../../package.json";
 import McpStatusItem from "../mcp/McpStatusItem";
+import HuisstijlStatusItem from "./HuisstijlStatusItem";
 import "./StatusBar.css";
 
-export default function StatusBar() {
+export default function StatusBar({ onHuisstijl }: { onHuisstijl: () => void }) {
   const { t } = useTranslation();
   const aantalBladen = useProjectStore((s) => s.exemplaren.length);
   // Zonder printdialoog zie je hier dat de PDF wordt gemaakt, en waar hij is gebleven.
@@ -37,6 +38,7 @@ export default function StatusBar() {
       </div>
 
       <div className="status-bar-right">
+        <HuisstijlStatusItem onOpen={onHuisstijl} />
         <McpStatusItem />
       </div>
     </div>

@@ -14,7 +14,7 @@
  */
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import i18next from "i18next";
-import type { EvalOpties, IncludeStaat } from "@ifc-calc/core";
+import { PAAL_TOOL, type EvalOpties, type IncludeStaat, type ToetsAntwoord } from "@ifc-calc/core";
 import { useProjectStore, type Exemplaar } from "../store/projectStore";
 import { evalOptiesVan } from "../store/projectEenheden";
 import { projectTekstVan } from "../store/projectBlad";
@@ -23,11 +23,13 @@ import { projectScope, type ProjectGegevens } from "../store/projectGegevens";
 import { variantInvoer } from "../store/varianten";
 import { abonneerOpIncludes, rekentaalIncludes, rekentaalIncludeStaat, rekentaalIncludeVersie, rekentaalImageUrls } from "../templates/rekentaal-includes";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
-import { verwezenBladen, type VerwijsBlad } from "./verwijzingen";
+import type { VerwijsBlad } from "./verwijzingen";
 import { HEEFT_FEM_BLOK, metToetsingen, toetsingenNu, toetsVersie } from "./toetsCache";
-import { kenFemStudio, legToetsingenVast, useToetsVersie, vraagToetsingen } from "./femToetsing";
+import { breekToetsingenAf, isOnderweg, kenFemStudio, legToetsingenVast, rondeVan, useToetsVersie, vraagToetsingen } from "./femToetsing";
 import { hoekmodusNu } from "./doorrekening";
-import { toetsDeel, type VariantUitkomst } from "./varianten";
+import { onder } from "../store/bladBoom";
+import { isLosBlad } from "../store/spreadsheetBlad";
+import { groepVan, toetsDeel, type OnderBlad, type VariantUitkomst } from "./varianten";
 
 export interface VariantVerzoek {
   sleutel: string;
@@ -36,13 +38,19 @@ export interface VariantVerzoek {
   scope: Record<string, unknown>;
   naam: string;
   hoekmodus: string;
-  /** Met de antwoorden van FEM Studio erin: de worker heeft geen eigen cache. */
+  /** De antwoorden van FEM Studio gaan apart (`toetsBij`): zie `verstuur`. */
   evalOpties?: EvalOpties;
+  /** De antwoorden die de worker nog niet had of die veranderd zijn, en wat er vervalt. */
+  toetsBij?: Record<string, ToetsAntwoord>;
+  toetsWeg?: string[];
   includes: [string, string][];
   /** Waarom een `#include`-bestand er niet (vers) is, per sleutel (core: include.ts). */
   includeStaat?: [string, IncludeStaat][];
   imageUrls: [string, string][];
   verwijzingen?: VerwijsBlad[];
+  /** Het kenmerk van het blad en de bladen eronder, die meerekenen (`groepVan`). */
+  ref?: string;
+  onder?: OnderBlad[];
 }
 
 export interface VariantAntwoord {
@@ -58,6 +66,8 @@ export interface Kolom {
   fout?: string;
   /** Er komt een nieuwere uitkomst; tot dan staat de vorige er. */
   bezig: boolean;
+  /** Een model van deze kolom is nog bij Open FEM Studio: de uitkomst is nog niet af. */
+  wacht?: boolean;
 }
 
 /** De sleutel van de kolom met het blad zelf. */
@@ -72,9 +82,23 @@ interface InRij {
   vast: boolean;
 }
 let wachtrij: InRij[] = [];
-let bezig: InRij | null = null;
+/**
+ * De workers. Een blad in de tabel rekent in de eerste; zoekt optimaliseren op meer plekken
+ * tegelijk, dan komen er bij, hoogstens drie en niet meer dan een kwart van de processor.
+ */
+interface Plek {
+  worker: Worker | null;
+  bezig: InRij | null;
+  /** De antwoorden van FEM Studio die deze worker al heeft. */
+  heeft: Map<string, ToetsAntwoord>;
+}
+/** De groep van de aanroepen van optimaliseren bij FEM Studio. */
+const OPTIMALISEREN = "optimaliseren";
+/** Stopt wat optimaliseren nog bij FEM Studio heeft lopen; die berekeningen geven geen uitkomst. */
+export const breekRekenenAf = () => breekToetsingenAf(OPTIMALISEREN);
+export const MAX_WORKERS = Math.max(1, Math.min(3, Math.floor((globalThis.navigator?.hardwareConcurrency ?? 4) / 4)));
+const plekken: Plek[] = Array.from({ length: MAX_WORKERS }, () => ({ worker: null, bezig: null, heeft: new Map() }));
 const wachters = new Map<string, ((a: VariantAntwoord) => void)[]>();
-let worker: Worker | null = null;
 let versie = 0;
 const luisteraars = new Set<() => void>();
 
@@ -90,48 +114,73 @@ function abonneer(l: () => void) {
   };
 }
 
-function deWorker(): Worker {
-  if (!worker) {
-    worker = new Worker(new URL("./variantWorker.ts", import.meta.url), { type: "module" });
-    worker.onmessage = (e: MessageEvent<VariantAntwoord>) => klaar(e.data);
+function deWorker(p: Plek): Worker {
+  if (!p.worker) {
+    p.heeft = new Map();
+    const worker = new Worker(new URL("./variantWorker.ts", import.meta.url), { type: "module" });
+    worker.onmessage = (e: MessageEvent<VariantAntwoord>) => klaar(p, e.data);
     // Valt de worker zelf om, dan krijgt het verzoek van nu een fout in plaats van geen
     // antwoord: anders wacht optimaliseren eeuwig. Een nieuwe worker neemt het daarna over.
     worker.onerror = (e: ErrorEvent) => {
       e.preventDefault();
-      worker?.terminate();
-      worker = null;
-      if (bezig) klaar({ sleutel: bezig.v.sleutel, uitkomst: null, fout: e.message || "worker" });
+      worker.terminate();
+      p.worker = null;
+      if (p.bezig) klaar(p, { sleutel: p.bezig.v.sleutel, uitkomst: null, fout: e.message || "worker" });
     };
+    p.worker = worker;
   }
-  return worker;
+  return p.worker;
 }
 
-function klaar(a: VariantAntwoord) {
-  const was = bezig;
-  bezig = null;
+function klaar(p: Plek, a: VariantAntwoord) {
+  const was = p.bezig;
+  p.bezig = null;
   bewaard.set(a.sleutel, a);
   while (bewaard.size > BEWAARD) bewaard.delete(bewaard.keys().next().value!);
   for (const w of wachters.get(a.sleutel) ?? []) w(a);
   wachters.delete(a.sleutel);
-  if (a.uitkomst?.verzoeken.length) void vraagToetsingen(a.uitkomst.verzoeken);
+  // Optimaliseren vraagt zelf, en alleen als de combinatie niet al op haar ondergrens afvalt.
+  if (a.uitkomst?.verzoeken.length && !was?.vast) void vraagToetsingen(a.uitkomst.verzoeken);
   pomp();
   meld();
-  // Na het tonen: de antwoorden bij het blad vastleggen, net als de werkruimte.
-  if (was && a.uitkomst?.toetsen.length) {
+  // Na het tonen: de antwoorden bij het blad vastleggen, net als de werkruimte. Niet bij
+  // optimaliseren: het blad kreeg dan de antwoorden van elke combinatie erbij, en het hele
+  // project rekende bij elke stap opnieuw. Wie een combinatie overneemt, legt ze alsnog vast.
+  if (was && !was.vast && a.uitkomst?.toetsen.length) {
     kenFemStudio();
     legToetsingenVast(was.blad, a.uitkomst.toetsen);
   }
 }
 
 function pomp() {
-  if (bezig || !wachtrij.length) return;
-  bezig = wachtrij.shift()!;
-  deWorker().postMessage(bezig.v);
+  for (const p of plekken) {
+    if (p.bezig) continue;
+    if (!wachtrij.length) return;
+    // Alleen optimaliseren gebruikt meer dan één worker: de tabel hoeft er geen bij te starten.
+    const i = p === plekken[0] ? 0 : wachtrij.findIndex((r) => r.vast);
+    if (i < 0) return;
+    p.bezig = wachtrij.splice(i, 1)[0];
+    verstuur(p, p.bezig.v);
+  }
+}
+
+/**
+ * De worker houdt de antwoorden van FEM Studio zelf vast; mee gaat alleen wat nieuw of
+ * veranderd is. Alles meesturen werd bij optimaliseren met elke combinatie trager.
+ */
+function verstuur(p: Plek, v: VariantVerzoek) {
+  const w = deWorker(p);
+  const nu = toetsingenNu();
+  const toetsBij: Record<string, ToetsAntwoord> = {};
+  for (const [hash, a] of Object.entries(nu)) if (p.heeft.get(hash) !== a) toetsBij[hash] = a;
+  const toetsWeg = [...p.heeft.keys()].filter((hash) => !(hash in nu));
+  p.heeft = new Map(Object.entries(nu));
+  w.postMessage({ ...v, evalOpties: { ...v.evalOpties, toetsingen: {} }, toetsBij, toetsWeg } satisfies VariantVerzoek);
 }
 
 function zetInRij(lijst: readonly VariantVerzoek[], blad: string, vast: boolean) {
   for (const v of lijst) {
-    if (bewaard.has(v.sleutel) || bezig?.v.sleutel === v.sleutel) continue;
+    if (bewaard.has(v.sleutel) || plekken.some((p) => p.bezig?.v.sleutel === v.sleutel)) continue;
     const al = wachtrij.find((r) => r.v.sleutel === v.sleutel);
     if (al) al.vast ||= vast;
     else wachtrij.push({ v, blad, vast });
@@ -173,11 +222,12 @@ function verzoekVoor(ex: Exemplaar, waarden: Record<string, string>, omg: Omgevi
   const project = projectTekstVan(omg.gegevens, omg.belastingen, omg.rapportTaal, omg.exemplaren);
   const basis = { ...evalOptiesVan(omg.gegevens), ...(project ? { project } : {}) };
   const scope = projectScope(omg.gegevens);
-  const verwijzingen = verwezenBladen(ex.source, waarden, omg.exemplaren);
+  const groep = groepVan(ex, waarden, omg.exemplaren, (b) => !isLosBlad(b));
+  const verwijzingen = [...(groep.verwijzingen ?? [])];
   const hoek = hoekmodusNu();
   const sleutel = [
     hoek, omg.taal, JSON.stringify(basis), toets, ex.naam, JSON.stringify(scope),
-    JSON.stringify(waarden), ex.source, verwijzingen.length ? JSON.stringify(verwijzingen) : "",
+    JSON.stringify(waarden), ex.source, verwijzingen.length ? JSON.stringify(verwijzingen) : "", groep.onder ? JSON.stringify(groep.onder) : "",
     // De `#include`-bestanden van het project (templates/rekentaal-includes.ts).
     `i${rekentaalIncludeVersie()}`,
   ].join("\u0000");
@@ -193,6 +243,7 @@ function verzoekVoor(ex: Exemplaar, waarden: Record<string, string>, omg: Omgevi
     includeStaat: [...rekentaalIncludeStaat],
     imageUrls: [...rekentaalImageUrls],
     ...(verwijzingen.length ? { verwijzingen } : {}),
+    ...(groep.onder ? { ref: groep.ref, onder: [...groep.onder] } : {}),
   };
 }
 
@@ -222,8 +273,11 @@ export function useVariantUitkomsten(ex: Exemplaar): VariantenUitkomst {
     const omg = { gegevens, exemplaren, taal, belastingen, rapportTaal };
     const vs = stil.varianten;
     // Alleen bij een blad met @toets: per kolom de antwoorden die zijn vorige uitkomst gebruikte.
-    const antwoorden = HEEFT_FEM_BLOK.test(stil.source) ? toetsingenNu() : {};
-    const toets = (id: string) => toetsDeel(stil.source, vorige.current.get(id)?.uitkomst?.toetsen, antwoorden);
+    // De bladen eronder rekenen mee, dus ook hun blokken tellen.
+    const eigen = exemplaren.find((e) => e.id === stil.id);
+    const bron = [stil.source, ...(eigen ? onder(exemplaren, eigen).map((b) => b.source) : [])].join("\n");
+    const antwoorden = HEEFT_FEM_BLOK.test(bron) ? toetsingenNu() : {};
+    const toets = (id: string) => toetsDeel(bron, vorige.current.get(id)?.uitkomst?.toetsen, antwoorden);
     return [
       { id: BLAD, v: verzoekVoor(stil, stil.waarden, omg, toets(BLAD)) },
       ...(vs?.lijst ?? []).map((v) => ({ id: v.id, v: verzoekVoor(stil, variantInvoer(stil.waarden, v, vs!.velden), omg, toets(v.id)) })),
@@ -245,8 +299,10 @@ export function useVariantUitkomsten(ex: Exemplaar): VariantenUitkomst {
     const a = sleutel ? bewaard.get(sleutel) : undefined;
     if (a) vorige.current.set(id, a);
     const toon = a ?? vorige.current.get(id);
-    const kolom: Kolom = { bezig: !a, ...(toon ? { uitkomst: toon.uitkomst } : {}), ...(toon?.fout ? { fout: toon.fout } : {}) };
-    if (a) klaar++;
+    // Doorgerekend, maar een model is nog bij Open FEM Studio: dan is deze kolom nog niet klaar.
+    const wacht = !!a?.uitkomst?.verzoeken.some((v) => isOnderweg(v.hash));
+    const kolom: Kolom = { bezig: !a || wacht, ...(wacht ? { wacht } : {}), ...(toon ? { uitkomst: toon.uitkomst } : {}), ...(toon?.fout ? { fout: toon.fout } : {}) };
+    if (a && !wacht) klaar++;
     perVariant.set(id, kolom);
   }
   const blad = perVariant.get(BLAD)!;
@@ -260,8 +316,18 @@ const MAX_RONDES = 10;
  * Het blad met deze invoer, voor optimaliseren: via dezelfde rij, en met de antwoorden
  * van FEM Studio. Een `@toets`-blok zonder antwoord wacht op FEM Studio en rekent dan
  * opnieuw, hoogstens tien rondes. Het blad weg of niet door te rekenen: null.
+ *
+ * Zolang er nog antwoorden ontbreken, zegt `stop` bij de ondergrenzen van het blad of het
+ * wachten nog zin heeft; zo niet, dan komt het blad terug met `afgevallen`. De paalkern
+ * rekent in de app zelf en gaat voor: zijn antwoord maakt de ondergrens scherper.
  */
-export async function rekenEenmalig(exId: string, waarden: Record<string, string>): Promise<VariantUitkomst | null> {
+export async function rekenEenmalig(
+  exId: string,
+  waarden: Record<string, string>,
+  stop?: (ondergrenzen: Record<string, number>) => boolean,
+): Promise<(VariantUitkomst & { afgevallen?: boolean }) | null> {
+  let eerste: Record<string, number> = {};
+  const begin = rondeVan(OPTIMALISEREN);
   for (let ronde = 0; ronde < MAX_RONDES; ronde++) {
     const { exemplaren, gegevens } = useProjectStore.getState();
     const ex = exemplaren.find((e) => e.id === exId);
@@ -270,8 +336,12 @@ export async function rekenEenmalig(exId: string, waarden: Record<string, string
     const omg = { gegevens, exemplaren, taal: i18next.language ?? "", belastingen, rapportTaal };
     // Eén verzoek per ronde: na een antwoord van FEM Studio een nieuwe ronde.
     const a = await vraagEen(verzoekVoor(ex, waarden, omg, `t${toetsVersie()}`), ex.id);
-    if (!a.uitkomst?.verzoeken.length) return a.uitkomst;
-    await vraagToetsingen(a.uitkomst.verzoeken);
+    if (!a.uitkomst?.verzoeken.length) return a.uitkomst && { ...a.uitkomst, ondergrenzen: { ...a.uitkomst.ondergrenzen, ...eerste } };
+    if (Object.keys(a.uitkomst.ondergrenzen).length) eerste = a.uitkomst.ondergrenzen;
+    if (stop?.(eerste)) return { ...a.uitkomst, ondergrenzen: eerste, afgevallen: true };
+    const paal = stop ? a.uitkomst.verzoeken.filter((v) => v.tool === PAAL_TOOL) : [];
+    await vraagToetsingen(paal.length ? paal : a.uitkomst.verzoeken, OPTIMALISEREN);
+    if (rondeVan(OPTIMALISEREN) !== begin) return null;
   }
   return null;
 }

@@ -14,6 +14,7 @@
     "title": "About",
     "appName": "OpenAEC Desktop",
     "version": "Version",
+    "schema": "IFCX schema",
     "tagline": "Build free. Build together.",
     "description": "An open-source desktop application for the built environment — built with Tauri, React and TypeScript. Part of the OpenAEC Foundation: free tooling for architecture, engineering and construction.",
     "companyName": "OpenAEC Foundation",

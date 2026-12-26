@@ -8,6 +8,7 @@ import { useActiefExemplaar, useAlleenLezen, useProjectGetal } from "../../store
 import { ucTekst, type BladUitkomst } from "./bladResultaat";
 import type { BeeldEenheden } from "./beeldEenheden";
 import { useBeeldEenheden } from "./useBeeldEenheden";
+import { useGekoppeldeInvoer } from "./useGekoppeldeInvoer";
 
 /**
  * Gedeelde bouwstenen voor de parametrische beelden.
@@ -30,6 +31,8 @@ export interface DesignerCtx {
   d: (naam: string) => number;
   /** Schrijft een waarde terug naar de gedeelde store (en dus naar het blad). */
   set: (naam: string, waarde: number) => void;
+  /** Staat deze waarde hier vast, omdat een ander blad hem uitrekent? */
+  vast?: (naam: string) => boolean;
   /** Afmetingen van het tekengebied, bijgehouden door een ResizeObserver. */
   box: { w: number; h: number };
   /** Aan het scrollende tekengebied hangen. */
@@ -68,7 +71,7 @@ export function useDesigner(marker: string, defaults: Record<string, number>): D
   const exemplaar = useActiefExemplaar();
   const alleenLezen = useAlleenLezen();
   const activeId = alleenLezen ? "" : (exemplaar?.id ?? "");
-  const zetWaarde = useProjectStore((s) => s.zetWaarde);
+  const invoer = useGekoppeldeInvoer();
   const seedWaarden = useProjectStore((s) => s.seedWaarden);
   const [editing, setEditing] = useState<string | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -98,7 +101,7 @@ export function useDesigner(marker: string, defaults: Record<string, number>): D
     return () => ro.disconnect();
   }, [actief]);
 
-  const vals = exemplaar?.waarden ?? {};
+  const vals = invoer.waarden;
   const d = (naam: string): number => {
     const raw = vals[naam];
     const def = defaults[naam] ?? 0;
@@ -106,9 +109,9 @@ export function useDesigner(marker: string, defaults: Record<string, number>): D
     const n = parseFloat(String(raw).replace(",", "."));
     return Number.isFinite(n) ? n : def;
   };
-  const set = (naam: string, waarde: number) => zetWaarde(activeId, naam, String(waarde));
+  const set = (naam: string, waarde: number) => invoer.zet(naam, String(waarde));
 
-  return { actief, d, set, box, wrapRef, editing, setEditing, ref, eenheden };
+  return { actief, d, set, vast: invoer.vast, box, wrapRef, editing, setEditing, ref, eenheden };
 }
 
 /** Een getal in de notatie van de taal: 1234.5 → "1234,5" in het Nederlands, anders "1234.5". */
@@ -156,11 +159,17 @@ function useChip(ctx: DesignerCtx, name: string, value: number, eenheid: string 
  */
 export function Dim(props: {
   ctx: DesignerCtx; name: string; value: number; x: number; y: number;
-  step?: number; label?: string; dec?: number; title?: string; eenheid?: string;
+  step?: number; label?: ReactNode; dec?: number; title?: string; eenheid?: string;
+  /** Zet de eenheid altijd achter het getal, ook als het stelsel hem niet omrekent. */
+  metEenheid?: boolean;
+  /** Onderscheidt twee chips van hetzelfde veld in één tekening. */
+  id?: string;
+  /** Een cel in een tabel: alleen de tekst van het blad, in de letter van de tekening (px). */
+  cel?: { tekst: string; grootte: number };
 }) {
-  const { ctx, name, value, x, y, step = 10, label, dec = 0, title, eenheid } = props;
+  const { ctx, name, value, x, y, step = 10, label, dec = 0, title, eenheid, metEenheid, cel, id = props.name } = props;
   const { t } = useTranslation("beelden");
-  const isEd = ctx.editing === name;
+  const isEd = ctx.editing === id;
   const chip = useChip(ctx, name, value, eenheid, dec, step);
   const commit = chip.commit;
   return (
@@ -174,10 +183,10 @@ export function Dim(props: {
             if (e.key === "Escape") ctx.setEditing(null);
           }} />
       ) : (
-        <button className="vd-dim-num" style={{ whiteSpace: "nowrap" }}
-          title={title ?? t("kit.klikWijzig", { naam: label ?? name })}
-          onClick={() => ctx.setEditing(name)}>
-          {label ? `${label}=` : ""}{chip.getal}{chip.omgerekend && <small>{chip.eenheid}</small>}
+        <button className={cel ? "vd-dim-num vd-dim-cel" : "vd-dim-num"} style={{ whiteSpace: "nowrap", fontSize: cel?.grootte }}
+          title={title ?? t("kit.klikWijzig", { naam: typeof label === "string" ? label : name })}
+          onClick={() => { if (!ctx.vast?.(name)) ctx.setEditing(id); }}>
+          {cel ? cel.tekst : <>{label ? <>{label}=</> : ""}{chip.getal}{(chip.omgerekend || metEenheid) && chip.eenheid && <small>{/^(deg|°)$/.test(chip.eenheid) ? "°" : ` ${chip.eenheid}`}</small>}</>}
         </button>
       )}
     </div>
@@ -261,7 +270,7 @@ export function Force(props: {
           }} />
       ) : (
         <button className="vd-force-num" style={{ whiteSpace: "nowrap" }}
-          title={t("kit.klikWijzig", { naam: name })} onClick={() => ctx.setEditing(name)}>
+          title={t("kit.klikWijzig", { naam: name })} onClick={() => { if (!ctx.vast?.(name)) ctx.setEditing(name); }}>
           {label}={chip.getal}<small>{chip.eenheid}</small>
         </button>
       )}

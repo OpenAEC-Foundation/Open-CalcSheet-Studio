@@ -26,7 +26,7 @@ export function EnvelopeView() {
               {zone.floorArea} m² | {zone.volume} m³
             </div>
             <button
-              className="btn btn-sm btn-danger"
+              className="oa-button oa-button--compact btn btn-sm btn-danger"
               onClick={() => dispatch({ type: 'DELETE_ZONE', payload: zone.id })}
             >
               {t('dialog.delete')}

@@ -43,8 +43,11 @@ import { TEKEN_BLAD, type TekenVel } from "./tekenBlad";
 import { JUPYTER_BLAD, type JupyterWerkmap } from "./jupyterBlad";
 import { MARIMO_BLAD, type MarimoNotebook } from "./marimoBlad";
 import { metBladRefs } from "./bladRefs";
+import { metNieuweKenmerken, onder, verplaatsInBoom, volgendKenmerk, waardenMetKenmerken, type Component } from "./bladBoom";
+import { componenten } from "./componenten";
+import { ingebouwdeComponenten } from "../templates/onderdelen";
 import { variantInvoer, type Varianten } from "./varianten";
-import type { Controle, Registratie } from "./controle";
+import type { Controle } from "./controle";
 import type { IncludeKopie } from "./includes";
 // De extensie Requirements (docs/requirements.md).
 import type { IProject } from "@openaec/energie";
@@ -110,6 +113,8 @@ export interface Exemplaar {
    * en verwijderen van andere bladen, en wordt niet opnieuw uitgedeeld.
    */
   ref?: string;
+  /** Het kenmerk van het blad waar dit blad onder hangt (store/bladBoom.ts); ontbreekt bij een blad op de bovenste laag. */
+  ouder?: string;
   naam: string;
   templateId: string;
   source: string;
@@ -203,8 +208,8 @@ export interface Exemplaar {
    */
   varianten?: Varianten;
   /**
-   * De toetsregistratie van dit blad (vier ogen, store/controle.ts): elke controle met de
-   * hash van de gecontroleerde stand. Ontbreekt bij een blad dat niet is gecontroleerd.
+   * De controles die een eerdere versie van de app bij dit blad vastlegde (store/controle.ts).
+   * De app toont ze niet meer; ze gaan mee in het projectbestand, zodat opslaan ze niet wist.
    */
   controle?: Controle;
   /**
@@ -313,6 +318,8 @@ interface ProjectState {
    */
   zetVerborgen: (onderdeel: keyof Verborgen, verborgen: boolean) => void;
   voegToe: (templateId: string, basisNaam: string, source: string) => string;
+  /** Voegt een component toe: al zijn bladen in lagen, met hun koppelingen (store/bladBoom.ts). Geeft het bovenste blad. */
+  voegComponentToe: (templateId: string, basisNaam: string, component: Component) => string;
   /**
    * Een nieuw blad dat een onderdeel van het rapport invult (Rapport.bladVoor), met de
    * wijziging van het rapport die erbij hoort (de gegevens gaan van het formulier naar het
@@ -452,8 +459,6 @@ interface ProjectState {
    * ongedaan maken; met `sleutel` (een cel) is doortypen in dezelfde cel één stap.
    */
   zetVarianten: (id: string, varianten: Varianten | undefined, sleutel?: string) => void;
-  /** Een controle (vier ogen) erbij voor een blad; de eerdere blijven staan. Eén stap ongedaan maken. */
-  registreerControle: (id: string, registratie: Registratie) => void;
   /** De invoer van een variant wordt de invoer van het blad. Eén stap ongedaan maken. */
   neemVariantOver: (id: string, variantId: string) => void;
   /**
@@ -748,6 +753,10 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
     }),
 
   voegToe: (templateId, basisNaam, source) => {
+    const component = componenten[templateId];
+    // Een ingebouwde groep hoort bij de tekst van de module zelf; een aangepaste tekst is een los blad.
+    const aangepast = component === ingebouwdeComponenten[templateId] && source !== component?.delen[0].blad;
+    if (component && !aangepast) return get().voegComponentToe(templateId, basisNaam, component);
     const id = nieuweId();
     set((s) => ({
       ...metGeschiedenis(s, null),
@@ -767,6 +776,27 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
       dirty: true,
     }));
     return id;
+  },
+
+  voegComponentToe: (templateId, basisNaam, component) => {
+    const taal = i18next.language?.startsWith("nl") ? "nl" : "en";
+    const ids = component.delen.map(() => nieuweId());
+    set((s) => {
+      const eerste = volgendKenmerk(s.exemplaren);
+      const refs = new Map(component.delen.map((d, i) => [d.sleutel, String(eerste + i)]));
+      const nieuw = component.delen.map((d, i): Exemplaar => ({
+        id: ids[i],
+        ref: refs.get(d.sleutel),
+        ...(d.ouder ? { ouder: refs.get(d.ouder) } : {}),
+        naam: i === 0 ? vrijeNaam(s.exemplaren, basisNaam) : d.naam[taal],
+        templateId: i === 0 ? templateId : `${templateId}/${d.sleutel}`,
+        source: d.blad,
+        bronVersie: rekenversie(d.blad),
+        waarden: waardenMetKenmerken(d.waarden, refs),
+      }));
+      return { ...metGeschiedenis(s, null), exemplaren: [...s.exemplaren, ...nieuw], activeId: ids[0], dirty: true };
+    });
+    return ids[0];
   },
 
   vulOnderdeelMetBlad: (knoopId, basisNaam, source, rapport) => {
@@ -1092,22 +1122,32 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
   dupliceer: (id) => {
     const gevonden = get().exemplaren.find((e) => e.id === id);
     if (!gevonden) return null;
-    // Zonder het kenmerk van het origineel: de kopie krijgt een eigen (metBladRefs). Ook
-    // zonder de controle: een vrijgave hoort bij het blad dat gecontroleerd is.
-    const { ref: _ref, controle: _controle, ...bron } = gevonden;
-    const nieuw: Exemplaar = {
-      ...bron,
-      id: nieuweId(),
-      naam: vrijeNaam(get().exemplaren, `${bron.naam} (kopie)`, false),
-      waarden: { ...bron.waarden },
-    };
+    // Een blad met lagen eronder gaat in zijn geheel mee. De kopieën verwijzen naar elkaar en
+    // niet naar het origineel: ze krijgen een eigen kenmerk, en `#oud.` wordt `#nieuw.`.
+    const nieuwId = nieuweId();
     set((s) => {
-      const i = s.exemplaren.findIndex((e) => e.id === id);
+      const groep = [gevonden, ...onder(s.exemplaren, gevonden)];
+      const eerste = volgendKenmerk(s.exemplaren);
+      const refs = new Map(groep.map((e, i) => [e.ref ?? "", String(eerste + i)]));
+      const kopie = groep.map((e, i): Exemplaar => {
+        // Zonder de controle: een vrijgave hoort bij het blad dat gecontroleerd is.
+        const { ref, controle: _controle, ...bron } = e;
+        return {
+          ...bron,
+          id: i === 0 ? nieuwId : nieuweId(),
+          ref: refs.get(ref ?? ""),
+          ...(i > 0 && bron.ouder ? { ouder: refs.get(bron.ouder) } : {}),
+          naam: i === 0 ? vrijeNaam(s.exemplaren, `${bron.naam} (kopie)`, false) : bron.naam,
+          source: metNieuweKenmerken(bron.source, refs),
+          waarden: Object.fromEntries(Object.entries(bron.waarden).map(([k, w]) => [k, metNieuweKenmerken(w, refs)])),
+        };
+      });
+      const achter = s.exemplaren.indexOf(groep[groep.length - 1]) + 1;
       const lijst = [...s.exemplaren];
-      lijst.splice(i + 1, 0, nieuw);
-      return { ...metGeschiedenis(s, null), exemplaren: lijst, activeId: nieuw.id, dirty: true };
+      lijst.splice(achter, 0, ...kopie);
+      return { ...metGeschiedenis(s, null), exemplaren: lijst, activeId: nieuwId, dirty: true };
     });
-    return nieuw.id;
+    return nieuwId;
   },
 
   hernoem: (id, naam) =>
@@ -1120,22 +1160,21 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
   verwijder: (id) =>
     set((s) => {
       const i = s.exemplaren.findIndex((e) => e.id === id);
-      const rest = s.exemplaren.filter((e) => e.id !== id);
-      const active =
-        s.activeId !== id ? s.activeId : (rest[Math.min(i, rest.length - 1)]?.id ?? PROJECT_ID);
+      if (i < 0) return s;
+      // Wat onder het blad hangt, gaat mee: het rekent met waarden die er dan niet meer zijn.
+      const weg = new Set([s.exemplaren[i], ...onder(s.exemplaren, s.exemplaren[i])]);
+      const rest = s.exemplaren.filter((e) => !weg.has(e));
+      const active = rest.some((e) => e.id === s.activeId) || !s.exemplaren.some((e) => e.id === s.activeId)
+        ? s.activeId
+        : (rest[Math.min(i, rest.length - 1)]?.id ?? PROJECT_ID);
       return { ...metGeschiedenis(s, null), exemplaren: rest, activeId: active, dirty: true };
     }),
 
   verplaats: (id, richting) =>
     set((s) => {
-      const i = s.exemplaren.findIndex((e) => e.id === id);
-      const j = i + richting;
-      if (i < 0 || j < 0 || j >= s.exemplaren.length) return s;
-      const lijst = [...s.exemplaren];
-      const bewaar = lijst[i];
-      lijst[i] = lijst[j];
-      lijst[j] = bewaar;
-      return { ...metGeschiedenis(s, null), exemplaren: lijst, dirty: true };
+      const blad = s.exemplaren.find((e) => e.id === id);
+      const lijst = blad ? verplaatsInBoom(s.exemplaren, blad, richting) : s.exemplaren;
+      return lijst === s.exemplaren ? s : { ...metGeschiedenis(s, null), exemplaren: lijst, dirty: true };
     }),
 
   zetBron: (id, source) =>
@@ -1270,18 +1309,6 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
           const { varianten: _weg, ...rest } = e;
           return varianten ? { ...rest, varianten } : rest;
         }),
-        dirty: true,
-      };
-    }),
-
-  registreerControle: (id, registratie) =>
-    set((s) => {
-      if (!s.exemplaren.some((e) => e.id === id)) return s;
-      return {
-        ...metGeschiedenis(s, null),
-        exemplaren: s.exemplaren.map((e) =>
-          e.id === id ? { ...e, controle: { registraties: [...(e.controle?.registraties ?? []), registratie] } } : e,
-        ),
         dirty: true,
       };
     }),

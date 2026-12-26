@@ -104,11 +104,10 @@
    velden onder elkaar op één lijn staan. */
 .ip-rij {
   display: grid;
-  grid-template-columns: 58px minmax(0, 1fr) 92px 50px 18px;
+  grid-template-columns: 52px minmax(0, 1fr) 104px 50px 18px;
   align-items: center;
   column-gap: var(--oa-space-sm);
-  min-height: var(--oa-row);
-  border-bottom: 1px solid var(--oa-border-subtle);
+  min-height: 34px;
 }
 .ip-rij:last-child {
   border-bottom: none;
@@ -136,27 +135,10 @@
 .ip-veld {
   box-sizing: border-box;
   width: 100%;
-  height: 22px;
-  padding: 0 6px;
-  border: 1px solid var(--oa-border-strong);
-  border-radius: var(--oa-radius-small);
-  background: var(--oa-field);
-  color: var(--oa-text);
   font-family: var(--oa-font-numbers);
-  font-size: var(--oa-size-body);
+  
   font-variant-numeric: tabular-nums;
   text-align: right;
-}
-.ip-veld::placeholder {
-  color: var(--oa-text-disabled);
-}
-.ip-veld:hover {
-  border-color: var(--oa-text-secondary);
-}
-.ip-veld:focus {
-  outline: 2px solid var(--oa-focus);
-  outline-offset: -1px;
-  border-color: var(--oa-focus);
 }
 /* Een eenheid die niet bij het veld past: niet opgeslagen. */
 .ip-veld.ip-fout {
@@ -257,7 +239,6 @@
   min-width: 0;
 }
 .ip-kiezer .themed-select-trigger {
-  min-height: 22px;
 }
 .ip-kiezer-uitleg,
 .ip-kiezer-waarde {
@@ -281,16 +262,13 @@
 /* Een keuzelijst: het label over de kolommen van naam en toelichting, de lijst over die
    van getal en eenheid. */
 .ip-keuze {
-  grid-template-columns: minmax(0, 1fr) 150px;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 55%);
 }
 .ip-keuze .ip-label {
   color: var(--oa-text);
 }
 .ip-keuze .themed-select {
   min-width: 0;
-}
-.ip-keuze .themed-select-trigger {
-  min-height: 22px;
 }
 
 .ip-leeg {
@@ -334,6 +312,51 @@
 .ip-tekeningen.ip-oud .ip-tekening {
   opacity: 0.4;
 }
+/* De tekening van het blad zelf: het 3D-beeld of het aanzicht, met de velden erop. */
+.ip-blad-kop {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--oa-space-md);
+  min-height: 26px;
+  padding: 0 var(--oa-space-md) 0 var(--oa-space-sm);
+  border-bottom: 1px solid var(--oa-border);
+}
+.ip-blad-tabs { height: 26px; border-bottom: none; }
+.ip-blad-lijnen { position: absolute; inset: 0; pointer-events: none; }
+.ip-blad-lijnen line { stroke: var(--oa-info); stroke-width: 0.8; stroke-dasharray: 2 2; }
+.ip-blad-lijnen circle { fill: var(--oa-info); }
+.ip-blad-vak {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.ip-blad-3d,
+.ip-blad-svg {
+  position: absolute;
+  inset: 0;
+}
+.ip-blad-svg { padding: var(--oa-space-sm); }
+.ip-blad-svg > svg {
+  width: 100% !important;
+  max-width: none !important;
+  height: 100%;
+}
+.ip-blad-3d .calc-3d,
+.ip-blad-3d .calc-3d-beeld {
+  height: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+}
+.ip-blad-3d .calc-3d-beeld { position: relative; overflow: hidden; }
+.ip-blad-3d .calc-3d-beeld > svg,
+.ip-blad-3d .calc-3d-beeld > canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.ip-blad-vak .calc-3d-hint { display: none; }
+
 .ip-figuur {
   flex: none;
   display: flex;
@@ -409,6 +432,7 @@
 .ip-legenda-vlak.ip-is-strook { background: var(--oa-border); }
 .ip-legenda-vlak.ip-is-kop { background: color-mix(in srgb, var(--oa-border-strong) 55%, var(--oa-frame)); }
 .ip-legenda-vlak.ip-is-paal { border-radius: var(--oa-radius-full); background: var(--oa-text); }
+.ip-legenda-vlak.ip-is-vierkant { border-radius: 0; }
 .ip-legenda-tekst {
   min-width: 0;
   overflow: hidden;
@@ -429,7 +453,7 @@
 }
 .ip-soort {
   font: inherit;
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   padding: 3px 8px;
   border: 1px solid var(--oa-border);
   border-radius: var(--oa-radius-small);
@@ -442,3 +466,64 @@
   color: var(--oa-accent-text);
 }
 .ip-soort:focus-visible { outline: 2px solid var(--oa-accent); outline-offset: 1px; }
+
+/* Een subscherm dat vanuit de invoer opent: de knop met ernaast de uitkomst. */
+/* De knoppen naar een subscherm: naam, waar het over gaat en de uitkomst. */
+.ip-open { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; margin: 4px 0; padding: 8px 12px; text-align: left; }
+.ip-open b { display: block; font-weight: var(--oa-weight-semibold); }
+.ip-open small { font-size: var(--oa-size-label); color: var(--oa-text-secondary); }
+.ip-open-waarde { font-family: var(--oa-font-numbers); font-variant-numeric: tabular-nums; font-weight: var(--oa-weight-semibold); white-space: nowrap; }
+.ip-sub-velden { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 0 32px; }
+.ip-sub-velden > .vd-ctrl-h { grid-column: 1 / -1; margin: 0; }
+
+/* ── De tabs van de vloer op palen ───────────────────────────────────────── */
+.ip-tabs { flex: none; padding: 0 var(--oa-space-xs); }
+
+/* Naast een grote tekening alleen de keuzes, in een smalle kolom met het opschrift erboven. */
+.ip-breed .ip-tekening-eerst .ip-beeld + .ip-formulier { flex: 0 0 270px; }
+.ip-breed .ip-tekening-eerst .ip-groepen { grid-template-columns: minmax(0, 1fr); }
+.ip-breed .ip-tekening-eerst .ip-keuze { grid-template-columns: minmax(0, 1fr); row-gap: 2px; margin-bottom: var(--oa-space-sm); }
+.ip-breed .ip-tekening-eerst .ip-keuze .ip-label { padding: 0; color: var(--oa-text-secondary); }
+.ip-breed .ip-tekening-eerst .ip-rij:not(.ip-keuze) { grid-template-columns: minmax(0, 1fr) 64px 34px 18px; }
+.ip-breed .ip-tekening-eerst .ip-rij:not(.ip-keuze) .ip-naam { display: none; }
+
+/* Velden die er zijn, maar niet in de weg staan. */
+.ip-meer { grid-column: 1 / -1; border-top: 1px solid var(--oa-border); }
+.ip-meer > summary { padding: var(--oa-space-sm) 0; color: var(--oa-text-secondary); font-weight: var(--oa-weight-semibold); cursor: pointer; }
+.ip-meer > summary:hover { color: var(--oa-text); }
+.ip-meer > .ip-groep { max-width: 620px; padding-bottom: var(--oa-space-md); }
+
+/* Het funderingsadvies: de koppeling, het oordeel en wat eruit volgt. */
+.ip-advies { display: flex; flex-direction: column; gap: var(--oa-space-lg); max-width: 760px; }
+.ip-advies-kaart { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: var(--oa-space-lg); padding: var(--oa-space-lg); border: 1px solid var(--oa-border); border-radius: var(--oa-radius-medium); background: var(--oa-panel); }
+.ip-advies-kaart > svg { width: 40px; height: 40px; }
+.ip-advies-kaart.gekoppeld { border-color: var(--oa-success); }
+.ip-advies-kaart.nietGevonden { border-color: var(--oa-warning); }
+.ip-advies-kaart h3 { margin: 0 0 2px; font: var(--oa-weight-semibold) var(--oa-size-panel-heading) var(--oa-font-body); color: var(--oa-text); }
+.ip-advies-kaart p { margin: 0; color: var(--oa-text-secondary); }
+.ip-advies-knoppen { display: flex; flex-wrap: wrap; gap: var(--oa-space-sm); justify-content: flex-end; }
+.ip-paneel:not(.ip-breed) .ip-advies-kaart { grid-template-columns: 40px minmax(0, 1fr); }
+.ip-paneel:not(.ip-breed) .ip-advies-knoppen { grid-column: 1 / -1; justify-content: flex-start; }
+.ip-advies-uitkomst .oa-property { padding: 0; border-bottom: 1px solid var(--oa-border-subtle); }
+.ip-advies-uitkomst .oa-property > span:last-child { text-align: right; font-family: var(--oa-font-numbers); font-variant-numeric: tabular-nums; }
+
+/* De wapening in de doorsnede: de netten donker, de bijleg in de accentkleur. */
+.ip-staven polyline { fill: none; stroke: var(--oa-text); stroke-linejoin: round; }
+.ip-staven circle { fill: var(--oa-text); }
+.ip-staven-bijleg polyline, .ip-staven-strook polyline { stroke: var(--oa-accent); }
+.ip-staven-bijleg circle, .ip-staven-strook circle { fill: var(--oa-accent); }
+.ip-staven .ip-verwijs { stroke: var(--oa-text-muted); stroke-width: 0.8; }
+.ip-staven.aan polyline { stroke: var(--oa-info); }
+.ip-staven.aan circle { fill: var(--oa-info); }
+.ip-staven.aan .ip-verwijs { stroke: var(--oa-info); stroke-width: 1.2; }
+.ip-deuvel { fill: none; stroke: var(--oa-success); stroke-width: 2; }
+.ip-opschrift { position: absolute; z-index: 1; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; padding: 1px 6px; border: 1px solid transparent; border-radius: var(--oa-radius-small); background: var(--oa-panel); font: inherit; font-size: var(--oa-size-label); line-height: 1.25; white-space: nowrap; color: var(--oa-text-secondary); cursor: pointer; }
+.ip-opschrift b { color: var(--oa-info); font-variant-numeric: tabular-nums; }
+.ip-opschrift:hover, .ip-opschrift[aria-expanded="true"] { border-color: var(--oa-info); background: var(--oa-info-tint); }
+.ip-opschrift:focus-visible { outline: 2px solid var(--oa-focus); outline-offset: 1px; }
+.ip-figuur { position: relative; }
+.ip-staven-kiezer { position: absolute; z-index: 3; top: 0; left: 50%; transform: translateX(-50%); width: min(100%, 420px); max-height: 100%; overflow-y: auto; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--oa-space-sm); padding: var(--oa-space-md); border: 1px solid var(--oa-border-strong); border-radius: var(--oa-radius-medium); background: var(--oa-panel); box-shadow: var(--oa-shadow-popup); }
+.ip-staven-kop { display: flex; align-items: center; justify-content: space-between; }
+.ip-staven-som { margin: 0; color: var(--oa-text-secondary); font-variant-numeric: tabular-nums; }
+.ip-staven-som b { color: var(--oa-text); }
+.ip-vaste-maat { fill: var(--oa-text-secondary); font-size: var(--oa-size-label); font-variant-numeric: tabular-nums; }

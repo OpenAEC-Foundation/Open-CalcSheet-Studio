@@ -240,15 +240,15 @@ export default function ModelPanel() {
         <div className="bpl-balk">
           <button className={weergave === "3d" ? "actief" : ""} onClick={() => setWeergave("3d")}>3D</button>
           <button className={weergave === "boven" ? "actief" : ""} onClick={() => setWeergave("boven")}>Bovenaanzicht</button>
-          {weergave === "3d" && <button onClick={() => kijker.current?.pasIn()}>Passend</button>}
-          {weergave === "3d" && <button onClick={() => kijker.current?.pasIn(true)}>Van boven</button>}
+          {weergave === "3d" && <button className="oa-button" onClick={() => kijker.current?.pasIn()}>Passend</button>}
+          {weergave === "3d" && <button className="oa-button" onClick={() => kijker.current?.pasIn(true)}>Van boven</button>}
           {plaatsen && (
             <span className="bpl-hint">
               {soortVan(plaatsen)?.vorm === "lijn"
                 ? `Klik punten voor ${soortVan(plaatsen)?.naam.toLowerCase()} (${lijnPunten.length} gezet). `
                 : `Klik op het maaiveld om ${soortVan(plaatsen)?.naam.toLowerCase()} te plaatsen. `}
-              {soortVan(plaatsen)?.vorm === "lijn" && <button onClick={lijnKlaar}>Klaar</button>}
-              <button onClick={() => { setPlaatsen(null); setLijnPunten([]); }}>Annuleren</button>
+              {soortVan(plaatsen)?.vorm === "lijn" && <button className="oa-button" onClick={lijnKlaar}>Klaar</button>}
+              <button className="oa-button" onClick={() => { setPlaatsen(null); setLijnPunten([]); }}>Annuleren</button>
             </span>
           )}
           {ifc.bezig && <span className="bpl-hint">IFC-model wordt gelezen…</span>}
@@ -290,8 +290,8 @@ export default function ModelPanel() {
                 </label>
               )}
               <div className="bpl-knoppen">
-                <button onClick={() => void koppel()}>Model koppelen…</button>
-                <button title="De bouwplaats en de toetsen gebruiken dit model niet meer; het blijft gekoppeld aan het project" onClick={() => verwijderIfc()}>Niet gebruiken</button>
+                <button className="oa-button" onClick={() => void koppel()}>Model koppelen…</button>
+                <button className="oa-button" title="De bouwplaats en de toetsen gebruiken dit model niet meer; het blijft gekoppeld aan het project" onClick={() => verwijderIfc()}>Niet gebruiken</button>
               </div>
             </>
           ) : (
@@ -384,7 +384,7 @@ export default function ModelPanel() {
                         ))}
                     </ul>
                   )}
-                  <div className="bpl-knoppen"><button onClick={() => selecteer(pveEx.id)}>{isBbl ? "Bbl-toets openen" : "Programma openen"}</button></div>
+                  <div className="bpl-knoppen"><button className="oa-button" onClick={() => selecteer(pveEx.id)}>{isBbl ? "Bbl-toets openen" : "Programma openen"}</button></div>
                 </>
               )}
             </>
@@ -401,7 +401,7 @@ export default function ModelPanel() {
               </button>
             ))}
           </div>
-          <div className="bpl-knoppen"><button onClick={hekRondom}>Hekwerk om de bouwveiligheidszone</button></div>
+          <div className="bpl-knoppen"><button className="oa-button" onClick={hekRondom}>Hekwerk om de bouwveiligheidszone</button></div>
           {objecten.length > 0 && (
             <ul className="bpl-lijst">
               {objecten.map((o) => (
@@ -454,8 +454,8 @@ export default function ModelPanel() {
               </dl>
             )}
             <div className="bpl-knoppen">
-              <button onClick={() => { zetObjecten(objecten.filter((o) => o.id !== object.id)); setGekozen(null); }}>Verwijderen</button>
-              {soortVanGekozen.vorm === "lijn" && <button onClick={() => { zetObjecten(objecten.filter((o) => o.id !== object.id)); setGekozen(null); kiesSoort(object.soort); }}>Opnieuw tekenen</button>}
+              <button className="oa-button" onClick={() => { zetObjecten(objecten.filter((o) => o.id !== object.id)); setGekozen(null); }}>Verwijderen</button>
+              {soortVanGekozen.vorm === "lijn" && <button className="oa-button" onClick={() => { zetObjecten(objecten.filter((o) => o.id !== object.id)); setGekozen(null); kiesSoort(object.soort); }}>Opnieuw tekenen</button>}
             </div>
           </section>
         )}

@@ -53,15 +53,15 @@ staaltabel = [235; 275; 355; 460 | 360; 430; 490; 540 | 0.8; 0.85; 0.9; 1.0]
       <path d="M9 84H46M9 124H46M9 164H46" style="stroke:#1e293b; stroke-width:2.6"/>
       <path d="M12 79v10M42 79v10M12 119v10M42 119v10M12 159v10M42 159v10" style="stroke:#1e293b; stroke-width:4"/>
       <path d="M62 64V84M59 64h6M59 84h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="66" y="78" style="fill:#b45309">e<tspan dy="3" font-size="8">1</tspan></text>
+  <text data-invoer="e_1" x="66" y="78" style="fill:#b45309">e<tspan dy="3" font-size="8">1</tspan></text>
       <path d="M62 84V124M59 84h6M59 124h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="66" y="108" style="fill:#b45309">p<tspan dy="3" font-size="8">1</tspan></text>
+  <text data-invoer="p_1" x="66" y="108" style="fill:#b45309">p<tspan dy="3" font-size="8">1</tspan></text>
       <path d="M100 64V184M97 64h6M97 184h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
   <text x="104" y="128" style="fill:#b45309">h<tspan dy="3" font-size="8">p</tspan></text>
       <path d="M214 30V218M211 30h6M211 218h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="218" y="128" style="fill:#b45309">h<tspan dy="3" font-size="8">b</tspan></text>
+  <text data-invoer="h_b" x="218" y="128" style="fill:#b45309">h<tspan dy="3" font-size="8">b</tspan></text>
       <path d="M150 50v30m-4-7 4 7 4-7" style="stroke:#0f766e; stroke-width:2; fill:none"/>
-      <text x="157" y="68" style="fill:#0f766e">V<tspan dy="3" font-size="8">Ed</tspan></text>
+      <text data-invoer="V_Ed" x="157" y="68" style="fill:#0f766e">V<tspan dy="3" font-size="8">Ed</tspan></text>
       <rect x="320" y="64" width="110" height="120" style="fill:#d5ece8; stroke:#5eaaa0"/>
       <rect x="372" y="30" width="6" height="188" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
       <polygon points="351,84 348,89.2 342,89.2 339,84 342,78.8 348,78.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="345" cy="84" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
@@ -71,11 +71,11 @@ staaltabel = [235; 275; 355; 460 | 360; 430; 490; 540 | 0.8; 0.85; 0.9; 1.0]
   <polygon points="411,124 408,129.2 402,129.2 399,124 402,118.8 408,118.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="405" cy="124" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
   <polygon points="411,164 408,169.2 402,169.2 399,164 402,158.8 408,158.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="405" cy="164" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
       <path d="M345 52H405M345 49v6M405 49v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="359" y="48" text-anchor="middle" style="fill:#b45309">p<tspan dy="3" font-size="8">3</tspan></text>
+  <text data-invoer="p_3" x="359" y="48" text-anchor="middle" style="fill:#b45309">p<tspan dy="3" font-size="8">3</tspan></text>
       <path d="M405 52H430M405 49v6M430 49v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="417.5" y="48" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">2</tspan></text>
+  <text data-invoer="e_2" x="417.5" y="48" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">2</tspan></text>
       <path d="M320 198H430M320 195v6M430 195v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="352" y="210" text-anchor="middle" style="fill:#b45309">b<tspan dy="3" font-size="8">p</tspan></text>
+  <text data-invoer="b_p" x="352" y="210" text-anchor="middle" style="fill:#b45309">b<tspan dy="3" font-size="8">p</tspan></text>
     </svg>
     @end
 #else
@@ -90,17 +90,17 @@ staaltabel = [235; 275; 355; 460 | 360; 430; 490; 540 | 0.8; 0.85; 0.9; 1.0]
   <polygon points="70,124 67,129.2 61,129.2 58,124 61,118.8 67,118.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="64" cy="124" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
   <polygon points="70,164 67,169.2 61,169.2 58,164 61,158.8 67,158.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="64" cy="164" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
       <path d="M30 20H64M30 17v6M64 17v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="47" y="16" text-anchor="middle" style="fill:#b45309">z<tspan dy="3" font-size="8">e</tspan></text>
+  <text data-invoer="z_e" x="47" y="16" text-anchor="middle" style="fill:#b45309">z<tspan dy="3" font-size="8">e</tspan></text>
       <path d="M38 232H64M38 229v6M64 229v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="51" y="244" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">2b</tspan></text>
+  <text data-invoer="e_2b" x="51" y="244" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">2b</tspan></text>
       <path d="M110 30V84M107 30h6M107 84h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="114" y="61" style="fill:#b45309">e<tspan dy="3" font-size="8">1b</tspan></text>
+  <text data-invoer="e_1b" x="114" y="61" style="fill:#b45309">e<tspan dy="3" font-size="8">1b</tspan></text>
       <path d="M134 64V84M131 64h6M131 84h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="138" y="78" style="fill:#b45309">e<tspan dy="3" font-size="8">1</tspan></text>
+  <text data-invoer="e_1" x="138" y="78" style="fill:#b45309">e<tspan dy="3" font-size="8">1</tspan></text>
       <path d="M134 84V124M131 84h6M131 124h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="138" y="108" style="fill:#b45309">p<tspan dy="3" font-size="8">1</tspan></text>
+  <text data-invoer="p_1" x="138" y="108" style="fill:#b45309">p<tspan dy="3" font-size="8">1</tspan></text>
       <path d="M190 50v30m-4-7 4 7 4-7" style="stroke:#0f766e; stroke-width:2; fill:none"/>
-      <text x="197" y="68" style="fill:#0f766e">V<tspan dy="3" font-size="8">Ed</tspan></text>
+      <text data-invoer="V_Ed" x="197" y="68" style="fill:#0f766e">V<tspan dy="3" font-size="8">Ed</tspan></text>
       <rect x="372" y="30" width="6" height="188" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
       <rect x="318" y="64" width="54" height="120" style="fill:#d5ece8; stroke:#5eaaa0"/>
       <rect x="378" y="64" width="54" height="120" style="fill:#d5ece8; stroke:#5eaaa0"/>
@@ -111,7 +111,7 @@ staaltabel = [235; 275; 355; 460 | 360; 430; 490; 540 | 0.8; 0.85; 0.9; 1.0]
   <polygon points="416,124 413,129.2 407,129.2 404,124 407,118.8 413,118.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="410" cy="124" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
   <polygon points="416,164 413,169.2 407,169.2 404,164 407,158.8 413,158.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="410" cy="164" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
       <path d="M318 52H340M318 49v6M340 49v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="329" y="48" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">2</tspan></text>
+  <text data-invoer="e_2" x="329" y="48" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">2</tspan></text>
       <path d="M446 64V184M443 64h6M443 184h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
   <text x="450" y="128" style="fill:#b45309">h<tspan dy="3" font-size="8">p</tspan></text>
     </svg>

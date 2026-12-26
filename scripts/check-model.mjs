@@ -285,31 +285,31 @@ const payloadVan = (s) => ({
   exemplaren: s.exemplaren, rapport: s.rapport, modellen: s.modellen, aanzichten: s.aanzichten,
 });
 const tekst = bouwProjectBestand(payloadVan(st()), null);
-const project = JSON.parse(tekst).data.find((k) => k.attributes?.["ocss::project"]).attributes["ocss::project"];
+const project = JSON.parse(tekst).data.find((k) => k.attributes?.["openaec::calcsheet::project"]).attributes["openaec::calcsheet::project"];
 gelijk("de modellen staan bij het project", project.modellen.map((x) => [x.id, x.naam, x.soort]), [["m1", "Constructie", "ifc"], ["m2", "Installaties", "ifcx"]]);
 meld(!tekst.includes("posities") && tekst.length < 60000, "zonder geometrie: het bestand blijft klein", String(tekst.length));
 const terug = leesProjectBestand(tekst, "proef");
 gelijk("lezen geeft dezelfde modellen terug", opVolgorde(terug.modellen), opVolgorde(st().modellen));
 meld(terug.vreemd === undefined, "ze tellen niet als gegevens van een ander programma", JSON.stringify(terug.vreemd)?.slice(0, 200));
 {
-  const bladKnoop = JSON.parse(tekst).data.find((k) => k.attributes?.["ocss::blad"]?.id === bladA);
+  const bladKnoop = JSON.parse(tekst).data.find((k) => k.attributes?.["openaec::calcsheet::blad"]?.id === bladA);
   gelijk("de aanzichten staan bij het project, en het blad noemt de zijne",
-    [project.aanzichten.map((a) => [a.id, a.soort, a.naam]), bladKnoop.attributes["ocss::blad::aanzichten"]], [[["a1", "3d", "Kolom K1"], ["a2", "plattegrond", "Plattegrond"]], ["a1", "a2"]]);
+    [project.aanzichten.map((a) => [a.id, a.soort, a.naam]), bladKnoop.attributes["openaec::calcsheet::blad::aanzichten"]], [[["a1", "3d", "Kolom K1"], ["a2", "plattegrond", "Plattegrond"]], ["a1", "a2"]]);
   gelijk("lezen geeft dezelfde aanzichten terug, ook bij de bladen", [opVolgorde(terug.aanzichten), terug.exemplaren.map((e) => e.aanzichten)], [opVolgorde(st().aanzichten), [["a1", "a2"], ["a9"]]]);
   const afw = afwijkingen(JSON.parse(tekst));
   meld(afw.length === 0, "het bestand met aanzichten voldoet aan de specificatie van IFCX", JSON.stringify(afw.slice(0, 3)));
   const zonder = JSON.parse(bouwProjectBestand({ ...payloadVan(st()), aanzichten: [], exemplaren: st().exemplaren.map(({ aanzichten: _weg, ...e }) => e) }, null));
-  meld(zonder.data.every((k) => !("aanzichten" in (k.attributes?.["ocss::project"] ?? {})) && !("ocss::blad::aanzichten" in (k.attributes ?? {}))), "een project zonder aanzichten schrijft niets extra's");
+  meld(zonder.data.every((k) => !("aanzichten" in (k.attributes?.["openaec::calcsheet::project"] ?? {})) && !("openaec::calcsheet::blad::aanzichten" in (k.attributes ?? {}))), "een project zonder aanzichten schrijft niets extra's");
 }
 st().laadProject(terug);
 gelijk("een geopend project heeft zijn aanzichten", [st().aanzichten.map((a) => a.id), st().exemplaren.map((e) => e.aanzichten), st().dirty], [["a1", "a2"], [["a1", "a2"], ["a9"]], false]);
 gelijk("een geopend project heeft zijn modellen", [st().modellen.map((x) => x.id), st().modellen[0].stramien.length, st().dirty], [["m1", "m2"], 4, false]);
 {
   const zonder = bouwProjectBestand({ ...payloadVan(st()), modellen: [] }, null);
-  meld(!("modellen" in JSON.parse(zonder).data.find((k) => k.attributes?.["ocss::project"]).attributes["ocss::project"]), "een project zonder modellen schrijft niets extra's");
+  meld(!("modellen" in JSON.parse(zonder).data.find((k) => k.attributes?.["openaec::calcsheet::project"]).attributes["openaec::calcsheet::project"]), "een project zonder modellen schrijft niets extra's");
   gelijk("en leest er ook geen", leesProjectBestand(zonder, "proef").modellen, undefined);
   const kapot = JSON.parse(tekst);
-  kapot.data.find((k) => k.attributes?.["ocss::project"]).attributes["ocss::project"].modellen = [{ id: "m1" }, project.modellen[1]];
+  kapot.data.find((k) => k.attributes?.["openaec::calcsheet::project"]).attributes["openaec::calcsheet::project"].modellen = [{ id: "m1" }, project.modellen[1]];
   gelijk("een kapot model valt weg, het andere blijft", leesProjectBestand(JSON.stringify(kapot), "proef").modellen?.map((x) => x.id), ["m2"]);
 }
 
@@ -317,10 +317,10 @@ console.log("\nDe rekendienst");
 {
   const dienst = maakGeheugenProject({ taal: "nl" });
   dienst.laad(tekst, "proef");
-  const p = JSON.parse(dienst.inhoud()).data.find((k) => k.attributes?.["ocss::project"]).attributes["ocss::project"];
+  const p = JSON.parse(dienst.inhoud()).data.find((k) => k.attributes?.["openaec::calcsheet::project"]).attributes["openaec::calcsheet::project"];
   gelijk("laden en opslaan houdt de modellen", p.modellen?.map((x) => [x.id, x.peilen.length]), [["m1", 2], ["m2", 2]]);
-  const bladKnoop = JSON.parse(dienst.inhoud()).data.find((k) => k.attributes?.["ocss::blad"]?.id === bladA);
-  gelijk("en de aanzichten, ook bij het blad", [p.aanzichten?.map((x) => x.id), bladKnoop?.attributes["ocss::blad::aanzichten"]], [["a1", "a2"], ["a1", "a2"]]);
+  const bladKnoop = JSON.parse(dienst.inhoud()).data.find((k) => k.attributes?.["openaec::calcsheet::blad"]?.id === bladA);
+  gelijk("en de aanzichten, ook bij het blad", [p.aanzichten?.map((x) => x.id), bladKnoop?.attributes["openaec::calcsheet::blad::aanzichten"]], [["a1", "a2"], ["a1", "a2"]]);
 }
 
 console.log("\nDe aanzichten op papier");

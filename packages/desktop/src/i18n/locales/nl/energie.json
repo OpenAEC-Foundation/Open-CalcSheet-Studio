@@ -1,4 +1,7 @@
 {
+  "app": {
+    "untitledProject": "Naamloos project"
+  },
   "afdruk": {
     "aandeel": "Aandeel",
     "beperking": "Berekend met de maandmethode van NTA 8800; zomernachtventilatie is nog niet gemodelleerd. Geen officiële EP-registratie.",
@@ -342,7 +345,7 @@
     "monthlyDemand": "Maandelijkse behoefte",
     "monthlyProfile": "Maandelijks energieprofiel",
     "noData": "Voeg een zone toe om preview te zien",
-    "title": "Live Preview",
+    "title": "Voorbeeld",
     "toJuli": "TOjuli",
     "total": "Totaal"
   },

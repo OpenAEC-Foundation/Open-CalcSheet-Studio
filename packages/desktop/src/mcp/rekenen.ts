@@ -135,6 +135,7 @@ export function regels(nodes: EvaluatedNode[], max: number): { regels: McpRegel[
           if (n.unit) regel.unit = n.unit;
           if (typeof n.waarde === "number") regel.value = jsonGetal(n.waarde);
           if (n.result.startsWith("Error")) regel.error = n.result;
+          if (n.waarschuwing) regel.warning = n.waarschuwing;
           uit.push(regel);
           break;
         }

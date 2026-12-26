@@ -1,4 +1,7 @@
 {
+  "app": {
+    "untitledProject": "Untitled project"
+  },
   "afdruk": {
     "aandeel": "Share",
     "beperking": "Calculated with the monthly method of NTA 8800; summer night ventilation is not modelled yet. Not an official EP registration.",
@@ -342,7 +345,7 @@
     "monthlyDemand": "Monthly Demand",
     "monthlyProfile": "Monthly Energy Profile",
     "noData": "Add a zone to see the preview",
-    "title": "Live Preview",
+    "title": "Preview",
     "toJuli": "TOjuli",
     "total": "Total"
   },

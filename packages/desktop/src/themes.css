@@ -126,7 +126,7 @@
   width: 16px;
   height: 16px;
   flex: none;
-  --icon-accent: var(--schil-icoon-accent, var(--oa-accent-text));
+  --icon-accent: var(--oa-accent-text);
 }
 .oa-icon--24 {
   width: 24px;

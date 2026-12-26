@@ -39,24 +39,24 @@ export const kolomvoetplaat = `"Kolomvoetplaat — voetplaat met ankers volgens 
   <path d="M196 126h12" style="stroke:#1e293b; stroke-width:5"/>
   <path d="M135 -6V250" style="stroke:#94a3b8; stroke-width:0.7; stroke-dasharray:6 3 1 3"/>
   <path d="M95 0H175M95 -3v6M175 -3v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="135" y="-4" text-anchor="middle" style="fill:#b45309">h<tspan dy="3" font-size="8">c</tspan></text>
+  <text data-invoer="h_c" x="135" y="-4" text-anchor="middle" style="fill:#b45309">h<tspan dy="3" font-size="8">c</tspan></text>
   <path d="M50 246H68M50 243v6M68 243v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="59" y="258" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">x</tspan></text>
+  <text data-invoer="e_x" x="59" y="258" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">x</tspan></text>
   <path d="M68 246H135M68 243v6M135 243v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
   <text x="101.5" y="258" text-anchor="middle" style="fill:#b45309">z<tspan dy="3" font-size="8">T</tspan></text>
   <path d="M135 246H170.5M135 243v6M170.5 243v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
   <text x="152.75" y="258" text-anchor="middle" style="fill:#b45309">z<tspan dy="3" font-size="8">C</tspan></text>
   <path d="M50 264H220M50 261v6M220 261v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="135" y="276" text-anchor="middle" style="fill:#b45309">l<tspan dy="3" font-size="8">p</tspan></text>
+  <text data-invoer="l_p" x="135" y="276" text-anchor="middle" style="fill:#b45309">l<tspan dy="3" font-size="8">p</tspan></text>
   <path d="M232 130V142M229 130h6M229 142h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="236" y="140" style="fill:#b45309">t<tspan dy="3" font-size="8">p</tspan></text>
+  <text data-invoer="t_p" x="236" y="140" style="fill:#b45309">t<tspan dy="3" font-size="8">p</tspan></text>
   <path d="M135 22v24m-4-7 4 7 4-7" style="stroke:#0f766e; stroke-width:2; fill:none"/>
-  <text x="142" y="38" style="fill:#0f766e">N<tspan dy="3" font-size="8">Ed</tspan></text>
+  <text data-invoer="N_Ed" x="142" y="38" style="fill:#0f766e">N<tspan dy="3" font-size="8">Ed</tspan></text>
   <path d="M121 62a22 22 0 1 1 0 40" style="stroke:#0f766e; stroke-width:2; fill:none"/>
   <path d="M115 57l7 5-7 6" style="stroke:#0f766e; stroke-width:2; fill:none"/>
-  <text x="124" y="86" style="fill:#0f766e">M<tspan dy="3" font-size="8">Ed</tspan></text>
+  <text data-invoer="M_Ed" x="124" y="86" style="fill:#0f766e">M<tspan dy="3" font-size="8">Ed</tspan></text>
   <path d="M112 116h26m-7-4 7 4-7 4" style="stroke:#0f766e; stroke-width:2; fill:none"/>
-  <text x="142" y="120" style="fill:#0f766e">V<tspan dy="3" font-size="8">Ed</tspan></text>
+  <text data-invoer="V_Ed" x="142" y="120" style="fill:#0f766e">V<tspan dy="3" font-size="8">Ed</tspan></text>
   <rect x="320" y="40" width="140" height="140" style="fill:#d5ece8; stroke:#5eaaa0"/>
   <rect x="355" y="75" width="7" height="70" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
   <rect x="418" y="75" width="7" height="70" style="fill:#94a3b8; stroke:#64748b; stroke-width:0.6"/>
@@ -66,19 +66,19 @@ export const kolomvoetplaat = `"Kolomvoetplaat — voetplaat met ankers volgens 
   <polygon points="451,65 448,70.2 442,70.2 439,65 442,59.8 448,59.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="445" cy="65" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
   <polygon points="451,155 448,160.2 442,160.2 439,155 442,149.8 448,149.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="445" cy="155" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
   <path d="M320 30H335M320 27v6M335 27v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="327.5" y="26" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">x</tspan></text>
+  <text data-invoer="e_x" x="327.5" y="26" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">x</tspan></text>
   <path d="M320 196H460M320 193v6M460 193v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="390" y="208" text-anchor="middle" style="fill:#b45309">l<tspan dy="3" font-size="8">p</tspan></text>
+  <text data-invoer="l_p" x="390" y="208" text-anchor="middle" style="fill:#b45309">l<tspan dy="3" font-size="8">p</tspan></text>
   <path d="M310 40V65M307 40h6M307 65h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
   <text x="306" y="56.5" text-anchor="end" style="fill:#b45309">e<tspan dy="3" font-size="8">a</tspan></text>
   <path d="M310 65V155M307 65h6M307 155h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="306" y="114" text-anchor="end" style="fill:#b45309">w<tspan dy="3" font-size="8">a</tspan></text>
+  <text data-invoer="w_a" x="306" y="114" text-anchor="end" style="fill:#b45309">w<tspan dy="3" font-size="8">a</tspan></text>
   <path d="M282 40V180M279 40h6M279 180h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="278" y="114" text-anchor="end" style="fill:#b45309">b<tspan dy="3" font-size="8">p</tspan></text>
+  <text data-invoer="b_p" x="278" y="114" text-anchor="end" style="fill:#b45309">b<tspan dy="3" font-size="8">p</tspan></text>
   <path d="M355 62H425M355 59v6M425 59v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="390" y="58" text-anchor="middle" style="fill:#b45309">h<tspan dy="3" font-size="8">c</tspan></text>
+  <text data-invoer="h_c" x="390" y="58" text-anchor="middle" style="fill:#b45309">h<tspan dy="3" font-size="8">c</tspan></text>
   <path d="M432 75V145M429 75h6M429 145h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="436" y="114" style="fill:#b45309">b<tspan dy="3" font-size="8">c</tspan></text>
+  <text data-invoer="b_c" x="436" y="114" style="fill:#b45309">b<tspan dy="3" font-size="8">c</tspan></text>
 </svg>
 @end
 #hide

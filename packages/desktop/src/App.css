@@ -124,7 +124,7 @@ body,
   background: transparent;
   color: var(--theme-accent-tint);
   cursor: default;
-  border-radius: 3px;
+  border-radius: var(--oa-radius-medium);
   padding: 0;
   opacity: 0.7;
 }
@@ -282,7 +282,7 @@ body,
   background: transparent;
   color: var(--theme-accent-tint);
   cursor: default;
-  border-radius: 3px;
+  border-radius: var(--oa-radius-medium);
   padding: 0;
   opacity: 0.7;
 }
@@ -379,7 +379,7 @@ body,
   gap: 5px;
   background: color-mix(in srgb, var(--theme-accent-text) 10%, transparent);
   border: 1px solid color-mix(in srgb, var(--theme-accent-text) 35%, transparent);
-  border-radius: 4px;
+  border-radius: var(--oa-radius-medium);
   color: var(--theme-accent-text);
   padding: 3px 10px;
   cursor: pointer;
@@ -407,17 +407,43 @@ body,
    de OpenAEC Blueprint (ontwerp 0.4); pas die daar aan, niet hier.
    ════════════════════════════════════════════════════════════════ */
 
-/* Lettertypen voor de rekenbladen, de editor en het rapport. */
+/* Lettertypen. Op het scherm staat alles in de broodletter van de Blueprint: koppen, cijfers en
+   labels ook. De vaste-breedteletter is alleen voor code. Het afgedrukte rapport heeft zijn
+   eigen letter (PrintDocument.css). */
 :root {
-  --font-heading: var(--oa-font-heading);
+  --oa-font-heading: var(--oa-font-body);
+  --font-heading: var(--oa-font-body);
   --font-body: var(--oa-font-body);
   --font-mono: var(--oa-font-mono);
 }
 
-/* Koppen in Space Grotesk Medium, zoals de Blueprint voorschrijft. */
+/* De standaard tekstgrootte een maat groter; Compact en Groot blijven zoals de Blueprint ze geeft. */
+:root:not([data-oa-text]) {
+  --oa-size-label: 12px;
+  --oa-size-body: 13px;
+  --oa-size-panel-heading: 14px;
+  --oa-size-dialog-heading: 17px;
+}
+
+/* Licht thema: donkerder tekst en zichtbaarder randen. */
+:root:not([data-oa-theme]), [data-oa-theme="light"] {
+  --oa-text: #1B1B21;
+  --oa-text-secondary: #494950;
+  --oa-text-muted: #5A5A61;
+  --oa-border: #C5C5CC;
+  --oa-border-subtle: #E1E1E5;
+}
+
+.oa-mono-label, .oa-status, .oa-chip, .oa-count, .oa-pill-letter, .oa-meta, .oa-menu kbd, .oa-table th {
+  font-family: var(--oa-font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.oa-mono-label, .oa-table th { font-weight: 600; }
+
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 code, kbd, samp, pre {
@@ -451,14 +477,14 @@ button, input, select, textarea {
 
 .werkruimte-leeg h2 {
   margin: 0 0 8px;
-  font-size: 16px;
+  font-size: var(--oa-size-dialog-heading);
   font-weight: 600;
   color: var(--theme-text);
 }
 
 .werkruimte-leeg p {
   margin: 0;
-  font-size: 12.5px;
+  font-size: var(--oa-size-body);
   line-height: 1.6;
 }
 
@@ -592,11 +618,11 @@ button, input, select, textarea {
 }
 
 .werkruimte-leeg-keuzes { display: flex; gap: 12px; margin-top: 18px; text-align: left; }
-.werkruimte-leeg-keuzes button { flex: 1; display: grid; gap: 4px; padding: 12px 14px; font: inherit; border: 1px solid var(--theme-border); border-radius: 6px; background: var(--theme-bg); color: var(--theme-text); cursor: pointer; }
+.werkruimte-leeg-keuzes button { flex: 1; display: grid; gap: 4px;        }
 .werkruimte-leeg-keuzes button:hover { border-color: var(--theme-accent); }
 .werkruimte-leeg-keuzes button.primair { border-color: var(--theme-accent); background: color-mix(in srgb, var(--theme-accent) 10%, transparent); }
-.werkruimte-leeg-keuzes b { font-size: 13px; }
-.werkruimte-leeg-keuzes span { font-size: 12px; color: var(--theme-text-secondary); line-height: 1.35; }
+.werkruimte-leeg-keuzes b { font-size: var(--oa-size-panel-heading); }
+.werkruimte-leeg-keuzes span { font-size: var(--oa-size-body); color: var(--theme-text-secondary); line-height: 1.35; }
 
 /* Bij een document staat de code rechts: je hebt hem zelden nodig. */
 .split-tab-rechts { margin-left: auto; }

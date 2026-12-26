@@ -148,7 +148,7 @@ function symbolen(tekst: string, namen: Readonly<Record<string, string>>): strin
 }
 
 /** Vertaalt één stukje tekst; zonder treffer blijft het staan, op de symbolen na. */
-function vertaalStuk(stuk: string, v: BladVertaling): string {
+export function vertaalStuk(stuk: string, v: BladVertaling): string {
   const [voor, kern, na] = ontleed(stuk);
   if (kern === "") return stuk;
   return voor + (v.tekst[kern] ?? symbolen(kern, v.namen)) + na;
@@ -251,6 +251,11 @@ export function doorloop(bron: string, bezoek: Bezoek, opIfcx?: (regel: string) 
       if (/^@3d\s*$/.test(t) || /^@js\b/.test(t)) {
         blok = "overslaan";
         return regel.replace(/\btitel="([^"]*)"/, (_m, titel: string) => `titel="${bezoek(titel, verborgen)}"`);
+      }
+      // De opdracht aan een rekenkern (`variant = "GL+FNL"`): waarden voor het programma, geen tekst in beeld.
+      if (/^@(?:kern|toets)\b/.test(t)) {
+        blok = "overslaan";
+        return regel;
       }
       if (/^@iframe\b/.test(t)) return regel.replace(/\btitel="([^"]*)"/, (_m, titel: string) => `titel="${bezoek(titel, verborgen)}"`);
       if (/^@ifcx\b/.test(t)) return opIfcx ? opIfcx(regel) : regel;

@@ -32,7 +32,7 @@ export default function BureauBijwerken() {
     <div className="rapport-bureau-bijwerken">
       <button
         type="button"
-        className="rapport-knop rapport-knop-primair"
+        className="oa-button rapport-knop oa-button--primary rapport-knop-primair"
         disabled={!kan || open}
         title={kan ? t("bureauBijwerken.uitleg") : undefined}
         onClick={() => zetOpen(true)}
@@ -62,8 +62,8 @@ export default function BureauBijwerken() {
             </tbody>
           </table>
           <div className="rapport-knoppen">
-            <button type="button" className="rapport-knop rapport-knop-primair" onClick={bevestig}>{t("bureauBijwerken.bevestig")}</button>
-            <button type="button" className="rapport-knop" onClick={() => zetOpen(false)}>{t("algemeen.annuleer")}</button>
+            <button type="button" className="oa-button rapport-knop oa-button--primary rapport-knop-primair" onClick={bevestig}>{t("bureauBijwerken.bevestig")}</button>
+            <button type="button" className="oa-button rapport-knop" onClick={() => zetOpen(false)}>{t("algemeen.annuleer")}</button>
           </div>
         </div>
       )}

@@ -83,7 +83,7 @@ export default function BijlagenSectie() {
           </li>
         ))}
       </ol>
-      <button type="button" className="rapport-knop" onClick={() => wijzig((l) => [...l, ""])}>
+      <button type="button" className="oa-button rapport-knop" onClick={() => wijzig((l) => [...l, ""])}>
         + {t("bijlagen.toevoegen")}
       </button>
     </Sectie>

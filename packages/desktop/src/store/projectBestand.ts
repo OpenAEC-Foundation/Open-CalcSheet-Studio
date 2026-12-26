@@ -104,7 +104,7 @@ import { aanzichtenVoorOpslag, leesAanzichten, leesBladAanzichten, type Aanzicht
  * komen bij het opslaan ongewijzigd terug: zie packages/core/src/ifcx/vreemd.ts.
  *
  * Een project met meer dan één rapport (store/rapporten.ts): het open rapport staat zoals
- * altijd in het bestand, als knopen. De andere staan in `ocss::project` onder `rapporten`,
+ * altijd in het bestand, als knopen. De andere staan in `openaec::calcsheet::project` onder `rapporten`,
  * elk met zijn rapport en zijn bladen, zonder uitkomsten: de app rekent ze bij het openen.
  * Een versie van de app van vóór de rapporten opent zo'n bestand met alleen het open rapport.
  *
@@ -219,6 +219,7 @@ function eigenDocument(payload: ProjectPayload, bladen: IfcCalcSheet[] | null): 
       waarden: ex.waarden,
       bronVersie: ex.bronVersie,
       ref: ex.ref,
+      ...(ex.ouder ? { ouder: ex.ouder } : {}),
       elementen: ex.elementen,
       ...(ex.aanzichten?.length ? { aanzichten: ex.aanzichten } : {}),
       pdf: ex.pdf,
@@ -276,7 +277,7 @@ function vreemdUit(bron: IfcxBestand, p: GelezenProject): IfcxVreemd | undefined
   return vreemdeGegevens(bron, eigenDocument(payload, bladenVoorIfc(payload)));
 }
 
-/** Een blad van een rapport dat niet open staat, zoals het in `ocss::project` komt. */
+/** Een blad van een rapport dat niet open staat, zoals het in `openaec::calcsheet::project` komt. */
 function bladVoorBestand(ex: Exemplaar): Record<string, unknown> {
   return {
     ...ex,
@@ -337,7 +338,7 @@ export class GeenProjectFout extends Error {
 
 /**
  * Leest een bestand terug. Accepteert vier vormen:
- *   1. versie 2 — IFCX met een `ocss::project`
+ *   1. versie 2 — IFCX met een `openaec::calcsheet::project`
  *   2. versie 1 — JSON met `project`
  *   3. oud      — JSON met `source.content` (één rekenblad)
  *   4. kaal     — losse rekentekst (`.cpd`)
@@ -450,6 +451,7 @@ export function normaliseerExemplaar(x: unknown, naam: string): Exemplaar | null
   if (bronVersie) ex.bronVersie = bronVersie;
   // Het kenmerk voor verwijzingen (#1.R_paal); ontbreekt het, dan geeft de store een nummer.
   if (typeof e.ref === 'string' && /^[A-Za-z0-9_]+$/.test(e.ref)) ex.ref = e.ref;
+  if (typeof e.ouder === 'string' && /^[A-Za-z0-9_]+$/.test(e.ouder) && e.ouder !== ex.ref) ex.ouder = e.ouder;
   // Idem het PDF-bestand: alleen een PDF-blad met een bruikbaar bestand krijgt het veld.
   const pdf = isPdfBlad(ex) ? leesPdfBijlage(e.pdf) : undefined;
   if (pdf) ex.pdf = pdf;

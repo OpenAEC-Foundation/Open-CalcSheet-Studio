@@ -14,7 +14,7 @@ export { render, defaultStyles, type RenderOpties } from './renderer.js';
 export { metDecimaalKomma, taalMetKomma } from './decimaalteken.js';
 export {
   TOETS_START_RE, leesToetsBlok, naarSchema, canoniek, toetsHash, leesAntwoord, bouwToets, renderToets,
-  eenheidVanVeld, toetsToolToegestaan, TOETS_UITGESLOTEN, GEO_TOOLS, isGeoTool, schemaHash, alsAntwoord, leesVastgelegdeToetsingen, type ToetsRekenaar,
+  eenheidVanVeld, toetsToolToegestaan, TOETS_UITGESLOTEN, GEO_TOOLS, PAAL_TOOL, isGeoTool, schemaHash, alsAntwoord, leesVastgelegdeToetsingen, type ToetsRekenaar,
 } from './toetsBlok.js';
 export { FEM_START_RE, FEM_TOOL, FEM_ENGELS, leesFemBlok, bouwFem, renderFem, femVerzoekArgumenten, femBewaar, type FemRekenaar } from './femBlok.js';
 export { KERN_START_RE, leesKernBlok, bouwKern, renderKern, naarKernSchema, kernAanroepen, kernVerzoekBewaard, type KernRekenaar } from './kernBlok.js';
@@ -132,7 +132,7 @@ export {
 } from './ifcx/document.js';
 export { metVreemdeGegevens, vreemdeGegevens, type IfcxVreemd } from './ifcx/vreemd.js';
 export { bouwProjectStep, type StepOpties } from './ifcx/step.js';
-export { ATTR as IFCX_ATTR, OCSS_SCHEMAS, ifcKlasse } from './ifcx/namespace.js';
+export { ATTR as IFCX_ATTR, OCSS_SCHEMAS, SCHEMA_VERSIE, ifcKlasse, schemaVersieVan } from './ifcx/namespace.js';
 export { afgeleideProjectId, ifcGuid, leesProjectId, nieuweProjectId, padVanElement, uuidUitIfcGuid, uuidVan } from './ifcx/identiteit.js';
 export type {
   BladFiguur,

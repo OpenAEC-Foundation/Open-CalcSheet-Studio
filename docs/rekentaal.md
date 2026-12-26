@@ -472,7 +472,7 @@ is de breedte die van de omhullende rechthoek.
 
 Een rekenblad heeft een eigen verzameling beelden op naam: een PNG, JPEG of SVG, met een
 onderschrift. Ze gaan mee in het projectbestand ([projectmodel.md](projectmodel.md),
-`ocss::blad::beelden`). Een beeld komt uit Open FEM Studio (`@fembeeld`, hieronder), van de
+`openaec::calcsheet::blad::beelden`). Een beeld komt uit Open FEM Studio (`@fembeeld`, hieronder), van de
 API (`sheet_set_image`, [mcp.md](mcp.md)) of van de gebruiker. De regel `beeld` zet er een
 op het blad, op het scherm en op papier:
 
@@ -665,7 +665,7 @@ my_pi
   in) wordt herkend: de tweede keer komt er een melding in plaats van het bestand.
 - **Opslaan:** de `#include` blijft een verwijzing; het bestand op schijf is de bron. Het
   project bewaart van elk ingevoegd bestand wel een kopie van de laatst gelezen tekst
-  (`ocss::blad::includes`, [projectmodel.md](projectmodel.md)). Zo opent en rekent het
+  (`openaec::calcsheet::blad::includes`, [projectmodel.md](projectmodel.md)). Zo opent en rekent het
   project ook zonder het bestand.
 - **Bijwerken:** de desktop-app leest de bestanden bij openen, bij focus van het venster,
   vóór afdrukken en elke twee seconden (dezelfde wachter als de gekoppelde bestanden).
@@ -685,6 +685,12 @@ my_pi
 
 - **SVG met waarden uit het blad:** `'<line x1="'a'" y1="'b'"/>`
 - **`@svg … @end`:** handgeschreven SVG
+- **Maten intypen in een tekening:** zet `data-invoer="L"` op de `<text>` bij een maat in
+  een `@svg`, of in een `@3d` een regel `maat x1 y1 z1 x2 y2 z2 L` (maatlijn) of
+  `veld x y z L` (alleen het getal). Is `L` een invoerveld, dan staat de tekening boven het
+  invoerformulier en wijzig je de maat door erop te klikken. `<svg data-titel="Aanzicht">`
+  geeft het tabje een naam. Is de tekening een tabel, zet dan `data-tabel="ja"` op de `<svg>`:
+  elk getal staat in zijn cel zonder de naam ervoor. `balk … b h draai` draait de doorsnede om de as, in graden.
 - **`@img(file.svg)`:** een SVG-bestand komt in het blad, via dezelfde weg als `#include`
 - **`@img(file.png|jpg|…)`:** een afbeelding
 - **`@iframe https://… hoogte=120mm`:** een externe pagina, laadt pas na bevestiging, in een
@@ -801,19 +807,22 @@ K_vloer = K*A_vloer
   formules rekenen met de namen van het blad waar het recept in komt: heet iets daar
   anders, pas de formule dan aan.
 - **In het model:** elk blok dat rekent staat in het IFCX-document van het project als
-  begroting (`IfcCostSchedule`, attribuut `ocss::kosten`: het totaal in euro en het bedrag
+  begroting (`IfcCostSchedule`, attribuut `openaec::calcsheet::kosten`: het totaal in euro en het bedrag
   per kostensoort) onder zijn blad, met een post per regel (`IfcCostItem`, attribuut
-  `ocss::kostenpost`: de hoeveelheid, de eenheid, de prijs, het bedrag en de naam uit het
-  blad). Afgeleid, zoals de uitkomst: bij het openen rekent de app opnieuw uit de tekst.
+  `openaec::calcsheet::kostenpost`: de kostensoort en de naam uit het blad; de prijs en het bedrag in
+  `openaec::cost::estimateItem`, de hoeveelheid in `openaec::quantity`). Afgeleid, zoals de uitkomst: bij het openen rekent de app opnieuw uit de tekst.
   De controle: `scripts/check-kosten-venster.mjs`.
 - **In de modules:** de tweepaalspoer, de poer op drie of vier palen, de vloer op palen
   en de balklaag hebben een sectie Kosten met zo een blok. De hoeveelheden komen uit de
   invoer van het blad, de prijzen zijn invoervelden (`P_bet`, `P_wap`, `P_bek`, `P_paal`) met een
   beginwaarde, en `f_wap` is de toeslag op de wapening in procenten. Bij de vloer op palen
-  volgt de prijs van de paal uit de paalbelasting: het blad kiest de kleinste schacht van
-  een prefab betonpaal die de reactie van de binnenpaal draagt, en rekent de prijs per
-  meter bij die schacht maal de paallengte `L_paal`; storten en afwerken (`P_vl`) en heien
-  en koppensnellen (`P_hei`) zijn eigen posten. De balklaag rekent per m² vloer: het
+  volgt de prijs van de paal uit het paaltype en de maat: een prijs per meter, geleverd en
+  aangebracht, maal de paallengte `L_paal`, plus wat elke paal los kost (uitzetten,
+  doormeten, schroefpunt). De aan- en afvoer van de stelling (`P_st`) verdeelt het blad over
+  de vloer van het hele werk (`A_werk`); met `f_pl` schaal je de paalprijs naar een offerte.
+  De tabel volgt het CROW Handboek Funderingen (prijspeil 2008) en de inputprijsindex van
+  het CBS. Het blad telt ook de CO₂-uitstoot van de materialen per m² vloer (`CO2`, alleen
+  A1 tot en met A3). De balklaag rekent per m² vloer: het
   hout van de balken (b × h maal de lengte, gedeeld door h.o.h. maal de lengte van de
   vloer) tegen een prijs per m³ die bij de sterkteklasse hoort (`P_C18` tot en met
   `P_GL28h`), de vloerplaat (`P_pl` per m³), oplegging en bevestiging per steunpunt
@@ -1075,7 +1084,7 @@ UC_max = kolom.uc_max
 - **Hetzelfde antwoord.** Het antwoord hoort bij de invoer op het blad, niet bij de eenheid
   waarin die getypt is: `h = 6 m` en `h = 6000 mm` vinden hetzelfde antwoord.
 - **Vastgelegd bij het blad.** Elk antwoord gaat mee in het projectbestand, bij het blad
-  (`ocss::blad::toetsing`): het verzoek, het antwoord, de datum en waarmee getoetst is (de
+  (`openaec::calcsheet::blad::toetsing`): het verzoek, het antwoord, de datum en waarmee getoetst is (de
   versie en de sha256 van de server, en een hash van het schema van de tool). Bij het
   openen rekent het blad met die antwoorden, en gaat er niets naar FEM Studio zolang de
   invoer gelijk blijft. Een opgeleverd blad toont zo zijn uitkomst ook op een computer

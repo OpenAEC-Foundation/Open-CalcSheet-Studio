@@ -8,7 +8,7 @@
   gap: 8px;
   height: 100%;
   min-height: 0;
-  font-size: 12.5px;
+  font-size: var(--oa-size-body);
 }
 
 .vg-balk {
@@ -23,7 +23,7 @@
 
 .vg-fout {
   margin: 0;
-  color: #b91c1c;
+  color: var(--oa-error);
 }
 
 .vg-inhoud {
@@ -48,7 +48,7 @@
 
 .vg h4 {
   margin: 10px 0 4px;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   font-weight: 600;
   letter-spacing: 0.5px;
   text-transform: none;
@@ -69,7 +69,7 @@
   padding: 4px 8px;
   border: 1px solid var(--theme-border-subtle);
   border-left: 3px solid var(--theme-border);
-  border-radius: 4px;
+  border-radius: var(--oa-radius-small);
   background: var(--theme-surface);
   color: var(--theme-text);
   font: inherit;
@@ -77,12 +77,12 @@
   cursor: pointer;
 }
 .vg-paar.gekozen { background: var(--theme-hover); }
-.vg-paar.vg-gewijzigd { border-left-color: #b45309; }
-.vg-paar.vg-alleenHier { border-left-color: #b91c1c; }
-.vg-paar.vg-alleenDaar { border-left-color: #047857; }
+.vg-paar.vg-gewijzigd { border-left-color: var(--oa-warning); }
+.vg-paar.vg-alleenHier { border-left-color: var(--oa-error); }
+.vg-paar.vg-alleenDaar { border-left-color: var(--oa-success); }
 
 .vg-paar-soort {
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-secondary);
 }
 
@@ -112,14 +112,14 @@
 }
 
 .vg-tabel th {
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-secondary);
 }
 
 .vg-regels {
   table-layout: fixed;
   font-family: var(--oa-font-mono, monospace);
-  font-size: 11.5px;
+  font-size: var(--oa-size-label);
 }
 
 .vg-regels td {

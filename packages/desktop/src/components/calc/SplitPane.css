@@ -5,7 +5,7 @@
 
 .split-pane-handle {
   width: 4px;
-  background: var(--theme-border-subtle, rgba(217, 119, 6, 0.15));
+  background: var(--theme-border-subtle);
   cursor: col-resize;
   transition: background 0.15s;
   flex-shrink: 0;
@@ -13,5 +13,5 @@
 
 .split-pane-handle:hover,
 .split-pane-handle[data-resize-handle-active] {
-  background: var(--theme-accent, #D97706);
+  background: var(--theme-accent);
 }

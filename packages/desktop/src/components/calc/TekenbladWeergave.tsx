@@ -64,7 +64,7 @@ function ViewBewerken({ ex }: { ex: Exemplaar }) {
   return (
     <div className="tk-ingebed" role="region" aria-label={view.titel}>
       <div className="tk-kop">
-        <button className="tk-knop" onClick={sluitView} title={tt("lint.terugNaarVelTip")}>← {tt("lint.terugNaarVel")}</button>
+        <button className="oa-button tk-knop" onClick={sluitView} title={tt("lint.terugNaarVelTip")}>← {tt("lint.terugNaarVel")}</button>
         <span className="tk-titel">{view.titel || t("tekenblad.view")}</span>
         <span className="tk-doel">
           {schaalTekst(view.schaal)} · {t("tekenblad.bereik", { b: kernGetal(Math.round(bereik.breedte)), h: kernGetal(Math.round(bereik.hoogte)) })}
@@ -117,7 +117,7 @@ function VelOverzicht({ ex }: { ex: Exemplaar }) {
     return (
       <div className="tv-leeg">
         <p className="pdf-melding">{t("tekenblad.ontbreekt")}</p>
-        <button className="tk-knop" onClick={() => zet(ex.id, nieuwVel(t("tekenblad.viewNaam", { n: 1 })))}>{t("tekenblad.nieuwVel")}</button>
+        <button className="oa-button tk-knop" onClick={() => zet(ex.id, nieuwVel(t("tekenblad.viewNaam", { n: 1 })))}>{t("tekenblad.nieuwVel")}</button>
       </div>
     );
   }
@@ -285,7 +285,7 @@ function VelPaneel({ vel, gekozen, zetFormaat, kies, voegToe, wijzig, verwijder,
       <section className="tk-sectie">
         <div className="tk-sectie-kop">
           <span>{t("tekenblad.views")}</span>
-          <button className="tk-knop-klein" onClick={voegToe} title={t("tekenblad.viewToevoegenTip")}>{t("tekenblad.viewToevoegen")}</button>
+          <button className="oa-button oa-button--compact tk-knop-klein" onClick={voegToe} title={t("tekenblad.viewToevoegenTip")}>{t("tekenblad.viewToevoegen")}</button>
         </div>
         {vel.views.length === 0 && <p className="tk-uitleg tk-zacht">{t("tekenblad.geenViews")}</p>}
         <div className="tv-lijst">
@@ -307,8 +307,8 @@ function VelPaneel({ vel, gekozen, zetFormaat, kies, voegToe, wijzig, verwijder,
         <section className="tk-sectie">
           <div className="tk-sectie-kop"><span>{gekozen.titel || t("tekenblad.view")}</span></div>
           <div className="tk-knoppen">
-            <button className="tk-knop primair" onClick={() => teken(gekozen.id)}>{t("tekenblad.tekenen")}</button>
-            <button className="tk-knop" onClick={() => verwijder(gekozen)}>{t("tekenblad.verwijderen")}</button>
+            <button className="oa-button oa-button--primary tk-knop primair" onClick={() => teken(gekozen.id)}>{t("tekenblad.tekenen")}</button>
+            <button className="oa-button tk-knop" onClick={() => verwijder(gekozen)}>{t("tekenblad.verwijderen")}</button>
           </div>
           <div className="tk-rij">
             <label>{t("tekenblad.titel")}</label>

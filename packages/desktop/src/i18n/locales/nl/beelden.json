@@ -590,7 +590,56 @@
       "soortBlad": "Uitkomst van een rekenblad",
       "soortCel": "Cel uit een spreadsheet",
       "geenBron": "Dit project heeft nog geen ander rekenblad en geen spreadsheet-blad."
+    },
+    "sub": {
+      "kosten": "Kostenrecept",
+      "kostenNog": "nog niet gerekend",
+      "prijzen": "Prijzen en uitgangspunten",
+      "geoRcd": "Draagvermogen R_c;d",
+      "geoPunt": "Paalpuntniveau",
+      "geoVeer": "Veerstijfheid",
+      "geoNiet": "Nog niet opgehaald. Open de paalberekening in Open Geotechniek Studio en haal opnieuw op.",
+      "klaar": "Sluiten",
+      "kostenUitleg": "Beton, wapening en palen",
+      "geoInBlad": "Het blad van de funderingspaal eronder toetst het draagvermogen, met de paalreactie van deze vloer.",
+      "optimaliseren": "Optimaliseren",
+      "optimaliserenUitleg": "Zoek de goedkoopste combinatie die voldoet",
+      "geoOpnieuw": "Opnieuw ophalen",
+      "geoBezig": "Bezig met rekenen…",
+      "voldoet": "Voldoet.",
+      "voldoetNiet": "Voldoet niet.",
+      "geoOordeel": "Paalreactie {{reactie}}, UC {{uc}}.",
+      "geoMaat": "Paalmaat",
+      "geoKernNiet": "De paalkern vindt geen paal, of de vloer is nog niet gerekend."
+    },
+    "tab": {
+      "titel": "Invoer van de vloer",
+      "vloer": "Vloer",
+      "belasting": "Belasting",
+      "fundering": "Funderingsadvies",
+      "overig": "Overig",
+      "maten": "Alle maten als getal"
+    },
+    "advies": {
+      "los": "Nog geen funderingsadvies gekoppeld",
+      "losKernUitleg": "De vloer rekent nu voorlopig, met een voorbeeld van de grondopbouw.",
+      "losZelfUitleg": "De vloer rekent nu met een zelf ingevuld draagvermogen.",
+      "losBladUitleg": "Het blad van de paal onder de vloer toetst het draagvermogen.",
+      "gekoppeld": "Funderingsadvies gekoppeld",
+      "gekoppeldUitleg": "De paal en het draagvermogen komen uit Open Geotechniek Studio.",
+      "nietGevonden": "Funderingsadvies niet gevonden",
+      "nietGevondenUitleg": "Open het project met het funderingsadvies in Open Geotechniek Studio en haal opnieuw op.",
+      "koppel": "Koppel funderingsadvies",
+      "ontkoppel": "Ontkoppelen",
+      "zonder": "Zonder advies rekenen",
+      "keuzePaal": "Zelf een paal kiezen uit het advies"
     }
+  },
+  "bladBeeld": {
+    "klik": "Klik op een blauwe waarde om hem te wijzigen.",
+    "ookIn": "Wijzigt de maat in “{{blad}}”; de andere onderdelen volgen",
+    "drieD": "3D",
+    "tekening": "Tekening"
   },
   "vloerOpPalen": {
     "plattegrond": "Plattegrond",
@@ -598,9 +647,17 @@
     "strook": "strook",
     "kop": "ponskop",
     "paal": "paal",
-    "klik": "Klik op een blauwe maat om hem te wijzigen.",
+    "klik": "Klik op een maat of op de wapening om hem te wijzigen.",
     "oudeMaten": "De tekening toont de laatste geldige maten: een paalafstand en de vloerdikte moeten groter zijn dan nul.",
-    "geenModel": "Vul een paalafstand en een vloerdikte groter dan nul in om de tekening te zien."
+    "geenModel": "Vul een paalafstand en een vloerdikte groter dan nul in om de tekening te zien.",
+    "laag": {
+      "boven": "Net boven",
+      "bijleg": "Bijleg",
+      "onder": "Net onder",
+      "strook": "Bijleg strook"
+    },
+    "diameter": "Diameter, mm",
+    "afstand": "Hart op hart, mm"
   },
   "afdruk": {
     "titel": "Afdrukvoorbeeld",
@@ -706,6 +763,7 @@
     "inRapport": "In het rapport",
     "plekVanBlad": "dit blad: {{nummers}}",
     "huisstijl": "Huisstijl",
+    "huisstijlToevoegen": "Huisstijl toevoegen…",
     "huisstijlUitleg": "Welke huisstijl de kop, de voet en het voorblad opmaakt: het bureauprofiel uit de instellingen, of de OpenAEC-standaard die in de app zit. De keuze gaat mee in het projectbestand (IFCX).",
     "huisstijlBron": {
       "bureau": "Bureau",
@@ -780,5 +838,11 @@
     "aanzichtGeenModel": "Aanzicht {{naam}}: er is geen model aan het project gekoppeld.",
     "aanzichtOnbekend": "Aanzicht {{naam}} bestaat niet. Bewaar het in het scherm Model, of pas de naam aan.",
     "aanzichtMislukt": "Aanzicht {{naam}} kon niet getekend worden."
+  },
+  "groep": {
+    "vervalt": "vervalt",
+    "onderdelen": "Onderdelen",
+    "pad": "Plek in het project",
+    "rekent": "rekent…"
   }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useCallback, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import Icoon from "./Icoon";
 import "./Modal.css";
 
 interface ModalProps {
@@ -99,8 +100,8 @@ export default function Modal({
       >
         <div className="modal-header" onMouseDown={handleHeaderMouseDown}>
           <h2>{title}</h2>
-          <button className="modal-close-btn" onClick={onClose} aria-label={t("close")}>
-            &times;
+          <button className="oa-icon-button modal-close-btn" onClick={onClose} aria-label={t("close")}>
+            <Icoon id="ui.close" />
           </button>
         </div>
         <div className="modal-body">{children}</div>

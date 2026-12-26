@@ -39,9 +39,8 @@
     "codeUitleg": "Šio dokumento skaičiavimo tekstas"
   },
   "weergave": {
-    "codeVisueel": "Kodas + vaizdas",
-    "codeUitwerking": "Kodas + išvestis",
-    "visueelUitwerking": "Vaizdas + išvestis"
+    "vensters": "Langai",
+    "vensterUitleg": "Įjunkite arba išjunkite langą. Vienas visada lieka atidarytas."
   },
   "leeg": {
     "titel": "Nuo ko norite pradėti?",
@@ -115,7 +114,16 @@
       "sjabloon": "Taikyti darbaknygės šabloną…"
     },
     "inhoud": "Turinys",
-    "inhoudZonderPaginas": "Puslapių numeriai atsiras, kai atidarysite ataskaitos spaudinio peržiūrą."
+    "inhoudZonderPaginas": "Puslapių numeriai atsiras, kai atidarysite ataskaitos spaudinio peržiūrą.",
+    "groepDeels": "Didžiausias UC iki šiol {{uc}}; patikrintos ne visos dalys",
+    "onderdelen_one": "{{count}} lapas po šiuo skaičiavimu",
+    "onderdelen_few": "{{count}} lapai po šiuo skaičiavimu",
+    "onderdelen_many": "{{count}} lapo po šiuo skaičiavimu",
+    "onderdelen_other": "{{count}} lapų po šiuo skaičiavimu",
+    "groepOpen": "Dar ne visos dalys apskaičiuotos",
+    "groepUit": "Rodyti dalis",
+    "groepDicht": "Slėpti dalis",
+    "verwijderenGroep": "Ištrinti „{{naam}}“ ir jo dalis ({{aantal}})?"
   },
   "catalogus": {
     "groepen": {
@@ -198,6 +206,7 @@
       "geinstalleerd": "Įdiegta · v{{versie}}",
       "verwijderen": "Pašalinti",
       "bijdragen": "Pasiūlyti modulį…",
+      "teOud": "Reikia Open CalcSheet Studio {{vereist}} arba naujesnės; ši versija yra {{huidig}}. Pirmiausia atnaujinkite programą.",
       "uitBibliotheek": "Iš internetinės modulių bibliotekos"
     },
     "leeg": {
@@ -223,7 +232,10 @@
       "filter": "Rodyti tik modulius pagal {{norm}}",
       "wis": "Vėl rodyti visus modulius",
       "uitleg": "Standartai, kuriuos naudoja šis modulis"
-    }
+    },
+    "vanSchijf": "Modulis iš disko…",
+    "vanSchijfUitleg": "Pridėti modulio failą (.ocsmodule) prie modulių ir prie šio projekto",
+    "vanSchijfFout": "Netinkamas modulio failas: {{fout}}"
   },
   "normen": {
     "terug": "← Standartų failai",
@@ -1728,54 +1740,6 @@
     "webpagina": "Tinklalapis lape",
     "script": "Scenarijus lape"
   },
-  "controle": {
-    "tab": "Patikra",
-    "titel": "Šio lapo patikra (keturių akių principas)",
-    "uitleg": "Antrasis konstruktorius užfiksuoja, kas patikrino lapą, kada, kokiu rezultatu ir su kokiomis pastabomis. Kiekviena patikra išsaugo skaičiavimo teksto, įvesties ir rezultato SHA-256 maišos reikšmę. Jei lapas po patvirtinimo pasikeičia, patvirtinimas nebegalioja.",
-    "standGeen": "Dar nepatikrinta.",
-    "standVrijgegeven": "Patvirtino {{naam}} {{datum}}; lapas nuo to laiko nepasikeitė (maiša {{hash}}).",
-    "standVervallen": "Patvirtino {{naam}} {{datum}}, bet patvirtinimas nebegalioja: nuo to laiko pasikeitė: {{delen}}.",
-    "standGecontroleerd": "Patikrino {{naam}} {{datum}}: {{uitkomst}}; nepatvirtinta.",
-    "standGecontroleerdGewijzigd": "Patikrino {{naam}} {{datum}}: {{uitkomst}}; nepatvirtinta, ir nuo to laiko pasikeitė: {{delen}}.",
-    "deel": {
-      "rekentekst": "skaičiavimo tekstas",
-      "invoer": "įvestis",
-      "uitkomst": "rezultatas"
-    },
-    "hashNu": "Dabartinio lapo maiša: {{hash}}",
-    "rekentNiet": "Lapas dabar neapskaičiuojamas, todėl nėra ką užfiksuoti.",
-    "nieuw": "Užfiksuoti patikrą",
-    "controleur": "Tikrintojas",
-    "datum": "Data",
-    "uitkomst": "Rezultatas",
-    "uitkomsten": {
-      "akkoord": "pritarta",
-      "opmerkingen": "pritarta su pastabomis",
-      "afgekeurd": "atmesta"
-    },
-    "opmerkingen": "Pastabos",
-    "vrijgeven": "Patvirtinti lapą (užfiksuoja dabartinę būseną su jos maiša)",
-    "vastleggen": "Užfiksuoti",
-    "vastgelegd": "Patikra užfiksuota.",
-    "eerder": "Ankstesnės patikros",
-    "geenEerder": "Šiam lapui patikra dar neužfiksuota.",
-    "vrijgave": "Patvirtinta",
-    "hash": "Maiša",
-    "ja": "taip",
-    "nee": "ne",
-    "zelfde": "= dabar",
-    "zelfdeUitleg": "Ši patikra taikoma dabartiniam lapui",
-    "exporteren": "Eksportuoti",
-    "exportUitleg": "Visos visų šio projekto lapų patikros, nurodant, ar patvirtinimas tebegalioja.",
-    "exportCsv": "Eksportuoti kaip CSV",
-    "exportJson": "Eksportuoti kaip JSON",
-    "exportTitel": "Eksportuoti patikras",
-    "geexporteerd": "Eksportuota.",
-    "labelVrijgegeven": "Patvirtinta",
-    "labelVervallen": "Patvirtinimas nebegalioja",
-    "labelGecontroleerd": "Patikrinta",
-    "labelUitleg": "Šio lapo patikra: žr. skirtuką „Patikra“"
-  },
   "bron": {
     "venster": "Šaltinis: {{naam}}",
     "vorige": "Ankstesnis",
@@ -1868,7 +1832,7 @@
     "geenModel": "Modelio {{model}} rezultatai neišsaugoti; pirmiausia apskaičiuokite modelį."
   },
   "kostenVenster": {
-    "titel": "Išlaidos",
+    "titel": "Sąnaudų receptas",
     "geenBlok": "Bloko {{symbool}} šiame lape nebėra.",
     "naam": "Pavadinimas",
     "uitleg": "Kiekviena eilutė yra kiekis, padaugintas iš kainos. Kiekis yra formulė su lapo vardais: mygtuku ƒ pasirinkite įvesties lauką arba rezultatą, arba įrašykite formulę, pavyzdžiui h*1 m^2. Lapas perskaičiuojamas iš karto.",
@@ -1909,7 +1873,7 @@
     "geenRecepten": "Receptų nėra",
     "receptWeg": "Pašalinti išsaugotą receptą",
     "totaal": "Iš viso",
-    "klaar": "Baigta"
+    "klaar": "Uždaryti"
   },
   "optimalisatie": {
     "titel": "Optimizavimas · {{blad}}",
@@ -1952,6 +1916,28 @@
     "van": "nuo",
     "tot": "iki",
     "stap": "žingsnis",
+    "doelsoort": {
+      "kosten": "Kaina",
+      "beton": "Betonas",
+      "wapening": "Armatūra",
+      "co2": "CO₂ emisija"
+    },
+    "minste": {
+      "kosten": "Mažiausia kaina",
+      "beton": "Mažiausiai betono",
+      "wapening": "Mažiausiai armatūros",
+      "co2": "Mažiausiai CO₂"
+    },
+    "minsteUitleg": {
+      "kosten": "Ieško pigiausio sprendimo: plokštė, armatūra, poliai ir kapitelis kartu.",
+      "beton": "Ieško sprendimo su mažiausiu betono kiekiu plokštėje ir kapitelyje; poliai neįskaičiuojami. Jei betono kiekis vienodas, laimi pigiausias.",
+      "wapening": "Ieško sprendimo su mažiausiu plieno kiekiu plokštėje ir kapitelyje. Plokštė tada storėja. Jei armatūros kiekis vienodas, laimi pigiausias.",
+      "co2": "Ieško mažiausios betono, armatūros ir polių emisijos, tik medžiagų gamyba."
+    },
+    "staafdiameter": "Skersmuo (mm)",
+    "staafafstand": "Žingsnis (mm)",
+    "lichtste": "lengviausia",
+    "zwaarste": "sunkiausia",
     "variabeleToevoegen": "Pridėti kintamąjį",
     "voorwaarden": "Apribojimai",
     "actief": "aktyvūs {{actief}} iš {{totaal}}",
@@ -1967,12 +1953,28 @@
     "automatisch": "Automatinė",
     "strategie": "Strategija",
     "auto": "auto",
-    "automatischUitleg": "Parenka pati: jei paieškos erdvė maža, apskaičiuoja viską, kitaip tyrinėja, ieško genetiškai ir patikslina.",
+    "automatischUitleg": "Parenka pati: skaičiuoja viską, jei paieškos erdvė maža, ieško dviem sluoksniais, jei armatūrą galima ieškoti atskirai, kitaip žvalgo, ieško genetiškai ir tikslina.",
     "blok": {
-      "rooster": "Apskaičiuoti viską",
+      "rooster": "Apskaičiuoti viską (brute force)",
       "verkennen": "Tyrinėti",
       "genetisch": "Genetinis algoritmas",
-      "patroon": "Šabloninė paieška"
+      "patroon": "Šabloninė paieška (pattern search)",
+      "gelaagd": "Dviem sluoksniais",
+      "convex": "Iškilasis optimizavimas",
+      "afkoelen": "Modeliuojamas atkaitinimas",
+      "gradient": "Gradientinis nusileidimas",
+      "exact": "Tikslus patikrinimas"
+    },
+    "blokUitleg": {
+      "rooster": "Apskaičiuoja kiekvieną derinį. Tada optimumas yra įrodytas.",
+      "verkennen": "Skaičiuoja atsitiktinius derinius visame intervale.",
+      "genetisch": "Iš geriausių projektų kuria naujus, karta po kartos.",
+      "patroon": "Nuo geriausio projekto žengia aukštyn ir žemyn vis mažesniais žingsniais.",
+      "gelaagd": "Pirmiausia ieško pagrindinių matmenų, o kiekvienam jų – lengviausios armatūros.",
+      "convex": "Tikslą ir patikras aproksimuoja laipsnine funkcija, randa optimumą ties leistina riba ir apskaičiuoja gretimas reikšmes. Pasirinkimų sąrašus peržiūri atskirai.",
+      "afkoelen": "Pradžioje priima ir blogesnius žingsnius, vėliau beveik nebe. Taip paieška neužstringa.",
+      "gradient": "Išmatuoja, kaip tikslas kinta pagal kiekvieną kintamąjį, ir žengia didžiausio mažėjimo kryptimi.",
+      "exact": "Apskaičiuoja visus derinius aplink geriausią projektą, po vieną žingsnį žemyn ir aukštyn."
     },
     "blokToevoegen": "Pridėti paieškos bloką",
     "strategieToevoegen": "Pridėti strategiją",
@@ -1982,7 +1984,9 @@
       "zaad": "pradinis skaičius",
       "populatie": "populiacija",
       "generaties": "kartos",
-      "max": "maks."
+      "max": "maks.",
+      "buiten": "projektai",
+      "binnen": "armatūra"
     },
     "afbreken": "Nutraukti",
     "vergelijken": "Palyginti",
@@ -1995,12 +1999,37 @@
     "toegevoegd_other": "{{count}} variantų pridėta į lentelę.",
     "toegevoegd_few": "{{count}} variantai pridėti į lentelę.",
     "toegevoegd_many": "{{count}} variantų pridėta į lentelę.",
-    "rekent": "Strategija {{strategie}} skaičiuoja… {{aantal}} skaičiavimai",
     "voldoet": "Tenkina",
     "voldoetNiet": "Netenkina",
     "bladNu": "Dabartinė lapo įvestis",
     "bewezenOptimum": "Optimumas, apskaičiuota viskas",
     "besteGevonden": "Geriausias rastas derinys",
+    "nareken": {
+      "controle": "Netiesinė patikra",
+      "aan": "įjungta",
+      "knop": "Patikrinti netiesiškai",
+      "bezig": "Netiesinė patikra: baigta {{klaar}} iš daugiausia {{totaal}}, skaičiuojama {{loopt}}.",
+      "duur": "Tai trunka kelias minutes.",
+      "gezakt_one": "{{count}} projektas neatitiko patikros",
+      "gezakt_few": "{{count}} projektai neatitiko patikros",
+      "gezakt_many": "{{count}} projekto neatitiko patikros",
+      "gezakt_other": "{{count}} projektų neatitiko patikros",
+      "gewisseld": "Pigiausias projektas ({{eerste}}) tenkina tiesines patikras, bet netenkina netiesinės. Rodomas pigiausias rastas projektas, tenkinantis abi: {{beste}}.",
+      "eersteOnbekend": "Pigiausiam projektui ({{eerste}}) netiesinė patikra nedavė rezultato. Rodomas pigiausias rastas projektas, tenkinantis abi: {{beste}}.",
+      "geen_one": "Patikrintas {{count}} projektas netenkina netiesinės patikros. Rodomas pigiausias, tenkinantis tiesines patikras.",
+      "geen_few": "Patikrinti {{count}} projektai, nė vienas netenkina netiesinės patikros. Rodomas pigiausias, tenkinantis tiesines patikras.",
+      "geen_many": "Patikrinta {{count}} projekto, nė vienas netenkina netiesinės patikros. Rodomas pigiausias, tenkinantis tiesines patikras.",
+      "geen_other": "Patikrinta {{count}} projektų, nė vienas netenkina netiesinės patikros. Rodomas pigiausias, tenkinantis tiesines patikras.",
+      "streng": "Patikra griežta: ji netenkinama, kai bent vienas grindų taškas pasiekia ribą, dažnai šalia polio.",
+      "toonEerste": "Rodyti pigiausią tiesinį",
+      "besteNagerekend": "Geriausias, ir netiesiškai",
+      "voldoet": "Tenkina ir netiesinę patikrą, su supleišėjusiu betonu.",
+      "zakt": "Tenkina tiesines patikras, bet netenkina netiesinės patikros su supleišėjusiu betonu.",
+      "onbekend": "Netiesinė patikra nedavė rezultato. Šis projektas patikrintas tik tiesiškai.",
+      "nogNiet": "Patikrinta tik tiesiškai.",
+      "alleenLineair": "tik tiesiškai",
+      "ookNa": "ir netiesiškai"
+    },
     "toetsen": "Patikros",
     "geldigAantal": "{{ok}} / {{totaal}} galioja",
     "geenToetsen": "Šis lapas nenurodo UC.",
@@ -2009,8 +2038,6 @@
     "overnemenVraag": "Pakeisti lapo įvestį?",
     "annuleren": "Atšaukti",
     "overgenomen": "Lapo įvestis pakeista. Atšaukimu ją grąžinsite.",
-    "leegTitel": "Dar neieškota",
-    "leegUitleg": "Kairėje nustatykite tikslą, projekto kintamuosius ir apribojimus, tada spustelėkite Optimizuoti. Čia matysite geriausią derinį, paieškos eigą, paieškos erdvę ir Pareto frontą.",
     "ontwerpvarianten": "Projekto variantai",
     "uitersten": "Palyginti kraštutinumus",
     "vastzetten": "Prisegti pasirinktą",
@@ -2022,14 +2049,13 @@
     "zoekverloop": "Paieškos eiga",
     "afgebroken": "Nutraukta",
     "afgerond": "Baigta",
-    "stappenOpen": "Rodyti žingsnius",
-    "stappenDicht": "Slėpti žingsnius",
     "blokMelding": {
       "teGroot": "paieškos erdvė per didelė viskam apskaičiuoti",
-      "afgebroken": "nutraukta"
+      "afgebroken": "nutraukta",
+      "omgevingBewezen": "artimoje aplinkoje geresnio derinio nėra",
+      "omgevingNietAf": "aplinka apskaičiuota ne visa, padidinkite maks."
     },
-    "blokTelling": "{{evaluaties}} įvertinimai, {{nieuw}} nauji",
-    "verloopSamenvatting": "Apskaičiuota {{berekeningen}} kartų iš {{ruimte}} derinių. Jau apskaičiuotas derinys neskaičiuojamas iš naujo, net kitoje strategijoje.",
+    "verloopSamenvatting": "Apskaičiuota {{berekeningen}} kartų, atmesta prieš skaičiavimo modelį {{afgevallen}}, iš {{ruimte}} derinių. Derinys skaičiuojamas tik kartą.",
     "niets": "nieko galiojančio",
     "puntenBewezen_one": "1 taškas · įrodyta",
     "puntenBewezen_other": "{{count}} taškų · įrodyta",
@@ -2039,14 +2065,7 @@
     "puntenGezocht_other": "{{count}} taškų · ieškota",
     "puntenGezocht_few": "{{count}} taškai · ieškota",
     "puntenGezocht_many": "{{count}} taškų · ieškota",
-    "zoekruimte": "Paieškos erdvė",
-    "ruimteUitleg": "Spustelėkite langelį, kad pamatytumėte tą derinį. Užbrūkšniuota netenkina; tuščia neapskaičiuota.",
-    "berekening": "Skaičiavimas",
-    "evaluaties": "Apskaičiuota",
-    "geldige": "Galiojantys deriniai",
     "status": "Rezultatas",
-    "geenOplossing": "Galiojančio sprendinio nėra",
-    "gevondenDoor": "Rado strategija",
     "statusUitleg": "Įrodyta reiškia, kad apskaičiuotas kiekvienas derinys. Kitaip tai geriausias strategijų rastas derinys.",
     "pareto": "Pareto frontas",
     "paretoAantal_one": "1 variantas",
@@ -2055,12 +2074,145 @@
     "paretoAantal_many": "{{count}} variantų",
     "paretoUitleg": "Fronte nė vieno tikslo negalima pagerinti nepabloginus kito. Spustelėkite tašką, kad pamatytumėte patikras.",
     "ruimteTweeNodig": "Paieškos erdvei reikia dviejų projekto kintamųjų.",
-    "asX": "Horizontaliai",
-    "asY": "Vertikaliai",
-    "perDoorsnede": "{{aantal}} pjūvyje",
-    "besteDoorsnede": "Geriausias šiame pjūvyje",
     "paretoTweeNodig": "Pridėkite antrą tikslą Pareto frontui.",
-    "geenBeeld": "Šiame lape nėra brėžinio."
+    "geenBeeld": "Šiame lape nėra brėžinio.",
+    "zoektNogGeen": "dar nėra tenkinančio derinio",
+    "kosten": "Kaina",
+    "los": "laisvas",
+    "koppelen": "Susieti su kitu matmeniu: abu gauna tą pačią reikšmę",
+    "aantalWaarden": "Tiek reikšmių dalyvauja",
+    "paalUitleg": "Polio matmenį, pado lygį ir laikomąją galią lapas parenka kiekvienam projektui: pigiausią polį iš polių skaičiavimo branduolio, kuris atlaiko polio apkrovą.",
+    "perStrategie": "Pagal strategiją",
+    "per": "Pagal",
+    "naastElkaar": "Projektai greta",
+    "naastElkaarUitleg": "Geriausias rastas kiekvieno pasirinkimo projektas. Spustelėkite eilutę, kad jį pamatytumėte viršuje.",
+    "zoekPer": "Ieškoti kiekvieno atskirai",
+    "zoekPerUitleg": "Tęsia kiekvieno pasirinkimo paiešką nuo jau rasto rezultato. Tai trunka.",
+    "nietBekeken": "nebandyta",
+    "groep": {
+      "vloerdikte": "Plokštės storis",
+      "raster": "Atstumas tarp polių",
+      "paal": "Polis",
+      "ponskop": "Polio galvena ir pradūrimas",
+      "onder": "Apatinė armatūra",
+      "boven": "Viršutinė armatūra",
+      "beton": "Betonas",
+      "overig": "Kita"
+    },
+    "afgeleid": {
+      "kosten": "Kaina",
+      "beton": "Betonas",
+      "wapening": "Armatūra",
+      "paalmaat": "Polio matmuo",
+      "puntniveau": "Pado lygis",
+      "paallengte": "Polio ilgis",
+      "paalbelasting": "Polio apkrova",
+      "draagvermogen": "Laikomoji galia",
+      "co2": "CO₂ emisijos"
+    },
+    "zoek": {
+      "tijd": "Laikas",
+      "klaarVoorStart": "Spustelėkite Optimizuoti: čia tiesiogiai matysite, kur ieškoma.",
+      "mogelijk": "galimų derinių",
+      "bekeken": "peržiūrėta",
+      "gerekend": "apskaičiuota",
+      "voldoen": "tenkina",
+      "besteTotNu": "geriausias iki šiol",
+      "sindsStart": "nuo pirmo tenkinusio",
+      "duurder": "blogiau už geriausią",
+      "zeker": "tikrai perkrauta",
+      "voldoetNiet": "netenkina",
+      "rekenfout": "neapskaičiuojama",
+      "fase": {
+        "start": "Pradžia",
+        "spreiden": "Žvalgymas",
+        "richting": "Geriausia kryptimi",
+        "sprong": "Du matmenys iš karto",
+        "binnen": "Armatūra",
+        "alles": "Skaičiuoti viską",
+        "generatie": "Kartos"
+      },
+      "uitleg": {
+        "start": "Pradeda nuo lapo įvesties.",
+        "spreiden": "Žvalgo visą paieškos erdvę.",
+        "richting": "Nuo geriausio eina po vieną žingsnį tinkama kryptimi.",
+        "sprong": "Nuo geriausio bando du matmenis iš karto.",
+        "binnen": "Ieško lengviausios šiam projektui tinkančios armatūros.",
+        "alles": "Iš eilės skaičiuoja visus derinius.",
+        "generatie": "Kryžmina ir keičia geriausius derinius."
+      },
+      "kaart": "Kur ieškoma",
+      "convergentie": "Kaip gerėja geriausias",
+      "hier": "ieškoma čia",
+      "beste": "geriausias",
+      "poging": "tenkinantis bandymas",
+      "afgevallen": "atmesta prieš skaičiavimo modelį",
+      "start": "lapo įvestis",
+      "nogLeeg": "Dar neieškota",
+      "stap": "Žingsnis",
+      "stapNr": "{{nr}} žingsnis",
+      "stapVan": "{{nr}} žingsnis iš {{totaal}}",
+      "live": "Grįžti į tiesioginį vaizdą",
+      "afspelen": "Paleisti",
+      "pauze": "Pauzė",
+      "bezigMet": "Veiksmas",
+      "andersDanBeste": "Skirtumas nuo tuometinio geriausio",
+      "gelijkAanBeste": "pradžios taškas",
+      "nieuweBeste": "naujas geriausias",
+      "meerStappen": "Daugiau žingsnių",
+      "minderStappen": "Mažiau žingsnių",
+      "ondergrensFout": "Lapo pateikta apatinė riba pasirodė didesnė už rezultatą. Po to niekas nebuvo atmetama dėl kainos."
+    },
+    "toets": {
+      "vloer-op-palen": {
+        "UC_max": "Lemiamas patikrinimas",
+        "UC_pt": "Armatūra taške",
+        "UC_bt": "Betonas išoriniuose sluoksniuose",
+        "UC_w": "Plyšio plotis",
+        "UC_o": "Apatinė armatūra zonoje",
+        "UC_b": "Viršutinė armatūra zonoje",
+        "UC_pk": "Didžiausias momentas virš polio",
+        "UC_p0": "Pradūrimas ties polio galva",
+        "UC_pons": "Pradūrimas aplink polį",
+        "UC_Rcd": "Polis grunte",
+        "UC_sch": "Polio kamienas",
+        "UC_ht": "Krautuvas",
+        "UC_fnl": "Fiziškai netiesinis",
+        "UC_σs": "Plieno įtempis",
+        "UC_zf": "Armatūra netiesinė",
+        "UC_Amin": "Mažiausia armatūra traukumui",
+        "UC_krimp": "Plyšio plotis dėl traukumo"
+      }
+    },
+    "perDeel": "Ieškota pagal pasirinkimą",
+    "verloopPer": "Kaip kiekvienas projektas artėja prie geriausio",
+    "bovenBeste": "% virš savo geriausio",
+    "bekekenAs": "peržiūrėti deriniai",
+    "naCombinaties_one": "Po {{count}} derinio",
+    "naCombinaties_few": "Po {{count}} derinių",
+    "naCombinaties_many": "Po {{count}} derinio",
+    "naCombinaties_other": "Po {{count}} derinių",
+    "verloopPerUitleg": "Kiekviena linija rodo geriausią iki tol rastą projektą. Jei linija ilgai lygi, paieška nieko geresnio neberado. Tai stiprus optimumo požymis, bet ne įrodymas.",
+    "fijnerUitleg": "{{keuzes}}: ieškoma mažesniu atstumu, nuo {{van}} iki {{tot}} {{eenheid}}, žingsnis {{stap}}.",
+    "opbouw": {
+      "titel": "Iš ko susideda suma",
+      "soort": {
+        "kosten": "Kaina",
+        "co2": "CO₂"
+      },
+      "tabel": "Lentelė",
+      "balken": "Juostos",
+      "samen": "Iš viso",
+      "paal": "Poliai",
+      "stelling": "Įranga",
+      "ponskop": "Polio galvena",
+      "wapening": "Armatūra",
+      "beton": "Betonas",
+      "uitleg": {
+        "kosten": "Tiesioginė kaina už m² plokštės be PVM. Kainos imamos iš lapo sąmatos, ten nurodytas ir šaltinis.",
+        "co2": "Tik medžiagų gamyba (A1–A3), kg CO₂ ekvivalento m² plokštės. Tai nėra pastato aplinkosauginio veiksmingumo skaičiavimas."
+      }
+    }
   },
   "insluiten": {
     "invoer": "Įvestis",

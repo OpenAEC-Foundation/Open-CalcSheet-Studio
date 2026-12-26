@@ -12,13 +12,13 @@
 
 .pdf-lint-pagina input {
   width: 44px;
-  height: 22px;
-  padding: 0 4px;
-  font: inherit;
-  color: var(--theme-text);
-  background: var(--theme-bg-lighter);
-  border: 1px solid var(--theme-border);
-  border-radius: var(--oa-radius-small);
+  
+  
+  
+  
+  
+  
+  
 }
 
 .pdf-lint-zoom {
@@ -56,7 +56,7 @@
 
 .pdf-lint-kleur.actief,
 .pdf-lint-dikte.actief {
-  outline: 2px solid var(--theme-accent, #d97706);
+  outline: 2px solid var(--theme-accent);
   outline-offset: 1px;
 }
 

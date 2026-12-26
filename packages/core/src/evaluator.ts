@@ -222,6 +222,18 @@ function plat(args: unknown[]): unknown[] {
   return uit;
 }
 
+/**
+ * De rij zelf van een vector met alleen getallen, zonder kopie; anders null. Een blad dat
+ * duizenden uitkomsten van een rekenkern een voor een opvraagt, vouwt de vector zo niet
+ * telkens opnieuw uit. Alleen om te lezen.
+ */
+function getallen(v: unknown): number[] | null {
+  const d = math.isDenseMatrix(v) ? (v as unknown as { _data: unknown })._data : null;
+  if (!Array.isArray(d) || d.length === 0) return null;
+  for (let i = 0; i < d.length; i++) if (typeof d[i] !== 'number') return null;
+  return d as number[];
+}
+
 /** Een matrix (2D) als rijen; een vector wordt één kolom, een scalar 1 × 1. */
 function alsRijen(v: unknown): unknown[][] {
   const a = toArrayLike(v);
@@ -271,7 +283,7 @@ math.import(
           return rijen[i][j];
         }
       }
-      const lijst = plat(args.slice(1));
+      const lijst = (args.length === 2 && getallen(args[1])) || plat(args.slice(1));
       if (lijst.length === 0) return 0;
       const i = Math.min(Math.max(indexGetal(args[0], 'take'), 1), lijst.length) - 1;
       return lijst[i];
@@ -372,6 +384,11 @@ math.import(
     // de aanroep zelf; de andere zijn er voor latex.ts.
     _cp_los: function (...args: unknown[]) {
       return args[args.length - 1];
+    },
+    // Een eenheid in de doeleenheid van `to` (zie vertaalRekentaal): altijd de eenheid,
+    // ook als een variabele van het blad dezelfde naam heeft (`N = 50 kN`).
+    _cp_eenheid: function (naam: unknown) {
+      return new (math as unknown as { Unit: new (w: null, n: string) => unknown }).Unit(null, String(naam));
     },
   },
   { override: true },
@@ -1461,7 +1478,8 @@ const REKENTAAL_NAMEN: Record<string, (aantal: number) => string | null> = {
  *   • een literaal `[[a, b], [c, d]]` wordt `_cp_matrix_lit(_cp_rij(a, b), …)`
  *     en `[a, b]` wordt `_cp_vector_lit(a, b)`, zodat een vector als element
  *     wordt uitgevouwen en kortere rijen met nullen worden aangevuld;
- *   • de namen uit REKENTAAL_NAMEN gaan naar hun `_cp_`-functie.
+ *   • de namen uit REKENTAAL_NAMEN gaan naar hun `_cp_`-functie;
+ *   • een eenheid achter `to` blijft die eenheid, ook als een variabele zo heet.
  * De weergave van de formule (latex.ts) gebruikt de boom zonder deze stap.
  */
 function vertaalRekentaal(boom: MathNode): MathNode {
@@ -1483,8 +1501,67 @@ function vertaalRekentaal(boom: MathNode): MathNode {
         if (nieuw) return new math.FunctionNode(nieuw, f.args.map(vertaalRekentaal));
       }
     }
+    if (math.isOperatorNode(nd) && nd.fn === 'to' && nd.args.length === 2) {
+      const doel = nd.args[1].transform((d: MathNode) =>
+        math.isSymbolNode(d) && isEenheidNaam((d as unknown as { name: string }).name)
+          ? new math.FunctionNode('_cp_eenheid', [new math.ConstantNode((d as unknown as { name: string }).name as never)])
+          : d);
+      return new math.OperatorNode('to', 'to', [vertaalRekentaal(nd.args[0]), vertaalRekentaal(doel)] as never);
+    }
     return nd;
   });
+}
+
+/**
+ * De eenheden waarvan een gelijknamige variabele ongemerkt een andere uitkomst geeft: na
+ * `m = 5 kg` is `2 m` tien kilo. Alleen de namen waarmee een getal bijna altijd een
+ * eenheid bedoelt; `2 h` en `3 b` lezen in een berekening juist als hoogte en breedte.
+ */
+const EENHEID_NA_GETAL = new Set(['m', 'mm', 'cm', 'dm', 'km', 'N', 'kN', 'MN', 'kNm', 's', 'g', 'kg', 'K', 'J', 'W', 'Pa', 'kPa', 'MPa', 'GPa', 'rad', 'deg']);
+/** Per expressie de eenheden die direct op een getal volgen (`2 m`, `5 kN/m`), uit de cache. */
+const eenhedenNaGetal = new Map<string, readonly string[]>();
+
+function eenheidNaGetal(expr: string): readonly string[] {
+  let uit = eenhedenNaGetal.get(expr);
+  if (uit) return uit;
+  const namen = new Set<string>();
+  const naamVan = (nd: MathNode): string | null => {
+    const kern = math.isOperatorNode(nd) && nd.fn === 'pow' ? nd.args[0] : nd;
+    const naam = math.isSymbolNode(kern) ? (kern as unknown as { name: string }).name : null;
+    return naam && EENHEID_NA_GETAL.has(naam) ? naam : null;
+  };
+  /** `2 m`, en ook `5 kN` binnen `5 kN/m`: een getal met een eenheid erachter. */
+  const isMaat = (nd: MathNode): boolean => {
+    if (!math.isOperatorNode(nd)) return false;
+    const [a, b] = nd.args;
+    if (nd.fn === 'multiply' && nd.implicit) return (math.isConstantNode(a) || isMaat(a)) && naamVan(b) !== null;
+    return nd.fn === 'divide' && isMaat(a) && naamVan(b) !== null;
+  };
+  try {
+    ontleedExpr(expr).traverse((nd: MathNode) => {
+      if (isMaat(nd)) namen.add(naamVan((nd as unknown as { args: MathNode[] }).args[1])!);
+    });
+  } catch {
+    // Een expressie die niet te lezen is, geeft zijn fout bij het rekenen.
+  }
+  uit = [...namen];
+  if (eenhedenNaGetal.size >= CACHE_MAX) eenhedenNaGetal.clear();
+  eenhedenNaGetal.set(expr, uit);
+  return uit;
+}
+
+/** De melding als een variabele van het blad een eenheid in deze expressie verbergt; anders niets. */
+function verborgenEenheid(expr: string, scope: Scope): string | undefined {
+  const namen = eenheidNaGetal(expr).filter((n) => {
+    const w = Object.prototype.hasOwnProperty.call(scope, n) ? scope[n] : undefined;
+    return w !== undefined && typeof w !== 'function' && !(isUnit(w) && w.value === null);
+  });
+  if (!namen.length) return undefined;
+  const lijst = namen.join(', ');
+  const t = huidigeTaalCode.toLowerCase().slice(0, 2);
+  return t === 'nl' ? `Let op: ${lijst} is hier de variabele van dit blad, niet de eenheid. Geef de variabele een andere naam.`
+    : t === 'lt' ? `Dėmesio: ${lijst} čia yra šio lapo kintamasis, ne matavimo vienetas. Pervadinkite kintamąjį.`
+      : `Note: ${lijst} is the variable of this sheet here, not the unit. Give the variable another name.`;
 }
 
 /** Vertaalde en gecompileerde expressies, per brontekst. */
@@ -2392,12 +2469,21 @@ function evaluateNodes(nodes: AstNode[], scope: Scope, selectValues: SelectValue
         break;
 
       case 'select': {
-        const selectedValue = selectValues[node.name] ?? node.options[0]?.value ?? '0';
+        const standaard = node.options[0]?.value ?? '0';
+        let selectedValue = selectValues[node.name] ?? standaard;
+        // Een keuze uit een ander blad (`#1.betonklasse`), zoals bij een invoerveld: de app zet de
+        // waarde vooraf in de scope. Onbekend: de eerste keuze.
+        const ref = leesVerwijzing(selectedValue);
+        const gevonden = ref ? scope[verwijzingNaam(ref.ref, ref.naam)] : undefined;
+        if (ref) selectedValue = gevonden === undefined ? standaard : String(gevonden);
         // Always bind to scope; only emit when not hidden.
-        try {
-          scope[node.name] = math.evaluate(selectedValue, {});
-        } catch {
-          scope[node.name] = parseFloat(selectedValue) || 0;
+        if (gevonden !== undefined) scope[node.name] = gevonden;
+        else {
+          try {
+            scope[node.name] = math.evaluate(selectedValue, {});
+          } catch {
+            scope[node.name] = parseFloat(selectedValue) || 0;
+          }
         }
         if (!node.hidden) {
           result.push({
@@ -2572,6 +2658,9 @@ function evaluateAssignment(
       if (doel) rekenExpr = `${displayExpr} to (${doel})`;
     }
 
+    // Vóór het rekenen: na `m = 2 m` is m pas vanaf de volgende regel de variabele.
+    const waarschuwing = toon ? verborgenEenheid(displayExpr, scope) : undefined;
+
     // Evaluate the full expression (including "to unit" if present)
     const value = reken(rekenExpr, scope);
     const weergaveNaam = index === undefined ? name : kenElementToe(name, index, value, scope);
@@ -2602,6 +2691,7 @@ function evaluateAssignment(
       substitution,
       ...uitkomstVelden(value, opmaakVan(stand, formaat)),
       ...(weergave ? { weergave } : {}),
+      ...(waarschuwing ? { waarschuwing } : {}),
     };
   } catch (err) {
     // Bind to NaN so downstream references don't cascade into "Undefined

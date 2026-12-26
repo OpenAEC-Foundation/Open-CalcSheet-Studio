@@ -39,7 +39,7 @@
 .lib-melding {
   margin: 0;
   padding: 4px 10px;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   line-height: 1.4;
   color: var(--theme-text-secondary);
 }
@@ -105,7 +105,7 @@
   flex-shrink: 0;
   width: 16px;
   font-family: var(--font-heading, serif);
-  font-size: 15px;
+  font-size: var(--oa-size-dialog-heading);
   font-style: italic;
   line-height: 16px;
   text-align: center;
@@ -194,7 +194,7 @@
   padding: 12px 16px 14px;
   background: var(--theme-content-bg);
   color: var(--theme-text);
-  font-size: 12.5px;
+  font-size: var(--oa-size-body);
   scrollbar-width: thin;
 }
 
@@ -205,7 +205,7 @@
 
 .lib-papier.calc-preview-content::-webkit-scrollbar-thumb {
   background: var(--theme-border);
-  border-radius: 4px;
+  border-radius: var(--oa-radius-small);
 }
 
 /* Zoals in de uitwerking: geen schuifbalkjes rond een losse formule. */
@@ -229,7 +229,7 @@
   margin: 0 0 4px;
   padding: 0;
   border: none;
-  font-size: 15px;
+  font-size: var(--oa-size-dialog-heading);
 }
 
 .lib-papier .calc-line {

@@ -27,7 +27,7 @@ import type { IfcxBestand, IfcxKnoop } from './typen.js';
 import { platteKnopen } from './document.js';
 import { ifcGuid, isUuid, uuidVan } from './identiteit.js';
 import { Eenheden, reeel, stepTekst } from './eenheden.js';
-import { ATTR } from './namespace.js';
+import { ATTR, GEDEELD } from './namespace.js';
 import { IFCX_SET } from '../ifcxStuk.js';
 import type { BladUitkomstGegevens } from './uitkomst.js';
 
@@ -275,7 +275,7 @@ export function bouwProjectStep(doc: IfcxBestand, opties: StepOpties = {}): stri
     const type = entiteit === 'IfcBeam' ? '.BEAM.'
       : entiteit === 'IfcFooting' ? '.PAD_FOOTING.'
       : '.NOTDEFINED.';
-    const diameter = k.attributes?.['ocss::calc::diameter'];
+    const diameter = k.attributes?.['openaec::calcsheet::calc::diameter'];
     /** Een maat uit het IFCX (meter) als lengte in de STEP (millimeter). */
     const mm = (attribuut: string) => {
       const w = k.attributes?.[attribuut];
@@ -287,7 +287,7 @@ export function bouwProjectStep(doc: IfcxBestand, opties: StepOpties = {}): stri
       : entiteit === 'IfcReinforcingBar' ? `$,${typeof diameter === 'number' ? reeel(diameter * 1000) : '$'},$,$,${type},$`
       // SteelGrade, MeshLength, MeshWidth, de diameter langs en dwars, hun doorsnede, de h.o.h. langs en dwars, PredefinedType
       : entiteit === 'IfcReinforcingMesh'
-        ? `$,${mm(ATTR.lengte)},${mm(ATTR.breedte)},${mm('ocss::calc::diameter')},${mm('ocss::calc::diameterDwars')},$,$,${mm('ocss::calc::hartOpHart')},${mm('ocss::calc::hartOpHartDwars')},${type}`
+        ? `$,${mm(ATTR.lengte)},${mm(ATTR.breedte)},${mm('openaec::calcsheet::calc::diameter')},${mm('openaec::calcsheet::calc::diameterDwars')},$,$,${mm('openaec::calcsheet::calc::hartOpHart')},${mm('openaec::calcsheet::calc::hartOpHartDwars')},${type}`
       : type;
     const id = voeg(
       `${entiteit.toUpperCase()}(${elementGuid(k, plek)},${oh},${optLabel(naamVan(k))},${optTekst(k.attributes?.[ATTR.omschrijving])},${objectType},${plaats},${vorm},${tag},${slot})`,
@@ -381,8 +381,8 @@ export function bouwProjectStep(doc: IfcxBestand, opties: StepOpties = {}): stri
 
   // De maten en overige gegevens van elk element. Lengtes in IFCX in meter, hier in millimeter.
   const LENGTES = new Set<string>([
-    ATTR.lengte, ATTR.breedte, ATTR.hoogte, 'bsi::ifc::prop::Depth', 'ocss::calc::diameter',
-    'ocss::calc::hartOpHart', 'ocss::calc::diameterDwars', 'ocss::calc::hartOpHartDwars', 'ocss::calc::overspanning',
+    ATTR.lengte, ATTR.breedte, ATTR.hoogte, 'bsi::ifc::prop::Depth', 'openaec::calcsheet::calc::diameter',
+    'openaec::calcsheet::calc::hartOpHart', 'openaec::calcsheet::calc::diameterDwars', 'openaec::calcsheet::calc::hartOpHartDwars', 'openaec::calcsheet::calc::overspanning',
   ]);
   for (const { pad, id, k } of elementEigenschappen) {
     const eigen: Eigenschap[] = [];
@@ -399,7 +399,7 @@ export function bouwProjectStep(doc: IfcxBestand, opties: StepOpties = {}): stri
     }
     maakSet('OCSS_Element', 'element', eigen, [id], pad);
 
-    // Een set van een module (`ocss::set::<Naam>`, ifcxStuk.ts): een eigen property set OCSS_<Naam>.
+    // Een set van een module (`openaec::calcsheet::set::<Naam>`, ifcxStuk.ts): een eigen property set OCSS_<Naam>.
     for (const [a, w] of Object.entries(k.attributes ?? {})) {
       if (!a.startsWith(IFCX_SET) || !w || typeof w !== 'object' || Array.isArray(w)) continue;
       const setNaam = a.slice(IFCX_SET.length);
@@ -468,7 +468,10 @@ export function bouwProjectStep(doc: IfcxBestand, opties: StepOpties = {}): stri
     const a = k.attributes!;
     const blad = a[ATTR.blad] as { id: string; templateId: string; soort: string; module?: string; bronVersie?: string };
     const uitkomst = a[ATTR.uitkomst] as BladUitkomstGegevens | undefined;
-    const pdf = (a[ATTR.pdf] ?? a[ATTR.xlsx] ?? a[ATTR.markdown] ?? a[ATTR.jupyter]) as { bestandsnaam?: string; mediaType?: string; grootte?: number } | undefined;
+    const gedeeld = a[GEDEELD.bestand] as { fileName?: string; mediaType?: string; byteLength?: number } | undefined;
+    const pdf = gedeeld
+      ? { bestandsnaam: gedeeld.fileName, mediaType: gedeeld.mediaType, grootte: gedeeld.byteLength }
+      : a[ATTR.markdown] as { bestandsnaam?: string; mediaType?: string; grootte?: number } | undefined;
     const invoer = (a[ATTR.invoer] as Array<{ naam: string; waarde: string }> | undefined) ?? [];
     const naam = naamVan(k) || blad.id;
     const isBijlage = blad.soort === 'pdf' || blad.soort === 'spreadsheet' || blad.soort === 'markdown' || blad.soort === 'graaf' || blad.soort === 'tekenblad' || blad.soort === 'jupyter' || blad.soort === 'marimo' || blad.soort === 'eisen';

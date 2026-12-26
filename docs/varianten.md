@@ -120,7 +120,7 @@ dan vervallen de eigen waarden ervan (`zetVelden`).
 Varianten horen bij het blad, net als de invoer (zie [projectmodel.md](projectmodel.md)).
 Ze gaan dus vanzelf mee bij dupliceren, opslaan, in het herstelbestand, bij ongedaan
 maken en in een versie van het project. In het bestand staan ze als
-`ocss::blad::varianten`, met de eigen waarden in paren zoals `ocss::blad::invoer`. De
+`openaec::calcsheet::blad::varianten`, met de eigen waarden in paren zoals `openaec::calcsheet::blad::invoer`. De
 uitkomsten staan er niet in: de app rekent ze bij het openen opnieuw uit.
 
 ## Rekenen
@@ -288,14 +288,34 @@ invoer en de toetsen van het blad naar de beste combinatie, zonder het blad te w
   of te maximaliseren. Het eerste is het hoofddoel: daarop zoeken de zoekblokken. De andere
   doelen tellen mee voor het Pareto-front. Heeft het blad kosten (`K`), dan staan die er
   al. Een uitkomst met CO₂ in de naam komt erbij als tweede doel.
+  De bedrijfsvloer op palen biedt vier hoofddoelen met een klik: kosten, beton, wapening en
+  CO₂. Is het hoofddoel niet de kosten, dan wint bij gelijke uitkomst het goedkoopste ontwerp.
 - *Ontwerpvariabelen*: invoervelden van het blad. Een getal heeft van, tot en stap; een
-  keuzelijst een rij keuzes die je aan- en uitzet. Het aantal combinaties staat erboven.
+  keuzelijst een rij keuzes die je aan- en uitzet. Een getal kan ook een vaste lijst hebben
+  (`variabele ø_o binnen keuzes 8 | 10 | 12`): de wapening kies je zo uit standaarddiameters en
+  vaste afstanden, met een klik per maat of slepend over een reeks. Het aantal combinaties
+  staat erboven.
 - *Randvoorwaarden*: de grens voor de maatgevende UC van het blad, en per deel-UC (of een
   andere uitkomst) een grens die je aan- of uitzet. Elke `UC_…` van het blad staat er al.
-- *Zoekstrategieën*: elke strategie is een rij zoekblokken: *Alles doorrekenen*,
-  *Verkennen* (willekeurige combinaties), *Genetisch algoritme* en *Patroonzoeken* (vanaf
-  de beste tot nu één stap per variabele, tot er niets beters is). Elk blok gaat verder
-  vanaf de beste combinatie tot dan. *Automatisch* kiest zelf: tot 1000 combinaties
+- *Zoekstrategieën*: elke strategie is een rij zoekblokken: elk met zijn
+  eigen instellingen (`rekenen/optimalisatie.ts` en `rekenen/zoekmethoden.ts`):
+  - *In twee lagen*: eerst de hoofdmaten, en bij elk daarvan de lichtste wapening.
+  - *Convex optimaliseren*: benadert het doel en elke toets rond het beste ontwerp met een
+    machtsfunctie, bepaalt het optimum op de grens van wat voldoet en rekent de waarden
+    eromheen na. Een keuzelijst, zoals een profiel,
+    loopt hij na als de maten niet verder komen.
+  - *Genetisch algoritme*: combineert de beste ontwerpen tot nieuwe.
+  - *Simulated annealing*: neemt in het begin ook slechtere stappen, later bijna niet meer.
+  - *Gradient descent*: stapt in de richting van de sterkste daling van het doel.
+  - *Patroonzoeken*: vanaf de beste tot nu één stap per variabele, tot er niets beters is.
+  - *Exacte controle*: rekent alle combinaties rond het beste ontwerp door, één waarde lager
+    en hoger per variabele. Is er geen betere, dan is dat bewezen voor die omgeving, niet voor
+    de hele zoekruimte.
+  - *Alles doorrekenen* (brute force): elke combinatie, tot 2000. Alleen dan is het optimum bewezen.
+  - *Verkennen*: willekeurige combinaties.
+
+  Elke combinatie rekent het blad echt door; een benadering kiest alleen waar er gekeken wordt.
+  Elk blok gaat verder vanaf de beste combinatie tot dan. *Automatisch* kiest zelf: tot 1000 combinaties
   alles doorrekenen, anders verkennen, genetisch zoeken en verfijnen.
 
 *Visueel* en *Code* bewerken hetzelfde model. De code is één regel per onderdeel, in de
@@ -315,7 +335,8 @@ strategie "Alles"
 ```
 
 In het Engels: `objective`, `variable … from … to … step`, `choices`, `constraint`, `off`,
-`limit`, `strategy`, `automatic`, `grid`, `explore`, `genetic`, `pattern`. Een regel die
+`limit`, `strategy`, `automatic`, `grid`, `explore`, `genetic`, `pattern`,
+`layered`, `convex`, `anneal`, `gradient`, `exact`. Een regel die
 niet klopt, staat met zijn nummer onder de tekst en telt niet mee.
 
 **Rechts staat de uitkomst**: het hoofddoel en de eerste variabelen als kerncijfers, het
@@ -342,6 +363,57 @@ die ontbreekt of niet rekent, telt dus nooit als voldoet. Een combinatie die al 
 is, rekent niet opnieuw, ook niet in een andere strategie. *Optimum, alles doorgerekend*
 staat er alleen als een strategie elke combinatie heeft doorgerekend; anders is het de
 beste combinatie die gevonden is.
+
+Hangen er bladen onder het blad (`store/bladBoom.ts`), dan rekenen die in elke variant en elke
+combinatie mee (`groepVan` in `rekenen/varianten.ts`). Hun uitkomsten staan erbij als
+`ref.naam`; op het scherm staat de naam van het blad ervoor. De UC van de variant is de hoogste
+van de groep, en hij voldoet alleen als elk onderdeel voldoet. Een onderdeel dat vervalt, telt
+niet mee. De ontwerpvariabelen zijn invoervelden van het bovenste blad.
+
+### Gelaagd zoeken
+
+Een nieuw rekenmodel kost tijd, een andere wapening niet. Een variabele met `binnen` (de
+wapening) vraagt geen nieuw model; de andere zijn de buitenste. Het blok `gelaagd` spreidt
+eerst over de buitenste variabelen, volgt dan vanuit de beste de richting die helpt (één maat
+tegelijk, daarna twee) en zoekt bij elk ontwerp de lichtste wapening die voldoet:
+
+```
+variabele h van 250 tot 350 stap 25
+variabele L_y gelijk L_x
+variabele s_o binnen van 100 tot 200 stap 25
+strategie "Gelaagd"
+  gelaagd buiten 40 binnen 24 zaad 1
+```
+
+`gelijk` koppelt een variabele aan een andere: hij krijgt dezelfde waarde en telt niet mee in
+het aantal combinaties.
+
+Een blad kan ondergrenzen geven vóór het rekenmodel, in namen op `_ogr`: `K_ogr` is nooit
+groter dan `K`, `K_buiten_ogr` ook niet bij een andere wapening, en met `UC_max_ogr` boven de
+grens voldoet het blad zeker niet. Een combinatie die daarop afvalt, rekent niet door. Het is
+geen bewijs van het optimum: dat geeft alleen het blok `rooster`.
+
+Het *zoekverloop* toont dit live. *Elke keuze apart zoeken* zoekt per waarde van een
+variabele, zoals elk paaltype, zodat de ontwerpen eerlijk naast elkaar staan.
+
+**Narekenen.** Het zoeken gebruikt het lineaire model. Heeft een module een zwaardere controle
+(`controleVan` in `modelHulp.ts`; bij de bedrijfsvloer op palen de fysisch niet-lineaire), dan
+rekent *Optimaliseren* daarna de ontwerpen die voldoen ermee na, het goedkoopste eerst, tot er
+een voldoet, met een grens van vijftien. Tot vier ontwerpen rekenen tegelijk (`MAX_ZWAAR`), elk in
+een eigen proces van Open FEM Studio: in één proces lopen ze elkaar in de weg, en alleen zo is
+de controle af te breken. Elk vraagt tot ruim 1 GB geheugen; is dat er niet, dan wacht een
+volgende. Dezelfde wachtrij (`zwareRij.ts`) geldt voor de niet-lineaire berekening van een blad en
+van zijn varianten: die krijgen hoogstens de helft van de plekken, en het narekenen gaat voor. Een
+ontwerp dat zakt rekent langer dan een dat voldoet, dus de volgende wachten daar niet op.
+Ontwerpen die het zoeken oversloeg omdat ze duurder waren dan de beste van dat moment, doen op
+volgorde van prijs weer mee: die rekenen eerst alsnog met het lineaire model (hoogstens zestig).
+Het goedkoopste dat voldoet wordt de uitslag. Haalt het goedkoopste de controle niet, dan staat dat erbij en blijft het te kiezen. Geeft de controle geen uitkomst, dan
+telt dat niet als voldoen. Het resultaat is het goedkoopste *gevonden* ontwerp dat beide haalt:
+er wordt niet opnieuw gezocht met de zwaardere controle. *Overnemen in blad* zet de controle in
+het blad mee aan. *Niet-lineair narekenen* doet hetzelfde voor één gekozen ontwerp. Staat de
+controle in het blad al aan, bijvoorbeeld na het overnemen, dan zoekt *Optimaliseren* toch met het
+lineaire model en rekent het daarna na. Alleen als de controle zelf een variabele van het model is,
+rekent het zoeken haar bij elke stap en vervalt het narekenen.
 
 De rekenkern van de optimalisatie staat in `packages/desktop/src/rekenen/optimalisatie.ts`,
 zonder React; de tab in `components/calc/varianten/optimalisatie/`.

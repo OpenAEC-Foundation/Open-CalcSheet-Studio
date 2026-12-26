@@ -151,11 +151,11 @@ function Inhoud({ bladen, begin }: { bladen: Blad[]; begin: WizardBegin }) {
     <Modal open onClose={sluit} title={T(`Invullen — ${titel}`, `Fill in — ${titel}`)} width={Math.min(1040, window.innerWidth - 32)} height="84vh" className="wizard"
       footer={<>
         <span className="wizard-voortgang"><i><b style={{ width: `${(100 * totaal.n) / Math.max(1, totaal.van)}%` }} /></i>{T(`${totaal.n} van ${totaal.van} ingevuld`, `${totaal.n} of ${totaal.van} filled in`)}</span>
-        {!laatste && <button type="button" className="settings-btn settings-btn-secondary" title={T("Bewaart wat er staat; later verder met de knop Wizard in het lint", "Keeps what is there; continue later with Wizard on the ribbon")} onClick={sluit}>{T("Later verder", "Continue later")}</button>}
-        <button type="button" className="settings-btn settings-btn-secondary" disabled={nu === 0} onClick={() => naar(nu - 1)}>{T("Vorige", "Back")}</button>
+        {!laatste && <button type="button" className="oa-button settings-btn settings-btn-secondary" title={T("Bewaart wat er staat; later verder met de knop Wizard in het lint", "Keeps what is there; continue later with Wizard on the ribbon")} onClick={sluit}>{T("Later verder", "Continue later")}</button>}
+        <button type="button" className="oa-button settings-btn settings-btn-secondary" disabled={nu === 0} onClick={() => naar(nu - 1)}>{T("Vorige", "Back")}</button>
         {laatste
-          ? <button type="button" className="settings-btn settings-btn-primary" onClick={sluit}>{T("Naar het rapport", "Go to the report")}</button>
-          : <button type="button" className="settings-btn settings-btn-primary" onClick={() => naar(nu + 1)}>{T("Volgende", "Next")}</button>}
+          ? <button type="button" className="oa-button settings-btn oa-button--primary settings-btn-primary" onClick={sluit}>{T("Naar het rapport", "Go to the report")}</button>
+          : <button type="button" className="oa-button settings-btn oa-button--primary settings-btn-primary" onClick={() => naar(nu + 1)}>{T("Volgende", "Next")}</button>}
       </>}>
       <div className={`wizard-venster${inFase.length > 1 ? "" : " zonder-lijst"}`} onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (laatste) sluit(); else naar(nu + 1); } }}>
         <ol className="wizard-fasen">
@@ -217,7 +217,7 @@ function Inhoud({ bladen, begin }: { bladen: Blad[]; begin: WizardBegin }) {
                   </button>
                 ))}
               </div>
-              <button type="button" className="settings-btn settings-btn-secondary" onClick={toonVoorbeeld}>{T("Afdrukvoorbeeld", "Print preview")}</button>
+              <button type="button" className="oa-button settings-btn settings-btn-secondary" onClick={toonVoorbeeld}>{T("Afdrukvoorbeeld", "Print preview")}</button>
             </>
           )}
         </div>

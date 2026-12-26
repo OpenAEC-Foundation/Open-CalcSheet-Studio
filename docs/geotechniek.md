@@ -60,6 +60,25 @@ Welk paaltype hoort bij welk type van het blad:
 | schroefpaal | betonschroefpaal, grondverdringende schroefpaal |
 | boorpaal met avegaar | avegaarpaal, verbuisde avegaarpaal |
 
+## De paalkern in de app
+
+Met *berekend uit de sondering, met de paalkern van Open Geotechniek Studio* (de standaard)
+hoeft Open Geotechniek Studio niet open te staan. De paalkern zit in de app en rekent uit de
+ingevulde grondlagen elke maat van het gekozen paaltype op elk puntniveau in het zand, met
+negatieve kleef. Het blad neemt de goedkoopste paal die de paalreactie draagt.
+
+In een eigen blad:
+
+```
+@kern krn = pile_options
+```
+
+Met `source = "studio"` komen de sonderingen uit de Open Geotechniek Studio die open staat.
+
+De kern is een ongewijzigde bundel van de openbare broncode (MIT) op één vaste commit;
+`scripts/bouw-paalkern.mjs` maakt hem opnieuw en noemt de commit. De controle staat in
+`scripts/check-paalkern.mjs`.
+
 ## In een eigen blad
 
 ```text

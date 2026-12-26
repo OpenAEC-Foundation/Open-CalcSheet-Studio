@@ -29,6 +29,11 @@ export interface Resultaat {
    * dat te onderscheiden van een blad dat gewoon geen oordeel kent.
    */
   nietGetoetst?: boolean;
+  /**
+   * Het onderdeel is bij deze keuzes niet nodig ("Eindoordeel: vervalt"): een gording in een
+   * sporenkap. Het telt dan niet mee in het oordeel van de groep.
+   */
+  vervalt?: boolean;
   /** De gemerkte keuzes uit de nationale bijlage (`//@nb`, nbKeuzes.ts); ontbreekt zonder merkteken. */
   nb?: NbKeuze[];
 }
@@ -66,6 +71,8 @@ export function leesResultaat(nodes: EvaluatedNode[], naam: string): Resultaat {
   let titel = naam;
   let norm = "";
   let uc: number | null = null;
+  // De laatste UC_max gaf geen getal (0/0, een onbekende naam): dan geldt een eerdere ook niet.
+  let ucMislukt = false;
   const tekstdelen: string[] = [];
   // Een invoerveld dat aan een spreadsheetcel hangt en niet rekende (rekenkern,
   // EvaluatedInputPrompt.koppeling): dan geen UC en geen oordeel, ook niet een oud.
@@ -80,9 +87,10 @@ export function leesResultaat(nodes: EvaluatedNode[], naam: string): Resultaat {
       titel = voor || naam;
       norm = na ?? "";
     }
-    if ((n.type === "assignment" || n.type === "var-display") && n.name === "UC_max") {
+    if ((n.type === "assignment" || n.type === "var-display") && n.name === "UC_max" && String(n.result).trim()) {
       const w = getal(String(n.result));
-      if (!Number.isNaN(w)) uc = w;
+      ucMislukt = Number.isNaN(w);
+      uc = ucMislukt ? null : w;
     }
     if (n.type === "text") tekstdelen.push(n.text);
     if (n.type === "modeltabel" && n.rekent && !n.scherm) tabellen.push(n);
@@ -94,7 +102,7 @@ export function leesResultaat(nodes: EvaluatedNode[], naam: string): Resultaat {
     const zin = tekst.slice(slot, slot + 240);
     voldoet = !/voldoe[nt] niet|\bnot OK\b/.test(zin) && /voldoe[nt]|\bOK\b/.test(zin);
     // Staat UC_max niet zichtbaar in het blad, dan het getal uit de slotzin.
-    if (uc === null) {
+    if (uc === null && !ucMislukt) {
       const m = zin.match(/(?:Maatgevende|Governing) UC\s*=\s*([\d.,]+|∞)/);
       const w = m ? getal(m[1]) : NaN;
       if (!Number.isNaN(w)) uc = w;
@@ -105,6 +113,8 @@ export function leesResultaat(nodes: EvaluatedNode[], naam: string): Resultaat {
   if (koppelingFout) return { titel, norm, uc: null, voldoet: null, nietGetoetst: true };
   // Een tabel zonder model rekende niet: dan is het blad niet getoetst, ook niet met een oude UC.
   if (tabellen.some((t) => t.status === "geenModel")) return { titel, norm, uc: null, voldoet: null, nietGetoetst: true };
+  // Zonder geldige UC_max keurt niets het blad goed, ook de slotzin niet; afkeuren mag nog wel.
+  if (ucMislukt) return voldoet === false ? { titel, norm, uc: null, voldoet } : { titel, norm, uc: null, voldoet: null, nietGetoetst: true };
   // De toetsen van de tabellen tellen mee: de hoogste UC geldt, en één rij die niet voldoet
   // keurt het blad af. Een grens die niet rekende, laat het blad zonder oordeel.
   const toetsend = tabellen.filter((t) => t.def.toetsen.length > 0);
@@ -120,6 +130,7 @@ export function leesResultaat(nodes: EvaluatedNode[], naam: string): Resultaat {
   if (slot < 0 && /Eindoordeel: (?:ongeldige invoer, )?niet getoetst|Overall result: (?:invalid input, )?not verified/.test(tekst)) {
     r.nietGetoetst = true;
   }
+  if (slot < 0 && /Eindoordeel: vervalt|Overall result: not applicable/.test(tekst)) r.vervalt = true;
   return r;
 }
 
@@ -137,6 +148,8 @@ export function leesGetallen(nodes: EvaluatedNode[]): Record<string, number> {
     if (n.type === "assignment" || n.type === "var-display") {
       const w = typeof n.waarde === "number" && Number.isFinite(n.waarde) ? n.waarde : getal(String(n.result));
       if (!Number.isNaN(w)) uit[n.name] = w;
+      // Een mislukte laatste berekening: de eerdere uitkomst van die naam geldt niet meer.
+      else if (String(n.result).trim()) delete uit[n.name];
     }
     // Een kostenblok: het totaal en het bedrag per post, in euro, onder hun naam in de rekenkern.
     if (n.type === "kosten" && n.status === "klaar" && n.totaal) {
@@ -179,4 +192,6 @@ export function metRefNamen(getallen: Record<string, number>, bron: string): Rec
 export interface BladUitkomst {
   resultaat: Resultaat;
   getallen: Record<string, number>;
+  /** De velden die aan een ander blad of een cel gekoppeld zijn: het getal waarmee het blad rekende. */
+  gekoppeld?: Record<string, number>;
 }

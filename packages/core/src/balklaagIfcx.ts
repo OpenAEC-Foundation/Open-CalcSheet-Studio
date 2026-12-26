@@ -23,7 +23,7 @@ import { ifcxStukDocument, ifcxVoorBlad } from './ifcxStuk.js';
  *   - `usd::xformop`: `transform` als 4×4 op rijen, de verplaatsing op de laatste rij;
  *   - maten in meters, z omhoog, zoals alle voorbeelden;
  *   - elk attribuut heeft een beschrijving onder `schemas` of in een import; wat de
- *     standaard niet kent (de unity check), staat onder `ocss::calc::…`.
+ *     standaard niet kent (de unity check), staat onder `openaec::calcsheet::calc::…`.
  *
  * Assen: x langs de balken met x = 0 op het hart van de eerste oplegging, y dwars
  * op de balken met y = 0 op het hart van de eerste balk, z = 0 onder de balken.
@@ -188,13 +188,13 @@ const ATTR = {
   dekking: 'bsi::ifc::presentation::opacity',
   mesh: 'usd::usdgeom::mesh',
   plaatsing: 'usd::xformop',
-  uc: 'ocss::calc::unityCheck',
-  toetsen: 'ocss::calc::toetsen',
-  hoh: 'ocss::calc::hartOpHart',
-  overspanning: 'ocss::calc::overspanning',
-  aantal: 'ocss::calc::aantalBalken',
-  getoond: 'ocss::calc::aantalGetoond',
-  opmerking: 'ocss::calc::opmerking',
+  uc: 'openaec::calcsheet::calc::unityCheck',
+  toetsen: 'openaec::calcsheet::calc::toetsen',
+  hoh: 'openaec::calcsheet::calc::hartOpHart',
+  overspanning: 'openaec::calcsheet::calc::overspanning',
+  aantal: 'openaec::calcsheet::calc::aantalBalken',
+  getoond: 'openaec::calcsheet::calc::aantalGetoond',
+  opmerking: 'openaec::calcsheet::calc::opmerking',
 } as const;
 
 /** Wat de attributen van dit bestand beschrijft: de bestanden van de standaard. */

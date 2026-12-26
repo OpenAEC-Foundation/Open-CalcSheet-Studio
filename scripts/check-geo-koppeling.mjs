@@ -53,14 +53,14 @@ function kernVan(x) {
 
 console.log("1. Welke tools mogen");
 {
-  meld(json(GEO_TOOLS) === json(["studio_get_state", "studio_get_calculation", "studio_get_capacity_table", "studio_get_foundation_advice"]), "de vier leestools");
+  meld(json(GEO_TOOLS) === json(["studio_get_state", "studio_get_calculation", "studio_get_capacity_table", "studio_get_foundation_advice", "studio_get_cpt"]), "de vijf leestools");
   meld(GEO_TOOLS.every((t) => isGeoTool(t) && toetsToolToegestaan(t)), "een blad mag ze gebruiken");
   const schrijven = ["studio_new_project", "studio_open_file", "studio_add_cpt", "studio_set_project_meta", "studio_add_calculation", "studio_update_calculation", "studio_select_calculation",
-    "studio_export_report", "studio_export_ifcx", "studio_save_project", "studio_get_cpt", "studio_select_document", "studio_show_view", "studio_iets_nieuws"];
+    "studio_export_report", "studio_export_ifcx", "studio_save_project", "studio_select_document", "studio_show_view", "studio_iets_nieuws"];
   meld(schrijven.every((t) => isGeoTool(t) && !toetsToolToegestaan(t)), "openen, wijzigen, opslaan, exporteren en een onbekende tool mogen niet", schrijven.filter(toetsToolToegestaan).join(", "));
   meld(toetsToolToegestaan("solve_native_fem") && !isGeoTool("solve_native_fem") && !toetsToolToegestaan("gui_status"), "de tools van FEM Studio volgen hun eigen regel");
   const rust = lees("packages/desktop/src-tauri/src/geo_studio.rs");
-  const lijst = /pub const GEO_TOOLS: \[&str; 4\] =\s*\[([^\]]*)\]/.exec(rust)?.[1].match(/"([^"]+)"/g)?.map((t) => t.slice(1, -1));
+  const lijst = /pub const GEO_TOOLS: \[&str; 5\] =\s*\[([^\]]*)\]/.exec(rust)?.[1].match(/"([^"]+)"/g)?.map((t) => t.slice(1, -1));
   meld(json(lijst) === json(GEO_TOOLS), "de app heeft dezelfde lijst (geo_studio.rs)", json(lijst));
   meld(rust.includes('&["--mcp-studio"]') && rust.includes("argumenten_toegestaan(&argumenten)") && rust.includes("!GEO_TOOLS.contains(&tool.as_str())"), "de app start de live server, weigert een pad en een tool buiten de lijst");
   const geweigerd = reken('@kern x = studio_save_project\n  path = "C:/x.ifcgeo"\n@end', { toetsModus: "vragen" }).nodes;
@@ -152,12 +152,12 @@ console.log("\n5. De bedrijfsvloer op palen");
 {
   const VLOER = lees("packages/desktop/src/templates/vloer-op-palen.cpd");
   const begin = VLOER.indexOf('@select rcd_bron "Paaldraagvermogen"');
-  const eind = VLOER.indexOf("#hide\n'Wat een prefab schacht als constructie-element draagt");
+  const eind = VLOER.indexOf("#hide\n'De prijs van de paal, geleverd en aangebracht");
   meld(begin > 0 && eind > begin, "de vloer heeft de keuze Paaldraagvermogen bij de paalreactie");
-  const deel = `R_paal = 900 kN\n${VLOER.slice(begin, eind)}UC_Rcd = R_paal/R_cd\n`;
+  const deel = `R_paal = 900 kN\npaaltype = 1\n${VLOER.slice(begin, eind)}UC_Rcd = R_paal/R_cd\n`;
   const antwoorden = { [hash]: { ok: true, uitkomst: ANTWOORD, datum: "2026-12-18T12:00:00.000Z" } };
-  const zelf = reken(deel, { toetsModus: "vragen" });
-  meld(!kernVan(zelf.nodes) && Math.abs(leesGetallen(zelf.nodes).UC_Rcd - 0.75) < 1e-9, "invullen (de standaard): geen vraag aan Geotechniek Studio, 900/1200 = 0,75");
+  const zelf = reken(deel, { toetsModus: "vragen" }, { rcd_bron: "0" });
+  meld(!kernVan(zelf.nodes) && Math.abs(leesGetallen(zelf.nodes).UC_Rcd - 0.75) < 1e-9, "invullen: geen vraag aan Geotechniek Studio, 900/1200 = 0,75");
   const wacht = reken(deel, { toetsModus: "vragen" }, { rcd_bron: "1" });
   meld(kernVan(wacht.nodes)?.status === "wacht" && kernVan(wacht.nodes).hash === hash && Math.abs(leesGetallen(wacht.nodes).UC_Rcd - 0.75) < 1e-9 && render(wacht.nodes).includes("nog niet opgehaald uit Open Geotechniek Studio"),
     "uit Geotechniek Studio, nog geen antwoord: het verzoek, de melding, en tot dan de ingevulde waarde");
@@ -171,10 +171,33 @@ console.log("\n5. De bedrijfsvloer op palen");
     "een negatief netto draagvermogen: de melding in het blad en een UC van 99, zodat het blad niet voldoet");
 }
 
+// Het hele blad, bij elke bron van het draagvermogen en zonder een antwoord: geen rekenfout en
+// geen onbekende waarde in een 3D-beeld of een verzoek.
+{
+  const VLOER = lees("packages/desktop/src/templates/vloer-op-palen.cpd");
+  const fouten = (knopen, uit = []) => {
+    for (const k of knopen) {
+      if (typeof k.result === "string" && k.result.startsWith("Error")) uit.push(`${k.name ?? ""} ${k.result}`);
+      if (k.type === "text" && typeof k.text === "string" && k.text.startsWith("Error evaluating")) uit.push(k.text);
+      if (k.meldingen?.length) uit.push(k.meldingen[0]);
+      if (k.type === "kern" && k.status === "fout") uit.push(`${k.naam}: ${k.melding}`);
+      if (k.children) fouten(k.children, uit);
+    }
+    return uit;
+  };
+  for (const [bron, wat] of [["0", "ingevuld"], ["1", "Geotechniek Studio"], ["2", "een eigen blad"], ["3", "het funderingsadvies"], ["4", "de paalkern"]])
+    for (const ponskop of ["0", "1"]) {
+      const f = fouten(reken(VLOER, { toetsModus: "vragen" }, { rcd_bron: bron, ponskop }).nodes);
+      meld(f.length === 0, `het hele blad rekent met draagvermogen uit ${wat}, ponskop ${ponskop === "1" ? "ja" : "nee"}`, f.slice(0, 3).join(" | "));
+    }
+}
+
 console.log("\n6. De bedrijfsvloer op palen: de paal uit het funderingsadvies");
 {
   const VLOER = lees("packages/desktop/src/templates/vloer-op-palen.cpd");
-  const deel = VLOER.slice(VLOER.indexOf('@select rcd_bron "Paaldraagvermogen"'), VLOER.indexOf("#if paaltype > 1\n'<details", VLOER.indexOf("UC_sch = ")));
+  // Eerst de bron van het draagvermogen en de prijzen, dan de keuze van de paal: daartussen staat het rekenmodel.
+  const deel = VLOER.slice(VLOER.indexOf('@select rcd_bron "Paaldraagvermogen"'), VLOER.indexOf("\n#show", VLOER.indexOf("\np_pm(d) = "))) + "\n#show\n"
+    + VLOER.slice(VLOER.indexOf("#hide\n'Wat een prefab schacht als constructie-element draagt"), VLOER.indexOf("\n", VLOER.indexOf("UC_sch = ")) + 1);
   const paal = (pileTypeId, sizeMm, toeNap, rcNetD) => ({ calculation: "Paal", pileTypeId, sizeMm, sideBMm: sizeMm, headNap: -0.5, toeNap, lengthM: -0.5 - toeNap, rcNetD, governingCptId: `S${-toeNap}` });
   const PREFAB = "concrete-prefab-prestressed-driven";
   const options = [
@@ -190,8 +213,8 @@ console.log("\n6. De bedrijfsvloer op palen: de paal uit het funderingsadvies");
   const h = kernVan(vraag.nodes).hash;
   const kies = (kN, waarden = {}, lijst = options) => {
     const { paaltype = "1", paal: maat = "0", paal_v = "0", ...invoer } = waarden;
-    const bron = `R_paal = ${kN} kN\npaaltype = ${paaltype}\npaal = ${maat}\npaal_v = ${paal_v}\npaal_s = 0\npaal_a = 0\nger_adv = 0\nadv_goed = 1\nUC_pa = 0\n${deel}`;
-    const r = reken(bron, { toetsModus: "vragen", toetsingen: lijst ? { [h]: { ok: true, uitkomst: antwoord(lijst), datum: "2026-12-22T12:00:00.000Z" } } : {} }, { rcd_bron: "2", ...invoer });
+    const bron = `R_paal = ${kN} kN\npaaltype = ${paaltype}\npaal = ${maat}\npaal_v = ${paal_v}\npaal_s = 0\npaal_a = 0\npaal_h = 0\npaal_b = 0\npaal_ho = 0\nt_bw = 8 mm\nhoutklasse = 24\nL_x = 3.6 m\nL_y = 3.6 m\nger_adv = 0\nger_krn = 0\nger_opt = 0\nadv_goed = 1\nUC_pa = 0\n${deel}`;
+    const r = reken(bron, { toetsModus: "vragen", toetsingen: lijst ? { [h]: { ok: true, uitkomst: antwoord(lijst), datum: "2026-12-22T12:00:00.000Z" } } : {} }, { rcd_bron: "3", ...invoer });
     return { ...leesGetallen(r.nodes), nodes: r.nodes, html: render(r.nodes) };
   };
   const is = (g, maat, z, R, L, UC) => (g.b_p === maat || g.d_pl === maat) && Math.abs(g.z_punt - z) < 1e-9 && Math.abs(g.R_cd - R) < 1e-6 && Math.abs(g.L_adv - L) < 1e-9 && Math.abs(g.UC_Rcd - UC) < 1e-9;
@@ -212,7 +235,7 @@ console.log("\n6. De bedrijfsvloer op palen: de paal uit het funderingsadvies");
   meld(is(g, 320, -17, 960, 16.5, 900 / 960), "het niveau gekozen: −17 m, de goedkoopste maat die daar draagt", toon(g));
   // 1300 kN: niets draagt. Het meest: 320 op −18, de kleinste van 1200 (grond) en 1250 (schacht).
   g = kies(1300);
-  meld(is(g, 320, -18, 1200, 17.5, 1300 / 1200) && g.html.includes("Geen paal uit het advies draagt"), "1300 kN: geen paal draagt, de sterkste staat er met een UC boven 1", toon(g));
+  meld(is(g, 320, -18, 1200, 17.5, 1300 / 1200) && g.html.includes("Geen paal draagt de paalreactie"), "1300 kN: geen paal draagt, de sterkste staat er met een UC boven 1", toon(g));
   g = kies(1100, { paaltype: "2" });
   meld(is(g, 406, -16, 1300, 15.5, 1100 / 1300), "vibropaal: alleen de keuzes van dat paaltype", toon(g));
   for (const [wat, r] of [["een paaltype", kies(900, { paaltype: "3" })], ["een maat", kies(900, { paal: "400" })], ["een niveau", kies(900, { z_bron: "1", z_opg: "-30" })], ["een leeg advies", kies(900, {}, [])]]) {
@@ -220,7 +243,7 @@ console.log("\n6. De bedrijfsvloer op palen: de paal uit het funderingsadvies");
   }
   g = kies(900, {}, null);
   meld(kernVan(g.nodes).status === "wacht" && g.UC_Rcd === undefined && g.html.includes("niet opgehaald"), "nog geen antwoord: geen toets van de paal, en de reden", toon(g));
-  meld(/^alles = .*\*adv_goed ≡ 1\)$/m.test(VLOER) && /^UC_max = max\(.*if\(R_cd > 0 kN; UC_Rcd; 99\).*UC_pa\)$/m.test(VLOER), "het eindoordeel telt de paal mee, en is er niet zonder opgehaald advies");
+  meld(/^alles = .*\*adv_goed ≡ 1\)$/m.test(VLOER) && /^UC_gr = if\(R_cd > 0 kN; UC_Rcd; 99\)$/m.test(VLOER) && /^UC_max = max\(.*UC_gr; UC_sch; UC_pa\)$/m.test(VLOER), "het eindoordeel telt de paal mee, en is er niet zonder opgehaald advies");
 }
 
 console.log(`\nKoppeling met Open Geotechniek Studio: ${getest} controles, ${fouten} fout(en).`);

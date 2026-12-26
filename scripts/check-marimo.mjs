@@ -114,7 +114,7 @@ meld(terug.marimo?.metCode === false && terug.marimo?.bestandsnaam === "n.py", "
 meld(terug.marimo?.uitvoer[1] === "<p>é &amp; ü</p>", "de uitvoer ook");
 const zonderTijd = (s) => s.replace(/"timestamp":\s*"[^"]*"/g, "");
 meld(zonderTijd(bouwProjectBestand({ ...project, exemplaren: [terug] }, bladenVoorIfc({ ...project, exemplaren: [terug] }))) === zonderTijd(bestand), "opslaan na heropenen geeft hetzelfde bestand");
-const kapot = bestand.replace(/("ocss::blad::marimo":\s*\{[\s\S]*?"uitvoer":\s*)"[^\n]*"/, '$1"geen json"');
+const kapot = bestand.replace(/("openaec::calcsheet::blad::marimo":\s*\{[\s\S]*?"uitvoer":\s*)"[^\n]*"/, '$1"geen json"');
 meld(leesProjectBestand(kapot, "kapot.ifccalculation").exemplaren[0].marimo?.code === CODE, "onleesbare uitvoer kost het notebook niet");
 
 console.log("\nHet startnotebook");

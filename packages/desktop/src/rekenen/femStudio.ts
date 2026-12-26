@@ -10,6 +10,8 @@
  * dan geeft de status `geenDesktop` en gooit een aanroep een `FemFout`.
  */
 
+import { zwareRij } from "./zwareRij.ts";
+
 export type FemStatusCode = "nietMeegeleverd" | "startMislukt" | "geenDesktop";
 
 export interface FemStatus {
@@ -95,11 +97,32 @@ export async function femStudioTools(): Promise<unknown> {
   }
 }
 
-/** Eén toets of opzoeking (`tools/call`); alleen de reken- en opzoektools mogen. */
-export async function femStudioAanroep(tool: string, argumenten: Record<string, unknown>): Promise<unknown> {
+/** Rekent deze aanroep minuten, met ruim 1 GB geheugen? De plaat met een niet-lineair model (`GL+FNL`). */
+const isZwaar = (tool: string, argumenten: Record<string, unknown>) => tool === "compute_plate_analysis" && /NL/.test(String(argumenten.variant ?? ""));
+/** Zoveel zware berekeningen tegelijk: elk rekent zijn vijf combinaties naast elkaar en vraagt tot ruim 1 GB geheugen. */
+export const MAX_ZWAAR = ((globalThis.navigator as { deviceMemory?: number } | undefined)?.deviceMemory ?? 8) < 8 ? 1 : Math.max(1, Math.min(4, Math.round((globalThis.navigator?.hardwareConcurrency ?? 4) / 5)));
+const rij = zwareRij(MAX_ZWAAR);
+/** De groep van een zware berekening van een blad of een variant in de tabel. */
+const BLAD = "blad";
+
+/** Breekt de zware aanroepen van een groep af (`femStudioAanroep` met `groep`). */
+export async function femStudioAfbreken(groep: string): Promise<void> {
+  rij.vervalt(groep);
+  if (inDesktop()) await roep<void>("fem_studio_afbreken", { groep }).catch(() => undefined);
+}
+
+/**
+ * Eén toets of opzoeking (`tools/call`); alleen de reken- en opzoektools mogen. Een zware
+ * berekening wacht op haar beurt en krijgt een eigen proces: in één proces lopen ze elkaar in de
+ * weg, en wacht al het lichte werk mee. Met een `groep` (optimaliseren) gaat ze voor en is ze
+ * af te breken.
+ */
+export async function femStudioAanroep(tool: string, argumenten: Record<string, unknown>, groep?: string): Promise<unknown> {
   if (!inDesktop()) throw new FemFout("no desktop app", undefined, "geenDesktop");
   try {
-    return await roep<unknown>("fem_studio_aanroep", { tool, argumenten });
+    if (!isZwaar(tool, argumenten)) return await roep<unknown>("fem_studio_aanroep", { tool, argumenten });
+    const eigen = groep ?? BLAD;
+    return await rij.doe(eigen, groep !== undefined, () => roep<unknown>("fem_studio_aanroep", { tool, argumenten, groep: eigen }));
   } catch (e) {
     const fout = e as { melding?: unknown; gestructureerd?: unknown } | null;
     const melding = typeof fout?.melding === "string" ? fout.melding : String(e);

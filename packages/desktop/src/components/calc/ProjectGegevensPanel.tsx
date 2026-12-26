@@ -217,7 +217,7 @@ export default function ProjectGegevensPanel() {
       <header className="pg-kop">
         <h1>{t("algemeen.projectgegevens")}</h1>
         <p>{exemplaren.length === 0 ? t("gegevens.introGeen") : t("gegevens.intro", { count: exemplaren.length })}</p>
-        <button type="button" onClick={() => zetModelOpen(true)}>{t("projectmodel.titel")}</button>
+        <button className="oa-button" type="button" onClick={() => zetModelOpen(true)}>{t("projectmodel.titel")}</button>
         {modelOpen && <Suspense fallback={null}><ProjectModelVenster sluit={() => zetModelOpen(false)} /></Suspense>}
       </header>
 

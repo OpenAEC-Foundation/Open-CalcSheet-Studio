@@ -225,7 +225,16 @@ const PEILEN = [{ naam: "00 begane grond", peil: 0 }, { naam: "01 verdieping", p
   const D = "packages/desktop/src";
   const lezen = lees(`${D}/components/calc/bladLezen.ts`);
   assert(lezen.includes('n.type === "modeltabel"') && lezen.includes('t.status === "geenModel"') && lezen.includes("t.voldoet === false"), "de toets van een tabel telt mee in de UC en het oordeel van het blad");
-  assert(lees(`${D}/rekenen/toetsCache.ts`).includes("model: modelNu()") && lees(`${D}/rekenen/toetsCache.ts`).includes("abonneerOpModel(meld)"), "elke doorrekening krijgt het model mee, en een ander model rekent opnieuw");
+  {
+    const { zetModel } = await import("../packages/desktop/src/rekenen/modelCache.ts");
+    const { metToetsingen, toetsVersie, veranderdSinds } = await import("../packages/desktop/src/rekenen/toetsCache.ts");
+    const voor = toetsVersie();
+    assert(!veranderdSinds(voor, []) && metToetsingen({}, "vragen").model === undefined, "zonder model gaat er geen model mee");
+    zetModel(MODEL, "controle");
+    assert(metToetsingen({}, "vragen").model === MODEL, "elke doorrekening krijgt het model mee");
+    assert(toetsVersie() > voor && veranderdSinds(voor, []) && veranderdSinds(voor, null), "een ander model rekent elk blad opnieuw, ook een blad zonder antwoorden van FEM Studio");
+    zetModel(undefined, "");
+  }
   const door = lees(`${D}/rekenen/doorrekening.ts`);
   assert(door.includes("HEEFT_MODELTABEL.test(source)") && door.includes("zorgVoorModel()"), "een blad met een tabel laat het model lezen; een blad zonder krijgt het niet mee naar de worker");
   assert(lees(`${D}/requirements/templates/inApp.ts`).includes('"verblijfsgebied_hoogte_m"'), "de grens van de vrije hoogte komt uit het normpakket");

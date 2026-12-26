@@ -39,9 +39,8 @@
     "codeUitleg": "De rekentekst achter dit document"
   },
   "weergave": {
-    "codeVisueel": "Code + Visueel",
-    "codeUitwerking": "Code + Uitwerking",
-    "visueelUitwerking": "Visueel + Uitwerking"
+    "vensters": "Vensters",
+    "vensterUitleg": "Zet een venster aan of uit. Eén blijft altijd open."
   },
   "leeg": {
     "titel": "Waar wil je mee beginnen?",
@@ -115,7 +114,14 @@
       "sjabloon": "Werkmapsjabloon toepassen…"
     },
     "inhoud": "Inhoud",
-    "inhoudZonderPaginas": "De paginanummers komen erbij zodra je het afdrukvoorbeeld van het rapport opent."
+    "inhoudZonderPaginas": "De paginanummers komen erbij zodra je het afdrukvoorbeeld van het rapport opent.",
+    "groepDeels": "Hoogste UC tot nu toe {{uc}}; niet elk onderdeel is getoetst",
+    "onderdelen_one": "{{count}} blad onder deze berekening",
+    "onderdelen_other": "{{count}} bladen onder deze berekening",
+    "groepOpen": "Nog niet elk onderdeel is gerekend",
+    "groepUit": "Onderdelen tonen",
+    "groepDicht": "Onderdelen verbergen",
+    "verwijderenGroep": "“{{naam}}” met {{aantal}} onderdelen verwijderen?"
   },
   "catalogus": {
     "groepen": {
@@ -198,6 +204,7 @@
       "geinstalleerd": "Geïnstalleerd · v{{versie}}",
       "verwijderen": "Verwijderen",
       "bijdragen": "Een module bijdragen…",
+      "teOud": "Vraagt Open CalcSheet Studio {{vereist}} of nieuwer; dit is {{huidig}}. Werk eerst de app bij.",
       "uitBibliotheek": "Uit de online modulebibliotheek"
     },
     "leeg": {
@@ -223,7 +230,10 @@
       "filter": "Toon alleen de modules volgens {{norm}}",
       "wis": "Toon weer alle modules",
       "uitleg": "Normen die deze module gebruikt"
-    }
+    },
+    "vanSchijf": "Module van schijf…",
+    "vanSchijfUitleg": "Een modulebestand (.ocsmodule) toevoegen aan je modules en aan dit project",
+    "vanSchijfFout": "Dit modulebestand klopt niet: {{fout}}"
   },
   "normen": {
     "terug": "← Normbestanden",
@@ -1684,54 +1694,6 @@
     "ontkoppelUitleg": "De koppeling met de bron verbreken. De tekst blijft staan en is daarna gewoon te bewerken.",
     "ontkoppelVraag": "De koppeling van \"{{naam}}\" verbreken? Het blad werkt dan niet meer vanzelf bij."
   },
-  "controle": {
-    "tab": "Controle",
-    "titel": "Controle van dit blad (vier ogen)",
-    "uitleg": "Een tweede constructeur legt vast wie het blad controleerde, wanneer, met welke uitkomst en welke opmerkingen. Elke controle bewaart een SHA-256-hash van de rekentekst, de invoer en de uitkomst. Verandert het blad na de vrijgave, dan geldt de vrijgave niet meer.",
-    "standGeen": "Nog niet gecontroleerd.",
-    "standVrijgegeven": "Vrijgegeven door {{naam}} op {{datum}}; het blad is sindsdien niet veranderd (hash {{hash}}).",
-    "standVervallen": "Vrijgegeven door {{naam}} op {{datum}}, maar de vrijgave geldt niet meer: sindsdien veranderd: {{delen}}.",
-    "standGecontroleerd": "Gecontroleerd door {{naam}} op {{datum}}: {{uitkomst}}; niet vrijgegeven.",
-    "standGecontroleerdGewijzigd": "Gecontroleerd door {{naam}} op {{datum}}: {{uitkomst}}; niet vrijgegeven, en sindsdien veranderd: {{delen}}.",
-    "deel": {
-      "rekentekst": "rekentekst",
-      "invoer": "invoer",
-      "uitkomst": "uitkomst"
-    },
-    "hashNu": "Hash van het blad zoals het nu is: {{hash}}",
-    "rekentNiet": "Het blad rekent nu niet door, dus er valt niets vast te leggen.",
-    "nieuw": "Controle vastleggen",
-    "controleur": "Controleur",
-    "datum": "Datum",
-    "uitkomst": "Uitkomst",
-    "uitkomsten": {
-      "akkoord": "akkoord",
-      "opmerkingen": "akkoord met opmerkingen",
-      "afgekeurd": "afgekeurd"
-    },
-    "opmerkingen": "Opmerkingen",
-    "vrijgeven": "Blad vrijgeven (legt de stand van nu vast met zijn hash)",
-    "vastleggen": "Vastleggen",
-    "vastgelegd": "Controle vastgelegd.",
-    "eerder": "Eerdere controles",
-    "geenEerder": "Voor dit blad is nog geen controle vastgelegd.",
-    "vrijgave": "Vrijgegeven",
-    "hash": "Hash",
-    "ja": "ja",
-    "nee": "nee",
-    "zelfde": "= nu",
-    "zelfdeUitleg": "Deze controle gaat over het blad zoals het nu is",
-    "exporteren": "Exporteren",
-    "exportUitleg": "Alle controles van alle bladen in dit project, met per blad of de vrijgave nog geldt.",
-    "exportCsv": "Exporteren als CSV",
-    "exportJson": "Exporteren als JSON",
-    "exportTitel": "Controles exporteren",
-    "geexporteerd": "Geëxporteerd.",
-    "labelVrijgegeven": "Vrijgegeven",
-    "labelVervallen": "Vrijgave vervallen",
-    "labelGecontroleerd": "Gecontroleerd",
-    "labelUitleg": "Controle van dit blad: zie de tab Controle"
-  },
   "bron": {
     "venster": "Bron: {{naam}}",
     "vorige": "Vorige",
@@ -1822,7 +1784,7 @@
     "geenModel": "De uitkomsten van het model {{model}} zijn niet vastgelegd; reken het model eerst."
   },
   "kostenVenster": {
-    "titel": "Kosten",
+    "titel": "Kostenrecept",
     "geenBlok": "Het blok {{symbool}} staat niet meer in dit blad.",
     "naam": "Naam",
     "uitleg": "Elke post is een hoeveelheid maal een prijs. De hoeveelheid is een formule met de namen van het blad: kies met ƒ een invoerveld of een uitkomst, of typ zelf een formule zoals h*1 m^2. Het blad rekent direct mee.",
@@ -1863,7 +1825,7 @@
     "geenRecepten": "Geen recepten",
     "receptWeg": "Een bewaard recept verwijderen",
     "totaal": "Totaal",
-    "klaar": "Klaar"
+    "klaar": "Sluiten"
   },
   "optimalisatie": {
     "titel": "Optimalisatie · {{blad}}",
@@ -1904,6 +1866,28 @@
     "van": "van",
     "tot": "tot",
     "stap": "stap",
+    "doelsoort": {
+      "kosten": "Kosten",
+      "beton": "Beton",
+      "wapening": "Wapening",
+      "co2": "CO₂-uitstoot"
+    },
+    "minste": {
+      "kosten": "Laagste kosten",
+      "beton": "Minste beton",
+      "wapening": "Minste wapening",
+      "co2": "Minste CO₂"
+    },
+    "minsteUitleg": {
+      "kosten": "Zoekt het goedkoopste ontwerp: vloer, wapening, palen en ponskop samen.",
+      "beton": "Zoekt het ontwerp met het minste beton in vloer en ponskop samen; de palen tellen niet mee. Zijn er meer met evenveel beton, dan wint de goedkoopste.",
+      "wapening": "Zoekt het ontwerp met de minste kilo’s staal in vloer en ponskop. De vloer wordt dan vanzelf dikker. Bij gelijke wapening wint de goedkoopste.",
+      "co2": "Zoekt de laagste uitstoot van beton, wapening en palen samen, alleen de productie van het materiaal."
+    },
+    "staafdiameter": "Diameter (mm)",
+    "staafafstand": "Hart op hart (mm)",
+    "lichtste": "lichtste",
+    "zwaarste": "zwaarste",
     "variabeleToevoegen": "Variabele toevoegen",
     "voorwaarden": "Randvoorwaarden",
     "actief": "{{actief}} van {{totaal}} actief",
@@ -1917,12 +1901,28 @@
     "automatisch": "Automatisch",
     "strategie": "Strategie",
     "auto": "auto",
-    "automatischUitleg": "Kiest zelf: alles doorrekenen als de zoekruimte klein is, anders verkennen, genetisch zoeken en verfijnen.",
+    "automatischUitleg": "Kiest zelf: alles doorrekenen als de zoekruimte klein is, in twee lagen als de wapening apart te zoeken is, en anders verkennen, genetisch zoeken en verfijnen.",
     "blok": {
-      "rooster": "Alles doorrekenen",
+      "rooster": "Alles doorrekenen (brute force)",
       "verkennen": "Verkennen",
       "genetisch": "Genetisch algoritme",
-      "patroon": "Patroonzoeken"
+      "patroon": "Patroonzoeken (pattern search)",
+      "gelaagd": "In twee lagen",
+      "convex": "Convex optimaliseren",
+      "afkoelen": "Simulated annealing",
+      "gradient": "Gradient descent",
+      "exact": "Exacte controle"
+    },
+    "blokUitleg": {
+      "rooster": "Rekent elke combinatie door. Het optimum is dan bewezen.",
+      "verkennen": "Rekent willekeurige combinaties, verspreid over het bereik.",
+      "genetisch": "Combineert de beste ontwerpen tot nieuwe, generatie na generatie.",
+      "patroon": "Stapt vanaf het beste ontwerp op en neer, met steeds kleinere stappen.",
+      "gelaagd": "Zoekt eerst de hoofdmaten, en bij elk daarvan de lichtste wapening.",
+      "convex": "Benadert doel en toetsen met een machtsfunctie, bepaalt het optimum op de grens van wat voldoet en rekent de waarden eromheen na. Keuzelijsten loopt hij apart na.",
+      "afkoelen": "Neemt in het begin ook slechtere stappen, later bijna niet meer. Zo blijft het zoeken niet hangen.",
+      "gradient": "Meet per variabele hoe het doel verandert en stapt in de richting van de sterkste daling.",
+      "exact": "Rekent alle combinaties rond het beste ontwerp door, één stap lager en hoger per variabele."
     },
     "blokToevoegen": "Zoekblok toevoegen",
     "strategieToevoegen": "Strategie toevoegen",
@@ -1932,7 +1932,9 @@
       "zaad": "startgetal",
       "populatie": "populatie",
       "generaties": "generaties",
-      "max": "max."
+      "max": "max.",
+      "buiten": "ontwerpen",
+      "binnen": "wapening"
     },
     "afbreken": "Afbreken",
     "vergelijken": "Vergelijken",
@@ -1943,12 +1945,33 @@
     "geenGeldig": "Geen combinatie voldoet aan het blad en de randvoorwaarden.",
     "toegevoegd_one": "1 variant toegevoegd aan de tabel.",
     "toegevoegd_other": "{{count}} varianten toegevoegd aan de tabel.",
-    "rekent": "Strategie {{strategie}} rekent… {{aantal}} berekeningen",
     "voldoet": "Voldoet",
     "voldoetNiet": "Voldoet niet",
     "bladNu": "De invoer van het blad nu",
     "bewezenOptimum": "Optimum, alles doorgerekend",
     "besteGevonden": "Beste gevonden combinatie",
+    "nareken": {
+      "controle": "Niet-lineaire controle",
+      "aan": "aan",
+      "knop": "Niet-lineair narekenen",
+      "bezig": "Niet-lineaire controle: {{klaar}} van hoogstens {{totaal}} ontwerpen klaar, {{loopt}} in berekening.",
+      "duur": "Dit duurt enkele minuten.",
+      "gezakt_one": "{{count}} ontwerp haalde de controle niet",
+      "gezakt_other": "{{count}} ontwerpen haalden de controle niet",
+      "gewisseld": "Het goedkoopste ontwerp ({{eerste}}) voldoet lineair, maar haalt de niet-lineaire controle niet. Getoond is het goedkoopste gevonden ontwerp dat beide haalt: {{beste}}.",
+      "eersteOnbekend": "Voor het goedkoopste ontwerp ({{eerste}}) gaf de niet-lineaire controle geen uitkomst. Getoond is het goedkoopste gevonden ontwerp dat beide haalt: {{beste}}.",
+      "geen_one": "Nagerekend: {{count}} ontwerp, en dat haalt de niet-lineaire controle niet. Getoond is het goedkoopste dat lineair voldoet.",
+      "geen_other": "Nagerekend: {{count}} ontwerpen, en geen daarvan haalt de niet-lineaire controle. Getoond is het goedkoopste dat lineair voldoet.",
+      "streng": "De controle is streng: ze keurt af zodra de vloer op één punt haar grens haalt, vaak naast een paal.",
+      "toonEerste": "Goedkoopste lineair tonen",
+      "besteNagerekend": "Beste, ook niet-lineair",
+      "voldoet": "Voldoet ook in de niet-lineaire controle, met gescheurd beton.",
+      "zakt": "Voldoet lineair, maar haalt de niet-lineaire controle met gescheurd beton niet.",
+      "onbekend": "De niet-lineaire controle gaf geen uitkomst. Dit ontwerp is alleen lineair getoetst.",
+      "nogNiet": "Alleen lineair getoetst.",
+      "alleenLineair": "alleen lineair",
+      "ookNa": "ook niet-lineair"
+    },
     "toetsen": "Toetsen",
     "geldigAantal": "{{ok}} / {{totaal}} geldig",
     "geenToetsen": "Dit blad noemt geen UC.",
@@ -1957,8 +1980,6 @@
     "overnemenVraag": "De invoer van het blad wijzigen?",
     "annuleren": "Annuleren",
     "overgenomen": "De invoer van het blad is gewijzigd. Met ongedaan maken zet je hem terug.",
-    "leegTitel": "Nog niet gezocht",
-    "leegUitleg": "Stel links het doel, de ontwerpvariabelen en de randvoorwaarden in en klik op Optimaliseren. Daarna zie je hier de beste combinatie, het zoekverloop, de zoekruimte en het Pareto-front.",
     "ontwerpvarianten": "Ontwerpvarianten",
     "uitersten": "Vergelijk uitersten",
     "vastzetten": "Gekozen vastzetten",
@@ -1970,39 +1991,162 @@
     "zoekverloop": "Zoekverloop",
     "afgebroken": "Afgebroken",
     "afgerond": "Afgerond",
-    "stappenOpen": "Stappen bekijken",
-    "stappenDicht": "Stappen verbergen",
     "blokMelding": {
       "teGroot": "zoekruimte te groot om alles door te rekenen",
-      "afgebroken": "afgebroken"
+      "afgebroken": "afgebroken",
+      "omgevingBewezen": "geen betere combinatie in de directe omgeving",
+      "omgevingNietAf": "omgeving niet helemaal doorgerekend, verhoog max."
     },
-    "blokTelling": "{{evaluaties}} evaluaties, {{nieuw}} nieuw",
-    "verloopSamenvatting": "{{berekeningen}} keer doorgerekend van {{ruimte}} combinaties. Een combinatie die al gerekend is, rekent niet opnieuw, ook niet in een andere strategie.",
+    "verloopSamenvatting": "{{berekeningen}} keer doorgerekend en {{afgevallen}} keer afgevallen vóór het rekenmodel, van {{ruimte}} combinaties. Een combinatie rekent maar één keer.",
     "niets": "niets geldig",
     "puntenBewezen_one": "1 punt · bewezen",
     "puntenBewezen_other": "{{count}} punten · bewezen",
     "puntenGezocht_one": "1 punt · gezocht",
     "puntenGezocht_other": "{{count}} punten · gezocht",
-    "zoekruimte": "Zoekruimte",
-    "ruimteUitleg": "Klik op een cel om die combinatie te bekijken. Gearceerd voldoet niet; leeg is niet doorgerekend.",
-    "berekening": "Berekening",
-    "evaluaties": "Doorgerekend",
-    "geldige": "Geldige combinaties",
     "status": "Uitkomst",
-    "geenOplossing": "Geen geldige oplossing",
-    "gevondenDoor": "Gevonden door strategie",
     "statusUitleg": "Bewezen betekent: elke combinatie is doorgerekend. Anders is het de beste combinatie die de strategieën vonden.",
     "pareto": "Pareto-front",
     "paretoAantal_one": "1 variant",
     "paretoAantal_other": "{{count}} varianten",
     "paretoUitleg": "Op het front kan geen doel beter zonder dat een ander slechter wordt. Klik op een punt om de toetsen te bekijken.",
     "ruimteTweeNodig": "Voor de zoekruimte zijn twee ontwerpvariabelen nodig.",
-    "asX": "Horizontaal",
-    "asY": "Verticaal",
-    "perDoorsnede": "{{aantal}} per doorsnede",
-    "besteDoorsnede": "Beste in deze doorsnede",
     "paretoTweeNodig": "Voeg een tweede doel toe voor het Pareto-front.",
-    "geenBeeld": "Dit blad heeft geen tekening."
+    "geenBeeld": "Dit blad heeft geen tekening.",
+    "zoektNogGeen": "nog geen combinatie die voldoet",
+    "kosten": "Kosten",
+    "los": "los",
+    "koppelen": "Koppelen aan een andere maat: beide krijgen dezelfde waarde",
+    "aantalWaarden": "Zoveel waarden doen mee",
+    "paalUitleg": "De maat, het puntniveau en het draagvermogen kiest het blad per ontwerp: de goedkoopste paal uit de paalkern die de paalbelasting draagt.",
+    "perStrategie": "Per strategie",
+    "per": "Per",
+    "naastElkaar": "Ontwerpen naast elkaar",
+    "naastElkaarUitleg": "Van elke keuze het beste ontwerp dat gevonden is. Klik op een rij om het ontwerp boven te bekijken.",
+    "zoekPer": "Elke keuze apart zoeken",
+    "zoekPerUitleg": "Zoekt voor elke keuze verder vanaf wat er al gevonden is. Dat duurt even.",
+    "nietBekeken": "niet bekeken",
+    "groep": {
+      "vloerdikte": "Vloerdikte",
+      "raster": "Hart-op-hartafstand van de palen",
+      "paal": "Paal",
+      "ponskop": "Ponskop en ponswapening",
+      "onder": "Onderwapening",
+      "boven": "Bovenwapening",
+      "beton": "Beton",
+      "overig": "Overig"
+    },
+    "afgeleid": {
+      "kosten": "Kosten",
+      "beton": "Beton",
+      "wapening": "Wapening",
+      "paalmaat": "Paalmaat",
+      "puntniveau": "Puntniveau",
+      "paallengte": "Paallengte",
+      "paalbelasting": "Paalbelasting",
+      "draagvermogen": "Draagvermogen",
+      "co2": "CO₂-uitstoot"
+    },
+    "zoek": {
+      "tijd": "Tijd",
+      "klaarVoorStart": "Klik op Optimaliseren: hier zie je dan live waar er gezocht wordt.",
+      "mogelijk": "combinaties mogelijk",
+      "bekeken": "bekeken",
+      "gerekend": "doorgerekend",
+      "voldoen": "voldoen",
+      "besteTotNu": "beste tot nu toe",
+      "sindsStart": "sinds de eerste die voldeed",
+      "duurder": "slechter dan de beste",
+      "zeker": "zeker te zwaar belast",
+      "voldoetNiet": "voldoet niet",
+      "rekenfout": "rekent niet door",
+      "fase": {
+        "start": "Start",
+        "spreiden": "Verkennen",
+        "richting": "Beste richting volgen",
+        "sprong": "Twee maten tegelijk",
+        "binnen": "Wapening",
+        "alles": "Alles doorrekenen",
+        "generatie": "Generaties"
+      },
+      "uitleg": {
+        "start": "Begint bij de invoer van het blad.",
+        "spreiden": "Verkent verspreid over de hele zoekruimte.",
+        "richting": "Gaat vanaf de beste steeds één stap de goede kant op.",
+        "sprong": "Probeert vanaf de beste twee maten tegelijk.",
+        "binnen": "Zoekt bij dit ontwerp de lichtste wapening die voldoet.",
+        "alles": "Rekent alle combinaties op volgorde door.",
+        "generatie": "Kruist en verandert de beste combinaties."
+      },
+      "kaart": "Waar wordt gezocht",
+      "convergentie": "Hoe de beste verbetert",
+      "hier": "hier zoekt hij",
+      "beste": "beste",
+      "poging": "poging die voldoet",
+      "afgevallen": "afgevallen vóór het rekenmodel",
+      "start": "invoer van het blad",
+      "nogLeeg": "Nog niet gezocht",
+      "stap": "Stap",
+      "stapNr": "Stap {{nr}}",
+      "stapVan": "stap {{nr}} van {{totaal}}",
+      "live": "Terug naar live",
+      "afspelen": "Afspelen",
+      "pauze": "Pauze",
+      "bezigMet": "Bezig met",
+      "andersDanBeste": "Anders dan de beste tot dan",
+      "gelijkAanBeste": "startpunt",
+      "nieuweBeste": "nieuwe beste",
+      "meerStappen": "Meer stappen",
+      "minderStappen": "Minder stappen",
+      "ondergrensFout": "De ondergrens die het blad geeft bleek hoger dan de uitkomst. Daarna is niets meer op prijs afgevallen."
+    },
+    "toets": {
+      "vloer-op-palen": {
+        "UC_max": "Maatgevende toets",
+        "UC_pt": "Wapening per punt",
+        "UC_bt": "Beton in de buitenlagen",
+        "UC_w": "Scheurwijdte",
+        "UC_o": "Onderwapening per zone",
+        "UC_b": "Bovenwapening per zone",
+        "UC_pk": "Piekmoment boven de paal",
+        "UC_p0": "Pons bij de paalkop",
+        "UC_pons": "Pons rond de paal",
+        "UC_Rcd": "Paal in de grond",
+        "UC_sch": "Paalschacht",
+        "UC_ht": "Heftruck",
+        "UC_fnl": "Fysisch niet-lineair",
+        "UC_σs": "Staalspanning",
+        "UC_zf": "Wapening niet-lineair",
+        "UC_Amin": "Minimumwapening krimp",
+        "UC_krimp": "Scheurwijdte door krimp"
+      }
+    },
+    "perDeel": "Per keuze gezocht",
+    "verloopPer": "Hoe elk ontwerp naar zijn beste zoekt",
+    "bovenBeste": "% boven eigen beste",
+    "bekekenAs": "bekeken combinaties",
+    "naCombinaties_one": "Na 1 combinatie",
+    "naCombinaties_other": "Na {{count}} combinaties",
+    "verloopPerUitleg": "Elke lijn is het beste ontwerp dat tot dan toe gevonden is. Loopt een lijn lang vlak, dan vond het zoeken niets beters meer. Dat is een sterke aanwijzing voor het optimum, geen bewijs.",
+    "fijnerUitleg": "Voor {{keuzes}} zoekt hij een kleiner raster: {{van}} tot {{tot}} {{eenheid}}, stap {{stap}}.",
+    "opbouw": {
+      "titel": "Waaruit het bedrag bestaat",
+      "soort": {
+        "kosten": "Kosten",
+        "co2": "CO₂"
+      },
+      "tabel": "Als tabel",
+      "balken": "Als balken",
+      "samen": "Samen",
+      "paal": "Palen",
+      "stelling": "Stelling",
+      "ponskop": "Ponskop",
+      "wapening": "Wapening",
+      "beton": "Beton",
+      "uitleg": {
+        "kosten": "Directe kosten per m² vloer, zonder btw. De prijzen komen uit het kostenrecept van het blad; daar staat ook de bron.",
+        "co2": "Alleen de productie van het materiaal (A1 tot en met A3), in kg CO₂-equivalent per m² vloer. Geen MPG-berekening."
+      }
+    }
   },
   "insluiten": {
     "invoer": "Invoer",

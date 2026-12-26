@@ -107,10 +107,10 @@ try {
   assert.equal(st().exemplaren.find((e) => e.id === id).naam, gelezen.name);
   const payload = () => ({ versie: 2, naam: "Energie", gegevens: st().gegevens, exemplaren: st().exemplaren, rapport: st().rapport, bouwmodel: st().bouwmodel });
   const json = bestand.bouwProjectBestand(payload(), null);
-  const knoop = JSON.parse(json).data.find((k) => k.attributes?.["ocss::blad::energie"]);
-  assert.equal(knoop?.attributes["ocss::blad"].soort, "energie");
-  assert.equal(knoop.attributes["ocss::blad::energie"].type, "open-energy-studio");
-  assert("ocss::blad::energie" in (JSON.parse(json).schemas ?? {}), "het schema van het energieblad staat in het bestand");
+  const knoop = JSON.parse(json).data.find((k) => k.attributes?.["openaec::calcsheet::blad::energie"]);
+  assert.equal(knoop?.attributes["openaec::calcsheet::blad"].soort, "energie");
+  assert.equal(knoop.attributes["openaec::calcsheet::blad::energie"].type, "open-energy-studio");
+  assert("openaec::calcsheet::blad::energie" in (JSON.parse(json).schemas ?? {}), "het schema van het energieblad staat in het bestand");
   const terug = bestand.leesProjectBestand(json, "Energie.ifcx").exemplaren.find((e) => e.templateId === blad.ENERGIE_BLAD);
   assert.deepEqual(JSON.parse(JSON.stringify(terug.energie)), JSON.parse(JSON.stringify(gelezen)), "het model komt verliesvrij terug");
   assert.deepEqual(calculateBENGMonthly(terug.energie), woningBUitkomst, "en rekent hetzelfde");
@@ -118,7 +118,7 @@ try {
   st().nieuwProject();
   st().voegEnergieToe(terug.naam, terug.energie);
   const tweede = bestand.bouwProjectBestand(payload(), null);
-  assert.deepEqual(JSON.parse(tweede).data.find((k) => k.attributes?.["ocss::blad::energie"]).attributes["ocss::blad::energie"], knoop.attributes["ocss::blad::energie"]);
+  assert.deepEqual(JSON.parse(tweede).data.find((k) => k.attributes?.["openaec::calcsheet::blad::energie"]).attributes["openaec::calcsheet::blad::energie"], knoop.attributes["openaec::calcsheet::blad::energie"]);
   // Een project zonder energieblad leest nog.
   st().nieuwProject();
   st().voegOppervlakteToe();

@@ -13,7 +13,7 @@
  *
  * Zuiver, zonder React of stores: scripts/check-varianten.mjs laadt dit in Node.
  */
-import { evaluate, parse, type EvalOpties, type EvaluatedNode, type ParseOptions, type ToetsAntwoord, type ToetsVerzoek } from "@ifc-calc/core";
+import { evaluateMetScope, parse, type EvalOpties, type EvaluatedNode, type ParseOptions, type ToetsAntwoord, type ToetsVerzoek } from "@ifc-calc/core";
 import { rekentaalIncludes, rekentaalIncludeStaat, rekentaalImageUrls } from "../templates/rekentaal-includes.ts";
 import { leesGetallen, leesResultaat, metRefNamen, type Resultaat } from "../components/calc/bladLezen.ts";
 import type { Invoerveld } from "../components/calc/bladVersie.ts";
@@ -21,7 +21,8 @@ import { rekenEenhedenDoor } from "../components/calc/canvasRekenen.ts";
 import { heeftEenheden } from "../store/canvasBlad.ts";
 import { MAX_ROOSTER, reeksWaarden, variantInvoer, type Variant, type Varianten, type Zoekbereik } from "../store/varianten.ts";
 import { HEEFT_FEM_BLOK, metToetsingen, toetsHashes, verzamelVerzoeken } from "./toetsCache.ts";
-import { scopeMetVerwijzingen, type VerwijsBlad } from "./verwijzingen.ts";
+import { onder as bladenOnder } from "../store/bladBoom.ts";
+import { scopeMetVerwijzingen, verwezenBladen, type VerwijsBlad } from "./verwijzingen.ts";
 
 /** Wat de tabel van één kolom laat zien. */
 export interface VariantUitkomst {
@@ -30,8 +31,19 @@ export interface VariantUitkomst {
   getallen: Record<string, number>;
   /** Elke zichtbare uitkomst zoals de uitwerking hem toont, met eenheid. */
   teksten: Record<string, string>;
+  /** De eenheid van elke zichtbare uitkomst die er een heeft; een begroting per m² heeft "€/m²". */
+  eenheden: Record<string, string>;
+  /** Wat een uitkomst is, als het blad dat zelf zegt: de naam van een begroting. */
+  labels: Record<string, string>;
   /** De invoervelden die in deze variant meedoen: niet in een tak van `#if` die niet gekozen is. */
   actief: string[];
+  /**
+   * Ondergrenzen die het blad zelf geeft, ook als ze verborgen zijn: `K_ogr` is nooit groter dan `K`.
+   * Optimaliseren slaat er een combinatie mee over zonder het rekenmodel (rekenen/optimalisatie.ts).
+   */
+  ondergrenzen: Record<string, number>;
+  /** Elke UC uit de rekentekst, ook die alleen in een tabel staat: zo weet optimaliseren welke toets tegenhoudt. */
+  ucs: Record<string, number>;
   /** De `@toets`-blokken zonder antwoord; alleen in de modus vragen. */
   verzoeken: ToetsVerzoek[];
   /** De hashes van alle `@toets`-blokken, met of zonder antwoord. */
@@ -40,7 +52,18 @@ export interface VariantUitkomst {
   fout?: string;
 }
 
+/** Een blad dat onder het gevarieerde blad hangt en in elke variant meerekent. */
+export interface OnderBlad {
+  ref: string;
+  naam: string;
+  source: string;
+  waarden: Record<string, string>;
+}
+
 export interface VariantOpties {
+  /** Het kenmerk van het blad zelf en de bladen eronder (`groepVan`): die rekenen dan mee. */
+  ref?: string;
+  onder?: readonly OnderBlad[];
   evalOpties?: EvalOpties;
   parseOpties?: ParseOptions;
   /** De bladen waarnaar de tekst of de invoer verwijst (`verwezenBladen`). */
@@ -58,8 +81,10 @@ function* knopen(lijst: readonly EvaluatedNode[]): Generator<EvaluatedNode> {
 }
 
 /** De invoervelden en de getoonde uitkomsten in een doorgerekend blad. */
-function leesKnopen(nodes: readonly EvaluatedNode[]): { actief: string[]; teksten: Record<string, string>; fout?: string } {
+function leesKnopen(nodes: readonly EvaluatedNode[]): Pick<VariantUitkomst, "actief" | "teksten" | "eenheden" | "labels" | "fout"> {
   const actief = new Set<string>();
+  const eenheden: Record<string, string> = {};
+  const labels: Record<string, string> = {};
   const teksten: Record<string, string> = {};
   let fout: string | undefined;
   for (const n of knopen(nodes)) {
@@ -68,14 +93,91 @@ function leesKnopen(nodes: readonly EvaluatedNode[]): { actief: string[]; tekste
       if (fout === undefined && String(n.result).startsWith("Error")) fout = String(n.result);
       const getoond = n.inStelsel ?? n;
       teksten[n.name] = String(getoond.result);
+      const eenheid = /^-?[\d.,]+(?:e[+-]?\d+)?\s+(\S.*)$/i.exec(teksten[n.name])?.[1];
+      if (eenheid && eenheid.length <= 12) eenheden[n.name] = eenheid;
     }
     // Een kostenblok: het totaal en de bedragen in euro, zoals de tabel van het blok ze toont.
     if (n.type === "kosten" && n.status === "klaar" && n.totaal) {
       teksten[n.totaal.scope] = `€ ${n.totaal.tekst}`;
-      for (const rij of n.rijen) teksten[rij.scope] = `€ ${rij.bedragTekst}`;
+      const per = /\bper\s+(m²|m2|m³|m3|m|stuk|paal|piece|pile)(?![\p{L}\p{N}])/iu.exec(n.naam)?.[1];
+      const eenheid = per ? `€/${per.replace("2", "²").replace("3", "³")}` : "€";
+      eenheden[n.totaal.scope] = eenheid;
+      if (n.naam) labels[n.totaal.scope] = n.naam;
+      for (const rij of n.rijen) {
+        teksten[rij.scope] = `€ ${rij.bedragTekst}`;
+        eenheden[rij.scope] = eenheid;
+      }
     }
   }
-  return { actief: [...actief], teksten, ...(fout !== undefined ? { fout } : {}) };
+  return { actief: [...actief], teksten, eenheden, labels, ...(fout !== undefined ? { fout } : {}) };
+}
+
+type InGroep = Parameters<typeof verwezenBladen>[2][number] & { ref?: string; ouder?: string; naam: string; source: string; waarden: Record<string, string> };
+
+/**
+ * Wat er bij een blad met deze invoer meerekent: de bladen eronder (store/bladBoom.ts), die hun
+ * maten en krachten uit dit blad halen, en de bladen waarnaar ze verwijzen. Een vloer met een
+ * paal en een ponstoets eronder voldoet pas als die ook voldoen. `isRekenblad` houdt bladen
+ * zonder rekentekst (een pdf, een tekst) erbuiten.
+ */
+export function groepVan<T extends InGroep>(
+  ex: T,
+  waarden: Record<string, string>,
+  bladen: readonly T[],
+  isRekenblad: (b: T) => boolean = () => true,
+): Pick<VariantOpties, "ref" | "onder" | "verwijzingen"> {
+  const eigen = ex.ref ? bladen.find((b) => b.ref === ex.ref) : undefined;
+  const delen = eigen ? bladenOnder(bladen, eigen).filter((b) => b.ref && b.source.trim() && isRekenblad(b)) : [];
+  if (!delen.length) return { verwijzingen: verwezenBladen(ex.source, waarden, bladen) };
+  const nu = bladen.map((b) => (b === eigen ? { ...b, source: ex.source, waarden } : b));
+  const verwijzingen = new Map<string, VerwijsBlad>();
+  for (const b of [{ source: ex.source, waarden }, ...delen]) {
+    for (const v of verwezenBladen(b.source, b.waarden, nu)) {
+      const al = verwijzingen.get(v.ref);
+      verwijzingen.set(v.ref, al?.cellen && v.cellen ? { ...v, cellen: { ...al.cellen, ...v.cellen } } : al?.cellen ? al : v);
+    }
+  }
+  return {
+    ref: eigen!.ref,
+    onder: delen.map((b) => ({ ref: b.ref!, naam: b.naam, source: b.source, waarden: b.waarden })),
+    verwijzingen: [...verwijzingen.values()],
+  };
+}
+
+const IN_ONDERDEEL = /^([A-Za-z0-9_]+)\.(.+)$/;
+
+/** De naam van een uitkomst op het scherm: `3.UC_max` van een blad eronder wordt "Funderingspaal · UC_max". */
+export function groepNaam(naam: string, bladen: readonly { ref?: string; naam: string }[], toon: (naam: string) => string): string {
+  const m = IN_ONDERDEEL.exec(naam);
+  const blad = m && bladen.find((b) => b.ref === m[1]);
+  return blad ? `${blad.naam} · ${m![2]}` : toon(naam);
+}
+
+/**
+ * De uitkomst van een blad met die van de bladen eronder erbij: hun uitkomsten op `ref.naam`, de
+ * hoogste UC, en alleen "voldoet" als elk onderdeel dat een oordeel geeft voldoet. Een onderdeel
+ * dat bij deze keuzes vervalt, telt niet mee en heeft UC 0.
+ */
+function voegOnderToe(top: VariantUitkomst, delen: { ref: string; naam: string; u: VariantUitkomst }[]): VariantUitkomst {
+  const uit: VariantUitkomst = { ...top, getallen: { ...top.getallen }, teksten: { ...top.teksten }, eenheden: { ...top.eenheden }, verzoeken: [...top.verzoeken], toetsen: [...top.toetsen] };
+  const oordelen = [top.resultaat];
+  for (const { ref, naam, u } of delen) {
+    for (const [k, w] of Object.entries(u.getallen)) uit.getallen[`${ref}.${k}`] = w;
+    for (const [k, w] of Object.entries(u.teksten)) uit.teksten[`${ref}.${k}`] = w;
+    for (const [k, w] of Object.entries(u.eenheden)) uit.eenheden[`${ref}.${k}`] = w;
+    const uc = u.resultaat.vervalt ? 0 : u.resultaat.uc;
+    if (uc !== null) uit.getallen[`${ref}.UC_max`] = uc;
+    uit.verzoeken.push(...u.verzoeken);
+    uit.toetsen.push(...u.toetsen);
+    if (u.fout !== undefined && uit.fout === undefined) uit.fout = `${naam}: ${u.fout}`;
+    if (!u.resultaat.vervalt) oordelen.push(u.resultaat);
+  }
+  const ucs = oordelen.map((r) => r.uc).filter((x): x is number => x !== null);
+  const nietGetoetst = oordelen.some((r) => r.nietGetoetst);
+  const voldoet = oordelen.some((r) => r.voldoet === false) ? false : nietGetoetst ? null : oordelen.some((r) => r.voldoet) ? true : null;
+  const { nietGetoetst: _n, ...rest } = top.resultaat;
+  uit.resultaat = { ...rest, uc: ucs.length ? Math.max(...ucs) : null, voldoet, ...(nietGetoetst && voldoet === null ? { nietGetoetst: true } : {}) };
+  return uit;
 }
 
 /**
@@ -95,17 +197,69 @@ export function rekenVariant(
   const evalOpties = opties.evalOpties?.toetsModus
     ? opties.evalOpties
     : metToetsingen(opties.evalOpties ?? {}, opties.toetsModus ?? "lezen", opties.taal);
+  // Wat al doorgerekend is: de bladen eronder rekenen het blad erboven niet nog eens.
+  const klaar = new Map<string, Record<string, unknown> | null>();
+  const reken = (b: { ref?: string; naam: string; source: string; waarden: Record<string, string> }) =>
+    rekenEen(b, scope, opties, parseOpties, evalOpties, klaar);
+  const top = reken({ ref: opties.ref, naam, source, waarden });
+  if (!opties.onder?.length) return top;
+  return voegOnderToe(top, opties.onder.map((b) => ({ ref: b.ref, naam: b.naam, u: reken(b) })));
+}
+
+/** De getallen in de rekenkern waarvan de naam op `_ogr` eindigt. */
+function leesOndergrenzen(scope: Record<string, unknown>): Record<string, number> {
+  const uit: Record<string, number> = {};
+  for (const [naam, w] of Object.entries(scope)) if (naam.endsWith("_ogr") && typeof w === "number" && Number.isFinite(w)) uit[naam] = w;
+  return uit;
+}
+const leesUcs = (scope: Record<string, unknown>): Record<string, number> =>
+  Object.fromEntries(Object.entries(scope).filter((x): x is [string, number] => x[0].startsWith("UC_") && !x[0].endsWith("_ogr") && typeof x[1] === "number" && Number.isFinite(x[1])));
+
+/**
+ * De ontlede tekst van de laatste bladen. Varianten en optimaliseren rekenen dezelfde tekst honderden
+ * keren met andere invoer; ontleden kost bij een groot blad evenveel als rekenen. Een gewijzigd
+ * `#include`-bestand geeft een andere tekst terug, dus met includes telt de bewaarde niet.
+ */
+const ontleed = new Map<string, ReturnType<typeof parse>>();
+function leesTekst(source: string, parseOpties: ParseOptions): ReturnType<typeof parse> {
+  if (/^\s*#include\b/mu.test(source) || source.includes("<img")) return parse(source, parseOpties);
+  const al = ontleed.get(source);
+  if (al) return al;
+  const nieuw = parse(source, parseOpties);
+  ontleed.set(source, nieuw);
+  if (ontleed.size > 12) ontleed.delete(ontleed.keys().next().value!);
+  return nieuw;
+}
+
+function rekenEen(
+  { ref, naam, source, waarden }: { ref?: string; naam: string; source: string; waarden: Record<string, string> },
+  scope: Record<string, unknown>,
+  opties: VariantOpties,
+  parseOpties: ParseOptions,
+  evalOpties: EvalOpties,
+  klaar: Map<string, Record<string, unknown> | null>,
+): VariantUitkomst {
   const metRefs = opties.verwijzingen?.length
-    ? scopeMetVerwijzingen(source, waarden, scope, opties.verwijzingen, parseOpties, evalOpties)
+    ? scopeMetVerwijzingen(source, waarden, scope, opties.verwijzingen, parseOpties, evalOpties, klaar)
     : scope;
   // Een canvas-blad langs dezelfde route als op het scherm: per eenheid.
-  const nodes = heeftEenheden(source)
-    ? rekenEenhedenDoor(source, waarden, metRefs, parseOpties, evalOpties).flatMap((u) => u.nodes)
-    : evaluate(parse(source, parseOpties), waarden, metRefs, evalOpties);
+  let nodes: EvaluatedNode[];
+  let ondergrenzen: Record<string, number> = {};
+  let ucs: Record<string, number> = {};
+  if (heeftEenheden(source)) nodes = rekenEenhedenDoor(source, waarden, metRefs, parseOpties, evalOpties).flatMap((u) => u.nodes);
+  else {
+    const uit = evaluateMetScope(leesTekst(source, parseOpties), waarden, metRefs, evalOpties);
+    nodes = uit.nodes;
+    ondergrenzen = leesOndergrenzen(uit.scope);
+    ucs = leesUcs(uit.scope);
+    if (ref !== undefined) klaar.set(ref, uit.scope);
+  }
   return {
     resultaat: leesResultaat(nodes, naam),
     getallen: metRefNamen(leesGetallen(nodes), source),
     ...leesKnopen(nodes),
+    ondergrenzen,
+    ucs,
     verzoeken: verzamelVerzoeken(nodes),
     toetsen: toetsHashes(nodes),
   };

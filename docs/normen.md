@@ -25,7 +25,7 @@ eerste kolom in elke tabel. Een onvolledig pakket wordt geweigerd, met de reden.
 
 Eigen pakketten blijven in de instellingen op deze computer en komen nooit in de
 repository. Gebruikt een project een eigen pakket, dan gaat er een kopie mee in het
-projectbestand (`ocss::normpakketten` op de projectknoop), zodat het project op elke computer
+projectbestand (`openaec::calcsheet::normpakketten` op de projectknoop), zodat het project op elke computer
 hetzelfde rekent. Met `document = { nummer, editie }` koppelt u het pakket aan uw eigen
 norm-PDF in **Normbestanden**; de bibliotheek opent die dan met **Norm openen**.
 

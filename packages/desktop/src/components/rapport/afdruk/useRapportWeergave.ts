@@ -8,6 +8,8 @@ import { projectBladVan } from "../../../store/projectBlad";
 import { gebruikteSymbolen } from "../../../rapport/belastingBronnen";
 import type { BeeldEenheden } from "../../calc/beeldEenheden";
 import { useBeeldEenheden } from "../../calc/useBeeldEenheden";
+import { useHuisstijl } from "../../../store/huisstijlen";
+import { bureauMetPakket, type Huisstijlpakket } from "../../../rapport/huisstijlPakket";
 import { OPENAEC_BUREAU, type BureauProfiel, type LokaleInvoer, type Rapport } from "../../../rapport/model";
 import { lokaalVan, normkeuzeVan, type Normkeuze } from "../../../rapport/normen/keuze";
 import { fmt, notatie } from "../../../rapport/normwaarden";
@@ -94,6 +96,13 @@ export interface RapportWeergave {
   symbolen: ReadonlySet<string>;
 }
 
+/** Het huisstijlpakket dat voor dit rapport geldt; niet als het rapport de OpenAEC-stijl kiest. */
+export function useRapportPakket(): Huisstijlpakket | null {
+  const bron = useProjectStore((s) => s.rapport.huisstijlBron);
+  const pakket = useHuisstijl();
+  return bron === "openaec" ? null : pakket;
+}
+
 /**
  * Het bureau op papier: in het rapport en op losse bladen.
  *
@@ -104,6 +113,7 @@ export interface RapportWeergave {
  * op papier komen.
  */
 export function useRapportBureau(): BureauProfiel {
+  const pakket = useRapportPakket();
   const bron = useProjectStore((s) => s.rapport.huisstijlBron);
   const vastgelegd = useProjectStore((s) => s.rapport.bureau);
   const profiel = useBureauStore((s) => s.profiel);
@@ -113,8 +123,9 @@ export function useRapportBureau(): BureauProfiel {
   return useMemo(() => {
     // De huisstijl uit de app: kop, voet, voorblad en kleuren van OpenAEC; de constructeurs blijven die van het bureau.
     if (bron === "openaec") return { ...OPENAEC_BUREAU, constructeurs: bureau.constructeurs };
+    if (pakket) return bureauMetPakket(bureau, pakket);
     return huisstijl ? { ...bureau, huisstijl } : bureau;
-  }, [bron, bureau, huisstijl]);
+  }, [bron, bureau, huisstijl, pakket]);
 }
 
 /** Wat de weergave zonder de doorgerekende bladen nodig heeft: de stand van het project. */

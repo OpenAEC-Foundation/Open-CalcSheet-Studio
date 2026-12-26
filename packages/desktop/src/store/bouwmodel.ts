@@ -91,7 +91,7 @@ export function leesBouwmodel(x: unknown): BouwModel {
   return m;
 }
 
-/** Het attribuut `ocss::model` zoals het in het IFCX komt; de objecten worden eigen knopen. */
+/** Het attribuut `openaec::calcsheet::model` zoals het in het IFCX komt; de objecten worden eigen knopen. */
 export function modelAttribuut(m: BouwModel): Record<string, unknown> {
   return {
     ...(m.ifc ? { ifc: { bestandsnaam: m.ifc.bestandsnaam, mediaType: "application/x-step", grootte: m.ifc.grootte, data: m.ifc.data, ...(m.ifc.oorsprong ? { oorsprong: m.ifc.oorsprong } : {}) } } : {}),

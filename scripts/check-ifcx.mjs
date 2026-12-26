@@ -18,7 +18,7 @@
  *                  plek, met zijn uitkomst; een herkend of gekoppeld element
  *                  krijgt een klasse en verwijst naar zijn toetsing
  *   geometrie      `geometrie` op een blad komt onder de bouwlaag en in de STEP
- *   toetsingen     de antwoorden van FEM Studio bij een blad (`ocss::blad::toetsing`)
+ *   toetsingen     de antwoorden van FEM Studio bij een blad (`openaec::calcsheet::blad::toetsing`)
  *                  voldoen aan hun schema en komen terug zoals ze waren
  *   STEP           de ruimtelijke boom, de relaties, GlobalId's, maattypen en
  *                  eenheden, tekens; en dezelfde bladen en waarden als het IFCX
@@ -53,6 +53,7 @@ import {
   parse,
   platteKnopen,
   uuidUitIfcGuid,
+  SCHEMA_VERSIE, schemaVersieVan,
 } from "../packages/core/dist/index.js";
 import {
   bouwProjectBestand,
@@ -325,10 +326,47 @@ specOk(doc1, "volgens de specificatie, en elk attribuut voldoet aan zijn schema"
 meld(isDeepStrictEqual(Object.keys(doc1), ["header", "imports", "schemas", "data"]), "op het hoogste niveau alleen de vier velden, in die volgorde");
 meld(doc1.header.dataVersion === `${PROJECT_FORMAAT_VERSIE}.0.0` && PROJECT_FORMAAT_VERSIE === 2, "formaatversie 2 in de kop", doc1.header.dataVersion);
 meld(isProjectIfcx(doc1) && !isOudFormaat(tekst1), "wordt als projectbestand herkend");
-meld(doc1.imports.every((i) => /^https:\/\/ifcx\.dev\//.test(i.uri)), "imports wijzen naar ifcx.dev");
-const eigen = doc1.data.flatMap((k) => Object.keys(k.attributes ?? {})).filter((a) => !a.startsWith("bsi::") && !a.startsWith("usd::"));
-meld(eigen.every((a) => a.startsWith("ocss::")), "alles buiten de standaard staat onder één namespace", eigen.find((a) => !a.startsWith("ocss::")));
+meld(doc1.imports.every((i) => /^https:\/\/(ifcx\.dev|github\.com\/OpenAEC-Foundation\/ifcx-schema\/releases\/download)\//.test(i.uri)) && doc1.imports.some((i) => i.uri.endsWith("/openaec.ifcx")), "imports wijzen naar ifcx.dev en naar een release van het gedeelde schema");
+/** Openen en weer opslaan, met wat van een ander programma is. */
+const heropslaan = (tekst) => {
+  const g = leesProjectBestand(tekst, "x");
+  return opslaan({ ...VOLLEDIG, naam: g.projectNaam, gegevens: g.gegevens, exemplaren: g.exemplaren, rapport: g.rapport, id: g.projectId, vreemd: g.vreemd });
+};
+const GEDEELDE_NAMEN = ["openaec::source::embeddedFile", "openaec::project::metadata", "openaec::cost::estimateItem", "openaec::quantity"];
+const eigen = doc1.data.flatMap((k) => Object.keys(k.attributes ?? {})).filter((a) => !a.startsWith("bsi::") && !a.startsWith("usd::") && !GEDEELDE_NAMEN.includes(a));
+meld(eigen.every((a) => a.startsWith("openaec::calcsheet::")), "alles buiten de standaard en de gedeelde begrippen staat onder één namespace", eigen.find((a) => !a.startsWith("openaec::calcsheet::")));
 meld(eigen.every((a) => doc1.schemas[a]), "die namespace staat compleet in het bestand");
+meld(GEDEELDE_NAMEN.every((a) => !doc1.schemas[a]), "een gedeeld begrip staat niet nog eens in het bestand: de release beschrijft het");
+{
+  // Een bestand van 2026.52 en ouder: de naamruimte ocss::, en de inhoud van een PDF in het eigen attribuut.
+  const oud = JSON.parse(tekst1);
+  let bestanden = 0;
+  for (const k of oud.data) {
+    const a = k.attributes;
+    if (!a) continue;
+    delete a["openaec::project::metadata"];
+    const b = a["openaec::source::embeddedFile"];
+    if (!b) continue;
+    bestanden++;
+    const soort = { spreadsheet: "xlsx" }[a["openaec::calcsheet::blad"].soort] ?? a["openaec::calcsheet::blad"].soort;
+    a[`openaec::calcsheet::blad::${soort}`] = { bestandsnaam: b.fileName, mediaType: b.mediaType, grootte: b.byteLength, data: b.data, ...a[`openaec::calcsheet::blad::${soort}`] };
+    delete a["openaec::source::embeddedFile"];
+  }
+  oud.imports = oud.imports.filter((i) => !i.uri.includes("OpenAEC-Foundation"));
+  const tekst = JSON.stringify(oud).replaceAll("openaec::calcsheet::", "ocss" + "::");
+  meld(bestanden > 0 && isProjectIfcx(JSON.parse(tekst)) && isDeepStrictEqual(leesProjectIfcx(JSON.parse(tekst)), leesProjectIfcx(doc1)), "een bestand van 2026.52 met de oude namen leest hetzelfde", `${bestanden} bestand(en)`);
+  const terug = JSON.parse(stil(() => heropslaan(tekst)));
+  const namen = terug.data.flatMap((k) => Object.keys(k.attributes ?? {})).concat(Object.keys(terug.schemas));
+  meld(!namen.some((a) => a.startsWith("ocss" + "::")) && isDeepStrictEqual(leesProjectIfcx(terug), leesProjectIfcx(doc1)), "en opslaan schrijft het in de huidige namen");
+}
+{
+  // De projectgegevens zijn van iedereen: wat een ander programma erbij zette, blijft.
+  const doc = JSON.parse(tekst1);
+  doc.data[0].attributes["openaec::project::metadata"].logo = "data:image/png;base64,AA==";
+  const terug = JSON.parse(stil(() => heropslaan(JSON.stringify(doc))));
+  const m = terug.data[0].attributes["openaec::project::metadata"];
+  meld(m.logo === "data:image/png;base64,AA==" && m.name === doc1.data[0].attributes["openaec::project::metadata"].name, "een logo van een ander programma in de projectgegevens blijft bij opslaan staan", JSON.stringify(m));
+}
 {
   const knoop = (naam) => doc1.data.find((k) => k.attributes?.["bsi::ifc::prop::Name"] === naam);
   const pad = doc1.data.map((k) => k.path);
@@ -338,7 +376,7 @@ meld(eigen.every((a) => doc1.schemas[a]), "die namespace staat compleet in het b
   const gebouw = doc1.data.find((k) => k.attributes?.["bsi::ifc::class"]?.code === "IfcBuilding");
   const laag = doc1.data.find((k) => k.attributes?.["bsi::ifc::class"]?.code === "IfcBuildingStorey");
   meld(site && gebouw && laag && Object.values(site.children).includes(gebouw.path) && Object.values(gebouw.children).includes(laag.path), "project, site, gebouw en bouwlaag staan onder elkaar");
-  meld(doc1.data.find((k) => k.path === doc1.data[0].path).attributes["ocss::project"].formaatversie === 2, "de formaatversie staat ook op het project");
+  meld(doc1.data.find((k) => k.path === doc1.data[0].path).attributes["openaec::calcsheet::project"].formaatversie === 2, "de formaatversie staat ook op het project");
 }
 
 // ── 2. Heen en terug ─────────────────────────────────────────────────────────
@@ -386,7 +424,7 @@ const eerste = leesProjectBestand(tekst1, "x");
 
   // Knopen die met een ander gereedschap zijn aangevuld, in IFCX de gewone manier.
   const aangevuld = JSON.parse(tekst1);
-  const bladPad = aangevuld.data.find((k) => k.attributes?.["ocss::blad"]?.id === "ex-kruip").path;
+  const bladPad = aangevuld.data.find((k) => k.attributes?.["openaec::calcsheet::blad"]?.id === "ex-kruip").path;
   aangevuld.data.push({ path: bladPad, attributes: { "bsi::ifc::prop::Name": "Hernoemd" } });
   meld(leesProjectBestand(JSON.stringify(aangevuld), "x").exemplaren[2].naam === "Hernoemd", "knopen met hetzelfde pad worden samengevoegd, de laatste wint");
   const omgedraaid = JSON.parse(tekst1);
@@ -397,12 +435,12 @@ const eerste = leesProjectBestand(tekst1, "x");
 // ── 3. Elk blad ──────────────────────────────────────────────────────────────
 console.log("Elk blad staat erin:");
 {
-  const bladen = doc1.data.filter((k) => k.attributes?.["ocss::blad"]);
+  const bladen = doc1.data.filter((k) => k.attributes?.["openaec::calcsheet::blad"]);
   meld(bladen.length === VOLLEDIG.exemplaren.length, `alle ${VOLLEDIG.exemplaren.length} bladen, herkend of niet`, String(bladen.length));
-  const opId = (id) => bladen.find((k) => k.attributes["ocss::blad"].id === id);
+  const opId = (id) => bladen.find((k) => k.attributes["openaec::calcsheet::blad"].id === id);
   const kruip = opId("ex-kruip");
   meld(!!kruip && kruip.attributes["bsi::ifc::prop::Name"] === "Kruipfactor γ", "een blad zonder element staat er met zijn naam");
-  const u = kruip.attributes["ocss::blad::uitkomst"];
+  const u = kruip.attributes["openaec::calcsheet::blad::uitkomst"];
   const kdef = u.variabelen.find((v) => v.naam === "k_def");
   meld(kdef?.waarde === 2.1 * 0.6 && kdef.formule === "φ_0*0.6", "elke variabele met waarde en formule, gerekend met de eigen invoer", JSON.stringify(kdef));
   const ac = u.variabelen.find((v) => v.naam === "A_c");
@@ -410,12 +448,12 @@ console.log("Elk blad staat erin:");
   meld(u.status === "geen_oordeel" && u.norm === "EN 1992" && u.titel === "Kruipfactor", "de norm en de titel; zonder UC geen oordeel", `${u.status} ${u.norm} ${u.titel}`);
   meld(u.invoervelden.find((v) => v.naam === "φ_0")?.getal === 2.1, "de invoervelden als gegevens");
 
-  const balk = opId("ex-balk").attributes["ocss::blad::uitkomst"];
+  const balk = opId("ex-balk").attributes["openaec::calcsheet::blad::uitkomst"];
   meld(balk.status === "voldoet" && balk.uc < 1 && balk.unityChecks.some((c) => c.naam === "UC_buiging" && c.voldoet === true), "unity checks en oordeel", JSON.stringify(balk.unityChecks));
-  const bout = opId("ex-gekoppeld").attributes["ocss::blad::uitkomst"];
+  const bout = opId("ex-gekoppeld").attributes["openaec::calcsheet::blad::uitkomst"];
   meld(bout.status === "voldoet_niet" && bout.uc === 1.2, "voldoet niet is ook een oordeel", `${bout.status} ${bout.uc}`);
-  const kapot = opId("ex-kapot").attributes["ocss::blad::uitkomst"];
-  meld(kapot.status === "niet_doorgerekend" && !!kapot.fout && opId("ex-kapot").attributes["ocss::blad::rekentekst"] === BLAD_FOUT, "een blad dat omvalt blijft erin, met de fout en zijn tekst", kapot.status);
+  const kapot = opId("ex-kapot").attributes["openaec::calcsheet::blad::uitkomst"];
+  meld(kapot.status === "niet_doorgerekend" && !!kapot.fout && opId("ex-kapot").attributes["openaec::calcsheet::blad::rekentekst"] === BLAD_FOUT, "een blad dat omvalt blijft erin, met de fout en zijn tekst", kapot.status);
   // Tekeningen en 3D-beelden zijn ook als zodanig te vinden.
   const metTekening = projectIfcx({
     versie: 2, naam: "Figuren", gegevens: {}, exemplaren: [{
@@ -424,36 +462,36 @@ console.log("Elk blad staat erin:");
     }],
   });
   specOk(metTekening, "een blad met tekeningen is geldig IFCX");
-  const figuren = metTekening.data.filter((k) => k.attributes?.["ocss::figuur"]).map((k) => k.attributes["ocss::figuur"]);
+  const figuren = metTekening.data.filter((k) => k.attributes?.["openaec::calcsheet::figuur"]).map((k) => k.attributes["openaec::calcsheet::figuur"]);
   meld(figuren.map((f) => f.soort).join(",") === "svg,svg,3d", "tekeningen en 3D-blokken staan als figuur onder het blad", figuren.map((f) => f.soort).join(","));
   meld(/^<svg[^>]*>.*<rect.*<\/svg>$/s.test(figuren[0]?.svg ?? "") && figuren[0]?.kop === "Tekening", "een tekening uit tekstregels is één figuur, met zijn kop", figuren[0]?.svg);
   meld(Array.isArray(figuren[2]?.scene?.elementen) && figuren[2].scene.elementen.length > 0, "een 3D-blok met zijn scène");
   const pdf = opId("ex-pdf");
-  meld(pdf.attributes["ocss::blad"].soort === "pdf" && pdf.attributes["ocss::blad::pdf"].grootte === PDF_BYTES.length && pdf.attributes["ocss::blad::pdf"].mediaType === "application/pdf", "een PDF-blad met zijn inhoud, soort en grootte");
-  meld(!("ocss::blad::rekentekst" in pdf.attributes), "een PDF-blad heeft geen rekentekst");
+  meld(pdf.attributes["openaec::calcsheet::blad"].soort === "pdf" && pdf.attributes["openaec::source::embeddedFile"].byteLength === PDF_BYTES.length && pdf.attributes["openaec::source::embeddedFile"].mediaType === "application/pdf", "een PDF-blad met zijn inhoud, soort en grootte");
+  meld(!("openaec::calcsheet::blad::rekentekst" in pdf.attributes), "een PDF-blad heeft geen rekentekst");
 
   const wortel = doc1.data[0];
   const bladenKnoop = doc1.data.find((k) => k.path === wortel.children.Rekenbladen);
-  meld(isDeepStrictEqual(Object.values(bladenKnoop.children), bladen.sort((a, b) => a.attributes["ocss::blad"].volgorde - b.attributes["ocss::blad"].volgorde).map((k) => k.path)), "de bladen hangen in hun volgorde onder Rekenbladen");
-  meld(!!wortel.children.Constructierapport && !!doc1.data.find((k) => k.path === wortel.children.Constructierapport)?.attributes["ocss::rapport"], "het rapport hangt onder het project");
+  meld(isDeepStrictEqual(Object.values(bladenKnoop.children), bladen.sort((a, b) => a.attributes["openaec::calcsheet::blad"].volgorde - b.attributes["openaec::calcsheet::blad"].volgorde).map((k) => k.path)), "de bladen hangen in hun volgorde onder Rekenbladen");
+  meld(!!wortel.children.Constructierapport && !!doc1.data.find((k) => k.path === wortel.children.Constructierapport)?.attributes["openaec::calcsheet::rapport"], "het rapport hangt onder het project");
 }
 
 console.log("Herkende en gekoppelde elementen:");
 {
-  const elementen = doc1.data.filter((k) => k.attributes?.["ocss::element"]);
-  const balk = elementen.find((k) => k.attributes["ocss::element"].bron === "herkend");
-  const bladBalk = doc1.data.find((k) => k.attributes?.["ocss::blad"]?.id === "ex-balk");
+  const elementen = doc1.data.filter((k) => k.attributes?.["openaec::calcsheet::element"]);
+  const balk = elementen.find((k) => k.attributes["openaec::calcsheet::element"].bron === "herkend");
+  const bladBalk = doc1.data.find((k) => k.attributes?.["openaec::calcsheet::blad"]?.id === "ex-balk");
   meld(balk?.attributes["bsi::ifc::class"].code === "IfcBeam" && balk.attributes["bsi::ifc::prop::Name"] === "BL-01 begane grond", "een herkende balk is een IfcBeam met de naam van het blad");
-  meld(balk?.attributes["ocss::element"].toetsingen[0].ref === bladBalk.path && balk.attributes["ocss::element"].toetsingen[0].status === "voldoet", "en verwijst naar zijn toetsing");
+  meld(balk?.attributes["openaec::calcsheet::element"].toetsingen[0].ref === bladBalk.path && balk.attributes["openaec::calcsheet::element"].toetsingen[0].status === "voldoet", "en verwijst naar zijn toetsing");
   meld(balk?.attributes["bsi::ifc::prop::Height"] === 0.28, "met zijn maten in meter", String(balk?.attributes["bsi::ifc::prop::Height"]));
   const bekend = elementen.find((k) => k.path === uuidUitIfcGuid(GUID_BEKEND));
-  meld(bekend?.attributes["ocss::element"].bronId === GUID_BEKEND && bekend.attributes["bsi::ifc::prop::Name"] === "Kolom K1", "een GlobalId wordt het pad van het element in het bronmodel");
+  meld(bekend?.attributes["openaec::calcsheet::element"].bronId === GUID_BEKEND && bekend.attributes["bsi::ifc::prop::Name"] === "Kolom K1", "een GlobalId wordt het pad van het element in het bronmodel");
   meld(bekend?.attributes["bsi::ifc::class"].code === "IfcBuildingElementProxy", "zonder herkend soort is het een proxy");
   meld(!!elementen.find((k) => k.path === "eigen-pad_7"), "een pad blijft een pad");
   const laag = doc1.data.find((k) => k.attributes?.["bsi::ifc::class"]?.code === "IfcBuildingStorey");
   meld(elementen.every((k) => Object.values(laag.children).includes(k.path)), "alle elementen hangen onder de bouwlaag");
-  const kruip = doc1.data.find((k) => k.attributes?.["ocss::blad"]?.id === "ex-kruip");
-  meld(!elementen.some((k) => k.attributes["ocss::element"].toetsingen.some((t) => t.ref === kruip.path)), "een kruipfactor krijgt geen verzonnen element");
+  const kruip = doc1.data.find((k) => k.attributes?.["openaec::calcsheet::blad"]?.id === "ex-kruip");
+  meld(!elementen.some((k) => k.attributes["openaec::calcsheet::element"].toetsingen.some((t) => t.ref === kruip.path)), "een kruipfactor krijgt geen verzonnen element");
   // Twee bladen aan hetzelfde element: één knoop, twee toetsingen.
   const twee = projectIfcx({
     versie: 2, naam: "Twee", gegevens: {}, exemplaren: [
@@ -462,7 +500,7 @@ console.log("Herkende en gekoppelde elementen:");
     ],
   });
   const el = twee.data.filter((k) => k.path === "el");
-  meld(el.length === 1 && el[0].attributes["ocss::element"].toetsingen.length === 2, "een element aan twee bladen: één knoop, twee toetsingen");
+  meld(el.length === 1 && el[0].attributes["openaec::calcsheet::element"].toetsingen.length === 2, "een element aan twee bladen: één knoop, twee toetsingen");
 }
 
 // ── 4. Oude bestanden ────────────────────────────────────────────────────────
@@ -558,7 +596,7 @@ console.log("Het schema van het rapport:");
       }
     }
   };
-  loop(VOLLEDIG.rapport, OCSS_SCHEMAS["ocss::rapport"].value, "rapport");
+  loop(VOLLEDIG.rapport, OCSS_SCHEMAS["openaec::calcsheet::rapport"].value, "rapport");
   meld(ontbreekt.length === 0, "elk veld van het rapport staat in het schema", ontbreekt.slice(0, 5).join(", "));
 }
 
@@ -573,7 +611,7 @@ const MET_GEOMETRIE = (() => {
       { path: "geo-wortel", children: { Balk_1: "geo-balk-1", Balk_2: "geo-balk-2" }, attributes: { "bsi::ifc::class": { code: "IfcElementAssembly" }, "bsi::ifc::prop::Name": "Balklaag" } },
       { path: "geo-profiel", children: { Lichaam: "geo-lichaam" }, attributes: { "bsi::ifc::material": { code: "C24", uri: "https://voorbeeld.example/C24" } } },
       { path: "geo-lichaam", attributes: { "usd::usdgeom::mesh": blok } },
-      { path: "geo-balk-1", inherits: { profiel: "geo-profiel" }, attributes: { "bsi::ifc::class": { code: "IfcBeam", uri: "u" }, "bsi::ifc::prop::Name": "Balk 1", "bsi::ifc::prop::Length": 1, "ocss::calc::uc": 0.5 } },
+      { path: "geo-balk-1", inherits: { profiel: "geo-profiel" }, attributes: { "bsi::ifc::class": { code: "IfcBeam", uri: "u" }, "bsi::ifc::prop::Name": "Balk 1", "bsi::ifc::prop::Length": 1, "openaec::calcsheet::calc::uc": 0.5 } },
       { path: "geo-balk-2", inherits: { profiel: "geo-profiel" }, attributes: { "bsi::ifc::class": { code: "IfcBeam", uri: "u" }, "bsi::ifc::prop::Name": "Balk 2", "usd::xformop": { transform: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 2, 0, 1]] } } },
     ],
   }];
@@ -587,9 +625,9 @@ const MET_GEOMETRIE = (() => {
   const kinderen = Object.values(laag.children ?? {});
   meld(kinderen.includes("geo-wortel") && !kinderen.includes("geo-balk-1") && !kinderen.includes("geo-profiel"), "de wortels van de geometrie komen onder de bouwlaag", kinderen.join(","));
   meld(doc.imports.some((i) => i.uri.includes("usd@")), "de import van usd komt erbij");
-  meld(!!doc.schemas["ocss::calc::uc"], "een eigen attribuut krijgt een beschrijving");
+  meld(!!doc.schemas["openaec::calcsheet::calc::uc"], "een eigen attribuut krijgt een beschrijving");
   const balk = doc.data.find((k) => k.path === "geo-balk-1");
-  meld(balk.attributes["ocss::element"].toetsingen[0].blad === "Balklaag", "elk element in de geometrie verwijst naar zijn toetsing");
+  meld(balk.attributes["openaec::calcsheet::element"].toetsingen[0].blad === "Balklaag", "elk element in de geometrie verwijst naar zijn toetsing");
   meld(typeof doc.data.find((k) => k.path === "geo-wortel").attributes["bsi::ifc::class"].uri === "string", "de uri bij een klasse wordt aangevuld");
   const zonder = JSON.parse(bouwProjectBestand(MET_GEOMETRIE.p, null));
   meld(!zonder.imports.some((i) => i.uri.includes("usd@")), "zonder geometrie geen import van usd");
@@ -604,11 +642,11 @@ const MET_GEOMETRIE = (() => {
   const doc = JSON.parse(JSON.stringify(projectIfcx(p, [blad])));
   specOk(doc, "geldig IFCX met de echte balklaag");
   const balken = doc.data.filter((k) => k.attributes?.["bsi::ifc::class"]?.code === "IfcBeam");
-  meld(balken.length > 0 && balken.every((k) => k.attributes["ocss::element"]?.toetsingen?.[0]?.blad === "BL-01"), "de balken staan in het project en verwijzen naar hun blad", String(balken.length));
+  meld(balken.length > 0 && balken.every((k) => k.attributes["openaec::calcsheet::element"]?.toetsingen?.[0]?.blad === "BL-01"), "de balken staan in het project en verwijzen naar hun blad", String(balken.length));
   const terug = leesProjectIfcx(doc);
   meld(terug.exemplaren.length === 1 && terug.exemplaren[0].source === p.exemplaren[0].source, "de geometrie is afgeleid: teruglezen geeft alleen het blad");
   // Een bestand met de naamruimte van de vorige app-naam blijft leesbaar.
-  const oud = JSON.parse(JSON.stringify(doc).replaceAll("ocss::", "oscs" + "::"));
+  const oud = JSON.parse(JSON.stringify(doc).replaceAll("openaec::calcsheet::", "oscs" + "::"));
   meld(isProjectIfcx(oud) && isDeepStrictEqual(leesProjectIfcx(oud), terug), "een bestand met de vorige naamruimte leest hetzelfde");
 }
 
@@ -707,8 +745,8 @@ const ents = leesStep(stepTekst);
   // STEP en IFCX vertellen hetzelfde.
   const doc = projectIfcx(payloadUit(eerste));
   let missend = [];
-  for (const k of doc.data.filter((x) => x.attributes?.["ocss::blad"])) {
-    for (const v of k.attributes["ocss::blad::uitkomst"].variabelen) {
+  for (const k of doc.data.filter((x) => x.attributes?.["openaec::calcsheet::blad"])) {
+    for (const v of k.attributes["openaec::calcsheet::blad::uitkomst"].variabelen) {
       if (v.waarde === undefined) continue;
       const rijen = van("IFCPROPERTYSINGLEVALUE").filter((e) => ontsleutel(e.rest).startsWith(`'${v.naam}',`));
       const getal = String(v.waarde).replace(/e/, "E");
@@ -716,7 +754,7 @@ const ents = leesStep(stepTekst);
     }
   }
   meld(missend.length === 0, "elke uitkomst uit het IFCX staat in de STEP, met hetzelfde getal", missend.slice(0, 5).join(","));
-  for (const k of doc.data.filter((x) => x.attributes?.["ocss::element"])) {
+  for (const k of doc.data.filter((x) => x.attributes?.["openaec::calcsheet::element"])) {
     if (!stepTekst.includes(`'${ifcGuid(k.path)}'`)) missend.push(k.path);
   }
   meld(missend.length === 0, "elk element uit het IFCX staat in de STEP, met de GlobalId van zijn pad", missend.slice(0, 3).join(","));
@@ -767,12 +805,12 @@ console.log("Antwoorden van FEM Studio:");
   };
   const doc = JSON.parse(stil(() => opslaan(project)));
   specOk(doc, "een blad met antwoorden is geldig IFCX");
-  const attr = doc.data.find((k) => k.attributes?.["ocss::blad"]?.id === "ex-toets")?.attributes["ocss::blad::toetsing"];
+  const attr = doc.data.find((k) => k.attributes?.["openaec::calcsheet::blad"]?.id === "ex-toets")?.attributes["openaec::calcsheet::blad::toetsing"];
   meld(Array.isArray(attr) && attr.length === 1 && attr[0].hash === hash && attr[0].versie === "2026.44.2" && typeof attr[0].uitkomst === "string", "per hash: tool, datum, herkomst, en verzoek en antwoord als JSON-tekst");
   const terug = leesProjectBestand(JSON.stringify(doc), "x").exemplaren[0];
   meld(isDeepStrictEqual(terug.toetsingen, { [hash]: vast }), "ze komen terug zoals ze waren", verschillen(terug.toetsingen, { [hash]: vast }).slice(0, 3).join(" | "));
   const zonder = JSON.parse(stil(() => opslaan({ ...project, exemplaren: [{ ...project.exemplaren[0], toetsingen: undefined }] })));
-  meld(!zonder.data.some((k) => k.attributes?.["ocss::blad::toetsing"]), "een blad zonder antwoorden krijgt geen leeg attribuut");
+  meld(!zonder.data.some((k) => k.attributes?.["openaec::calcsheet::blad::toetsing"]), "een blad zonder antwoorden krijgt geen leeg attribuut");
 }
 
 // ── 9. De identiteit van het project ─────────────────────────────────────────
@@ -781,7 +819,7 @@ console.log("De identiteit van het project:");
   /** De paden van een document, gesorteerd; en de GlobalId's van zijn STEP. */
   const paden = (doc) => doc.data.map((k) => k.path).sort();
   const guids = (step) => [...step.matchAll(/^#\d+=IFC\w+\('([0-9A-Za-z_$]{22})'/gm)].map((m) => m[1]).sort();
-  const bladPad = (doc, id) => doc.data.find((k) => k.attributes?.["ocss::blad"]?.id === id)?.path;
+  const bladPad = (doc, id) => doc.data.find((k) => k.attributes?.["openaec::calcsheet::blad"]?.id === id)?.path;
   const ID = "6f1c2a4e-8b3d-4c5a-9e7f-0a1b2c3d4e5f";
   const metId = { ...VOLLEDIG, id: ID };
   const anders = { ...metId, naam: "Ander project", gegevens: { ...metId.gegevens, project_nummer: "P-99" } };
@@ -820,7 +858,7 @@ console.log("De identiteit van het project:");
   const gfx = leesProjectBestand(fixture, "voorbeeld");
   const fxVoorheen = JSON.parse(stil(() => opslaan(payloadUit(gfx))));
   const fxOpnieuw = JSON.parse(stil(() => opslaan({ ...payloadUit(gfx), id: gfx.projectId, naam: "Hernoemd" })));
-  const fxBladen = (doc) => doc.data.filter((k) => k.attributes?.["ocss::blad"]).map((k) => k.path).sort();
+  const fxBladen = (doc) => doc.data.filter((k) => k.attributes?.["openaec::calcsheet::blad"]).map((k) => k.path).sort();
   meld(gfx.projectId === afgeleideProjectId(fx.naam, fx.gegevens?.project_nummer) && gfx.projectId === fxVoorheen.data[0].path, "het voorbeeldproject krijgt de wortel die zijn export voorheen had", gfx.projectId);
   meld(fxBladen(fxOpnieuw).length === 2 && isDeepStrictEqual(paden(fxOpnieuw), paden(fxVoorheen)), "en houdt al zijn paden, ook hernoemd");
   // Versie 1 en een los blad hebben geen wortel: de id volgt uit nummer en naam, elke keer dezelfde.
@@ -847,7 +885,7 @@ console.log("De identiteit van het project:");
   // Vreemde gegevens die aan een pad van de app hangen, blijven na hernoemen op hun plek.
   const metVreemd = JSON.parse(JSON.stringify(a));
   const kruipPad = bladPad(metVreemd, "ex-kruip");
-  const element = metVreemd.data.find((k) => k.attributes?.["ocss::element"]?.bron === "herkend");
+  const element = metVreemd.data.find((k) => k.attributes?.["openaec::calcsheet::element"]?.bron === "herkend");
   metVreemd.data.push({ path: kruipPad, attributes: { "ander::opmerking": "nagekeken" } });
   metVreemd.data.push({ path: element.path, attributes: { "ander::categorie": "Ligger" } });
   metVreemd.data.push({ path: metVreemd.data[0].path, children: { Bijlage: "ander-bijlage" } }, { path: "ander-bijlage", attributes: { "ander::bijlage": "tekening" } });
@@ -858,8 +896,8 @@ console.log("De identiteit van het project:");
   meld(gv.vreemd?.knopen.length === 4, "de vreemde gegevens gaan apart mee", String(gv.vreemd?.knopen.length));
   const hernoemd = JSON.parse(stil(() => opslaan({ ...payloadUit(gv), id: gv.projectId, vreemd: gv.vreemd, naam: "Weer anders", gegevens: { ...gv.gegevens, project_nummer: "P-3" } })));
   const kn = platteKnopen(hernoemd.data);
-  meld(kn.get(kruipPad)?.attributes["ander::opmerking"] === "nagekeken" && !!kn.get(kruipPad)?.attributes["ocss::blad"], "na hernoemen: het vreemde attribuut zit nog op hetzelfde blad");
-  meld(kn.get(element.path)?.attributes["ander::categorie"] === "Ligger" && !!kn.get(element.path)?.attributes["ocss::element"], "en op hetzelfde element");
+  meld(kn.get(kruipPad)?.attributes["ander::opmerking"] === "nagekeken" && !!kn.get(kruipPad)?.attributes["openaec::calcsheet::blad"], "na hernoemen: het vreemde attribuut zit nog op hetzelfde blad");
+  meld(kn.get(element.path)?.attributes["ander::categorie"] === "Ligger" && !!kn.get(element.path)?.attributes["openaec::calcsheet::element"], "en op hetzelfde element");
   meld(kn.get(hernoemd.data[0].path)?.children?.Bijlage === "ander-bijlage" && kn.has("ander-bijlage") && hernoemd.data[0].path === ID, "en het vreemde kind onder het project");
   meld(isDeepStrictEqual(paden(hernoemd).filter((p) => !p.startsWith("ander")), paden(a)), "zonder dat er paden bij komen of weggaan");
 }
@@ -887,6 +925,15 @@ console.log("De identiteit in de app:");
   store.getState().laadProject({ projectNaam: "Uit oude opslag", gegevens: { project_nummer: "9" }, exemplaren: [] });
   meld(id() === afgeleideProjectId("Uit oude opslag", "9"), "een stand zonder id: de id uit nummer en naam");
   store.getState().nieuwProject();
+}
+
+// De schemaversie in de kop van het bestand (Bestand, Openen en Over).
+{
+  const uri = (v) => `https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v${v}/openaec.ifcx`;
+  meld(schemaVersieVan(tekst1) === SCHEMA_VERSIE, "een opgeslagen project noemt de schemaversie van de app");
+  meld(schemaVersieVan(`{"header":{"openaecSchema":"2026.51.0"},"imports":[{"uri":"${uri("2026.52.0")}"}],"data":[]}`) === "2026.52.0", "de import gaat voor de header");
+  meld(schemaVersieVan('{"header":{"openaecSchema":"2026.51.0"},"imports":[],"data":[]}') === "2026.51.0", "een ouder bestand: de versie uit de header");
+  meld(schemaVersieVan(`{"header":{},"imports":[],"data":[{"tekst":"${uri("2026.52.0")}"}]}`) === null, "een adres in de gegevens telt niet");
 }
 
 console.log(`\n${aantal - fouten} van de ${aantal} controles in orde.`);

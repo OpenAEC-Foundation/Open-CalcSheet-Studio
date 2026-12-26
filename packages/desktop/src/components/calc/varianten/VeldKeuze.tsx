@@ -67,10 +67,10 @@ export default function VeldKeuze({ velden, waarden, gekozen, eerste, onKlaar, o
         ))}
       </div>
       <div className="var-knoppen">
-        <button className="var-knop hoofd" disabled={keuze.size === 0} onClick={klaar}>
+        <button className="oa-button oa-button--primary var-knop hoofd" disabled={keuze.size === 0} onClick={klaar}>
           {t(eerste ? "varianten.verder" : "varianten.opslaan")}
         </button>
-        {onAnnuleer && <button className="var-knop" onClick={onAnnuleer}>{t("varianten.annuleren")}</button>}
+        {onAnnuleer && <button className="oa-button var-knop" onClick={onAnnuleer}>{t("varianten.annuleren")}</button>}
       </div>
     </div>
   );

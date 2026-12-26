@@ -45,7 +45,7 @@ const meld = (ok, wat, detail = "") => {
   console.log(`  ${ok ? "OK  " : "FOUT"} ${wat}${ok || !detail ? "" : "  -> " + detail}`);
 };
 
-const app = maakApp();
+const app = maakApp({ appVersie: "2026.52.0" });
 const vlaggen = { alleenLezen: false, gepauzeerd: false };
 const context = () => maakContext(app.omgeving, vlaggen)();
 const deps = { tools: MCP_TOOLS, context };
@@ -291,7 +291,7 @@ console.log("Export en app:");
   const ifcx = await api("GET", "/api/v1/export/ifc?format=ifcx");
   let doc = null;
   try { doc = JSON.parse(ifcx.data.content); } catch { /* geen JSON */ }
-  meld(ifcx.status === 200 && doc?.header?.ifcxVersion === "ifcx_alpha" && JSON.stringify(Object.keys(doc)) === '["header","imports","schemas","data"]' && doc.data.some((k) => k.attributes?.["ocss::blad"]), "GET /export/ifc?format=ifcx: het project als zuiver IFCX, met zijn bladen");
+  meld(ifcx.status === 200 && doc?.header?.ifcxVersion === "ifcx_alpha" && JSON.stringify(Object.keys(doc)) === '["header","imports","schemas","data"]' && doc.data.some((k) => k.attributes?.["openaec::calcsheet::blad"]), "GET /export/ifc?format=ifcx: het project als zuiver IFCX, met zijn bladen");
   const step = await api("GET", `/api/v1/export/ifc?format=ifc&id=${liggerId}`);
   meld(step.status === 200 && /ISO-10303-21/.test(step.data.content) && /IFCRELAGGREGATES/.test(step.data.content) && /IFCDOCUMENTINFORMATION/.test(step.data.content), "GET /export/ifc?format=ifc&id=…: STEP van één blad, met boom en document");
   meld((await api("GET", "/api/v1/export/ifc?format=ifc&id=ex-999")).status === 404, "IFC van een onbekend blad: 404");
@@ -327,7 +327,12 @@ console.log("Export en app:");
   const inst = await api("POST", "/api/v1/library/kolom/install");
   meld(inst.status === 200 && inst.data.installed === "kolom", "POST /library/{id}/install");
   meld((await api("POST", "/api/v1/library/bestaat-niet/install")).status === 404, "installeren: onbekende module 404");
+  // Een module voor een nieuwere app: geweigerd, met de reden en beide versies.
+  const teOud = await api("POST", "/api/v1/library/toekomst/install");
+  meld(teOud.status === 409 && JSON.stringify(teOud.data).includes('"reason":"APP_TOO_OLD"') && JSON.stringify(teOud.data).includes('"requiredAppVersion":"2099.1.0"') && JSON.stringify(teOud.data).includes('"appVersion":"2026.52.0"'), "installeren: een module voor een nieuwere app 409", kort(teOud));
+  meld(lib.data.modules.find((m) => m.id === "toekomst")?.compatible === false && lib.data.modules.find((m) => m.id === "kolom")?.compatible === true, "GET /library: compatible per module");
   const lib2 = await api("GET", "/api/v1/library");
+  meld(lib2.data.modules.find((m) => m.id === "toekomst")?.installed === false, "de geweigerde module is niet geïnstalleerd");
   meld(lib2.data.modules.find((m) => m.id === "kolom")?.installed === true, "GET /library: geïnstalleerd");
   const kolom = await api("POST", "/api/v1/sheets", { templateId: "kolom" });
   meld(kolom.status === 201, "een geïnstalleerde module als blad toevoegen", kort(kolom));

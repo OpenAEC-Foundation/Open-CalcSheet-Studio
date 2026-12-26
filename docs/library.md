@@ -79,3 +79,25 @@ ingevulde `p` gaat voor `d` × `rho`. Een waarde uit kg krijgt de omrekening in 
 Geen bron is geen regel. Uit een norm alleen losse waarden die ook in een vrij leesbare bron staan, nooit
 een tabel vrijwel integraal; geen bronnen met een CC-BY-SA-licentie. Lees een tabel uit een pdf op het
 beeld van de pagina: de tekstlaag laat rijen van plaats wisselen.
+
+## Componenten: een module van meer bladen
+
+Een component is een module die een boom van bladen toevoegt, al aan elkaar gekoppeld: een
+dakkapel met de balklaag, de slaper en de gording eronder, en daaronder de toets per balk.
+De lagen staan in `store/bladBoom.ts`; het project onthoudt per blad het kenmerk van het blad
+erboven (`ouder`).
+
+Een modulebestand (`.ocsmodule`, JSON) lees je in met *Module toevoegen, Module van schijf…*.
+Het heeft een `id`, `naam` en `omschrijving` in `nl` en `en`, en óf `bron` (één blad) óf
+`component`:
+
+| veld | wat |
+|---|---|
+| `component.delen[].sleutel` | naam van het deel, uniek binnen de component |
+| `component.delen[].ouder` | de sleutel van het deel erboven; ontbreekt alleen bij het eerste deel |
+| `component.delen[].naam` | de naam van het blad, in `nl` en `en` |
+| `component.delen[].blad` | de rekentekst |
+| `component.delen[].waarden` | de invoer; `@sleutel.naam` neemt een waarde uit een ander deel over |
+
+De lasten gaan van boven naar beneden: een blad eronder leest van het blad erboven, nooit
+andersom, want dat geeft een kring. De hoogste UC van een groep rekent de app zelf uit.

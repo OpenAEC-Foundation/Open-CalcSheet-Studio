@@ -477,7 +477,56 @@
       "soortBlad": "Skaičiavimo lapo rezultatas",
       "soortCel": "Skaičiuoklės langelis",
       "geenBron": "Šiame projekte dar nėra kito skaičiavimo lapo ir skaičiuoklės lapo."
+    },
+    "sub": {
+      "kosten": "Sąnaudų receptas",
+      "kostenNog": "dar neapskaičiuota",
+      "prijzen": "Kainos ir prielaidos",
+      "geoRcd": "Laikomoji galia R_c;d",
+      "geoPunt": "Polio galo lygis",
+      "geoVeer": "Spyruoklės standumas",
+      "geoNiet": "Dar nepaimta. Atidarykite polio skaičiavimą Open Geotechniek Studio ir paimkite iš naujo.",
+      "klaar": "Uždaryti",
+      "kostenUitleg": "Betonas, armatūra ir poliai",
+      "geoInBlad": "Laikomąją galią tikrina žemiau esantis pamatų polio lapas su šios plokštės polio reakcija.",
+      "optimaliseren": "Optimizuoti",
+      "optimaliserenUitleg": "Rasti pigiausią tinkamą derinį",
+      "geoOpnieuw": "Paimti iš naujo",
+      "geoBezig": "Skaičiuojama…",
+      "voldoet": "Tenkina.",
+      "voldoetNiet": "Netenkina.",
+      "geoOordeel": "Polio reakcija {{reactie}}, UC {{uc}}.",
+      "geoMaat": "Polio matmuo",
+      "geoKernNiet": "Polių branduolys neranda polio arba plokštė dar neapskaičiuota."
+    },
+    "tab": {
+      "titel": "Grindų įvestis",
+      "vloer": "Grindys",
+      "belasting": "Apkrovos",
+      "fundering": "Pamatų ataskaita",
+      "overig": "Kita",
+      "maten": "Visi matmenys skaičiais"
+    },
+    "advies": {
+      "los": "Pamatų ataskaita dar nesusieta",
+      "losKernUitleg": "Grindys kol kas skaičiuojamos su pavyzdiniais grunto sluoksniais.",
+      "losZelfUitleg": "Grindys skaičiuojamos su jūsų įvesta laikomąja galia.",
+      "losBladUitleg": "Laikomąją galią tikrina poliaus lapas po grindimis.",
+      "gekoppeld": "Pamatų ataskaita susieta",
+      "gekoppeldUitleg": "Polis ir jo laikomoji galia gaunami iš Open Geotechniek Studio.",
+      "nietGevonden": "Pamatų ataskaita nerasta",
+      "nietGevondenUitleg": "Atidarykite projektą su pamatų ataskaita programoje Open Geotechniek Studio ir gaukite iš naujo.",
+      "koppel": "Susieti pamatų ataskaitą",
+      "ontkoppel": "Atsieti",
+      "zonder": "Skaičiuoti be ataskaitos",
+      "keuzePaal": "Pačiam pasirinkti polį iš ataskaitos"
     }
+  },
+  "bladBeeld": {
+    "klik": "Spustelėkite mėlyną reikšmę, kad ją pakeistumėte.",
+    "ookIn": "Keičia matmenį lape „{{blad}}“; kitos dalys prisitaiko",
+    "drieD": "3D",
+    "tekening": "Brėžinys"
   },
   "vloerOpPalen": {
     "plattegrond": "Planas",
@@ -485,9 +534,17 @@
     "strook": "juosta",
     "kop": "kapitelis",
     "paal": "polis",
-    "klik": "Spustelėkite mėlyną matmenį, kad jį pakeistumėte.",
+    "klik": "Spustelėkite matmenį arba armatūrą, kad pakeistumėte.",
     "oudeMaten": "Brėžinyje rodomi paskutiniai tinkami matmenys: polių žingsnis ir plokštės storis turi būti didesni už nulį.",
-    "geenModel": "Įveskite didesnius už nulį polių žingsnį ir plokštės storį, kad pamatytumėte brėžinį."
+    "geenModel": "Įveskite didesnius už nulį polių žingsnį ir plokštės storį, kad pamatytumėte brėžinį.",
+    "laag": {
+      "boven": "Viršutinis tinklas",
+      "bijleg": "Papildomi strypai",
+      "onder": "Apatinis tinklas",
+      "strook": "Juostos strypai"
+    },
+    "diameter": "Skersmuo, mm",
+    "afstand": "Žingsnis, mm"
   },
   "afdruk": {
     "titel": "Spaudinio peržiūra",
@@ -601,6 +658,7 @@
     "inRapport": "Ataskaitoje",
     "plekVanBlad": "šis lapas: {{nummers}}",
     "huisstijl": "Firminis stilius",
+    "huisstijlToevoegen": "Pridėti įmonės stilių…",
     "huisstijlUitleg": "Kuris firminis stilius formuoja antraštę, poraštę ir titulinį lapą: biuro profilis iš nustatymų arba programoje įdiegtas OpenAEC standartas. Pasirinkimas išsaugomas projekto faile (IFCX).",
     "huisstijlBron": {
       "bureau": "Biuras",
@@ -792,5 +850,11 @@
       "ongelijkePalen": "Poliai nevienodo dydžio; lapas skaičiuoja su didžiausiu.",
       "kolomMidden": "Kolona nėra polių centre; lapas ją ten pastato."
     }
+  },
+  "groep": {
+    "vervalt": "netaikoma",
+    "onderdelen": "Dalys",
+    "pad": "Vieta projekte",
+    "rekent": "skaičiuojama…"
   }
 }

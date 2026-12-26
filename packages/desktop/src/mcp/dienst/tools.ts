@@ -17,7 +17,7 @@
 import { MCP_TOOLS, REQUIREMENTS_TOOLS } from "../tools.ts";
 import { McpFout, type McpContext, type McpOmgeving, type McpToolDef } from "../contracts.ts";
 import { rekentaalIncludes } from "../../templates/rekentaal-includes.ts";
-import { LEZEN, NIEUW, alsTekst, fout, melding, objectSchema, ok, tekstOfGetal } from "../tools/hulp.ts";
+import { LEZEN, NIEUW, alsTekst, fout, melding, objectSchema, ok, tekstOfGetal, waardenVoorTekst } from "../tools/hulp.ts";
 import type { GeheugenProject } from "./geheugen.ts";
 import { activeer, bladUitkomsten, rekenTekst, vraagFem, type FemVerbinding, type FemVerslag } from "./rekenen.ts";
 
@@ -232,11 +232,9 @@ function eigenTools(deps: DienstDeps): McpToolDef[] {
       annotations: LEZEN,
       rest: [{ method: "POST", path: "/evaluate/sheet" }],
       handler: (args, ctx) => {
-        const waarden: Record<string, string> = {};
-        for (const [k, w] of Object.entries((args.values ?? {}) as Record<string, unknown>)) {
-          const t = alsTekst(w);
-          if (t !== null) waarden[k] = t;
-        }
+        const invoer = waardenVoorTekst(String(args.source), args.values);
+        if ("fout" in invoer) return invoer.fout;
+        const { waarden } = invoer;
         const p = deps.projectVan(ctx.omgeving);
         const gegevens = { ...p.stand().gegevens };
         for (const [k, w] of Object.entries((args.projectData ?? {}) as Record<string, unknown>)) {

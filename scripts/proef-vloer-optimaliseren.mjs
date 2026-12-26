@@ -147,7 +147,7 @@ async function tabel(titel, combinaties) {
 
 async function metAdvies() {
   const afstanden = ["3", "4.2"];
-  const invoer = (w) => ({ ...w, L_y: w.L_x, h: "300", rcd_bron: "2" });
+  const invoer = (w) => ({ ...w, L_y: w.L_x, h: "300", rcd_bron: "3" });
   const rijen = await tabel("De paalafstand, vloer 300 mm, met de paal uit het funderingsadvies", afstanden.map((L) => invoer({ L_x: L })));
   for (const { w } of rijen) {
     const g = (await beoordeel(w))?.getallen ?? {};

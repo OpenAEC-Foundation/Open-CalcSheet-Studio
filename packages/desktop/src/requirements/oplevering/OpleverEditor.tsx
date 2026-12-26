@@ -364,7 +364,7 @@ export default function OpleverEditor({ ex }: { ex: Exemplaar }) {
                                 ))}
                               </div>
                             )}
-                            {s.eigen && <p><button onClick={() => zet({ ...doc, stukken: doc.stukken.filter((x) => x.id !== s.id) })}>Stuk verwijderen</button></p>}
+                            {s.eigen && <p><button className="oa-button" onClick={() => zet({ ...doc, stukken: doc.stukken.filter((x) => x.id !== s.id) })}>Stuk verwijderen</button></p>}
                           </td>
                         </tr>
                       )}

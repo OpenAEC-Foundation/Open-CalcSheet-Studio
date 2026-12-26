@@ -1,17 +1,17 @@
 .energy-breakdown-chart {
   background: var(--theme-content-bg);
   border: 1px solid var(--theme-border);
-  border-radius: 8px;
+  border-radius: var(--oa-radius-large);
   padding: 20px;
   margin-top: 16px;
 }
 
 .energy-breakdown-chart h3 {
-  font-size: 16px;
+  font-size: var(--oa-size-dialog-heading);
   font-weight: 600;
   color: var(--theme-text);
   margin-bottom: 16px;
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: var(--oa-font-heading);
   letter-spacing: -0.02em;
 }
 
@@ -24,7 +24,7 @@
 }
 
 .breakdown-section h4 {
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   font-weight: 600;
   color: var(--theme-text-muted);
   text-transform: none;
@@ -40,7 +40,7 @@
 }
 
 .breakdown-bar-label {
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   color: var(--theme-text-secondary);
   width: 160px;
   flex-shrink: 0;
@@ -51,20 +51,20 @@
   flex: 1;
   height: 16px;
   background: var(--theme-surface);
-  border-radius: 3px;
+  border-radius: var(--oa-radius-small);
   overflow: hidden;
 }
 
 .breakdown-bar-fill {
   height: 100%;
-  border-radius: 3px;
+  border-radius: var(--oa-radius-small);
   transition: width 0.5s ease;
   min-width: 2px;
 }
 
 .breakdown-bar-value {
-  font-size: 11px;
-  font-family: 'JetBrains Mono', monospace;
+  font-size: var(--oa-size-label);
+  font-family: var(--oa-font-numbers);
   color: var(--theme-text);
   width: 80px;
   flex-shrink: 0;

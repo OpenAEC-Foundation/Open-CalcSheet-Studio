@@ -87,7 +87,7 @@ function Inhoud({ code: begin }: { code: string }) {
     <Modal open onClose={sluit} title={oud ? T(`Artikel ${oud.code}`, `Article ${oud.code}`) : T("Nieuw artikel", "New article")} width={940} height="80vh"
       footer={<div className="object-voet">
         <span>{dubbel ? T("Deze code staat al in het bestek.", "This code is already in the specification.") : !geldig && code ? T("Een code is bijvoorbeeld 22.31.10-a.", "A code is, for example, 22.31.10-a.") : ""}</span>
-        <button type="button" onClick={sluit}>{T("Annuleren", "Cancel")}</button>
+        <button className="oa-button" type="button" onClick={sluit}>{T("Annuleren", "Cancel")}</button>
         <button type="button" className="primair" disabled={!geldig || dubbel} onClick={bewaar}>{T("Opslaan", "Save")}</button>
       </div>}>
       <div className="object-venster">
@@ -123,7 +123,7 @@ function Inhoud({ code: begin }: { code: string }) {
           </label>
           <p className="object-aantal">
             {bezig ? T("Het model wordt gelezen…", "Reading the model…") : !elementen.length ? T("Het project heeft nog geen model.", "The project has no model yet.") : koppeling ? T(`${bij.length} elementen in het model`, `${bij.length} elements in the model`) : T("Niet gekoppeld", "Not linked")}
-            {bij.length > 0 && <button type="button" onClick={() => { const ids = bij.map((e) => e.id); sluit(); toonInKern(ids); }}>{T("Toon in 3D", "Show in 3D")}</button>}
+            {bij.length > 0 && <button className="oa-button" type="button" onClick={() => { const ids = bij.map((e) => e.id); sluit(); toonInKern(ids); }}>{T("Toon in 3D", "Show in 3D")}</button>}
           </p>
           <ul className="object-elementen">{bij.slice(0, 60).map((e) => <li key={e.id}>{e.naam}<small>{e.bouwlaag ?? ""}</small></li>)}</ul>
         </section>

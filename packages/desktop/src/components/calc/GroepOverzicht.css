@@ -1,0 +1,18 @@
+.go-paneel { padding: var(--oa-space-sm) 0 var(--oa-space-md); }
+.go-paneel table, .go-papier table { width: 100%; border-collapse: collapse; }
+.go-paneel tr { border-bottom: 1px solid var(--oa-border); }
+.go-paneel td { padding: 5px 2px; }
+.go-paneel button { padding: 0; border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.go-paneel button:hover { text-decoration: underline; }
+.go-uc { width: 64px; text-align: right; font-variant-numeric: tabular-nums; }
+.go-oordeel { width: 110px; text-align: right; }
+.go-maatgevend { font-weight: 600; }
+.go-vervalt, .go-oordeel.vervalt { color: var(--oa-text-secondary); }
+.go-oordeel.goed { color: var(--oa-success); }
+.go-oordeel.fout { color: var(--oa-error); }
+.go-oordeel.open { color: var(--oa-text-secondary); }
+.go-pad { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding-bottom: var(--oa-space-sm); }
+.go-pad button { text-decoration: underline; }
+.go-pad button::after { content: "/"; display: inline-block; padding-left: 4px; text-decoration: none; color: var(--oa-text-secondary); }
+.go-papier { margin: 0 0 4mm; break-inside: avoid; font-size: 9pt; }
+.go-papier td { padding: 0.6mm 1mm; border-bottom: 0.2mm solid var(--oa-border); }

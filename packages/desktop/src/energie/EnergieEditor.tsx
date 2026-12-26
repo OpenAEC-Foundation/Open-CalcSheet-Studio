@@ -216,7 +216,7 @@ function Werkblad({ ex }: { ex: Exemplaar }) {
       {melding && (
         <div className={`energie-melding${melding.fout ? " fout" : ""}`} role="status">
           <span>{melding.tekst}</span>
-          <button className="btn btn-sm" onClick={() => setMelding(null)}>{t("blad.sluiten")}</button>
+          <button className="oa-button oa-button--compact btn btn-sm" onClick={() => setMelding(null)}>{t("blad.sluiten")}</button>
         </div>
       )}
       <div className="energie-werkvlak">

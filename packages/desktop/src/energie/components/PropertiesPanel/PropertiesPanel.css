@@ -25,14 +25,14 @@
   align-items: center;
   gap: 6px;
   padding: 8px 12px;
-  font-size: 11px;
-  font-weight: 600;
-  font-family: 'JetBrains Mono', monospace;
-  color: var(--theme-accent);
+  font-size: var(--oa-size-label);
+  font-weight: var(--oa-weight-regular);
+  font-family: var(--oa-font-mono);
+  color: var(--oa-text-secondary);
   background: var(--theme-bg-lighter);
   border-bottom: 1px solid var(--theme-border);
-  text-transform: none;
-  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  letter-spacing: var(--oa-letter-spacing-mono-label);
 }
 
 .panel-collapse-btn-right {
@@ -56,7 +56,7 @@
   align-items: center;
   gap: 6px;
   padding: 12px 0;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   font-weight: 600;
   color: var(--theme-text-secondary);
   text-transform: none;
@@ -74,7 +74,7 @@
 
 .properties-empty {
   color: var(--theme-text-muted);
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   text-align: center;
   padding: 24px 12px;
 }
@@ -85,7 +85,7 @@
   align-items: center;
   padding: 6px 8px;
   border-bottom: 1px solid var(--theme-border);
-  font-size: 12px;
+  font-size: var(--oa-size-body);
 }
 
 .property-label {
@@ -95,6 +95,6 @@
 .property-value {
   color: var(--theme-text);
   font-weight: 500;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
+  font-family: var(--oa-font-numbers);
+  font-size: var(--oa-size-label);
 }

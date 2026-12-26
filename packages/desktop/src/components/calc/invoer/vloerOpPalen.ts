@@ -19,11 +19,44 @@ import type { Standaard } from "./velden.ts";
 /** Het `templateId` van een blad uit deze module: het id van de module in de bibliotheek. */
 export const VLOER_OP_PALEN = "vloer-op-palen";
 
+/** Een regel die alleen in de tekst van die module staat: zo is hij ook in een component te herkennen. */
+const VLOER_MERK = '<a id="vop-kosten">';
+
+/** De ingebouwde module achter een blad: zijn `templateId`, en in een component (of een kopie) aan de tekst. */
+export const moduleVan = (ex: { templateId?: string; source: string }): string | undefined =>
+  ex.source.includes(VLOER_MERK) ? VLOER_OP_PALEN : ex.templateId;
+
 /** Zonder deze maten als invoer is het niet (meer) het blad waar het beeld bij hoort. */
 export const VLOER_VEREIST: readonly string[] = ["L_x", "L_y", "a_r", "h"];
 
-const LENGTES = ["L_x", "L_y", "a_r", "h", "d_kop", "b_k", "t_k", "b_s", "t_s"];
-const GETALLEN = ["n_v", "ponskop", "stroken"];
+const LENGTES = ["L_x", "L_y", "a_r", "h", "d_kop", "b_k", "t_k", "b_s", "t_s", "c_nom", "ø_o", "s_o", "ø_b", "s_b", "ø_bb", "s_bb", "ø_bs", "s_bs", "ø_pw"];
+const GETALLEN = ["kop_breed", "n_v", "ponskop", "stroken", "paaltype", "paal", "paal_h", "ponswap", "n_pw"];
+
+/**
+ * De maten die in de tekening staan en daar worden ingevuld. In het formulier staan ze niet
+ * nog een keer, alleen als getal onder "Overig" (InvoerPaneel.tsx).
+ */
+export const IN_TEKENING: ReadonlySet<string> = new Set(LENGTES.concat("n_v").filter((n) => n !== "ø_pw"));
+
+/** De tabs van het invoerscherm van de vloer. */
+export type VloerTab = "vloer" | "belasting" | "fundering" | "overig";
+export const VLOER_TABS: readonly VloerTab[] = ["vloer", "belasting", "fundering", "overig"];
+
+/** De keuzes die naast de tekening staan: ze bepalen wat er te tekenen is. */
+const BIJ_TEKENING = new Set(["paaltype", "paal_h", "betonklasse", "ponskop", "stroken", "ponswap", "ø_pw", "n_pw", "n_rl"]);
+/** Velden die alleen iets doen als er een heftruck rijdt. */
+const BIJ_HEFTRUCK = new Set(["banden", "c_w", "ψ_qh"]);
+
+/**
+ * Op welke tab een veld van de vloer staat; `null` als het nu niets doet. `groep` zijn de namen
+ * van de velden onder dezelfde kop: de velden over paal en grond staan in het blad bij elkaar.
+ */
+export function tabVan(naam: string, groep: readonly string[], heftruck: boolean): VloerTab | null {
+  if (BIJ_TEKENING.has(naam)) return "vloer";
+  if (groep.includes("rcd_bron")) return "fundering";
+  if (groep.includes("q_k")) return BIJ_HEFTRUCK.has(naam) && !heftruck ? null : "belasting";
+  return "overig";
+}
 
 /** Een invoer van het blad als getal, in de eenheid van het blad. Geen getal: NaN. */
 export interface Invoerwaarde {
@@ -50,6 +83,15 @@ export interface VloerModel {
   ar: number;
   h: number;
   dKop: number;
+  /** Een prefab betonpaal is vierkant; de andere paaltypen zijn rond. */
+  vierkant: boolean;
+  /** De maat van de paal komt uit de berekening (het funderingsadvies) en is hier niet in te vullen. */
+  uitBerekening: boolean;
+  /**
+   * De maat van de paal op de plattegrond: bij een gekozen prefab paal de zijde van de
+   * schacht, anders de paalkop.
+   */
+  paalMaat: number;
   kop: boolean;
   bk: number;
   /** De dikte bij de ponskop: nooit dunner dan de vloer of een strook eronder. */
@@ -106,7 +148,7 @@ const positief = (v: number) => (Number.isFinite(v) && v > 0 ? v : 0);
  *   B   = n·L + 2·a_r
  *   t_s = max(t_s; h),  t_k = max(t_k; h; t_s bij stroken)
  */
-export function vloerModel(invoer: VloerInvoer): VloerModel | null {
+export function vloerModel(invoer: VloerInvoer, berekendePaal = 0): VloerModel | null {
   const Lx = inMm(invoer.L_x);
   const Ly = inMm(invoer.L_y);
   const h = inMm(invoer.h);
@@ -149,10 +191,35 @@ export function vloerModel(invoer: VloerInvoer): VloerModel | null {
       stroken.push({ x: x0, y: 0, b: x1 - x0, h: By });
     }
   }
-  return { n, Lx, Ly, ar, h, dKop: positief(inMm(invoer.d_kop)), kop, bk, tk, stX, stY, bs, ts, Bx, By, palen, koppen, stroken };
+  // Een HSP-paal heeft geen verbrede kop: de buis zelf, een keuze en geen maat om te typen.
+  const hsp = Math.round(invoer.paaltype?.waarde ?? 0) === 5;
+  // Zonder verbrede kop is de paal zo dik als het funderingsadvies of de berekening hem maakt.
+  const uitBerekening = berekendePaal > 0 && Math.round(invoer.kop_breed?.waarde ?? 1) !== 1;
+  const dKop = uitBerekening ? berekendePaal : positief(hsp ? invoer.paal_h?.waarde || 180 : inMm(invoer.d_kop));
+  const vierkant = Math.round(invoer.paaltype?.waarde ?? 0) === 1;
+  // Op "automatisch" (0) volgt de maat pas uit de berekening: dan de paalkop.
+  const paalMaat = uitBerekening ? berekendePaal : (vierkant && positief(invoer.paal?.waarde ?? 0)) || dKop;
+  return { n, Lx, Ly, ar, h, dKop, vierkant, paalMaat, uitBerekening, kop, bk, tk, stX, stY, bs, ts, Bx, By, palen, koppen, stroken };
 }
 
 // ── De tekening ─────────────────────────────────────────────────────────────
+
+/** Een laag wapening in de doorsnede: staven in het vlak van de tekening (lijnen) en dwars erop (stippen). */
+export interface Wapeningslaag {
+  id: "boven" | "bijleg" | "onder" | "strook";
+  /** De velden van het blad met de diameter en de afstand, en hun waarden in mm. */
+  diameter: string;
+  afstand: string;
+  d: number;
+  s: number;
+  /** De dikte van een staaf in de tekening, px. */
+  dik: number;
+  lijnen: { x: number; y: number }[][];
+  stippen: { x: number; y: number }[];
+  /** De plek van het opschrift, en het punt op de laag waar de verwijslijn naartoe loopt. */
+  opschrift: { x: number; y: number };
+  punt: { x: number; y: number };
+}
 
 /** Een klikbare maat: het veld van het blad waar hij bij hoort, met zijn plek in de tekening. */
 export interface Maat {
@@ -178,7 +245,7 @@ export interface Maatlijn {
 }
 
 const LABELS: Readonly<Record<string, string>> = {
-  L_x: "Lx", L_y: "Ly", a_r: "ar", n_v: "n", h: "h", d_kop: "Ø", b_k: "bk", t_k: "tk", b_s: "bs", t_s: "ts",
+  c_nom: "c", L_x: "Lx", L_y: "Ly", a_r: "ar", n_v: "n", h: "h", d_kop: "Ø", b_k: "bk", t_k: "tk", b_s: "bs", t_s: "ts",
 };
 
 /** Een maat bij zijn veld; `null` als het blad dat veld niet heeft. */
@@ -223,7 +290,9 @@ export interface Plattegrond {
   vloer: Vak;
   stroken: Vak[];
   koppen: Vak[];
+  /** `r`: de straal, of bij een vierkante paal de halve zijde. */
   palen: { x: number; y: number; r: number }[];
+  vierkant: boolean;
   lijnen: Maatlijn[];
   maten: Maat[];
 }
@@ -267,11 +336,15 @@ export function tekenPlattegrond(m: VloerModel, invoer: VloerInvoer, breedte: nu
     vloer: { x: x0, y: y0, b: vb, h: vh },
     stroken: m.stroken.map(vak),
     koppen: m.koppen.map(vak),
-    palen: m.palen.map((p) => ({ x: X(p.x), y: Y(p.y), r: Math.max(1.8, (m.dKop * schaal) / 2) })),
+    palen: m.palen.map((p) => ({ x: X(p.x), y: Y(p.y), r: Math.max(1.8, (m.paalMaat * schaal) / 2) })),
+    vierkant: m.vierkant,
     lijnen,
     maten,
   };
 }
+
+/** De hoogte van een opschrift bij de wapening: de naam met de staven eronder. */
+const OPSCHRIFT = 38;
 
 export interface Doorsnede {
   breedte: number;
@@ -286,6 +359,10 @@ export interface Doorsnede {
   strookLangs: Vak | null;
   kop: Vak | null;
   paal: Vak;
+  /** De wapening op schaal; leeg als het blad er geen invoer voor heeft. */
+  wapening: Wapeningslaag[];
+  /** De deuvels van de ponswapening: x, boven- en onderkant. */
+  deuvels: { x: number; y0: number; y1: number }[];
   /** De x van de breuklijnen links en rechts: de vloer loopt daar door. */
   breuk: [number, number];
   lijnen: Maatlijn[];
@@ -304,6 +381,10 @@ export function tekenDoorsnede(m: VloerModel, invoer: VloerInvoer, breedte: numb
   const wk = m.kop ? m.bk : 0;
   const ws = dwars ? m.bs : 0;
   // Het venster: iets breder dan de breedste verdikking.
+  // De wapening: alleen als het blad er invoer voor heeft. Zonder wapening is de tekening zoals ze was.
+  const mm = (naam: string) => positief(inMm(invoer[naam]));
+  const dek = mm("c_nom");
+  const gewapend = dek > 0 && mm("ø_o") > 0 && mm("s_o") > 0 && mm("ø_b") > 0 && mm("s_b") > 0;
   const half = Math.max(wk, ws, 1.5 * m.dKop, 600) * 0.68;
   const dikte = (x: number) => Math.max(m.h, langs ? m.ts : 0, ws > 0 && Math.abs(x) <= ws / 2 ? m.ts : 0, wk > 0 && Math.abs(x) <= wk / 2 ? m.tk : 0);
   const T = Math.max(m.h, dwars ? m.ts : 0, m.kop ? m.tk : 0);
@@ -312,10 +393,10 @@ export function tekenDoorsnede(m: VloerModel, invoer: VloerInvoer, breedte: numb
   // Links de vloerdikte, rechts de diktes van strook en kop, boven hun breedtes, onder de
   // paalkop. De getallen van de diktes staan naast hun maatlijn: de vloer is daar te dun voor.
   const nRechts = (dwars ? 1 : 0) + (m.kop ? 1 : 0);
-  const links = 56, rechts = [12, 70, 80][nRechts], boven = 12 + 20 * nRechts, onder = 32;
+  const links = 56, rechts = [12, 70, 80][nRechts], boven = 12 + 20 * nRechts + (gewapend ? OPSCHRIFT : 0), onder = 32 + (gewapend ? 14 : 0);
   const ruimteB = Math.max(40, breedte - links - rechts);
   const ruimteH = Math.max(40, hoogte - boven - onder);
-  const schaal = Math.min(ruimteB / (2 * half), ruimteH / (T + paalLengte), 0.3);
+  const schaal = Math.min(ruimteB / (2 * half), ruimteH / (T + paalLengte), gewapend ? 0.5 : 0.3);
   const cx = links + ruimteB / 2;
   const top = boven + (ruimteH - (T + paalLengte) * schaal) / 2;
   const X = (x: number) => cx + x * schaal;
@@ -357,7 +438,77 @@ export function tekenDoorsnede(m: VloerModel, invoer: VloerInvoer, breedte: numb
   }
   const paalOnder = paal.y + paal.h;
   if (m.dKop > 0) lijnen.push({ ligt: true, van: paal.x, tot: paal.x + paal.b, op: paalOnder + 9, ext: paalOnder });
-  maten.push(maatVan(invoer, "d_kop", cx, paalOnder + 22));
+  if (!m.uitBerekening && Math.round(invoer.paaltype?.waarde ?? 0) !== 5) maten.push(maatVan(invoer, "d_kop", cx, paalOnder + 22));
+
+  // Wat in één vlak van de doorsnede ligt: het net dwars op de snede als stippen, het andere als lijn.
+  const wapening: Wapeningslaag[] = [];
+  const deuvels: Doorsnede["deuvels"] = [];
+  if (gewapend) {
+    const eind = half - 6;
+    const stippen = (s: number, tot: number, diepte: number, verschuif = 0) => {
+      const uit: { x: number; y: number }[] = [];
+      const n = Math.min(200, Math.floor(tot / s) + 1);
+      for (let i = -n; i <= n; i++) {
+        const x = i * s + s / 2 + verschuif;
+        if (Math.abs(x) <= tot) uit.push({ x: X(x), y: Y(diepte) });
+      }
+      return uit;
+    };
+    const recht = (diepte: number, tot = eind) => [{ x: X(-tot), y: Y(diepte) }, { x: X(tot), y: Y(diepte) }];
+    const dik = (d: number) => Math.max(1.6, d * schaal);
+    const [dO, sO, dB, sB, dBB, sBB] = ["ø_o", "s_o", "ø_b", "s_b", "ø_bb", "s_bb"].map(mm);
+    // Een opschrift links en een rechts, boven de tekening en onder de vloer.
+    const naastL = X(-half * 0.62), naastR = X(half * 0.62);
+    const yBoven = OPSCHRIFT / 2 + 2;
+    const yOnder = Y(T) + OPSCHRIFT / 2 + 14;
+    if (dBB > 0 && sBB > 0) {
+      wapening.push({
+        id: "bijleg", diameter: "ø_bb", afstand: "s_bb", d: dBB, s: sBB, dik: dik(dBB),
+        lijnen: [recht(dek + dBB / 2)], stippen: stippen(sBB, eind, dek + dB + dBB / 2, sB / 2),
+        opschrift: { x: naastR, y: yBoven }, punt: { x: naastR, y: Y(dek + dBB / 2) },
+      });
+    }
+    wapening.push({
+      id: "boven", diameter: "ø_b", afstand: "s_b", d: dB, s: sB, dik: dik(dB),
+      lijnen: [recht(dek + dB / 2)], stippen: stippen(sB, eind, dek + 1.5 * dB),
+      opschrift: { x: naastL, y: yBoven }, punt: { x: naastL, y: Y(dek + dB / 2) },
+    });
+    const zO = m.h - dek - dO / 2;
+    const lijnenO = [recht(zO)];
+    // In de ponskop een U-staaf, omhoog tot onder het net boven.
+    if (m.kop && m.tk > m.h) {
+      const e = m.bk / 2 - dek;
+      const zk = m.tk - dek - dO / 2;
+      lijnenO.push([{ x: X(-e), y: Y(dek + 2 * dB) }, { x: X(-e), y: Y(zk) }, { x: X(e), y: Y(zk) }, { x: X(e), y: Y(dek + 2 * dB) }]);
+    }
+    wapening.push({
+      id: "onder", diameter: "ø_o", afstand: "s_o", d: dO, s: sO, dik: dik(dO),
+      lijnen: lijnenO, stippen: stippen(sO, eind, zO - dO),
+      opschrift: { x: naastL, y: yOnder }, punt: { x: naastL, y: Y(zO) },
+    });
+    const dS = mm("ø_bs"), sS = mm("s_bs");
+    if (dwars && dS > 0 && sS > 0) {
+      const zs = m.ts - dek - dS / 2;
+      const rij = stippen(sS, ws / 2 - dek, zs);
+      wapening.push({
+        id: "strook", diameter: "ø_bs", afstand: "s_bs", d: dS, s: sS, dik: dik(dS),
+        lijnen: [], stippen: rij, opschrift: { x: naastR, y: yOnder }, punt: rij[rij.length - 1] ?? { x: naastR, y: Y(zs) },
+      });
+    }
+    // De deuvels beginnen op 0,5·d van het belaste vlak en staan om de 0,75·d, zoals in het blad.
+    if (Math.round(invoer.ponswap?.waarde ?? 0) === 1) {
+      const nuttig = m.h - dek - dB - Math.max(dB, dBB) / 2;
+      const r = m.kop ? 0.56 * m.bk : m.dKop / 2;
+      const aantal = Math.min(20, Math.max(1, Math.round(invoer.n_pw?.waarde || 1)));
+      for (let i = 0; i < aantal; i++) {
+        const x = r + 0.5 * nuttig + i * 0.75 * nuttig;
+        if (x > eind) break;
+        for (const kant of [-1, 1]) deuvels.push({ x: X(kant * x), y0: Y(dek), y1: Y(dikte(x) - dek) });
+      }
+    }
+    // De dekking onder de vloerdikte.
+    maten.push(maatVan(invoer, "c_nom", xL - 35, Y(m.h) + 18));
+  }
 
   return {
     breedte,
@@ -368,6 +519,8 @@ export function tekenDoorsnede(m: VloerModel, invoer: VloerInvoer, breedte: numb
     strookLangs: langs && m.ts > m.h ? { x: xL, y: Y(m.h), b: xR - xL, h: (m.ts - m.h) * schaal } : null,
     kop: m.kop && m.tk > m.h ? onderVloer(wk, m.tk) : null,
     paal,
+    wapening,
+    deuvels,
     breuk: [xL, xR],
     lijnen,
     maten: aanwezig(maten),

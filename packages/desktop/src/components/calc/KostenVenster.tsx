@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { KOSTENSOORTEN, kostenNamen, type KostenRegel, type KostenSoort } from "@ifc-calc/core";
 import Modal from "../Modal";
@@ -7,6 +7,7 @@ import { prijslijstVan } from "../../store/projectPrijzen";
 import {
   artikelPost, bewaarRecepten, bewaardeRecepten, legePost, metRecept, postIsAf, vindKostenBlok, zetKostenBlok, zonderRecept, type KostenRecept,
 } from "../../store/kostenRecept";
+import { tekstInTaal } from "../../templates/vertalingen";
 import type { BladInvoer } from "./invoer/velden";
 import "./KostenVenster.css";
 
@@ -27,7 +28,7 @@ const bedrag = (x: number | undefined, taal: string) =>
  * Elke wijziging gaat als gewone rekentekst naar het blad: het blad rekent mee en ongedaan
  * maken werkt. Een recept is te bewaren en in een ander blad te laden.
  */
-export default function KostenVenster({ bladId, bron, symbool, invoer, getallen, onSluit }: {
+export default function KostenVenster({ bladId, bron, symbool, invoer, getallen, boven, onSluit }: {
   bladId: string;
   bron: string;
   symbool: string;
@@ -35,6 +36,8 @@ export default function KostenVenster({ bladId, bron, symbool, invoer, getallen,
   invoer?: BladInvoer;
   /** De uitkomsten van het blad: de bedragen per post en de namen die er zijn. */
   getallen?: Record<string, number>;
+  /** Boven het recept: de prijzen en uitgangspunten van het blad, als het venster uit het invoerscherm opent. */
+  boven?: ReactNode;
   onSluit: () => void;
 }) {
   const { t, i18n } = useTranslation("werkruimte");
@@ -45,8 +48,13 @@ export default function KostenVenster({ bladId, bron, symbool, invoer, getallen,
   const plek = useMemo(() => vindKostenBlok(bron, symbool), [bron, symbool]);
   // De posten zoals ze in het venster staan: ook een regel die nog niet af is. Het blad
   // krijgt alleen de regels die af zijn, anders rekent het hele blok niet.
-  const [regels, setRegels] = useState<KostenRegel[]>(() => plek?.blok.regels ?? []);
-  const [naam, setNaam] = useState(plek?.blok.naam ?? "");
+  // In beeld staan de omschrijvingen in de taal van de app; het blad houdt de tekst van de bron.
+  const inBeeld = (r: KostenRegel): KostenRegel => ({ ...r, omschrijving: tekstInTaal(bron, i18n.language, r.omschrijving) });
+  const [regels, setRegels] = useState<KostenRegel[]>(() => (plek?.blok.regels ?? []).map(inBeeld));
+  const [naam, setNaam] = useState(() => tekstInTaal(bron, i18n.language, plek?.blok.naam ?? ""));
+  const [bronTekst] = useState(() => new Map([plek?.blok.naam ?? "", ...(plek?.blok.regels ?? []).map((r) => r.omschrijving)].map((x) => [tekstInTaal(bron, i18n.language, x), x])));
+  /** De posten zoals het blad ze krijgt: wat niet is aangepast, blijft letterlijk de bron. */
+  const naarBron = (lijst: KostenRegel[]) => lijst.filter(postIsAf).map((r) => ({ ...r, omschrijving: bronTekst.get(r.omschrijving) ?? r.omschrijving }));
   const [recepten, setRecepten] = useState<KostenRecept[]>(bewaardeRecepten);
   const [receptNaam, setReceptNaam] = useState<string | null>(null);
   const bronRef = useRef(bron);
@@ -60,7 +68,7 @@ export default function KostenVenster({ bladId, bron, symbool, invoer, getallen,
       return;
     }
     const klok = window.setTimeout(() => {
-      const nieuw = zetKostenBlok(bronRef.current, symbool, { naam, regels: regels.filter(postIsAf) });
+      const nieuw = zetKostenBlok(bronRef.current, symbool, { naam: bronTekst.get(naam) ?? naam, regels: naarBron(regels) });
       if (nieuw !== bronRef.current) zetBron(bladId, nieuw);
     }, 350);
     return () => window.clearTimeout(klok);
@@ -69,7 +77,7 @@ export default function KostenVenster({ bladId, bron, symbool, invoer, getallen,
   if (!plek) {
     return (
       <Modal open onClose={onSluit} title={t("kostenVenster.titel")} width={480}>
-        <p className="kv-uitleg">{t("kostenVenster.geenBlok", { symbool })}</p>
+        <p className="modal-inhoud kv-uitleg">{t("kostenVenster.geenBlok", { symbool })}</p>
       </Modal>
     );
   }
@@ -95,14 +103,14 @@ export default function KostenVenster({ bladId, bron, symbool, invoer, getallen,
   const bewaar = () => {
     const kaal = (receptNaam ?? "").trim();
     if (!kaal) return;
-    const lijst = metRecept(recepten, { naam: kaal, blok: naam, regels: regels.filter(postIsAf) });
+    const lijst = metRecept(recepten, { naam: kaal, blok: bronTekst.get(naam) ?? naam, regels: naarBron(regels) });
     bewaarRecepten(lijst);
     setRecepten(lijst);
     setReceptNaam(null);
   };
   const laad = (kies: string) => {
     const r = recepten.find((x) => x.naam === kies);
-    if (r) setRegels(r.regels.map((p) => ({ ...p })));
+    if (r) setRegels(r.regels.map(inBeeld));
   };
   const vergeet = (kies: string) => {
     const lijst = zonderRecept(recepten, kies);
@@ -119,7 +127,7 @@ export default function KostenVenster({ bladId, bron, symbool, invoer, getallen,
       footer={
         <>
           <span className="kv-totaal">{t("kostenVenster.totaal")} <strong>€ {bedrag(totaal, i18n.language)}</strong></span>
-          <button className="var-knop hoofd" onClick={onSluit}>{t("kostenVenster.klaar")}</button>
+          <button className="oa-button oa-button--primary" onClick={onSluit}>{t("kostenVenster.klaar")}</button>
         </>
       }
     >
@@ -128,8 +136,9 @@ export default function KostenVenster({ bladId, bron, symbool, invoer, getallen,
           <span>{t("kostenVenster.naam")}</span>
           <input value={naam} onChange={(e) => setNaam(e.target.value)} />
         </label>
+        {boven}
         <p className="kv-uitleg">{t("kostenVenster.uitleg")}</p>
-        <table className="kv-tabel">
+        <table className="oa-table kv-tabel">
           <thead>
             <tr>
               <th>{t("kostenVenster.kolom.post")}</th>
@@ -204,9 +213,9 @@ export default function KostenVenster({ bladId, bron, symbool, invoer, getallen,
                   </td>
                   <td className="getal">{bedrag(bedragen[i], i18n.language)}</td>
                   <td className="kv-knoppen">
-                    <button className="var-knop zacht" title={t("kostenVenster.omhoog")} disabled={i === 0} onClick={() => schuif(i, i - 1)}>↑</button>
-                    <button className="var-knop zacht" title={t("kostenVenster.omlaag")} disabled={i === regels.length - 1} onClick={() => schuif(i, i + 1)}>↓</button>
-                    <button className="var-knop zacht" title={t("kostenVenster.verwijder")} onClick={() => weg(i)}>✕</button>
+                    <button className="oa-icon-button" title={t("kostenVenster.omhoog")} disabled={i === 0} onClick={() => schuif(i, i - 1)}>↑</button>
+                    <button className="oa-icon-button" title={t("kostenVenster.omlaag")} disabled={i === regels.length - 1} onClick={() => schuif(i, i + 1)}>↓</button>
+                    <button className="oa-icon-button" title={t("kostenVenster.verwijder")} onClick={() => weg(i)}>✕</button>
                   </td>
                 </tr>
               );
@@ -217,16 +226,16 @@ export default function KostenVenster({ bladId, bron, symbool, invoer, getallen,
         <datalist id="kv-eenheden">{EENHEDEN.map((e) => <option key={e} value={e} />)}</datalist>
         {totaal === undefined && regels.some(postIsAf) && <p className="kv-fout">{t("kostenVenster.nietGerekend")}</p>}
         <div className="kv-balk">
-          <button className="var-knop" data-kv="post-erbij" onClick={() => setRegels([...regels, legePost()])}>{t("kostenVenster.postErbij")}</button>
-          <button className="var-knop" data-kv="artikel-erbij" disabled={prijslijst.length === 0} title={prijslijst.length === 0 ? t("kostenVenster.geenPrijslijst") : undefined} onClick={() => setRegels([...regels, artikelPost(prijslijst[0].code)])}>{t("kostenVenster.artikelErbij")}</button>
+          <button className="oa-button var-knop" data-kv="post-erbij" onClick={() => setRegels([...regels, legePost()])}>{t("kostenVenster.postErbij")}</button>
+          <button className="oa-button var-knop" data-kv="artikel-erbij" disabled={prijslijst.length === 0} title={prijslijst.length === 0 ? t("kostenVenster.geenPrijslijst") : undefined} onClick={() => setRegels([...regels, artikelPost(prijslijst[0].code)])}>{t("kostenVenster.artikelErbij")}</button>
           <span className="kv-ruimte" />
           {receptNaam === null ? (
-            <button className="var-knop" data-kv="recept-bewaren" disabled={!regels.some(postIsAf)} onClick={() => setReceptNaam(naam || t("kostenVenster.titel"))}>{t("kostenVenster.receptBewaren")}</button>
+            <button className="oa-button var-knop" data-kv="recept-bewaren" disabled={!regels.some(postIsAf)} onClick={() => setReceptNaam(naam || t("kostenVenster.titel"))}>{t("kostenVenster.receptBewaren")}</button>
           ) : (
             <span className="kv-recept-naam">
               <input autoFocus data-kv="recept-naam" value={receptNaam} onChange={(e) => setReceptNaam(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") bewaar(); if (e.key === "Escape") { e.stopPropagation(); setReceptNaam(null); } }} />
-              <button className="var-knop hoofd" data-kv="recept-ok" disabled={!receptNaam.trim()} onClick={bewaar}>{t("kostenVenster.bewaar")}</button>
-              <button className="var-knop" onClick={() => setReceptNaam(null)}>{t("kostenVenster.annuleer")}</button>
+              <button className="oa-button oa-button--primary var-knop hoofd" data-kv="recept-ok" disabled={!receptNaam.trim()} onClick={bewaar}>{t("kostenVenster.bewaar")}</button>
+              <button className="oa-button var-knop" onClick={() => setReceptNaam(null)}>{t("kostenVenster.annuleer")}</button>
             </span>
           )}
           <select data-kv="recept-laden" value="" disabled={recepten.length === 0} onChange={(e) => laad(e.target.value)}>

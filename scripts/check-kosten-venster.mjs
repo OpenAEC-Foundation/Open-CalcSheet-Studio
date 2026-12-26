@@ -143,18 +143,21 @@ console.log("\n7. In het model");
   const begrotingen = metKlasse("IfcCostSchedule");
   const posten = metKlasse("IfcCostItem");
   meld(begrotingen.length === 2 && posten.length === 3, "twee begrotingen (IfcCostSchedule) en drie posten (IfcCostItem)", `${begrotingen.length} en ${posten.length}`);
-  const k = begrotingen.find((b) => b.attributes["ocss::kosten"].symbool === "K");
-  meld(k?.attributes["bsi::ifc::prop::Name"] === "Vloer, per m²" && k.attributes["ocss::kosten"].totaal === 71.25 && k.attributes["ocss::kosten"].valuta === "EUR" && k.attributes["ocss::kosten"].materiaal === 71.25 && k.attributes["ocss::kosten"].arbeid === 0,
+  const k = begrotingen.find((b) => b.attributes["openaec::calcsheet::kosten"].symbool === "K");
+  meld(k?.attributes["bsi::ifc::prop::Name"] === "Vloer, per m²" && k.attributes["openaec::calcsheet::kosten"].totaal === 71.25 && k.attributes["openaec::calcsheet::kosten"].valuta === "EUR" && k.attributes["openaec::calcsheet::kosten"].materiaal === 71.25 && k.attributes["openaec::calcsheet::kosten"].arbeid === 0,
     "de begroting K: de naam, het totaal 71,25 in euro en het bedrag per kostensoort", json(k?.attributes));
   const kinderen = Object.values(k?.children ?? {}).map((pad) => doc.data.find((x) => x.path === pad));
   const beton = kinderen[0]?.attributes;
-  meld(kinderen.length === 2 && beton?.["bsi::ifc::prop::Name"] === "Beton" && Math.abs(beton["ocss::kostenpost"].hoeveelheid - 0.25) < 1e-9 && beton["ocss::kostenpost"].eenheid === "m^3" && beton["ocss::kostenpost"].prijs === 150 && beton["ocss::kostenpost"].bedrag === 37.5 && beton["ocss::kostenpost"].naam === "K_1",
+  // Hoeveelheid en prijs staan in de gedeelde begrippen van het OpenAEC-schema.
+  const prijs = beton?.["openaec::cost::estimateItem"] ?? {};
+  const hoeveelheid = doc.data.find((x) => x.path === prijs.quantity)?.attributes["openaec::quantity"] ?? {};
+  meld(kinderen.length === 2 && beton?.["bsi::ifc::prop::Name"] === "Beton" && Math.abs(hoeveelheid.value - 0.25) < 1e-9 && hoeveelheid.unit === "m^3" && prijs.unit === "EUR/m^3" && prijs.rate === 150 && prijs.total === 37.5 && beton["openaec::calcsheet::kostenpost"].naam === "K_1",
     "de post Beton hangt onder zijn begroting: 0,25 m³ à 150 = 37,50, met de naam K_1 uit het blad", json(beton));
   const blad = doc.data.find((x) => Object.values(x.children ?? {}).includes(k?.path));
-  meld(blad?.attributes?.["ocss::blad"] !== undefined, "de begroting hangt onder het blad");
-  meld(doc.schemas?.["ocss::kosten"] !== undefined && doc.schemas?.["ocss::kostenpost"] !== undefined, "het document beschrijft de twee attributen");
+  meld(blad?.attributes?.["openaec::calcsheet::blad"] !== undefined, "de begroting hangt onder het blad");
+  meld(doc.schemas?.["openaec::calcsheet::kosten"] !== undefined && doc.schemas?.["openaec::calcsheet::kostenpost"] !== undefined, "het document beschrijft de twee attributen");
   const fout = generateProjectIfcx([{ naam: "Fout", nodes: evaluate(parse(BLAD.replace('"Wapening"; m_s; kg; 1.5', '"Wapening"; onbekend; kg; 1.5')), {}, {}) }]);
-  meld(fout.data.filter((x) => x.attributes?.["ocss::kosten"]).length === 1, "een blok dat niet rekent, staat niet als begroting in het model");
+  meld(fout.data.filter((x) => x.attributes?.["openaec::calcsheet::kosten"]).length === 1, "een blok dat niet rekent, staat niet als begroting in het model");
 }
 
 console.log(`\nVenster Kosten: ${getest} controles, ${fouten} fout(en).`);

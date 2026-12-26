@@ -12,6 +12,7 @@ import { leesGetallen, leesResultaat, metRefNamen } from "../components/calc/bla
 import { rekenUitwerking } from "../components/calc/canvasRekenen";
 import { leesNbKeuzes } from "../components/calc/nbKeuzes";
 import { leesInvoer } from "../components/calc/invoer/velden";
+import { leesGekoppeld } from "../components/calc/invoer/gekoppeld";
 import { bronVoorUitvoer } from "../templates/vertalingen";
 import { toetsHashes, verzamelVerzoeken } from "./toetsCache";
 import { verzamelFemBeelden } from "./femBeeldenOphalen";
@@ -54,6 +55,7 @@ self.onmessage = (e: MessageEvent<RekenVerzoek>) => {
       uitkomst: {
         resultaat: metNb(leesResultaat(nodes, v.naam), leesNbKeuzes(v.source, nodes, naScope)),
         getallen: metRefNamen(leesGetallen(nodes), v.source),
+        gekoppeld: leesGekoppeld(v.source, v.waarden, naScope ?? {}),
       },
     };
   } catch (err) {

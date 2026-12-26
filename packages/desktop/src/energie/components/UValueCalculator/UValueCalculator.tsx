@@ -187,7 +187,7 @@ export function UValueCalculator() {
           <span className="uvalue-result-value">{(totalThickness * 1000).toFixed(0)}</span>
           <span className="uvalue-result-unit">mm</span>
         </div>
-        <button className="uvalue-copy-btn" onClick={copyResult} title={t('uvalue.copyResult')}>
+        <button className="oa-button uvalue-copy-btn" onClick={copyResult} title={t('uvalue.copyResult')}>
           {copied ? <Check size={16} /> : <Copy size={16} />}
           <span>{copied ? t('uvalue.copied') : t('uvalue.copyResult')}</span>
         </button>
@@ -233,7 +233,7 @@ export function UValueCalculator() {
       <div className="uvalue-card">
         <div className="uvalue-card-header">
           <h3>{t('uvalue.layers')}</h3>
-          <button className="uvalue-add-btn" onClick={addLayer}>
+          <button className="oa-button oa-button--compact uvalue-add-btn" onClick={addLayer}>
             <Plus size={14} />
             {t('uvalue.addLayer')}
           </button>

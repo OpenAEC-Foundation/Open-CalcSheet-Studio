@@ -1,4 +1,5 @@
 import i18next from "i18next";
+import { SCHEMA_VERSIE, schemaVersieVan } from "@ifc-calc/core";
 import { groepNaam, moduleNaam } from "../components/calc/moduleNaam";
 import { useProjectStore, PROJECT_ID, RAPPORT_ID } from "../store/projectStore";
 import { usePrintStore } from "../store/printStore";
@@ -26,6 +27,7 @@ import { useEigenTemplates } from "../requirements/templates/eigenTemplates";
 import { inEenStap } from "../requirements/templates/inApp";
 import { appKoppeling, type SplitModus } from "./appKoppeling";
 import { kanRapportPdfSchrijven } from "../tauri/rapportPdf";
+import { huidigeAppVersie } from "../store/moduleVersie";
 import { McpFout, type McpBibliotheekModule, type McpInstellingen, type McpOmgeving, type McpWeergave } from "./contracts";
 
 /**
@@ -61,10 +63,10 @@ function bestandsnaam(pad: string): string {
  * en useRecentFiles dat doen: bovenaan, hooguit tien, en de lijsten in de app
  * horen het via het event.
  */
-async function onthoud(pad: string): Promise<void> {
+async function onthoud(pad: string, schema: string | null): Promise<void> {
   const huidig = await getSetting<{ path: string }[]>("recentFiles", []);
   const nieuw = [
-    { path: pad, name: bestandsnaam(pad), type: "report", timestamp: Date.now() },
+    { path: pad, name: bestandsnaam(pad), type: "report", timestamp: Date.now(), schema: schema ?? undefined },
     ...huidig.filter((f) => f.path !== pad),
   ].slice(0, 10);
   await setSetting("recentFiles", nieuw);
@@ -91,8 +93,8 @@ function alsModule(m: CatalogusModule): McpBibliotheekModule {
   };
 }
 
-const SPLIT: Record<SplitModus, McpWeergave> = { cv: "code-visual", cu: "code-output", vu: "visual-output" };
-const TERUG: Partial<Record<McpWeergave, SplitModus>> = { "code-visual": "cv", "code-output": "cu", "visual-output": "vu" };
+const SPLIT: Record<SplitModus, McpWeergave> = { c: "code", v: "visual", u: "output", cv: "code-visual", cu: "code-output", vu: "visual-output", cvu: "code-visual-output" };
+const TERUG: Partial<Record<McpWeergave, SplitModus>> = Object.fromEntries(Object.entries(SPLIT).map(([m, w]) => [w, m as SplitModus]));
 
 async function leesInstellingen(): Promise<McpInstellingen> {
   const [theme, language, textSize, units] = await Promise.all([
@@ -163,13 +165,13 @@ export const liveOmgeving: McpOmgeving = {
       const store = useProjectStore.getState();
       store.laadProject(leesProjectBestand(raw, bestandsnaam(pad)));
       store.markeerOpgeslagen(pad);
-      await onthoud(pad);
+      await onthoud(pad, schemaVersieVan(raw));
     },
     bewaarProject: async (pad) => {
       await bewaarOudeVersie(pad);
       await (await fs()).writeTextFile(pad, projectInhoud());
       useProjectStore.getState().markeerOpgeslagen(pad);
-      await onthoud(pad);
+      await onthoud(pad, SCHEMA_VERSIE);
     },
     recent: async () => {
       const lijst = await getSetting<{ path: string; name: string; timestamp: number }[]>("recentFiles", []);
@@ -235,6 +237,7 @@ export const liveOmgeving: McpOmgeving = {
     },
     geinstalleerd: () =>
       Object.fromEntries(Object.entries(useModuleBibliotheek.getState().geinstalleerd).map(([id, m]) => [id, alsModule(m)])),
+    appVersie: huidigeAppVersie,
     installeer: async (id) => {
       const m = useModuleBibliotheek.getState().catalogus?.find((x) => x.id === id);
       if (!m) return `module "${id}" is not in the catalog`;

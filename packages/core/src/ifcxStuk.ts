@@ -16,13 +16,13 @@ import type { EvaluatedNode } from './types.js';
  * werkt elke optie van een blad, en de keuze bewaart zich met de invoer.
  *
  * Eigenschappen die bij elkaar horen (de belastingen, de toetsen, de paalreactie) staan
- * op een element als één attribuut `ocss::set::<Naam>`: een object met per naam een
+ * op een element als één attribuut `openaec::calcsheet::set::<Naam>`: een object met per naam een
  * getal, tekst of ja/nee, of `{ waarde, eenheid, omschrijving }`. In de STEP wordt
  * dat een property set `OCSS_<Naam>` (ifcx/step.ts), met de eenheid als maattype.
  */
 
 /** Waar een eigenschappenset onder staat. */
-export const IFCX_SET = 'ocss::set::';
+export const IFCX_SET = 'openaec::calcsheet::set::';
 
 /** Eén eigenschap in een set: een getal met eenheid, een tekst of ja/nee. */
 export type IfcxSetWaarde =

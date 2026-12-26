@@ -249,9 +249,9 @@ console.log("\nHet projectbestand");
   meld(dichtbij(waarde(rekenEenhedenDoor(open.source, {}, {})[1], "UC_max"), 0.5), "na heropenen dezelfde uitkomst: 2/4 = 0,50");
 
   const doc = projectIfcx(project, bladen);
-  const knoop = doc.data.find((k) => k.attributes?.["ocss::blad"]?.id === "ex-canvas");
-  meld(knoop.attributes["ocss::blad"].soort === "rekenblad", "in het IFCX is het een rekenblad");
-  meld(knoop.attributes["ocss::blad::rekentekst"]?.tekst === source || JSON.stringify(knoop.attributes["ocss::blad::rekentekst"]).includes("id=a"), "met de merktekens in de rekentekst");
+  const knoop = doc.data.find((k) => k.attributes?.["openaec::calcsheet::blad"]?.id === "ex-canvas");
+  meld(knoop.attributes["openaec::calcsheet::blad"].soort === "rekenblad", "in het IFCX is het een rekenblad");
+  meld(knoop.attributes["openaec::calcsheet::blad::rekentekst"]?.tekst === source || JSON.stringify(knoop.attributes["openaec::calcsheet::blad::rekentekst"]).includes("id=a"), "met de merktekens in de rekentekst");
 
   meld(!isLosBlad({ templateId: CANVAS_BLAD }), "een canvas-blad is geen los blad: het heeft rekentekst");
   const zonder = normaliseerExemplaar({ id: "x", naam: "Los", templateId: CANVAS_BLAD }, "n");

@@ -1,6 +1,7 @@
 import type {
   DrieDElement, DrieDInstellingen, DrieDNode, DrieDRegel, DrieDScene, EvaluatedDrieD, Punt3D,
 } from './types.js';
+import { eenheidInBeeld } from './eenheidstelsel.js';
 import { jsonVoorAttribuut } from './jsAttribuut.js';
 import { FemModel, femVlak3D } from './femResultaat.js';
 import { FemStaafModel, femStaaf3D } from './femStaafResultaat.js';
@@ -21,9 +22,10 @@ import { FemStaafModel, femStaaf3D } from './femStaafResultaat.js';
  * Eén element per regel: het sleutelwoord, de maten, en achteraan eventueel
  * een kleur. x en y liggen horizontaal, z wijst omhoog.
  *
- *   balk x1 y1 z1 x2 y2 z2 b h           prisma om de as van punt 1 naar punt 2, doorsnede
+ *   balk x1 y1 z1 x2 y2 z2 b h [draai]   prisma om de as van punt 1 naar punt 2, doorsnede
  *                                        b × h; h staat verticaal (bij een staande balk langs x)
- *   ibalk x1 y1 z1 x2 y2 z2 b h tw tf    I-profiel: flensbreedte b, hoogte h, lijf tw, flens tf
+ *                                        `draai` draait de doorsnede om de as, in graden
+ *   ibalk x1 y1 z1 x2 y2 z2 b h tw tf [draai]   I-profiel: flensbreedte b, hoogte h, lijf tw, flens tf
  *   kolom x y z0 z1 b h                  staande balk van z0 tot z1; h langs x, b langs y
  *   buis x1 y1 z1 x2 y2 z2 d             ronde buis of staaf, diameter d
  *   plaat x y z lx ly t                  liggende plaat vanaf de hoek (x, y, z), dikte t omhoog
@@ -34,6 +36,11 @@ import { FemStaafModel, femStaaf3D } from './femStaafResultaat.js';
  *   pijl x1 y1 z1 x2 y2 z2               last: pijl van punt 1 naar punt 2 (de punt)
  *   lijnlast x1 y1 z1 x2 y2 z2 a [n]     verdeelde last: n pijlen van lengte a omlaag op de lijn
  *   oplegging x y z [scharnier|rol|inklemming] [g]   steunpunt onder (x, y, z), grootte g
+ *   maat x1 y1 z1 x2 y2 z2 naam          maatlijn met de waarde van `naam`, bijvoorbeeld
+ *                                        `maat 0 0 0 {{L}} 0 0 L`. Is `naam` een invoerveld, dan is de
+ *                                        maat in het invoerscherm aan te klikken en te wijzigen
+ *   veld x y z naam                      hetzelfde zonder maatlijn: de waarde op één punt, bijvoorbeeld
+ *                                        een hoek of de hoogte van een balk
  *   fem model uitkomst grootheid [h]     het vlak van een @fem-model (femBlok.ts), bijvoorbeeld
  *                                        `fem vloer UGT w`: elke knoop op zijn plaats met de
  *                                        waarde als hoogte (omlaag bij een positief getal),
@@ -47,6 +54,8 @@ import { FemStaafModel, femStaaf3D } from './femStaafResultaat.js';
  * Kleuren: hout, staal, beton, metselwerk, glas, grond, last, oplegging,
  * lijn, zwart, grijs, wit, rood, blauw, groen, geel, of `#rrggbb`. Zonder
  * kleur is een balk staal, een plaat of doos beton en een last amber.
+ *
+ * De Engelse woorden (DRIE_D_ENGELS: beam, column, plate, dimension, …) werken ook.
  *
  * Instellingen, waar ook in het blok:
  *   eenheid mm|cm|m              de eenheid van de maten (standaard mm)
@@ -103,6 +112,7 @@ export const DRIE_D_KLEUREN: Readonly<Record<string, string>> = {
   blauw: '#2563eb',
   groen: '#16a34a',
   geel: '#facc15',
+  maat: '#2563eb',
 };
 
 interface Soort {
@@ -119,8 +129,8 @@ interface Soort {
 
 const LIJN = ['x1', 'y1', 'z1', 'x2', 'y2', 'z2'];
 const SOORTEN: Readonly<Record<string, Soort>> = {
-  balk: { maten: [...LIJN, 'b', 'h'], kleur: DRIE_D_KLEUREN.staal },
-  ibalk: { maten: [...LIJN, 'b', 'h', 'tw', 'tf'], kleur: DRIE_D_KLEUREN.staal },
+  balk: { maten: [...LIJN, 'b', 'h', 'draai'], optioneel: 1, kleur: DRIE_D_KLEUREN.staal },
+  ibalk: { maten: [...LIJN, 'b', 'h', 'tw', 'tf', 'draai'], optioneel: 1, kleur: DRIE_D_KLEUREN.staal },
   kolom: { maten: ['x', 'y', 'z0', 'z1', 'b', 'h'], kleur: DRIE_D_KLEUREN.staal },
   buis: { maten: [...LIJN, 'd'], kleur: DRIE_D_KLEUREN.staal },
   plaat: { maten: ['x', 'y', 'z', 'lx', 'ly', 't'], kleur: DRIE_D_KLEUREN.beton },
@@ -134,6 +144,27 @@ const SOORTEN: Readonly<Record<string, Soort>> = {
     maten: ['x', 'y', 'z', 'g'], optioneel: 1, kleur: DRIE_D_KLEUREN.oplegging,
     opties: ['scharnier', 'rol', 'inklemming'],
   },
+};
+
+/**
+ * De Engelse woorden van het blok, naast de Nederlandse: beide werken, ook door elkaar
+ * (net als FEM_ENGELS in femBlok.ts). Het blok leest ze als het Nederlandse woord.
+ */
+export const DRIE_D_ENGELS: Readonly<Record<string, string>> = {
+  beam: 'balk', ibeam: 'ibalk', column: 'kolom', pipe: 'buis', plate: 'plaat', box: 'doos', line: 'staaf', node: 'knoop',
+  text: 'tekst', arrow: 'pijl', lineload: 'lijnlast', support: 'oplegging', dimension: 'maat', field: 'veld',
+  unit: 'eenheid', grid: 'raster', axes: 'assen', height: 'hoogte',
+};
+/** De Engelse waarden: kleuren, standpunten, opleggingen, aan en uit. */
+const WAARDE_ENGELS: Readonly<Record<string, string>> = {
+  timber: 'hout', steel: 'staal', concrete: 'beton', masonry: 'metselwerk', glass: 'glas', soil: 'grond', load: 'last',
+  support: 'oplegging', line: 'lijn', black: 'zwart', grey: 'grijs', gray: 'grijs', white: 'wit', red: 'rood', blue: 'blauw',
+  green: 'groen', yellow: 'geel', front: 'voor', top: 'boven', side: 'zij', pin: 'scharnier', roller: 'rol', fixed: 'inklemming',
+  on: 'aan', off: 'uit',
+};
+const inNederlands = (lijst: Readonly<Record<string, string>>, woord: string): string => {
+  const w = woord.toLowerCase();
+  return Object.prototype.hasOwnProperty.call(lijst, w) ? lijst[w] : w;
 };
 
 const INSTELLINGEN = ['eenheid', 'camera', 'raster', 'assen', 'hoogte'];
@@ -170,7 +201,7 @@ const isMaat = (deel: string) => GETAL_RE.test(deel) || isFormule(deel);
 
 /** Een kleur bij naam of als `#rgb`/`#rrggbb`, als `#rrggbb`; anders null. */
 function leesKleur(woord: string): string | null {
-  const naam = DRIE_D_KLEUREN[woord.toLowerCase()];
+  const naam = DRIE_D_KLEUREN[inNederlands(WAARDE_ENGELS, woord)];
   if (naam) return naam;
   if (!KLEUR_RE.test(woord)) return null;
   return woord.length === 4
@@ -298,7 +329,7 @@ export function leesDrieD(
         continue;
       }
       if (delen.length === 0) continue;
-      const naam = delen[0].toLowerCase();
+      const naam = inNederlands(DRIE_D_ENGELS, delen[0]);
       const rest = delen.slice(1);
 
       if (INSTELLINGEN.includes(naam)) {
@@ -318,9 +349,23 @@ export function leesDrieD(
         continue;
       }
 
+      // `maat x1 y1 z1 x2 y2 z2 L` en `veld x y z L`: de waarde van een naam uit het blad.
+      if (naam === 'maat' || naam === 'veld') {
+        const aantal = naam === 'maat' ? 6 : 3;
+        const van = rest[aantal];
+        if (rest.length !== aantal + 1 || !rest.slice(0, aantal).every(isMaat) || !/^[\p{L}_][\p{L}\p{N}_,]*$/u.test(van)) {
+          meld(nr, naam === 'maat'
+            ? 'maat verwacht twee punten en een naam uit het blad: maat 0 0 0 {{L}} 0 0 L'
+            : 'veld verwacht een punt en een naam uit het blad: veld 0 0 {{H}} H');
+          continue;
+        }
+        uit.push({ soort: 'element', regel: nr, naam, maten: rest.slice(0, aantal).map(norm), woorden: [van.replace(/,/g, '_')] });
+        continue;
+      }
+
       const soort = SOORTEN[naam];
       if (!soort) {
-        meld(nr, `onbekend element "${delen[0]}" (bekend: ${Object.keys(SOORTEN).join(', ')})`);
+        meld(nr, `onbekend element "${delen[0]}" (bekend: ${[...Object.keys(SOORTEN), 'maat', 'veld'].join(', ')})`);
         continue;
       }
       const el = element(nr, naam, soort, rest);
@@ -330,7 +375,7 @@ export function leesDrieD(
   }
 
   function instelling(nr: number, naam: string, delen: string[]) {
-    const woord = (delen[0] ?? '').toLowerCase();
+    const woord = inNederlands(WAARDE_ENGELS, delen[0] ?? '');
     if (delen.length !== 1) {
       meld(nr, `${naam} verwacht één waarde`);
       return;
@@ -370,8 +415,8 @@ export function leesDrieD(
         tekst = norm(deel.slice(1, -1));
       } else if (isMaat(deel)) {
         maten.push(norm(deel));
-      } else if (soort.opties?.includes(deel.toLowerCase())) {
-        optie = deel.toLowerCase();
+      } else if (soort.opties?.includes(inNederlands(WAARDE_ENGELS, deel))) {
+        optie = inNederlands(WAARDE_ENGELS, deel);
       } else if (leesKleur(deel)) {
         kleur = leesKleur(deel)!;
       } else if (/^[-+.\d]/.test(deel) || deel.includes('{')) {
@@ -594,9 +639,28 @@ export function bouwDrieDScene(node: DrieDNode, r: DrieDRekenaar): EvaluatedDrie
     }
   }
 
+  /** Een maatlijn of los getal: de waarde van een naam uit het blad, met zijn eenheid. */
+  function maatElement(regel: Extract<DrieDRegel, { soort: 'element' }>) {
+    const invoer = regel.woorden![0];
+    try {
+      const w = regel.maten.map((d) => rond(maat(d)));
+      const van: Punt3D = [w[0], w[1], w[2]];
+      const naar: Punt3D = regel.naam === 'maat' ? [w[3], w[4], w[5]] : van;
+      const v = r.reken(invoer);
+      const eh = heeftEenheid(v) ? eenheidInBeeld(v.formatUnits()) : '';
+      voegToe({ soort: 'maat', van, naar, invoer, tekst: `${invoer} = ${r.alsTekst(v)}${eh === '°' || eh === 'deg' ? '°' : eh ? ` ${eh}` : ''}`, kleur: DRIE_D_KLEUREN.maat });
+    } catch (err) {
+      meld(regel.regel, (err as Error).message);
+    }
+  }
+
   function element(regel: Extract<DrieDRegel, { soort: 'element' }>) {
     if (regel.naam === 'fem') {
       femElement(regel);
+      return;
+    }
+    if (regel.naam === 'maat' || regel.naam === 'veld') {
+      maatElement(regel);
       return;
     }
     const soort = SOORTEN[regel.naam];
@@ -623,7 +687,7 @@ export function bouwDrieDScene(node: DrieDNode, r: DrieDRekenaar): EvaluatedDrie
     switch (regel.naam) {
       case 'balk':
         if (lengte(p(0), p(3)) && positief(['b', w[6]], ['h', w[7]])) {
-          voegToe({ soort: 'balk', van: p(0), naar: p(3), b: rond(w[6]), h: rond(w[7]), kleur });
+          voegToe({ soort: 'balk', van: p(0), naar: p(3), b: rond(w[6]), h: rond(w[7]), ...(w[8] ? { draai: rond(w[8]) } : {}), kleur });
         }
         break;
       case 'ibalk':
@@ -632,7 +696,7 @@ export function bouwDrieDScene(node: DrieDNode, r: DrieDRekenaar): EvaluatedDrie
             meld(regel.regel, 'het lijf moet smaller zijn dan b en de flenzen samen dunner dan h');
             break;
           }
-          voegToe({ soort: 'ibalk', van: p(0), naar: p(3), b: rond(w[6]), h: rond(w[7]), tw: rond(w[8]), tf: rond(w[9]), kleur });
+          voegToe({ soort: 'ibalk', van: p(0), naar: p(3), b: rond(w[6]), h: rond(w[7]), tw: rond(w[8]), tf: rond(w[9]), ...(w[10] ? { draai: rond(w[10]) } : {}), kleur });
         }
         break;
       case 'kolom': {
@@ -897,6 +961,14 @@ function prisma(van: Punt3D, naar: Punt3D, doorsnede: [number, number][], zijRan
 const rechthoek = (u0: number, u1: number, v0: number, v1: number): [number, number][] =>
   [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
 
+/** De doorsnede gedraaid om de as van de staaf, in graden. */
+function gedraaid(doorsnede: [number, number][], graden = 0): [number, number][] {
+  if (!graden) return doorsnede;
+  const c = Math.cos((graden * Math.PI) / 180);
+  const s = Math.sin((graden * Math.PI) / 180);
+  return doorsnede.map(([u, v]) => [u * c - v * s, u * s + v * c]);
+}
+
 function doos(hoek: Punt3D, maat: Punt3D): DrieDVlak[] {
   const [x0, x1] = [Math.min(hoek[0], hoek[0] + maat[0]), Math.max(hoek[0], hoek[0] + maat[0])];
   const [y0, y1] = [Math.min(hoek[1], hoek[1] + maat[1]), Math.max(hoek[1], hoek[1] + maat[1])];
@@ -937,13 +1009,13 @@ function cirkel(d: number, n = 20): [number, number][] {
 export function drieDVlakken(el: DrieDElement): DrieDVlak[] {
   switch (el.soort) {
     case 'balk':
-      return prisma(el.van, el.naar, rechthoek(-el.b / 2, el.b / 2, -el.h / 2, el.h / 2));
+      return prisma(el.van, el.naar, gedraaid(rechthoek(-el.b / 2, el.b / 2, -el.h / 2, el.h / 2), el.draai));
     case 'ibalk': {
-      const { b, h, tw, tf } = el;
+      const { b, h, tw, tf, draai } = el;
       return [
-        ...prisma(el.van, el.naar, rechthoek(-b / 2, b / 2, -h / 2, -h / 2 + tf)),
-        ...prisma(el.van, el.naar, rechthoek(-tw / 2, tw / 2, -h / 2 + tf, h / 2 - tf)),
-        ...prisma(el.van, el.naar, rechthoek(-b / 2, b / 2, h / 2 - tf, h / 2)),
+        ...prisma(el.van, el.naar, gedraaid(rechthoek(-b / 2, b / 2, -h / 2, -h / 2 + tf), draai)),
+        ...prisma(el.van, el.naar, gedraaid(rechthoek(-tw / 2, tw / 2, -h / 2 + tf, h / 2 - tf), draai)),
+        ...prisma(el.van, el.naar, gedraaid(rechthoek(-b / 2, b / 2, h / 2 - tf, h / 2), draai)),
       ];
     }
     case 'buis':
@@ -1008,12 +1080,80 @@ function mooieStap(ruw: number): number {
 }
 
 type P2 = [number, number];
-type Stuk =
+type Stuk = { rang?: number } & (
   | { vorm: 'vlak'; laag: number; diepte: number; punten: P2[]; vul: string; lijn: string; dekking: number }
   | { vorm: 'lijn'; laag: number; diepte: number; punten: [P2, P2]; kleur: string; dikte: number }
   | { vorm: 'pijl'; laag: number; diepte: number; punten: [P2, P2]; kleur: string }
   | { vorm: 'bol'; laag: number; diepte: number; punten: [P2]; r: number; kleur: string }
-  | { vorm: 'tekst'; laag: number; diepte: number; punten: [P2]; tekst: string; kleur: string };
+  | { vorm: 'tekst'; laag: number; diepte: number; punten: [P2]; tekst: string; kleur: string }
+);
+
+const kleinste = (l: readonly number[]) => l.reduce((m, x) => Math.min(m, x), Infinity);
+
+/** Tot zoveel elementen bepaalt de ligging welke voor welke staat; daarboven alleen de diepte per vlak. */
+const MAX_ORDENEN = 400;
+
+interface Ligging {
+  min: Punt3D;
+  max: Punt3D;
+  /** Het vak op het beeldvlak: x0, y0, x1, y1. */
+  vak: [number, number, number, number];
+  diepte: number;
+}
+
+/**
+ * De volgorde van elementen van achter naar voren. De diepte van het midden van een vlak is
+ * niet genoeg: een lange paal vóór een groot grondvlak zou er half achter verdwijnen. Ligt een
+ * element langs een as helemaal aan de kant van de camera, dan komt het ná het andere. Zeggen
+ * twee assen het tegengestelde, of overlappen ze op het beeld niet, dan maakt het niet uit.
+ * Waar de ligging niets zegt, beslist de diepte.
+ */
+function vanAchterNaarVoren(lijst: readonly Ligging[], naarCamera: Punt3D): number[] {
+  const n = lijst.length;
+  const eps = 1e-6;
+  /** Elementen die ná i moeten, en hoeveel er vóór i nog moeten. */
+  const na: number[][] = lijst.map(() => []);
+  const wacht = new Array<number>(n).fill(0);
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      const a = lijst[i];
+      const b = lijst[j];
+      if (a.vak[2] < b.vak[0] || b.vak[2] < a.vak[0] || a.vak[3] < b.vak[1] || b.vak[3] < a.vak[1]) continue;
+      let aAchter = false;
+      let bAchter = false;
+      for (let k = 0; k < 3; k++) {
+        if (Math.abs(naarCamera[k]) < 1e-9) continue;
+        const aLager = a.max[k] <= b.min[k] + eps;
+        const bLager = b.max[k] <= a.min[k] + eps;
+        if (aLager === bLager) continue;
+        if (aLager === naarCamera[k] > 0) aAchter = true;
+        else bAchter = true;
+      }
+      if (aAchter === bAchter) continue;
+      const [achter, voor] = aAchter ? [i, j] : [j, i];
+      na[achter].push(voor);
+      wacht[voor]++;
+    }
+  }
+  const over = new Set(lijst.keys());
+  const uit: number[] = [];
+  while (over.size) {
+    let kies = -1;
+    let vrij = false;
+    for (const i of over) {
+      const isVrij = wacht[i] === 0;
+      // Een kring (elementen door elkaar heen): dan het verste.
+      if (kies < 0 || (isVrij && !vrij) || (isVrij === vrij && lijst[i].diepte < lijst[kies].diepte)) {
+        kies = i;
+        vrij = isVrij;
+      }
+    }
+    over.delete(kies);
+    uit.push(kies);
+    for (const j of na[kies]) wacht[j]--;
+  }
+  return uit;
+}
 
 /**
  * De scène als stilstaande projectie: dezelfde kijkrichting als het eerste
@@ -1028,13 +1168,39 @@ export function drieDSvg(scene: DrieDScene): string {
   const S = drieDGrootte(scene);
   const stukken: Stuk[] = [];
 
+  const ordenen = scene.elementen.length <= MAX_ORDENEN;
+  /** Per getekend element de stukken en de ligging, om ze op volgorde te zetten. */
+  const groepen: { stukken: Stuk[]; ligging: Ligging }[] = [];
+  const legVast = (el: DrieDElement, eerste: number) => {
+    const eigen = stukken.slice(eerste).filter((s) => s.laag === 1);
+    const grenzen = ordenen && eigen.length ? drieDGrenzen({ ...scene, elementen: [el] }) : null;
+    if (!grenzen) return;
+    const xs = eigen.flatMap((s) => s.punten.map((q) => q[0]));
+    const ys = eigen.flatMap((s) => s.punten.map((q) => q[1]));
+    groepen.push({
+      stukken: eigen,
+      ligging: {
+        min: grenzen.min, max: grenzen.max,
+        vak: [kleinste(xs), kleinste(ys), -kleinste(xs.map((x) => -x)), -kleinste(ys.map((y) => -y))],
+        diepte: eigen.reduce((t, s) => t + s.diepte, 0) / eigen.length,
+      },
+    });
+  };
   for (const el of scene.elementen) {
+    const eerste = stukken.length;
     switch (el.soort) {
       case 'staaf':
         stukken.push({ vorm: 'lijn', laag: 1, diepte: diepte(midden([el.van, el.naar])), punten: [proj(el.van), proj(el.naar)], kleur: el.kleur, dikte: 1.6 });
         break;
       case 'pijl':
         stukken.push({ vorm: 'pijl', laag: 1, diepte: diepte(midden([el.van, el.naar])), punten: [proj(el.van), proj(el.naar)], kleur: el.kleur });
+        break;
+      case 'maat':
+        if (afstand(el.van, el.naar) > 0) {
+          stukken.push({ vorm: 'lijn', laag: 2.5, diepte: diepte(el.van), punten: [proj(el.van), proj(el.naar)], kleur: el.kleur, dikte: 1 });
+          for (const p of [el.van, el.naar]) stukken.push({ vorm: 'bol', laag: 2.5, diepte: diepte(p), punten: [proj(p)], r: S * 0.004, kleur: el.kleur });
+        }
+        stukken.push({ vorm: 'tekst', laag: 3, diepte: diepte(el.van), punten: [proj(midden([el.van, el.naar]))], tekst: el.tekst, kleur: el.kleur });
         break;
       case 'knoop':
         stukken.push({ vorm: 'bol', laag: 1, diepte: diepte(el.plek), punten: [proj(el.plek)], r: el.r, kleur: el.kleur });
@@ -1066,7 +1232,11 @@ export function drieDSvg(scene: DrieDScene): string {
           });
         }
     }
+    legVast(el, eerste);
   }
+  vanAchterNaarVoren(groepen.map((g) => g.ligging), naarCamera).forEach((i, rang) => {
+    for (const s of groepen[i].stukken) s.rang = rang;
+  });
 
   // Het raster op het grondvlak; van voren of opzij gezien is dat een streep.
   const g = drieDGrenzen(scene) ?? { min: [0, 0, 0] as Punt3D, max: [S, S, 0] as Punt3D };
@@ -1113,7 +1283,7 @@ export function drieDSvg(scene: DrieDScene): string {
   const f = (n: number) => String(Math.round(n * 10) / 10);
   const pt = (q: P2) => `${f(q[0])},${f(q[1])}`;
 
-  stukken.sort((a, b) => a.laag - b.laag || a.diepte - b.diepte);
+  stukken.sort((a, b) => a.laag - b.laag || (a.rang ?? 0) - (b.rang ?? 0) || a.diepte - b.diepte);
   const uit: string[] = [];
   for (const s of stukken) {
     if (!s.punten.every(([x, y]) => Number.isFinite(x) && Number.isFinite(y))) continue;

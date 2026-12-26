@@ -49,12 +49,18 @@ export const TOETS_UITGESLOTEN = {
  * wijzigen, opslaan of exporteren. Dezelfde lijst als de app
  * (`GEO_TOOLS` in packages/desktop/src-tauri/src/geo_studio.rs).
  */
-export const GEO_TOOLS = ['studio_get_state', 'studio_get_calculation', 'studio_get_capacity_table', 'studio_get_foundation_advice'] as const;
+export const GEO_TOOLS = ['studio_get_state', 'studio_get_calculation', 'studio_get_capacity_table', 'studio_get_foundation_advice', 'studio_get_cpt'] as const;
 
 /** Hoort deze tool bij Open Geotechniek Studio? Zijn tools beginnen met `studio_`; FEM Studio heeft die niet. */
 export function isGeoTool(tool: string): boolean {
   return tool.startsWith('studio_');
 }
+
+/**
+ * De paalkern van Open Geotechniek Studio die in CalcSheet zelf zit: `@kern naam = pile_options`
+ * geeft per maat en puntniveau het draagvermogen (packages/desktop/src/rekenen/paalOpties.ts).
+ */
+export const PAAL_TOOL = 'pile_options';
 
 /** Mag een blad deze tool gebruiken? Van FEM Studio alle rekentools, zie TOETS_UITGESLOTEN; van Geotechniek Studio alleen GEO_TOOLS. */
 export function toetsToolToegestaan(tool: string): boolean {

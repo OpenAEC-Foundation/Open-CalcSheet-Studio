@@ -19,7 +19,7 @@ import {
  *     paal en onder in de stroken als IfcReinforcingBar, elk een set staven;
  *   - de belastingen, de toetsen (UC per toets en het oordeel), de krachtsverdeling, de
  *     paalreacties en de wapening als eigenschappensets op de vloerplaat
- *     (`ocss::set::…`, in de STEP `OCSS_…`), en per paal zijn reactie.
+ *     (`openaec::calcsheet::set::…`, in de STEP `OCSS_…`), en per paal zijn reactie.
  *
  * Wat FEM Studio levert (de momenten, de reacties, de lengte van de bijleg boven) staat
  * er pas in als het blad gerekend is; zonder antwoord staan er de vloer, de palen, de
@@ -85,7 +85,7 @@ export const VLOER_MAX_STAVEN = 400;
 const PAAL_AANZET = 1000;
 const ZIJDEN_ROND = 24;
 
-const BETONKLASSEN: Readonly<Record<number, string>> = { 25: 'C25/30', 28: 'C28/35', 30: 'C30/37', 35: 'C35/45' };
+const BETONKLASSEN: Readonly<Record<number, string>> = { 20: 'C20/25', 25: 'C25/30', 28: 'C28/35', 30: 'C30/37', 35: 'C35/45' };
 
 const ATTR = {
   klasse: 'bsi::ifc::class',
@@ -102,14 +102,14 @@ const ATTR = {
   dekking: 'bsi::ifc::presentation::opacity',
   mesh: 'usd::usdgeom::mesh',
   plaatsing: 'usd::xformop',
-  uc: 'ocss::calc::unityCheck',
-  diameter: 'ocss::calc::diameter',
-  hoh: 'ocss::calc::hartOpHart',
-  diameterDwars: 'ocss::calc::diameterDwars',
-  hohDwars: 'ocss::calc::hartOpHartDwars',
-  aantal: 'ocss::calc::aantalStaven',
-  getoond: 'ocss::calc::aantalGetoond',
-  opmerking: 'ocss::calc::opmerking',
+  uc: 'openaec::calcsheet::calc::unityCheck',
+  diameter: 'openaec::calcsheet::calc::diameter',
+  hoh: 'openaec::calcsheet::calc::hartOpHart',
+  diameterDwars: 'openaec::calcsheet::calc::diameterDwars',
+  hohDwars: 'openaec::calcsheet::calc::hartOpHartDwars',
+  aantal: 'openaec::calcsheet::calc::aantalStaven',
+  getoond: 'openaec::calcsheet::calc::aantalGetoond',
+  opmerking: 'openaec::calcsheet::calc::opmerking',
   belastingen: `${IFCX_SET}Belastingen`,
   toetsen: `${IFCX_SET}Toetsen`,
   krachten: `${IFCX_SET}Krachtsverdeling`,
@@ -756,7 +756,8 @@ export function vloerOpPalenInvoerUitScope(scope: Record<string, unknown>): Vloe
   const reacties: VloerOpPalenInvoer['reacties'] = {};
   for (const naam of ['R_binnen', 'R_rand', 'R_hoek', 'R_paal'] as const) {
     const w = kN(naam);
-    if (w !== undefined) reacties[naam] = w;
+    // Zonder antwoord staat R_paal in het blad op 0 kN: dat is geen reactie.
+    if (gerekend && w !== undefined) reacties[naam] = w;
   }
   // Per paal de grootste over de UGT-combinaties, zoals het blad R_binnen, R_rand en R_hoek bepaalt.
   const n = (Math.round(nr!) + 1) ** 2;

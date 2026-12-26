@@ -184,8 +184,8 @@ export default function GenetischDialoog({ ex, vs, velden, uitkomsten, toon, met
       height="86vh"
       footer={
         <>
-          <button className="var-knop hoofd" disabled={!kan} onClick={() => void start()}>{t("varianten.zoeken")}</button>
-          <button className="var-knop" onClick={sluit}>{t(bezig ? "varianten.ga.afbreken" : "varianten.annuleren")}</button>
+          <button className="oa-button oa-button--primary var-knop hoofd" disabled={!kan} onClick={() => void start()}>{t("varianten.zoeken")}</button>
+          <button className="oa-button var-knop" onClick={sluit}>{t(bezig ? "varianten.ga.afbreken" : "varianten.annuleren")}</button>
         </>
       }
     >

@@ -94,5 +94,5 @@ in plaats van ze te schatten.
 ## Opslag
 
 Het blad bewaart zijn gegevens per ruimte in een eigen veld (`bbl` op het blad,
-`ocss::blad::bbl` in het IFCX-bestand), met het oppervlakteblad waaraan getoetst wordt en de
+`openaec::calcsheet::blad::bbl` in het IFCX-bestand), met het oppervlakteblad waaraan getoetst wordt en de
 status. De toetsing rekent de Rust-kern bij elke weergave opnieuw uit.

@@ -66,3 +66,16 @@
   font-weight: 500;
   font-size: var(--oa-size-body);
 }
+
+/* Een onderdeel dat iets opent. */
+.status-knop {
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.status-knop:focus-visible {
+  outline: 2px solid var(--oa-focus, currentColor);
+  outline-offset: -2px;
+}

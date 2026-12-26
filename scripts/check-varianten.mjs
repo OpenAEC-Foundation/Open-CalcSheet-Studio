@@ -1,7 +1,7 @@
 /**
  * Controle van de varianten van een blad (packages/desktop/src/store/varianten.ts,
  * rekenen/varianten.ts, store/projectBestand.ts en het attribuut
- * `ocss::blad::varianten` in packages/core/src/ifcx/).
+ * `openaec::calcsheet::blad::varianten` in packages/core/src/ifcx/).
  *
  * Toetst:
  *   • het model: de invoer van een variant (het blad plus de eigen waarden van de
@@ -170,12 +170,12 @@ console.log("\nBestand");
   });
   const tekst = bouwProjectBestand(project(varianten), null);
   const doc = JSON.parse(tekst);
-  meld(Object.keys(doc.schemas ?? {}).includes("ocss::blad::varianten"), "het attribuut heeft een schema in het bestand");
+  meld(Object.keys(doc.schemas ?? {}).includes("openaec::calcsheet::blad::varianten"), "het attribuut heeft een schema in het bestand");
   const terug = leesProjectBestand(tekst, "x").exemplaren[0].varianten;
   meld(json(terug) === json(leesVarianten(varianten)), "opslaan en openen: dezelfde varianten", json(terug));
   meld(terug?.lijst[1].waarden.L_1 === "4,5", "een komma blijft een komma");
   const zonder = bouwProjectBestand(project(undefined), null);
-  meld(!zonder.includes("ocss::blad::varianten\":") || !JSON.stringify(JSON.parse(zonder).data).includes("ocss::blad::varianten"),
+  meld(!zonder.includes("openaec::calcsheet::blad::varianten\":") || !JSON.stringify(JSON.parse(zonder).data).includes("openaec::calcsheet::blad::varianten"),
     "een blad zonder varianten schrijft het attribuut niet");
   meld(leesProjectBestand(zonder, "x").exemplaren[0].varianten === undefined, "en opent zonder varianten");
 }

@@ -244,7 +244,7 @@ en kolom zijn alleen de aanzet, zoals op de tekening. Het staat niet op papier.
 en het aantal en de plaats van elke staaf.
 
 Elke staaf in het model draagt sinds fase 3 zijn merk uit de staaflijst
-(`ocss::calc::merk`), zijn diameter en zijn lengte langs de hartlijn. De hoeken van beugels
+(`openaec::calcsheet::calc::merk`), zijn diameter en zijn lengte langs de hartlijn. De hoeken van beugels
 en haarspelden buigen om de kleinste doorn uit tabel 8.1N, zoals in de staaflijst.
 
 ## 9. Staaflijst en DXF-detail
@@ -304,7 +304,7 @@ de poer ligt, en een kolom (`IfcColumn`) erop. Daaruit volgen het blad en zijn i
 | paalmaat, rond of rechthoekig | `paalvorm`, `p_x`, `p_y`, gemeten in de assen van de poer; rond als de doorsnede twaalf of meer hoeken heeft (de omgeschreven cirkel) |
 | bovenkant paal min onderkant poer | `t_in` |
 | kolom | `kolomvorm`, `c_x`, `c_y` |
-| `ocss::poer::N_Ed`, `N_fr` (kN), `M_Edx`, `M_Edy` (kNm) op de poer, als ze er zijn | de kolomlasten (`F_Ed`, `F_fr` bij twee palen) |
+| `openaec::calcsheet::poer::N_Ed`, `N_fr` (kN), `M_Edx`, `M_Edy` (kNm) op de poer, als ze er zijn | de kolomlasten (`F_Ed`, `F_fr` bij twee palen) |
 
 De wapening, het beton, de dekking en de lasten zonder attribuut blijven de invoer van het
 blad. Lasten uit een ander blad van het project gaan zoals altijd met een verwijzing in het
@@ -314,8 +314,8 @@ een rechthoek of gelijkzijdige driehoek, de kolom niet in het midden, ongelijke 
 ander aantal palen) is een melding bij die poer. Een poer gaat met *In dit blad* in het open
 blad, of met *Als nieuw blad* in een nieuw blad van de goede soort.
 
-**Vaste ids.** Een poer houdt de id uit het plan (`ocss::poer::id`, anders zijn naam, anders
-zijn pad), elke paal de zijne (`ocss::paal::id`), in de volgorde van de poerdefinitie. Ze
+**Vaste ids.** Een poer houdt de id uit het plan (`openaec::calcsheet::poer::id`, anders zijn naam, anders
+zijn pad), elke paal de zijne (`openaec::calcsheet::paal::id`), in de volgorde van de poerdefinitie. Ze
 staan als waarden in het blad (`poer_id`, `paal_ids`), met de plaats en de draaiing in het
 plan (`plan_x`, `plan_y`, `plan_z`, `plan_hoek`) en wat het blad overnam (`plan_inhoud`).
 De IFCX van de poer, ook in het projectbestand en de STEP, draagt de ids en staat op zijn
@@ -333,7 +333,7 @@ detail: de maten van poer, palen en kolom, en per staafgroep de regel uit de sta
 (aantal, diameter, vorm, zijlengtes, lengte) met de hoogte van de staven, op de millimeter.
 Zolang die gelijk is aan de vastgelegde revisie, geldt dat nummer; verandert er iets, ook
 door een wijziging uit het palenplan, dan staat meteen het volgende nummer in de titel van
-het detail, het DXF en de staaflijst, en `ocss::revisie` in de IFCX. Het scherm toont wat
+het detail, het DXF en de staaflijst, en `openaec::calcsheet::revisie` in de IFCX. Het scherm toont wat
 er sinds de vorige revisie veranderde. Vastleggen gebeurt bij het opslaan van het DXF-detail
 of de IFCX, of met de knop *Revisie vastleggen*: het nummer, de datum, de inhoud en die van
 de vorige revisie gaan als waarden in het blad (`poer_rev`, `poer_rev_datum`,

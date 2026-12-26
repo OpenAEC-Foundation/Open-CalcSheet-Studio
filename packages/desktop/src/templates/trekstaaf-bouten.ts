@@ -30,19 +30,19 @@ export const trekstaafBouten = `"Geboute trekverbinding — trekstaaf aan schets
   <polygon points="206,77 203,82.2 197,82.2 194,77 197,71.8 203,71.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="200" cy="77" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
   <polygon points="206,117 203,122.2 197,122.2 194,117 197,111.8 203,111.8" style="fill:#475569; stroke:#1e293b; stroke-width:0.8"/><circle cx="200" cy="117" r="2.6" style="fill:#cbd5e1; stroke:#1e293b; stroke-width:0.6"/>
   <path d="M110 46H130M110 43v6M130 43v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="120" y="42" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">1</tspan></text>
+  <text data-invoer="e_1" x="120" y="42" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">1</tspan></text>
   <path d="M130 46H165M130 43v6M165 43v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="147.5" y="42" text-anchor="middle" style="fill:#b45309">p<tspan dy="3" font-size="8">1</tspan></text>
+  <text data-invoer="p_1" x="147.5" y="42" text-anchor="middle" style="fill:#b45309">p<tspan dy="3" font-size="8">1</tspan></text>
   <path d="M200 156H220M200 153v6M220 153v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="210" y="168" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">1s</tspan></text>
+  <text data-invoer="e_1s" x="210" y="168" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">1s</tspan></text>
   <path d="M250 57V77M247 57h6M247 77h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="254" y="71" style="fill:#b45309">e<tspan dy="3" font-size="8">2</tspan></text>
+  <text data-invoer="e_2" x="254" y="71" style="fill:#b45309">e<tspan dy="3" font-size="8">2</tspan></text>
   <path d="M250 77V117M247 77h6M247 117h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="254" y="101" style="fill:#b45309">p<tspan dy="3" font-size="8">2</tspan></text>
+  <text data-invoer="p_2" x="254" y="101" style="fill:#b45309">p<tspan dy="3" font-size="8">2</tspan></text>
   <path d="M300 57V137M297 57h6M297 137h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
-  <text x="304" y="101" style="fill:#b45309">b<tspan dy="3" font-size="8">st</tspan></text>
+  <text data-invoer="b_st" x="304" y="101" style="fill:#b45309">b<tspan dy="3" font-size="8">st</tspan></text>
   <path d="M372 97h46m-8-5 8 5-8 5" style="stroke:#0f766e; stroke-width:2; fill:none"/>
-  <text x="424" y="101" style="fill:#0f766e">N<tspan dy="3" font-size="8">Ed</tspan></text>
+  <text data-invoer="N_Ed" x="424" y="101" style="fill:#0f766e">N<tspan dy="3" font-size="8">Ed</tspan></text>
 </svg>
 @end
 #hide

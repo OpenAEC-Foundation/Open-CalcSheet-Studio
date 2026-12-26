@@ -19,7 +19,7 @@
 
 .model-scherm-tab {
   font: inherit;
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   padding: 6px 12px;
   border: 0;
   border-bottom: 2px solid transparent;

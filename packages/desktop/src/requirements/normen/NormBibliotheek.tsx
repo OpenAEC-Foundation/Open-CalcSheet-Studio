@@ -75,7 +75,7 @@ export default function NormBibliotheek({ zoek }: { zoek: string }) {
           {nl ? "Normpakketten bevatten de waarden en tabellen waarmee de app rekent. De ingebouwde pakketten hebben alleen openbare waarden. Een eigen pakket (TOML of JSON, zie de documentatie) blijft op deze computer; als u het in een project gebruikt, gaat er een kopie mee." : "Norm packages hold the values and tables the app calculates with. The built-in packages only have public values. Your own package (TOML or JSON, see the documentation) stays on this computer; when you use it in a project, a copy goes along."}
         </p>
         <div className="norm-knoppen">
-          <button onClick={() => bestand.current?.click()}>{nl ? "Eigen normpakket inlezen…" : "Load your own norm package…"}</button>
+          <button className="oa-button" onClick={() => bestand.current?.click()}>{nl ? "Eigen normpakket inlezen…" : "Load your own norm package…"}</button>
           <input ref={bestand} type="file" accept=".toml,.json" hidden onChange={(e) => { void lees(e.target.files?.[0]); e.target.value = ""; }} />
         </div>
         {fout && <p className="norm-fout">{fout}</p>}
@@ -118,10 +118,10 @@ export default function NormBibliotheek({ zoek }: { zoek: string }) {
               {(keuze[detail.onderwerp] ?? "") === detail.id || (!keuze[detail.onderwerp] && detail.ingebouwd) ? (
                 <span className="norm-actief">{nl ? "Geldt in dit project" : "Applies to this project"}</span>
               ) : (
-                <button onClick={() => kies(detail.onderwerp, detail.ingebouwd ? null : detail)}>{nl ? "Gebruik in dit project" : "Use in this project"}</button>
+                <button className="oa-button" onClick={() => kies(detail.onderwerp, detail.ingebouwd ? null : detail)}>{nl ? "Gebruik in dit project" : "Use in this project"}</button>
               )}
               {detail.document && pdfs.some((x) => x.nummer.toLowerCase() === detail.document!.nummer.toLowerCase()) && (
-                <button onClick={() => void openNorm(detail)}>{nl ? "Norm openen" : "Open the standard"}</button>
+                <button className="oa-button" onClick={() => void openNorm(detail)}>{nl ? "Norm openen" : "Open the standard"}</button>
               )}
               {normPdf && (
                 <>
@@ -130,7 +130,7 @@ export default function NormBibliotheek({ zoek }: { zoek: string }) {
                 </>
               )}
               {!detail.ingebouwd && (
-                <button onClick={() => { void verwijderEigenPakket(detail.id, detail.versie); setGekozen(null); }}>{nl ? "Uit de bibliotheek verwijderen" : "Remove from the library"}</button>
+                <button className="oa-button" onClick={() => { void verwijderEigenPakket(detail.id, detail.versie); setGekozen(null); }}>{nl ? "Uit de bibliotheek verwijderen" : "Remove from the library"}</button>
               )}
             </div>
             <table className="norm-tabel">

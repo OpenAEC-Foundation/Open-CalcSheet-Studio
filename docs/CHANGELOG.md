@@ -7,8 +7,70 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Modulebibliotheek: een module die een nieuwere versie van de app vraagt, wordt niet geïnstalleerd of bijgewerkt. De kiezer zegt welke versie nodig is, en de module die je al had blijft werken. De API weigert hem op dezelfde manier, en `library_list` noemt per module of hij past (`compatible`).
+- Een blad waarvan de laatste `UC_max` niet te rekenen is (0/0, een onbekende naam), staat nu als niet getoetst. Eerder bleef een oudere, goedgekeurde UC staan.
+- Rekentaal: heet een variabele als een eenheid (`m = 5 kg`) en staat daarna `2 m` in het blad, dan meldt die regel dat m daar de variabele is. Omrekenen naar een eenheid (`to N/mm^2`) werkt nu ook als het blad een variabele `N` heeft.
+- API (MCP en REST): `calc_evaluate` weigert een keuze die niet in de lijst staat, net als `sheet_set_input`. Een naam met een komma mag zoals hij in de tekst staat (`v_b,0`).
+- Het menu Bestand toont bij *Over* de versie van het IFCX-schema waarmee de app opslaat, en bij *Openen* die van elk recent bestand.
+- Drijvende woning: ook de wanden van de betonnen bak worden berekend. Open FEM Studio rekent bodem en wanden als één geheel, met de waterdruk op de wanden. Het blad geeft per wand de benodigde wapening aan de waterkant en de binnenkant, en toetst de dwarskracht. De wanden kunnen eigen staven krijgen.
+- Drijvende woning: transport met een duwboot. Voor de lege bak en de bak met de woning erop volgt uit de vaarsnelheid en de stroming hoeveel kracht het water geeft en hoe hard de duwboot moet duwen. Het blad toetst de wanden en de bodem daarop, met de duwblokken op de achterwand, en laat zien of het water over de boeg komt. Met een tekening per situatie.
+- Sneller: een blad dat duizenden uitkomsten van Open FEM Studio een voor een opvraagt, rekent in minder tijd door.
+- Optimaliseren, bedrijfsvloer op palen: de beste ontwerpen worden na het zoeken nagerekend met de fysisch niet-lineaire controle. De uitslag is het goedkoopste gevonden ontwerp dat beide haalt.
+- Varianten van een blad met de fysisch niet-lineaire controle rekenen niet meer allemaal tegelijk. Zes varianten vroegen samen ruim 9 GB geheugen, en al het andere rekenwerk wachtte erop.
+- Sneller: na een antwoord van Open FEM Studio rekenen alleen de bladen opnieuw die dat antwoord gebruiken. In een project met veel onderdelen scheelt dat minuten.
+- Bedrijfsvloer op palen: de controle fysisch niet-lineair (GL+FNL) rekent weer. Hij gaf een fout zodra de paal gekozen was.
+- Bedrijfsvloer op palen in het Engels: het kostenrecept, de grondlagen en de paalgegevens zijn vertaald. Het venster Kosten toont de posten in de taal van de app.
+- Bedrijfsvloer op palen in het Engels: de fysisch niet-lineaire controle rekent weer; de naam van de rekenmethode ging vertaald naar Open FEM Studio.
+- 3D-blok (`@3d`): Engelse woorden werken ook, zoals `column`, `beam`, `plate` en `dimension`, net als bij `@fem`.
+- Bedrijfsvloer op palen in het Engels: een vloer die voldoet, meldt dat nu ook in het Engels. Hij stond daar op "fails". Het paaltype en een paar losse woorden zijn vertaald.
+- Varianten: een kolom die nog op Open FEM Studio wacht toont geen oordeel meer, en de tabel meldt pas "Alles doorgerekend" als elk antwoord binnen is.
+- Huisstijl overal: een gekozen huisstijl geldt nu ook voor het constructierapport, een project met een eigen voorblad, losse rekenbladen, tekenbladen en de export naar Word en ODT. Omslag, briefpapier, letters, kleuren, tabelkoppen en logo komen uit hetzelfde pakket.
+- De huisstijl kies je in het afdrukvoorbeeld, en onderaan in de statusbalk staat welke geldt. Een klik daarop opent de instellingen, waar je een map met een huisstijl toevoegt.
+- In een rapport van losse bladen is elk rekenblad een hoofdstuk en staan de paragrafen eronder, ook in de inhoudsopgave. Eén rekenblad drukt af zonder omslag, op het papier van het bureau.
+- Afdruk: een toelichting die naar de volgende regel loopt, begint niet meer met een komma, en een formule over twee regels raakt de breuk erboven niet meer.
+- Bladen in lagen: een rekenblad kan onder een ander blad hangen. Het project toont de lagen als boom, die je per groep in- en uitklapt, met bij elke groep de hoogste UC van alles eronder. Het bovenste blad toont zijn onderdelen in een tabel met hun UC, op het scherm en op papier. Verplaatsen, dupliceren en verwijderen neemt de hele groep mee.
+- Componenten: een module kan uit meer bladen bestaan die al aan elkaar gekoppeld zijn. Je voegt hem in één keer toe; een maat op het bovenste blad werkt door tot de toets van elk onderdeel.
+- Een maat die van een ander blad komt, typ je ook in de tekening: de waarde gaat naar het blad waar hij vandaan komt, en alle bladen die hem gebruiken rekenen mee.
+- Een blad van een component kan vervallen door een keuze op een blad erboven, zoals de gording bij een sporenkap. Het staat dan als vervallen in de groep en telt niet mee in de hoogste UC.
+- Een blad met een eigen tekening houdt die tekening, ook als in de titel de naam van een ingebouwde module staat, zoals "Balklaag plat dak".
+- Module toevoegen: met *Module van schijf…* lees je een modulebestand (`.ocsmodule`) in.
+- Varianten en optimaliseren rekenen de bladen onder een blad mee. Een combinatie voldoet pas als ook elk onderdeel voldoet, en de hoogste UC per onderdeel (zoals "Ponstoets binnenpaal · UC_max") is als randvoorwaarde en in de tabel te gebruiken.
+- Een keuzelijst neemt nu ook de keuze van een ander blad over, zoals de betonsterkte van de vloer in de ponstoets.
+- Bedrijfsvloer op palen: *Optimaliseren* staat bij de kosten in de invoer en opent de optimalisatie. Bij het paaldraagvermogen kies je ook *getoetst in een eigen blad voor de paal*.
+- API (MCP en REST): `sheet_add` geeft bij een component ook de bladen eronder, `sheets_list` noemt bij elk blad het blad erboven, en `sheet_remove` meldt hoeveel bladen er weg zijn.
+- Projectlijst: een berekening met bladen eronder staat als kop in de lijst, vet op een eigen vlak, met het aantal bladen erbij. De bladen eronder springen in langs een lijn.
+- Projectbestand: de namen volgen het gedeelde IFCX-schema van OpenAEC, zodat andere programma's de projectgegevens, de kosten en de ingesloten bestanden kunnen lezen. Het bestand noemt de versie van dat schema. Bestaande bestanden openen zoals voorheen en krijgen de nieuwe namen bij opslaan; een versie tot en met 2026.52 opent zo een nieuw bestand niet. Zie docs/ifc-export.md
 - Bedrijfsvloer op palen: de paal uit het funderingsadvies van Open Geotechniek Studio. Kies bij Paaldraagvermogen *uit het funderingsadvies*: het blad kiest per paalreactie de goedkoopste maat met het paalpuntniveau dat draagt, over alle sonderingen van het advies. De paallengte en de kosten volgen mee. In *Varianten* zoekt Optimaliseren zo het raster, de vloerdikte en de paal samen uit. Maat en niveau zijn ook zelf te kiezen. Dit vraagt een Geotechniek Studio met de leestool `studio_get_foundation_advice`.
 - Bedrijfsvloer op palen: het eindoordeel in het blad telt een paal zonder netto draagvermogen nu ook mee als *voldoet niet*.
+- Bedrijfsvloer op palen: de paal komt uit de paalkern van Open Geotechniek Studio, die nu in de app zit. Uit de grondlagen rekent het blad zelf elke maat op elk puntniveau en neemt het de goedkoopste die de paalreactie draagt. Paaltypes: prefab betonpaal, vibropaal, grondverdringende schroefpaal, boorpaal met avegaar, HSP-paal, stalen buispaal en houten paal met betonopzetter.
+- Bedrijfsvloer op palen: een 3D-beeld met de sondering, de grondlagen en de palen op hun hart-op-hartafstand, en een tabel van de palen die passen.
+- Bedrijfsvloer op palen: de ponskop staat in de begroting met beton, wapening, bekisting en uren. Ponswapening telt per deuvel. De betonsterkteklasse C20/25 is erbij.
+- Bedrijfsvloer op palen, drielagenmodel: waar de dikkere bijleg boven ligt, rekent de arm met die staaf. Het blad zoekt zelf de plek met het grootste moment in de randstrook en toetst ook het steunmoment langs de vrije rand bij de randpaal. De wapening valt daardoor iets zwaarder uit.
+- Bedrijfsvloer op palen, pons: het steunvlak is niet meer groter dan de paal, tenzij je kiest dat de paalkop verbreed is. Bij ponswapening tellen nu ook de minimumregels mee (twee omtrekken, deuvelmaat, afstand tussen de rails, vloer van minstens 200 mm), en de toets binnen de ponskop.
+- Bedrijfsvloer op palen, sonderingen uit Open Geotechniek Studio: het blad neemt de puntniveaus uit de draagvermogentabel van de berekening, ook als haar grondopbouw boven het zand stopt.
+- Bedrijfsvloer op palen: de standaard bijleg boven de palen ligt nu om de 125 mm in plaats van 150 mm.
+- Optimalisatie: het zoekverloop is live te volgen: hoeveel combinaties er bekeken, afgevallen en doorgerekend zijn, waar de zoeker zit, hoe de beste verbetert en waarom een ontwerp afvalt. Achteraf speel je het af.
+- Optimalisatie: gelaagd zoeken. Eerst de maten die een nieuw rekenmodel vragen (vloerdikte, paalafstand, ponskop, paaltype), daarbinnen de lichtste wapening. Wat al zeker duurder is dan de beste, rekent niet door.
+- Optimalisatie: ontwerpvariabelen koppelen, zoals de paalafstand in y aan die in x, en de ontwerpen naast elkaar, zoals het beste ontwerp per paaltype.
+- Optimalisatie: eenheden bij elk getal, variabelen per onderdeel gegroepeerd en toetsen in gewone woorden.
+- De tab Funderingsadvies toont ook de paalkern in de app en het funderingsadvies als bron.
+- Bedrijfsvloer op palen: de paalprijs is opnieuw opgebouwd, per type en maat, geleverd en aangebracht, uit het CROW Handboek Funderingen met de prijsindex van het CBS. De schroefpunt, het doormeten en de aan- en afvoer van de stelling tellen nu mee. Heb je een offerte, dan schaal je de prijs met een percentage.
+- Bedrijfsvloer op palen: de CO₂-uitstoot van beton, wapening en palen per m² vloer, met invulbare waarden. Prefab en houten palen rekenen met de waarden uit de Nationale Milieudatabase. Alleen de productie van het materiaal; geen MPG-berekening.
+- Optimalisatie: *Optimaliseren* zoekt elk paaltype apart, een HSP-paal en een houten paal op een kleiner raster. Van de HSP-paal doen de drie buismaten mee. Een grafiek toont per paaltype hoe het zoeken naar de beste toe loopt, een tweede waaruit de kosten en de CO₂-uitstoot bestaan.
+- Bedrijfsvloer op palen: kies het doel van Optimaliseren met een klik: laagste kosten, minste beton, minste wapening of minste CO₂. Bij evenveel beton of wapening wint het goedkoopste ontwerp. Het blad toont het beton en de wapening per m² vloer, met die van de ponskop.
+- Optimalisatie: de wapening kies je uit standaarddiameters (Ø8 tot en met Ø20) en vaste afstanden (75 tot 250 mm), als knoppen op schaal. Klik een maat aan of sleep over een reeks. Eronder staan de lichtste en de zwaarste wapening die meedoen, met de mm² per meter.
+- Optimalisatie: drie paaltypen zoeken tegelijk, als de computer daar genoeg kernen voor heeft.
+- Vormgeving: één lettertype in het hele scherm, iets grotere letters, donkerder tekst en duidelijker randen om invoervelden. De optimalisatie heeft een rustiger indeling, met de uitslag bovenaan.
+- Projectpaneel: een icoon per soort onderdeel, zoals een balklaag, een paal of een ponstoets.
+- De tekening van een blad toont een gekoppelde maat met de waarde waarmee het blad rekent, ook in de afdruk. Een maat die je in de tekening wijzigt, gaat naar het blad waar hij is ingevuld.
+- Complete rapporten: bij *Rapport toevoegen* staat een groep met hele rapporten, zoals de bedrijfsvloer op palen. Je krijgt in één keer het rapport met titel, projectomschrijving, uitvoering en belastingklassen ingevuld, en alle rekenbladen met hun toetsen. Een modulebestand (`.ocsmodule`) kan zo'n rapport meebrengen.
+- Bedrijfsvloer op palen: de module zet de ponstoetsen van de binnen-, rand- en hoekpaal en de paaltoets meteen als eigen bladen onder de vloer, gekoppeld aan de vloer.
+- Bedrijfsvloer op palen: de invoer is verdeeld over vier tabs, *Vloer*, *Belasting*, *Funderingsadvies* en *Overig*. De wapening staat op schaal in de doorsnede; klik erop om de diameter en de afstand te kiezen.
+- Bedrijfsvloer op palen: het funderingsadvies is één koppeling op een eigen tab. De keuzes om zonder advies te rekenen staan ingeklapt.
+- In de uitwerking staan invoervelden als gewone regels, zonder gekleurd vlak.
+- Vensters van een blad: *Code*, *Visueel* en *Uitwerking* zet je met een knop elk aan of uit, ook alle drie naast elkaar of één alleen. De app onthoudt je keuze. De knoppen en tabs hebben een icoon.
+- Optimalisatie: vier zoekmethoden erbij: *Convex optimaliseren*, *Simulated annealing*, *Gradient descent* en *Exacte controle*. Onder elk zoekblok staat wat het doet.
+- API: `view_set` kent ook één venster alleen (`code`, `visual`, `output`) en alle drie (`code-visual-output`).
 
 ## v2026.52.0 — 2026-12-21
 

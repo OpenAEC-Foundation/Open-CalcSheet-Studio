@@ -91,14 +91,16 @@
     "placeholder": "Čia bus rodomas papildinių valdymas."
   },
   "bureau": {
-    "pakket": "Ataskaitų įmonės stilius",
-    "pakketHint": "Planai, patikros ir greitosios apžvalgos gauna pasirinktos įmonės viršelį, leidinio duomenis ir firminį blanką. Įmonės stilius yra aplankas su brand.yaml, šriftais, blankais ir šablonais.",
+    "pakket": "Įmonės stilius",
+    "pakketHint": "Viskas, ką spausdinate, pateikiama ant pasirinktos įmonės blanko: ataskaitos, atskiri skaičiavimo lapai, specifikacijos, planai ir patikros. Viršelis, leidinio duomenys, blankas, šriftai, spalvos ir logotipas imami iš įmonės stiliaus. Įmonės stilius yra aplankas su brand.yaml, šriftais, blankais ir šablonais.",
+    "pakketGeenKort": "nėra",
+    "pakketStatusUitleg": "Ant kokio blanko spausdinamos ataskaitos ir skaičiavimo lapai. Spustelėkite, kad pasirinktumėte įmonės stilių arba pridėtumėte aplanką.",
     "pakketKeuze": "Įmonės stilius",
     "pakketGeen": "Nėra, įprastas išdėstymas",
     "pakketMap": "Pasirinkti aplanką…",
     "pakketBezig": "Skaitoma…",
     "pakketVerwijderen": "Pašalinti",
-    "pakketGelezen": "Įmonės stilius „{{naam}}“ nuskaitytas ir dabar taikomas ataskaitoms.",
+    "pakketGelezen": "Įmonės stilius „{{naam}}“ nuskaitytas ir dabar taikomas viskam, ką spausdinate.",
     "pakketFout": "Įmonės stilius nenuskaitytas. {{reden}}",
     "pakketReden": {
       "geenBrand": "Šiame aplanke nėra brand.yaml, todėl tai ne įmonės stilius.",
@@ -230,6 +232,7 @@
   "about": {
     "appName": "Open CalcSheet Studio",
     "version": "Versija",
+    "schema": "IFCX schema",
     "framework": "Karkasas",
     "license": "Licencija",
     "description": "Konstrukcijų skaičiavimo lapai su tiesiogine išvestimi, parametriniais vaizdais ir konstrukcijų ataskaita. OpenAEC šeimos dalis.",

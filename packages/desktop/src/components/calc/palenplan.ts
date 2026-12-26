@@ -14,10 +14,10 @@ import { leesIfcx, type IfcxElement } from "@ifc-calc/core";
  *     zijn doorsnede twaalf of meer hoeken heeft; de inbedding is de bovenkant van de paal
  *     min de onderkant van de poer;
  *   - een kolom (IfcColumn) met zijn hart binnen het grondvlak geeft de kolommaat;
- *   - de vaste id van een poer is `ocss::poer::id`, anders zijn naam, anders zijn pad;
- *     van een paal `ocss::paal::id`, zijn naam of zijn pad;
- *   - kolomlasten mogen op de poer staan: `ocss::poer::N_Ed`, `ocss::poer::N_fr` in kN en
- *     `ocss::poer::M_Edx`, `ocss::poer::M_Edy` in kNm. Zonder blijft de invoer van het blad.
+ *   - de vaste id van een poer is `openaec::calcsheet::poer::id`, anders zijn naam, anders zijn pad;
+ *     van een paal `openaec::calcsheet::paal::id`, zijn naam of zijn pad;
+ *   - kolomlasten mogen op de poer staan: `openaec::calcsheet::poer::N_EdKn`, `openaec::calcsheet::poer::N_frKn` in kN en
+ *     `openaec::calcsheet::poer::M_EdxKnm`, `openaec::calcsheet::poer::M_EdyKnm` in kNm. Zonder blijft de invoer van het blad.
  *
  * Het blad legt de palen symmetrisch om de kolom, in zijn eigen assen. De plaats en de
  * draaiing van de poer in het plan gaan mee als `plan_x`, `plan_y`, `plan_z` (mm) en
@@ -92,13 +92,13 @@ export const PLAN_VELD = {
 const TOL = 5;
 
 const ATTR = {
-  poerId: "ocss::poer::id",
-  paalId: "ocss::paal::id",
+  poerId: "openaec::calcsheet::poer::id",
+  paalId: "openaec::calcsheet::paal::id",
   naam: "bsi::ifc::prop::Name",
-  N_Ed: "ocss::poer::N_Ed",
-  N_fr: "ocss::poer::N_fr",
-  M_Edx: "ocss::poer::M_Edx",
-  M_Edy: "ocss::poer::M_Edy",
+  N_Ed: "openaec::calcsheet::poer::N_EdKn",
+  N_fr: "openaec::calcsheet::poer::N_frKn",
+  M_Edx: "openaec::calcsheet::poer::M_EdxKnm",
+  M_Edy: "openaec::calcsheet::poer::M_EdyKnm",
 } as const;
 
 const getal = (w: number) => String(Math.round(w * 10) / 10);

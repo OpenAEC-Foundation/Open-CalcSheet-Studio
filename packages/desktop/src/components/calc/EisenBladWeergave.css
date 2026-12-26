@@ -10,14 +10,14 @@
 
 .eisen-kop h1 {
   margin: 0 0 4px;
-  font-size: 20px;
+  font-size: var(--oa-size-page-heading);
 }
 
 .eisen-kop p {
   max-width: 78ch;
   margin: 0 0 10px;
-  font-size: 12px;
-  color: var(--theme-text-muted, var(--theme-text));
+  font-size: var(--oa-size-body);
+  color: var(--theme-text-muted);
 }
 
 .eisen-stand {
@@ -26,14 +26,14 @@
   align-items: center;
   gap: 10px;
   margin-bottom: 14px;
-  font-size: 12px;
+  font-size: var(--oa-size-body);
 }
 
 .eisen-tabel {
   min-width: 900px;
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: var(--oa-size-body);
 }
 
 .eisen-tabel th {
@@ -41,13 +41,13 @@
   font-weight: 600;
   text-align: left;
   white-space: nowrap;
-  border-bottom: 2px solid var(--theme-border, rgba(0, 0, 0, 0.2));
+  border-bottom: 2px solid var(--theme-border);
 }
 
 .eisen-tabel td {
   padding: 4px 6px;
   vertical-align: top;
-  border-bottom: 1px solid var(--theme-border-subtle, rgba(0, 0, 0, 0.1));
+  border-bottom: 1px solid var(--theme-border-subtle);
 }
 
 .eisen-tabel input[type="text"],
@@ -61,8 +61,8 @@
   font-size: 12px;
   color: var(--theme-text);
   background: var(--theme-bg-lighter);
-  border: 1px solid var(--theme-border-subtle, rgba(217, 119, 6, 0.2));
-  border-radius: 4px;
+  border: 1px solid var(--theme-border-subtle);
+  border-radius: var(--oa-radius-medium);
 }
 
 .eisen-tabel textarea {
@@ -73,12 +73,12 @@
 
 .eisen-tabel :is(input, select, textarea):focus {
   outline: none;
-  border-color: var(--theme-accent, #d97706);
+  border-color: var(--theme-accent);
 }
 
 .eisen-tabel .eis-bron {
   margin-top: 3px;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
 }
 
 .eis-k-code { width: 9%; }
@@ -106,16 +106,16 @@
   width: 20px;
   height: 22px;
   padding: 0;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text);
   cursor: pointer;
   background: transparent;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--oa-radius-medium);
 }
 
 .eis-c-knoppen button:hover:not(:disabled) {
-  background: var(--theme-bg-hover, rgba(217, 119, 6, 0.1));
+  background: var(--theme-bg-hover);
 }
 
 .eis-c-knoppen button:disabled {
@@ -126,48 +126,48 @@
 .eis-oordeel {
   display: inline-block;
   padding: 2px 8px;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   font-weight: 600;
   white-space: nowrap;
-  border-radius: 10px;
+  border-radius: var(--oa-radius-large);
 }
 
-.eis-voldoet { color: #14532d; background: #dcfce7; }
-.eis-voldoetNiet { color: #7f1d1d; background: #fee2e2; }
-.eis-nietGetoetst { color: #78350f; background: #fef3c7; }
-.eis-open { color: #374151; background: #e5e7eb; }
+.eis-voldoet { color: var(--oa-success); background: var(--oa-success-tint); }
+.eis-voldoetNiet { color: var(--oa-error); background: var(--oa-error-tint); }
+.eis-nietGetoetst { color: var(--oa-warning); background: var(--oa-warning-tint); }
+.eis-open { color: var(--oa-text-secondary); background: var(--oa-hover); }
 
 .eis-reden {
   display: block;
   margin-top: 3px;
-  font-size: 11px;
-  color: var(--theme-text-muted, var(--theme-text));
+  font-size: var(--oa-size-label);
+  color: var(--theme-text-muted);
 }
 
 .eis-rij-voldoetNiet td:first-child {
-  box-shadow: inset 3px 0 0 #dc2626;
+  box-shadow: inset 3px 0 0 var(--oa-error);
 }
 
 .eisen-leeg {
   margin: 14px 0;
-  font-size: 12px;
-  color: var(--theme-text-muted, var(--theme-text));
+  font-size: var(--oa-size-body);
+  color: var(--theme-text-muted);
 }
 
 .eisen-erbij {
   margin-top: 12px;
   padding: 5px 12px;
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   color: var(--theme-text);
   cursor: pointer;
   background: var(--theme-bg-lighter);
-  border: 1px solid var(--theme-border-subtle, rgba(217, 119, 6, 0.3));
-  border-radius: 4px;
+  border: 1px solid var(--theme-border-subtle);
+  border-radius: var(--oa-radius-small);
 }
 
 .eisen-erbij:hover {
-  border-color: var(--theme-accent, #d97706);
+  border-color: var(--theme-accent);
 }
 
 /* ─── Op papier ───────────────────────────────────────────────── */
@@ -219,8 +219,8 @@
   margin-top: 3px;
   padding: 0;
   font-family: inherit;
-  font-size: 11px;
-  color: var(--theme-accent, #d97706);
+  font-size: var(--oa-size-label);
+  color: var(--theme-accent);
   cursor: pointer;
   background: none;
   border: 0;

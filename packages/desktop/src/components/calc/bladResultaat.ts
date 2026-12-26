@@ -1,19 +1,24 @@
 import { useMemo } from "react";
 import i18next from "i18next";
-import { parse, evaluate } from "@ifc-calc/core";
+import { parse, evaluateMetScope } from "@ifc-calc/core";
 import type { AstNode } from "@ifc-calc/core";
 import { rekentaalIncludes, rekentaalIncludeStaat, rekentaalImageUrls } from "../../templates/rekentaal-includes";
 import { useActiefExemplaar, useAlleenLezen, useProjectScope } from "../../store/actiefBlad";
 import { leesGetallen, leesResultaat, metRefNamen, ucTekst, type BladUitkomst, type Resultaat } from "./bladLezen";
 import { useDoorrekening } from "../../rekenen/doorrekening";
 import { metToetsingen } from "../../rekenen/toetsCache";
+import { scopeMetVerwijzingen, verwezenBladen } from "../../rekenen/verwijzingen";
+import { useProjectStore } from "../../store/projectStore";
+import { leesGekoppeld } from "./invoer/gekoppeld";
 
 export { ucTekst, leesResultaat, leesGetallen, metRefNamen } from "./bladLezen";
 export type { Resultaat, BladUitkomst } from "./bladLezen";
 
+const PARSE_OPTIES = { includes: rekentaalIncludes, includeStaat: rekentaalIncludeStaat, imageUrls: rekentaalImageUrls };
+
 /** Leest een bladtekst in, met dezelfde includes en afbeeldingen als de uitwerking. */
 export function leesBlad(source: string): AstNode[] {
-  return parse(source, { includes: rekentaalIncludes, includeStaat: rekentaalIncludeStaat, imageUrls: rekentaalImageUrls });
+  return parse(source, PARSE_OPTIES);
 }
 
 /**
@@ -31,11 +36,12 @@ export function rekenBladDoor(
   try {
     const ast = typeof blad === "string" ? leesBlad(blad) : blad;
     // Een @toets-blok leest zijn vastgelegde antwoord; hier gaat niets naar FEM Studio.
-    const nodes = evaluate(ast, waarden, scope, metToetsingen({}, "lezen"));
+    const { nodes, scope: na } = evaluateMetScope(ast, waarden, scope, metToetsingen({}, "lezen"));
     const getallen = leesGetallen(nodes);
     return {
       resultaat: leesResultaat(nodes, naam),
       getallen: typeof blad === "string" ? metRefNamen(getallen, blad) : getallen,
+      ...(typeof blad === "string" ? { gekoppeld: leesGekoppeld(blad, waarden, na) } : {}),
     };
   } catch {
     return null;
@@ -56,12 +62,18 @@ export function useBladUitkomst(): BladUitkomst | null {
   const exemplaar = useActiefExemplaar();
   const scope = useProjectScope();
   const alleenLezen = useAlleenLezen();
+  const bladen = useProjectStore((s) => s.exemplaren);
   const source = exemplaar?.source ?? "";
   const waarden = exemplaar?.waarden ?? GEEN_WAARDEN;
   const naam = exemplaar?.naam ?? "";
   const direct = useMemo(
-    () => (alleenLezen && source ? rekenBladDoor(source, waarden, scope, naam) : null),
-    [alleenLezen, source, waarden, scope, naam],
+    () => {
+      if (!alleenLezen || !source) return null;
+      // Een koppeling naar een ander blad: dat blad rekent eerst, zoals in de uitwerking.
+      const metBladen = scopeMetVerwijzingen(source, waarden, scope, verwezenBladen(source, waarden, bladen), PARSE_OPTIES, metToetsingen({}, "lezen"));
+      return rekenBladDoor(source, waarden, metBladen, naam);
+    },
+    [alleenLezen, source, waarden, scope, naam, bladen],
   );
   const { doorrekening } = useDoorrekening(exemplaar?.id, alleenLezen ? "" : source, waarden, scope, naam);
   return alleenLezen ? direct : (doorrekening?.uitkomst ?? null);

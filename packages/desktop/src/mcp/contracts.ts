@@ -40,6 +40,8 @@ export interface McpBlad {
   id: string;
   /** Het kenmerk voor een verwijzing uit een ander blad (`#1.R_paal`); zie store/bladRefs.ts. */
   ref?: string;
+  /** Het kenmerk van het blad erboven; zie store/bladBoom.ts. */
+  ouder?: string;
   naam: string;
   templateId: string;
   source: string;
@@ -142,7 +144,7 @@ export interface McpProjectStand {
 }
 
 /** De weergave van een geopend blad. */
-export type McpWeergave = "code-visual" | "code-output" | "visual-output" | "print-preview" | "ifc";
+export type McpWeergave = "code" | "visual" | "output" | "code-visual-output" | "code-visual" | "code-output" | "visual-output" | "print-preview" | "ifc";
 
 export interface McpEenheden {
   angleMode: "deg" | "rad" | "gra";
@@ -239,6 +241,8 @@ export interface McpOmgeving {
   bibliotheek: {
     catalogus(vernieuw: boolean): Promise<{ modules: McpBibliotheekModule[]; fout: string | null }>;
     geinstalleerd(): Record<string, McpBibliotheekModule>;
+    /** De versie van de app, voor `minimaleAppVersie`; leeg als die onbekend is. */
+    appVersie(): string;
     /** Installeert een module uit de catalogus; geeft een foutmelding of null. */
     installeer(id: string): Promise<string | null>;
     verwijder(id: string): void;

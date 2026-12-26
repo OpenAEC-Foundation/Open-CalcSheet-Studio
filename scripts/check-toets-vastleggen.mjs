@@ -132,7 +132,7 @@ console.log("\nOpenen, zonder FEM Studio");
   meld(t?.status === "klaar" && t.versie === "2026.44.2" && !t.verzoek, "het blok is getoetst, met de versie waarmee dat gebeurde");
   meld(dichtbij(blad.resultaat?.uc ?? NaN, antwoord.uc_max), "de UC van het blad is die van het vastgelegde antwoord", String(blad.resultaat?.uc));
   const doc = JSON.parse(bouwProjectBestand({ versie: PROJECT_FORMAAT_VERSIE, naam: "Toets", gegevens: geopend.gegevens, exemplaren: geopend.exemplaren }, [blad]));
-  const uitkomst = doc.data.find((k) => k.attributes?.["ocss::blad"]?.id === "ex-1")?.attributes["ocss::blad::uitkomst"];
+  const uitkomst = doc.data.find((k) => k.attributes?.["openaec::calcsheet::blad"]?.id === "ex-1")?.attributes["openaec::calcsheet::blad::uitkomst"];
   meld(dichtbij(uitkomst?.uc ?? NaN, antwoord.uc_max), "en zo staat hij ook in het IFCX", JSON.stringify(uitkomst));
 
   const anders = toetsVan(evaluate(parse(bron("5 m")), {}, {}, cache.metToetsingen({}, "lezen")));
@@ -142,6 +142,21 @@ console.log("\nOpenen, zonder FEM Studio");
   meld(Object.keys(hersteld.toetsingen ?? {}).join() === h4, "uit de opgeslagen staat van de app: de bruikbare antwoorden");
   meld(!("toetsingen" in normaliseerExemplaren([{ id: "ex-2", naam: "L", source: "x = 1", waarden: {} }], "p")[0]), "een blad zonder antwoorden krijgt geen leeg veld");
   cache.zetVastgelegd([]);
+}
+
+console.log("\nAlleen opnieuw rekenen wat een antwoord gebruikt");
+{
+  let v = cache.toetsVersie();
+  cache.zetToetsAntwoord("blad-a", { ok: false, melding: "a" });
+  meld(cache.veranderdSinds(v, ["blad-a", "x"]) && cache.veranderdSinds(v, null), "een blad dat het antwoord gebruikt, of waarvan dat niet bekend is, is verouderd");
+  meld(!cache.veranderdSinds(v, ["blad-b"]) && !cache.veranderdSinds(v, []), "een blad met andere antwoorden, of zonder, niet");
+  v = cache.toetsVersie();
+  meld(!cache.veranderdSinds(v, ["blad-a"]) && !cache.veranderdSinds(v, null), "daarna is het weer bij");
+  cache.zetOpnieuw("blad-a");
+  meld(cache.veranderdSinds(v, ["blad-a"]), "opnieuw toetsen telt als een wijziging");
+  v = cache.toetsVersie();
+  cache.wisSessie();
+  meld(cache.veranderdSinds(v, []), "een ander project raakt elk blad");
 }
 
 console.log(fouten === 0 ? "\nAlles klopt." : `\n${fouten} fout(en).`);

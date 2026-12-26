@@ -1,18 +1,20 @@
 /**
- * De namespace `ocss::` en de schema's erbij.
+ * De namespace `openaec::calcsheet::` en de schema's erbij.
  *
  * IFCX staat op het hoogste niveau alleen `header`, `imports`, `schemas` en
  * `data` toe; wat een programma verder kwijt wil, zet het als attribuut op een
  * knoop, onder een eigen namespace, en beschrijft het onder `schemas`.
  *
- * Waarom `ocss::`: buildingSMART publiceert alleen `bsi::` en `usd::`, en voor
- * rekenresultaten is er nergens een afspraak; op ifcx.dev staat niets van
- * OpenAEC. Het zusterprogramma voor constructief werk schrijft al
- * `oses::calc::…` en `oses::structural::…`: de afkorting van het programma,
- * dan het onderwerp. Dezelfde vorm dus. Geen `bsi::ifc::prop::…`, want dat is de
- * namespace van een ander; geen `ifcx::`, want die naam is van het formaat zelf
- * en in Ifc-Factory bezet voor tekeningen. De schema's staan compleet in elk
- * bestand: wie het opent, heeft geen netwerk nodig om te weten wat er staat.
+ * De namen volgen het gedeelde IFCX-schema van OpenAEC
+ * (https://github.com/OpenAEC-Foundation/ifcx-schema): `openaec::<tool>::<begrip>`
+ * voor wat alleen deze app nodig heeft. Een begrip dat daar al gedeeld is, komt daar
+ * vandaan (GEDEELD): een ingesloten bestand, de projectgegevens, een begrotingspost en
+ * een hoeveelheid. Het deel van deze app staat er als `parts/Open-CalcSheet-Studio.ifcx`;
+ * wijzigt hier een definitie, werk dat dan bij. Zolang de release haar nog niet kent,
+ * staan de eigen schema's compleet in elk bestand.
+ *
+ * Tot en met 2026.52 heette de naamruimte `ocss::`, en daarvoor `oscs::`. Die namen
+ * leest de app nog (huidigeNaam); schrijven doet ze alleen de huidige.
  *
  * Wat in de standaard al een plek heeft, gaat daar: `bsi::ifc::class` en
  * `bsi::ifc::prop::Name` en dergelijke, met een verwijzing onder `imports`.
@@ -32,46 +34,103 @@ export const ATTR = {
   mesh: 'usd::usdgeom::mesh',
   plaatsing: 'usd::xformop',
 
-  project: 'ocss::project',
-  rapport: 'ocss::rapport',
-  belasting: 'ocss::belasting',
-  blad: 'ocss::blad',
-  rekentekst: 'ocss::blad::rekentekst',
-  invoer: 'ocss::blad::invoer',
-  elementen: 'ocss::blad::elementen',
-  aanzichten: 'ocss::blad::aanzichten',
-  pdf: 'ocss::blad::pdf',
-  xlsx: 'ocss::blad::xlsx',
-  markdown: 'ocss::blad::markdown',
-  graaf: 'ocss::blad::graaf',
-  eisen: 'ocss::blad::eisen',
-  tekenvel: 'ocss::blad::tekenvel',
-  jupyter: 'ocss::blad::jupyter',
-  marimo: 'ocss::blad::marimo',
-  toetsing: 'ocss::blad::toetsing',
-  varianten: 'ocss::blad::varianten',
-  controle: 'ocss::blad::controle',
-  includes: 'ocss::blad::includes',
-  beelden: 'ocss::blad::beelden',
+  project: 'openaec::calcsheet::project',
+  rapport: 'openaec::calcsheet::rapport',
+  belasting: 'openaec::calcsheet::belasting',
+  blad: 'openaec::calcsheet::blad',
+  rekentekst: 'openaec::calcsheet::blad::rekentekst',
+  invoer: 'openaec::calcsheet::blad::invoer',
+  elementen: 'openaec::calcsheet::blad::elementen',
+  aanzichten: 'openaec::calcsheet::blad::aanzichten',
+  pdf: 'openaec::calcsheet::blad::pdf',
+  markdown: 'openaec::calcsheet::blad::markdown',
+  graaf: 'openaec::calcsheet::blad::graaf',
+  eisen: 'openaec::calcsheet::blad::eisen',
+  tekenvel: 'openaec::calcsheet::blad::tekenvel',
+  jupyter: 'openaec::calcsheet::blad::jupyter',
+  marimo: 'openaec::calcsheet::blad::marimo',
+  toetsing: 'openaec::calcsheet::blad::toetsing',
+  varianten: 'openaec::calcsheet::blad::varianten',
+  controle: 'openaec::calcsheet::blad::controle',
+  includes: 'openaec::calcsheet::blad::includes',
+  beelden: 'openaec::calcsheet::blad::beelden',
   // De bladsoorten van de extensie Requirements (docs/requirements.md).
-  plan: 'ocss::blad::plan',
-  oppervlakte: 'ocss::blad::oppervlakte',
-  pve: 'ocss::blad::pve',
-  oplevering: 'ocss::blad::oplevering',
-  quickscan: 'ocss::blad::quickscan',
-  bbl: 'ocss::blad::bbl',
-  energie: 'ocss::blad::energie',
+  plan: 'openaec::calcsheet::blad::plan',
+  oppervlakte: 'openaec::calcsheet::blad::oppervlakte',
+  pve: 'openaec::calcsheet::blad::pve',
+  oplevering: 'openaec::calcsheet::blad::oplevering',
+  quickscan: 'openaec::calcsheet::blad::quickscan',
+  bbl: 'openaec::calcsheet::blad::bbl',
+  energie: 'openaec::calcsheet::blad::energie',
   // Het bouwmodel van Requirements (IFC-model en bouwplaats) en de gekozen normpakketten.
-  bouwplaats: 'ocss::bouwplaats',
-  bouwplaatsObject: 'ocss::bouwplaats::object',
-  normpakketten: 'ocss::normpakketten',
-  uitkomst: 'ocss::blad::uitkomst',
-  figuur: 'ocss::figuur',
+  bouwplaats: 'openaec::calcsheet::bouwplaats',
+  bouwplaatsObject: 'openaec::calcsheet::bouwplaats::object',
+  normpakketten: 'openaec::calcsheet::normpakketten',
+  uitkomst: 'openaec::calcsheet::blad::uitkomst',
+  figuur: 'openaec::calcsheet::figuur',
   // Een `@kosten`-blok als begroting (IfcCostSchedule) met zijn posten (IfcCostItem).
-  kosten: 'ocss::kosten',
-  kostenpost: 'ocss::kostenpost',
-  element: 'ocss::element',
+  kosten: 'openaec::calcsheet::kosten',
+  kostenpost: 'openaec::calcsheet::kostenpost',
+  element: 'openaec::calcsheet::element',
 } as const;
+
+/** De gedeelde begrippen van OpenAEC die deze app schrijft. */
+export const GEDEELD = {
+  bestand: 'openaec::source::embeddedFile',
+  project: 'openaec::project::metadata',
+  post: 'openaec::cost::estimateItem',
+  hoeveelheid: 'openaec::quantity',
+} as const;
+
+/** De release van het gedeelde schema waar dit programma mee schrijft. */
+export const SCHEMA_VERSIE = '2026.52.1';
+const RELEASE_RE = /^https:\/\/github\.com\/OpenAEC-Foundation\/ifcx-schema\/releases\/download\/v(\d+)\.(\d+)\.(\d+)\/openaec\.ifcx$/;
+const OPENAEC_URI = `https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v${SCHEMA_VERSIE}/openaec.ifcx`;
+
+/**
+ * De versie van het gedeelde schema waarmee een IFCX-bestand is opgeslagen: uit de import, en
+ * anders uit `header.openaecSchema` (oudere bestanden); null als het bestand er geen noemt.
+ * Leest alleen wat vóór `data` staat: daar horen de kop en de imports.
+ */
+export function schemaVersieVan(raw: string): string | null {
+  const eind = raw.search(/"data"\s*:\s*\[/);
+  const kop = eind < 0 ? raw.slice(0, 100_000) : raw.slice(0, eind);
+  const m = /ifcx-schema\/releases\/download\/v(\d+\.\d+\.\d+)\/openaec\.ifcx/.exec(kop) ?? /"openaecSchema"\s*:\s*"v?(\d+\.\d+\.\d+)"/.exec(kop);
+  return m ? m[1] : null;
+}
+
+/** De eigen naamruimte, en hoe die in oudere bestanden heet. */
+export const EIGEN_NAAMRUIMTE = 'openaec::calcsheet::';
+const OUDE_NAAMRUIMTEN = ['ocss::', 'oscs::'];
+/** Namen die meer dan hun naamruimte veranderden: de eenheid staat nu in de naam. */
+const HERNOEMD: Readonly<Record<string, string>> = {
+  'poer::N_Ed': 'poer::N_EdKn',
+  'poer::N_fr': 'poer::N_frKn',
+  'poer::M_Edx': 'poer::M_EdxKnm',
+  'poer::M_Edy': 'poer::M_EdyKnm',
+};
+
+/** De huidige naam van een attribuut uit een bestand van een oudere versie. */
+export function huidigeNaam(attribuut: string): string {
+  const oud = OUDE_NAAMRUIMTEN.find((n) => attribuut.startsWith(n));
+  if (!oud) return attribuut;
+  const rest = attribuut.slice(oud.length);
+  return EIGEN_NAAMRUIMTE + (HERNOEMD[rest] ?? rest);
+}
+
+/** Dezelfde attributen onder hun huidige naam. Staat een naam er al, dan wint die. */
+export function huidigeAttributen(attributen: Record<string, unknown>): Record<string, unknown> {
+  if (!Object.keys(attributen).some((a) => huidigeNaam(a) !== a)) return attributen;
+  const uit: Record<string, unknown> = {};
+  for (const [a, w] of Object.entries(attributen)) {
+    const naam = huidigeNaam(a);
+    if (naam === a || !Object.prototype.hasOwnProperty.call(attributen, naam)) uit[naam] = w;
+  }
+  return uit;
+}
+
+/** Is dit attribuut van deze app, ook onder een oude naam? */
+export const isEigenNaam = (attribuut: string): boolean => huidigeNaam(attribuut).startsWith(EIGEN_NAAMRUIMTE);
 
 const IFC_URI = 'https://ifcx.dev/@standards.buildingsmart.org/ifc/core/ifc@v5a.ifcx';
 const PROP_URI = 'https://ifcx.dev/@standards.buildingsmart.org/ifc/core/prop@v5a.ifcx';
@@ -102,18 +161,33 @@ const UIT_MAT = new Set(
   ['StrengthClass', 'MoistureContent', 'MassDensity', 'GWP'].map((n) => `bsi::ifc-mat::prop::${n}`),
 );
 
+const UIT_OPENAEC = new Set<string>(Object.values(GEDEELD));
+
 /** Staat de beschrijving van dit attribuut in een van de geïmporteerde bestanden? */
 export function isGeimporteerd(attribuut: string): boolean {
-  return UIT_IFC.has(attribuut) || UIT_PROP.has(attribuut) || UIT_USD.has(attribuut) || UIT_MAT.has(attribuut);
+  return UIT_OPENAEC.has(attribuut) || UIT_IFC.has(attribuut) || UIT_PROP.has(attribuut) || UIT_USD.has(attribuut) || UIT_MAT.has(attribuut);
 }
 
 /** Alle imports die de app zelf kan schrijven; de rest van de lijst komt van een ander (vreemd.ts). */
-export const EIGEN_IMPORTS: ReadonlySet<string> = new Set([IFC_URI, PROP_URI, USD_URI, MAT_URI]);
+const EIGEN_IMPORTS: ReadonlySet<string> = new Set([IFC_URI, PROP_URI, USD_URI, MAT_URI]);
 
-/** De imports bij deze attributen: ifc en prop altijd, usd en ifc-mat alleen als ze gebruikt worden. */
+/**
+ * Schrijft de app deze import zelf? Een release van het gedeelde schema telt mee tot en
+ * met de eigen versie; een nieuwere kan namen van een ander programma beschrijven en blijft.
+ */
+export function isEigenImport(uri: string): boolean {
+  if (EIGEN_IMPORTS.has(uri)) return true;
+  const m = RELEASE_RE.exec(uri);
+  if (!m) return false;
+  const eigen = SCHEMA_VERSIE.split('.').map(Number);
+  const i = eigen.findIndex((n, k) => n !== Number(m[k + 1]));
+  return i < 0 || Number(m[i + 1]) < eigen[i];
+}
+
+/** De imports bij deze attributen: het gedeelde schema, ifc en prop altijd, usd en ifc-mat alleen als ze gebruikt worden. */
 export function importsVoor(attributen: Iterable<string>): IfcxImport[] {
   const lijst = [...attributen];
-  const uit: IfcxImport[] = [{ uri: IFC_URI }, { uri: PROP_URI }];
+  const uit: IfcxImport[] = [{ uri: OPENAEC_URI }, { uri: IFC_URI }, { uri: PROP_URI }];
   if (lijst.some((a) => UIT_MAT.has(a))) uit.push({ uri: MAT_URI });
   if (lijst.some((a) => UIT_USD.has(a))) uit.push({ uri: USD_URI });
   return uit;
@@ -129,6 +203,7 @@ export function ifcKlasse(code: string): { code: string; uri: string } {
 const TEKST: IfcxWaarde = { dataType: 'String' };
 const GEHEEL: IfcxWaarde = { dataType: 'Integer' };
 const GETAL: IfcxWaarde = { dataType: 'Real' };
+const LENGTE: IfcxWaarde = { dataType: 'Real', quantityKind: 'Length' };
 const JANEE: IfcxWaarde = { dataType: 'Boolean' };
 const opt = (w: IfcxWaarde): IfcxWaarde => ({ ...w, optional: true });
 const object = (values: Record<string, IfcxWaarde>): IfcxWaarde => ({ dataType: 'Object', objectRestrictions: { values } });
@@ -217,7 +292,7 @@ const RAPPORT = object({
   huisstijl: opt(object(velden(['hoofdkleur', 'accentkleur', 'tabeltekst', 'invoerkleur', 'lettertype']))),
 });
 
-/** De schema's van alles onder `ocss::`. Elk bestand draagt ze zelf mee. */
+/** De schema's van alles onder `openaec::calcsheet::`. Elk bestand draagt ze zelf mee. */
 export const OCSS_SCHEMAS: Record<string, IfcxSchema> = {
   [ATTR.project]: {
     value: object({
@@ -254,6 +329,8 @@ export const OCSS_SCHEMAS: Record<string, IfcxSchema> = {
       module: opt(TEKST),
       bronVersie: opt(TEKST),
       ref: opt(TEKST),
+      // Het kenmerk van het blad waar dit blad onder hangt.
+      ouder: opt(TEKST),
     }),
   },
   [ATTR.rekentekst]: { value: TEKST },
@@ -261,15 +338,12 @@ export const OCSS_SCHEMAS: Record<string, IfcxSchema> = {
   [ATTR.elementen]: {
     value: lijst(object({ id: TEKST, naam: opt(TEKST) })),
   },
-  // De aanzichten op het model die het blad op papier toont: hun ids uit `ocss::project`.
+  // De aanzichten op het model die het blad op papier toont: hun ids uit `openaec::calcsheet::project`.
   [ATTR.aanzichten]: { value: lijst(TEKST) },
+  // Bij een PDF, een werkmap en een Jupyter-werkmap staat de inhoud in het gedeelde begrip
+  // `openaec::source::embeddedFile`; hier staat alleen wat de app er zelf bij bewaart.
   [ATTR.pdf]: {
     value: object({
-      bestandsnaam: TEKST,
-      mediaType: TEKST,
-      grootte: GEHEEL,
-      // Base64. IFCX kent het type Blob wel, maar de lezer van buildingSMART kan er nog niets mee.
-      data: TEKST,
       // Aantekeningen op de pagina's, in punten van de pagina. De PDF in `data` verandert niet.
       aantekeningen: opt(lijst(object({
         id: TEKST,
@@ -291,21 +365,8 @@ export const OCSS_SCHEMAS: Record<string, IfcxSchema> = {
       opPapier: opt({ dataType: 'Boolean' }),
     }),
   },
-  [ATTR.xlsx]: {
-    value: object({
-      bestandsnaam: TEKST,
-      mediaType: TEKST,
-      grootte: GEHEEL,
-      data: TEKST,
-    }),
-  },
   [ATTR.jupyter]: {
     value: object({
-      bestandsnaam: TEKST,
-      mediaType: TEKST,
-      grootte: GEHEEL,
-      // Base64 van de ingepakte werkmap, zoals een PDF of werkmap.
-      data: TEKST,
       metCode: JANEE,
       // Alle cellen opnieuw uitvoeren na een wijziging; zonder: alleen op verzoek.
       automatisch: opt(JANEE),
@@ -505,9 +566,9 @@ export const OCSS_SCHEMAS: Record<string, IfcxSchema> = {
     value: object({
       id: TEKST,
       soort: TEKST,
-      x: GETAL,
-      y: GETAL,
-      z: GETAL,
+      x: LENGTE,
+      y: LENGTE,
+      z: LENGTE,
       rotatie: GETAL,
       fase: TEKST,
       eigenschappen: lijst(object({ naam: TEKST, waarde: GETAL })),
@@ -655,15 +716,12 @@ export const OCSS_SCHEMAS: Record<string, IfcxSchema> = {
       stelpost: GETAL,
     }),
   },
+  // De hoeveelheid, de prijs en het bedrag staan in de gedeelde begrippen op dezelfde knoop.
   [ATTR.kostenpost]: {
     value: object({
       volgnummer: GEHEEL,
       naam: TEKST,
       soort: keuze('materiaal', 'arbeid', 'materieel', 'onderaannemer', 'stelpost'),
-      hoeveelheid: GETAL,
-      eenheid: TEKST,
-      prijs: GETAL,
-      bedrag: GETAL,
       artikel: opt(TEKST),
     }),
   },

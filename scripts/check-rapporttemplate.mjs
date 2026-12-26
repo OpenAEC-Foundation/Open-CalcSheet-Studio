@@ -848,7 +848,7 @@ kop("9. Het projectbestand");
   const gelezen = leesProjectBestand(bouwProjectBestand(payload, null), "voorbeeld").rapport;
   for (const veld of ["opzet", "varianten", "weggehaald", "template", "huisstijl"]) gelijk(`het veld ${veld} gaat mee in het bestand`, gelezen[veld], r[veld]);
   gelijk("en het hele rapport komt terug", gelezen, r);
-  const velden = OCSS_SCHEMAS["ocss::rapport"].value.objectRestrictions.values;
+  const velden = OCSS_SCHEMAS["openaec::calcsheet::rapport"].value.objectRestrictions.values;
   toets("het schema van het bestand kent ze", ["opzet", "varianten", "weggehaald", "template", "huisstijl"].every((v) => velden[v]?.optional === true));
   const oud = kloon(nieuw("nl"));
   gelijk("een oud bestand zonder template blijft zonder", leesProjectBestand(bouwProjectBestand({ ...payload, rapport: oud }, null), "voorbeeld").rapport, oud);

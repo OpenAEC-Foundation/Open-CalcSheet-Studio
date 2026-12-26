@@ -53,7 +53,7 @@ export function GebruikTab({ stikstof, zetInzet, zetOfficieel }: { stikstof: Sti
         {veld("ritten", "Ritten per persoon per dag")}
         {veld("dagen", "Dagen per jaar")}
         {veld("km", "Rijafstand", "km")}
-        <button onClick={() => zetInzet(metGebruik(stikstof.inzet, g))}>Invullen</button>
+        <button className="oa-button" onClick={() => zetInzet(metGebruik(stikstof.inzet, g))}>Invullen</button>
       </div>
 
       <h3>Uitkomst van de officiële berekening</h3>
@@ -61,8 +61,8 @@ export function GebruikTab({ stikstof, zetInzet, zetOfficieel }: { stikstof: Sti
       <div className="qs-rij qs-instellingen">
         <label>Gerekend met <input value={o?.versie ?? ""} onChange={(e) => zet({ versie: e.target.value })} /></label>
         <label>Datum <input type="date" value={o?.datum ?? ""} onChange={(e) => zet({ datum: e.target.value })} /></label>
-        <button onClick={() => zet({ regels: [...regels, { naam: regels.length ? "Gebruik" : "Bouw", noxKg: 0, nh3Kg: 0, depositie: 0 }] })}>Fase toevoegen</button>
-        {o && <button onClick={() => zetOfficieel(undefined)}>Wissen</button>}
+        <button className="oa-button" onClick={() => zet({ regels: [...regels, { naam: regels.length ? "Gebruik" : "Bouw", noxKg: 0, nh3Kg: 0, depositie: 0 }] })}>Fase toevoegen</button>
+        {o && <button className="oa-button" onClick={() => zetOfficieel(undefined)}>Wissen</button>}
       </div>
       {regels.length > 0 && (
         <table className="opp-tabel qs-tabel qs-invoer">
@@ -76,7 +76,7 @@ export function GebruikTab({ stikstof, zetInzet, zetOfficieel }: { stikstof: Sti
                   <td className="getal"><input type="number" min={0} step="any" value={r.noxKg} onChange={(e) => bij({ noxKg: getal(e.target.value) })} /></td>
                   <td className="getal"><input type="number" min={0} step="any" value={r.nh3Kg} onChange={(e) => bij({ nh3Kg: getal(e.target.value) })} /></td>
                   <td className="getal"><input type="number" min={0} step="any" value={r.depositie} onChange={(e) => bij({ depositie: getal(e.target.value) })} /></td>
-                  <td><button title="Verwijderen" onClick={() => zet({ regels: regels.filter((_, j) => j !== i) })}>×</button></td>
+                  <td><button className="oa-icon-button oa-icon-button--small" title="Verwijderen" onClick={() => zet({ regels: regels.filter((_, j) => j !== i) })}>×</button></td>
                 </tr>
               );
             })}

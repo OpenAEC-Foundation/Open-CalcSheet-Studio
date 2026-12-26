@@ -4,9 +4,9 @@
 }
 
 .results-view h2 {
-  font-size: 18px;
+  font-size: var(--oa-size-dialog-heading);
   font-weight: 700;
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: var(--oa-font-heading);
   letter-spacing: -0.02em;
   margin-bottom: 16px;
   color: var(--theme-text);
@@ -24,7 +24,7 @@
 
 /* Form factor A_ls/A_g the BENG 1 limit is derived from. */
 .results-form-factor {
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   color: var(--theme-text-secondary);
   margin-bottom: 12px;
 }
@@ -45,18 +45,18 @@
 .to-juli-card {
   margin-top: 16px;
   padding: 16px;
-  border-radius: 8px;
+  border-radius: var(--oa-radius-large);
   border: 1px solid var(--theme-border);
   background: var(--theme-bg-lighter);
   border-inline-start: 4px solid var(--theme-border);
 }
 
 .to-juli-card.to-juli-pass {
-  border-inline-start-color: var(--domain-pass, #22c55e);
+  border-inline-start-color: var(--oa-success);
 }
 
 .to-juli-card.to-juli-fail {
-  border-inline-start-color: var(--domain-fail, #ef4444);
+  border-inline-start-color: var(--oa-error);
 }
 
 /* Not applicable: no active-cooling-free residential function (Bbl). */
@@ -72,29 +72,29 @@
 }
 
 .to-juli-header h3 {
-  font-size: 14px;
+  font-size: var(--oa-size-panel-heading);
   font-weight: 600;
   color: var(--theme-text);
   margin: 0;
 }
 
 .to-juli-badge {
-  font-size: 10px;
+  font-size: var(--oa-size-label);
   font-weight: 600;
   padding: 2px 10px;
-  border-radius: 9999px;
+  border-radius: var(--oa-radius-full);
   text-transform: none;
   letter-spacing: 0.05em;
 }
 
 .to-juli-badge.pass {
   background: rgba(34, 197, 94, 0.15);
-  color: var(--domain-pass, #22c55e);
+  color: var(--oa-success);
 }
 
 .to-juli-badge.fail {
   background: rgba(239, 68, 68, 0.15);
-  color: var(--domain-fail, #ef4444);
+  color: var(--oa-error);
 }
 
 .to-juli-badge.none {
@@ -103,39 +103,39 @@
 }
 
 .to-juli-value {
-  font-size: 20px;
+  font-size: var(--oa-size-page-heading);
   font-weight: 700;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--oa-font-numbers);
   color: var(--theme-text);
 }
 
 .to-juli-limit {
-  font-size: 13px;
+  font-size: var(--oa-size-panel-heading);
   font-weight: 400;
   color: var(--theme-text-secondary);
 }
 
 .to-juli-reason {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   color: var(--theme-text-secondary);
 }
 
 .to-juli-no-windows {
   margin-top: 12px;
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   color: var(--theme-text-secondary);
 }
 
 .to-juli-note {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: var(--oa-size-body);
   color: var(--theme-text-secondary);
 }
 
 .to-juli-caveat {
   margin-top: 12px;
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   color: var(--theme-text-secondary);
 }
 
@@ -143,7 +143,7 @@
   width: 100%;
   border-collapse: collapse;
   margin-top: 12px;
-  font-size: 12px;
+  font-size: var(--oa-size-body);
 }
 
 .to-juli-table th {
@@ -157,7 +157,7 @@
 .to-juli-table td {
   padding: 6px 8px;
   color: var(--theme-text);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--oa-font-numbers);
   border-bottom: 1px solid var(--theme-border);
 }
 
