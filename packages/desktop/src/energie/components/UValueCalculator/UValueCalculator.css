@@ -76,7 +76,7 @@
 .uvalue-surface-btn.active {
   border-color: var(--theme-accent);
   background: var(--theme-accent);
-  color: #fff;
+  color: var(--theme-accent-text);
 }
 
 .uvalue-surface-rsi-rse {
@@ -124,7 +124,7 @@
 }
 
 .uvalue-result-highlight .uvalue-result-value {
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
 }
 
 /* ---- Cross-section visual ---- */
@@ -304,7 +304,7 @@
 }
 
 .uvalue-order-btn:hover:not(:disabled) {
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
   background: var(--theme-hover);
 }
 

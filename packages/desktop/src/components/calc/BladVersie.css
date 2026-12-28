@@ -50,7 +50,7 @@
 /* "eigen aanpassing": de rekentekst wijkt af van de module waaruit het blad kwam. */
 .bv-eigen {
   flex-shrink: 0;
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
   cursor: help;
 }
 
@@ -100,7 +100,7 @@
   flex-shrink: 0;
   margin-left: 4px;
   font-size: var(--oa-size-label);
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
 }
 
 /* ─── Het vergelijkingsscherm ──────────────────────────────────── */
@@ -262,14 +262,14 @@
 }
 
 .bv-label.bij {
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
 }
 
 /* Onder de naam van een blad met een eigen aanpassing. */
 .bv-label.eigen {
   display: block;
   margin-top: 2px;
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
   cursor: help;
 }
 

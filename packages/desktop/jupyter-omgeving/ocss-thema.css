@@ -5,14 +5,14 @@
  */
 html:root {
   --jp-brand-color0: #92400e;
-  --jp-brand-color1: #d97706;
+  --jp-brand-color1: #F08C0A;
   --jp-brand-color2: #e78a08;
   --jp-brand-color3: #f5c682;
   --jp-brand-color4: #fbe7c9;
   --jp-accent-color0: #92400e;
-  --jp-accent-color1: #d97706;
+  --jp-accent-color1: #F08C0A;
   --jp-accent-color2: #e78a08;
   --jp-accent-color3: #f5c682;
-  --jp-cell-editor-active-border-color: #d97706;
+  --jp-cell-editor-active-border-color: #F08C0A;
   --jp-notebook-multiselected-color: #fbe7c9;
 }

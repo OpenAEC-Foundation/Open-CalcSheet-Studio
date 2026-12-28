@@ -47,7 +47,7 @@
   font-size: 0.9em;
   color: #92400e;
   white-space: nowrap;
-  background: rgba(217, 119, 6, 0.12);
+  background: rgba(240, 140, 10, 0.12);
   border-radius: var(--oa-radius-small);
   user-select: all;
 }

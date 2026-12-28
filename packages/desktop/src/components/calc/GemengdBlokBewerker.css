@@ -30,12 +30,12 @@
   font-family: var(--oa-font-mono, "Consolas", monospace);
   font-size: 9pt;
   line-height: 1.4;
-  color: #1f2937;
+  color: #1C1917;
   white-space: pre;
   overflow-x: auto;
   background: #f6f6f4;
   border: 0;
-  border-left: 2px solid #d97706;
+  border-left: 2px solid #F08C0A;
   border-radius: 0 var(--oa-radius-small) var(--oa-radius-small) 0;
   outline: none;
 }

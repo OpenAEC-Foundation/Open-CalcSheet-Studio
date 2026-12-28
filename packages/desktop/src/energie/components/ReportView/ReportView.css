@@ -5,7 +5,7 @@
 
 .report-content {
   background: #ffffff;
-  color: #36363E;
+  color: #1C1917;
   border: 1px solid var(--theme-border);
   border-radius: var(--oa-radius-large);
   padding: 32px;
@@ -16,7 +16,7 @@
   margin-bottom: 32px;
   padding-bottom: 16px;
   border-bottom: 3px solid transparent;
-  border-image: linear-gradient(90deg, #D97706 0%, #F59E0B 40%, #EA580C 100%) 1;
+  border-image: linear-gradient(90deg, #F08C0A 0%, #FF9F1C 40%, #FF9F1C 100%) 1;
 }
 
 .report-header h1 {
@@ -42,7 +42,7 @@
   font-weight: 700;
   font-family: 'Space Grotesk', system-ui, sans-serif;
   letter-spacing: -0.02em;
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
   margin-bottom: 12px;
   padding-bottom: 6px;
   border-bottom: 1px solid var(--theme-border);

@@ -25,7 +25,7 @@
   margin: 0 0 6px;
   font-size: var(--oa-size-dialog-heading);
   font-weight: 600;
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
 }
 
 .help-panel-subtitle {
@@ -80,7 +80,7 @@
   border-radius: var(--oa-radius-small);
   font-size: var(--oa-size-panel-heading);
   font-weight: 700;
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
   font-family: var(--font-mono, monospace);
   line-height: 1;
 }
@@ -153,7 +153,7 @@
 
 .help-item-label {
   font-family: var(--font-mono, monospace);
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
   font-weight: 500;
 }
 

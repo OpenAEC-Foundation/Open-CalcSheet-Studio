@@ -15,7 +15,7 @@
   display: block;
   width: 64mm;
   height: 44mm;
-  border: 0.2mm solid #d6d3d1;
+  border: 0.2mm solid #E0CFB4;
 }
 
 .print-plek figcaption {
@@ -23,7 +23,7 @@
   flex-direction: column;
   gap: 0.6mm;
   font-size: 8pt;
-  color: #44403c;
+  color: #4A423B;
 }
 
 .print-plek-kop {
@@ -60,7 +60,7 @@
   display: block;
   width: 82mm;
   height: 56mm;
-  border: 0.2mm solid #d6d3d1;
+  border: 0.2mm solid #E0CFB4;
 }
 
 .print-aanzicht figcaption {
@@ -69,7 +69,7 @@
   gap: 0.4mm;
   max-width: 82mm;
   font-size: 8pt;
-  color: #44403c;
+  color: #4A423B;
 }
 
 /* Een aanzicht in de tekst van een blad (`@aanzicht`, aanzichtBlok.ts): op het scherm en op
@@ -87,8 +87,8 @@
   position: relative;
   aspect-ratio: 3 / 2;
   width: 100%;
-  border: 0.2mm solid #d6d3d1;
-  background: #fafaf9;
+  border: 0.2mm solid #E0CFB4;
+  background: #FAF4EA;
 }
 
 .calc-aanzicht-beeld img {
@@ -120,13 +120,13 @@
 .calc-modeltabel th,
 .calc-modeltabel td {
   padding: 0.6mm 2.4mm;
-  border-bottom: 0.2mm solid #d6d3d1;
+  border-bottom: 0.2mm solid #E0CFB4;
   text-align: left;
   vertical-align: top;
 }
 
 .calc-modeltabel th {
-  border-bottom: 0.3mm solid #57534e;
+  border-bottom: 0.3mm solid #5C534B;
   font-weight: 600;
 }
 
@@ -136,7 +136,7 @@
 }
 
 .calc-modeltabel tr.som td {
-  border-top: 0.3mm solid #57534e;
+  border-top: 0.3mm solid #5C534B;
   border-bottom: none;
   font-weight: 600;
 }
@@ -155,7 +155,7 @@
   flex-direction: column;
   gap: 0.4mm;
   font-size: 8pt;
-  color: #44403c;
+  color: #4A423B;
 }
 
 .calc-aanzicht-melding {
