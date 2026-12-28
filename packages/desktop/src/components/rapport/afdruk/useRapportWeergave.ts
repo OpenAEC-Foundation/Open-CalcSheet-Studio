@@ -10,6 +10,7 @@ import type { BeeldEenheden } from "../../calc/beeldEenheden";
 import { useBeeldEenheden } from "../../calc/useBeeldEenheden";
 import { useHuisstijl } from "../../../store/huisstijlen";
 import { bureauMetPakket, type Huisstijlpakket } from "../../../rapport/huisstijlPakket";
+import { pakketVanBureau, vulPakketAan } from "../../../rapport/standaardPakket";
 import { OPENAEC_BUREAU, type BureauProfiel, type LokaleInvoer, type Rapport } from "../../../rapport/model";
 import { lokaalVan, normkeuzeVan, type Normkeuze } from "../../../rapport/normen/keuze";
 import { fmt, notatie } from "../../../rapport/normwaarden";
@@ -96,11 +97,38 @@ export interface RapportWeergave {
   symbolen: ReadonlySet<string>;
 }
 
-/** Het huisstijlpakket dat voor dit rapport geldt; niet als het rapport de OpenAEC-stijl kiest. */
-export function useRapportPakket(): Huisstijlpakket | null {
+/** Het huisstijlpakket dat de gebruiker koos; null zonder keuze, of als het rapport de OpenAEC-stijl kiest. */
+export function useGekozenPakket(): Huisstijlpakket | null {
   const bron = useProjectStore((s) => s.rapport.huisstijlBron);
   const pakket = useHuisstijl();
   return bron === "openaec" ? null : pakket;
+}
+
+/** Het bureau zonder pakket: het vastgelegde of dat uit de instellingen, of de stijl van de app. */
+function useBasisBureau(): BureauProfiel {
+  const bron = useProjectStore((s) => s.rapport.huisstijlBron);
+  const vastgelegd = useProjectStore((s) => s.rapport.bureau);
+  const profiel = useBureauStore((s) => s.profiel);
+  // Een huisstijl uit het template gaat voor, ook bij een rapport zonder vastgelegd bureau.
+  const huisstijl = useProjectStore((s) => s.rapport.huisstijl);
+  const bureau = vastgelegd.naam ? vastgelegd : profiel;
+  return useMemo(() => {
+    // De huisstijl uit de app: kop, voet, voorblad en kleuren van OpenAEC; de constructeurs blijven die van het bureau.
+    if (bron === "openaec") return { ...OPENAEC_BUREAU, constructeurs: bureau.constructeurs };
+    if (huisstijl) return { ...bureau, huisstijl };
+    // Nog niets ingevuld: de kleuren en de letter van de app, zonder een naam die niet van de gebruiker is.
+    return bureau.naam || bureau.logo ? bureau : { ...bureau, huisstijl: OPENAEC_BUREAU.huisstijl };
+  }, [bron, bureau, huisstijl]);
+}
+
+/**
+ * De opmaak waarin alles op papier komt. Er is er altijd een: het gekozen pakket, aangevuld waar het
+ * iets mist, en anders de standaardopmaak in de stijl van het bureau (rapport/standaardPakket.ts).
+ */
+export function useRapportPakket(): Huisstijlpakket {
+  const gekozen = useGekozenPakket();
+  const basis = useBasisBureau();
+  return useMemo(() => (gekozen ? vulPakketAan(gekozen, basis) : pakketVanBureau(basis)), [gekozen, basis]);
 }
 
 /**
@@ -113,19 +141,9 @@ export function useRapportPakket(): Huisstijlpakket | null {
  * op papier komen.
  */
 export function useRapportBureau(): BureauProfiel {
-  const pakket = useRapportPakket();
-  const bron = useProjectStore((s) => s.rapport.huisstijlBron);
-  const vastgelegd = useProjectStore((s) => s.rapport.bureau);
-  const profiel = useBureauStore((s) => s.profiel);
-  // Een huisstijl uit het template gaat voor, ook bij een rapport zonder vastgelegd bureau.
-  const huisstijl = useProjectStore((s) => s.rapport.huisstijl);
-  const bureau = vastgelegd.naam ? vastgelegd : profiel;
-  return useMemo(() => {
-    // De huisstijl uit de app: kop, voet, voorblad en kleuren van OpenAEC; de constructeurs blijven die van het bureau.
-    if (bron === "openaec") return { ...OPENAEC_BUREAU, constructeurs: bureau.constructeurs };
-    if (pakket) return bureauMetPakket(bureau, pakket);
-    return huisstijl ? { ...bureau, huisstijl } : bureau;
-  }, [bron, bureau, huisstijl, pakket]);
+  const gekozen = useGekozenPakket();
+  const basis = useBasisBureau();
+  return useMemo(() => (gekozen ? bureauMetPakket(basis, gekozen) : basis), [gekozen, basis]);
 }
 
 /** Wat de weergave zonder de doorgerekende bladen nodig heeft: de stand van het project. */

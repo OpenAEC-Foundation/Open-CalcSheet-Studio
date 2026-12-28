@@ -77,6 +77,14 @@ console.log("2. Niet gevonden: melding, standaardwaarde, oordeel blijft");
   waar("het blad houdt zijn oordeel", r.nietGetoetst !== true && r.uc !== null, JSON.stringify(r));
 }
 
+{
+  const slot = (zin) => leesResultaat(evaluate(parse(`UC_max = 0.76\n'<b>Maatgevende UC = 'UC_max'</b> ${zin}\n`), {}, {}), "Blad");
+  const half = slot("≤ 1,0, maar het blad is niet volledig getoetst: zie de tabel.");
+  waar("niet volledig getoetst is geen afkeuring en geen goedkeuring", half.voldoet === null && half.nietGetoetst === true && half.uc === 0.76, JSON.stringify(half));
+  waar("voldoet niet gaat voor", slot("maar niet volledig getoetst → voldoet niet").voldoet === false);
+  waar("voldoet blijft voldoet", slot("≤ 1,0 → voldoet").voldoet === true);
+}
+
 console.log("3. De uitkomsten van een blad");
 const bak = { id: "a", ref: "1", naam: "Bak", templateId: "leeg", source: BAK, waarden: {} };
 const ligger = { id: "b", ref: "2", naam: "Ligger", templateId: "leeg", source: LIGGER, waarden: { l: "#1.L" } };

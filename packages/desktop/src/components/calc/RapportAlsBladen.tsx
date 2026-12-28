@@ -93,7 +93,7 @@ function Omzetten({ ankers }: { ankers: string[] }) {
         position: "fixed", left: -20000, top: 0, width: `${MATEN.rapport.inhoud.breedte}mm`, visibility: "hidden",
       } as CSSProperties}
     >
-      <RapportAfdruk />
+      <RapportAfdruk voorblad />
     </div>
   );
 }

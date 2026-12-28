@@ -19,6 +19,7 @@
  * de uitvoer van een script (`@js`) en ander ingebed materiaal. Die komen als regel in het
  * document en in `nietMee`, zodat de gebruiker het vóór het opslaan ziet.
  */
+import type { Voorwerk } from "./voorwerk";
 import type { TFunction } from "i18next";
 import katex from "katex";
 import {
@@ -56,6 +57,8 @@ export interface Kop {
   momentopname: string;
   voettekst: string;
   gemaakt: Date;
+  /** Titel, logo en documentgegevens uit het colofon. */
+  voorwerk?: Voorwerk;
 }
 
 const PX_MM = 25.4 / 96;
@@ -459,10 +462,17 @@ function mathmlUitTex(tex: string, blok: boolean, math: Element): string | null 
   } catch {
     return null;
   }
-  // Alleen als er hetzelfde staat als op papier. Op papier staat in het Nederlands een
-  // komma in de getallen (metDecimaalKomma in de kern), in de TeX een punt.
+  return mathmlZoalsOpPapier(mathml, [...math.childNodes].map(tekstZonderAnnotatie).join(""));
+}
+
+/**
+ * De MathML met de decimalen zoals ze op papier staan, of `null` als er iets anders staat dan op
+ * papier. Op papier staat in het Nederlands een komma in de getallen (metDecimaalKomma in de kern),
+ * in de TeX een punt.
+ */
+export function mathmlZoalsOpPapier(mathml: string, papier: string): string | null {
   const zicht = (s: string) => s.replace(/\s+/g, "");
-  const opPapier = zicht([...math.childNodes].map(tekstZonderAnnotatie).join(""));
+  const opPapier = zicht(papier);
   const tekstVan = (xml: string) => {
     try {
       const wortel = leesXml(xml);
@@ -473,8 +483,11 @@ function mathmlUitTex(tex: string, blok: boolean, math: Element): string | null 
     }
   };
   if (tekstVan(mathml) === opPapier) return mathml;
+  // De komma staat niet overal: een rij in een `mi` (een gekleurde uitkomst) houdt op papier
+  // zijn punt in de verborgen MathML. Het decimaalteken telt dus niet mee in de vergelijking.
   const metKomma = metDecimaalKomma(mathml);
-  return tekstVan(metKomma) === opPapier ? metKomma : null;
+  const zonderTeken = (t: string | null) => t?.replace(/(\d)[.,](?=\d)/g, "$1.");
+  return zonderTeken(tekstVan(metKomma)) === zonderTeken(opPapier) ? metKomma : null;
 }
 
 /** De tekst van een MathML-knoop in de DOM, zonder de TeX-annotatie. */
@@ -647,6 +660,19 @@ async function naarPng(el: Element, b: number, h: number): Promise<Pick<Beeld, "
   return null;
 }
 
+/** Het logo van het bureau boven het document: hooguit 60 bij 16 mm. */
+async function logoBeeld(url: string): Promise<Beeld | null> {
+  try {
+    const img = await laad(url);
+    const [b, h] = [img.naturalWidth || 300, img.naturalHeight || 80];
+    const f = Math.min(60 / b, 16 / h);
+    const png = await naarPng(img, (b * f * 96) / 25.4, (h * f * 96) / 25.4);
+    return png && { ...png, breedteMm: b * f, hoogteMm: h * f };
+  } catch {
+    return null;
+  }
+}
+
 // ── het geheel ──────────────────────────────────────────────────────────────
 
 /** Vervangt in alle alinea's de verwijzingen naar afbeeldingen; een mislukte wordt een regel. */
@@ -675,9 +701,26 @@ export async function leesAfdruk(wortel: HTMLElement, kop: Kop, t: TFunction): P
   const lezer = new Lezer(t, beelden, nietMee, pdfRegels);
   lezer.voeg({ soort: "alinea", stijl: "momentopname", runs: [{ soort: "tekst", tekst: kop.momentopname }] });
 
+  // De titel, het logo en de documentgegevens van het colofon; de vellen van de huisstijl zelf
+  // passen niet in een bewerkbaar document.
+  const v = kop.voorwerk;
+  if (v) {
+    if (v.logo) {
+      lezer.voeg({ soort: "alinea", runs: [{ soort: "beeld", beeld: beelden.length }] });
+      beelden.push(logoBeeld(v.logo));
+    }
+    const tekst = (s: string, vet = false): Run[] => [{ soort: "tekst", tekst: s, ...(vet ? { vet } : {}) }];
+    lezer.voeg({ soort: "alinea", runs: tekst(v.titel, true), grootte: 24 });
+    if (v.ondertitel) lezer.voeg({ soort: "alinea", runs: tekst(v.ondertitel), grootte: 13 });
+    if (v.gegevens.length) {
+      const cel = (s: string, vet = false) => ({ alineas: [{ soort: "alinea" as const, runs: tekst(s, vet) }], kolommen: 1, rijen: 1 });
+      lezer.voeg({ soort: "tabel", rijen: v.gegevens.map((g) => [cel(g.label, true), cel(g.waarde)]) });
+    }
+  }
+
   // Elk onderdeel van het rapport begint op een nieuw vel; het eerste deelt zijn vel met
-  // de regel over de momentopname.
-  let eerste = true;
+  // de regel over de momentopname, als er geen voorwerk is.
+  let eerste = !v;
   for (const deel of wortel.children) {
     if (getComputedStyle(deel).display === "none") continue;
     const voor = lezer.blokken.length;

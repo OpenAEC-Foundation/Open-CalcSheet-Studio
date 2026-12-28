@@ -14,6 +14,7 @@ import { renderKern, KERN_CSS } from './kernBlok.js';
 import { renderLast, LAST_CSS } from './lastBlok.js';
 import { renderKosten, KOSTEN_CSS } from './kostenBlok.js';
 import { renderJsBlok } from './jsBlok.js';
+import { leesVerwijzing } from './verwijzing.js';
 
 // ─── KaTeX rendering ────────────────────────────────────────────────
 
@@ -593,8 +594,11 @@ function renderInputPrompt(node: {
   // "0." ongeldig en leest de waarde als leeg, zodat een getal met een komma of
   // punt niet in te typen was. inputmode="decimal" geeft op een tablet toch het
   // numerieke toetsenbord; de rekenkern leest een komma als decimaalteken.
-  return `<div class="calc-input-prompt">
-  <label class="calc-input-label">${escapeHtml(weergaveNaam(node.label))} =</label>
+  // Uit een ander blad en gerekend: op papier staat alleen de waarde (PrintDocument.css). Een
+  // spreadsheetcel houdt zijn verwijzing: die staat niet in het rapport zelf.
+  const uitBlad = node.koppeling?.waarde !== undefined && node.koppeling.fout === undefined && leesVerwijzing(node.currentValue) !== null;
+  return `<div class="calc-input-prompt${uitBlad ? ' calc-uit-blad' : ''}">
+  <label class="calc-input-label">${escapeHtml(weergaveNaam(node.label))} ${uitBlad ? '<span class="calc-is">=</span>' : '='}</label>
   <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false"
     class="calc-input-value"
     data-prompt="${escapeHtml(node.name)}"

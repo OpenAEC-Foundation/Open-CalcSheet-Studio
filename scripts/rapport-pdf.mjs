@@ -376,8 +376,8 @@ async function hoofd() {
             const beelden = [...document.querySelectorAll(".rpa-drukvellen img")];
             klaar({
               melding: null,
-              nummers: vellen.map((v) => v.querySelector(".av-rapport-nummer")?.textContent ?? ""),
-              inhoud: vellen[1] ? [...vellen[1].querySelectorAll("[data-inhoud-doel]")].map((e) => e.textContent) : [],
+              nummers: vellen.map((v) => v.dataset.nummer ?? ""),
+              inhoud: vellen.flatMap((v) => [...v.querySelectorAll("[data-inhoud-doel]")].map((e) => e.textContent)),
               beeldenNietKlaar: beelden.filter((b) => !b.complete).length,
               laadt: document.querySelectorAll(".rpa-drukvellen [data-afdruk-laadt]").length,
             });
@@ -397,7 +397,7 @@ async function hoofd() {
             const vellen = [...document.querySelectorAll(".rpa-drukvellen .av-pagina")];
             const kopie = document.querySelector(".rpa-drukvellen");
             return {
-              nummers: vellen.map((v) => v.querySelector(".av-rapport-nummer")?.textContent ?? ""),
+              nummers: vellen.map((v) => v.dataset.nummer ?? ""),
               beeldenNietKlaar: [...document.querySelectorAll(".rpa-drukvellen img")].filter((b) => !b.complete).length,
               appZichtbaar: getComputedStyle(document.getElementById("root")).display !== "none",
               kopieBuitenBeeld: kopie ? kopie.getBoundingClientRect().right <= 0 : null,
@@ -500,7 +500,7 @@ async function hoofd() {
         const keuzes = inhoud ? [...inhoud.querySelectorAll("select")] : [];
         papier?.querySelectorAll("select").forEach((s, i) => { s.textContent = keuzes[i].selectedOptions[0]?.text ?? ""; });
         return {
-          nummer: vel.querySelector(".av-rapport-nummer")?.textContent ?? "",
+          nummer: vel.dataset.nummer ?? "",
           tekst: papier?.textContent ?? "",
           formules: inhoud?.querySelector(".katex") !== null,
           loopt: inhoud ? inhoud.scrollHeight - inhoud.clientHeight : 0,

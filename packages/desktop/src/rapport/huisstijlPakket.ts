@@ -29,7 +29,12 @@ export interface Tekstplek {
   /** Zonder bestand: de terugvalletter vet of cursief, zoals de naam van de letter zegt (LetterBold). */
   vet?: true;
   cursief?: true;
+  /** Zonder eigen letter: de familie voor koppen (`families.kop`) in plaats van die voor tekst. */
+  kop?: true;
 }
+
+/** Een tekst die altijd op het vel staat, zoals de naam van het bureau op een omslag zonder logo. */
+export type VasteTekst = Tekstplek & { tekst: string };
 
 export interface Huisstijlpakket {
   versie: 1;
@@ -39,6 +44,8 @@ export interface Huisstijlpakket {
   adres: string;
   /** Het logo als data-URL, voor waar geen briefpapier ligt (een tekening). Ontbreekt in een pakket van vóór dit veld. */
   logo?: string;
+  /** Het logo voor op wit papier, als het pakket daar een eigen versie van heeft. */
+  logoLicht?: string;
   /** De naam van de gewone letter zoals een tekstverwerker hem kent. */
   letternaam?: string;
   kleuren: { hoofd: string; accent: string; tekst: string; kop2: string; tabelkop: string; tabelkoptekst: string; lijn: string };
@@ -47,11 +54,39 @@ export interface Huisstijlpakket {
   gewoon: string;
   vet: string;
   cursief: string;
-  omslag?: { foto?: { x: number; y: number; b: number; h: number }; laag: string; titel?: Tekstplek; ondertitel?: Tekstplek };
-  colofon?: { achtergrond: string; titel?: Tekstplek; ondertitel?: Tekstplek; velden: { sleutel: string; plek: Tekstplek }[]; nummer?: Tekstplek };
-  pagina: { achtergrond: string; marge: { links: number; rechts: number; boven: number; onder: number }; nummer?: Tekstplek };
+  /** De letter van de koppen, als het pakket die apart noemt (styles.Heading1); anders de gewone. */
+  kopletter?: string;
+  /** Zonder eigen letterbestanden: de families van de computer of de app, voor tekst en voor koppen. */
+  families?: { gewoon: string; kop: string };
+  omslag?: {
+    foto?: { x: number; y: number; b: number; h: number };
+    laag: string;
+    titel?: Tekstplek;
+    ondertitel?: Tekstplek;
+    /** Zonder foto van het gebouw blijft de laag zichtbaar, in plaats van een vlak in de accentkleur. */
+    alleenMetFoto?: true;
+    vast?: VasteTekst[];
+  };
+  colofon?: {
+    achtergrond: string;
+    titel?: Tekstplek;
+    ondertitel?: Tekstplek;
+    velden: { sleutel: string; plek: Tekstplek }[];
+    nummer?: Tekstplek;
+    /** Zonder vaste velden op het briefpapier: alle documentgegevens als tabel op deze plek, in punten. */
+    tabel?: { x: number; y: number; breedte: number };
+  };
+  pagina: {
+    achtergrond: string;
+    marge: { links: number; rechts: number; boven: number; onder: number };
+    nummer?: Tekstplek;
+    /** De kop en de voet als template (rapport/kopVoet.ts), als het briefpapier ze niet draagt. */
+    kop?: string;
+    voet?: string;
+  };
   bijlage?: { achtergrond: string; nummer?: Tekstplek; titel?: Tekstplek };
   achterblad: string;
+  achterVast?: VasteTekst[];
 }
 
 /** De bestanden van een pakket: pad binnen de map → inhoud. */
@@ -156,8 +191,11 @@ export async function leesHuisstijlpakket(bron: Pakketbestanden, beeld: MaakBeel
   const vetMist = !!str(f.heading) && !gebruik(str(f.heading));
   const cursief = gebruik(str(f.italic)) || gewoon;
 
+  const kopletter = gebruik(str(obj(obj(merk.styles).Heading1).fontName));
+
   const kleuren: Huisstijlpakket["kleuren"] = {
-    hoofd: kleur(k.primary, "#1f3a5f"),
+    // De kleur van de koppen als het pakket die noemt: een felle merkkleur is niet altijd de kopkleur.
+    hoofd: kleur(obj(obj(merk.styles).Heading1).textColor, kleur(k.primary, "#1f3a5f"), k),
     accent: kleur(k.secondary, "#2f7d6d"),
     tekst: kleur(k.text, "#1f2937"),
     kop2: kleur(k.text_accent, kleur(k.secondary, "#2f7d6d")),
@@ -201,14 +239,18 @@ export async function leesHuisstijlpakket(bron: Pakketbestanden, beeld: MaakBeel
   const bf = obj(bijlage.dynamic_fields);
   const logoPad = str(obj(merk.logos).main);
   const logo = logoPad && bestanden.has(logoPad) ? await beeld(logoPad, bestanden.get(logoPad)!) : "";
+  const lichtPad = str(obj(merk.logos).light);
+  const logoLicht = lichtPad && bestanden.has(lichtPad) ? await beeld(lichtPad, bestanden.get(lichtPad)!) : "";
   const achter = [...bestanden.keys()].find((p) => /^stationery\/(achterblad|backcover[^/]*)\.(pdf|png|jpe?g|svg)$/i.test(p));
 
   return {
     versie: 1,
     slug,
     naam,
-    adres: str(obj(merk.contact).address),
+    adres: str(obj(merk.contact).address) || str(obj(merk.contact).website),
     ...(logo ? { logo } : {}),
+    ...(logoLicht ? { logoLicht } : {}),
+    ...(kopletter ? { kopletter } : {}),
     ...(str(f.body) ? { letternaam: str(f.body) } : {}),
     kleuren,
     letters,

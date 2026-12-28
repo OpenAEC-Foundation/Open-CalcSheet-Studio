@@ -655,7 +655,7 @@ kop("7. De afdruk");
     return plek;
   };
   const ankers = (plek) => [...plek.querySelectorAll("[data-inhoud]")].map((e) => e.getAttribute("data-inhoud"));
-  const inhoud = (plek) => [...plek.querySelectorAll(".rpa-inhoud .rpa-rij")].map((e) => [...e.children].map((c) => c.textContent.trim()).filter((t) => t !== "").join(" "));
+  const inhoud = (plek) => [...plek.querySelectorAll(".adv-toc-regel")].map((e) => [...e.children].map((c) => c.textContent.trim()).filter((t) => t !== "").join(" "));
   const koppen = (plek) => [...plek.querySelectorAll("h1[data-inhoud], h2[data-inhoud]")].map((e) => e.textContent.trim());
 
   // Een eigen format: een eigen hoofdstuk voorop, Belastingen weg, een hernoemde kop.

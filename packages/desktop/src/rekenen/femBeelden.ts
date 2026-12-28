@@ -95,8 +95,7 @@ export function useHeeftFemBeelden(blad: string | undefined): boolean {
         laatsteLuisteraars.delete(l);
       };
     },
-    () => laatsteVersie,
-  );
+    () => laatsteVersie, () => laatsteVersie);
   return !!blad && (laatste.get(blad)?.length ?? 0) > 0;
 }
 
@@ -133,7 +132,7 @@ const GEEN: Record<string, string> = {};
 
 /** De versie van de meldingen: verandert als een beeld onderweg is of het ophalen mislukte. */
 export function useBeeldVersie(): number {
-  return useSyncExternalStore(abonneerBeelden, beeldVersie);
+  return useSyncExternalStore(abonneerBeelden, beeldVersie, beeldVersie);
 }
 
 /**

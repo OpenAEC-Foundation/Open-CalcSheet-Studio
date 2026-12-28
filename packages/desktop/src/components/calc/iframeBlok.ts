@@ -59,7 +59,7 @@ function abonneer(l: () => void) {
 
 /** Verandert als er een herkomst is bevestigd; het afdrukvoorbeeld verdeelt dan opnieuw. */
 export function useIframeVersie(): number {
-  return useSyncExternalStore(abonneer, () => versie);
+  return useSyncExternalStore(abonneer, () => versie, () => versie);
 }
 
 // In de werkplek van de SuperCloud laadt niets van buiten (geen netwerk buiten de

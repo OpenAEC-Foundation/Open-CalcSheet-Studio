@@ -99,7 +99,7 @@
     },
     "pakket": "Huisstijl",
     "pakketHint": "Alles wat op papier komt, gaat op het papier van het gekozen bureau: rapporten, losse rekenbladen, bestek, plannen en toetsen. Omslag, colofon, briefpapier, letters, kleuren en logo komen uit de huisstijl. Een huisstijl is een map met brand.yaml, letters, briefpapier en sjablonen.",
-    "pakketGeenKort": "geen",
+    "pakketStandaard": "standaard",
     "pakketStatusUitleg": "Op welk papier rapporten en rekenbladen komen. Klik om een huisstijl te kiezen of een map toe te voegen.",
     "pakketKeuze": "Huisstijl",
     "pakketGeen": "Geen, gewone opmaak",

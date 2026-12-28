@@ -330,7 +330,8 @@ function functionToLatex(nd: AnyNode): string {
     case 'sinh': case 'cosh': case 'tanh':
     case 'log': case 'ln': case 'exp':
     case 'min': case 'max': {
-      const latexFn = fnName === 'ln' ? '\\ln' : `\\${fnName}`;
+      // `\asin` en familie kent KaTeX niet: de inverse heet daar `\arcsin`.
+      const latexFn = `\\${/^a(sin|cos|tan)$/.test(fnName) ? `arc${fnName.slice(1)}` : fnName}`;
       return `${latexFn}\\left(${args.map(a => nodeToLatex(a)).join(', ')}\\right)`;
     }
 

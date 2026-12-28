@@ -98,9 +98,15 @@ export function leesResultaat(nodes: EvaluatedNode[], naam: string): Resultaat {
   const tekst = tekstdelen.join(" ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   const slot = Math.max(tekst.lastIndexOf("Maatgevende UC"), tekst.lastIndexOf("Governing UC"));
   let voldoet: boolean | null = null;
+  // "Maatgevende UC = 0,76 ≤ 1,0, maar … niet volledig getoetst": geen goedkeuring en geen afkeuring.
+  let onvolledig = false;
   if (slot >= 0) {
     const zin = tekst.slice(slot, slot + 240);
     voldoet = !/voldoe[nt] niet|\bnot OK\b/.test(zin) && /voldoe[nt]|\bOK\b/.test(zin);
+    if (!voldoet && !/voldoe[nt] niet|\bnot OK\b/.test(zin) && /niet volledig getoetst|not fully verified/.test(zin)) {
+      voldoet = null;
+      onvolledig = true;
+    }
     // Staat UC_max niet zichtbaar in het blad, dan het getal uit de slotzin.
     if (uc === null && !ucMislukt) {
       const m = zin.match(/(?:Maatgevende|Governing) UC\s*=\s*([\d.,]+|∞)/);
@@ -110,6 +116,7 @@ export function leesResultaat(nodes: EvaluatedNode[], naam: string): Resultaat {
   } else if (uc !== null) {
     voldoet = uc <= 1;
   }
+  if (onvolledig && !koppelingFout && !ucMislukt && uc !== null && uc <= 1) return { titel, norm, uc, voldoet: null, nietGetoetst: true };
   if (koppelingFout) return { titel, norm, uc: null, voldoet: null, nietGetoetst: true };
   // Een tabel zonder model rekende niet: dan is het blad niet getoetst, ook niet met een oude UC.
   if (tabellen.some((t) => t.status === "geenModel")) return { titel, norm, uc: null, voldoet: null, nietGetoetst: true };

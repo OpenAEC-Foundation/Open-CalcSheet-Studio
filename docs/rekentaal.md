@@ -220,9 +220,9 @@ plaat van verschillende dikten, met veren, lijnsteunen en combinaties, rekent he
 - **Beelden van het model:** `image("model_front"; 165)`, `model_back`, `model_top` en
   `model_plan` tekenen het gekoppelde IFC-model, met een uitbreiding in kleur als het model
   nieuw en bestaand onderscheidt.
-- **Huisstijl:** met een huisstijl gekozen (Instellingen, Bureau en huisstijl) komt een blad op
-  papier met de omslag, het colofon, de inhoudsopgave, kop en voet en het achterblad van het
-  bureau. De koppen met één `#` zijn de hoofdstukken.
+- **Huisstijl:** een tekstblad en een bundel bladen komen op papier met de omslag, het colofon,
+  de inhoudsopgave, kop en voet en het achterblad van het bureau (Instellingen, Bureau en
+  huisstijl). Eén los rekenblad houdt alleen het papier van het bureau. De koppen met één `#` zijn de hoofdstukken.
 
 ## Een view uit het 3D-model: `@aanzicht`
 

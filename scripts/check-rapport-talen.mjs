@@ -382,7 +382,7 @@ for (const code of TALEN.map((t) => t.code).filter((c) => c !== "nl")) {
 // ── 5. De echte afdruk ──────────────────────────────────────────────────────
 kop("5. De afdruk als html");
 {
-  const { laadRapportAfdruk, perRegel, zichtbareRegels } = await import("./lib/rapport-html.mjs");
+  const { laadRapportAfdruk, perRegel, vanafHoofdstukken, zichtbareRegels } = await import("./lib/rapport-html.mjs");
   const m = await laadRapportAfdruk();
   const project = JSON.parse(lees("fixtures/rapport-oud.json"));
   const zet = (rapport, extra = {}) => m.useProjectStore.getState().laadProject({ ...project, ...extra, rapport });
@@ -394,9 +394,10 @@ kop("5. De afdruk als html");
     zet(rapport);
     // De markering van een rekenend getal (raster.tsx, R) is geen opmaak: zonder die span vergelijken.
     // Zonder de merktekens voor een blad (data-reken, data-stuk, data-uitwerking-van): die staan niet op papier.
-    const html = perRegel(m.teken()).replace(/<span data-reken="[^"]*"(?: data-format="[^"]*")?>([^<]*)<\/span>/g, "$1").replace(/ data-(?:stuk|uitwerking-van)="[^"]*"/g, "");
+    const heel = perRegel(m.teken()).replace(/<span data-reken="[^"]*"(?: data-format="[^"]*")?>([^<]*)<\/span>/g, "$1").replace(/ data-(?:stuk|uitwerking-van)="[^"]*"/g, "");
+    const html = vanafHoofdstukken(heel);
     if (BEWAAR && appTaal === "nl") writeFileSync(join(hier, bestand), `${html}\n`);
-    const goud = lees(bestand).trimEnd();
+    const goud = vanafHoofdstukken(lees(bestand)).trimEnd();
     const a = html.split("\n");
     const b = goud.split("\n");
     const i = a.findIndex((r, j) => r !== b[j]);

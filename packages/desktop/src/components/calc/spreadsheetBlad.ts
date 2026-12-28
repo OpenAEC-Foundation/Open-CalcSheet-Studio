@@ -136,7 +136,7 @@ function gebruik(sleutel: string, data: string, breedte: number, hoogte: number)
 /** De werkbladen op papier, getekend of nog onderweg. Zonder werkmap: null. */
 export function useWerkmapVellen(data: string | undefined, breedte: number, hoogte: number): WerkmapStand | null {
   const sleutel = data ? `${breedte}|${hoogte}|${data}` : null;
-  const stand = useSyncExternalStore(abonneer, () => (sleutel ? (cache.get(sleutel)?.stand ?? LADEN) : null));
+  const stand = useSyncExternalStore(abonneer, () => (sleutel ? (cache.get(sleutel)?.stand ?? LADEN) : null), () => (sleutel ? (cache.get(sleutel)?.stand ?? LADEN) : null));
   useEffect(() => {
     if (!sleutel || !data) return;
     const ingang = gebruik(sleutel, data, breedte, hoogte);

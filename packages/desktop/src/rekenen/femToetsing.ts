@@ -283,5 +283,5 @@ async function wachtHoogstens(p: Promise<unknown>, ms: number): Promise<void> {
 
 /** De versie van de antwoorden: verandert bij elk nieuw antwoord en elke wijziging in de vastgelegde. */
 export function useToetsVersie(): number {
-  return useSyncExternalStore(abonneerToetsingen, toetsVersie);
+  return useSyncExternalStore(abonneerToetsingen, toetsVersie, toetsVersie);
 }

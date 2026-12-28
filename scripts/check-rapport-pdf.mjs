@@ -279,11 +279,12 @@ async function controleer(pad) {
     "een afdruk zonder bestandsnaam (MCP-tool print, Ctrl+P) blijft naar de printdialoog gaan", zonderBestand);
 
   console.log("\nPaginanummers");
-  const zonderNummer = paginas.filter((p) => {
-    const onderaan = p.regels.flatMap((r) => r.stukken).filter((s) => s.y < 45 && s.x > p.breedte * 0.8);
-    return !onderaan.some((s) => s.tekst === String(p.n));
+  // De omslag en het achterblad dragen geen nummer, maar tellen mee.
+  const zonderNummer = paginas.slice(1, -1).filter((p) => {
+    const onderaan = p.regels.flatMap((r) => r.stukken).filter((s) => s.y < 45);
+    return !onderaan.some((s) => s.tekst === String(p.n) || s.tekst === `${p.n} / ${paginas.length}`);
   });
-  meld(zonderNummer.length === 0, "elke pagina draagt rechtsonder zijn eigen nummer", `niet op ${zonderNummer.map((p) => p.n).join(", ")}`);
+  meld(zonderNummer.length === 0, "elke pagina tussen omslag en achterblad draagt onderaan zijn eigen nummer", `niet op ${zonderNummer.map((p) => p.n).join(", ")}`);
   const voetNummers = vellen.map((v) => v.nummer).join(",");
   meld(voetNummers === paginas.map((p) => p.n).join(","), "het voorbeeld telt net zo", voetNummers);
   const nietA4 = paginas.filter((p) => Math.abs(p.breedte - 595.28) > 1 || Math.abs(p.hoogte - 841.89) > 1);
@@ -292,7 +293,7 @@ async function controleer(pad) {
   console.log("\nInhoudsopgave");
   const inhoudBegin = paginas.findIndex((p) => p.regels.some((r) => r.tekst === "Inhoud"));
   const eersteHoofdstuk = paginas.findIndex((p) => p.regels.some((r) => r.tekst === "1 Inleiding"));
-  meld(inhoudBegin === 1, "de inhoudsopgave staat na het voorblad", inhoudBegin + 1);
+  meld(inhoudBegin === 2, "de inhoudsopgave staat na de omslag en het colofon", inhoudBegin + 1);
   const inhoudsPaginas = paginas.slice(inhoudBegin, eersteHoofdstuk);
   const naInhoud = paginas.slice(eersteHoofdstuk);
 
@@ -302,7 +303,9 @@ async function controleer(pad) {
     .map((r) => {
       const laatste = r.stukken[r.stukken.length - 1];
       const heeftPagina = /^\d+$/.test(laatste.tekst) && laatste.x > 480;
-      const rest = (heeftPagina ? r.stukken.slice(0, -1) : r.stukken).map((s) => s.tekst).join(" ");
+      // De uitslag van een berekening staat achter haar naam; de bijlage draagt haar letter er dubbel.
+      const rest = (heeftPagina ? r.stukken.slice(0, -1) : r.stukken).map((s) => s.tekst).join(" ")
+        .replace(/ (?:UC [\d.,]+|∞)?(?: · )?(?:voldoet niet|voldoet|niet getoetst)?$/, "").replace(/^([A-Z]) (Bijlage) \1: /, "$2 $1 ");
       // De link onder het paginanummer, als die er is.
       const link = heeftPagina
         ? r.blad.links.find(({ rect: [x1, y1, x2, y2] }) => laatste.x >= x1 - 1 && laatste.x <= x2 + 1 && r.y >= y1 - 2 && r.y <= y2 + 2)

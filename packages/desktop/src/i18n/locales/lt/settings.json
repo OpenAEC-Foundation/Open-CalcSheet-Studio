@@ -93,7 +93,7 @@
   "bureau": {
     "pakket": "Įmonės stilius",
     "pakketHint": "Viskas, ką spausdinate, pateikiama ant pasirinktos įmonės blanko: ataskaitos, atskiri skaičiavimo lapai, specifikacijos, planai ir patikros. Viršelis, leidinio duomenys, blankas, šriftai, spalvos ir logotipas imami iš įmonės stiliaus. Įmonės stilius yra aplankas su brand.yaml, šriftais, blankais ir šablonais.",
-    "pakketGeenKort": "nėra",
+    "pakketStandaard": "numatytasis",
     "pakketStatusUitleg": "Ant kokio blanko spausdinamos ataskaitos ir skaičiavimo lapai. Spustelėkite, kad pasirinktumėte įmonės stilių arba pridėtumėte aplanką.",
     "pakketKeuze": "Įmonės stilius",
     "pakketGeen": "Nėra, įprastas išdėstymas",

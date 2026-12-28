@@ -113,6 +113,11 @@ function hangtAfVan(id: string | undefined, source: string, verwijzingen: readon
   }
   return uit;
 }
+/**
+ * De bladen die een scherm nu zelf doorrekent (useDoorrekening), met hoe vaak. Staat het
+ * rapportvoorbeeld of de code open, dan is dat er geen, ook niet het gekozen blad.
+ */
+const opScherm = new Map<string, number>();
 /** De laatst bekende uitkomst per blad, voor de UC in de projectboom. */
 const perBlad = new Map<string, Resultaat>();
 const luisteraars = new Set<() => void>();
@@ -190,9 +195,13 @@ export function useGroepenDoorrekenen(): void {
   const { exemplaren, gegevens, rapport, activeId } = useProjectStore();
   const toetsV = useToetsVersie();
   const taal = i18next.language ?? "";
+  const actiefOpen = useSyncExternalStore(abonneer, () => opScherm.has(activeId), () => opScherm.has(activeId));
   useEffect(() => {
     const ouders = new Set(exemplaren.map((e) => e.ouder).filter(Boolean));
-    if (!ouders.size) { achterrij = []; return; }
+    // Een blad dat met Open FEM Studio rekent telt ook los mee: anders vraagt niemand nieuwe
+    // antwoorden als de projectgegevens veranderen, en staat het zonder uitkomst in het rapport.
+    const telt = (e: Exemplaar) => !!e.ouder || ouders.has(e.ref) || HEEFT_FEM_BLOK.test(e.source);
+    if (!exemplaren.some(telt)) { achterrij = []; return; }
     const klok = setTimeout(() => {
       const scope = projectScope(gegevens);
       const project = projectTekstVan(gegevens, rapport.belastingen, rapport.taal, exemplaren);
@@ -201,7 +210,7 @@ export function useGroepenDoorrekenen(): void {
       const versie = toetsVersie();
       const nieuw: RekenVerzoek[] = [];
       for (const e of exemplaren) {
-        if (e.id === activeId || !e.source.trim() || (!e.ouder && !ouders.has(e.ref))) continue;
+        if ((e.id === activeId && actiefOpen) || !e.source.trim() || !telt(e)) continue;
         const verwijzingen = verwezenBladen(e.source, e.waarden, exemplaren);
         const sleutel = [hoekmodus, taal, e.naam, JSON.stringify([basisOpties, scope, e.waarden, verwijzingen]), e.source].join("\u0000");
         if (achtergrond.get(e.id) === sleutel && !achterrij.some((v) => v.blad === e.id)) {
@@ -219,22 +228,23 @@ export function useGroepenDoorrekenen(): void {
         });
       }
       // Het open blad rekent zelf; wat het op de achtergrond gaf, telt daarna niet meer.
-      achtergrond.delete(activeId);
+      if (actiefOpen) achtergrond.delete(activeId);
       achterrij = nieuw;
       if (!bezig && achterrij.length) stuur(achterrij.shift()!);
     }, 250);
     return () => clearTimeout(klok);
-  }, [exemplaren, gegevens, rapport, activeId, toetsV, taal]);
+  }, [exemplaren, gegevens, rapport, activeId, actiefOpen, toetsV, taal]);
 }
 
 /** De uitkomsten van meer bladen tegelijk, op volgorde van `ids`; null zolang een blad niet is gerekend. */
 export function useBladResultaten(ids: readonly string[]): (Resultaat | null)[] {
   const vorige = useRef<(Resultaat | null)[]>([]);
-  return useSyncExternalStore(abonneer, () => {
+  const lees = () => {
     const nu = ids.map((id) => perBlad.get(id) ?? null);
     if (nu.length !== vorige.current.length || nu.some((r, i) => r !== vorige.current[i])) vorige.current = nu;
     return vorige.current;
-  });
+  };
+  return useSyncExternalStore(abonneer, lees, lees);
 }
 
 function abonneer(l: () => void) {
@@ -250,7 +260,7 @@ function abonneer(l: () => void) {
  * werkruimte al uitrekende.
  */
 export function useBladResultaat(blad: string): Resultaat | null {
-  return useSyncExternalStore(abonneer, () => perBlad.get(blad) ?? null);
+  return useSyncExternalStore(abonneer, () => perBlad.get(blad) ?? null, () => perBlad.get(blad) ?? null);
 }
 
 /**
@@ -291,7 +301,7 @@ export function useDoorrekening(
   // de opties gaan naar de worker, en het model is groot.
   const metModel = HEEFT_MODELTABEL.test(source);
   const heeftModellen = useProjectStore((s) => s.modellen.length > 0);
-  const modelV = useSyncExternalStore(abonneerOpModel, modelSleutel);
+  const modelV = useSyncExternalStore(abonneerOpModel, modelSleutel, modelSleutel);
   useEffect(() => {
     if (metModel && heeftModellen) zorgVoorModel();
   }, [metModel, heeftModellen]);
@@ -312,10 +322,10 @@ export function useDoorrekening(
   const verwijsSleutel = verwijzingen.length ? JSON.stringify(verwijzingen) : "";
   // De `#include`-bestanden van het project (templates/rekentaal-includes.ts): een nieuwe
   // lezing of een andere stand geeft een nieuwe sleutel.
-  const includeV = useSyncExternalStore(abonneerOpIncludes, rekentaalIncludeVersie);
+  const includeV = useSyncExternalStore(abonneerOpIncludes, rekentaalIncludeVersie, rekentaalIncludeVersie);
   const includeSleutel = /^[ \t]*#include\s/m.test(source) || verwijzingen.length ? `i${includeV}` : "";
   const sleutel = [hoekmodus, taal, optiesSleutel, naam, JSON.stringify(scope), JSON.stringify(waarden), source, verwijsSleutel, includeSleutel].join("\u0000");
-  const hier = useSyncExternalStore(abonneer, () => uitkomsten.get(sleutel) ?? null);
+  const hier = useSyncExternalStore(abonneer, () => uitkomsten.get(sleutel) ?? null, () => uitkomsten.get(sleutel) ?? null);
 
   useEffect(() => {
     if (!source.trim()) return;
@@ -327,6 +337,19 @@ export function useDoorrekening(
     // verwijzingen zit in de sleutel
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sleutel, blad, source, waarden, scope, naam, taal, evalOpties]);
+
+  const rekentHier = !!blad && !!source.trim();
+  useEffect(() => {
+    if (!blad || !rekentHier) return;
+    opScherm.set(blad, (opScherm.get(blad) ?? 0) + 1);
+    meld();
+    return () => {
+      const over = (opScherm.get(blad) ?? 1) - 1;
+      if (over > 0) opScherm.set(blad, over);
+      else opScherm.delete(blad);
+      meld();
+    };
+  }, [blad, rekentHier]);
 
   const resultaat = hier?.uitkomst?.resultaat;
   useEffect(() => {

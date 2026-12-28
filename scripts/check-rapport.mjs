@@ -328,10 +328,11 @@ kop("model.ts en opzet.ts — een opgeslagen rapport van vóór versie 4: de inh
   const metKoppen = [{ ...bladen[0], koppen: [{ titel: "Een kop", anker: "ex-a#0" }] }, { ...bladen[1], koppen: [{ titel: "Twee", anker: "ex-b#1" }] }];
   const k = bouwOpzet(nieuw, metKoppen);
   const regels = inhoudsopgave(k, true);
-  gelijk("met de bladen: in het hoofdstuk het blad met zijn koppen", regels.slice(-3).map((i) => [i.nummer, i.titel, i.niveau, i.anker]), [
+  gelijk("met de bladen: in het hoofdstuk het blad met zijn koppen, het bijlageblad met alleen zijn paragraaf", regels.slice(-4).map((i) => [i.nummer, i.titel, i.niveau, i.anker]), [
     ["6", "Berekeningen", 1, "berekeningen"],
     ["6.1", "Blad in het hoofdstuk", 2, "ex-a"],
     ["", "Een kop", 3, "ex-a#0"],
+    ["6.2", "Blad in de bijlage", 2, "ex-b"],
   ]);
   gelijk("met de bladen: onder de bijlage de rest", bijlageRegels(nieuw, metKoppen).map((i) => [i.nummer, i.titel, i.niveau, i.anker]), [
     ["A.1", "Blad in de bijlage", 2, bijlageBladAnker("ex-b")],

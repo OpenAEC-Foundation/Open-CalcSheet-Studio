@@ -458,7 +458,7 @@ de bedrijfsvloer op palen) zet daar ook zijn elementen in, onder de bouwlaag, me
 belastingen en de uitkomsten als eigenschappen.
 
 `PDF opslaan` (en de Print-knop, en Ctrl+P) bouwt het hele project op als één
-afdrukbaar document: een voorblad uit de projectgegevens, een inhoudsopgave,
+afdrukbaar document: een omslag en een colofon uit de projectgegevens, een inhoudsopgave,
 daarna elk blad op een eigen pagina — met **het parametrische beeld** erboven en
 de uitwerking eronder. Drie balklagen leveren dus drie hoofdstukken op, niet
 alleen degene die toevallig openstond. In de printdialoog kies je "Opslaan als
@@ -512,7 +512,7 @@ projectgegevens onder de sleutel `normen_editie`, als JSON-lijst
 projectgegevens). Zo gaat de vastlegging mee in het bestand (`openaec::calcsheet::project`), het
 herstelbestand, ongedaan maken en `project_data_set`. Het is geen variabele in de bladen.
 
-- **Op papier:** het voorblad van de losse bladen heeft een tabel met norm, editie en
+- **Op papier:** onder de inhoudsopgave van een bundel bladen staat een tabel met norm, editie en
   nationale bijlage, of de zin dat ze niet zijn vastgelegd. In de kop van elk blad (ook in
   bijlage A van het rapport) staan de editie en de bijlage van elke Eurocode die het blad
   noemt; een norm die het project niet vastlegt, staat er als niet vastgelegd. Legt het
@@ -528,8 +528,8 @@ herstelbestand, ongedaan maken en `project_data_set`. Het is geen variabele in d
   uit de normen van het gekozen land worden gevuld, en blijft deze lijst de bron voor de
   afdruk. De velden van #30 (`land`, `eurocode_generatie`) en deze sleutel zitten elkaar niet
   in de weg.
-- **Nog niet:** het voorblad van het rapport houdt zijn eigen tekstveld *Toegepaste normen*;
-  de vastlegging staat daar (nog) niet in, wel in de kop van elk blad in bijlage A.
+- **Het colofon** noemt de vastgelegde normen met editie en bijlage. Legt het project niets
+  vast, dan staat er het tekstveld *Toegepaste normen* van het rapport.
 - **Controle:** `scripts/check-projectnormen.mjs`.
 
 ## Eenheden

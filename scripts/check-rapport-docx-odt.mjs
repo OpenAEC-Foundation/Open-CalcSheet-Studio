@@ -28,6 +28,7 @@ import { mathmlNaarOmml } from "../packages/desktop/src/rapport/document/mathmlN
 import { bouwDocx } from "../packages/desktop/src/rapport/document/docx.ts";
 import { bouwOdt, voorFormuleEditor } from "../packages/desktop/src/rapport/document/odt.ts";
 import { rooster } from "../packages/desktop/src/rapport/document/model.ts";
+import { mathmlZoalsOpPapier } from "../packages/desktop/src/rapport/document/uitAfdruk.ts";
 import { usePrintStore } from "../packages/desktop/src/store/printStore.ts";
 
 const katex = createRequire(import.meta.url)("katex");
@@ -105,6 +106,10 @@ kop("2  MathML naar OMML");
 
   const vet = omml(String.raw`K = \textcolor{#059669}{\boldsymbol{\begin{bmatrix}1 & 2 \\ 3 & 4\end{bmatrix}}}`);
   meld(vet.tel("m") === 1 && vet.tel("mr") === 2, "een uitkomst met \\boldsymbol: de matrix blijft een matrix");
+  const uitkomst = mathml(String.raw`\sigma = 1.5 \cdot 2 = \textcolor{#059669}{\boldsymbol{19.08 \; \frac{\mathrm{N}}{{\mathrm{mm}}^{2}}}}`);
+  const opPapier = mathmlZoalsOpPapier(uitkomst, "σ=1,5⋅2=19.08  Nmm2");
+  meld(!!opPapier?.includes("<mfrac>") && opPapier.includes("19,08"), "een gekleurde uitkomst met een punt op papier houdt de breuk van zijn eenheid");
+  meld(mathmlZoalsOpPapier(uitkomst, "σ=1,5⋅2=19.09  Nmm2") === null, "staat er een ander getal op papier, dan telt het papier");
   meld(vet.xml.includes('<w:color w:val="059669"/>'), "de kleur van de uitkomst gaat mee");
 
   const som = omml(String.raw`\sum_{i=1}^{n} x_i`);

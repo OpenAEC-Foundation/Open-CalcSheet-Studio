@@ -60,7 +60,7 @@ function abonneer(l: () => void) {
 
 /** Verandert als er iets is bevestigd of vergeten; het afdrukvoorbeeld verdeelt dan opnieuw. */
 export function useJsVersie(): number {
-  return useSyncExternalStore(abonneer, () => versie);
+  return useSyncExternalStore(abonneer, () => versie, () => versie);
 }
 
 function magUitvoeren(blad: string | undefined, netwerk: readonly string[]): boolean {

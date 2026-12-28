@@ -578,6 +578,7 @@
     "constructeur": "Konstruktorius",
     "locatie": "Vieta",
     "gevolgklasse": "Pasekmių klasė",
+    "datumRapport": "Ataskaitos data",
     "betrouwbaarheidsklasse": "Patikimumo klasė",
     "levensduur": "Projektinis eksploatavimo laikas",
     "jaar": "{{n}} m.",

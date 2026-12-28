@@ -256,6 +256,15 @@ ze als CSS-variabelen op de wortel van een uitdraai; een blad gebruikt alleen di
 blijven losse bladen in hun eigen opmaak. Een rapport legt een kopie van het profiel vast; die
 geldt dan ook voor de losse bladen uit dat project.
 
+Er is één manier van presenteren. `useRapportPakket()` geeft altijd een compleet
+huisstijlpakket: het gekozen pakket, waar nodig aangevuld (`vulPakketAan`), en anders de
+standaardopmaak uit het bureauprofiel (`pakketVanBureau`, `rapport/standaardPakket.ts`).
+`components/rapport/advies/Voorwerk.tsx` maakt daaruit de omslag, het colofon en het achterblad
+van elk rapport, en `InhoudsRegels.tsx` de inhoudsopgave. Een nieuwe rapportsoort gebruikt die
+onderdelen (`InOmslag`) en maakt geen eigen voorblad. Eén los rekenblad is geen rapport: dat
+staat alleen op het papier van het bureau. Een bewerkbaar document (DOCX, ODT) krijgt de titel,
+het logo en de documentgegevens van het colofon (`rapport/document/voorwerk.ts`).
+
 Afdrukken gaat voor elke soort uitdraai via de vellen van het afdrukvoorbeeld (`drukvellen.ts`):
 wat in het voorbeeld staat, komt op papier.
 

@@ -14,6 +14,7 @@ import { usePrintStore, type DocumentFormaat } from "../store/printStore";
 import { useProjectStore } from "../store/projectStore";
 import { datumTekst } from "../rapport/revisies";
 import { leesAfdruk, type NietMee } from "../rapport/document/uitAfdruk";
+import { voorwerkVan } from "../rapport/document/voorwerk";
 import { bouwDocx } from "../rapport/document/docx";
 import { bouwOdt } from "../rapport/document/odt";
 
@@ -116,6 +117,7 @@ export async function maakRapportDocument(formaat: DocumentFormaat): Promise<num
     momentopname: t("documentExport.momentopname", { project, revisie, moment }),
     voettekst: t("documentExport.voet", { project, revisie, moment }),
     gemaakt: nu,
+    voorwerk: voorwerkVan(wortel.closest(".av-meet") ?? document),
   }, t);
   if (nietMee.length > 0 && !(await magZonder(nietMee))) return null;
   const bytes = formaat === "docx" ? bouwDocx(doc) : bouwOdt(doc);

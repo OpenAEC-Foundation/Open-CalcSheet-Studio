@@ -265,7 +265,7 @@ export function useVariantUitkomsten(ex: Exemplaar): VariantenUitkomst {
   const belastingen = useProjectStore((s) => s.rapport.belastingen);
   const rapportTaal = useProjectStore((s) => s.rapport.taal);
   const toetsV = useToetsVersie();
-  const includeV = useSyncExternalStore(abonneerOpIncludes, rekentaalIncludeVersie);
+  const includeV = useSyncExternalStore(abonneerOpIncludes, rekentaalIncludeVersie, rekentaalIncludeVersie);
   const taal = i18next.language ?? "";
   const stil = useDebouncedValue(ex, 250);
   const vorige = useRef(new Map<string, VariantAntwoord>());
@@ -288,7 +288,7 @@ export function useVariantUitkomsten(ex: Exemplaar): VariantenUitkomst {
   useEffect(() => {
     if (stil.source.trim()) vraagVoorTabel(stil.id, verzoeken.map((x) => x.v));
   }, [verzoeken, stil]);
-  useSyncExternalStore(abonneer, () => versie);
+  useSyncExternalStore(abonneer, () => versie, () => versie);
 
   const perVariant = new Map<string, Kolom>();
   let klaar = 0;

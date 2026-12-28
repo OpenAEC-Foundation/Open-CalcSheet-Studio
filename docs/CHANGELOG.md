@@ -7,6 +7,20 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Elk rapport heeft dezelfde opbouw: omslag, colofon met de documentgegevens, inhoudsopgave met de UC per berekening, de inhoud en een achterblad. Dat geldt voor het constructierapport, een bestek, een programma van eisen, een quickscan, een project met een eigen voorblad en een bundel rekenbladen. Een los rekenblad houdt alleen het papier van het bureau.
+- Huisstijl: mist een pakket een omslag, colofon, briefpapier of achterblad, dan vult de app dat aan in de kleuren, letters en met het logo van dat pakket. Zonder pakket komt de opmaak uit het bureauprofiel.
+- Word en ODT: het document begint met het logo, de titel en de documentgegevens uit het colofon.
+- Een rekenblad zonder tekening of toets houdt in een rapport met een huisstijl zijn kop met naam en grondslag.
+- Hersteld: een project met een eigen voorblad en hoofdstukbladen kon de app leeg maken.
+- De inhoudsopgave heeft in elk rapport dezelfde vorm, ook bij een project met een eigen voorblad: een blad met zijn uitwerking in de bijlage staat er nu ook bij zijn paragraaf.
+- Export naar Word en ODT: een gekleurde uitkomst houdt de breuk van zijn eenheid (N/mm² in plaats van Nmm2).
+- Hersteld: `asin`, `acos` en `atan` stonden in een uitwerking als rode tekst in plaats van als formule.
+- Op papier staat bij invoer uit een ander blad alleen de waarde waarmee het blad rekent, niet meer de verwijzing.
+- Hersteld: van een lange formule viel op papier het einde weg, soms ook de uitkomst. Zo'n formule krijgt nu de volle breedte en zo nodig een kleinere letter.
+- Een blad dat zelf meldt dat het niet volledig getoetst is, staat in de lijst en het rapport als "niet getoetst" en niet meer als "voldoet niet".
+- Hersteld: met het rapportvoorbeeld open bleef een blad dat met Open FEM Studio rekent zonder uitkomst als de gevolgklasse of andere projectgegevens veranderden.
+- Een rapport met veel berekeningen heeft een korte inhoudsopgave: alleen de bladen, zonder hun paragrafen.
+
 ## v2026.52.1 — 2026-12-26
 
 - De AppImage opent weer op computers met een nieuwe Linux. Daar bleef het venster leeg.

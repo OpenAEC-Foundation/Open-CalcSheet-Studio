@@ -70,7 +70,7 @@ export function JupyterHouder() {
   const exemplaren = useProjectStore((s) => s.exemplaren);
   const activeId = useProjectStore((s) => s.activeId);
   const { opslaan } = useBestandActies();
-  const huidigePlek = useSyncExternalStore(abonneer, () => plek);
+  const huidigePlek = useSyncExternalStore(abonneer, () => plek, () => plek);
   const vak = useVak(huidigePlek);
   // Op volgorde van openen: een nieuwe volgorde zou de iframes in de DOM verplaatsen.
   const [open, setOpen] = useState<string[]>([]);

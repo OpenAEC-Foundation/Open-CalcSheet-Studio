@@ -152,6 +152,7 @@ const zonderOordeel = (u) => u.r.uc === null && u.r.voldoet === null && u.r.niet
   meld(goed.veld?.koppeling?.bron === "#2.Sheet1!B4" && goed.veld.koppeling.waarde === "12.5 kN" && goed.veld.currentValue === "#2.Sheet1!B4",
     "het veld toont de verwijzing, en de koppeling de waarde 12.5 kN", JSON.stringify(goed.veld));
   meld(goed.html.includes("calc-koppeling") && goed.html.includes('value="#2.Sheet1!B4"'), "de uitwerking toont de verwijzing en de waarde ernaast");
+  meld(!goed.html.includes("calc-uit-blad"), "de verwijzing naar een cel blijft op papier staan");
 
   // De bron verandert: 30 in B4.
   const nieuw = maakWerkmap("30");

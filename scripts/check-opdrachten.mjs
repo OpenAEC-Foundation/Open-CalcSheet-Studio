@@ -311,6 +311,13 @@ kop("3f. Een waarde in de toelichting achter een formule");
   meld(/calc-comment">, zie onbekend hier</.test(r.html), "een expressie die niet rekent, blijft als tekst in de toelichting", (r.html.match(/calc-comment">[^<]*/g) ?? []).join(" | "));
 }
 
+kop("3g. Elke wiskundige functie is een formule, geen rode tekst");
+for (const f of ["sin(1)", "cos(1)", "tan(1)", "asin(0.5)", "acos(0.5)", "atan(0.5)", "atan2(1; 2)", "cot(1)", "acot(2)", "sinh(1)", "cosh(1)", "tanh(1)",
+  "asinh(1)", "acosh(2)", "atanh(0.5)", "ln(2)", "log(3)", "exp(1)", "sqrt(2)", "cbrt(8)", "abs(-1)", "floor(2.4)", "ceil(2.4)", "round(2.4)", "sign(3)", "min(1; 2)", "max(1; 2)"]) {
+  const r = reken(`x = ${f}`);
+  meld(r.html.includes("katex") && !/#cc0000|katex-error/i.test(r.html), f, "KaTeX kent het commando niet");
+}
+
 console.log(
   fouten === 0
     ? `\nOpdrachten: alles klopt (${getest} controles).`

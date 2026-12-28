@@ -5,14 +5,14 @@
  */
 import { useEffect, useMemo } from "react";
 import { laadLetters } from "../../../store/huisstijlen";
-import { useRapportPakket } from "../afdruk/useRapportWeergave";
+import { useGekozenPakket } from "../afdruk/useRapportWeergave";
 import { useProjectStore } from "../../../store/projectStore";
 import { adviesMaten, adviesVariabelen, isTekstblad } from "./AdviesRapport";
 
 export interface RapportStijl { variabelen: Record<string, string>; klasse: string; breedteMm: number }
 
 export function useRapportStijl(bladId: string | undefined, aan = true): RapportStijl | null {
-  const pakket = useRapportPakket();
+  const pakket = useGekozenPakket();
   const soort = useProjectStore((s) => {
     const ex = s.exemplaren.find((e) => e.id === bladId);
     return !ex || !isTekstblad(ex) ? "" : /^@style\s+specification\s*$/m.test(ex.source) ? "bestek" : "tekst";

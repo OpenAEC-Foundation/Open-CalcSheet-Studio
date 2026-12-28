@@ -2,22 +2,21 @@ import { ADV_REKEN, adviesMaten } from "../rapport/advies/AdviesRapport";
 import { useRapportPakket } from "../rapport/afdruk/useRapportWeergave";
 import { useMemo } from "react";
 import i18next from "i18next";
-import { BIJLAGE_ANKER, bijlageBladen, heeftEigenVoorblad, isRapportBlad } from "../../rapport/inhoudVanBladen";
+import InhoudsRegels, { uitslagRegel, type Regel } from "../rapport/advies/InhoudsRegels";
+import { BIJLAGE_ANKER, bijlageBladen, heeftEigenVoorblad, inhoudVanBladen, isRapportBlad } from "../../rapport/inhoudVanBladen";
 import { BIJLAGE_A } from "../../rapport/opzet";
 import { inTaal } from "../../rapport/meertalig";
 import { AfdrukTaal } from "./afdrukTaal";
 import { bladSoortVan } from "./bladSoorten";
-import { MATEN } from "./paginering";
 import { landcode } from "../../i18n/talen";
 import { useProjectStore, type Exemplaar } from "../../store/projectStore";
 import { projectScope, projectWaarde } from "../../store/projectGegevens";
 import { evalOptiesVan } from "../../store/projectEenheden";
 import { vastgelegdeNormen, type ProjectNorm } from "../../store/projectNormen";
 import { usePrintStore } from "../../store/printStore";
-import { ucTekst } from "./bladResultaat";
 import { rekenBladDoor, zorgVoorKernstijlen, type DoorgerekendBlad } from "./bladDoorrekenen";
-import { inBerekeningen } from "./HoofdstukBlad";
-import { Oordeel, PrintBlad } from "./PrintBlad";
+import { bladenMetHoofdstukken, inBerekeningen, useWeergaveInvoer } from "./HoofdstukBlad";
+import { PrintBlad } from "./PrintBlad";
 import "./PrintDocument.css";
 import { metToetsingen } from "../../rekenen/toetsCache";
 import { useToetsVersie } from "../../rekenen/femToetsing";
@@ -128,120 +127,6 @@ export function useUitdraai(): Uitdraai {
 export const bladAnker = (id: string) => `blad-${id}`;
 
 /**
- * De inhoud met de resultaten: per blad de norm, de maatgevende UC, het oordeel en de
- * pagina waar het blad begint. Het paginanummer vult het afdrukvoorbeeld in zodra de
- * vellen verdeeld zijn; de kolom staat er al, dus de verdeling verandert er niet door.
- * In het voorbeeld springt een klik op een regel naar het blad, in de PDF een klik op
- * het nummer (drukvellen.ts).
- */
-function Resultaten({ uitdraai }: { uitdraai: Uitdraai }) {
-  const { bladen } = uitdraai;
-  const nietGoed = bladen.filter((b) => b.resultaat.voldoet === false).length;
-  // Een blad dat niet is getoetst, mag niet onder "alle getoetste onderdelen voldoen" vallen.
-  const nietGetoetst = bladen.filter((b) => b.resultaat.nietGetoetst).length;
-  return (
-    <>
-      <p className="print-sectiekop">{op("inhoudResultaten")}</p>
-      <div className="print-inhoud">
-        <div className="print-inhoud-rij print-inhoud-kop">
-          <span className="nr">#</span>
-          <span>{op("onderdeel")}</span>
-          <span>{op("grondslag")}</span>
-          <span className="uc">UC</span>
-          <span>{op("oordeel")}</span>
-          <span className="pag">{op("paginaKolom")}</span>
-        </div>
-        {bladen.map(({ ex, resultaat }, i) => (
-          <div key={ex.id} className="print-inhoud-rij" data-naar={bladAnker(ex.id)}>
-            <span className="nr">{i + 1}</span>
-            <span>{ex.naam}</span>
-            <span className="norm">{resultaat.norm || "—"}</span>
-            <span className="uc">{resultaat.uc !== null ? ucTekst(resultaat.uc) : "—"}</span>
-            <span><Oordeel r={resultaat} /></span>
-            <span className="pag" data-inhoud-doel={bladAnker(ex.id)} />
-          </div>
-        ))}
-      </div>
-      <p className="print-resultaten-noot">
-        {nietGoed === 0 && nietGetoetst === 0 && op("alleVoldoen")}
-        {nietGoed > 0 && op(nietGoed === 1 ? "nietGoedEen" : "nietGoedMeer", { n: nietGoed, totaal: bladen.length })}
-        {nietGoed > 0 && nietGetoetst > 0 && " "}
-        {nietGetoetst > 0 && op(nietGetoetst === 1 ? "nietGetoetstEen" : "nietGetoetstMeer", { n: nietGetoetst, totaal: bladen.length })}
-        {" "}{op("ucNoot")}
-      </p>
-    </>
-  );
-}
-
-/**
- * De normen van het project op het voorblad: aanduiding, editie en nationale bijlage, zoals
- * ze in de projectgegevens zijn vastgelegd. Zonder vastlegging staat dat er, zodat een
- * lezer weet dat de editie niet uit dit stuk blijkt.
- */
-function VoorbladNormen({ normen }: { normen: ProjectNorm[] }) {
-  const leeg = <i>{op("nietVastgelegd")}</i>;
-  return (
-    <>
-      <p className="print-sectiekop">{op("normenKop")}</p>
-      {normen.length === 0 ? (
-        <p className="print-normen-leeg">{op("normenNiet")}</p>
-      ) : (
-        <table className="print-gegevens print-normen">
-          <thead>
-            <tr>
-              <th>{op("normKolom")}</th>
-              <th>{op("editieKolom")}</th>
-              <th>{op("nbKolom")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {normen.map((n, i) => (
-              <tr key={i}>
-                <td>{n.norm}</td>
-                <td>{n.editie.trim() || leeg}</td>
-                <td>{n.nb.trim() || leeg}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </>
-  );
-}
-
-/** Het voorblad: projectgegevens, de normen, en de inhoud met de resultaten. */
-export function PrintVoorblad({ uitdraai }: { uitdraai: Uitdraai }) {
-  const { projectNaam, kopregels, datum, onderdeel, projectNummer, constructeur } = uitdraai;
-  return (
-    <section className="print-voorblad">
-      <div className="print-voorblad-band" />
-      <p className="print-soort">{op("soort")}</p>
-      <h1>{projectNaam || op("berekening")}</h1>
-      {onderdeel && <p className="print-ondertitel">{onderdeel}</p>}
-      {kopregels.length > 0 && (
-        <table className="print-gegevens">
-          <tbody>
-            {kopregels.map(([label, waarde]) => (
-              <tr key={label}>
-                <th>{label}</th>
-                <td>{waarde}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-      <VoorbladNormen normen={uitdraai.normen} />
-      <Resultaten uitdraai={uitdraai} />
-      <div className="print-voorblad-voet">
-        <span>{projectNummer ? op("project", { nummer: projectNummer }) : ""}</span>
-        <span>{constructeur ? op("opgesteldDoor", { naam: constructeur }) : ""}</span>
-        <span>{datum}</span>
-      </div>
-    </section>
-  );
-}
-
-/**
  * De projectgegevens bij een losse berekening, als één compacte regel onder
  * de bladkop. Een apart titelblok kostte zoveel hoogte dat een groot
  * parametrisch beeld niet meer op de eerste pagina paste en die pagina
@@ -272,11 +157,10 @@ export function PrintProjectregel({ uitdraai, rekenversie }: { uitdraai: Uitdraa
  * inhoudsopgave, ook een los blad.
  */
 export function UitdraaiInhoud({ uitdraai }: { uitdraai: Uitdraai }) {
-  const { bladen, enkel } = uitdraai;
+  const { bladen } = uitdraai;
   if (heeftEigenVoorblad(uitdraai.alleBladen)) return <EigenRapport uitdraai={uitdraai} />;
   return (
     <>
-      {!enkel && <PrintVoorblad uitdraai={uitdraai} />}
       {bladen.map(({ ex, html, resultaat, eenheden }, i) => (
         <PrintBlad key={ex.id} ex={ex} html={html} nummer={i + 1} resultaat={resultaat} titelInKop eenheden={eenheden}
           anker={bladAnker(ex.id)} />
@@ -297,15 +181,29 @@ function EigenRapport({ uitdraai }: { uitdraai: Uitdraai }) {
   const rapport = useProjectStore((s) => s.rapport);
   const { bladen, alleBladen } = uitdraai;
   const pakket = useRapportPakket();
-  const maten = pakket ? adviesMaten(pakket) : MATEN.rapport;
+  const maten = adviesMaten(pakket);
   const nummers = new Map(bijlageBladen(alleBladen, (b) => !!bladSoortVan(b), inBerekeningen(rapport, alleBladen)).map(({ blad, nummer }) => [blad.id, nummer]));
   const hoofdstukken = bladen.filter((b) => isRapportBlad(b.ex.source));
   const bijlage = bladen.filter((b) => nummers.has(b.ex.id));
   // Een los gekozen blad dat in een hoofdstuk staat: dan gewoon dat blad, zoals altijd.
   const los = bladen.length < alleBladen.length ? bladen.filter((b) => !isRapportBlad(b.ex.source) && !nummers.has(b.ex.id)) : [];
   const t = i18next.getFixedT(taal, "rapport");
+  const invoer = useWeergaveInvoer(true);
+  // De inhoudsopgave in de vorm van elk rapport; die in het blad Voorblad is voor op het scherm.
+  const heel = bladen.length === alleBladen.length;
+  const uitslag = new Map(bladen.map((b) => [bladAnker(b.ex.id), b.resultaat]));
+  const inhoud = heel ? inhoudVanBladen(invoer ? bladenMetHoofdstukken(alleBladen, invoer) : alleBladen, inTaal(BIJLAGE_A, taal), bladAnker, undefined, (b) => !!bladSoortVan(b), inBerekeningen(rapport, alleBladen)).map((r): Regel => ({
+    id: r.anker, nr: r.nummer, tekst: r.bijlage ? `${t("afdruk.inhoud.bijlage")} ${r.nummer}: ${r.titel}` : r.titel, diep: r.niveau > 1,
+    ...uitslagRegel(uitslag.get(r.anker) ?? (r.niveau === 2 ? bladen.find((b) => b.ex.naam === r.titel)?.resultaat : undefined), taal),
+  })) : [];
   return (
     <AfdrukTaal taal={taal}>
+      {inhoud.length > 0 && (
+        <section className="adv-blad adv-toc">
+          <h1 className="adv-toc-titel">{t("afdruk.inhoud.titel")}</h1>
+          <InhoudsRegels regels={inhoud} />
+        </section>
+      )}
       {hoofdstukken.map(({ ex, html, resultaat, eenheden }) => (
         <PrintBlad key={ex.id} ex={ex} html={html} nummer="" resultaat={resultaat} eenheden={eenheden} anker={bladAnker(ex.id)} />
       ))}
@@ -319,11 +217,11 @@ function EigenRapport({ uitdraai }: { uitdraai: Uitdraai }) {
       )}
       {bijlage.map(({ ex, html, resultaat, eenheden }) => (
         <PrintBlad key={ex.id} ex={ex} html={html} nummer={nummers.get(ex.id) ?? ""} resultaat={resultaat} titelInKop eenheden={eenheden}
-          maten={maten} klasse={pakket ? ADV_REKEN : ""} anker={bladAnker(ex.id)} />
+          maten={maten} klasse={ADV_REKEN} anker={bladAnker(ex.id)} />
       ))}
       {los.map(({ ex, html, resultaat, eenheden }, i) => (
         <PrintBlad key={ex.id} ex={ex} html={html} nummer={i + 1} resultaat={resultaat} titelInKop eenheden={eenheden}
-          maten={maten} klasse={pakket ? ADV_REKEN : ""} anker={bladAnker(ex.id)} />
+          maten={maten} klasse={ADV_REKEN} anker={bladAnker(ex.id)} />
       ))}
     </AfdrukTaal>
   );

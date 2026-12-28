@@ -45,6 +45,32 @@ try {
   await assert.rejects(leesHuisstijlpakket(new Map([["a/brand.yaml", enc("x: 1")], ["b/brand.yaml", enc("x: 1")]]), beeld), /meerBureaus/);
   ok("een bedrijfsmap wordt één pakket; kleuren, letters en maten kloppen");
 
+  // Er is altijd een complete opmaak: uit het bureauprofiel, en als aanvulling op een half pakket.
+  const { pakketVanBureau, vulPakketAan } = await server.ssrLoadModule("/src/rapport/standaardPakket.ts");
+  const { OPENAEC_BUREAU } = await server.ssrLoadModule("/src/rapport/model.ts");
+  const heel = (q) => !!(q.omslag?.laag && q.omslag.titel && q.colofon?.achtergrond && q.pagina.achtergrond && q.achterblad && q.bijlage?.achtergrond);
+  const oa = pakketVanBureau(OPENAEC_BUREAU);
+  assert(heel(oa) && oa.colofon.tabel && oa.pagina.kop && oa.pagina.voet, "de standaardopmaak heeft elk onderdeel");
+  assert.equal(oa.omslag.vast[0].tekst, "OpenAEC", "zonder logo staat de naam op de omslag");
+  assert.match(oa.families.kop, /Space Grotesk/);
+  assert.match(oa.families.gewoon, /^Inter/, "de kopletter is niet de letter van de tekst");
+  const metLogoEnVoet = pakketVanBureau({ ...OPENAEC_BUREAU, naam: "Bureau & Zn", logo: "data:image/png;base64,AA", voetafbeelding: "data:image/png;base64,BB" });
+  assert.equal(metLogoEnVoet.omslag.vast.length, 0, "met een logo geen naam erbij");
+  assert(decodeURIComponent(metLogoEnVoet.omslag.laag).includes("base64,AA") && decodeURIComponent(metLogoEnVoet.pagina.achtergrond).includes("base64,BB"));
+  assert.equal(metLogoEnVoet.pagina.voet, "||{pagina}", "op de voetafbeelding alleen het paginanummer");
+  assert(!/<script|onload/i.test(decodeURIComponent(pakketVanBureau({ ...OPENAEC_BUREAU, logo: 'x" onload="y' }).omslag.laag).replace(/&quot;[^"]*/g, "")), "een adres breekt niet uit zijn attribuut");
+  const half = await leesHuisstijlpakket(new Map(Object.entries({
+    "h/brand.yaml": enc('brand:\n  name: "Half Pakket"\ncolors:\n  primary: "#d97706"\n  text_accent: "#aa5500"\nfonts:\n  heading: "KopVet"\n  body: "Lijf"\nlogos:\n  main: "logos/donker.png"\n  light: "logos/licht.png"\ncontact:\n  website: "half.example"\nstyles:\n  Heading1:\n    fontName: "KopVet"\n    textColor: "#222233"\n'),
+    "h/fonts/KopVet.ttf": enc("K"), "h/fonts/Lijf.ttf": enc("L"), "h/logos/donker.png": enc("D"), "h/logos/licht.png": enc("W"),
+  })), beeld);
+  assert(!heel(half) && half.kopletter === "kopvet" && half.kleuren.hoofd === "#222233", "kopletter en kopkleur uit styles.Heading1");
+  const aangevuld = vulPakketAan(half, { ...OPENAEC_BUREAU, naam: "Een ander bureau", telefoon: "0123" });
+  assert(heel(aangevuld) && aangevuld.naam === "Half Pakket" && aangevuld.kleuren.hoofd === "#222233");
+  assert(decodeURIComponent(aangevuld.omslag.laag).includes("naam=logos/licht.png"), "op wit papier het lichte logo");
+  assert(!JSON.stringify(aangevuld.achterVast).includes("0123") && JSON.stringify(aangevuld.achterVast).includes("half.example"), "het achterblad noemt het pakket, niet het bureauprofiel");
+  assert.equal(vulPakketAan({ ...aangevuld }, OPENAEC_BUREAU).omslag, aangevuld.omslag, "een compleet pakket blijft zoals het is");
+  ok("altijd een omslag, colofon, vel en achterblad: uit het bureau, of als aanvulling op een half pakket");
+
   // Een pakket dat zijn letters noemt maar de bestanden niet meelevert: de terugvalletter, in het gewicht dat de naam zegt.
   const zonder = await leesHuisstijlpakket(new Map([...map].filter(([pad]) => !pad.includes("/fonts/"))), beeld);
   assert.deepEqual(zonder.letters, {});

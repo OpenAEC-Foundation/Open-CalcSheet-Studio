@@ -288,7 +288,7 @@ function gebruik(data: string): Ingang {
  * blad zonder bestand) geeft null.
  */
 export function usePdfPaginas(data: string | undefined): PdfStand | null {
-  const stand = useSyncExternalStore(abonneer, () => (data ? (cache.get(data)?.stand ?? LADEN) : null));
+  const stand = useSyncExternalStore(abonneer, () => (data ? (cache.get(data)?.stand ?? LADEN) : null), () => (data ? (cache.get(data)?.stand ?? LADEN) : null));
   useEffect(() => {
     if (!data) return;
     const ingang = gebruik(data);

@@ -36,15 +36,32 @@ const INGANG = `
   import { useModuleKiezer } from "./store/moduleKiezer";
   import { useEditorViewStore } from "./store/editorViewStore";
   import Editor from "./components/calc/Editor";
-  import { UitdraaiInhoud, useUitdraai } from "./components/calc/PrintDocument";
+  import { useUitdraai } from "./components/calc/PrintDocument";
+  import AdviesRapport, { InOmslag } from "./components/rapport/advies/AdviesRapport";
+  import { useRapportPakket } from "./components/rapport/afdruk/useRapportWeergave";
 
   export { i18next, useProjectStore, useBureauStore, useTemplateStore, useModuleKiezer, flushSync };
   export { bladUitkomsten } from "./components/calc/bladUitkomstenNu";
   export { openBron, bronnenInvullen, bronSoort } from "./components/calc/bronnen";
 
-  /** De losse uitdraai van de bladen (voorblad en bladen), zoals het afdrukvoorbeeld hem toont. */
+  /** De bladen samen als rapport (omslag, colofon, inhoud, bladen), zoals het afdrukvoorbeeld ze toont. */
   function Uitdraai() {
-    return createElement(UitdraaiInhoud, { uitdraai: useUitdraai() });
+    const u = useUitdraai();
+    return createElement(AdviesRapport, { bladen: u.bladen, normen: u.normen, pakket: useRapportPakket() });
+  }
+
+  /** Het constructierapport met zijn omslag, colofon en achterblad. */
+  function Heel() {
+    return createElement(InOmslag, { p: useRapportPakket(), taal: useProjectStore((s) => s.rapport.taal) }, createElement(RapportAfdruk));
+  }
+
+  export function tekenHeel() {
+    const plek = document.createElement("div");
+    const wortel = createRoot(plek);
+    flushSync(() => wortel.render(createElement(Heel)));
+    const html = plek.innerHTML;
+    wortel.unmount();
+    return html;
   }
 
   export function tekenUitdraai() {
@@ -203,4 +220,15 @@ export function zichtbareRegels(html) {
   };
   loop(plek);
   return uit.join("").split("\n").map((r) => r.trim()).filter((r) => /\p{L}{2}/u.test(r));
+}
+
+/**
+ * De hoofdstukken en bijlagen, zonder wat ervoor staat. De gouden bestanden zijn van vóór de
+ * omslag, het colofon en de gedeelde inhoudsopgave; de hoofdstukken horen gelijk te blijven.
+ * De klassen waarmee een blad in de bijlage de huisstijl krijgt, tellen niet mee.
+ */
+export function vanafHoofdstukken(html) {
+  const i = html.search(/^<section class="rpa-sectie">/m);
+  if (i < 0) throw new Error("geen hoofdstuk in de afdruk");
+  return html.slice(i).replaceAll(' adv-blad adv-tekst adv-reken"', '"');
 }

@@ -99,7 +99,7 @@
     },
     "pakket": "House style",
     "pakketHint": "Everything you print goes on the stationery of the chosen firm: reports, single calculation sheets, specifications, plans and checks. Cover, colophon, stationery, fonts, colours and logo come from the house style. A house style is a folder with brand.yaml, fonts, stationery and templates.",
-    "pakketGeenKort": "none",
+    "pakketStandaard": "default",
     "pakketStatusUitleg": "The paper reports and calculation sheets are printed on. Click to choose a house style or add a folder.",
     "pakketKeuze": "House style",
     "pakketGeen": "None, default layout",

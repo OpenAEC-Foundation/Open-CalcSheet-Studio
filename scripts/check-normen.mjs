@@ -459,7 +459,7 @@ const [NIET_VOORGESCHREVEN, VOLGENS_LOCATIE] = STANDAARD_TEKSTEN.aardbeving;
 // ── 7. De echte afdruk ──────────────────────────────────────────────────────
 kop("7. De afdruk als html");
 {
-  const { laadRapportAfdruk, perRegel, zichtbareRegels } = await import("./lib/rapport-html.mjs");
+  const { laadRapportAfdruk, perRegel, vanafHoofdstukken, zichtbareRegels } = await import("./lib/rapport-html.mjs");
   const m = await laadRapportAfdruk();
   const project = JSON.parse(lees("fixtures/rapport-oud.json"));
   const zet = (rapport, gegevens, exemplaren = project.exemplaren ?? []) => m.useProjectStore.getState().laadProject({ ...project, gegevens: { ...project.gegevens, ...gegevens }, rapport, exemplaren });
@@ -467,14 +467,14 @@ kop("7. De afdruk als html");
   // Nederland: tot op de letter, ook met de nieuwe velden ingevuld.
   await m.i18next.changeLanguage("nl");
   zet(project.rapport, { land: "NL", eurocode_generatie: "1" });
-  const goud = lees("fixtures/rapport-oud-v4.html").trimEnd();
+  const goud = vanafHoofdstukken(lees("fixtures/rapport-oud-v4.html")).trimEnd();
   // De markering van een rekenend getal (raster.tsx, R) en de sleutel van een stuk (data-stuk)
   // zijn geen opmaak: zonder vergelijken.
   const zonderReken = (html) => html.replace(/<span data-reken="[^"]*"(?: data-format="[^"]*")?>([^<]*)<\/span>/g, "$1").replace(/ data-(?:stuk|uitwerking-van)="[^"]*"/g, "");
-  const nu = zonderReken(perRegel(m.teken()));
+  const nu = vanafHoofdstukken(zonderReken(perRegel(m.teken())));
   toets("een Nederlands project met land en generatie: tot op de letter als het oude", nu === goud, nu.split("\n").find((r, i) => r !== goud.split("\n")[i])?.slice(0, 300));
   zet(project.rapport, {});
-  toets("zonder de nieuwe velden: ook", zonderReken(perRegel(m.teken())) === goud);
+  toets("zonder de nieuwe velden: ook", vanafHoofdstukken(zonderReken(perRegel(m.teken()))) === goud);
   gelijk("een oud project is in de store Nederlands", [m.useProjectStore.getState().gegevens.land, m.useProjectStore.getState().gegevens.eurocode_generatie], ["NL", "1"]);
   toets("een oud rapport krijgt in de store geen lokale invoer", m.useProjectStore.getState().rapport.lokaal === undefined);
 
@@ -555,7 +555,7 @@ kop("7. De afdruk als html");
     for (const land of LANDEN.map((l) => l.code).filter((c) => c !== "NL")) {
       const k = keuze(land);
       zet(ingevuld(land, taal), gegevens(land), []);
-      const html = m.teken();
+      const html = m.tekenHeel();
       const regels = zichtbareRegels(html);
       const tekst = regels.join("\n");
       const rest = regels.filter((r) => NL_UITKOMST.test(r));

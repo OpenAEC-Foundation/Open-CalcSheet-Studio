@@ -12,6 +12,8 @@
 .adv-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 60%; display: block; mix-blend-mode: multiply; }
 /* `top` is de grondlijn: met regelhoogte 0 en de tekst eronder komt de letter erop te staan. */
 .adv-plek, .adv-nummer { position: absolute; line-height: 1; white-space: nowrap; transform: translateY(-0.8em); overflow: hidden; text-overflow: ellipsis; }
+/* Ruimte voor de staarten van g en p: overflow kapt anders op de grondlijn af. */
+.adv-plek { padding-bottom: 0.3em; }
 .adv-nummer { font-family: var(--adv-letter); overflow: visible; }
 
 .adv-pagina .av-pagina-inhoud { z-index: 1; }
@@ -23,13 +25,13 @@
 .adv-bron .adv-blad em, .adv-pagina .adv-blad em, .adv-bron .adv-blad figcaption, .adv-pagina .adv-blad figcaption { font-family: var(--adv-cursief); font-style: italic; }
 
 /* Hoofdstukken */
-.adv-bron .adv-blad .plan-papier-kop, .adv-pagina .adv-blad .plan-papier-kop { font: 400 18pt/23pt var(--adv-letter); letter-spacing: 0; color: var(--adv-hoofd); border: 0; margin: 0; padding: 14pt 0 8pt; }
+.adv-bron .adv-blad .plan-papier-kop, .adv-pagina .adv-blad .plan-papier-kop { font: 400 18pt/23pt var(--adv-kopletter); letter-spacing: 0; color: var(--adv-hoofd); border: 0; margin: 0; padding: 14pt 0 8pt; }
 /* Het rapport heeft een eigen inhoudsopgave. */
 .adv-bron .adv-blad .alleen-los, .adv-pagina .adv-blad .alleen-los { display: none; }
 .adv-bron .adv-blad .plan-papier-kop[data-nr=""]::before, .adv-pagina .adv-blad .plan-papier-kop[data-nr=""]::before { margin: 0; }
 .adv-bron .adv-blad .model-papier-beeld, .adv-pagina .adv-blad .model-papier-beeld { padding-top: 3pt; }
 .adv-bron .adv-blad .plan-papier-kop::before, .adv-pagina .adv-blad .plan-papier-kop::before { content: attr(data-nr); color: var(--adv-accent); margin-right: 9pt; }
-.adv-bron .adv-blad h4, .adv-pagina .adv-blad h4, .adv-bron .adv-blad .qs-papier-conclusie h3, .adv-pagina .adv-blad .qs-papier-conclusie h3 { font: 400 12pt/16pt var(--adv-letter); letter-spacing: 0; color: var(--adv-kop2); margin: 8pt 0 4pt; }
+.adv-bron .adv-blad h4, .adv-pagina .adv-blad h4, .adv-bron .adv-blad .qs-papier-conclusie h3, .adv-pagina .adv-blad .qs-papier-conclusie h3 { font: 400 12pt/16pt var(--adv-kopletter); letter-spacing: 0; color: var(--adv-kop2); margin: 8pt 0 4pt; }
 
 /* Tabellen */
 .adv-bron .adv-blad table, .adv-pagina .adv-blad table { width: 100%; border-collapse: collapse; margin: 4pt 0 10pt; border: 0; font-size: 8pt; line-height: 10.8pt; }
@@ -49,17 +51,17 @@
 .adv-bron .adv-blad li::marker, .adv-pagina .adv-blad li::marker { color: var(--adv-accent); font-family: var(--adv-vet); font-weight: var(--adv-vet-gewicht, 700); }
 
 /* Inhoud */
-.adv-bron .adv-toc-titel, .adv-pagina .adv-toc-titel { font: 400 20pt/24pt var(--adv-letter); letter-spacing: 0; color: var(--adv-hoofd); margin: 0 0 14pt; }
+.adv-bron .adv-toc-titel, .adv-pagina .adv-toc-titel { font: 400 20pt/24pt var(--adv-kopletter); letter-spacing: 0; color: var(--adv-hoofd); margin: 0 0 14pt; }
 .adv-toc-regel { display: flex; gap: 8pt; padding: 3pt 0; font-size: 10.5pt; line-height: 15pt; color: var(--adv-tekst); }
 .adv-toc-regel i { width: 34pt; flex: none; font-style: normal; color: var(--adv-accent); }
 .adv-toc-regel span { flex: 1; }
 .adv-pagina .adv-toc-regel b, .adv-bron .adv-toc-regel b { font-family: var(--adv-letter); font-weight: 400; }
 
 /* Een rekenblad: de uitwerking van de rekentekst, en de opmaak die een tekstregel mag gebruiken. */
-.adv-bron .adv-blad.adv-tekst .ifc-calc h1, .adv-pagina .adv-blad.adv-tekst .ifc-calc h1 { font: 400 18pt/23pt var(--adv-letter); letter-spacing: 0; color: var(--adv-hoofd); border: 0; background: none; margin: 0; padding: 14pt 0 8pt; text-align: left; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc h1, .adv-pagina .adv-blad.adv-tekst .ifc-calc h1 { font: 400 18pt/23pt var(--adv-kopletter); letter-spacing: 0; color: var(--adv-hoofd); border: 0; background: none; margin: 0; padding: 14pt 0 8pt; text-align: left; }
 .adv-bron .adv-blad.adv-tekst .ifc-calc h1::before, .adv-pagina .adv-blad.adv-tekst .ifc-calc h1::before { content: attr(data-nr); color: var(--adv-accent); margin-right: 9pt; }
 .adv-bron .adv-blad.adv-tekst .ifc-calc h1[data-nr=""]::before, .adv-pagina .adv-blad.adv-tekst .ifc-calc h1[data-nr=""]::before { margin: 0; }
-.adv-bron .adv-blad.adv-tekst .ifc-calc h2, .adv-pagina .adv-blad.adv-tekst .ifc-calc h2 { font: 400 12.5pt/17pt var(--adv-letter); letter-spacing: 0; color: var(--adv-kop2); border: 0; margin: 0; padding: 10pt 0 4pt; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc h2, .adv-pagina .adv-blad.adv-tekst .ifc-calc h2 { font: 400 12.5pt/17pt var(--adv-kopletter); letter-spacing: 0; color: var(--adv-kop2); border: 0; margin: 0; padding: 10pt 0 4pt; }
 .adv-bron .adv-blad.adv-tekst .ifc-calc h3, .adv-pagina .adv-blad.adv-tekst .ifc-calc h3 { font: 700 9.5pt/13pt var(--adv-vet); letter-spacing: 0; color: var(--adv-hoofd); border: 0; margin: 0; padding: 8pt 0 3pt; }
 .adv-bron .adv-blad.adv-tekst .ifc-calc :is(p, li), .adv-pagina .adv-blad.adv-tekst .ifc-calc :is(p, li) { font: 400 9pt/13pt var(--adv-letter); color: var(--adv-tekst); margin: 0 0 6pt; }
 .adv-bron .adv-blad.adv-tekst .ifc-calc :is(ul, ol), .adv-pagina .adv-blad.adv-tekst .ifc-calc :is(ul, ol) { margin: 0 0 6pt; padding-left: 14pt; }
@@ -73,10 +75,10 @@
 .adv-bron .adv-blad.adv-tekst .ifc-calc .rb-cijfers > div, .adv-pagina .adv-blad.adv-tekst .ifc-calc .rb-cijfers > div { flex: 1; background: var(--adv-hoofd); color: #fff; border-radius: 6pt; padding: 8pt 7pt; font: 400 7.3pt/9.6pt var(--adv-letter); }
 .adv-bron .adv-blad.adv-tekst .ifc-calc .rb-cijfers b, .adv-pagina .adv-blad.adv-tekst .ifc-calc .rb-cijfers b { display: block; font-size: 14.5pt; line-height: 19pt; color: var(--adv-accent); }
 .adv-bron .adv-blad.adv-tekst .ifc-calc table.rb-kv th, .adv-pagina .adv-blad.adv-tekst .ifc-calc table.rb-kv th { background: none; color: var(--adv-kop2); width: 27%; border-bottom: 0.6pt solid var(--adv-lijn); font-size: 8.3pt; vertical-align: top; }
-.adv-bron .adv-blad.adv-tekst .ifc-calc .rb-merk, .adv-pagina .adv-blad.adv-tekst .ifc-calc .rb-merk { display: inline-block; border-radius: 8pt; padding: 0 6pt; font: 700 7pt/11pt var(--adv-vet); background: #ece5ee; color: #6b5867; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc .rb-merk, .adv-pagina .adv-blad.adv-tekst .ifc-calc .rb-merk { display: inline-block; border-radius: 8pt; padding: 0 6pt; font: 700 7pt/11pt var(--adv-vet); background: color-mix(in srgb, var(--adv-lijn) 55%, #fff); color: var(--adv-tekst); }
 .adv-bron .adv-blad.adv-tekst .ifc-calc .rb-goed, .adv-pagina .adv-blad.adv-tekst .ifc-calc .rb-goed { background: #bfe6dc; color: #1c5d4e; }
 .adv-bron .adv-blad.adv-tekst .ifc-calc .rb-fout, .adv-pagina .adv-blad.adv-tekst .ifc-calc .rb-fout { background: #e1574b; color: #fff; }
-.adv-bron .adv-blad.adv-tekst .ifc-calc .rb-open, .adv-pagina .adv-blad.adv-tekst .ifc-calc .rb-open { background: #f0c385; color: #40124a; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc .rb-open, .adv-pagina .adv-blad.adv-tekst .ifc-calc .rb-open { background: #f6d9ac; color: var(--adv-tekst); }
 .adv-bron .adv-blad.adv-tekst .ifc-calc :is(.calc-figuur, figure), .adv-pagina .adv-blad.adv-tekst .ifc-calc :is(.calc-figuur, figure) { margin: 4pt 0 10pt; }
 .adv-bron .adv-blad.adv-tekst .ifc-calc :is(.calc-figuur, figure) img, .adv-pagina .adv-blad.adv-tekst .ifc-calc :is(.calc-figuur, figure) img { border-radius: 5pt; }
 .adv-bron .adv-blad.adv-tekst .ifc-calc .calc-tabel-begin, .adv-pagina .adv-blad.adv-tekst .ifc-calc .calc-tabel-begin { margin-bottom: 0; }
@@ -120,11 +122,11 @@
 
 /* Een berekening in de huisstijl: een bladkop als hoofdstuk, de paragrafen in de koppen van een tekstblad. */
 :is(.adv-bron, .adv-pagina) .adv-reken .print-blad-kop { border-bottom: 0.8pt solid var(--adv-accent); margin: 0 0 6pt; padding-bottom: 6pt; gap: 9pt; color: var(--adv-hoofd); align-items: baseline; }
-:is(.adv-bron, .adv-pagina) .adv-reken .print-blad-nr { width: auto; height: auto; background: none; border-radius: 0; font: 400 18pt/22pt var(--adv-letter); color: var(--adv-accent); }
-:is(.adv-bron, .adv-pagina) .adv-reken .print-blad-naam { font: 400 18pt/22pt var(--adv-letter); letter-spacing: 0; }
+:is(.adv-bron, .adv-pagina) .adv-reken .print-blad-nr { width: auto; height: auto; background: none; border-radius: 0; font: 400 18pt/22pt var(--adv-kopletter); color: var(--adv-accent); }
+:is(.adv-bron, .adv-pagina) .adv-reken .print-blad-naam { font: 400 18pt/22pt var(--adv-kopletter); letter-spacing: 0; }
 :is(.adv-bron, .adv-pagina) .adv-reken .print-blad-norm { font: 400 8pt/11pt var(--adv-letter); color: var(--adv-kop2); }
 :is(.adv-bron, .adv-pagina) .adv-reken .print-blad-uc { font: 700 10pt/14pt var(--adv-familie); }
-:is(.adv-bron, .adv-pagina) .adv-blad.adv-reken .ifc-calc h1 { font: 400 13pt/17pt var(--adv-letter); padding: 10pt 0 3pt; border: 0; }
+:is(.adv-bron, .adv-pagina) .adv-blad.adv-reken .ifc-calc h1 { font: 400 13pt/17pt var(--adv-kopletter); padding: 10pt 0 3pt; border: 0; }
 :is(.adv-bron, .adv-pagina) .adv-blad.adv-reken .ifc-calc h1::before { content: none; }
 :is(.adv-bron, .adv-pagina) .adv-blad.adv-reken .ifc-calc h2 { font: 700 9.5pt/13pt var(--adv-familie); color: var(--adv-kop2); padding: 6pt 0 2pt; }
 :is(.adv-bron, .adv-pagina) .adv-blad.adv-reken .ifc-calc :is(p, li) { margin: 1.5px 0; }
@@ -141,13 +143,49 @@
 /* Het papier draagt het logo en de voet al. */
 .adv-rapport .rpa-vb-logo, .adv-rapport .rpa-voet { display: none; }
 .adv-rapport .rpa-sectie.rpa-sectie { font: 400 8pt/var(--rpa-rij) var(--adv-familie); color: var(--adv-tekst); }
-.adv-rapport .rpa-h1.rpa-h1 { font: 400 18pt/calc(2 * var(--rpa-rij)) var(--adv-letter); }
+.adv-rapport .rpa-h1.rpa-h1 { font: 400 18pt/calc(2 * var(--rpa-rij)) var(--adv-kopletter); }
 .adv-rapport .rpa-vb-titel.rpa-vb-titel { font-size: 20pt; }
 .adv-rapport .rpa-vb-ondertitel.rpa-vb-ondertitel { font-size: 12pt; }
-.adv-rapport .rpa-h2.rpa-h2 { font-size: 10.5pt; }
+.adv-rapport .rpa-h2.rpa-h2 { font: 400 12.5pt/var(--rpa-rij) var(--adv-kopletter); color: var(--adv-kop2); }
 .adv-rapport :is(.rpa-hb, .rpa-io-kop, .rpa-h3):is(.rpa-hb, .rpa-io-kop, .rpa-h3) { font-size: 10pt; }
 .adv-rapport .rpa-h4.rpa-h4 { font-size: 8pt; }
 .adv-rapport .rpa-norm.rpa-norm { font-size: 7pt; color: var(--adv-tekst); }
 .adv-rapport :is(.rpa-kop-donker, .rpa-kop-licht):is(.rpa-kop-donker, .rpa-kop-licht) { background: var(--adv-tabelkop); color: var(--adv-tabelkoptekst); }
 .adv-rapport .rpa-wortel, .adv-rapport.rpa-wortel { --rpa-lijn: 0.5pt solid var(--adv-tekst); }
 :is(.adv-bron, .adv-pagina) .adv-blad.adv-reken .ifc-calc :is(h3, h4, h5, h6) { font: 700 8.6pt/12pt var(--adv-familie); color: var(--adv-kop2); padding: 5pt 0 2pt; }
+
+/* Het voorwerk (Voorwerk.tsx): de documentgegevens op het colofon. */
+.adv-colofon-tabel { position: absolute; border-collapse: collapse; line-height: 1.35; }
+.adv-colofon-tabel :is(th, td) { border: 0; border-top: 0.6pt solid; border-color: inherit; background: none; padding: 5.5pt 8pt 5.5pt 0; text-align: left; vertical-align: top; font-size: inherit; line-height: inherit; }
+.adv-colofon-tabel th { width: 118pt; }
+.adv-colofon-tabel td { overflow-wrap: anywhere; }
+.adv-colofon-tabel.klein :is(th, td) { padding: 3pt 4pt 3pt 0; height: 17pt; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adv-colofon-tabel.klein th { width: 126pt; }
+.adv-colofon-tabel .adv-colofon-vervolg :is(th, td) { border-top: 0; padding-top: 0; }
+
+/* De kop en de voet van een vel zonder eigen briefpapier. */
+.adv-kopregel, .adv-voetregel { position: absolute; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8pt; font: 400 7.6pt/10pt var(--adv-letter); color: var(--adv-tekst); white-space: nowrap; }
+.adv-kopregel { top: 24pt; }
+.adv-voetregel { bottom: 22pt; }
+:is(.adv-kopregel, .adv-voetregel) span:last-child { text-align: right; }
+
+/* De uitslag van een berekening in de inhoudsopgave. */
+:is(.adv-bron, .adv-pagina) .adv-blad .adv-toc-regel em { flex: none; font-family: var(--adv-letter); font-style: normal; font-size: 8.4pt; color: var(--adv-tekst); padding-right: 8pt; }
+:is(.adv-bron, .adv-pagina) .adv-blad .adv-toc-regel em.goed { color: #166534; }
+:is(.adv-bron, .adv-pagina) .adv-blad .adv-toc-regel em.fout { color: #b91c1c; }
+.adv-pagina .adv-toc-regel b, .adv-bron .adv-toc-regel b { width: 22pt; flex: none; text-align: right; }
+
+/* Het blad Voorblad is de invoer van de documentgegevens; op papier staan die op de omslag en het colofon. */
+.adv-met-omslag .rpa-voorblad, .adv-met-omslag .rpa-inhoud { display: none; }
+
+/* Een hoofdstuk met paragrafen eronder valt op in de inhoudsopgave. */
+.adv-toc-regel.adv-toc-hoofd { padding-top: 7pt; font-family: var(--adv-vet); font-weight: var(--adv-vet-gewicht, 700); color: var(--adv-hoofd); }
+.adv-toc-regel.adv-toc-diep { padding: 1.5pt 0; font-size: 9.5pt; line-height: 13pt; }
+
+/* De normen onder de inhoudsopgave. */
+.adv-normen { margin-top: 20pt; font-size: 9pt; line-height: 12.5pt; color: var(--adv-tekst); }
+.adv-normen .adv-normen-kop { margin: 0 0 4pt; font: 400 12pt/15pt var(--adv-kopletter); color: var(--adv-hoofd); }
+.adv-normen p { margin: 0; }
+.adv-normen table { width: 100%; border-collapse: collapse; }
+.adv-normen th, .adv-normen td { padding: 2.5pt 8pt 2.5pt 0; text-align: left; font-weight: 400; border-bottom: 0.5pt solid var(--adv-lijn); }
+.adv-normen th { font-family: var(--adv-vet); font-weight: var(--adv-vet-gewicht, 700); }

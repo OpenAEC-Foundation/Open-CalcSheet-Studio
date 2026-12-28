@@ -3,7 +3,6 @@ import { huisstijlVariabelen, type BureauProfiel } from "../../../rapport/model"
 import { inTaal } from "../../../rapport/meertalig";
 import { AfdrukTaal } from "../../calc/afdrukTaal";
 import { PrintBlad } from "../../calc/PrintBlad";
-import { MATEN } from "../../calc/paginering";
 import { BIJLAGE_A, bijlageAnker, bijlageBladAnker } from "../../../rapport/opzet";
 import { ADV_REKEN, adviesMaten } from "../advies/AdviesRapport";
 import { useRapportPakket, useRapportWeergave, type RapportBlad } from "./useRapportWeergave";
@@ -11,6 +10,7 @@ import { hoofdstukStukken, type Stuk } from "./Knopen";
 import Voorblad from "./Voorblad";
 import Situatie from "./Situatie";
 import Inhoud from "./Inhoud";
+import RapportInhoud from "./RapportInhoud";
 import "./RapportAfdruk.css";
 
 /** Stukken in secties: een stuk met `nieuwePagina` begint een nieuwe sectie, en daarmee een nieuw vel. */
@@ -46,12 +46,15 @@ function Voet({ bureau }: { bureau: BureauProfiel }) {
 type BijlageBlad = RapportBlad & { nummer: string };
 
 /**
- * Het volledige constructierapport: voorblad, situatie (als die er is), inhoud, de hoofdstukken en
- * bijlage A. Elke `section` begint op een nieuw vel — in het afdrukvoorbeeld
+ * Het volledige constructierapport tussen de omslag en het achterblad (advies/Voorwerk.tsx):
+ * situatie (als die er is), inhoud, de hoofdstukken en bijlage A. Elke `section` begint op een nieuw vel — in het afdrukvoorbeeld
  * omdat de verdeling dat zo doet, bij het printen via `break-before`. Alles staat in de
  * taal van het rapport, ook de beelden en de kop van een blad (AfdrukTaal).
  */
-export default function RapportAfdruk() {
+export default function RapportAfdruk({ voorblad = false }: {
+  /** Het voorblad in de oude indeling: alleen om er het blad Voorblad van te maken. Op papier staan de omslag en het colofon ervoor. */
+  voorblad?: boolean;
+} = {}) {
   const w = useRapportWeergave();
   const pakket = useRapportPakket();
   const secties = groepeer(hoofdstukStukken(w));
@@ -68,9 +71,9 @@ export default function RapportAfdruk() {
     <AfdrukTaal taal={w.taal}>
     <div className="rpa-wortel" style={huisstijlVariabelen(w.bureau.huisstijl) as CSSProperties}>
       <Voet bureau={w.bureau} />
-      <Voorblad w={w} />
+      {voorblad && <Voorblad w={w} />}
       <Situatie w={w} />
-      <Inhoud w={w} />
+      {voorblad ? <Inhoud w={w} /> : <RapportInhoud w={w} />}
       {secties.map((stukken) => (
         <section key={stukken[0].sleutel} className="rpa-sectie">
           {stukken.map((s) => (
@@ -87,7 +90,7 @@ export default function RapportAfdruk() {
           Een aangemelde soort tekent hier zijn eigen onderdeel, op de vellen van het rapport. */}
       {inBijlage.map((b) => (
         <PrintBlad key={b.ex.id} ex={b.ex} html={b.html} nummer={b.nummer} resultaat={b.resultaat} titelInKop
-          maten={pakket ? adviesMaten(pakket) : MATEN.rapport} klasse={pakket ? ADV_REKEN : ""} anker={bijlageBladAnker(b.ex.id)} eenheden={b.eenheden} />
+          maten={adviesMaten(pakket)} klasse={ADV_REKEN} anker={bijlageBladAnker(b.ex.id)} eenheden={b.eenheden} />
       ))}
     </div>
     </AfdrukTaal>

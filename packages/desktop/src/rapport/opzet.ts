@@ -701,7 +701,8 @@ export function inhoudsopgave(knopen: Rapportknoop[], metBladen = false): Inhoud
     if (h.inhoud === "berekeningen") {
       if (!metBladen) continue;
       for (const p of h.kinderen) {
-        if (p.blad && !p.blad.bijlage) regels.push(...bladRegels(p.nummer, p.titel, p.id, p.blad.koppen));
+        // Een blad met zijn uitwerking in een bijlage heeft hier alleen zijn samenvatting: zijn koppen staan daar.
+        if (p.blad) regels.push(...bladRegels(p.nummer, p.titel, p.id, p.blad.bijlage ? [] : p.blad.koppen));
       }
       continue;
     }

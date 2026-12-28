@@ -473,6 +473,19 @@
   flex-shrink: 0;
 }
 
+/* Een waarde uit een ander blad: het getal waarmee het rekent, niet de verwijzing uit het veld. */
+.print-opmaak .print-blad .calc-uit-blad :is(.calc-input-value, .calc-is),
+.print-opmaak .print-blad .calc-uit-blad > .calc-input-unit {
+  display: none !important;
+}
+
+.print-opmaak .print-blad .calc-uit-blad .calc-koppeling :is(.katex-display, .katex-display > .katex) {
+  display: inline-block;
+  width: auto;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
 /* De toelichting begint met een komma, die tegen de formule of de eenheid aan hoort. Hij hangt
    links buiten zijn vak, in de tussenruimte van de regel. Past de toelichting niet meer op de
    regel, dan begint ze op de volgende, zonder tussenruimte: de komma valt dan buiten de regel
@@ -551,6 +564,24 @@
 
 .print-opmaak .print-blad :is(.calc-line, .calc-input-prompt):has(.kolom-4) {
   width: calc(25% - 4px) !important;
+}
+
+/* Een formule die niet in zijn kolom of op de regel past (formulesPassend.ts). */
+.print-opmaak .print-blad .calc-line.calc-heel {
+  width: 100% !important;
+}
+
+.print-opmaak .print-blad .calc-deel.calc-ingekort > .base {
+  display: none;
+}
+
+.print-opmaak .print-blad .calc-deel.calc-ingekort::after {
+  content: "… =";
+  margin-right: 0.28em;
+}
+
+.print-opmaak .print-blad .calc-deel.calc-weg {
+  display: none;
 }
 
 /* Het oordeel van een toets achter de toetsregel zelf: formule, ingevulde
