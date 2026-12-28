@@ -92,7 +92,7 @@
 
 .tree-item.selected {
   background: var(--theme-hover-strong);
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
   border-left-color: var(--theme-accent);
 }
 
@@ -119,7 +119,7 @@
    thema's dezelfde oranje als "nog controleren", waardoor de geselecteerde
    module anders altijd als te controleren zou lezen. */
 .tree-item.selected .tree-item-icon:not([class*="tree-status-"]) {
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
 }
 
 /* Status van een module — gevulde bol = uitwerking bestaat, open bol = concept.
@@ -165,7 +165,7 @@
 
 .tree-item:hover .tree-item-plus {
   opacity: 1;
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
 }
 
 .tree-section-toggle {
@@ -458,7 +458,7 @@
 
 .pb-plus {
   flex-shrink: 0;
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
 }
 
 /* Een rapport in een project met meer dan één rapport: een regel met zijn bladen eronder. */

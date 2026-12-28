@@ -217,7 +217,7 @@
 }
 
 .print-opmaak .md-papier .ifc-calc .md-kopregel th {
-  background: var(--rpa-hoofd, #f4f4f5);
+  background: var(--rpa-hoofd, #FAF4EA);
   color: var(--rpa-accent, var(--pr-tekst));
   font-weight: 700;
 }
@@ -226,7 +226,7 @@
 .print-opmaak .md-papier .ifc-calc .md-code {
   margin: 0;
   padding: 0 2mm;
-  background: #f4f4f5;
+  background: #FAF4EA;
   font-family: var(--font-mono, "JetBrains Mono", monospace);
   font-size: 8.5pt;
   line-height: 4.4mm;

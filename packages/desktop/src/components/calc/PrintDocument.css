@@ -40,11 +40,11 @@
  * Inter voor de lopende tekst.
  */
 .print-opmaak {
-  --pr-accent: #D97706;
-  --pr-tekst: #36363E;
+  --pr-accent: #F08C0A;
+  --pr-tekst: #1C1917;
   --pr-zacht: #6b6b73;
   --pr-lijn: #e4e4e7;
-  --pr-vlak: #FAFAF9;
+  --pr-vlak: #FAF4EA;
   --pr-kop: "Space Grotesk", system-ui, sans-serif;
   --pr-letter: var(--font-body, "Inter", system-ui, sans-serif);
   --pr-kopkleur: var(--pr-tekst);
@@ -786,7 +786,7 @@
 .print-opmaak .calc-3d-beeld {
   height: auto !important;
   background: #ffffff;
-  border-color: #d6d3d1;
+  border-color: #E0CFB4;
   border-radius: 0;
 }
 
@@ -813,7 +813,7 @@
 .print-opmaak .calc-ifcx-beeld {
   height: auto !important;
   background: #ffffff;
-  border-color: #d6d3d1;
+  border-color: #E0CFB4;
   border-radius: 0;
 }
 
@@ -845,7 +845,7 @@
 
 .print-opmaak .calc-iframe-vak {
   background: #ffffff;
-  border-color: #57534e;
+  border-color: #5C534B;
 }
 
 .print-opmaak .calc-iframe-kader,
@@ -894,8 +894,8 @@
   display: inline-block;
   padding: 1mm 2mm;
   font-size: 8pt;
-  color: #57534e;
-  border: 0.2mm dashed #57534e;
+  color: #5C534B;
+  border: 0.2mm dashed #5C534B;
 }
 
 /* Een beeld waarvan op papier geen tekening op de gemeten hoogte schaalt, mag

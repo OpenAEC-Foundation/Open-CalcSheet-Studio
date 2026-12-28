@@ -247,7 +247,7 @@
 /* De knop "3D draaien" staat aan: slepen op een lege plek draait het voorbeeld. */
 .graaf-icoonknop.aan {
   border-color: var(--theme-accent);
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
 }
 
 /* ─── Het kader om een keuze ──────────────────────────────────── */
@@ -402,7 +402,7 @@
 }
 
 .graaf-oog.aan {
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
 }
 
 /* De rijen hebben een vaste hoogte (nodes.ts): daar rekenen de verbindingen mee. */
@@ -559,7 +559,7 @@
 
 .graaf-schuifknop[aria-expanded="true"] {
   border-color: var(--theme-accent);
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
 }
 
 .graaf-schuif {
@@ -988,14 +988,14 @@
   margin: 8pt 0 0;
   border-collapse: collapse;
   font-size: 9pt;
-  color: #2a2a32;
+  color: #1C1917;
   break-inside: avoid;
   page-break-inside: avoid;
 }
 
 .print-opmaak .print-graaf-tabel th {
   padding: 2pt 4pt;
-  border-bottom: 0.75pt solid #2a2a32;
+  border-bottom: 0.75pt solid #1C1917;
   font-weight: 600;
   text-align: left;
 }

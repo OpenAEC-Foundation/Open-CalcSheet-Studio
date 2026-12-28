@@ -51,7 +51,7 @@
 }
 
 .tk-gewijzigd {
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
   font-weight: 700;
 }
 
@@ -237,7 +237,7 @@
   align-items: center;
   justify-content: space-between;
   margin: 2px 0 6px;
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
   font-size: var(--oa-size-label);
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -348,7 +348,7 @@ textarea.tk-veld {
 }
 
 .tk-maat.gekoppeld > label {
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
   font-weight: 600;
 }
 
@@ -456,7 +456,7 @@ textarea.tk-veld {
 }
 
 .tk-snapnaam {
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
   font-weight: 600;
 }
 
@@ -501,7 +501,7 @@ textarea.tk-veld {
 }
 
 .tk-cmd.bezig .tk-cmd-vraag {
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
   font-weight: 600;
 }
 

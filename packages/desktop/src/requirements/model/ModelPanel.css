@@ -2,7 +2,7 @@
 .bpl-beeld { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .bpl-balk { display: flex; gap: 6px; align-items: center; padding: 6px 8px; border-bottom: 1px solid var(--theme-border); flex-wrap: wrap; font-size: var(--oa-size-body); }
 .bpl-balk button.actief, .bpl-palet button.actief { border-color: var(--theme-accent); background: color-mix(in srgb, var(--theme-accent) 14%, transparent); }
-.bpl-zij button.primair { border-color: var(--theme-accent); background: var(--theme-accent); color: #fff; }
+.bpl-zij button.primair { border-color: var(--theme-accent); background: var(--theme-accent); color: var(--theme-accent-text); }
 .bpl-hint { color: var(--theme-text-secondary); display: inline-flex; gap: 6px; align-items: center; }
 .bpl-3d { flex: 1; min-height: 0; position: relative; }
 .bpl-3d .bpl-canvas { width: 100%; height: 100%; display: block; }

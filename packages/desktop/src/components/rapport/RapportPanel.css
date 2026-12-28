@@ -53,7 +53,7 @@
 }
 
 .rapport-nav button:hover {
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
   border-color: var(--theme-accent);
 }
 
@@ -78,7 +78,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: none;
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
 }
 
 .rapport-intro {
@@ -147,7 +147,7 @@
 .rapport-nummer {
   margin-right: 8px;
   font-variant-numeric: tabular-nums;
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
 }
 
 .rapport-weg {
@@ -313,7 +313,7 @@ p.rapport-hint {
 .rapport-link {
   padding: 0;
   font-size: var(--oa-size-label);
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
   background: none;
   border: 0;
   text-decoration: underline;
@@ -342,7 +342,7 @@ p.rapport-hint {
 }
 
 .rapport-icoon:hover:not(:disabled) {
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
   background: var(--theme-hover);
   border-color: var(--theme-border-subtle);
 }
@@ -564,7 +564,7 @@ p.rapport-hint {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: none;
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
 }
 
 .rapport-menu-regel {
@@ -655,7 +655,7 @@ p.rapport-hint {
   display: block;
   margin-top: 4px;
   font-size: var(--oa-size-label);
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
 }
 
 .rapport-invulvelden {
@@ -704,7 +704,7 @@ p.rapport-hint {
   width: 22px;
   font-weight: 600;
   text-align: center;
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
 }
 
 .rapport-vast {

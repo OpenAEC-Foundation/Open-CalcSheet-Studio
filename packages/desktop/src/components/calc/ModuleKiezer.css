@@ -50,7 +50,7 @@
   font-size: var(--oa-size-label);
   text-transform: none;
   letter-spacing: 0.04em;
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
 }
 
 .mk-groep h4 {
@@ -68,7 +68,7 @@
   margin-left: auto;
   border: 0;
   background: transparent;
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
   font: inherit;
   font-size: var(--oa-size-label);
   cursor: pointer;
@@ -142,7 +142,7 @@
 .mk-norm-regel button, .mk-norm-terug {
   border: 0;
   background: transparent;
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
   cursor: pointer;
   font: inherit;
   font-size: var(--oa-size-label);
@@ -152,7 +152,7 @@
 .mk-normen-lezer strong { font-size: var(--oa-size-body); }
 .mk-normen-lezer p { color: var(--theme-text-secondary); font-size: var(--oa-size-body); }
 .mk-norm-acties { display: flex; gap: 12px; }
-.mk-norm-acties a { color: var(--theme-accent); font-size: var(--oa-size-body); }
+.mk-norm-acties a { color: var(--theme-accent-tint); font-size: var(--oa-size-body); }
 
 @media (max-width: 760px) {
   .mk-norm-formulier { grid-template-columns: 1fr 1fr; }

@@ -371,7 +371,7 @@
   font-family: var(--oa-font-mono);
   font-size: var(--oa-size-dialog-heading);
   line-height: 1;
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
   white-space: nowrap;
 }
 
@@ -443,7 +443,7 @@
 .rekentaal-menu-glyph {
   min-width: 64px;
   font-family: var(--oa-font-mono);
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
 }
 
 .rekentaal-menu-naam {

@@ -4,7 +4,7 @@
 .nb-keuzes {
   margin: 14px 0 6px;
   padding-top: 6px;
-  border-top: 1px solid #d6d3d1;
+  border-top: 1px solid #E0CFB4;
   font-size: 0.86em;
   break-inside: avoid;
 }
@@ -16,7 +16,7 @@
 
 .nb-keuzes-bijlage {
   margin: 0 0 4px;
-  color: #57534e;
+  color: #5C534B;
 }
 
 .nb-keuzes table {
@@ -32,8 +32,8 @@
 
 .nb-keuzes th {
   font-weight: 600;
-  color: #57534e;
-  border-bottom: 1px solid #d6d3d1;
+  color: #5C534B;
+  border-bottom: 1px solid #E0CFB4;
 }
 
 .nb-keuzes-bron {

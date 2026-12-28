@@ -39,7 +39,7 @@
 }
 
 .opmaak-knop.aan {
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
   background: var(--theme-bg-hover);
   border-color: var(--theme-accent);
 }

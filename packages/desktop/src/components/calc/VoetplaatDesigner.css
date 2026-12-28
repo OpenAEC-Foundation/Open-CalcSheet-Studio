@@ -82,7 +82,7 @@
   font-weight: 700;
   text-transform: none;
   letter-spacing: 0.06em;
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
   margin-top: 14px;
   border-bottom: 1.5px solid var(--theme-accent);
   padding-bottom: 3px;
@@ -312,11 +312,11 @@
 }
 
 /* tekening-elementen */
-.vd-concrete { fill: #e5e7eb; stroke: #9ca3af; stroke-width: 1.5; }
-.vd-grout { fill: #d1d5db; stroke: #9ca3af; stroke-width: 1; }
-.vd-plate { fill: #9ca3af; stroke: #4b5563; stroke-width: 1.5; }
-.vd-plate2 { fill: #f3f4f6; stroke: #6b7280; stroke-width: 1.5; }
-.vd-col { fill: #dbeafe; stroke: #1e40af; stroke-width: 2; }
+.vd-concrete { fill: #F7EEDF; stroke: #8A7B69; stroke-width: 1.5; }
+.vd-grout { fill: #E6D6BE; stroke: #8A7B69; stroke-width: 1; }
+.vd-plate { fill: #8A7B69; stroke: #4A423B; stroke-width: 1.5; }
+.vd-plate2 { fill: #f3f4f6; stroke: #5C534B; stroke-width: 1.5; }
+.vd-col { fill: #FEF1DC; stroke: #1e40af; stroke-width: 2; }
 .vd-web { stroke: #1e40af; stroke-width: 2; }
 .vd-steel { fill: #bfdbfe; stroke: #1e40af; stroke-width: 1.5; }
 .vd-anchor { fill: none; stroke: #525252; stroke-width: 3; }
@@ -670,7 +670,7 @@
 .vd-iconkeuze-optie.actief {
   border-color: var(--theme-accent);
   background: color-mix(in srgb, var(--theme-accent) 10%, transparent);
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
   font-weight: 600;
 }
 

@@ -56,7 +56,7 @@
 }
 
 .hp-result-highlight .hp-result-value {
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
 }
 
 .hp-result-divider {

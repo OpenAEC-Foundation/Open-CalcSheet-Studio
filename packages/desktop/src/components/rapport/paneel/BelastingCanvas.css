@@ -148,7 +148,7 @@
   padding: 0;
   font-size: 13px;
   line-height: 1;
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
   background: transparent;
   border: 1px solid var(--theme-border-subtle);
   border-radius: 50%;
@@ -156,7 +156,7 @@
 }
 
 .bc-plus:hover {
-  color: #fff;
+  color: var(--theme-accent-text);
   background: var(--theme-accent);
 }
 
