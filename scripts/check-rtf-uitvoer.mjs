@@ -165,6 +165,7 @@ console.log("\n3  Tekeningen");
   const gedraaid = letters({ omgekeerd: true, hoek: 900 });
   meld(Number(gewoon.getAttribute("font-size")) > 1 && gewoon.getAttribute("font-size") === gedraaid.getAttribute("font-size"), "spiegelen van de verticale as behoudt de letterhoogte");
   meld(gedraaid.getAttribute("transform")?.includes("rotate(-90 "), "een kwartslag uit het WMF-lettertype komt in de tekening");
+  meld(letters({ letterVooraf: true, omgekeerd: true }).getAttribute("font-size") === gewoon.getAttribute("font-size"), "een lettertype dat voor het venster is gekozen, krijgt dezelfde letterhoogte");
   meld(metabestandNaarSvg(maakWmf({ plaatsbaar: true }))?.includes("q = 5 kN/m"), "een WMF met plaatsbare kop wordt ook getekend");
   meld(metabestandNaarSvg(new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8])) === null, "onzin is geen tekening: null");
 }
