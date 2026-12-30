@@ -27,7 +27,8 @@ pub async fn rapport_pdf_schrijven(
     venster: tauri::WebviewWindow,
     pad: String,
     koppen: Option<Vec<crate::bladwijzers::Kop>>,
-    // Het papier ("a4" of "letter"); alleen macOS stelt het hier in, hier staat het in `@page`.
+    // Het papier ("a4" of "letter"). `@page` alleen is niet genoeg: de afdruk naar een
+    // bestand krijgt zijn papiermaat mee, anders komen Letter-vellen op A4.
     papier: Option<String>,
 ) -> Result<u64, String> {
     let doel = std::path::Path::new(&pad);
@@ -38,7 +39,7 @@ pub async fn rapport_pdf_schrijven(
         return Err(format!("not a PDF file name: {pad}"));
     }
 
-    let _ = &papier;
+    let letter = papier.as_deref() == Some("letter");
     let (antwoord, mut uitkomst) = tauri::async_runtime::channel::<Result<(), String>>(1);
     #[cfg(windows)]
     let bestand = pad.clone();
@@ -53,7 +54,7 @@ pub async fn rapport_pdf_schrijven(
     venster
         .with_webview(move |webview| {
             #[cfg(target_os = "linux")]
-            print_linux(&webview.inner(), uri.as_str(), antwoord);
+            print_linux(&webview.inner(), uri.as_str(), letter, antwoord);
             #[cfg(windows)]
             {
                 let terug = antwoord.clone();
@@ -61,7 +62,7 @@ pub async fn rapport_pdf_schrijven(
                     let _ = terug.try_send(r);
                 };
                 // SAFETY: deze closure draait op de hoofdthread, de thread van de webview.
-                if let Err(fout) = unsafe { webview2::print_to_pdf(&webview, &bestand, klaar) } {
+                if let Err(fout) = unsafe { webview2::print_to_pdf(&webview, &bestand, letter, klaar) } {
                     let _ = antwoord.try_send(Err(fout.to_string()));
                 }
             }
@@ -195,6 +196,7 @@ fn controleer_pdf(pad: &std::path::Path) -> Result<u64, String> {
 fn print_linux(
     view: &webkit2gtk::WebView,
     uri: &str,
+    letter: bool,
     antwoord: tauri::async_runtime::Sender<Result<(), String>>,
 ) {
     use webkit2gtk::PrintOperationExt;
@@ -204,7 +206,7 @@ fn print_linux(
     instellingen.set("output-file-format", Some("pdf"));
     instellingen.set("output-uri", Some(uri));
     let pagina = gtk::PageSetup::new();
-    pagina.set_paper_size(&gtk::PaperSize::new(Some("iso_a4")));
+    pagina.set_paper_size(&gtk::PaperSize::new(Some(if letter { "na_letter" } else { "iso_a4" })));
     pagina.set_top_margin(0.0, gtk::Unit::Mm);
     pagina.set_bottom_margin(0.0, gtk::Unit::Mm);
     pagina.set_left_margin(0.0, gtk::Unit::Mm);
@@ -235,6 +237,9 @@ mod webview2 {
     /// (`.av-pagina`, `@page rapportvel`), dus de marges zijn nul.
     const A4_BREEDTE: f64 = 210.0 / 25.4;
     const A4_HOOGTE: f64 = 297.0 / 25.4;
+    /// US Letter in inch.
+    const LETTER_BREEDTE: f64 = 8.5;
+    const LETTER_HOOGTE: f64 = 11.0;
 
     /// Start de afdruk. `klaar` volgt later op dezelfde thread; een fout hier betekent
     /// dat de afdruk niet is begonnen en `klaar` niet komt.
@@ -244,13 +249,14 @@ mod webview2 {
     pub unsafe fn print_to_pdf(
         webview: &PlatformWebview,
         pad: &str,
+        letter: bool,
         klaar: impl FnOnce(Result<(), String>) + 'static,
     ) -> windows::core::Result<()> {
         let kern = webview.controller().CoreWebView2()?.cast::<ICoreWebView2_7>()?;
         let instellingen = webview.environment().cast::<ICoreWebView2Environment6>()?.CreatePrintSettings()?;
         instellingen.SetOrientation(COREWEBVIEW2_PRINT_ORIENTATION_PORTRAIT)?;
-        instellingen.SetPageWidth(A4_BREEDTE)?;
-        instellingen.SetPageHeight(A4_HOOGTE)?;
+        instellingen.SetPageWidth(if letter { LETTER_BREEDTE } else { A4_BREEDTE })?;
+        instellingen.SetPageHeight(if letter { LETTER_HOOGTE } else { A4_HOOGTE })?;
         instellingen.SetMarginTop(0.0)?;
         instellingen.SetMarginBottom(0.0)?;
         instellingen.SetMarginLeft(0.0)?;
