@@ -121,16 +121,14 @@ pub async fn rapport_pdf_schrijven(
     if !doel.extension().is_some_and(|e| e.eq_ignore_ascii_case("pdf")) {
         return Err(format!("not a PDF file name: {pad}"));
     }
-    // De bestandskeuze vroeg al om te vervangen; een oud bestand weg, zodat een compleet
-    // bestand hierna alleen van deze afdruk kan zijn.
-    match std::fs::remove_file(&doel) {
-        Ok(()) => {}
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-        Err(e) => return Err(format!("{pad}: {e}")),
-    }
+    // Eerst naast het doel schrijven, net als op Linux: een afdruk die mislukt laat een
+    // eerder rapport staan. De naam is nieuw, zodat een compleet bestand hierna alleen van
+    // deze afdruk kan zijn.
+    let nu = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
+    let tijdelijk = doel.with_file_name(format!(".afdruk-{}-{nu}.pdf", std::process::id()));
     let papier = papier.unwrap_or_else(|| "a4".to_string());
     let (antwoord, mut uitkomst) = tauri::async_runtime::channel::<Result<(), String>>(1);
-    let url = pad.clone();
+    let url = tijdelijk.to_str().ok_or_else(|| format!("{pad}: not a valid path"))?.to_string();
     venster
         .with_webview(move |webview| {
             if let Err(fout) = start_pdf_macos(&webview, &url, &papier) {
@@ -142,11 +140,17 @@ pub async fn rapport_pdf_schrijven(
         .map_err(|e| e.to_string())?;
     uitkomst.recv().await.ok_or("no answer from the webview")??;
 
-    let wacht = doel.clone();
-    tauri::async_runtime::spawn_blocking(move || wacht_op_pdf(&wacht))
+    let wacht = tijdelijk.clone();
+    let geschreven = tauri::async_runtime::spawn_blocking(move || wacht_op_pdf(&wacht))
         .await
-        .map_err(|e| e.to_string())??;
-    let grootte = controleer_pdf(&doel)?;
+        .map_err(|e| e.to_string())
+        .and_then(|r| r)
+        .and_then(|()| controleer_pdf(&tijdelijk))
+        .and_then(|grootte| std::fs::rename(&tijdelijk, &doel).map(|()| grootte).map_err(|e| format!("{pad}: {e}")));
+    if geschreven.is_err() {
+        let _ = std::fs::remove_file(&tijdelijk);
+    }
+    let grootte = geschreven?;
     Ok(zet_bladwijzers(&doel, koppen.as_deref().unwrap_or(&[])).unwrap_or(grootte))
 }
 
