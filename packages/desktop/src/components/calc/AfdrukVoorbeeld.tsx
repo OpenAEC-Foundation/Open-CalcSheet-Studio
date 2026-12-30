@@ -6,7 +6,7 @@ import { HUISSTIJL_BRONNEN } from "../../rapport/model";
 import { INHOUD_PLEK } from "../../rapport/inhoudVanBladen";
 import { useProjectStore } from "../../store/projectStore";
 import { afdrukAlsPdf, kanRapportPdfSchrijven } from "../../tauri/rapportPdf";
-import { papierVan } from "../../store/projectGegevens";
+import { usePapier } from "../../store/papierKoppeling";
 import { usePrintStore, type AfdrukSoort } from "../../store/printStore";
 import { useRapportSprong } from "../../store/rapportSprong";
 import { useUitdraai, UitdraaiInhoud, loopkopLinks } from "./PrintDocument";
@@ -196,7 +196,7 @@ export default function AfdrukVoorbeeld({ ingebed }: {
     void document.fonts.ready.then(() => setLetters((n) => n + 1));
   }, [advies]);
   // Het papier is een projectinstelling; de maten volgen haar (store/papierKoppeling.ts).
-  const papier = useProjectStore((s) => papierVan(s.gegevens));
+  const papier = usePapier();
   const maten: Maten = useMemo(() => (advies ? adviesMaten(advies) : MATEN[rapportOpmaak ? "rapport" : soort]), [advies, rapportOpmaak, soort, papier]);
   // Het bureau voor de voet en het logo van de vellen.
   const bureau = useRapportBureau();

@@ -306,7 +306,7 @@
     "velden": {
       "papierformaat": {
         "label": "Paper size",
-        "hint": "The paper of calculation sheets and the report, in the preview and on paper. A drawing sheet has its own size.",
+        "hint": "The paper of calculation sheets and the report, in the preview and on paper. A drawing sheet has its own size. With a house style it is always A4.",
         "opties": {
           "a4": "A4 (210 × 297 mm)",
           "letter": "US Letter (8.5 × 11 in)"

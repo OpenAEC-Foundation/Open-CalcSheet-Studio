@@ -306,7 +306,7 @@
     "velden": {
       "papierformaat": {
         "label": "Papierformaat",
-        "hint": "Het papier van de rekenbladen en het rapport, in het voorbeeld en op papier. Een tekenblad heeft zijn eigen formaat.",
+        "hint": "Het papier van de rekenbladen en het rapport, in het voorbeeld en op papier. Een tekenblad heeft zijn eigen formaat. Met een huisstijl is het altijd A4.",
         "opties": {
           "a4": "A4 (210 × 297 mm)",
           "letter": "US Letter (8,5 × 11 inch)"

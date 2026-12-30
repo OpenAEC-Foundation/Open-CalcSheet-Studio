@@ -74,7 +74,7 @@ export const PROJECT_VELDEN: VeldDef[] = [
       { label: "A4 (210 × 297 mm)", waarde: "a4" },
       { label: "US Letter (8.5 × 11 in)", waarde: "letter" },
     ],
-    hint: "The paper of calculation sheets and the report, in the preview and on paper. A drawing sheet has its own size.",
+    hint: "The paper of calculation sheets and the report, in the preview and on paper. A drawing sheet has its own size. With a house style it is always A4.",
   },
   // ── Rekenwijze ───────────────────────────────────────────────────────────
   // Op de plaatsen waar de referentie-uitwerking aantoonbaar iets anders doet dan de norm

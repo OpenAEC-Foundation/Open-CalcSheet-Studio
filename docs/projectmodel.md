@@ -566,6 +566,7 @@ Het projectgegeven `papierformaat` kiest het papier van de uitdraai: `a4` (de st
 `letter` (8,5 × 11 inch). Het geldt voor de rekenbladen en het rapport, in het
 afdrukvoorbeeld en op papier. Een tekenblad heeft zijn eigen formaat. Het is een keuzeveld in
 `PROJECT_VELDEN`, maar geen variabele in de bladen, en een project zonder dit veld staat op A4.
+Met een huisstijl is het papier altijd A4: het briefpapier en de omslag zijn op A4 gemaakt.
 
 - **Maten:** `matenVoor(papier)` in `components/calc/paginering.ts`. Letter geeft de rekenbladen
   een bladspiegel van 183,9 × 235,4 mm. Het rapport houdt zijn raster van 6,6 mm: 38 regels,

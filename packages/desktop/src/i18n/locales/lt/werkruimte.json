@@ -310,7 +310,7 @@
     "velden": {
       "papierformaat": {
         "label": "Popieriaus formatas",
-        "hint": "Skaičiavimo lapų ir ataskaitos popierius, peržiūroje ir spausdinant. Brėžinio lapas turi savo formatą.",
+        "hint": "Skaičiavimo lapų ir ataskaitos popierius, peržiūroje ir spausdinant. Brėžinio lapas turi savo formatą. Su firminiu stiliumi visada naudojamas A4.",
         "opties": {
           "a4": "A4 (210 × 297 mm)",
           "letter": "US Letter (8,5 × 11 colių)"
