@@ -60,6 +60,22 @@ export const PROJECT_VELDEN: VeldDef[] = [
     ],
     hint: "Every value is shown in the unit of its quantity, also in the bundled modules and on paper. Only the display changes: results and unity checks stay the same.",
   },
+  // ── Papier ───────────────────────────────────────────────────────────────
+  // Het papier van de uitdraai: rekenbladen en rapport. Een tekenblad heeft zijn eigen
+  // formaat. A4 is de standaard, zodat een bestaand project hetzelfde afdrukt als altijd.
+  // Een code zonder getal, dus geen variabele in de bladen (store/papierKoppeling.ts).
+  {
+    groep: "Paper",
+    naam: "papierformaat",
+    label: "Paper size",
+    type: "keuze",
+    standaard: "a4",
+    opties: [
+      { label: "A4 (210 × 297 mm)", waarde: "a4" },
+      { label: "US Letter (8.5 × 11 in)", waarde: "letter" },
+    ],
+    hint: "The paper of calculation sheets and the report, in the preview and on paper. A drawing sheet has its own size.",
+  },
   // ── Rekenwijze ───────────────────────────────────────────────────────────
   // Op de plaatsen waar de referentie-uitwerking aantoonbaar iets anders doet dan de norm
   // rekent elk blad béide uitkomsten uit. Dit veld bepaalt welke van de twee de
@@ -189,6 +205,11 @@ export const PROJECT_VELDEN: VeldDef[] = [
 ];
 
 export type ProjectGegevens = Record<string, string>;
+
+/** Het papier van deze projectgegevens (`papierformaat`); elke andere waarde is A4. */
+export function papierVan(gegevens: ProjectGegevens): "a4" | "letter" {
+  return gegevens.papierformaat === "letter" ? "letter" : "a4";
+}
 
 /** Verse projectgegevens: elk veld op zijn standaard. */
 export function legeGegevens(): ProjectGegevens {

@@ -5,6 +5,7 @@ import { vulKopVoet } from "../../rapport/kopVoet";
 import { HUISSTIJL_BRONNEN } from "../../rapport/model";
 import { INHOUD_PLEK } from "../../rapport/inhoudVanBladen";
 import { useProjectStore } from "../../store/projectStore";
+import { papierVan } from "../../store/projectGegevens";
 import { usePrintStore, type AfdrukSoort } from "../../store/printStore";
 import { useRapportSprong } from "../../store/rapportSprong";
 import { useUitdraai, UitdraaiInhoud, loopkopLinks } from "./PrintDocument";
@@ -190,7 +191,9 @@ export default function AfdrukVoorbeeld({ ingebed }: {
     // De letters veranderen de hoogtes; daarna opnieuw verdelen.
     void document.fonts.ready.then(() => setLetters((n) => n + 1));
   }, [advies]);
-  const maten: Maten = useMemo(() => (advies ? adviesMaten(advies) : MATEN[rapportOpmaak ? "rapport" : soort]), [advies, rapportOpmaak, soort]);
+  // Het papier is een projectinstelling; de maten volgen haar (store/papierKoppeling.ts).
+  const papier = useProjectStore((s) => papierVan(s.gegevens));
+  const maten: Maten = useMemo(() => (advies ? adviesMaten(advies) : MATEN[rapportOpmaak ? "rapport" : soort]), [advies, rapportOpmaak, soort, papier]);
   // Het bureau voor de voet en het logo van de vellen.
   const bureau = useRapportBureau();
   const voetafbeelding = bureau.voetafbeelding;
@@ -498,7 +501,7 @@ export default function AfdrukVoorbeeld({ ingebed }: {
     setOpgebouwdTeller((n) => n + 1);
     // paginaSleutel: de doorlopende paginanummers van een los blad (paginaVan).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [linksBoven, onderdeel, datum, rapport, rapportOpmaak, maten, voetafbeelding, bureaunaam, kopLogo, kopTekst, voetTekst, huisstijl, advies, letters, t, kopieVan, vervangLos, paginaSleutel]);
+  }, [linksBoven, onderdeel, datum, rapport, rapportOpmaak, maten, voetafbeelding, bureaunaam, kopLogo, kopTekst, voetTekst, huisstijl, advies, letters, papier, t, kopieVan, vervangLos, paginaSleutel]);
 
   /*
    * Opnieuw verdelen zodra de opmaak verandert.

@@ -2,7 +2,7 @@ import { Fragment, useMemo, useState, type PointerEvent as ReactPointerEvent } f
 import { useTranslation } from "react-i18next";
 import { defineXlsxPlugin, type XlsxPlugin, type XlsxPluginContext, type XlsxPluginGeometry, type XlsxPluginSelection } from "@betteroffice/xlsx-react";
 import { useSpreadsheetEditor } from "../../store/spreadsheetEditor";
-import { MATEN, SPELING } from "./paginering";
+import { MATEN, SPELING, papierNu } from "./paginering";
 import { openFormuleVeld } from "./spreadsheetAanwijzen";
 import { zichtbareSporen } from "./spreadsheetKoppen";
 import { bereikTussen, doelBereik, MAX_KOLOMMEN, MAX_RIJEN, richtingNaar, type Bereik, type VulRichting } from "./spreadsheetLogica";
@@ -18,8 +18,14 @@ import { velLijnen, type VelKern } from "./spreadsheetVellen";
 
 const MAX_RIJ = MAX_RIJEN - 1;
 const MAX_KOLOM = MAX_KOLOMMEN - 1;
-/** De bladspiegel van de losse uitdraai, zoals SpreadsheetVellen die aan het blad geeft. */
-const UITDRAAI = { breedte: MATEN.bladen.inhoud.breedte, hoogte: MATEN.bladen.inhoud.hoogte - SPELING };
+/**
+ * De bladspiegel van de losse uitdraai, zoals SpreadsheetVellen die aan het blad geeft. Bij elke
+ * lezing gemeten, want het papier is een projectinstelling.
+ */
+const UITDRAAI = {
+  get breedte() { return MATEN.bladen.inhoud.breedte; },
+  get hoogte() { return MATEN.bladen.inhoud.hoogte - SPELING; },
+};
 
 function meldSelectie(selectie: XlsxPluginSelection): void {
   if (!selectie) {
@@ -127,8 +133,9 @@ function Vulgreep({ bereik, sheetId, geometry }: { bereik: Bereik; sheetId: stri
 function Vellijnen({ blad, sheetId, geometry, kern }: { blad: number; sheetId: string; geometry: XlsxPluginGeometry; kern: VelKern }) {
   const { t } = useTranslation("werkruimte");
   const versie = geometry.layout.version;
+  const papier = papierNu();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- de versie is hier juist de reden om opnieuw te rekenen
-  const lijnen = useMemo(() => velLijnen(kern, blad, UITDRAAI), [kern, blad, versie]);
+  const lijnen = useMemo(() => velLijnen(kern, blad, UITDRAAI), [kern, blad, versie, papier]);
   const zoom = geometry.layout.zoom;
   const kolommen = zichtbareSporen((van, tot) => geometry.getRangeRect({ sheetId, range: { top: 0, bottom: MAX_RIJ, left: van, right: tot } }), MAX_KOLOM, "x");
   const rijen = zichtbareSporen((van, tot) => geometry.getRangeRect({ sheetId, range: { left: 0, right: MAX_KOLOM, top: van, bottom: tot } }), MAX_RIJ, "y");

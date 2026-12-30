@@ -7,6 +7,8 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Papierformaat: in de projectgegevens kies je A4 (de standaard) of US Letter. Het geldt voor de rekenbladen en het rapport, in het afdrukvoorbeeld en op papier; een tekenblad houdt zijn eigen formaat. Op Letter hebben de rekenbladen een bladspiegel van 183,9 × 235,4 mm, en het rapport 38 regels met een ondermarge van 22 mm. Een bestaand project blijft op A4. De export naar Word en ODT is nog A4
+- Afdrukken op macOS: de knop PDF / afdrukken opent nu de afdrukdialoog van macOS, met Bewaar als PDF. De dialoog heeft papierformaat, afdrukstand en schaal, en geeft geen lege vellen meer. Daarvoor deed `window.print()` in de web view niets zichtbaars, en leek de afdruk te openen en meteen te sluiten
 - Invoerveld met een naam met subscript: bij `L_x = ?{5} m` of `F_v,Rd = ?{3} kN` stond voor het veld de tekst L_x, nu als formule, zoals in de regel eronder: L met subscript x, F met subscript v,Rd
 
 ## v2026.52.1 — 2026-12-26

@@ -12,6 +12,10 @@
 import {
   MATEN,
   SPELING,
+  matenVoor,
+  paginaRegels,
+  papierNu,
+  zetPapier,
   houdtBijVolgende,
   paginaVanAnkers,
   veranderdeBlokken,
@@ -19,6 +23,7 @@ import {
   verdeelPerSectie,
   zelfdeIndeling,
 } from "../packages/desktop/src/components/calc/paginering.ts";
+import { papierVan } from "../packages/desktop/src/store/projectGegevens.ts";
 
 let fouten = 0;
 function toets(naam, ok, detail = "") {
@@ -41,6 +46,37 @@ toets("rapport: hoogte = A4 min boven- en ondermarge",
   Math.abs(rapport.inhoud.hoogte - (297 - rapport.marge.boven - rapport.marge.onder)) < 1e-9);
 toets("rapport: precies 41 regels van 6,6 mm, zonder speling",
   Math.abs(rapport.inhoud.hoogte - 41 * 6.6) < 1e-9 && rapport.inhoud.vulhoogte === rapport.inhoud.hoogte);
+
+// Papier: A4 is de standaard; Letter is een projectinstelling (`papierformaat`).
+//   Letter is 8,5 × 11 inch = 215,9 × 279,4 mm.
+//   bladen:  215,9 − 16 − 16 = 183,9 mm breed, 279,4 − 24 − 20 = 235,4 mm hoog, 231,4 mm om op te verdelen.
+//   rapport: 38 regels van 6,6 mm = 250,8 mm; ondermarge 279,4 − 6,6 − 250,8 = 22,0 mm;
+//            breed 215,9 − 9,9 − 9,85 = 196,15 mm.
+const bijna = (a, b) => Math.abs(a - b) < 1e-9;
+const letter = matenVoor("letter");
+toets("papier: zonder keuze is het papier A4, en MATEN geeft de A4-maten",
+  papierNu() === "a4" && MATEN.bladen === matenVoor("a4").bladen && MATEN.rapport === matenVoor("a4").rapport);
+toets("papier: Letter, bladen 183,9 × 235,4 mm, om te verdelen 231,4 mm",
+  bijna(letter.bladen.inhoud.breedte, 183.9) && bijna(letter.bladen.inhoud.hoogte, 235.4) && bijna(letter.bladen.inhoud.vulhoogte, 231.4),
+  JSON.stringify(letter.bladen.inhoud));
+toets("papier: Letter, rapport 38 regels van 6,6 mm, ondermarge 22 mm, breed 196,15 mm",
+  bijna(letter.rapport.inhoud.hoogte, 38 * 6.6) && bijna(letter.rapport.inhoud.hoogte, 250.8)
+    && bijna(letter.rapport.marge.boven + letter.rapport.inhoud.hoogte + letter.rapport.marge.onder, 279.4)
+    && bijna(letter.rapport.inhoud.breedte, 196.15)
+    && bijna(letter.rapport.marge.links + letter.rapport.inhoud.breedte + letter.rapport.marge.rechts, 215.9),
+  JSON.stringify(letter.rapport));
+zetPapier("letter");
+toets("papier: na de keuze Letter geeft MATEN de Letter-maten", MATEN.bladen === letter.bladen && MATEN.rapport === letter.rapport);
+zetPapier("a4");
+toets("papier: terug op A4", MATEN.bladen === matenVoor("a4").bladen);
+toets("papier: de projectgegevens kiezen Letter of anders A4",
+  papierVan({ papierformaat: "letter" }) === "letter" && papierVan({ papierformaat: "a4" }) === "a4"
+    && papierVan({}) === "a4" && papierVan({ papierformaat: "iets anders" }) === "a4");
+const regels = paginaRegels("letter");
+toets("papier: Letter zet het papier van de pagina's en de marges van het rapport",
+  regels.includes("@page { size: letter portrait; }") && regels.includes("@page rapportvel { size: letter portrait; }")
+    && regels.includes("@page rapport { size: letter portrait; margin: 6.6mm 9.9mm 22mm 9.85mm; }"), regels);
+toets("papier: A4 laat de opmaakbestanden hun gang gaan", paginaRegels("a4") === "");
 
 // Afronding: gemeten hoogtes tellen een fractie van een pixel te veel op.
 const px = 3.7795; // px per mm bij 96 dpi
