@@ -73,7 +73,7 @@ const JSON_LICENTIE = /("license"\s*:\s*")([^"]*)(")/g;
 // Alleen in de [package]-sectie, tot de volgende sectie.
 const CARGO_LICENTIE = /(\[package\]\r?\n(?:(?!\[)[^\n]*\n)*?license = ")([^"]*)(")/g;
 const lockLicentie = (pad, naam) =>
-  new RegExp(`("${pad}"\\s*:\\s*\\{\\s*"name"\\s*:\\s*"${naam}",(?:\\s*"version"\\s*:\\s*"[^"]*",)?\\s*"license"\\s*:\\s*")([^"]*)(")`, "g");
+  new RegExp(`("${pad}"\\s*:\\s*\\{\\s*"name"\\s*:\\s*"${naam}",(?:\\s*"version"\\s*:\\s*"[^"]*",)?(?:\\s*"hasInstallScript"\\s*:\\s*(?:true|false),)?\\s*"license"\\s*:\\s*")([^"]*)(")`, "g");
 
 /** Per licentieveld: bestand, omschrijving en een patroon met de licentie als tweede groep. */
 export const LICENTIEVELDEN = [

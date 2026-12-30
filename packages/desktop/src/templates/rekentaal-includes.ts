@@ -15,7 +15,7 @@ import type { IncludeStaat } from "@ifc-calc/core";
  * Detail bij het voorbeeldblad (templates/rekentaal-demo.ts, hoofdstuk 12): een
  * ligger met kopplaat op een kolom, schematisch.
  */
-const detailOplegging = `<svg viewBox="0 0 480 250" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:560px; font-size:12px; font-family:sans-serif;">
+const detailOpleggingNl = `<svg viewBox="0 0 480 250" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:560px; font-size:12px; font-family:sans-serif;">
   <rect width="480" height="250" rx="6" style="fill:#fafaf9"/>
   <!-- kolom: twee flenzen en het lijf, in aanzicht -->
   <rect x="70" y="14" width="44" height="222" style="fill:#e2e8f0; stroke:#334155; stroke-width:1.2"/>
@@ -47,10 +47,56 @@ const detailOplegging = `<svg viewBox="0 0 480 250" xmlns="http://www.w3.org/200
   <text x="470" y="244" text-anchor="end" style="fill:#64748b; font-size:10px">detail oplegging, schematisch</text>
 </svg>`;
 
+/** Dezelfde tekening met de teksten in het Engels, voor elke app-taal behalve het Nederlands. */
+const detailOpleggingEn = detailOpleggingNl
+  .replace("kolom (HE-profiel)", "column (HE section)")
+  .replace("kopplaat, gelast aan de ligger", "end plate, welded to the beam")
+  .replace("bouten 8.8", "bolts 8.8")
+  .replace("IPE-ligger", "IPE beam")
+  .replace("detail oplegging, schematisch", "support detail, schematic");
+
+/**
+ * Het recept voor de kosten van een vloer op palen, per m² vloer: `#include
+ * recept/vloer-op-palen.cpd`. Een recept is een rekentaalbestand met een `@kosten`-blok.
+ * De prijzen staan er niet in: elke regel verwijst naar een artikel in de prijslijst van
+ * het project, met de codes van de Nederlandse prijsbibliotheek van Open Calc Studio.
+ * Het blad geeft de namen die de hoeveelheden gebruiken; die staan in het blok.
+ */
+const receptVloerOpPalen = `@kosten K "Vloer op palen, per m² vloer"
+  // Het blad geeft: h (vloerdikte), L_x en L_y (paalafstanden), m_wap (wapening per m²
+  // vloer, in kg/m^2) en l_paal (paallengte). De prijzen staan in de prijslijst van het project.
+  artikel NL.BOUW.B.002; h*1 m^2
+  artikel NL.BOUW.B.003; m_wap*1 m^2
+  artikel NL.BOUW.B.010; l_paal*1 m^2/(L_x*L_y)
+  artikel NL.BOUW.OA.001; l_paal*1 m^2/(L_x*L_y)
+@end
+`;
+
+/** De recepten die de app meelevert, op de naam waarmee een blad ze invoegt. */
+export const RECEPTEN: ReadonlyMap<string, string> = new Map([["recept/vloer-op-palen.cpd", receptVloerOpPalen]]);
+
+const INGEBOUWD = new Map<string, string>([["detail-oplegging.svg", detailOpleggingNl], ...RECEPTEN]);
+
 /** De bestanden die in de app zijn ingebouwd. Die gaan voor een bestand op schijf. */
-export const ingebouwdeIncludes: ReadonlyMap<string, string> = new Map([
-  ["detail-oplegging.svg", detailOplegging],
-]);
+export const ingebouwdeIncludes: ReadonlyMap<string, string> = INGEBOUWD;
+
+/**
+ * De teksten in een ingebouwde tekening volgen de taal van de app. Bij een andere taal rekent
+ * elk blad dat de tekening invoegt opnieuw, via dezelfde melding als een gewijzigd bestand.
+ */
+export function zetIngebouwdeTaal(taal: string | undefined): void {
+  const nl = !taal || taal.startsWith("nl");
+  const nieuw = nl ? detailOpleggingNl : detailOpleggingEn;
+  if (INGEBOUWD.get("detail-oplegging.svg") === nieuw) return;
+  INGEBOUWD.set("detail-oplegging.svg", nieuw);
+  // Een bestand van het project met dezelfde naam gaat voor de ingebouwde: dat blijft staan.
+  if (rekentaalIncludes.has("detail-oplegging.svg") && rekentaalIncludes.get("detail-oplegging.svg") !== nieuw
+    && [detailOpleggingNl, detailOpleggingEn].includes(rekentaalIncludes.get("detail-oplegging.svg") ?? "")) {
+    rekentaalIncludes.set("detail-oplegging.svg", nieuw);
+    includeVersie++;
+    for (const l of luisteraars) l();
+  }
+}
 
 /**
  * De tabel voor `#include` bij het inlezen: de ingebouwde bestanden en de bestanden op

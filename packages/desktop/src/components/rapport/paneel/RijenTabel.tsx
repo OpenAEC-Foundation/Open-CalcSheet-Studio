@@ -87,7 +87,7 @@ export default function RijenTabel<T extends object>({
     });
 
   const toevoegKnop = (
-    <button type="button" className="rapport-knop" onClick={() => wijzig((l) => [...l, nieuweRij(l)])}>
+    <button type="button" className="oa-button rapport-knop" onClick={() => wijzig((l) => [...l, nieuweRij(l)])}>
       + {toevoegen ?? t("rijen.toevoegen")}
     </button>
   );

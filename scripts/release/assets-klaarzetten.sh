@@ -30,6 +30,7 @@ VERWACHT=(
   "_${VERSIE}_amd64.deb.asc"
   "_${VERSIE}_amd64.AppImage"
   "_${VERSIE}_amd64.AppImage.asc"
+  "_${VERSIE}_web.zip"
 )
 for einde in "${VERWACHT[@]}"; do
   GEVONDEN=("$DOEL"/*"$einde")

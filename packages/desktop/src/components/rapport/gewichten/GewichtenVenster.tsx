@@ -33,6 +33,9 @@ import "../../settings/SettingsDialog.css";
 import "../../ThemedSelect.css";
 import "./GewichtenVenster.css";
 
+/** De titel van de bron van de regels die de app zelf samenstelde (library/gewichten); die tekst volgt de taal. */
+const EIGEN_BRON = "eigen gewichtenoverzicht";
+
 /** Zo veel rijen in één keer; meer rijen maken het typen in het zoekveld traag. */
 const STAP = 200;
 
@@ -185,22 +188,22 @@ export default function GewichtenVenster({ open, onSluit, onInvoegen, kanInvoege
   const voet = (
     <>
       <div className="gew-voet-links">
-        <button type="button" className="settings-btn settings-btn-secondary" title={t("knop.openenUitleg")} onClick={() => void openen()}>
+        <button type="button" className="oa-button settings-btn settings-btn-secondary" title={t("knop.openenUitleg")} onClick={() => void openen()}>
           {t("knop.openen")}
         </button>
-        <button type="button" className="settings-btn settings-btn-secondary" title={t("knop.samenvoegenUitleg")} onClick={() => void samenvoegen()}>
+        <button type="button" className="oa-button settings-btn settings-btn-secondary" title={t("knop.samenvoegenUitleg")} onClick={() => void samenvoegen()}>
           {t("knop.samenvoegen")}
         </button>
-        <button type="button" className="settings-btn settings-btn-secondary" title={t(`knop.opslaanUitleg.${keuze}`)}
+        <button type="button" className="oa-button settings-btn settings-btn-secondary" title={t(`knop.opslaanUitleg.${keuze}`)}
           disabled={meegeleverd === null || (keuze === "eigen" && !eigen)} onClick={() => void opslaan()}>
           {t("knop.opslaan")}
         </button>
-        <button type="button" className="settings-btn settings-btn-secondary" aria-expanded={formulier} onClick={() => setFormulier((f) => !f)}>
+        <button type="button" className="oa-button settings-btn settings-btn-secondary" aria-expanded={formulier} onClick={() => setFormulier((f) => !f)}>
           {t("knop.regelToevoegen")}
         </button>
       </div>
       <div className="settings-footer-right">
-        <button type="button" className="settings-btn settings-btn-primary" onClick={onSluit}>{t("sluiten")}</button>
+        <button type="button" className="oa-button settings-btn oa-button--primary settings-btn-primary" onClick={onSluit}>{t("sluiten")}</button>
       </div>
     </>
   );
@@ -275,7 +278,7 @@ export default function GewichtenVenster({ open, onSluit, onInvoegen, kanInvoege
                   actie={
                     <>
                       {onInvoegen && (
-                        <button type="button" className="settings-btn settings-btn-secondary gew-invoegen"
+                        <button type="button" className="oa-button settings-btn settings-btn-secondary gew-invoegen"
                           disabled={kanInvoegen ? !kanInvoegen(r) : false}
                           title={kanInvoegen && !kanInvoegen(r) ? t("nietInvoegbaar") : t("invoegenUitleg")}
                           onClick={() => {
@@ -301,7 +304,7 @@ export default function GewichtenVenster({ open, onSluit, onInvoegen, kanInvoege
           </tbody>
         </table>
         {gevonden.length > limiet && (
-          <button type="button" className="settings-btn settings-btn-secondary gew-meer" onClick={() => setLimiet((l) => l + STAP)}>
+          <button type="button" className="oa-button settings-btn settings-btn-secondary gew-meer" onClick={() => setLimiet((l) => l + STAP)}>
             {t("meerTonen", { rest: gevonden.length - limiet })}
           </button>
         )}
@@ -319,6 +322,8 @@ function Rij({ regel: r, eigen, taal, getal, actie }: {
   actie: ReactNode;
 }) {
   const { t } = useTranslation("gewichten");
+  // De regels die de app zelf meelevert hebben geen uitgave als bron: die titel volgt de taal.
+  const bronTitel = r.bron.titel === EIGEN_BRON ? t("bronEigen") : r.bron.titel;
   const p = effectieveP(r);
   const punten = aandachtspunten(r);
   const aandacht = punten
@@ -345,10 +350,10 @@ function Rij({ regel: r, eigen, taal, getal, actie }: {
               e.preventDefault();
               void openBron(r.bron.url as string);
             }}>
-            {r.bron.titel}
+            {bronTitel}
           </a>
         ) : (
-          r.bron.titel
+          bronTitel
         )}
         {r.bron.datum && <span className="gew-datum">{r.bron.datum}</span>}
       </td>

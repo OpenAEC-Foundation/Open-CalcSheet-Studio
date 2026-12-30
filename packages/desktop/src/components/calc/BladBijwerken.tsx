@@ -270,11 +270,11 @@ function Scherm({ ids, onSluit }: { ids: string[]; onSluit: () => void }) {
 
   const footer = (
     <>
-      <button className="settings-btn settings-btn-secondary" onClick={onSluit}>
+      <button className="oa-button settings-btn settings-btn-secondary" onClick={onSluit}>
         {t("cancel")}
       </button>
       <button
-        className="settings-btn settings-btn-primary"
+        className="oa-button settings-btn oa-button--primary settings-btn-primary"
         disabled={!klaar || teDoen.length === 0}
         onClick={bijwerken}
       >
@@ -372,7 +372,7 @@ function Scherm({ ids, onSluit }: { ids: string[]; onSluit: () => void }) {
                           {!enkel && v && (
                             <button
                               type="button"
-                              className="rapport-knop bv-uitklap"
+                              className="oa-button rapport-knop bv-uitklap"
                               aria-expanded={isOpen}
                               onClick={() => setOpen((o) => wissel(o, ex.id))}
                             >

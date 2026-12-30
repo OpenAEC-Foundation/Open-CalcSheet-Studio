@@ -66,12 +66,21 @@ function Kop({ knoop, plaats }: { knoop: Rapportknoop; plaats: Plaats }) {
   return <h4 className={`rpa-h4${direct}`} data-inhoud={knoop.id}>{tekst}</h4>;
 }
 
+/**
+ * De tekst van een onderdeel (rapport.teksten[id]). Met `w.bewerkTekst` alleen zijn plek: daar
+ * zet het canvas de editor in (components/calc/PlekBewerker.tsx), zodat je in de tekst zelf typt.
+ */
+function KnoopTekst({ id, w }: { id: string; w: RapportWeergave }) {
+  if (w.bewerkTekst) return <div data-tekst={id} />;
+  return <Tekst tekst={w.rapport.teksten[id]} invul={w.invul} subkoppen={w.rapport.opmaak.subkoppen} />;
+}
+
 /** 2.2 Rol binnen het project: de openingszin, dan de rol, de architect en de datum van de onderlegger. */
 function RolInhoud({ w }: { w: RapportWeergave }) {
   const { rol } = w.rapport;
   return (
     <>
-      <Tekst tekst={w.rapport.teksten.rol} invul={w.invul} subkoppen={w.rapport.opmaak.subkoppen} />
+      <KnoopTekst id="rol" w={w} />
       <Rij>
         <Cel k={1} n={5}>{vulIn(w.t("afdruk.rol.rolVan"), w.invul)}</Cel>
         <Cel k={6} n={5}>{rol.rol}</Cel>
@@ -143,10 +152,13 @@ function Berekening({ blad, w }: { blad: Blad; w: RapportWeergave }) {
       {toelichting.trim() && <Tekst tekst={toelichting} invul={w.invul} subkoppen={w.rapport.opmaak.subkoppen} />}
       {inHoofdstuk && b && soort ? (
         <soort.Afdruk ex={b.ex} maten={MATEN.rapport} />
+      ) : inHoofdstuk && !b ? (
+        // Zonder doorgerekende bladen (de koppen voor de inhoudsopgave): alleen waar de uitwerking komt.
+        <Vlak klasse="print-blad rpa-inline" van={blad.id} />
       ) : inHoofdstuk && b ? (
         // `print-blad` geeft de uitwerking dezelfde compacte opmaak als een
         // los blad; `rpa-inline` haalt de paginasprong van een los blad weg.
-        <Vlak klasse="print-blad rpa-inline">
+        <Vlak klasse="print-blad rpa-inline" van={blad.id}>
           {(isCanvasBlad(b.ex) || heeftEenheden(b.ex.source)) && b.eenheden
             ? <CanvasVellen eenheden={b.eenheden} bladId={b.ex.id} />
             : <UitwerkingHtml html={html} bladId={b.ex.id} />}
@@ -182,7 +194,7 @@ function InhoudVan({ knoop, w }: { knoop: Rapportknoop; w: RapportWeergave }) {
     case "tekst":
       return (
         <>
-          <Tekst tekst={w.rapport.teksten[knoop.id]} invul={w.invul} subkoppen={w.rapport.opmaak.subkoppen} />
+          <KnoopTekst id={knoop.id} w={w} />
           <Beelden beelden={w.rapport.beelden[knoop.id]} invul={w.invul} />
         </>
       );
@@ -211,7 +223,7 @@ function InhoudVan({ knoop, w }: { knoop: Rapportknoop; w: RapportWeergave }) {
     case "aardbeving":
       // In Nederland alleen de tekst, zoals een gewoon tekstblok.
       return w.normkeuze.nlTabellen
-        ? <Tekst tekst={w.rapport.teksten[knoop.id]} invul={w.invul} subkoppen={w.rapport.opmaak.subkoppen} />
+        ? <KnoopTekst id={knoop.id} w={w} />
         : <LokaleAardbeving w={w} />;
     case "berekeningen":
       return <BerekeningenInhoud knoop={knoop} w={w} />;
@@ -236,7 +248,7 @@ function voegToe(knoop: Rapportknoop, w: RapportWeergave, plaats: Plaats, uit: S
       sleutel: knoop.id,
       nieuwePagina: plaats.begin,
       inhoud: (
-        <Vlak>
+        <Vlak stuk={knoop.id}>
           {kop}
           {vloerenDaken.length > 0 && (
             <Groep titel={w.t("afdruk.belastingen.vloerDaken")} opbouwen={vloerenDaken} direct inspringen={inspringen} groep="v" w={w} />
@@ -252,7 +264,7 @@ function voegToe(knoop: Rapportknoop, w: RapportWeergave, plaats: Plaats, uit: S
         sleutel: `${knoop.id}-wanden`,
         nieuwePagina: true,
         inhoud: (
-          <Vlak>
+          <Vlak stuk={`${knoop.id}-wanden`}>
             <Groep titel={w.t("afdruk.belastingen.wanden")} opbouwen={wanden} direct={false} inspringen={inspringen} groep="w" w={w} />
           </Vlak>
         ),
@@ -270,7 +282,7 @@ function voegToe(knoop: Rapportknoop, w: RapportWeergave, plaats: Plaats, uit: S
     sleutel: knoop.id,
     nieuwePagina: plaats.begin,
     inhoud: (
-      <Vlak>
+      <Vlak stuk={knoop.id}>
         {kop}
         {eigen && (inspringen ? <Vlak klasse="rpa-in">{eigen}</Vlak> : eigen)}
       </Vlak>
@@ -297,5 +309,20 @@ export function hoofdstukStukken(w: RapportWeergave): Stuk[] {
   w.knopen.forEach((knoop, i) =>
     voegToe(knoop, w, { begin: i === 0 || knoop.nieuwePagina, direct: false, inspringen: 0 }, uit),
   );
+  return uit;
+}
+
+/**
+ * De stukken per hoofdstuk, op het anker van het hoofdstuk: dezelfde stukken als
+ * hoofdstukStukken, met dezelfde plaats. Voor een blad met de plek van een hoofdstuk
+ * (rapport/hoofdstukPlek.ts).
+ */
+export function stukkenPerHoofdstuk(w: RapportWeergave): Map<string, Stuk[]> {
+  const uit = new Map<string, Stuk[]>();
+  w.knopen.forEach((knoop, i) => {
+    const stukken: Stuk[] = [];
+    voegToe(knoop, w, { begin: i === 0 || knoop.nieuwePagina, direct: false, inspringen: 0 }, stukken);
+    uit.set(knoop.id, stukken);
+  });
   return uit;
 }

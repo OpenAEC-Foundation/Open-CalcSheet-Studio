@@ -1,4 +1,9 @@
 {
+  "advies": {
+    "projectNummer": "Project {{nummer}}",
+    "inhoud": "Contents",
+    "samenvatting": "Summary"
+  },
   "paneel": {
     "titel": "Report",
     "intro": "Document details, texts, design basis and loads of the structural report. Everything here belongs to the project and is included in saving and undo. Grey values come from the project data or the standard.",
@@ -407,6 +412,31 @@
     "afgekapt_one": "Only the first {{count}} sheet of paper is printed; the workbook is longer.",
     "afgekapt_other": "Only the first {{count}} sheets of paper are printed; the workbook is longer."
   },
+  "eisenBlad": {
+    "soort": "Requirements list",
+    "leeg": "This list has no requirements.",
+    "bladVoldoet": "{{blad}} passes",
+    "geheel": {
+      "voldoet": "All requirements satisfied",
+      "voldoetNiet": "Not all requirements satisfied",
+      "nietGetoetst": "Not everything checked yet",
+      "open": "Not everything linked yet"
+    },
+    "telling": "{{voldoet}} of {{totaal}} satisfied · {{voldoetNiet}} not satisfied · {{open}} open",
+    "kolom": {
+      "code": "No.",
+      "eis": "Requirement",
+      "toets": "Check",
+      "waarde": "Value",
+      "oordeel": "Verdict"
+    },
+    "oordeel": {
+      "voldoet": "Satisfied",
+      "voldoetNiet": "Not satisfied",
+      "nietGetoetst": "Not checked",
+      "open": "Open"
+    }
+  },
   "graafBlad": {
     "soort": "Graph sheet",
     "ontbreekt": "The graph of this sheet is missing.",
@@ -463,6 +493,27 @@
     "soort": "Marimo",
     "ontbreekt": "The notebook of this sheet is missing.",
     "nogNietGedraaid": "This notebook has not been run yet, so there is no output to print. Open the sheet and press Run."
+  },
+  "planBlad": {
+    "soort": "Plan"
+  },
+  "oppervlakteBlad": {
+    "soort": "Area calculation"
+  },
+  "pveBlad": {
+    "soort": "Design brief"
+  },
+  "bblBlad": {
+    "soort": "Building code check of spaces"
+  },
+  "energieBlad": {
+    "soort": "Energy performance (BENG)"
+  },
+  "opleverBlad": {
+    "soort": "Handover file"
+  },
+  "quickscanBlad": {
+    "soort": "Quick scan"
   },
   "afdruk": {
     "voorblad": {
@@ -694,6 +745,74 @@
     "uitleg": "Turns each chapter of this report into a sheet whose code is exactly what the report shows now.",
     "geenVoorbeeld": "The report preview is not ready yet. Wait until it is done on the right and try again.",
     "blijvendTitel": "Permanent loads",
-    "voorblad": "Cover page"
+    "voorblad": "Cover page",
+    "voorbladIntro": "The cover shows the project details and the document details and revisions below. A change appears on the cover at once.",
+    "bureauIntro": "The report keeps its own copy of the firm (logo, footer image, house style, header and footer, firm details, engineers), so an issued report does not change. Updating takes over the profile from Settings → Firm."
+  },
+  "hoofdstukBlad": {
+    "intro": "What you enter here appears in the sheet at once, on screen and on paper. It belongs to the report and the project details, not to this sheet alone.",
+    "gegevens": "Details in the text",
+    "gegevensIntro": "The texts fill in {projectnaam}, {projectnummer}, {opdrachtgever} and {locatie} from these project details. A change here applies to the whole project.",
+    "formulier": "Content",
+    "nietInOpzet": "This chapter is not in the outline of the report. The sheet stays empty.",
+    "kopie": "This sheet still shows a fixed copy of the chapter, edited by hand. The form below only works in the sheet once you link it.",
+    "koppel": "Link to the form",
+    "koppelVraag": "The copy in the sheet makes way for the chapter from the form. Changes made by hand in the copy are lost. Continue?",
+    "grondslagen": "Basis of design of the project",
+    "grondslagenIntro": "Country, standards, consequence class and design working life belong to the whole project: a change here also applies in the project details and in every sheet. What follows from them (β, K_FI, the load factors) the chapter works out itself.",
+    "normen": "Standards of this country",
+    "wind": "Wind: area and terrain",
+    "windIntro": "Wind area and terrain category belong to the whole project: a change here also applies in the project details and in every sheet. Chapter 5 works out the peak velocity pressure from them."
+  },
+  "bureauBijwerken": {
+    "knop": "Update to firm profile",
+    "gelijk": "Same as the firm profile",
+    "geenProfiel": "There is no firm profile yet. Fill it in under Settings → Firm.",
+    "uitleg": "Replaces the copy of the firm in this report with the profile from Settings → Firm. You see what changes first.",
+    "titel": "What changes",
+    "intro_one": "One field changes. Confirm to take over the profile; undo puts it back.",
+    "intro_other": "{{count}} fields change. Confirm to take over the profile; undo puts it back.",
+    "veld": "Field",
+    "oud": "Now in the report",
+    "nieuw": "From the firm profile",
+    "bevestig": "Update",
+    "leeg": "empty",
+    "velden": {
+      "naam": "Name",
+      "adres": "Address",
+      "postcode": "Postcode",
+      "plaats": "City",
+      "telefoon": "Phone",
+      "email": "Email",
+      "logo": "Logo",
+      "voetafbeelding": "Footer image",
+      "logoInKop": "Logo in the header",
+      "kopTekst": "Page header",
+      "voetTekst": "Page footer",
+      "huisstijl": {
+        "hoofdkleur": "Main colour",
+        "accentkleur": "Accent colour",
+        "tabeltekst": "Table text",
+        "invoerkleur": "Input colour",
+        "lettertype": "Typeface"
+      },
+      "constructeurs": "Engineers"
+    }
+  },
+  "opmaak": {
+    "balk": "Text formatting",
+    "vet": "Bold (Ctrl+B)",
+    "cursief": "Italic (Ctrl+I)",
+    "onderstreept": "Underline (Ctrl+U)",
+    "laag": "Subscript: an index, as in f_ck",
+    "hoog": "Superscript: a power, as in m²",
+    "kop": "Heading: a bold line that does not stay alone at the bottom of a page",
+    "kopKnop": "Heading",
+    "punten": "Dashed list",
+    "nummers": "Numbered list",
+    "wis": "Clear the formatting of the selection",
+    "klaar": "Done",
+    "typHier": "Type the text here",
+    "geenTekst": "This block has no text of its own: fill it in on the form of the chapter."
   }
 }

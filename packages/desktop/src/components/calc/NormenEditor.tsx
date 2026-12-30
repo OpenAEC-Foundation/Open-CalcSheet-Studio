@@ -67,7 +67,7 @@ export default function NormenEditor() {
                     value={r.nb} onChange={(e) => wijzig(i, { nb: e.target.value })} />
                 </td>
                 <td>
-                  <button type="button" onClick={() => zet(lijst.filter((_, j) => j !== i))}>{t("gegevens.normen.verwijder")}</button>
+                  <button className="oa-button" type="button" onClick={() => zet(lijst.filter((_, j) => j !== i))}>{t("gegevens.normen.verwijder")}</button>
                 </td>
               </tr>
             ))}
@@ -76,10 +76,10 @@ export default function NormenEditor() {
       )}
       {lijst.length === 0 && <p className="pg-hint pg-normen-leeg">{t("gegevens.normen.leeg")}</p>}
       <div className="pg-normen-knoppen">
-        <button type="button" onClick={() => zet([...lijst, { onderwerp: "overig", norm: "", editie: "", nb: "" }])}>
+        <button className="oa-button" type="button" onClick={() => zet([...lijst, { onderwerp: "overig", norm: "", editie: "", nb: "" }])}>
           {t("gegevens.normen.erbij")}
         </button>
-        <button type="button" disabled={uitBladen.length === 0} onClick={() => zet([...lijst, ...uitBladen])}
+        <button className="oa-button" type="button" disabled={uitBladen.length === 0} onClick={() => zet([...lijst, ...uitBladen])}
           title={uitBladen.length === 0 ? t("gegevens.normen.uitBladenGeen") : undefined}>
           {t("gegevens.normen.uitBladen", { count: uitBladen.length })}
         </button>

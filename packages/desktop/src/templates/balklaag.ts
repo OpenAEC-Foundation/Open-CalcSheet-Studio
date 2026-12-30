@@ -38,7 +38,13 @@
  * op twee steunpunten met de oplegreactie als puntlast. Met de hand nagerekend in
  * scripts/check-balklaag-wisselbalk.mjs.
  *
- * Paragraaf 10 is het 3D-beeld: `@ifcx balklaag` maakt uit de waarden op die plek
+ * Paragraaf 10 is de begroting (`@kosten`): per m² vloer bij een balk in een balklaag,
+ * per ligger bij een onderslag of raveelbalk. De prijzen zijn invoervelden met een
+ * beginwaarde; de prijs van het hout hoort bij de sterkteklasse. Het totaal K is het
+ * doel bij Optimaliseren in Varianten. Zie docs/balklaag-toetsing.md en
+ * scripts/check-kosten-onderdelen.mjs.
+ *
+ * Paragraaf 11 is het 3D-beeld: `@ifcx balklaag` maakt uit de waarden op die plek
  * een IFCX-document (packages/core/src/balklaagIfcx.ts), en het beeld leest alleen
  * dat document. Het staat achteraan omdat het de unity checks nodig heeft. Standaard
  * alleen op het scherm: met druk_3d komt er een kleine afbeelding op papier. Zie
@@ -3175,7 +3181,83 @@ UC_rest = max(UC_doorbuiging; UC_bij; UC_buiging; UC_afsch; UC_c90; UC_kip; UC_G
 #end if
 'Aangenomen: bovenrand gesteund door beschot of balken ('if(s23 ≥ 1; "kip alleen bij het steunmoment"; "geen kip")'). Buiten dit blad: ondersteuning'if(ond ≡ 1; ", verbindingen en de druk onder de balken op de bovenzijde van de onderslag"; if(schema ≡ 4; ", de verbinding van de raveelbalk met de wisselbalk en die tussen samengestelde balken"; " en verbindingen"))'.
 
-'<h1>10. Model in 3D<span class="alleen-scherm"></span></h1>
+'<a id="bl-kosten"></a><span class="alleen-scherm"></span>
+# 10. Kosten
+
+#hide
+'Een balk in een balklaag: de begroting per m² vloer. Een onderslag of een raveelbalk
+'draagt andere balken; daar is de begroting per ligger.
+bl_k = (1 - ond)*(1 - bool(schema ≡ 4))
+'Steunpunten per balk: twee, bij twee velden drie. De lengte van een balk: L_tot (hart
+'op hart van de eindopleggingen, met het overstek), met aan elk einde dat op een
+'oplegging ligt de halve opleglengte erbij. Bij een overstek is dat één einde.
+n_opl = 2 + s3
+ok_k = bool(b_balk > 0 mm and h_balk > 0 mm and L_tot > 0 mm and (hoh > 0 mm or bl_k ≡ 0))
+#show
+'<h6>Prijzen, voor de begroting</h6>
+#if sterkteklasse ≡ 1
+    P_C18 = ?{550}', hout C18, € per m³<span class="alleen-scherm">, geleverd en op lengte</span><span class="kolom-3"></span>'
+    #hide
+    P_hout = P_C18
+    #show
+#else if sterkteklasse ≡ 2
+    P_C24 = ?{625}', hout C24, € per m³<span class="alleen-scherm">, geleverd en op lengte</span><span class="kolom-3"></span>'
+    #hide
+    P_hout = P_C24
+    #show
+#else if sterkteklasse ≡ 3
+    P_C30 = ?{750}', hout C30, € per m³<span class="alleen-scherm">, geleverd en op lengte</span><span class="kolom-3"></span>'
+    #hide
+    P_hout = P_C30
+    #show
+#else if sterkteklasse ≡ 4
+    P_GL24h = ?{900}', gelamineerd hout GL24h, € per m³<span class="alleen-scherm">, geleverd en op lengte</span><span class="kolom-3"></span>'
+    #hide
+    P_hout = P_GL24h
+    #show
+#else
+    P_GL28h = ?{975}', gelamineerd hout GL28h, € per m³<span class="alleen-scherm">, geleverd en op lengte</span><span class="kolom-3"></span>'
+    #hide
+    P_hout = P_GL28h
+    #show
+#end if
+P_opl = ?{7}', oplegging, € per steunpunt<span class="alleen-scherm">: een balkdrager of anker met de bevestigingsmiddelen</span><span class="kolom-3"></span>'
+P_stel = ?{25}', stellen en bevestigen, € per balk<span class="kolom-3"></span>'
+#if bl_k ≡ 1
+    P_pl = ?{600}', vloerplaat, € per m³<span class="alleen-scherm">, geleverd; bij 18 mm dik is dat 10,80 € per m²</span><span class="kolom-3"></span>'
+    P_leg = ?{8}', vloerplaat leggen, € per m²<span class="kolom-3"></span>'
+#end if
+#if ok_k ≡ 1
+    l_balk = L_tot + (2 - s2)*a_opl/2 to mm', lengte van een balk<span class="alleen-scherm">: L<sub>tot</sub> met de halve opleglengte aan elk einde op een oplegging</span><span class="kolom-2"></span>'
+    #if bl_k ≡ 1
+        n_b = 1 m^2/(hoh*L_tot)', balken per m² vloer<span class="alleen-scherm">: 1/(h.o.h. · L<sub>tot</sub>)</span><span class="kolom-2"></span>'
+        @kosten K "Balklaag, per m² vloer"
+          "Hout van de balken"; b_balk*h_balk*l_balk*n_b; m^3; P_hout
+          "Vloerplaat"; t_vloer*(1 m^2); m^3; P_pl
+          "Oplegging en bevestiging"; n_opl*n_b; st; P_opl
+          "Balken stellen en bevestigen"; n_b; st; P_stel; arbeid
+          "Vloerplaat leggen"; 1 m^2; m^2; P_leg; arbeid
+        @end
+        #if tril_aan ≡ 1
+            #if b_vloer > 0 m
+                A_vloer = b_vloer*L_tot to m^2', vloerveld<span class="alleen-scherm">: de breedte uit §7 maal L<sub>tot</sub></span><span class="kolom-2"></span>'
+                K_vloer = K*A_vloer/(1 m^2)', € voor het vloerveld<span class="kolom-2"></span>'
+            #end if
+        #end if
+        '<span class="alleen-scherm"><i>De begroting staat per m² vloer, gemeten over L<sub>tot</sub>: hart op hart van de eindopleggingen, met het overstek. Zo zijn een andere h.o.h. en een ander profiel eerlijk te vergelijken. Het hout is b × h maal de lengte van een balk, maal het aantal balken per m²; de prijs per m³ hoort bij de sterkteklasse uit §1. De vloerplaat is het beschot uit §2, de dikte maal 1 m². Oplegging en bevestiging telt per steunpunt: twee per balk, bij twee velden drie. Het totaal voor het vloerveld staat erbij als de trillingstoets aan staat: dan kent het blad de breedte van het vloerveld. Randbalken, raveelwerk, snijverlies en de afwerking van de vloer zitten er niet in. De prijzen zijn voorbeelden, geen prijslijst: vul de prijzen van het werk in. Het totaal K is als doel te kiezen bij Optimaliseren in Varianten: de goedkoopste balklaag die voldoet.</i></span>
+    #else
+        @kosten K "Ligger, per stuk"
+          "Hout van de ligger"; b_balk*h_balk*l_balk; m^3; P_hout
+          "Oplegging en bevestiging"; n_opl; st; P_opl
+          "Ligger stellen en bevestigen"; 1; st; P_stel; arbeid
+        @end
+        '<span class="alleen-scherm"><i>Een onderslag of een raveelbalk draagt andere balken: de begroting staat hier per ligger. Het hout is b × h maal de lengte van de ligger; de prijs per m³ hoort bij de sterkteklasse uit §1. De balken die de ligger draagt, de wisselbalk en de vloer zitten er niet in. De prijzen zijn voorbeelden, geen prijslijst: vul de prijzen van het werk in. Het totaal K is als doel te kiezen bij Optimaliseren in Varianten: de goedkoopste ligger die voldoet.</i></span>
+    #end if
+#else
+    'De begroting volgt zodra het profiel, de overspanning en de h.o.h. zijn ingevuld.
+#end if
+
+'<h1>11. Model in 3D<span class="alleen-scherm"></span></h1>
 #pre
 @select toon_3d "3D-beeld van de balklaag"
   Tonen = 1
@@ -3188,7 +3270,7 @@ UC_rest = max(UC_doorbuiging; UC_bij; UC_buiging; UC_afsch; UC_c90; UC_kip; UC_G
 #post
 #if toon_3d ≡ 1
     #if druk_3d ≡ 1
-        '<h1>10. Model in 3D<span class="alleen-afdruk"></span></h1>
+        '<h1>11. Model in 3D<span class="alleen-afdruk"></span></h1>
     #end if
     @ifcx balklaag hoogte=340 papier={{druk_3d}}
 #end if

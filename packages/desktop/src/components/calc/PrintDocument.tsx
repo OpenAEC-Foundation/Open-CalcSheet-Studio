@@ -1,6 +1,13 @@
+import { ADV_REKEN, adviesMaten } from "../rapport/advies/AdviesRapport";
+import { useRapportPakket } from "../rapport/afdruk/useRapportWeergave";
 import { useMemo } from "react";
 import i18next from "i18next";
-import { INHOUD_PLEK } from "../../rapport/inhoudVanBladen";
+import { BIJLAGE_ANKER, bijlageBladen, heeftEigenVoorblad, isRapportBlad } from "../../rapport/inhoudVanBladen";
+import { BIJLAGE_A } from "../../rapport/opzet";
+import { inTaal } from "../../rapport/meertalig";
+import { AfdrukTaal } from "./afdrukTaal";
+import { bladSoortVan } from "./bladSoorten";
+import { MATEN } from "./paginering";
 import { landcode } from "../../i18n/talen";
 import { useProjectStore, type Exemplaar } from "../../store/projectStore";
 import { projectScope, projectWaarde } from "../../store/projectGegevens";
@@ -9,6 +16,7 @@ import { vastgelegdeNormen, type ProjectNorm } from "../../store/projectNormen";
 import { usePrintStore } from "../../store/printStore";
 import { ucTekst } from "./bladResultaat";
 import { rekenBladDoor, zorgVoorKernstijlen, type DoorgerekendBlad } from "./bladDoorrekenen";
+import { inBerekeningen } from "./HoofdstukBlad";
 import { Oordeel, PrintBlad } from "./PrintBlad";
 import "./PrintDocument.css";
 import { metToetsingen } from "../../rekenen/toetsCache";
@@ -48,7 +56,11 @@ export function useUitdraai(): Uitdraai {
   const exemplaren = useProjectStore((s) => s.exemplaren);
   const selectie = usePrintStore((s) => s.selectie);
   const soort = usePrintStore((s) => s.soort);
+  const rapportTaal = useProjectStore((s) => s.rapport.taal);
   const toetsV = useToetsVersie();
+  // Een project met een eigen Voorblad is zelf het rapport: dan volgt de uitdraai de taal van
+  // het rapport, niet die van de app.
+  const taal = heeftEigenVoorblad(exemplaren) ? rapportTaal : i18next.language;
 
   zorgVoorKernstijlen();
 
@@ -62,10 +74,9 @@ export function useUitdraai(): Uitdraai {
     const gekozen = selectie ? exemplaren.filter((e) => selectie.includes(e.id)) : exemplaren;
     // In het eenhedenstelsel van het project, net als op het scherm.
     // Lezen: een @toets-blok zonder antwoord staat op papier als niet getoetst.
-    const evalOpties = metToetsingen(evalOptiesVan(gegevens), "lezen", i18next.language);
+    const evalOpties = metToetsingen(evalOptiesVan(gegevens), "lezen", taal);
     // Per blad onthouden: een blad dat niet veranderde, in een project dat niet veranderde,
     // rekent bij een volgende keer openen niet opnieuw.
-    const taal = i18next.language;
     return (gekozen.length ? gekozen : exemplaren).map((ex) => {
       const vorig = doorgerekend.get(ex);
       if (vorig && vorig.alle === exemplaren && vorig.gegevens === gegevens && vorig.taal === taal && vorig.toetsV === toetsV) {
@@ -77,7 +88,7 @@ export function useUitdraai(): Uitdraai {
     });
     // De taal hoort erbij: de uitvoer volgt de taal van de app.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [exemplaren, gegevens, selectie, soort, i18next.language, toetsV]);
+  }, [exemplaren, gegevens, selectie, soort, taal, toetsV]);
 
   const kop: Array<[string, string | undefined]> = [
     [op("projectnummer"), gegevens.project_nummer],
@@ -257,19 +268,64 @@ export function PrintProjectregel({ uitdraai, rekenversie }: { uitdraai: Uitdraa
 
 /**
  * Voorblad plus bladen. Heeft het project een eigen Voorblad-blad (rapport/inhoudVanBladen.ts),
- * dan is dat het voorblad. Elk blad krijgt zijn anker voor de inhoudsopgave, ook een los blad.
+ * dan is het project zelf het rapport: zie EigenRapport. Elk blad krijgt zijn anker voor de
+ * inhoudsopgave, ook een los blad.
  */
 export function UitdraaiInhoud({ uitdraai }: { uitdraai: Uitdraai }) {
   const { bladen, enkel } = uitdraai;
-  const eigenVoorblad = uitdraai.alleBladen.some((ex) => ex.source.includes(INHOUD_PLEK));
+  if (heeftEigenVoorblad(uitdraai.alleBladen)) return <EigenRapport uitdraai={uitdraai} />;
   return (
     <>
-      {!enkel && !eigenVoorblad && <PrintVoorblad uitdraai={uitdraai} />}
+      {!enkel && <PrintVoorblad uitdraai={uitdraai} />}
       {bladen.map(({ ex, html, resultaat, eenheden }, i) => (
         <PrintBlad key={ex.id} ex={ex} html={html} nummer={i + 1} resultaat={resultaat} titelInKop eenheden={eenheden}
           anker={bladAnker(ex.id)} />
       ))}
     </>
+  );
+}
+
+/**
+ * Het project als rapport: het Voorblad en de hoofdstukbladen in de opmaak van het rapport,
+ * daarna bijlage A met de andere bladen (A.1, A.2, …), op de vellen van het rapport en in de
+ * taal van het rapport. Een blad waarvan de uitwerking al in een hoofdstukblad staat (een
+ * paragraaf van H6), komt niet nog eens in de bijlage. Zo is de uitdraai gelijk aan die van
+ * het rapport waar de bladen uit zijn gemaakt (components/rapport/afdruk/RapportAfdruk.tsx).
+ */
+function EigenRapport({ uitdraai }: { uitdraai: Uitdraai }) {
+  const taal = useProjectStore((s) => s.rapport.taal);
+  const rapport = useProjectStore((s) => s.rapport);
+  const { bladen, alleBladen } = uitdraai;
+  const pakket = useRapportPakket();
+  const maten = pakket ? adviesMaten(pakket) : MATEN.rapport;
+  const nummers = new Map(bijlageBladen(alleBladen, (b) => !!bladSoortVan(b), inBerekeningen(rapport, alleBladen)).map(({ blad, nummer }) => [blad.id, nummer]));
+  const hoofdstukken = bladen.filter((b) => isRapportBlad(b.ex.source));
+  const bijlage = bladen.filter((b) => nummers.has(b.ex.id));
+  // Een los gekozen blad dat in een hoofdstuk staat: dan gewoon dat blad, zoals altijd.
+  const los = bladen.length < alleBladen.length ? bladen.filter((b) => !isRapportBlad(b.ex.source) && !nummers.has(b.ex.id)) : [];
+  const t = i18next.getFixedT(taal, "rapport");
+  return (
+    <AfdrukTaal taal={taal}>
+      {hoofdstukken.map(({ ex, html, resultaat, eenheden }) => (
+        <PrintBlad key={ex.id} ex={ex} html={html} nummer="" resultaat={resultaat} eenheden={eenheden} anker={bladAnker(ex.id)} />
+      ))}
+      {/* De kop van de bijlage op een eigen vel, alleen bij het hele project. */}
+      {bijlage.length > 0 && hoofdstukken.length > 0 && (
+        <div className="rpa-wortel">
+          <section className="rpa-sectie rpa-bijlagekop">
+            <h1 className="rpa-h1" data-inhoud={BIJLAGE_ANKER}>{t("afdruk.bijlageKop", { letter: "A", titel: inTaal(BIJLAGE_A, taal) })}</h1>
+          </section>
+        </div>
+      )}
+      {bijlage.map(({ ex, html, resultaat, eenheden }) => (
+        <PrintBlad key={ex.id} ex={ex} html={html} nummer={nummers.get(ex.id) ?? ""} resultaat={resultaat} titelInKop eenheden={eenheden}
+          maten={maten} klasse={pakket ? ADV_REKEN : ""} anker={bladAnker(ex.id)} />
+      ))}
+      {los.map(({ ex, html, resultaat, eenheden }, i) => (
+        <PrintBlad key={ex.id} ex={ex} html={html} nummer={i + 1} resultaat={resultaat} titelInKop eenheden={eenheden}
+          maten={maten} klasse={pakket ? ADV_REKEN : ""} anker={bladAnker(ex.id)} />
+      ))}
+    </AfdrukTaal>
   );
 }
 

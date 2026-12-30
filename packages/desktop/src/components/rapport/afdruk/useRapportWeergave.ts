@@ -8,6 +8,8 @@ import { projectBladVan } from "../../../store/projectBlad";
 import { gebruikteSymbolen } from "../../../rapport/belastingBronnen";
 import type { BeeldEenheden } from "../../calc/beeldEenheden";
 import { useBeeldEenheden } from "../../calc/useBeeldEenheden";
+import { useHuisstijl } from "../../../store/huisstijlen";
+import { bureauMetPakket, type Huisstijlpakket } from "../../../rapport/huisstijlPakket";
 import { OPENAEC_BUREAU, type BureauProfiel, type LokaleInvoer, type Rapport } from "../../../rapport/model";
 import { lokaalVan, normkeuzeVan, type Normkeuze } from "../../../rapport/normen/keuze";
 import { fmt, notatie } from "../../../rapport/normwaarden";
@@ -68,6 +70,8 @@ export interface RapportWeergave {
   /** Als `n`, voor een getypte waarde in de eenheid `bron`: in het stelsel; zonder stelsel precies `n`. */
   ne: (s: string, bron: string) => string;
   rapport: Rapport;
+  /** De teksten niet zelf tonen maar hun plek (`data-tekst`): het canvas zet daar de editor in. */
+  bewerkTekst?: boolean;
   gegevens: ProjectGegevens;
   /** Het land en de generatie van het project, en of de Nederlandse tabellen gelden. */
   normkeuze: Normkeuze;
@@ -92,6 +96,13 @@ export interface RapportWeergave {
   symbolen: ReadonlySet<string>;
 }
 
+/** Het huisstijlpakket dat voor dit rapport geldt; niet als het rapport de OpenAEC-stijl kiest. */
+export function useRapportPakket(): Huisstijlpakket | null {
+  const bron = useProjectStore((s) => s.rapport.huisstijlBron);
+  const pakket = useHuisstijl();
+  return bron === "openaec" ? null : pakket;
+}
+
 /**
  * Het bureau op papier: in het rapport en op losse bladen.
  *
@@ -102,6 +113,7 @@ export interface RapportWeergave {
  * op papier komen.
  */
 export function useRapportBureau(): BureauProfiel {
+  const pakket = useRapportPakket();
   const bron = useProjectStore((s) => s.rapport.huisstijlBron);
   const vastgelegd = useProjectStore((s) => s.rapport.bureau);
   const profiel = useBureauStore((s) => s.profiel);
@@ -111,8 +123,71 @@ export function useRapportBureau(): BureauProfiel {
   return useMemo(() => {
     // De huisstijl uit de app: kop, voet, voorblad en kleuren van OpenAEC; de constructeurs blijven die van het bureau.
     if (bron === "openaec") return { ...OPENAEC_BUREAU, constructeurs: bureau.constructeurs };
+    if (pakket) return bureauMetPakket(bureau, pakket);
     return huisstijl ? { ...bureau, huisstijl } : bureau;
-  }, [bron, bureau, huisstijl]);
+  }, [bron, bureau, huisstijl, pakket]);
+}
+
+/** Wat de weergave zonder de doorgerekende bladen nodig heeft: de stand van het project. */
+export interface WeergaveInvoer {
+  rapport: Rapport;
+  gegevens: ProjectGegevens;
+  projectNaam: string;
+  exemplaren: readonly Exemplaar[];
+  bureau: BureauProfiel;
+  eenheden: BeeldEenheden;
+}
+
+/**
+ * Alles van de weergave behalve de doorgerekende bladen (`bladen` is leeg): genoeg voor de
+ * hoofdstukken buiten Berekeningen. Zonder React, zodat een blad met de plek van een
+ * hoofdstuk (components/calc/HoofdstukBlad.tsx) het buiten de afdruk om kan maken.
+ */
+export function weergaveZonderBladen({ rapport, gegevens, projectNaam, exemplaren, bureau, eenheden }: WeergaveInvoer): RapportWeergave {
+  const { taal } = rapport;
+  // Een blad in de opmaak van het rapport (Voorblad, H1 … H6) is zelf een stuk van het rapport,
+  // geen berekening: niet in hoofdstuk Berekeningen en niet in bijlage A.
+  const lijst = exemplaren.filter((ex) => !ex.source?.includes("rpa-in-blad")).map(bladVoorOpzet);
+  const knopen = bouwOpzet(rapport, lijst);
+  const metBladen = rapport.opmaak.bladenInInhoud;
+  const normkeuze = normkeuzeVan(gegevens);
+  return {
+    taal,
+    t: i18next.getFixedT(taal, "rapport"),
+    f: (v: number, dec: number, trim = false) => fmt(v, dec, trim, taal),
+    n: (s: string) => notatie(s, taal),
+    eenheden,
+    fe: (v: number, bron: string, dec: number, trim = false) =>
+      fmt(eenheden.waarde(v, bron), eenheden.decimalen(dec, bron), trim, taal),
+    ne: (s: string, bron: string) => eenheden.getypt(s, bron, (v, dec) => fmt(v, dec, false, taal)) ?? notatie(s, taal),
+    rapport,
+    gegevens,
+    normkeuze,
+    lokaal: lokaalVan(rapport, normkeuze),
+    projectNaam,
+    bureau,
+    bladen: [],
+    knopen,
+    inhoud: inhoudsopgave(knopen, metBladen),
+    inhoudBijlage: metBladen ? bijlageRegels(rapport, lijst) : [],
+    bijlageBladen: bladenInBijlage(rapport, lijst),
+    bijlagen: bijlagenVan(rapport, lijst),
+    invul: {
+      adviseur: bureau.naam,
+      projectnummer: gegevens.project_nummer || "",
+      projectnaam: gegevens.project_naam || projectNaam,
+      opdrachtgever: gegevens.opdrachtgever || "",
+      locatie: gegevens.locatie || "",
+      verantwoordelijk: rapport.verantwoordelijk,
+      uitvoerend: rapport.uitvoerend,
+    },
+    // Een kopie van H5 van vóór de plek noemt de symbolen in zijn eigen `#global`; dat is geen
+    // gebruik door een blad, en in het rapport waar hij uit is gemaakt stond hij nog niet.
+    symbolen: gebruikteSymbolen(rapport.belastingen, [
+      ...exemplaren.map((ex) => (ex.source?.includes("rpa-in-blad") ? ex.source.replace(/^#global\b[\s\S]*?^#end global\b/gm, "") : ex.source)),
+      projectBladVan(gegevens),
+    ]),
+  };
 }
 
 export function useRapportWeergave(): RapportWeergave {
@@ -139,50 +214,9 @@ export function useRapportWeergave(): RapportWeergave {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exemplaren, gegevens, taal, toetsV]);
 
-  const opzet = useMemo(() => {
-    // Een blad in de opmaak van het rapport (Voorblad, H1 … H6) is zelf een stuk van het rapport,
-    // geen berekening: niet in hoofdstuk Berekeningen en niet in bijlage A.
-    const lijst = exemplaren.filter((ex) => !ex.source?.includes("rpa-in-blad")).map(bladVoorOpzet);
-    const knopen = bouwOpzet(rapport, lijst);
-    const metBladen = rapport.opmaak.bladenInInhoud;
-    return {
-      knopen,
-      inhoud: inhoudsopgave(knopen, metBladen),
-      inhoudBijlage: metBladen ? bijlageRegels(rapport, lijst) : [],
-      bijlageBladen: bladenInBijlage(rapport, lijst),
-      bijlagen: bijlagenVan(rapport, lijst),
-    };
-  }, [rapport, exemplaren]);
-
-  const invul = useMemo<Invulwaarden>(
-    () => ({
-      adviseur: bureau.naam,
-      projectnummer: gegevens.project_nummer || "",
-      projectnaam: gegevens.project_naam || projectNaam,
-      opdrachtgever: gegevens.opdrachtgever || "",
-      locatie: gegevens.locatie || "",
-      verantwoordelijk: rapport.verantwoordelijk,
-      uitvoerend: rapport.uitvoerend,
-    }),
-    [bureau.naam, gegevens, projectNaam, rapport.verantwoordelijk, rapport.uitvoerend],
+  const basis = useMemo(
+    () => weergaveZonderBladen({ rapport, gegevens, projectNaam, exemplaren, bureau, eenheden }),
+    [rapport, gegevens, projectNaam, exemplaren, bureau, eenheden],
   );
-
-  const woorden = useMemo(() => ({
-    t: i18next.getFixedT(taal, "rapport"),
-    f: (v: number, dec: number, trim = false) => fmt(v, dec, trim, taal),
-    n: (s: string) => notatie(s, taal),
-    eenheden,
-    fe: (v: number, bron: string, dec: number, trim = false) =>
-      fmt(eenheden.waarde(v, bron), eenheden.decimalen(dec, bron), trim, taal),
-    ne: (s: string, bron: string) => eenheden.getypt(s, bron, (v, dec) => fmt(v, dec, false, taal)) ?? notatie(s, taal),
-  }), [taal, eenheden]);
-
-  const normkeuze = useMemo(() => normkeuzeVan(gegevens), [gegevens]);
-  const lokaal = useMemo(() => lokaalVan(rapport, normkeuze), [rapport, normkeuze]);
-  const symbolen = useMemo(
-    () => gebruikteSymbolen(rapport.belastingen, [...exemplaren.map((ex) => ex.source), projectBladVan(gegevens)]),
-    [rapport.belastingen, exemplaren, gegevens],
-  );
-
-  return { taal, ...woorden, rapport, gegevens, normkeuze, lokaal, projectNaam, bureau, bladen, ...opzet, invul, symbolen };
+  return useMemo(() => ({ ...basis, bladen }), [basis, bladen]);
 }

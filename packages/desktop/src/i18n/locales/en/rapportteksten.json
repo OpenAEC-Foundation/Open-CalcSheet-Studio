@@ -611,5 +611,11 @@
       }
     },
     "locatiewaarde": "Location value (see the standard)"
+  },
+  "belastingblad": {
+    "onbekendeCategorie": "Unknown category: {naam}",
+    "geenDakhelling": "No roof pitch entered: q_k cannot be determined.",
+    "geenQk": "No q_k: enter the value.",
+    "toeslagScheidingswanden": "Allowance for light partition walls"
   }
 }

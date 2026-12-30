@@ -168,5 +168,6 @@
     "bewaard_other": "Išsaugota {{count}} įrašų.",
     "toegevoegd": "Pridėta į jūsų biblioteką: {{naam}}.",
     "ingevoegd": "Įterpta: {{naam}}."
-  }
+  },
+  "bronEigen": "nuosavas svorių sąrašas"
 }

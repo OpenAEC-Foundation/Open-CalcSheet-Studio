@@ -106,7 +106,7 @@
   font-size: 0.95rem;
   margin: 0.8em 0 0.3em;
   padding-left: 1.4em;
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
 }
 
 .calc-preview-content p,
@@ -133,7 +133,7 @@
 }
 
 .calc-preview-content .calc-3d-beeld.actief {
-  border-color: #D97706;
+  border-color: #F08C0A;
 }
 
 .calc-3d-knoppen {
@@ -152,22 +152,22 @@
   height: 22px;
   padding: 0 7px;
   font: 600 11px/1 var(--font-body);
-  color: #44403c;
+  color: #4A423B;
   background: rgba(255, 255, 255, 0.9);
-  border: 1px solid #e7e5e4;
+  border: 1px solid #E6D6BE;
   border-radius: 4px;
   cursor: pointer;
 }
 
 .calc-3d-knoppen button:hover {
   color: #b45309;
-  border-color: #D97706;
+  border-color: #F08C0A;
 }
 
 .calc-3d-knoppen button.gekozen {
   color: #92400e;
   background: #fef3c7;
-  border-color: #D97706;
+  border-color: #F08C0A;
 }
 
 .calc-3d-knoppen .oa-icon {
@@ -182,7 +182,7 @@
   padding: 1px 5px;
   font: 11px/1.4 var(--font-body);
   color: #78716c;
-  background: rgba(250, 250, 249, 0.85);
+  background: rgba(237, 228, 216, 0.85);
   border-radius: 3px;
   pointer-events: none;
 }
@@ -191,7 +191,7 @@
    als @3d, met de knoppen van @3d en een paneel met de attributen van het
    element waarop is geklikt. Papier, ook in een donker thema. */
 .calc-preview-content .calc-ifcx-beeld.actief {
-  border-color: #D97706;
+  border-color: #F08C0A;
 }
 
 .calc-ifcx-houder {
@@ -223,7 +223,7 @@
   font: 11px/1.4 var(--font-body);
   color: #1c1917;
   background: rgba(255, 255, 255, 0.95);
-  border: 1px solid #d6d3d1;
+  border: 1px solid #E0CFB4;
   border-radius: 4px;
   box-shadow: 0 1px 4px rgba(28, 25, 23, 0.15);
 }
@@ -247,7 +247,7 @@
   height: 20px;
   padding: 0;
   font: 600 13px/1 var(--font-body);
-  color: #44403c;
+  color: #4A423B;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 3px;
@@ -256,7 +256,7 @@
 
 .calc-ifcx-paneel-kop button:hover {
   color: #b45309;
-  border-color: #D97706;
+  border-color: #F08C0A;
 }
 
 .calc-ifcx-paneel table {
@@ -267,12 +267,12 @@
 .calc-ifcx-paneel td {
   padding: 1px 0;
   vertical-align: top;
-  border-top: 1px solid #f5f5f4;
+  border-top: 1px solid #FAF4EA;
 }
 
 .calc-ifcx-paneel td:first-child {
   padding-right: 8px;
-  color: #57534e;
+  color: #5C534B;
   white-space: nowrap;
 }
 
@@ -285,7 +285,7 @@
 .calc-iframe-uitleg {
   max-width: 44em;
   font-size: 0.8em;
-  color: #57534e;
+  color: #5C534B;
 }
 
 .calc-iframe-laden {
@@ -312,7 +312,7 @@
   display: inline-block;
   padding: 2px 8px;
   font-size: 0.85em;
-  color: var(--theme-text-secondary, #57534e);
+  color: var(--theme-text-secondary, #5C534B);
   border: 1px dashed currentColor;
 }
 
@@ -342,19 +342,42 @@
   display: none !important;
 }
 
+/* De invoer in de uitwerking: een gewone regel met het getal in een veld, geen gekleurd blok.
+   Een blad met veel invoer blijft zo een berekening om te lezen. */
+.calc-preview-content :is(.calc-input-prompt, .calc-select) {
+  margin: 0;
+  padding: 2px 0;
+  border-left: none;
+  border-radius: 0;
+  background: none;
+}
+.calc-preview-content :is(.calc-input-label, .calc-select-label, .calc-input-unit) {
+  font-weight: var(--oa-weight-regular);
+  font-style: normal;
+  color: var(--oa-text);
+}
+.calc-preview-content .calc-input-value:not(:focus, .calc-input-fout) {
+  border-color: transparent transparent var(--oa-border-strong);
+  border-radius: 0;
+  background: transparent;
+}
+.calc-preview-content .calc-input-value:not(:focus, .calc-input-fout):hover {
+  border-color: var(--oa-border-strong);
+}
+
 .calc-preview-content .calc-select-input {
   font-family: var(--font-body);
   font-size: 0.9rem;
   padding: 4px 10px;
   border-radius: var(--radius-sm, 4px);
-  border: 1px solid var(--theme-border-subtle, rgba(217,119,6,0.25));
+  border: 1px solid var(--theme-border-subtle, rgba(240,140,10,0.25));
   background: var(--oa-field);
   color: var(--theme-text);
   cursor: pointer;
 }
 
 .calc-preview-content .calc-select-input:focus {
-  outline: 2px solid var(--theme-accent, #D97706);
+  outline: 2px solid var(--theme-accent, #F08C0A);
   outline-offset: 1px;
 }
 
@@ -387,7 +410,7 @@
 
 .wind-map-toggle:hover {
   border-color: var(--theme-accent);
-  color: var(--theme-accent);
+  color: var(--theme-accent-tint);
   background: var(--theme-accent-soft);
 }
 
@@ -410,14 +433,14 @@
 
 /* Een verwijzing met `@bron` (bronnen.ts): op het scherm een link naar de PDF op die pagina. */
 .calc-preview-content .calc-bron-link {
-  color: #1d4ed8;
+  color: #B45309;
   text-decoration: underline;
   cursor: pointer;
 }
 
 .calc-bron-label,
 .calc-bron-plek {
-  color: #57534e;
+  color: #5C534B;
 }
 
 /* Het venster met een PDF van schijf (BronVenster.tsx). */
@@ -454,3 +477,10 @@
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
   background: #fff;
 }
+
+/* Een tekstblad in de opmaak van het rapport (rapportStijl.ts): wit papier, de breedte van de bladspiegel. */
+.calc-preview-content.adv-voorbeeld { background: #fff; color-scheme: light; overflow-x: auto; word-break: normal; overflow-wrap: break-word; }
+.adv-voorbeeld .adv-papier { margin: 0 auto; max-width: none; }
+.adv-voorbeeld .ifc-calc { max-width: none; }
+.adv-voorbeeld h1:first-child { padding-top: 0; }
+.adv-voorbeeld .calc-kopcode { cursor: pointer; }

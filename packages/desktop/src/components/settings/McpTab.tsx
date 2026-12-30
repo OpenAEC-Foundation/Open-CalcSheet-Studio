@@ -59,7 +59,7 @@ export default function McpTab() {
       .catch((e) => console.error("Kopiëren mislukt:", e));
   };
   const kopieerKnop = (sleutel: string, tekst: string) => (
-    <button className="settings-btn settings-btn-secondary mcp-knop" onClick={() => kopieer(sleutel, tekst)} disabled={!tekst}>
+    <button className="oa-button settings-btn settings-btn-secondary mcp-knop" onClick={() => kopieer(sleutel, tekst)} disabled={!tekst}>
       {gekopieerd === sleutel ? t("mcp.gekopieerd") : t("mcp.kopieer")}
     </button>
   );
@@ -106,7 +106,7 @@ export default function McpTab() {
             <span className="mcp-bolletje" style={{ background: MCP_STATUSKLEUR[s.toestand] }} />
             <span>{statusTekst}</span>
             {desktop && s.aan && (s.toestand === "poort-bezet" || s.toestand === "fout") && (
-              <button className="settings-btn settings-btn-secondary mcp-knop" onClick={() => void herstartMcpBrug()}>
+              <button className="oa-button settings-btn settings-btn-secondary mcp-knop" onClick={() => void herstartMcpBrug()}>
                 {t("mcp.opnieuw")}
               </button>
             )}
@@ -130,7 +130,7 @@ export default function McpTab() {
               }}
             />
             <button
-              className="settings-btn settings-btn-secondary mcp-knop"
+              className="oa-button settings-btn settings-btn-secondary mcp-knop"
               disabled={!desktop || !poortGewijzigd}
               onClick={() => void zetMcpPoort(poortGetal)}
             >
@@ -157,7 +157,7 @@ export default function McpTab() {
           <span className="settings-label">{t("mcp.token")}</span>
           <span className="mcp-rechts">
             <input className="settings-input mcp-veld" readOnly type={tokenZichtbaar ? "text" : "password"} value={s.token} />
-            <button className="settings-btn settings-btn-secondary mcp-knop" onClick={() => setTokenZichtbaar((v) => !v)}>
+            <button className="oa-button settings-btn settings-btn-secondary mcp-knop" onClick={() => setTokenZichtbaar((v) => !v)}>
               {tokenZichtbaar ? t("mcp.verbergen") : t("mcp.tonen")}
             </button>
             {kopieerKnop("token", s.token)}
@@ -166,7 +166,7 @@ export default function McpTab() {
         <div className="settings-row">
           <span className="settings-description">{t("mcp.nieuwTokenUitleg")}</span>
           <button
-            className="settings-btn settings-btn-secondary mcp-knop"
+            className="oa-button settings-btn settings-btn-secondary mcp-knop"
             disabled={!desktop || !s.geladen}
             onClick={() => {
               if (!bevestigToken) {

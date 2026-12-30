@@ -611,5 +611,11 @@
       }
     },
     "locatiewaarde": "Locatiewaarde (zie de norm)"
+  },
+  "belastingblad": {
+    "onbekendeCategorie": "Onbekende categorie: {naam}",
+    "geenDakhelling": "Geen dakhelling ingevuld: q_k is niet te bepalen.",
+    "geenQk": "Geen q_k: vul de waarde in.",
+    "toeslagScheidingswanden": "Toeslag voor lichte scheidingswanden"
   }
 }

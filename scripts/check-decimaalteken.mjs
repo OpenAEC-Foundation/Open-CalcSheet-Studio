@@ -44,6 +44,17 @@ console.log("\nEen ingevuld getal in een tekstregel");
   meld(tekst.includes('<b title=0.87>vet</b>') || tekst.includes("title=0.87"), "binnen een tag komt er geen span omheen", tekst.match(/<b[^>]*>/)?.[0]);
 }
 
+console.log("\nEen blad in de opmaak van het rapport");
+{
+  // Een tekstregel die een blok is, staat letterlijk in de uitwerking; het ingevulde getal is gemarkeerd.
+  const blok = render(evaluate(parse(["g = 1.35", "'<div class=\"rij\"><span>'g:F2'ψ</span><span>8.8</span><span>2.1</span></div>"].join("\n")), {}, {}, {}));
+  meld(blok.includes('<span><span class="calc-waarde">1.35</span>ψ</span>'), "in een blokregel staat het ingevulde getal in een calc-waarde", blok);
+  const alleen = metDecimaalKomma(blok, { alleenWaarden: true });
+  meld(alleen.includes('<span class="calc-waarde">1,35</span>ψ'), "alleenWaarden: het ingevulde getal krijgt een komma");
+  meld(alleen.includes("<span>8.8</span><span>2.1</span>"), "alleenWaarden: een boutkwaliteit en een paragraafnummer blijven", alleen);
+  meld(metDecimaalKomma(blok).includes("<span>8,8</span>"), "zonder alleenWaarden verandert een los getal wel");
+}
+
 console.log("\nLosse gevallen");
 meld(metDecimaalKomma('<p x="1.5">1.5</p><td class="getal">2 × 3.5 m</td><td>v1.2.3</td><td class="uc">0.94</td>') === '<p x="1.5">1,5</p><td class="getal">2 × 3,5 m</td><td>v1.2.3</td><td class="uc">0,94</td>', "een eigenschap blijft, een versienummer blijft, UC krijgt een komma");
 meld(metDecimaalKomma("<text>-12.50</text><text>−0.5</text><text> 3.0 </text>") === "<text>-12,50</text><text>−0,5</text><text> 3,0 </text>", "een maat in een tekening, ook negatief en met witruimte");

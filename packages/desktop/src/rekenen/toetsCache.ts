@@ -25,6 +25,7 @@ import {
   type ToetsVerzoek,
   type VastgelegdeToets,
 } from "@ifc-calc/core";
+import { abonneerOpModel, modelNu } from "./modelCache.ts";
 
 type Toetsingen = Record<string, VastgelegdeToets>;
 
@@ -39,15 +40,38 @@ let fem: EvalOpties["fem"];
 let versie = 0;
 const luisteraars = new Set<() => void>();
 
-function meld() {
+/** Per hash de versie waarin zijn antwoord veranderde, en de laatste van allemaal. */
+const versiePerHash = new Map<string, number>();
+let laatsteAntwoord = 0;
+/** De versie van de laatste wijziging die elk blad raakt: een ander model, project of FEM Studio. */
+let laatsteAlles = 0;
+
+/** `hashes`: alleen deze antwoorden veranderden; zonder raakt de wijziging elk blad. */
+function meld(hashes?: readonly string[]) {
   versie++;
+  if (hashes) {
+    laatsteAntwoord = versie;
+    for (const h of hashes) versiePerHash.set(h, versie);
+  } else laatsteAlles = versie;
   for (const l of luisteraars) l();
+}
+
+// Een ander model maakt elke doorrekening verouderd, net als een nieuw antwoord: de afdruk, het
+// rapport en de werkruimte rekenen dan opnieuw (ze volgen allemaal deze versie).
+abonneerOpModel(() => meld());
+
+/** Een vastgelegd antwoord houdt zo hetzelfde object: de variantworker krijgt het dan maar één keer. */
+const vastAlsAntwoord = new WeakMap<VastgelegdeToets, ToetsAntwoord>();
+function antwoordVan(v: VastgelegdeToets): ToetsAntwoord {
+  let a = vastAlsAntwoord.get(v);
+  if (!a) vastAlsAntwoord.set(v, (a = alsAntwoord(v)));
+  return a;
 }
 
 /** Alle antwoorden, voor `EvalOpties.toetsingen`. */
 export function toetsingenNu(): Record<string, ToetsAntwoord> {
   const uit: Record<string, ToetsAntwoord> = {};
-  for (const [hash, v] of vastgelegd) uit[hash] = alsAntwoord(v);
+  for (const [hash, v] of vastgelegd) uit[hash] = antwoordVan(v);
   for (const [hash, a] of sessie) {
     const vorig = uit[hash];
     uit[hash] = a.ok || !vorig?.ok ? a : { ...vorig, waarschuwing: a.melding };
@@ -61,6 +85,16 @@ export function toetsVersie(): number {
   return versie;
 }
 
+/**
+ * Veranderde er sinds versie `sinds` iets voor een blad met deze hashes? `null`: welke
+ * hashes het gebruikt is niet bekend, dan telt elk antwoord. Zo rekent na een antwoord van
+ * FEM Studio alleen opnieuw wat dat antwoord gebruikt (doorrekening.ts).
+ */
+export function veranderdSinds(sinds: number, hashes: readonly string[] | null): boolean {
+  if (laatsteAlles > sinds) return true;
+  return hashes ? hashes.some((h) => (versiePerHash.get(h) ?? 0) > sinds) : laatsteAntwoord > sinds;
+}
+
 /** Of deze sessie al een antwoord heeft; dan gaat het verzoek niet nog eens. */
 export function heeftToetsAntwoord(hash: string): boolean {
   return sessie.has(hash) && !opnieuw.has(hash);
@@ -71,13 +105,13 @@ export function zetToetsAntwoord(hash: string, antwoord: ToetsAntwoord, vast?: V
   sessie.set(hash, antwoord);
   if (vast) sessieVast.set(hash, vast);
   opnieuw.delete(hash);
-  meld();
+  meld([hash]);
 }
 
 /** "Opnieuw toetsen": het blok vergeet zijn antwoord en vraagt het opnieuw. */
 export function zetOpnieuw(hash: string): void {
   opnieuw.add(hash);
-  meld();
+  meld([hash]);
 }
 
 /**
@@ -100,9 +134,18 @@ export function zetVastgelegd(lijsten: readonly (Toetsingen | undefined)[]): voi
   // Telt het verschil? Niet voor een blok waarvoor de sessie een geldig antwoord heeft:
   // dat antwoord gaat voor (toetsingenNu).
   const telt = (hash: string) => kaart.get(hash) !== vastgelegd.get(hash) && !sessie.get(hash)?.ok;
-  const veranderd = [...kaart.keys(), ...vastgelegd.keys()].some(telt);
+  const veranderd = [...kaart.keys(), ...vastgelegd.keys()].filter(telt);
   vastgelegd = kaart;
-  if (veranderd) meld();
+  if (veranderd.length) meld(veranderd);
+}
+
+/**
+ * Het bewaarde verzoek bij een antwoord (bij een `@fem`-blok het rekenmodel van een geval),
+ * uit deze sessie of vastgelegd: daaruit maakt een `@fembeeld`-blok het model voor de
+ * beelden (rekenen/femBeelden.ts).
+ */
+export function vastgelegdVerzoek(hash: string): Record<string, unknown> | undefined {
+  return (sessieVast.get(hash) ?? vastgelegd.get(hash))?.verzoek;
 }
 
 /** Een ander project: de antwoorden van deze sessie gelden daar niet vanzelf. */
@@ -155,6 +198,8 @@ export function metToetsingen(opties: EvalOpties, modus: "vragen" | "lezen", taa
     toetsModus: modus,
     ...(modus === "vragen" && fem ? { fem } : {}),
     ...(taal ? { taal } : {}),
+    // Het 3D-model van het project, voor `@tabel` (modelCache.ts); niets zolang er geen gelezen is.
+    ...(modelNu() ? { model: modelNu() } : {}),
   };
 }
 

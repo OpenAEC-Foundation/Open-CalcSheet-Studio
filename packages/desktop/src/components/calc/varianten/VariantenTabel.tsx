@@ -18,6 +18,8 @@ interface Props {
   vs: Varianten;
   velden: VariantVeld[];
   uitkomsten: VariantenUitkomst;
+  /** De naam van een uitkomst in de taal van de app. */
+  toon: (naam: string) => string;
   /** De gekozen cel: rij (index in velden) en kolom (index in de lijst varianten). */
   gekozen: { rij: number; kolom: number } | null;
   kies: (rij: number, kolom: number) => void;
@@ -34,7 +36,7 @@ export function bladTekst(veld: VariantVeld, waarden: Record<string, string>): s
 }
 
 /** De tabel: invoer bovenaan, uitkomst onderaan, het blad en de varianten naast elkaar. */
-export default function VariantenTabel({ ex, vs, velden, uitkomsten, gekozen, kies, zet, lees, actie }: Props) {
+export default function VariantenTabel({ ex, vs, velden, uitkomsten, toon, gekozen, kies, zet, lees, actie }: Props) {
   const { t, i18n } = useTranslation("werkruimte");
   const [concept, setConcept] = useState<{ cel: string; tekst: string; fout?: string } | null>(null);
   // Het menu van een variant staat vast op het scherm: de tabel schuift opzij en zou het afsnijden.
@@ -78,7 +80,14 @@ export default function VariantenTabel({ ex, vs, velden, uitkomsten, gekozen, ki
       return;
     }
     setConcept({ cel, tekst });
-    zet(zetCel(vs, v.id, veld.naam, r.waarde), cel);
+    let nieuw = zetCel(vs, v.id, veld.naam, r.waarde);
+    // Een veld dat alleen onder een keuze meedoet: die keuze erbij, als de variant er nog geen heeft.
+    const vw = veld.voorwaarde;
+    if (r.waarde && vw && !v.waarden[vw.veld] && ex.waarden[vw.veld] !== vw.waarde) {
+      if (!nieuw.velden.includes(vw.veld)) nieuw = zetVelden(nieuw, [...nieuw.velden, vw.veld]);
+      nieuw = zetCel(nieuw, v.id, vw.veld, vw.waarde);
+    }
+    zet(nieuw, cel);
   };
   const plak = (tekst: string, rij: number, kolom: number) =>
     zet(plakBlok(vs, tekst, rij, kolom, (naam, w) => {
@@ -89,7 +98,7 @@ export default function VariantenTabel({ ex, vs, velden, uitkomsten, gekozen, ki
     }, velden.map((v) => v.naam)));
 
   const ucCel = (k: Kolom) => {
-    if (k.uitkomst === undefined) return <td className="var-uit bezig">…</td>;
+    if (k.uitkomst === undefined || k.wacht) return <td className="var-uit bezig">…</td>;
     if (k.uitkomst === null) return <td className="var-uit fout" title={k.fout}>{t("varianten.fout")}</td>;
     const { uc, voldoet } = k.uitkomst.resultaat;
     const tekst = uc === null ? "—" : ucTekst(uc, i18n.language);
@@ -102,7 +111,7 @@ export default function VariantenTabel({ ex, vs, velden, uitkomsten, gekozen, ki
     );
   };
   const oordeelCel = (k: Kolom) => {
-    if (!k.uitkomst) return <td className="var-uit">{k.uitkomst === undefined ? "…" : "—"}</td>;
+    if (!k.uitkomst || k.wacht) return <td className="var-uit">{k.uitkomst === null ? "—" : "…"}</td>;
     // Een regel met een fout is nooit "voldoet" (oordeelVan): dan niet getoetst, met de fout erbij.
     const oordeel = oordeelVan(k.uitkomst);
     const klasse = oordeel === "voldoet" ? "groen" : oordeel === "voldoetNiet" ? "rood" : "";
@@ -185,7 +194,7 @@ export default function VariantenTabel({ ex, vs, velden, uitkomsten, gekozen, ki
           {velden.map((veld, rij) => (
             <tr key={veld.naam}>
               <th className="var-rij-kop">
-                <span className="var-naam">{veld.naam}</span>
+                <span className="var-naam">{veld.toonNaam}</span>
                 {veld.label && <span className="var-label"> — {veld.label}</span>}
                 {veld.eenheid && <span className="var-eenheid"> [{veld.eenheid}]</span>}
                 <button className="var-weg" title={t("varianten.veldWeg")} onClick={() => zet(zetVelden(vs, vs.velden.filter((n) => n !== veld.naam)))}>×</button>
@@ -206,7 +215,9 @@ export default function VariantenTabel({ ex, vs, velden, uitkomsten, gekozen, ki
                 ].filter(Boolean).join(" ");
                 const plaats = doetMee ? bladTekst(veld, ex.waarden) : "—";
                 return (
-                  <td key={v.id} className={klassen} title={concept?.cel === cel ? concept.fout : undefined}>
+                  <td key={v.id} className={klassen}
+                    title={concept?.cel === cel ? concept.fout : doetMee ? undefined
+                      : veld.voorwaarde ? t("varianten.nvtVoorwaarde", { veld: veld.voorwaarde.veld, waarde: veld.voorwaarde.waarde }) : t("varianten.nvt")}>
                     {veld.soort === "keuze" ? (
                       <select
                         data-rij={rij}
@@ -256,14 +267,14 @@ export default function VariantenTabel({ ex, vs, velden, uitkomsten, gekozen, ki
           </tr>
           {ucNamen.map((naam) => (
             <tr key={naam}>
-              <th className="var-rij-kop"><span className="var-naam">{naam}</span></th>
+              <th className="var-rij-kop"><span className="var-naam">{toon(naam)}</span></th>
               {kolommen.map(({ v, k }) => <Fragment key={v?.id ?? "blad"}>{getalCel(k, naam, true)}</Fragment>)}
             </tr>
           ))}
           {vs.uitkomsten.map((naam) => (
             <tr key={`u-${naam}`}>
               <th className="var-rij-kop">
-                <span className="var-naam">{naam}</span>
+                <span className="var-naam">{toon(naam)}</span>
                 <button className="var-weg" title={t("varianten.uitkomstWeg")} onClick={() => zet({ ...vs, uitkomsten: vs.uitkomsten.filter((n) => n !== naam) })}>×</button>
               </th>
               {kolommen.map(({ v, k }) => <Fragment key={v?.id ?? "blad"}>{getalCel(k, naam, false)}</Fragment>)}

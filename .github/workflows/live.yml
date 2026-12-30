@@ -32,6 +32,7 @@ jobs:
       # De vrijwillige bezoekersstatistieken horen alleen bij de website, niet bij de desktop-app.
       build_command: >-
         npm run build --workspace=@ifc-calc/core &&
+        npm run build --workspace=@openaec/energie &&
         npm run build --workspace=@openaec/calcsheet-studio &&
         sed -i 's#</head>#<script id="openaec-analytics-loader" src="https://open-aec.com/shared/analytics.js?v=20261026" defer></script></head>#' packages/desktop/dist/index.html
     secrets:

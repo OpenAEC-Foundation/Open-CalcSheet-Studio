@@ -1,6 +1,7 @@
 {
   "kit": {
     "klikWijzig": "{{naam}} — spustelėkite, kad pakeistumėte",
+    "sleepWijzig": "{{naam}} — vilkite, kad pakeistumėte",
     "voldoet": "✓ tenkina",
     "voldoetNiet": "✗ netenkina",
     "nietGetoetst": "nepatikrinta",
@@ -79,6 +80,7 @@
     "koppen": {
       "geometrie": "Poliai ir kolona",
       "overig": "Šoniniai strypai ir kilpos",
+      "prijzen": "Sąmatos kainos",
       "dwars": "Skersinis pastovumas"
     },
     "velden": {
@@ -99,6 +101,10 @@
       "haarspeldDiameter": "Kilpos skersmuo",
       "dwarsstaven": "Skersiniai strypai pusei spyrio",
       "dwarsstaafDiameter": "Skersinio strypo skersmuo",
+      "prijsBeton": "Betonas (€/m³)",
+      "prijsWapening": "Armatūra (€/kg)",
+      "prijsBekisting": "Klojiniai (€/m²)",
+      "toeslagWapening": "Armatūros priedas (%)",
       "dwars": "Skersinis pastovumas, H ir M"
     },
     "keuzes": {
@@ -430,7 +436,7 @@
     "verbergBeeld": "Slėpti brėžinį",
     "toonBeeld": "Rodyti brėžinį",
     "koppeling": {
-      "knop": "Susieti su skaičiuoklės langeliu",
+      "knop": "Susieti su kitu lapu",
       "titel": "Reikšmė iš skaičiuoklės langelio",
       "spreadsheet": "Skaičiuoklės lapas",
       "werkblad": "Darbalapis",
@@ -456,7 +462,64 @@
         "tekst": "Langelyje nėra skaičiaus: {{detail}}",
         "formulefout": "Formulės rezultatas: {{detail}}.",
         "geen-waarde": "Formulė dar neturi rezultato; atidarykite skaičiuoklės lapą."
-      }
+      },
+      "titelBlad": "Reikšmė iš kito skaičiavimo lapo",
+      "blad": "Skaičiavimo lapas",
+      "uitkomst": "Rezultatas",
+      "invoerVeld": "įvestis",
+      "geenUitkomst": "Šiame lape nėra rezultato, kurio vienetas tiktų šiam laukui ({{eenheid}}).",
+      "geenUitkomstZonder": "Šiame lape nėra rezultato be vieneto.",
+      "rekentMet": "Laukas skaičiuoja su {{waarde}}.",
+      "bladUitleg": "Pasikeitus tam lapui, šis lapas persiskaičiuoja savaime. Lauke yra nuoroda, pavyzdžiui, #2.L.",
+      "bronBlad": "Iš {{blad}}: {{naam}}",
+      "nietGevonden": "Nerasta; laukas skaičiuoja su numatytąja reikšme {{standaard}}.",
+      "verwijderUitlegBlad": "Laukas išlaiko paskutinę reikšmę iš kito lapo.",
+      "soortBlad": "Skaičiavimo lapo rezultatas",
+      "soortCel": "Skaičiuoklės langelis",
+      "geenBron": "Šiame projekte dar nėra kito skaičiavimo lapo ir skaičiuoklės lapo."
+    },
+    "sub": {
+      "kosten": "Sąnaudų receptas",
+      "kostenNog": "dar neapskaičiuota",
+      "prijzen": "Kainos ir prielaidos",
+      "geoRcd": "Laikomoji galia R_c;d",
+      "geoPunt": "Polio galo lygis",
+      "geoVeer": "Spyruoklės standumas",
+      "geoNiet": "Dar nepaimta. Atidarykite polio skaičiavimą Open Geotechniek Studio ir paimkite iš naujo.",
+      "klaar": "Uždaryti",
+      "kostenUitleg": "Betonas, armatūra ir poliai",
+      "geoInBlad": "Laikomąją galią tikrina žemiau esantis pamatų polio lapas su šios plokštės polio reakcija.",
+      "optimaliseren": "Optimizuoti",
+      "optimaliserenUitleg": "Rasti pigiausią tinkamą derinį",
+      "geoOpnieuw": "Paimti iš naujo",
+      "geoBezig": "Skaičiuojama…",
+      "voldoet": "Tenkina.",
+      "voldoetNiet": "Netenkina.",
+      "geoOordeel": "Polio reakcija {{reactie}}, UC {{uc}}.",
+      "geoMaat": "Polio matmuo",
+      "geoKernNiet": "Polių branduolys neranda polio arba plokštė dar neapskaičiuota."
+    },
+    "tab": {
+      "titel": "Grindų įvestis",
+      "vloer": "Grindys",
+      "belasting": "Apkrovos",
+      "fundering": "Pamatų ataskaita",
+      "overig": "Kita",
+      "maten": "Visi matmenys skaičiais"
+    },
+    "advies": {
+      "los": "Pamatų ataskaita dar nesusieta",
+      "losKernUitleg": "Grindys kol kas skaičiuojamos su pavyzdiniais grunto sluoksniais.",
+      "losZelfUitleg": "Grindys skaičiuojamos su jūsų įvesta laikomąja galia.",
+      "losBladUitleg": "Laikomąją galią tikrina poliaus lapas po grindimis.",
+      "gekoppeld": "Pamatų ataskaita susieta",
+      "gekoppeldUitleg": "Polis ir jo laikomoji galia gaunami iš Open Geotechniek Studio.",
+      "nietGevonden": "Pamatų ataskaita nerasta",
+      "nietGevondenUitleg": "Atidarykite projektą su pamatų ataskaita programoje Open Geotechniek Studio ir gaukite iš naujo.",
+      "koppel": "Susieti pamatų ataskaitą",
+      "ontkoppel": "Atsieti",
+      "zonder": "Skaičiuoti be ataskaitos",
+      "keuzePaal": "Pačiam pasirinkti polį iš ataskaitos"
     }
   },
   "profielKiezer": {
@@ -471,15 +534,29 @@
     "profiel": "Profilis",
     "klik": "Spustelėkite eilutę, kad tas profilis būtų įrašytas į lapą."
   },
+  "bladBeeld": {
+    "klik": "Spustelėkite mėlyną reikšmę, kad ją pakeistumėte.",
+    "ookIn": "Keičia matmenį lape „{{blad}}“; kitos dalys prisitaiko",
+    "drieD": "3D",
+    "tekening": "Brėžinys"
+  },
   "vloerOpPalen": {
     "plattegrond": "Planas",
     "doorsnede": "Pjūvis ties poliu",
     "strook": "juosta",
     "kop": "kapitelis",
     "paal": "polis",
-    "klik": "Spustelėkite mėlyną matmenį, kad jį pakeistumėte.",
+    "klik": "Spustelėkite matmenį arba armatūrą, kad pakeistumėte.",
     "oudeMaten": "Brėžinyje rodomi paskutiniai tinkami matmenys: polių žingsnis ir plokštės storis turi būti didesni už nulį.",
-    "geenModel": "Įveskite didesnius už nulį polių žingsnį ir plokštės storį, kad pamatytumėte brėžinį."
+    "geenModel": "Įveskite didesnius už nulį polių žingsnį ir plokštės storį, kad pamatytumėte brėžinį.",
+    "laag": {
+      "boven": "Viršutinis tinklas",
+      "bijleg": "Papildomi strypai",
+      "onder": "Apatinis tinklas",
+      "strook": "Juostos strypai"
+    },
+    "diameter": "Skersmuo, mm",
+    "afstand": "Žingsnis, mm"
   },
   "afdruk": {
     "titel": "Spaudinio peržiūra",
@@ -497,6 +574,8 @@
     "alleen": "Tik: {{naam}}",
     "zoom": "Mastelis",
     "afdrukken": "PDF / spausdinti…",
+    "femBeeldenOphalen": "Vaizdus gauti iš naujo",
+    "femBeeldenOphalenUitleg": "Iš naujo gauna šio lapo vaizdus iš Open FEM Studio",
     "sluiten": "Uždaryti",
     "paginaVan": "Puslapis {{nummer}} iš {{totaal}}",
     "voldoet": "tenkina",
@@ -538,7 +617,29 @@
       "uitleg": "{{naam}} su kitais įvesties duomenimis; nenurodyti įvesties duomenys tokie patys kaip aukščiau esančiame lape.",
       "blad": "Lapas",
       "uc": "Lemiamas UC",
-      "oordeel": "Išvada"
+      "oordeel": "Išvada",
+      "samenvatting": "Santrauka",
+      "grafiekTitel": "{{doel}} pagal lemiamą UC",
+      "legendaVoldoet": "tenkina",
+      "legendaVoldoetNiet": "netenkina",
+      "legendaVariant": "lapas arba variantas",
+      "optimum": "optimumas",
+      "grens": "UC = {{grens}}",
+      "genetisch_one": "{{variant}}: genetinis algoritmas, {{count}} skaičiavimas, kartų po pradinės populiacijos: {{generaties}}, pradinė reikšmė {{zaad}}.",
+      "genetisch_few": "{{variant}}: genetinis algoritmas, {{count}} skaičiavimai, kartų po pradinės populiacijos: {{generaties}}, pradinė reikšmė {{zaad}}.",
+      "genetisch_many": "{{variant}}: genetinis algoritmas, {{count}} skaičiavimo, kartų po pradinės populiacijos: {{generaties}}, pradinė reikšmė {{zaad}}.",
+      "genetisch_other": "{{variant}}: genetinis algoritmas, {{count}} skaičiavimų, kartų po pradinės populiacijos: {{generaties}}, pradinė reikšmė {{zaad}}.",
+      "rooster_one": "{{variant}}: apskaičiuotas kiekvienas derinys, {{count}} skaičiavimas.",
+      "rooster_few": "{{variant}}: apskaičiuotas kiekvienas derinys, {{count}} skaičiavimai.",
+      "rooster_many": "{{variant}}: apskaičiuotas kiekvienas derinys, {{count}} skaičiavimo.",
+      "rooster_other": "{{variant}}: apskaičiuotas kiekvienas derinys, {{count}} skaičiavimų.",
+      "gevonden": "Rasta: {{waarden}}; {{doel}} = {{waarde}}, kai UC {{uc}}.",
+      "geenOptimum": "Nė vienas derinys netenkino.",
+      "afgebroken": "Paieška sustabdyta; tai geriausias iki tol rastas derinys.",
+      "grafiekUitleg": "Kiekvienas apskritimas yra apskaičiuotas derinys, kiekvienas kvadratas – lapas arba variantas; užpildytas tenkina, tuščias netenkina. Į kairę nuo punktyrinės linijos lemiamas UC neviršija ribos. Žiedas žymi optimumą: mažiausią tenkinantį {{doel}}.",
+      "verloopTitel": "Geriausias {{doel}} kiekvienoje kartoje ({{variant}})",
+      "generatie": "Karta",
+      "besteDoel": "Geriausias {{doel}}"
     },
     "normenKop": "Standartai ir nacionaliniai priedai",
     "normenNiet": "Standartų leidimai ir nacionaliniai priedai projekto duomenyse neužfiksuoti.",
@@ -569,11 +670,81 @@
     "inRapport": "Ataskaitoje",
     "plekVanBlad": "šis lapas: {{nummers}}",
     "huisstijl": "Firminis stilius",
+    "huisstijlToevoegen": "Pridėti įmonės stilių…",
     "huisstijlUitleg": "Kuris firminis stilius formuoja antraštę, poraštę ir titulinį lapą: biuro profilis iš nustatymų arba programoje įdiegtas OpenAEC standartas. Pasirinkimas išsaugomas projekto faile (IFCX).",
     "huisstijlBron": {
       "bureau": "Biuras",
       "openaec": "OpenAEC"
-    }
+    },
+    "plek": "Vieta modelyje",
+    "plekAlt": "Modelis, šio lapo elementai nuspalvinti",
+    "aanzichtAlt": "Modelio vaizdas {{naam}}",
+    "aanzichtSoort": {
+      "3d": "3D",
+      "plattegrond": "Planas",
+      "voor": "Vaizdas iš priekio",
+      "achter": "Vaizdas iš galo",
+      "links": "Vaizdas iš kairės",
+      "rechts": "Vaizdas iš dešinės"
+    },
+    "plekMeer": "ir dar {{aantal}}",
+    "aanzichtUitBlad": "šio lapo vaizdas",
+    "aanzichtSnede": {
+      "boven": "pjūvis {{hoogte}} m virš {{laag}}",
+      "op": "pjūvis ties {{as}} = {{maat}} m",
+      "as": "pjūvis per ašį {{as}}"
+    },
+    "aanzichtWeergave": {
+      "draad": "vielinis modelis",
+      "verborgen": "paslėptos linijos",
+      "geschaduwd": "šešėliuotas",
+      "kleuren": "spalvos"
+    },
+    "aanzichtSchaal": "mastelis 1:{{schaal}}",
+    "modelTabel": {
+      "veld": {
+        "naam": "Pavadinimas",
+        "bouwlaag": "Aukštas",
+        "klasse": "Klasė",
+        "oppervlakte": "Plotas",
+        "hoogte": "Aukštis",
+        "breedte": "Plotis",
+        "lengte": "Ilgis",
+        "onderkant": "Apačia",
+        "bovenkant": "Viršus",
+        "peil": "Altitudė"
+      },
+      "eis": "Reikalavimas",
+      "oordeel": "Išvada",
+      "voldoet": "atitinka",
+      "voldoetNiet": "neatitinka",
+      "nietGetoetst": "netikrinta",
+      "totaal": "Iš viso",
+      "geenModel": "@tabel: prie projekto nepridėtas modelis.",
+      "laadt": "Lentelė skaitoma iš modelio…",
+      "geenBron": "@tabel: nurodykite, kas pateikiama lentelėje, pvz., patalpos, sienos ar aukštai.",
+      "leeg": "Modelyje tam eilučių nėra."
+    },
+    "aanzichtNoot": {
+      "geenRuimten": "Modelyje šiame vaizde nėra patalpų (IfcSpace), kurias būtų galima išmatuoti.",
+      "element": "Šiame vaizde nėra elemento pavadinimu {{naam}}.",
+      "pastNiet": "Brėžinys su matmenų linijomis netelpa į paveikslą. Pasirinkite mažesnį mastelį arba didesnį plotį.",
+      "maat3d": "Matmenys ir mastelis galimi tik plane, fasade arba pjūvyje.",
+      "assenKruisen": "Tarp ašių {{van}} ir {{naar}} matmens padėti negalima: jos nelygiagrečios arba šiame vaizde nėra tiesios.",
+      "geenStramien": "Modelyje šiame vaizde nėra dviejų ašių, kurias būtų galima išmatuoti.",
+      "peilenInPlattegrond": "Altitudės rodomos fasade arba pjūvyje, ne plane.",
+      "geenPeilen": "Modelyje nėra aukštų su altitude.",
+      "punt": "Matmuo tarp dviejų taškų: taškai sutampa arba jų nepavyko perskaityti.",
+      "bouwlaag": "Aukšto {{naam}} modelyje nėra.",
+      "as": "Ašies {{naam}} modelyje nėra.",
+      "schuineAs": "Ašis {{naam}} yra įstriža; pjūvis galimas tik išilgai x arba y.",
+      "kant": "{{kant}} netinka šiam pjūviui; panaudota numatytoji pusė.",
+      "onbekend": "Nesuprasta: {{tekst}}"
+    },
+    "aanzichtZonderNaam": "@aanzicht: nurodykite vaizdo iš ekrano „Modelis“ pavadinimą.",
+    "aanzichtGeenModel": "Vaizdas {{naam}}: prie projekto nėra prijungto modelio.",
+    "aanzichtOnbekend": "Vaizdo {{naam}} nėra. Išsaugokite jį ekrane „Modelis“ arba pakeiskite pavadinimą.",
+    "aanzichtMislukt": "Vaizdo {{naam}} nepavyko nubraižyti."
   },
   "poerDetail": {
     "titel": "Strypų žiniaraštis ir armavimo detalė",
@@ -691,5 +862,11 @@
       "ongelijkePalen": "Poliai nevienodo dydžio; lapas skaičiuoja su didžiausiu.",
       "kolomMidden": "Kolona nėra polių centre; lapas ją ten pastato."
     }
+  },
+  "groep": {
+    "vervalt": "netaikoma",
+    "onderdelen": "Dalys",
+    "pad": "Vieta projekte",
+    "rekent": "skaičiuojama…"
   }
 }

@@ -305,8 +305,15 @@ try {
     ["tweepaalspoer", laadTemplate("tweepaalspoer.ts")],
     ["meerpaalspoer", laadTemplate("meerpaalspoer.ts")],
     ["doorsnede-spanningen", laadTemplate("doorsnede-spanningen.ts")],
+    ["ligger-dwarskracht", laadTemplate("ligger-dwarskracht.ts")],
+    ["kolomvoetplaat", laadTemplate("kolomvoetplaat.ts")],
+    ["kopplaat-moment", laadTemplate("kopplaat-moment.ts")],
+    ["trekstaaf-bouten", laadTemplate("trekstaaf-bouten.ts")],
+    ["hoeklassen", laadTemplate("hoeklassen.ts")],
     ["rekentaal-demo", laadTemplate("rekentaal-demo.ts")],
     ["voorgespannen-heipaal", readFileSync(join(WORTEL, "packages/desktop/src/templates/voorgespannen-heipaal.cpd"), "utf8")],
+    ["pons", readFileSync(join(WORTEL, "packages/desktop/src/templates/pons.cpd"), "utf8")],
+    ["staal-doorsnede", readFileSync(join(WORTEL, "packages/desktop/src/templates/staal-doorsnede.cpd"), "utf8")],
   ];
   for (const [naam, bron] of modules) {
     const zelf = rekenDoor(bron, {}, projectScope(legeGegevens()), "");

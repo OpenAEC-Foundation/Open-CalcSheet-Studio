@@ -29,6 +29,11 @@ export interface Resultaat {
    * dat te onderscheiden van een blad dat gewoon geen oordeel kent.
    */
   nietGetoetst?: boolean;
+  /**
+   * Het onderdeel is bij deze keuzes niet nodig ("Eindoordeel: vervalt"): een gording in een
+   * sporenkap. Het telt dan niet mee in het oordeel van de groep.
+   */
+  vervalt?: boolean;
   /** De gemerkte keuzes uit de nationale bijlage (`//@nb`, nbKeuzes.ts); ontbreekt zonder merkteken. */
   nb?: NbKeuze[];
 }
@@ -46,7 +51,7 @@ function getal(tekst: string): number {
 }
 
 /** Loopt de uitgerekende knopen door, ook die binnen een voorwaardelijk blok. */
-function* knopen(lijst: EvaluatedNode[]): Generator<EvaluatedNode> {
+export function* knopen(lijst: EvaluatedNode[]): Generator<EvaluatedNode> {
   for (const n of lijst) {
     yield n;
     if (n.type === "conditional-branch") yield* knopen(n.children);
@@ -66,10 +71,14 @@ export function leesResultaat(nodes: EvaluatedNode[], naam: string): Resultaat {
   let titel = naam;
   let norm = "";
   let uc: number | null = null;
+  // De laatste UC_max gaf geen getal (0/0, een onbekende naam): dan geldt een eerdere ook niet.
+  let ucMislukt = false;
   const tekstdelen: string[] = [];
   // Een invoerveld dat aan een spreadsheetcel hangt en niet rekende (rekenkern,
   // EvaluatedInputPrompt.koppeling): dan geen UC en geen oordeel, ook niet een oud.
   let koppelingFout = false;
+  // De tabellen uit het model die iets toetsen of een naam zetten (`@tabel`, core: modelTabelBlok.ts).
+  const tabellen: { status: "klaar" | "geenModel"; uc: number | null; voldoet: boolean | null; def: { toetsen: unknown[] } }[] = [];
   for (const n of knopen(nodes)) {
     if (n.type === "input-prompt" && n.koppeling?.fout !== undefined) koppelingFout = true;
     if (n.type === "text" && /^#[A-Za-z0-9_]+\..*?!\S+: (?:koppeling niet gerekend|link not calculated):/.test(n.text)) koppelingFout = true;
@@ -78,11 +87,13 @@ export function leesResultaat(nodes: EvaluatedNode[], naam: string): Resultaat {
       titel = voor || naam;
       norm = na ?? "";
     }
-    if ((n.type === "assignment" || n.type === "var-display") && n.name === "UC_max") {
+    if ((n.type === "assignment" || n.type === "var-display") && n.name === "UC_max" && String(n.result).trim()) {
       const w = getal(String(n.result));
-      if (!Number.isNaN(w)) uc = w;
+      ucMislukt = Number.isNaN(w);
+      uc = ucMislukt ? null : w;
     }
     if (n.type === "text") tekstdelen.push(n.text);
+    if (n.type === "modeltabel" && n.rekent && !n.scherm) tabellen.push(n);
   }
   const tekst = tekstdelen.join(" ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   const slot = Math.max(tekst.lastIndexOf("Maatgevende UC"), tekst.lastIndexOf("Governing UC"));
@@ -91,7 +102,7 @@ export function leesResultaat(nodes: EvaluatedNode[], naam: string): Resultaat {
     const zin = tekst.slice(slot, slot + 240);
     voldoet = !/voldoe[nt] niet|\bnot OK\b/.test(zin) && /voldoe[nt]|\bOK\b/.test(zin);
     // Staat UC_max niet zichtbaar in het blad, dan het getal uit de slotzin.
-    if (uc === null) {
+    if (uc === null && !ucMislukt) {
       const m = zin.match(/(?:Maatgevende|Governing) UC\s*=\s*([\d.,]+|∞)/);
       const w = m ? getal(m[1]) : NaN;
       if (!Number.isNaN(w)) uc = w;
@@ -100,11 +111,26 @@ export function leesResultaat(nodes: EvaluatedNode[], naam: string): Resultaat {
     voldoet = uc <= 1;
   }
   if (koppelingFout) return { titel, norm, uc: null, voldoet: null, nietGetoetst: true };
+  // Een tabel zonder model rekende niet: dan is het blad niet getoetst, ook niet met een oude UC.
+  if (tabellen.some((t) => t.status === "geenModel")) return { titel, norm, uc: null, voldoet: null, nietGetoetst: true };
+  // Zonder geldige UC_max keurt niets het blad goed, ook de slotzin niet; afkeuren mag nog wel.
+  if (ucMislukt) return voldoet === false ? { titel, norm, uc: null, voldoet } : { titel, norm, uc: null, voldoet: null, nietGetoetst: true };
+  // De toetsen van de tabellen tellen mee: de hoogste UC geldt, en één rij die niet voldoet
+  // keurt het blad af. Een grens die niet rekende, laat het blad zonder oordeel.
+  const toetsend = tabellen.filter((t) => t.def.toetsen.length > 0);
+  if (toetsend.length > 0) {
+    for (const t of toetsend) if (t.uc !== null) uc = Math.max(uc ?? 0, t.uc);
+    if (toetsend.some((t) => t.voldoet === false)) voldoet = false;
+    else if (toetsend.some((t) => t.voldoet === null)) {
+      if (voldoet !== false) return { titel, norm, uc, voldoet: null, nietGetoetst: true };
+    } else if (voldoet === null) voldoet = true;
+  }
   const r: Resultaat = { titel, norm, uc, voldoet };
   // Alleen zonder slotzin: "Maatgevende UC … voldoet niet" gaat altijd voor.
   if (slot < 0 && /Eindoordeel: (?:ongeldige invoer, )?niet getoetst|Overall result: (?:invalid input, )?not verified/.test(tekst)) {
     r.nietGetoetst = true;
   }
+  if (slot < 0 && /Eindoordeel: vervalt|Overall result: not applicable/.test(tekst)) r.vervalt = true;
   return r;
 }
 
@@ -113,7 +139,8 @@ export function leesResultaat(nodes: EvaluatedNode[], naam: string): Resultaat {
  * De eenheid is die van het blad (`to mm`, `to kN`). Staat een naam er twee
  * keer, dan telt de laatste — net als in de uitwerking zelf. Het getal is
  * onafgerond (`waarde`): een beeld dat ermee verder rekent, komt dan op
- * dezelfde uitkomst als het blad en niet op een cijfer ernaast.
+ * dezelfde uitkomst als het blad en niet op een cijfer ernaast. Ook het totaal
+ * en de bedragen van een `@kosten`-blok staan erbij.
  */
 export function leesGetallen(nodes: EvaluatedNode[]): Record<string, number> {
   const uit: Record<string, number> = {};
@@ -121,6 +148,13 @@ export function leesGetallen(nodes: EvaluatedNode[]): Record<string, number> {
     if (n.type === "assignment" || n.type === "var-display") {
       const w = typeof n.waarde === "number" && Number.isFinite(n.waarde) ? n.waarde : getal(String(n.result));
       if (!Number.isNaN(w)) uit[n.name] = w;
+      // Een mislukte laatste berekening: de eerdere uitkomst van die naam geldt niet meer.
+      else if (String(n.result).trim()) delete uit[n.name];
+    }
+    // Een kostenblok: het totaal en het bedrag per post, in euro, onder hun naam in de rekenkern.
+    if (n.type === "kosten" && n.status === "klaar" && n.totaal) {
+      uit[n.totaal.scope] = n.totaal.waarde;
+      for (const rij of n.rijen) uit[rij.scope] = rij.bedrag;
     }
   }
   return uit;
@@ -158,4 +192,6 @@ export function metRefNamen(getallen: Record<string, number>, bron: string): Rec
 export interface BladUitkomst {
   resultaat: Resultaat;
   getallen: Record<string, number>;
+  /** De velden die aan een ander blad of een cel gekoppeld zijn: het getal waarmee het blad rekende. */
+  gekoppeld?: Record<string, number>;
 }

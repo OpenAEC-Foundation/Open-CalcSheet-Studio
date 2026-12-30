@@ -285,6 +285,6 @@ export function renderJsBlok(node: EvaluatedJsBlok): string {
     + `${node.netwerk.length ? attr('data-js-netwerk', node.netwerk.join(',')) : ''}`
     + `${titel ? ` data-js-titel="${titel}"` : ''}>${meldingen}`
     + `<div class="calc-iframe-vak" style="height:${node.hoogteMm}mm"><div class="calc-iframe-kader">`
-    + `<span class="calc-iframe-kop">${titel || 'JavaScript'}</span><span class="calc-iframe-url">JavaScript-blok, niet uitgevoerd</span>`
+    + `<span class="calc-iframe-kop">${titel || 'JavaScript'}</span><span class="calc-iframe-url">${node.taal === 'en' ? 'JavaScript block, not run' : 'JavaScript-blok, niet uitgevoerd'}</span>`
     + `</div></div>${titel ? `<p class="calc-iframe-bron">${titel}</p>` : ''}</div>`;
 }

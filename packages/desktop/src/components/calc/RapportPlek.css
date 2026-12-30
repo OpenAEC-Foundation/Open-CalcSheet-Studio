@@ -13,7 +13,7 @@
 
 .rapport-plek-pijl,
 .rapport-plek-scheiding {
-  color: var(--theme-text-muted, var(--theme-text-secondary));
+  color: var(--theme-text-muted);
 }
 
 .rapport-plek-scheiding {
@@ -23,7 +23,7 @@
 .rapport-plek button {
   padding: 1px 4px;
   border: 0;
-  border-radius: 3px;
+  border-radius: var(--oa-radius-medium);
   background: none;
   color: var(--theme-text);
   font: inherit;
@@ -32,7 +32,7 @@
 
 .rapport-plek button:hover,
 .rapport-plek button:focus-visible {
-  background: var(--theme-accent-soft, var(--theme-hover));
+  background: var(--theme-accent-soft);
   color: var(--theme-accent-tint);
   outline: none;
 }
@@ -57,7 +57,7 @@
   margin-right: 4px;
   padding: 0 2px;
   border: 1px solid var(--theme-border);
-  border-radius: 3px;
+  border-radius: var(--oa-radius-small);
   background: var(--oa-field, transparent);
   color: var(--theme-text);
   font: inherit;

@@ -290,7 +290,9 @@ async function startBrowser(pad, profiel) {
     stderr = (stderr + d).slice(-4000);
   });
   const bestand = join(profiel, "DevToolsActivePort");
-  for (let i = 0; i < 150; i++) {
+  // Een drukke bouwmachine start de browser soms pas na meer dan 15 s. Stopt hij echt, dan is dat meteen een fout.
+  const tot = Date.now() + 60_000;
+  while (Date.now() < tot) {
     if (proc.exitCode !== null) throw new Error(`de browser stopte meteen.\n${stderr}`);
     if (existsSync(bestand)) {
       const poort = Number(readFileSync(bestand, "utf8").split(/\r?\n/)[0]);
@@ -299,7 +301,7 @@ async function startBrowser(pad, profiel) {
     await wacht(100);
   }
   proc.kill();
-  throw new Error(`de browser gaf binnen 15 s geen debugpoort.\n${stderr}`);
+  throw new Error(`de browser gaf binnen 60 s geen debugpoort.\n${stderr}`);
 }
 
 /**
@@ -493,7 +495,12 @@ export async function draaiProef({ browser, bundel, startbestand, meld, log = co
     b?.proc.kill();
     await server.sluit();
     await wacht(300);
-    rmSync(profiel, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    // Chrome houdt zijn profielmap op Windows soms nog even vast. Dat zegt niets over de proef zelf.
+    try {
+      rmSync(profiel, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+    } catch (e) {
+      console.log(`  (de tijdelijke map ${profiel} is niet opgeruimd: ${e.code})`);
+    }
   }
 }
 

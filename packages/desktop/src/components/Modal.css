@@ -52,30 +52,6 @@
   margin: 0;
 }
 
-.modal-close-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: calc(100% + 1px);
-  margin-top: -1px;
-  margin-right: -1px;
-  border: none;
-  background: transparent;
-  color: var(--theme-dialog-content-text);
-  cursor: default;
-  border-radius: 0;
-  font-size: var(--oa-size-dialog-heading);
-  line-height: 1;
-  padding: 0;
-  transition: background 0.1s;
-}
-
-.modal-close-btn:hover {
-  background: var(--theme-ribbon-btn-hover);
-  color: var(--theme-accent-tint);
-}
-
 /* Body */
 .modal-body {
   flex: 1;

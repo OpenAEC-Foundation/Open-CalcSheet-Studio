@@ -1,6 +1,7 @@
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import CodeMirror from "@uiw/react-codemirror";
+import { useTerugloop } from "../../store/terugloop";
 import { markdown } from "@codemirror/lang-markdown";
 import { EditorView } from "@codemirror/view";
 import { useProjectStore, type Exemplaar } from "../../store/projectStore";
@@ -52,11 +53,12 @@ export function MarkdownBron({ ex }: { ex: Exemplaar }) {
   const zetMarkdown = useProjectStore((s) => s.zetMarkdown);
   const { ref, zoom } = useZoom();
   const gekoppeld = !!ex.md?.koppeling;
+  const terugloop = useTerugloop((t) => t.aan);
   return (
     <div className="calc-editor" ref={ref} style={{ ["--cm-font-size" as string]: `${BASE_FONT_PX * zoom}px` }}>
       <CodeMirror
         value={ex.md?.tekst ?? ""}
-        extensions={INVOEGSELS}
+        extensions={terugloop ? [...INVOEGSELS, EditorView.lineWrapping] : INVOEGSELS}
         readOnly={gekoppeld}
         editable={!gekoppeld}
         placeholder={t("markdown.leeg")}

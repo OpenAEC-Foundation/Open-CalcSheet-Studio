@@ -3,30 +3,39 @@
  * volgorde, PDF-bladen, formules invoegen en losse teksten doorrekenen.
  */
 import type { JsonSchema, McpBlad, McpContext, McpToolDef } from "../contracts.ts";
+import { BLAD_BEELD_MAX_AANTAL, BLAD_BEELD_NAAM, beeldInfo, maakBeeldData } from "@ifc-calc/core";
 import { projectScope } from "../../store/projectGegevens.ts";
-import { bibliotheek, moduleCatalogus, modulesPerTemplate, type TreeNode } from "../../components/calc/projectTree.ts";
+import { bibliotheek, moduleCatalogus, modulesPerTemplate, normLabels, type TreeNode } from "../../components/calc/projectTree.ts";
+import { onder } from "../../store/bladBoom.ts";
 import { isPdfBlad, base64Bytes, bladnaamVoor } from "../../store/pdfBijlage.ts";
 import { isLosBlad, isSpreadsheetBlad } from "../../store/spreadsheetBlad.ts";
 import { isMarkdownBlad } from "../../store/markdownBlad.ts";
 import { isGraafBlad } from "../../store/graafBlad.ts";
+import { isEisenBlad } from "../../store/eisenBlad.ts";
 import { isTekenBlad } from "../../store/tekenBlad.ts";
 import { isJupyterBlad } from "../../store/jupyterBlad.ts";
 import { isMarimoBlad } from "../../store/marimoBlad.ts";
 import { CANVAS_BLAD, klemOpVel, leesEenheden, opRaster, schrijfEenheden } from "../../store/canvasBlad.ts";
 import { codeVan } from "../../components/ribbon/formules.ts";
 import { alleFormules } from "../../store/library.ts";
-import { jsonGetal, regels, rekenDoor, ucWaarden, type Doorrekening } from "../rekenen.ts";
+import { jsonGetal, regels, prijzenVan, rekenDoor, ucWaarden, type Doorrekening } from "../rekenen.ts";
 import {
   LEEG_BLAD, LEEG_BLAD_NAAM, LEEG_BLAD_TEKST, LEZEN, NIEUW, WEG, WIJZIGEN,
   alsTekst, bekendeUitkomst, bladSoort, bladUit, fout, geenBlad, geenPdfBlad, idOptioneel, idVerplicht, invoerJson,
   kiesKeuze, korteNaam, objectSchema, ok, pdfUit, rekenBlad, resultaatJson, ruimUitkomstenOp, tekstOfGetal,
-  veldenVan, vergeetBlad, zoekBlad,
+  veldenVan, veldMetNaam, vergeetBlad, waardenVoorTekst, zoekBlad,
 } from "./hulp.ts";
+
+/** `sheetId` mag ook, voor de beeldtools: dan is dat de id. */
+const metId = (args: Record<string, unknown>) =>
+  typeof args.id !== "string" && typeof args.sheetId === "string" ? { ...args, id: args.sheetId } : args;
 
 /** Een blad in een lijst: id, naam, soort, en de UC als die bekend is. */
 function bladRegel(b: McpBlad, actief: string, module: string | null, r: ReturnType<typeof bekendeUitkomst>, error?: string): Record<string, unknown> {
   return {
     id: b.id,
+    ...(b.ref ? { ref: b.ref } : {}),
+    ...(b.ouder ? { parent: b.ouder } : {}),
     name: b.naam,
     templateId: b.templateId,
     kind: bladSoort(b),
@@ -53,6 +62,7 @@ export const BLADTOOLS: McpToolDef[] = [
     description:
       "List the calculation modules and library sheets that can be added with sheet_add (templateId and name), including modules installed from the online module library. " +
       "status: 'gereed' = checked against reference sheets, 'controleren' = verification present but not yet checked, 'raming' = quantity estimate only, 'concept' = input and drawing only. " +
+      "standards: the standards the calculation text uses, one per entry (e.g. 'NEN-EN 1992-1-1'), with 'NB' when it uses the Dutch national annexes. " +
       "To start an empty sheet with your own calculation text, call sheet_add without templateId.",
     inputSchema: objectSchema({}),
     annotations: LEZEN,
@@ -73,6 +83,8 @@ export const BLADTOOLS: McpToolDef[] = [
               kind: soort,
               ...(n.status ? { status: n.status } : {}),
               published: n.gepubliceerd === true,
+              // Een module uit de online bibliotheek brengt haar eigen normen mee (moduleBibliotheek.ts).
+              standards: normLabels(modulesPerTemplate[n.templateId]?.normen ?? n.normen),
               fromLibrary: n.templateId in geinstalleerd,
               available: ctx.omgeving.sjabloon(n.templateId) !== undefined,
             });
@@ -93,6 +105,7 @@ export const BLADTOOLS: McpToolDef[] = [
           kind: "module",
           ...(info.status ? { status: info.status } : {}),
           published: geinstalleerd[id]?.gepubliceerd === true,
+          standards: normLabels(info.normen),
           fromLibrary: id in geinstalleerd,
           available: ctx.omgeving.sjabloon(id) !== undefined,
         });
@@ -105,7 +118,7 @@ export const BLADTOOLS: McpToolDef[] = [
     name: "sheets_list",
     kind: "read",
     description:
-      "List the sheets of the project in order (id, name, kind calculation/pdf/spreadsheet/markdown/graph/drawing/jupyter/marimo, module, active, UC and verdict when known). " +
+      "List the sheets of the project in order (id, ref, parent, name, kind calculation/pdf/spreadsheet/markdown/graph/drawing/jupyter/marimo/requirements, module, active, UC and verdict when known). parent is the ref of the sheet above it: a component such as a dormer is a tree of sheets. " +
       "UC is reported for sheets evaluated through this API with their current input; pass evaluate=true to compute every sheet now.",
     inputSchema: objectSchema({
       evaluate: { type: "boolean", description: "Compute every calculation sheet now (a large sheet can take a second or more). Default false." },
@@ -120,7 +133,7 @@ export const BLADTOOLS: McpToolDef[] = [
     kind: "mutate",
     description:
       "Add a calculation sheet to the project and open it. Either pass templateId (from modules_list) to insert that module, templateId \"canvas\" for a canvas sheet (formulas as free-standing units, see units), or omit it to add an empty sheet, optionally with your own calculation text in source. " +
-      "name sets the sheet name (default: the module name with a number). Returns the new sheet id and its input fields.",
+      "name sets the sheet name (default: the module name with a number). A component module (a dormer, for example) adds several linked sheets at once: the top sheet is returned, the ones below it in children. Returns the new sheet id and its input fields.",
     inputSchema: objectSchema({
       templateId: { type: "string", minLength: 1, description: "Module to insert (see modules_list). Omit for an empty sheet." },
       name: { type: "string", minLength: 1, description: "Name of the new sheet." },
@@ -178,10 +191,13 @@ export const BLADTOOLS: McpToolDef[] = [
         blad = zoekBlad(ctx.omgeving.stand(), id);
       }
       const { velden, fout: leesfout } = veldenVan(bron);
+      const alle = ctx.omgeving.stand().exemplaren;
+      const eronder = blad ? onder(alle, blad) : [];
       return ok({
         id,
         name: blad?.naam ?? naam,
         templateId: tid,
+        ...(eronder.length ? { children: eronder.map((k) => ({ id: k.id, ref: k.ref, parent: k.ouder, name: k.naam })) } : {}),
         ...(tid === CANVAS_BLAD ? { units: leesEenheden(bron).map((e) => ({ id: e.id, x: e.x, y: e.y, text: e.tekst })) } : {}),
         inputs: velden.map((v) => invoerJson(v, blad?.waarden ?? {})),
         ...(leesfout ? { parseError: leesfout } : {}),
@@ -244,6 +260,9 @@ export const BLADTOOLS: McpToolDef[] = [
       }
       if (isGraafBlad(blad)) {
         return ok({ ...basis, graph: blad.graaf ?? null });
+      }
+      if (isEisenBlad(blad)) {
+        return ok({ ...basis, requirements: blad.eisen?.eisen ?? [] });
       }
       if (isTekenBlad(blad)) {
         const vel = blad.tekenvel;
@@ -337,13 +356,12 @@ export const BLADTOOLS: McpToolDef[] = [
       if (gevraagd.length === 0) return fout("VALIDATION", "Pass name and value, or values.");
 
       const { velden } = veldenVan(blad.source);
-      const perNaam = new Map(velden.map((v) => [v.naam, v]));
       // Eerst alles controleren, dan pas schrijven: geen half uitgevoerde reeks.
       const zetten: [string, string][] = [];
       for (const [naam, ruw] of gevraagd) {
         const tekst = alsTekst(ruw);
         if (tekst === null) return fout("VALIDATION", `Value of ${naam} must be a string or a number.`);
-        const veld = perNaam.get(naam);
+        const veld = veldMetNaam(velden, naam);
         if (!veld) {
           // Een beeld bewaart soms eigen instellingen in de invoer van het blad; die mogen ook.
           if (blad.waarden[naam] !== undefined) {
@@ -359,9 +377,9 @@ export const BLADTOOLS: McpToolDef[] = [
               options: veld.keuzes.map((k) => ({ value: k.value, text: k.text })),
             });
           }
-          zetten.push([naam, gekozen]);
+          zetten.push([veld.naam, gekozen]);
         } else {
-          zetten.push([naam, tekst]);
+          zetten.push([veld.naam, tekst]);
         }
       }
       for (const [naam, waarde] of zetten) ctx.omgeving.acties.zetWaarde(blad.id, naam, waarde);
@@ -384,6 +402,119 @@ export const BLADTOOLS: McpToolDef[] = [
       if ("fout" in gelezen) return gelezen.fout;
       ctx.omgeving.acties.zetPdf(gevonden.blad.id, gelezen.pdf);
       return ok({ id: gevonden.blad.id, name: gevonden.blad.naam, fileName: gelezen.pdf.bestandsnaam, bytes: base64Bytes(gelezen.pdf.data) });
+    },
+  },
+
+  {
+    name: "sheet_set_image",
+    kind: "mutate",
+    description:
+      "Put an image in the images of a sheet (PNG, JPEG or SVG, at most 8 MB, at most 64 images per sheet), under a name. " +
+      "The calculation text shows it with the line beeld(\"name\") or beeld(\"name\"; 120) (width in mm on paper), with the title as caption. " +
+      "Pass data (base64 or a data URL with base64) or path (an image file on this computer, desktop app only). An image with the same name is replaced. " +
+      "Images from Open FEM Studio come from a @fembeeld block in the sheet; an image set here under such a name is replaced when the app fetches that view again.",
+    inputSchema: objectSchema({
+      id: idVerplicht,
+      sheetId: { type: "string", minLength: 1, description: "Alias of id." },
+      name: { type: "string", minLength: 1, description: "Name of the image (at most 64 characters): letters, digits and _, not starting with a digit (like a name in the calculation text)." },
+      data: { type: "string", minLength: 1, description: "The image as base64, or a data URL with base64 (data:image/png;base64,…)." },
+      path: { type: "string", minLength: 1, description: "Path of an image file on this computer (desktop app only)." },
+      title: { type: "string", description: "Caption under the image." },
+    }, ["name"]),
+    annotations: WIJZIGEN,
+    rest: [{ method: "PUT", path: "/sheets/{id}/images/{name}" }],
+    handler: async (args, ctx) => {
+      const gevonden = bladUit(metId(args), ctx, false);
+      if ("fout" in gevonden) return gevonden.fout;
+      const naam = String(args.name ?? "").trim();
+      if (!BLAD_BEELD_NAAM.test(naam)) return fout("VALIDATION", `"${naam}" is not a valid image name: letters, digits and _, not starting with a digit, at most 64 characters.`);
+      const pad = typeof args.path === "string" ? args.path : null;
+      const data = typeof args.data === "string" ? args.data : null;
+      if ((pad === null) === (data === null)) return fout("VALIDATION", "Pass either data or path.");
+      let invoer: string;
+      if (pad !== null) {
+        if (!ctx.omgeving.bestanden.beschikbaar()) return fout("NOT_AVAILABLE", "Reading a file by path only works in the desktop app; pass data instead.");
+        invoer = await ctx.omgeving.bestanden.leesBase64(pad);
+      } else invoer = data!;
+      const gemaakt = maakBeeldData(invoer);
+      if ("fout" in gemaakt) return fout("VALIDATION", gemaakt.fout);
+      const al = gevonden.blad.beelden ?? {};
+      if (!al[naam] && Object.keys(al).length >= BLAD_BEELD_MAX_AANTAL) {
+        return fout("VALIDATION", `Sheet "${gevonden.blad.naam}" already has ${BLAD_BEELD_MAX_AANTAL} images; remove one first (sheet_remove_image).`);
+      }
+      const titel = typeof args.title === "string" && args.title.trim() ? args.title.trim() : undefined;
+      ctx.omgeving.acties.zetBeeld(gevonden.blad.id, naam, {
+        data: gemaakt.data,
+        bron: "api",
+        datum: new Date().toISOString(),
+        ...(titel ? { titel } : {}),
+      });
+      return ok({ id: gevonden.blad.id, name: naam, title: titel ?? null, mime: gemaakt.mime, bytes: gemaakt.bytes, replaced: !!al[naam] });
+    },
+  },
+
+  {
+    name: "sheet_get_images",
+    kind: "read",
+    description:
+      "List the images of a sheet: name, title, type, size in bytes, source (fem-studio, api or user), the key of the model view it was made from, date and FEM Studio version. " +
+      "Without the image data, unless includeData=true (then data is a data URL with base64). name limits the list to one image.",
+    inputSchema: objectSchema({
+      id: idVerplicht,
+      sheetId: { type: "string", minLength: 1, description: "Alias of id." },
+      name: { type: "string", minLength: 1, description: "Only this image." },
+      includeData: { type: "boolean", description: "Also return the image itself as a data URL. Default false." },
+    }),
+    annotations: LEZEN,
+    rest: [{ method: "GET", path: "/sheets/{id}/images" }],
+    handler: (args, ctx) => {
+      const gevonden = bladUit(metId(args), ctx, false);
+      if ("fout" in gevonden) return gevonden.fout;
+      const beelden = gevonden.blad.beelden ?? {};
+      const naam = typeof args.name === "string" ? args.name : null;
+      if (naam !== null && !beelden[naam]) return fout("NOT_FOUND", `Sheet "${gevonden.blad.naam}" has no image "${naam}" (images: ${Object.keys(beelden).join(", ") || "none"}).`);
+      const metData = args.includeData === true;
+      const images = Object.keys(beelden).sort().filter((n) => naam === null || n === naam).map((n) => {
+        const b = beelden[n];
+        const info = beeldInfo(b.data);
+        return {
+          name: n,
+          title: b.titel ?? null,
+          mime: info.mime,
+          bytes: info.bytes,
+          source: b.bron === "gebruiker" ? "user" : b.bron,
+          key: b.sleutel ?? null,
+          date: b.datum || null,
+          femVersion: b.versie ?? null,
+          widthPx: b.breedtePx ?? null,
+          heightPx: b.hoogtePx ?? null,
+          ...(metData ? { data: b.data } : {}),
+        };
+      });
+      return ok({ id: gevonden.blad.id, name: gevonden.blad.naam, images });
+    },
+  },
+
+  {
+    name: "sheet_remove_image",
+    kind: "mutate",
+    description: "Remove an image from the images of a sheet. A beeld(\"name\") line in the text then shows that the image is missing; a @fembeeld block fetches its own images again.",
+    inputSchema: objectSchema({
+      id: idVerplicht,
+      sheetId: { type: "string", minLength: 1, description: "Alias of id." },
+      name: { type: "string", minLength: 1, description: "Name of the image." },
+    }, ["name"]),
+    annotations: WEG,
+    rest: [{ method: "DELETE", path: "/sheets/{id}/images/{name}" }],
+    handler: (args, ctx) => {
+      const gevonden = bladUit(metId(args), ctx, false);
+      if ("fout" in gevonden) return gevonden.fout;
+      const naam = String(args.name ?? "");
+      if (!gevonden.blad.beelden?.[naam]) {
+        return fout("NOT_FOUND", `Sheet "${gevonden.blad.naam}" has no image "${naam}" (images: ${Object.keys(gevonden.blad.beelden ?? {}).join(", ") || "none"}).`);
+      }
+      ctx.omgeving.acties.zetBeeld(gevonden.blad.id, naam, null);
+      return ok({ id: gevonden.blad.id, name: naam, removed: true });
     },
   },
 
@@ -459,17 +590,18 @@ export const BLADTOOLS: McpToolDef[] = [
   {
     name: "sheet_remove",
     kind: "mutate",
-    description: "Remove a sheet from the project. Undoable (undo).",
+    description: "Remove a sheet from the project, with every sheet below it in the tree (see parent in sheets_list). removedCount says how many went. Undoable (undo).",
     inputSchema: objectSchema({ id: idVerplicht }, ["id"]),
     annotations: WEG,
     rest: [{ method: "DELETE", path: "/sheets/{id}" }],
     handler: (args, ctx) => {
       const gevonden = bladUit(args, ctx, false);
       if ("fout" in gevonden) return gevonden.fout;
+      const voor = ctx.omgeving.stand().exemplaren.length;
       ctx.omgeving.acties.verwijder(gevonden.blad.id);
       vergeetBlad(gevonden.blad.id);
       const stand = ctx.omgeving.stand();
-      return ok({ removed: gevonden.blad.id, name: gevonden.blad.naam, remainingSheets: stand.exemplaren.length });
+      return ok({ removed: gevonden.blad.id, name: gevonden.blad.naam, removedCount: voor - stand.exemplaren.length, remainingSheets: stand.exemplaren.length });
     },
   },
 
@@ -595,17 +727,14 @@ export const BLADTOOLS: McpToolDef[] = [
     rest: [{ method: "POST", path: "/evaluate" }],
     handler: (args, ctx) => {
       const source = String(args.source);
-      const waarden: Record<string, string> = {};
-      if (args.values && typeof args.values === "object") {
-        for (const [k, w] of Object.entries(args.values as Record<string, unknown>)) {
-          const t = alsTekst(w);
-          if (t !== null) waarden[k] = t;
-        }
-      }
-      const scope = args.useProjectData === false ? {} : projectScope(ctx.omgeving.stand().gegevens);
+      const invoer = waardenVoorTekst(source, args.values);
+      if ("fout" in invoer) return invoer.fout;
+      const { waarden } = invoer;
+      const metProject = args.useProjectData !== false;
+      const scope = metProject ? projectScope(ctx.omgeving.stand().gegevens) : {};
       let d: Doorrekening;
       try {
-        d = rekenDoor(source, waarden, scope, "");
+        d = rekenDoor(source, waarden, scope, "", "lezen", metProject ? prijzenVan(ctx.omgeving.stand().gegevens) : []);
       } catch (e) {
         return fout("CALC_ERROR", `The text could not be computed: ${e instanceof Error ? e.message : String(e)}`);
       }

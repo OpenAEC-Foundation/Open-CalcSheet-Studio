@@ -14,6 +14,7 @@
     "title": "Apie",
     "appName": "OpenAEC Desktop",
     "version": "Versija",
+    "schema": "IFCX schema",
     "tagline": "Kurk laisvai. Kurk kartu.",
     "description": "Atvirojo kodo darbalaukio programa statybų sektoriui, sukurta su Tauri, React ir TypeScript. OpenAEC Foundation dalis: laisvieji įrankiai architektūrai, inžinerijai ir statybai.",
     "companyName": "OpenAEC Foundation",

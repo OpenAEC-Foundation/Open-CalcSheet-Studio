@@ -235,6 +235,34 @@ export function leesUitkomst(nodes: EvaluatedNode[], naam: string, oordeel?: Bla
   return uit;
 }
 
+/** Een doorgerekend `@kosten`-blok: de begroting met haar posten, voor het model. */
+export interface BladKosten {
+  symbool: string;
+  naam: string;
+  totaal: number;
+  perSoort: Record<'materiaal' | 'arbeid' | 'materieel' | 'onderaannemer' | 'stelpost', number>;
+  posten: { volgnummer: number; naam: string; omschrijving: string; soort: 'materiaal' | 'arbeid' | 'materieel' | 'onderaannemer' | 'stelpost'; hoeveelheid: number; eenheid: string; prijs: number; bedrag: number; artikel?: string }[];
+}
+
+/** De `@kosten`-blokken van het blad die gerekend zijn. Een blok dat niet rekent, heeft geen bedragen en staat er niet. */
+export function leesKosten(nodes: EvaluatedNode[]): BladKosten[] {
+  const uit: BladKosten[] = [];
+  for (const n of alleKnopen(nodes)) {
+    if (n.type !== 'kosten' || n.status !== 'klaar' || !n.totaal) continue;
+    uit.push({
+      symbool: n.symbool,
+      naam: n.naam || n.symbool,
+      totaal: n.totaal.waarde,
+      perSoort: { materiaal: 0, arbeid: 0, materieel: 0, onderaannemer: 0, stelpost: 0, ...n.perSoort },
+      posten: n.rijen.map((r, i) => ({
+        volgnummer: i + 1, naam: r.naam, omschrijving: r.omschrijving, soort: r.soort, hoeveelheid: r.hoeveelheid, eenheid: r.eenheid, prijs: r.prijs, bedrag: r.bedrag,
+        ...(r.artikel ? { artikel: r.artikel } : {}),
+      })),
+    });
+  }
+  return uit;
+}
+
 /** Boven deze lengte blijft een afbeelding in de rekentekst staan en niet ook hier. */
 const MAX_BRON = 2000;
 
@@ -286,8 +314,8 @@ export function leesFiguren(nodes: EvaluatedNode[]): BladFiguur[] {
         voeg(n.url ? { soort: 'iframe', bron: n.url } : { soort: 'iframe' });
         break;
       case 'ifcx':
-        // Het model zelf staat als `geometrie` onder de bouwlaag.
-        voeg({ soort: 'ifcx' });
+        // Het model zelf staat als `geometrie` onder de bouwlaag. Zonder beeld is het geen figuur.
+        if (n.beeld !== false) voeg({ soort: 'ifcx' });
         break;
       default:
         break;

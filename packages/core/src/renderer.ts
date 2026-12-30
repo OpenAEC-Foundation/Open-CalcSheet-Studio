@@ -1,3 +1,5 @@
+import { metVerwijzingen } from './gegevens.js';
+import { modelTabelHtml } from './modelTabelBlok.js';
 import katex from 'katex';
 import type { EvaluatedNode, InStelsel, MatrixUitkomst } from './types.js';
 import { exprToLatex, matrixResultToLatex, metWeergaveNamen, nameToLatex, resultToLatex, weergaveNaam } from './latex.js';
@@ -6,8 +8,11 @@ import { renderIframe } from './iframeBlok.js';
 import { renderIfcxBlok } from './ifcxBlok.js';
 import { renderToets, TOETS_CSS } from './toetsBlok.js';
 import { renderFem, FEM_CSS } from './femBlok.js';
+import { renderFemBeeld, FEM_BEELD_CSS } from './femBeeldBlok.js';
+import { BLAD_BEELD_CSS } from './bladBeeld.js';
 import { renderKern, KERN_CSS } from './kernBlok.js';
 import { renderLast, LAST_CSS } from './lastBlok.js';
+import { renderKosten, KOSTEN_CSS } from './kostenBlok.js';
 import { renderJsBlok } from './jsBlok.js';
 
 // ─── KaTeX rendering ────────────────────────────────────────────────
@@ -281,8 +286,89 @@ export function render(nodes: EvaluatedNode[], opties: RenderOpties = {}): strin
   }
 }
 
+/** Een tabelregel (`'| Ruimte | 12 m² |`) of een regel van een opsomming (`'- tekst`). */
+const TABELREGEL_RE = /^\s*\|.*\|\s*$/;
+const OPSOMMING_RE = /^\s*- (?=\S)/;
+/** De streep onder de kop van een tabel, met per kolom een breedte in procenten als die er staat: `|--- 30|---|`. */
+const TABELSTREEP_RE = /^\s*\|(?:\s*-{3,}\s*\d{0,2}\s*\|)+\s*$/;
+
+/** Vanaf zoveel rijen breekt een tabel op papier tussen de rijen. */
+const LANGE_TABEL = 4;
+
+/** Kolombreedtes in procenten: wat is opgegeven, en de rest naar de lengte van de tekst. */
+function kolomBreedtes(regels: string[], opgegeven: number[]): number[] {
+  const rijen = regels.map((r) => cellen(r).map((c) => c.replace(/<[^>]*>/g, '').length));
+  const n = Math.max(1, ...rijen.map((r) => r.length));
+  const gewicht = Array.from({ length: n }, (_, k) => Math.sqrt(Math.max(6, ...rijen.map((r) => r[k] ?? 0))));
+  const over = Math.max(5, 100 - opgegeven.reduce((t, b) => t + b, 0));
+  const vrij = gewicht.reduce((t, g, k) => t + (opgegeven[k] ? 0 : g), 0) || 1;
+  return gewicht.map((g, k) => opgegeven[k] || Math.round((g / vrij) * over * 10) / 10);
+}
+
+const cellen = (regel: string) => regel.trim().slice(1, -1).split('|').map((c) => c.trim());
+
+/**
+ * Opeenvolgende tabelregels worden één tabel, en regels met een streepje één opsomming. Wat in
+ * een regel met `{{ }}` is ingevuld, blijft een getal van het blad.
+ */
+function tekstBlokken(nodes: EvaluatedNode[]): EvaluatedNode[] {
+  const past = (n: EvaluatedNode | undefined, re: RegExp) => n?.type === 'text' && n.html === true && !n.inline && re.test(n.text);
+  const uit: EvaluatedNode[] = [];
+  for (let i = 0; i < nodes.length; i++) {
+    const n = nodes[i];
+    const re = past(n, TABELREGEL_RE) ? TABELREGEL_RE : past(n, OPSOMMING_RE) ? OPSOMMING_RE : null;
+    if (!re || n.type !== 'text') {
+      uit.push(n);
+      continue;
+    }
+    const regels: string[] = [];
+    const bron: string[] = [];
+    for (let k = nodes[i]; past(k, re) && k.type === 'text' && alleenScherm(k) === alleenScherm(n); k = nodes[++i]) {
+      bron.push(k.text);
+      regels.push(metWaarden(k));
+    }
+    // Twee tabellen onder elkaar, met een lege regel ertussen: de tweede streep begint een nieuwe tabel.
+    if (re === TABELREGEL_RE) {
+      const strepen = bron.flatMap((r, k) => (TABELSTREEP_RE.test(r) ? [k] : []));
+      const tweede = strepen[0] === 0 ? strepen[1] : strepen.find((k, n) => n > 0);
+      if (tweede !== undefined && tweede > 1) {
+        const over = bron.length - (tweede - 1);
+        i -= over;
+        bron.length -= over;
+        regels.length -= over;
+      }
+    }
+    i--;
+    let html: string;
+    if (re === OPSOMMING_RE) {
+      html = `<ul class="calc-opsomming">${regels.map((r) => `<li>${r.replace(OPSOMMING_RE, '')}</li>`).join('')}</ul>`;
+    } else {
+      const streep = bron.findIndex((r) => TABELSTREEP_RE.test(r));
+      const rij = (r: string, tag: 'th' | 'td') => `<tr>${cellen(r).map((c) => `<${tag}${tag === 'td' ? ' class="calc-cel"' : ''}>${c}</${tag}>`).join('')}</tr>`;
+      const breedtes = streep >= 0 ? cellen(bron[streep]).map((c) => Number(c.replace(/-/g, '')) || 0) : [];
+      const kolommen = breedtes.some((b) => b > 0) ? `<colgroup>${breedtes.map((b) => (b ? `<col style="width:${b}%">` : '<col>')).join('')}</colgroup>` : '';
+      const kop = streep > 0 ? `<thead>${regels.slice(0, streep).map((r) => rij(r, 'th')).join('')}</thead>` : '';
+const lijf = regels.slice(streep + 1);
+      if (lijf.length <= LANGE_TABEL) {
+        html = `<table class="calc-tabel${kop ? '' : ' calc-tabel-kaal'}">${kolommen}${kop}<tbody>${lijf.map((r) => rij(r, 'td')).join('')}</tbody></table>`;
+      } else {
+        // Een lange tabel mag op papier over twee vellen: elke rij een eigen tabel, met vaste
+        // kolommen zodat ze onder elkaar blijven staan. De kop houdt de eerste rijen bij zich.
+        const vast = `<colgroup>${kolomBreedtes(bron.filter((_, k) => k !== streep), breedtes).map((b) => `<col style="width:${b}%">`).join('')}</colgroup>`;
+        const stuk = (k: string, rijen: string[], soort: string) => `<table class="calc-tabel calc-tabel-vast${soort}">${vast}${k}<tbody>${rijen.map((r) => rij(r, 'td')).join('')}</tbody></table>`;
+        html = [
+          stuk(kop, lijf.slice(0, 2), kop ? ' calc-tabel-begin' : ' calc-tabel-kaal calc-tabel-begin'),
+          ...lijf.slice(2).map((r, k) => stuk('', [r], ` calc-tabel-vervolg${kop ? '' : ' calc-tabel-kaal'}${k % 2 ? ' calc-tabel-even' : ''}`)),
+        ].join('\n');
+      }
+    }
+    uit.push({ ...n, text: html, waarden: undefined });
+  }
+  return uit;
+}
+
 function maakHtml(nodes: EvaluatedNode[]): string {
-  const coalesced = vooraanGezet(coalesceSvg(nodes));
+  const coalesced = tekstBlokken(vooraanGezet(coalesceSvg(nodes)));
   const parts: string[] = ['<div class="ifc-calc">'];
   let open: OpenTag[] = [];
 
@@ -296,7 +382,8 @@ function maakHtml(nodes: EvaluatedNode[]): string {
     // zonder alinea eromheen. Zo kan een blad de opmaak van het rapport precies overnemen.
     if (node.type === 'text' && node.html && !node.inline && BLOKREGEL_RE.test(node.text)) {
       open = [];
-      parts.push(node.text);
+      // Een ingevuld getal staat ook hier in een `calc-waarde`, voor het decimaalteken op papier.
+      parts.push(metWaarden(node));
       continue;
     }
     if (node.type === 'text' && node.html && !node.inline) {
@@ -341,7 +428,7 @@ function maakHtml(nodes: EvaluatedNode[]): string {
  * papier het decimaalteken van de taal. Niet binnen een tag en niet in een tekening.
  */
 /** Een tekstregel die met een blok-element begint: die staat letterlijk in de uitwerking. */
-const BLOKREGEL_RE = /^\s*<\/?(div|section|h[1-6]|table|figure|ul|ol)\b/i;
+const BLOKREGEL_RE = /^\s*<\/?(div|section|h[1-6]|p|table|figure|ul|ol)\b/i;
 
 function metWaarden(node: { text: string; waarden?: Array<[number, number]> }): string {
   const { text, waarden } = node;
@@ -356,8 +443,13 @@ function metWaarden(node: { text: string; waarden?: Array<[number, number]> }): 
 
 function renderNode(node: EvaluatedNode): string {
   switch (node.type) {
-    case 'heading':
-      return `<h${node.level}>${escapeHtml(node.text)}</h${node.level}>`;
+    case 'heading': {
+      // Een kop met een bestekcode (22, 22.31, 22.31.10-a; lager 01. of .01): de code apart, zodat
+      // de opmaak van een bestek hem links kan zetten.
+      const code = (node.level <= 3 ? /^(\d\d(?:\.\d\d(?:\.\d{2,3}(?:-[a-z])?)?)?)\s+(.+)$/ : /^(\d{1,2}\.|\.\d\d)\s+(.+)$/).exec(node.text);
+      const tekst = code ? `<span class="calc-kopcode">${code[1]}</span> ${escapeHtml(code[2])}` : escapeHtml(node.text);
+      return `<h${node.level}>${metVerwijzingen(tekst)}</h${node.level}>`;
+    }
 
     case 'text':
       // Een melding bij een `#include` (include.ts): een kopie is een waarschuwing, de rest een fout.
@@ -367,7 +459,8 @@ function renderNode(node: EvaluatedNode): string {
       }
       // prose lines (`'…`) come through with `html: true` and may contain
       // inline tags like <i>, <b>, <hr/>, <sub>. Pass them through unescaped.
-      if (node.html && BLOKREGEL_RE.test(node.text)) return node.text;
+      // Ook daar staat een ingevuld getal in een `calc-waarde`, voor het decimaalteken op papier.
+      if (node.html && BLOKREGEL_RE.test(node.text)) return metWaarden(node);
       return node.html
         ? `<p class="calc-text">${metWaarden(node)}</p>`
         : `<p class="calc-text">${escapeHtml(node.text)}</p>`;
@@ -402,11 +495,20 @@ function renderNode(node: EvaluatedNode): string {
     case 'fem':
       return renderFem(node);
 
+    case 'fembeeld':
+      return renderFemBeeld(node);
+
     case 'kern':
       return renderKern(node);
 
     case 'last':
       return renderLast(node);
+
+    case 'kosten':
+      return renderKosten(node);
+
+    case 'modeltabel':
+      return modelTabelHtml(node.def);
 
     case 'js':
       return renderJsBlok(node);
@@ -561,6 +663,7 @@ function renderAssignment(node: {
   getoond?: string;
   inStelsel?: InStelsel;
   weergave?: 'val' | 'noc' | 'nosub' | 'novar';
+  waarschuwing?: string;
 }): string {
   // Error case
   if (node.result.startsWith('Error:')) {
@@ -624,7 +727,8 @@ function renderAssignment(node: {
     fullLatex = `${nameTex} = ${exprTex} = ${subTex()} = ${uitkomst}`;
   }
 
-  return `<div class="calc-line">${renderLatex(fullLatex, true)}</div>`;
+  const melding = node.waarschuwing ? `\n<p class="calc-text calc-include-melding">${escapeHtml(node.waarschuwing)}</p>` : '';
+  return `<div class="calc-line">${renderLatex(fullLatex, true)}</div>${melding}`;
 }
 
 /** Split a result string like "150000 mm^2" into number and unit */
@@ -668,6 +772,14 @@ export const defaultStyles = `
   color: #374151;
   font-size: 0.95em;
 }
+
+.calc-tabel { border-collapse: collapse; width: 100%; margin: 0.5em 0 0.8em; font-size: 0.9em; }
+.calc-tabel th { text-align: left; border-bottom: 1.5px solid #0d2137; padding: 0.25em 0.5em; }
+.calc-tabel td { vertical-align: top; border-bottom: 1px solid #d1d5db; padding: 0.25em 0.5em; }
+.calc-tabel-kaal td:first-child { font-weight: 600; }
+.calc-tabel-vast { table-layout: fixed; overflow-wrap: break-word; }
+.calc-tabel-begin { margin-bottom: 0; }
+.calc-tabel-vervolg { margin: 0; }
 
 .calc-line {
   /* Stijl van de uitwerking: geen achtergrond / linker streep — gewoon de formule. */
@@ -854,8 +966,10 @@ export const defaultStyles = `
 
 /* @toets: een normtoets door Open FEM Studio (toetsBlok.ts). */${TOETS_CSS}
 /* @fem: een plaatmodel, gerekend door Open FEM Studio (femBlok.ts). */${FEM_CSS}
+/* @fembeeld en beeld(): de beelden van een blad (femBeeldBlok.ts, bladBeeld.ts). */${FEM_BEELD_CSS}${BLAD_BEELD_CSS}
 /* @kern: een rekentool van Open FEM Studio met geneste invoer (kernBlok.ts). */${KERN_CSS}
 /* @last: een lijnlast of puntlast uit belastingen (lastBlok.ts). */${LAST_CSS}
+/* @kosten: de kosten van wat het blad uitrekent (kostenBlok.ts). */${KOSTEN_CSS}
 /* @iframe: een kader met het adres. De app zet er een iframe in als de gebruiker
    het heeft bevestigd; de maat staat vast, geladen of niet. */
 .calc-iframe {

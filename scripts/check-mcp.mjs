@@ -253,6 +253,34 @@ console.log("calc_evaluate:");
   meld(!zonder.isError && zonder.data.errorLines === 1, "useProjectData=false: K_FI onbekend", JSON.stringify(zonder.data));
   const kort = await roep("calc_evaluate", { source: tekst, maxLines: 2 });
   meld(kort.data.lines.length === 2 && kort.data.truncated === true, "maxLines kapt af");
+  const vreemd = await roep("calc_evaluate", { source: tekst, values: { L: 4, soort: "5" } });
+  meld(vreemd.isError && /not an option of soort/.test(JSON.stringify(vreemd.data)), "een keuze die niet in de lijst staat: geweigerd", JSON.stringify(vreemd.data));
+  const opNaam = await roep("calc_evaluate", { source: tekst, values: { L: 4, soort: "Zwaar" } });
+  meld(opNaam.data.uc === 1.6, "een keuze op naam mag ook", JSON.stringify(opNaam.data.uc));
+  const komma = await roep("calc_evaluate", { source: "v_b,0 = ?{27}*(m/s)\nx = v_b,0*2", values: { "v_b,0": 30 } });
+  meld(komma.data.lines.find((r) => r.name === "x")?.value === 60, "een naam met een komma, zoals in de tekst", JSON.stringify(komma.data.lines));
+  const verborgen = await roep("calc_evaluate", { source: "m = 5 kg\nx = 2 m" });
+  meld(typeof verborgen.data.lines[1].warning === "string", "een verborgen eenheid geeft een warning bij de regel", JSON.stringify(verborgen.data.lines));
+  // Een mislukte laatste UC_max maakt een eerdere goedkeuring ongeldig.
+  const uitslag = async (source) => { const { uc, passes, ucValues } = (await roep("calc_evaluate", { source })).data; return { uc, passes, over: ucValues.UC_max }; };
+  for (const [wat, bron] of [
+    ["0/0", "UC_max = 0.5\nUC_max = 0/0"],
+    ["een onbekende naam", "UC_max = 0.5\nUC_max = onbekend + 1"],
+    ["alleen een ongeldige", "UC_max = 0/0"],
+    ["in de gekozen tak", "UC_max = 0.5\n#if 1 ≡ 1\nUC_max = onbekend + 1\n#end if"],
+    ["met een goedkeurende slotzin", "UC_max = 0.5\nUC_max = 0/0\n'Maatgevende UC = 0.5 → voldoet"],
+  ]) {
+    const u = await uitslag(bron);
+    meld(u.uc === null && u.passes === null && u.over === undefined, `UC_max mislukt (${wat}): geen UC en geen goedkeuring`, JSON.stringify(u));
+  }
+  const tak = await uitslag("UC_max = 0.5\n#if 1 ≡ 2\nUC_max = onbekend + 1\n#end if");
+  meld(tak.uc === 0.5 && tak.passes === true, "een fout in een niet-gekozen tak telt niet", JSON.stringify(tak));
+  const hoger = await uitslag("UC_max = 0.5\nUC_max = 1.5");
+  meld(hoger.uc === 1.5 && hoger.passes === false, "0,5 en daarna 1,5: voldoet niet", JSON.stringify(hoger));
+  const weer = await uitslag("UC_max = 0/0\nUC_max = 0.7");
+  meld(weer.uc === 0.7 && weer.passes === true, "een geldige laatste UC_max telt gewoon", JSON.stringify(weer));
+  const nul = await uitslag("UC_max = 1/0");
+  meld(nul.passes === false, "een oneindige UC keurt af", JSON.stringify(nul));
   meld(app.acties.length === voorAantal, "calc_evaluate wijzigt het project niet");
 }
 

@@ -1,3 +1,4 @@
+import { openProjectBlad } from "../../store/projectUitCode";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { openSearchPanel } from "@codemirror/search";
@@ -25,12 +26,13 @@ import {
   markdownIcon,
   canvasIcon,
   graafIcon,
+  eisenIcon,
   jupyterIcon,
   marimoIcon,
   vergelijkIcon,
 } from "./calcIcons";
 import { useVergelijkVenster } from "../calc/VergelijkVenster";
-import { useProjectStore, PROJECT_ID, RAPPORT_ID } from "../../store/projectStore";
+import { useProjectStore, RAPPORT_ID } from "../../store/projectStore";
 import { usePrintStore } from "../../store/printStore";
 import { useModuleKiezer } from "../../store/moduleKiezer";
 import { useEditorViewStore } from "../../store/editorViewStore";
@@ -40,6 +42,7 @@ import { voegLeegMarkdownToe } from "../calc/markdownBlad";
 import { kopieer as kopieerCellen, plakKlembord } from "../calc/spreadsheetKlembord";
 import { ongedaan as cellenOngedaan, opnieuw as cellenOpnieuw, uitvoeren } from "../calc/spreadsheetOpdrachten";
 import { voegLeegGrafbladToe } from "../graaf/grafbladToevoegen";
+import { voegLeegEisenbladToe } from "../calc/EisenBladWeergave";
 import { voegLeegJupyterToe } from "../calc/jupyterBlad";
 import { voegLeegMarimoToe } from "../calc/marimoBlad";
 import { rapportAlsPdf } from "../../tauri/rapportPdf";
@@ -146,9 +149,7 @@ export default function CalcTab({ onSettingsClick, onHelpClick, onWelkomClick }:
             label={t("calc.project")}
             size="large"
             onClick={() => {
-              const s = useProjectStore.getState();
-              s.zetVerborgen("gegevens", false);
-              s.selecteer(PROJECT_ID);
+              openProjectBlad(t("calc.project"));
             }}
           />
           <RibbonButton icon={settingsIcon} label={t("calc.settings")} size="large" onClick={() => onSettingsClick?.()} />
@@ -185,37 +186,45 @@ export default function CalcTab({ onSettingsClick, onHelpClick, onWelkomClick }:
         <RibbonGroup label={t("calc.sheets")}>
           <RibbonButton icon={moduleIcon} label={t("calc.module")} size="large" onClick={() => openModuleKiezer()} />
           <RibbonButton icon={blankSheetIcon} label={t("calc.blankSheet")} size="large" onClick={leegBlad} />
-          <RibbonButton
-            icon={spreadsheetIcon}
-            label={t("calc.spreadsheet")}
-            size="large"
-            onClick={() => voegLeegSpreadsheetToe(useProjectStore.getState().voegSpreadsheetToe)}
-          />
-          <RibbonButton
-            icon={markdownIcon}
-            label={t("calc.markdown")}
-            size="large"
-            onClick={() => voegLeegMarkdownToe(useProjectStore.getState().voegMarkdownToe)}
-          />
-          <RibbonButton
-            icon={canvasIcon}
-            label={t("calc.canvas")}
-            size="large"
-            onClick={() => useProjectStore.getState().voegCanvasToe(t("werkruimte:canvas.nieuweNaam"))}
-          />
-          <RibbonButton icon={graafIcon} label={t("calc.graaf")} size="large" onClick={voegLeegGrafbladToe} />
-          <RibbonButton
-            icon={jupyterIcon}
-            label={t("calc.jupyter")}
-            size="large"
-            onClick={() => voegLeegJupyterToe(useProjectStore.getState().voegJupyterToe)}
-          />
-          <RibbonButton
-            icon={marimoIcon}
-            label={t("calc.marimo")}
-            size="large"
-            onClick={() => voegLeegMarimoToe(useProjectStore.getState().voegMarimoToe)}
-          />
+          {/* De andere soorten bladen: minder vaak nodig, dus klein bij elkaar. */}
+          <RibbonButtonStack>
+            <RibbonButton
+              icon={spreadsheetIcon}
+              label={t("calc.spreadsheet")}
+              size="small"
+              onClick={() => voegLeegSpreadsheetToe(useProjectStore.getState().voegSpreadsheetToe)}
+            />
+            <RibbonButton
+              icon={markdownIcon}
+              label={t("calc.markdown")}
+              size="small"
+              onClick={() => voegLeegMarkdownToe(useProjectStore.getState().voegMarkdownToe)}
+            />
+            <RibbonButton
+              icon={canvasIcon}
+              label={t("calc.canvas")}
+              size="small"
+              onClick={() => useProjectStore.getState().voegCanvasToe(t("werkruimte:canvas.nieuweNaam"))}
+            />
+          </RibbonButtonStack>
+          <RibbonButtonStack>
+            <RibbonButton icon={graafIcon} label={t("calc.graaf")} size="small" onClick={voegLeegGrafbladToe} />
+            <RibbonButton icon={eisenIcon} label={t("calc.eisen")} size="small" onClick={() => voegLeegEisenbladToe(useProjectStore.getState().voegEisenToe)} />
+          </RibbonButtonStack>
+          <RibbonButtonStack>
+            <RibbonButton
+              icon={jupyterIcon}
+              label={t("calc.jupyter")}
+              size="small"
+              onClick={() => voegLeegJupyterToe(useProjectStore.getState().voegJupyterToe)}
+            />
+            <RibbonButton
+              icon={marimoIcon}
+              label={t("calc.marimo")}
+              size="small"
+              onClick={() => voegLeegMarimoToe(useProjectStore.getState().voegMarimoToe)}
+            />
+          </RibbonButtonStack>
         </RibbonGroup>
 
         <RibbonGroup label={t("calc.output")}>

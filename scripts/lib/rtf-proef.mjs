@@ -131,7 +131,7 @@ function ligger() {
 // ── WMF ──────────────────────────────────────────────────────────────────────
 
 /** Een WMF zonder plaatsbare kop, zoals een RTF-bestand hem in `\wmetafile8` zet. */
-export function maakWmf({ plaatsbaar = false } = {}) {
+export function maakWmf({ plaatsbaar = false, omgekeerd = false, hoek = 0 } = {}) {
   const t = ligger();
   const recs = [];
   const rec = (functie, woorden = []) => {
@@ -148,7 +148,7 @@ export function maakWmf({ plaatsbaar = false } = {}) {
   };
   rec(0x0103, [8]); // SETMAPMODE: anisotroop
   rec(0x020b, [0, 0]); // SETWINDOWORG y, x
-  rec(0x020c, [t.venster[1], t.venster[0]]); // SETWINDOWEXT y, x
+  rec(0x020c, [omgekeerd ? -t.venster[1] : t.venster[1], t.venster[0]]); // SETWINDOWEXT y, x
   rec(0x0102, [1]); // SETBKMODE: doorzichtig
   // Objecten: 0 dikke pen, 1 dunne pen, 2 penseel grijs, 3 lettertype.
   const pen = (dik, kleur) => rec(0x02fa, [0, dik, 0, kleur & 0xffff, kleur >>> 16]);
@@ -161,7 +161,7 @@ export function maakWmf({ plaatsbaar = false } = {}) {
   while (font.length < 32) font.push(0);
   const fontWoorden = [];
   // hoogte, breedte, escapement, orientatie, gewicht
-  fontWoorden.push(-36 & 0xffff, 0, 0, 0, 400);
+  fontWoorden.push(-36 & 0xffff, 0, hoek, hoek, 400);
   // cursief, onderstreept | doorgehaald, tekenset | uitvoer, knip | kwaliteit, toonhoogte
   fontWoorden.push(0, 0, 0, 0);
   for (let i = 0; i < font.length; i += 2) fontWoorden.push(font[i] | (font[i + 1] << 8));

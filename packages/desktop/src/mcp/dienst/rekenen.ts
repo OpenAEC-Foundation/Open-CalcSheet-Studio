@@ -60,7 +60,7 @@ import {
   zetToetsAntwoord,
   zetVastgelegd,
 } from "../../rekenen/toetsCache.ts";
-import { jsonGetal, regels, rekenDoor, ucWaarden } from "../rekenen.ts";
+import { jsonGetal, regels, metPrijzen, prijzenVan, rekenDoor, ucWaarden } from "../rekenen.ts";
 import { bladSoort, rekenBlad, resultaatJson } from "../tools/hulp.ts";
 import type { GeheugenProject, GeheugenStand } from "./geheugen.ts";
 
@@ -171,6 +171,7 @@ function verzoekenVan(project: GeheugenProject): ToetsVerzoek[] {
   const stand = project.stand();
   activeer(stand);
   const scope = projectScope(stand.gegevens);
+  const prijzen = prijzenVan(stand.gegevens);
   for (const ex of stand.exemplaren) {
     if (isLosBlad(ex) || !HEEFT_FEM_BLOK.test(ex.source)) continue;
     const vs = ex.varianten;
@@ -179,9 +180,9 @@ function verzoekenVan(project: GeheugenProject): ToetsVerzoek[] {
       try {
         const metRefs = scopeMetVerwijzingen(
           ex.source, waarden, scope, verwezenBladen(ex.source, waarden, stand.exemplaren),
-          { includes: rekentaalIncludes, imageUrls: rekentaalImageUrls }, metToetsingen({}, "lezen"),
+          { includes: rekentaalIncludes, imageUrls: rekentaalImageUrls }, metToetsingen(metPrijzen(prijzen), "lezen"),
         );
-        const { nodes } = rekenDoor(ex.source, waarden, metRefs, ex.naam, "vragen");
+        const { nodes } = rekenDoor(ex.source, waarden, metRefs, ex.naam, "vragen", prijzen);
         const bij = nieuwVastTeLeggen(project.stand().exemplaren.find((e) => e.id === ex.id)?.toetsingen, toetsHashes(nodes));
         if (bij) project.zetToetsingen(ex.id, bij);
         uit.push(...verzamelVerzoeken(nodes));
@@ -270,7 +271,7 @@ export interface TekstOpties {
 /** Een losse rekentekst: de getallen zoals calc_evaluate, plus de uitwerking als HTML zoals op papier. */
 export function rekenTekst(source: string, o: TekstOpties): Record<string, unknown> {
   const scope = o.gegevens ? projectScope(o.gegevens) : {};
-  const d = rekenDoor(source, o.waarden, scope, "");
+  const d = rekenDoor(source, o.waarden, scope, "", "lezen", prijzenVan(o.gegevens));
   const { regels: lijst, afgekapt } = regels(d.nodes, o.maxRegels);
   const getallen = o.namen?.length
     ? Object.fromEntries(o.namen.map((n) => [n, n in d.getallen ? jsonGetal(d.getallen[n]) : null]))

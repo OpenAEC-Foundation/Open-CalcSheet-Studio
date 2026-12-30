@@ -52,6 +52,36 @@ export type FemLast =
   | { soort: 'punt'; F: number; x: number; y: number };
 export interface FemGeval { naam: string; lasten: FemLast[] }
 
+/**
+ * Een last zoals een beeld hem tekent (`cases[].displayLoads` van `gui_render_views`):
+ * een vlak met zijn last per m², of een punt met zijn kracht. Alleen voor de weergave:
+ * gerekend wordt met de knooplasten en vlaklasten van het rekenmodel. Omlaag is positief,
+ * zoals in het blok.
+ */
+export type FemWeergaveLast =
+  | { kind: 'area'; polygon_m: [number, number][]; qz_kn_per_m2: number; label?: string }
+  | { kind: 'point'; x_m: number; y_m: number; fz_kn: number; label?: string };
+
+
+/**
+ * De lasten van een geval zoals een beeld ze toont. Een vlaklast op een rechthoek (of op
+ * een plaat met een naam) en een puntlast worden in het rekenmodel knooplasten; in het
+ * beeld zijn ze een vlak en een punt. Een vlaklast op alle platen en het eigen gewicht
+ * blijven een gewone vlaklast (`surfaceLoads`) en staan hier niet.
+ */
+export function femWeergaveLasten(g: FemGeval): FemWeergaveLast[] {
+  const uit: FemWeergaveLast[] = [];
+  for (const l of g.lasten) {
+    if (l.soort === 'vlak' && l.rechthoek && l.q !== 0) {
+      const [x0, y0, x1, y1] = l.rechthoek.map((v) => Number(v.toPrecision(12)));
+      uit.push({ kind: 'area', polygon_m: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], qz_kn_per_m2: Number(l.q.toPrecision(12)) });
+    } else if (l.soort === 'punt' && l.F !== 0) {
+      uit.push({ kind: 'point', x_m: Number(l.x.toPrecision(12)), y_m: Number(l.y.toPrecision(12)), fz_kn: Number(l.F.toPrecision(12)) });
+    }
+  }
+  return uit;
+}
+
 /** Het model uit het blok, in getallen (m, kN, MPa). */
 export interface FemInvoer {
   E: number;

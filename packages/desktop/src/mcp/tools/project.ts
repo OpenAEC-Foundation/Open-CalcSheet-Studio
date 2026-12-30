@@ -8,7 +8,11 @@ import { leesPad } from "../../rapport/pad.ts";
 import { LEZEN, NIEUW, WEG, WIJZIGEN, alsTekst, fout, objectSchema, ok, tekstOfGetal, zoekBlad } from "./hulp.ts";
 import { lijstVan } from "./bladen.ts";
 import { base64Bytes } from "../../store/pdfBijlage.ts";
-import { isBeeldData } from "../../rapport/model.ts";
+import { isBeeldData, type Rapport } from "../../rapport/model.ts";
+import { bureauVerschil } from "../../rapport/bureau.ts";
+
+/** Een afbeelding in een antwoord: alleen haar grootte, of leeg. */
+const beeldOmvang = (data: string) => (data ? { bytes: base64Bytes(data.slice(data.indexOf(",") + 1)) } : "");
 
 // ── Projectgegevens ─────────────────────────────────────────────────────────
 
@@ -122,7 +126,7 @@ async function leesBeelden(pad: string, waarde: unknown, ctx: McpContext): Promi
 const EXTENSIE = ".ifccalculation";
 
 function metExtensie(pad: string): string {
-  return /\.ifccalculation$/i.test(pad) ? pad : `${pad}${EXTENSIE}`;
+  return /\.(ifccalculation|ifcx)$/i.test(pad) ? pad : `${pad}${EXTENSIE}`;
 }
 
 function zonderBureaublad(ctx: McpContext): ReturnType<typeof fout> | null {
@@ -265,7 +269,7 @@ export const PROJECTTOOLS: McpToolDef[] = [
       const geen = zonderBureaublad(ctx);
       if (geen) return geen;
       const eigen = ctx.omgeving.stand().bestandspad;
-      const pad = typeof args.path === "string" ? metExtensie(args.path) : eigen && /\.ifccalculation$/i.test(eigen) ? eigen : null;
+      const pad = typeof args.path === "string" ? metExtensie(args.path) : eigen && /\.(ifccalculation|ifcx)$/i.test(eigen) ? eigen : null;
       if (!pad) {
         return fout("VALIDATION", eigen
           ? `The project was opened from ${eigen}, an older format that is not overwritten silently. Pass a path (project_save_as).`
@@ -452,6 +456,31 @@ export const PROJECTTOOLS: McpToolDef[] = [
       }
       const na = ctx.omgeving.stand().rapport;
       return ok({ set: Object.fromEntries(gevraagd.map(([pad]) => [pad, zonderBeelden(opPad(na, pad).waarde)])) });
+    },
+  },
+
+  {
+    name: "report_update_bureau",
+    kind: "mutate",
+    description:
+      "Replace the copy of the firm profile stored in the report (logo, footer image, house style, header and footer template, firm details, engineers) with the firm profile from Settings > Firm, as the button 'Update to firm profile' does. " +
+      "Returns the changes per field (old and new; images as size only). With dryRun: true nothing changes, only the differences come back. One undo step.",
+    inputSchema: objectSchema({ dryRun: { type: "boolean", description: "Only return what would change." } }),
+    annotations: WIJZIGEN,
+    rest: [{ method: "POST", path: "/report/bureau/update" }],
+    handler: (args, ctx) => {
+      const profiel = ctx.omgeving.bureauProfiel?.() ?? null;
+      if (!profiel) return fout("NOT_AVAILABLE", "There is no firm profile here; this works in the app, with a profile under Settings > Firm.");
+      if (!profiel.naam.trim()) return fout("VALIDATION", "The firm profile in Settings > Firm has no name yet; fill it in first.");
+      const verschil = bureauVerschil((ctx.omgeving.stand().rapport as Rapport).bureau, profiel);
+      const changes = verschil.map((v) => ({
+        field: v.veld,
+        old: v.beeld ? beeldOmvang(v.oud) : v.oud,
+        new: v.beeld ? beeldOmvang(v.nieuw) : v.nieuw,
+      }));
+      if (args.dryRun === true || verschil.length === 0) return ok({ updated: false, equal: verschil.length === 0, changes });
+      ctx.omgeving.acties.zetRapportDeel("bureau", structuredClone(profiel));
+      return ok({ updated: true, equal: false, changes });
     },
   },
 

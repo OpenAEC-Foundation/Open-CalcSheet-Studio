@@ -52,6 +52,8 @@ export interface Eenheid {
   y: number;
   /** De rekentekst, zonder lege regels eromheen. */
   tekst: string;
+  /** Vergrendeld: geen eigen plek, maar onder elkaar in de volgorde van de tekst. */
+  vast?: boolean;
 }
 
 /** Is dit blad een canvas-blad? */
@@ -98,13 +100,13 @@ export function nieuwId(bezet: { has(id: string): boolean }): string {
  * eenheid bovenaan. Een eenheid zonder tekst vervalt.
  */
 export function leesEenheden(bron: string): Eenheid[] {
-  const uit: { id: string; x: number; y: number; regels: string[] }[] = [];
+  const uit: { id: string; x: number; y: number; vast: boolean; regels: string[] }[] = [];
   for (const regel of bron.split(/\r?\n/)) {
     const m = regel.match(MERK_RE);
     if (m) {
-      uit.push({ id: m[1].match(/\bid=([\w-]+)/)?.[1] ?? "", x: maat(m[1], "x"), y: maat(m[1], "y"), regels: [] });
+      uit.push({ id: m[1].match(/\bid=([\w-]+)/)?.[1] ?? "", x: maat(m[1], "x"), y: maat(m[1], "y"), vast: /\block\b/.test(m[1]), regels: [] });
     } else {
-      if (uit.length === 0) uit.push({ id: "", x: 0, y: 0, regels: [] });
+      if (uit.length === 0) uit.push({ id: "", x: 0, y: 0, vast: false, regels: [] });
       uit[uit.length - 1].regels.push(regel);
     }
   }
@@ -115,9 +117,10 @@ export function leesEenheden(bron: string): Eenheid[] {
     if (!tekst) continue;
     const id = e.id && !bezet.has(e.id) ? e.id : nieuwId({ has: (i) => bezet.has(i) || uit.some((a) => a.id === i) });
     bezet.add(id);
-    eenheden.push({ id, x: e.x, y: e.y, tekst });
+    eenheden.push({ id, x: e.x, y: e.y, tekst, ...(e.vast ? { vast: true } : {}) });
   }
-  return eenheden.sort(opPositie);
+  // Met een vergrendelde eenheid erbij telt de volgorde van de tekst: die heeft geen plek.
+  return eenheden.some((e) => e.vast) ? eenheden : eenheden.sort(opPositie);
 }
 
 /** Een getal in het merkteken: geen lange staart achter de komma. */
@@ -127,13 +130,17 @@ const inMerk = (n: number) => String(Math.round(n * 100) / 100);
  * De rekentekst bij deze eenheden, in de volgorde van doorrekenen. Een merkteken
  * in de ingetypte tekst wordt gewoon commentaar: het mag de eenheid niet splitsen.
  */
-export function schrijfEenheden(eenheden: Eenheid[]): string {
+export function schrijfEenheden(eenheden: Eenheid[], altijdMerken = false): string {
+  // Alles vergrendeld: gewone rekentekst, zonder merktekens.
+  if (!altijdMerken && eenheden.length > 0 && eenheden.every((e) => e.vast)) return `${eenheden.map((e) => e.tekst.trim()).filter(Boolean).join("\n\n")}\n`;
+  const opVolgorde = eenheden.some((e) => e.vast);
   return eenheden
     .map((e) => ({ ...e, tekst: e.tekst.trim() }))
     .filter((e) => e.tekst !== "")
-    .sort(opPositie)
+    .sort(opVolgorde ? () => 0 : opPositie)
     .map((e) => {
       const tekst = e.tekst.replace(/^(\s*)\/\/@eenheid\b/gm, "$1// @eenheid");
+      if (e.vast) return `${EENHEID_MERK} id=${e.id} lock\n${tekst}`;
       return `${EENHEID_MERK} id=${e.id} x=${inMerk(e.x)} y=${inMerk(e.y)}\n${tekst}`;
     })
     .join("\n\n");
@@ -141,7 +148,7 @@ export function schrijfEenheden(eenheden: Eenheid[]): string {
 
 /** Wijzigt één eenheid in de rekentekst; bestaat hij nog niet, dan komt hij erbij. */
 export function zetEenheid(bron: string, id: string, deel: Partial<Omit<Eenheid, "id">>): string {
-  const eenheden = leesEenheden(bron);
+  const eenheden = eenhedenVan(bron);
   const bestaat = eenheden.some((e) => e.id === id);
   return schrijfEenheden(
     bestaat
@@ -152,13 +159,15 @@ export function zetEenheid(bron: string, id: string, deel: Partial<Omit<Eenheid,
 
 /** Haalt één eenheid uit de rekentekst. */
 export function verwijderEenheid(bron: string, id: string): string {
-  return schrijfEenheden(leesEenheden(bron).filter((e) => e.id !== id));
+  return schrijfEenheden(eenhedenVan(bron).filter((e) => e.id !== id));
 }
 
 // ── Een gewoon rekenblad op het canvas ──────────────────────────────────
 
 /** Een kop in de rekentaal: `# 1. Invoer`; een opdracht als `#if` heeft geen spatie na de #. */
-const KOP_RE = /^#+\s/;
+const KOP_RE = /^(?:#+\s|@(?:article|object)\s)/i;
+/** Een object (`@article …`) loopt door tot zijn `@end`. */
+const OBJECT_OPEN_RE = /^@(?:article|object)\s/i;
 /** Blokken van meer regels die met `@end` sluiten. */
 const BLOK_START_RE = /^@(svg|select|3d|js)\b/i;
 const BLOK_EIND_RE = /^@end\s*$/i;
@@ -183,23 +192,26 @@ export function splitsOpKoppen(bron: string): Eenheid[] {
   let diepte = 0;
   let verborgen = false;
   let inBlok = false;
+  let inObject = false;
   for (const regel of bron.split(/\r?\n/)) {
     const t = regel.trim();
     const huidig = delen[delen.length - 1];
-    if (!inBlok && diepte === 0 && !verborgen && KOP_RE.test(t) && huidig.some((r) => r.trim() !== "")) delen.push([]);
+    if (!inBlok && !inObject && diepte === 0 && !verborgen && KOP_RE.test(t) && huidig.some((r) => r.trim() !== "")) delen.push([]);
     delen[delen.length - 1].push(regel);
     if (inBlok) {
       if (BLOK_EIND_RE.test(t)) inBlok = false;
       continue;
     }
-    if (BLOK_START_RE.test(t)) inBlok = true;
+    if (inObject && BLOK_EIND_RE.test(t)) inObject = false;
+    else if (OBJECT_OPEN_RE.test(t)) inObject = true;
+    else if (BLOK_START_RE.test(t)) inBlok = true;
     else if (OPEN_RE.test(t) || DEF_OPEN_RE.test(t)) diepte++;
     else if (SLUIT_RE.test(t)) diepte = Math.max(0, diepte - 1);
     else if (/^#hide\b/i.test(t)) verborgen = true;
     else if (/^#show\b/i.test(t)) verborgen = false;
   }
   return houdBijElkaar(delen.map((regels) => regels.join("\n").trim()).filter((tekst) => tekst !== ""))
-    .map((tekst, i) => ({ id: `e${i + 1}`, x: 0, y: i, tekst }));
+    .map((tekst, i) => ({ id: `e${i + 1}`, x: 0, y: i, tekst, vast: true }));
 }
 
 /** Wat bij het inlezen geldt: een macro of constante (`#def naam…`) en een eigen eenheid (`.naam = …`). */
@@ -238,6 +250,17 @@ function houdBijElkaar(stukken: string[]): string[] {
     i = eind + 1;
   }
   return uit;
+}
+
+/** De eenheden van elke rekentekst: met merktekens, of zonder de delen tussen de koppen. */
+export function eenhedenVan(bron: string): Eenheid[] {
+  return heeftEenheden(bron) ? leesEenheden(bron) : splitsOpKoppen(bron);
+}
+
+/** Legt de vergrendelde eenheden onder elkaar; de andere houden hun plek. */
+export function metPlekken(eenheden: Eenheid[], hoogte: (e: Eenheid) => number | undefined): Eenheid[] {
+  const gestapeld = new Map(stapelOnderElkaar(eenheden.filter((e) => e.vast), hoogte).map((e) => [e.id, e]));
+  return gestapeld.size ? eenheden.map((e) => gestapeld.get(e.id) ?? e) : eenheden;
 }
 
 /** De ruimte tussen twee eenheden onder elkaar, in millimeter. */

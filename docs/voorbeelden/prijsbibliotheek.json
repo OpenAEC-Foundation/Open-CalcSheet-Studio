@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "voorbeeld-prijzen",
+  "name": "Voorbeeld: prijzen voor een vloer op palen",
+  "region": "NL",
+  "currency": "EUR",
+  "description": "Voorbeeld van een prijsbibliotheek om het inlezen te proberen. De codes zijn die van de Nederlandse prijsbibliotheek van Open Calc Studio; de prijzen zijn verzonnen. Gebruik ze niet voor een echte begroting.",
+  "resources": [
+    { "id": "nl-bouw-B.002", "code": "NL.BOUW.B.002", "description": "Beton C30/37 (gestort)", "unit": "m3", "resourceType": "materiaal", "category": "Beton", "defaultUnitPrice": 145, "source": "Voorbeeld (verzonnen)", "priceDate": "2026-01-01" },
+    { "id": "nl-bouw-B.003", "code": "NL.BOUW.B.003", "description": "Wapeningsstaal B500B", "unit": "kg", "resourceType": "materiaal", "category": "Beton", "defaultUnitPrice": 1.35, "source": "Voorbeeld (verzonnen)", "priceDate": "2026-01-01" },
+    { "id": "nl-bouw-B.010", "code": "NL.BOUW.B.010", "description": "Prefab heipaal 250x250", "unit": "m", "resourceType": "materiaal", "category": "Beton", "defaultUnitPrice": null, "referenceUnitPrice": 42, "source": "Alleen een indicatie, nog geen offerte", "priceDate": null },
+    { "id": "nl-bouw-OA.001", "code": "NL.BOUW.OA.001", "description": "Heiwerkzaamheden (compleet)", "unit": "m", "resourceType": "onderaannemer", "category": "Onderaannemers", "defaultUnitPrice": 77, "source": "Voorbeeld (verzonnen)", "priceDate": "2026-01-01" },
+    { "id": "nl-bouw-A.010", "code": "NL.BOUW.A.010", "description": "Betonvlechter", "unit": "uur", "resourceType": "arbeid", "category": "Arbeid", "defaultUnitPrice": 48, "source": "Voorbeeld (verzonnen)", "priceDate": "2026-01-01" }
+  ]
+}

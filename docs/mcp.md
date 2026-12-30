@@ -68,7 +68,8 @@ leesbare tekst: deel ze niet.
 
 ## Tools
 
-43 tools; beschrijvingen en veldnamen zijn Engels (de client vertaalt zelf).
+124 tools, waarvan 69 van de extensie Requirements (onderaan de tabel; zie
+[requirements.md](requirements.md)); beschrijvingen en veldnamen zijn Engels (de client vertaalt zelf).
 De volledige lijst met argumenten en de bijbehorende REST-routes staat in
 [api.md](api.md#routes). In het kort:
 
@@ -79,11 +80,26 @@ De volledige lijst met argumenten en de bijbehorende REST-routes staat in
 | Rapport | `report_get`, `report_set` |
 | Geschiedenis | `undo`, `redo` |
 | Modules | `modules_list`, `library_list`, `library_install`, `library_remove` |
-| Bladen | `sheets_list`, `sheet_add`, `sheet_add_pdf`, `sheet_get`, `sheet_set_source`, `sheet_set_input`, `sheet_set_pdf`, `sheet_rename`, `sheet_duplicate`, `sheet_move`, `sheet_remove`, `sheet_select`, `sheet_evaluate`, `sheet_insert_formula` |
+| Bladen | `sheets_list`, `sheet_add`, `sheet_add_pdf`, `sheet_get`, `sheet_set_source`, `sheet_set_input`, `sheet_set_pdf`, `sheet_set_image`, `sheet_get_images`, `sheet_remove_image`, `sheet_rename`, `sheet_duplicate`, `sheet_move`, `sheet_remove`, `sheet_select`, `sheet_evaluate`, `sheet_insert_formula` |
+| Eisen | `requirements_add`, `requirements_get`, `requirements_set`, `requirement_add`, `requirement_update`, `requirement_remove`, `requirements_for_sheet` |
 | Rekenen | `calc_evaluate` |
 | Formules | `formulas_list`, `formula_get` |
 | Export en afdrukken | `ifc_get`, `export_ifc`, `export_pdf`, `report_export_pdf`, `print` |
 | Weergave en instellingen | `view_get`, `view_set`, `settings_get`, `settings_set` |
+| Requirements: plannen en bouwplaats | `requirements_context`, `requirements_project_set`, `site_object_set`, `site_settings_set`, `site_object_remove`, `plan_library`, `plan_create`, `plan_read`, `plan_component_set`, `plan_questions`, `plan_answer`, `plan_status_set`, `plan_recompose` |
+| Requirements: bestek | `specification_outline`, `specification_counts_apply`, `specification_export_markdown`, `specification_writer_status`, `specification_clauses`, `specification_clause_set`, `specification_product_set`, `specification_proposals_apply` |
+| Requirements: oppervlakte | `areas_create`, `areas_read`, `areas_import`, `areas_space_set`, `areas_storey_set`, `areas_status_set` |
+| Requirements: programma van eisen | `program_templates`, `program_create`, `program_read`, `program_requirement_set`, `program_quality_set`, `program_remove`, `program_settings_set`, `program_status_set` |
+| Requirements: Bbl-toets | `bbl_create`, `bbl_read`, `bbl_space_set`, `bbl_status_set` |
+| Requirements: normpakketten | `norms_list`, `norms_set`, `norms_import` |
+| Requirements: energie | `energy_create`, `energy_read`, `energy_set`, `energy_calculate`, `energy_zones_from_areas` |
+| Requirements: opleverdossier | `handover_create`, `handover_read`, `handover_item_set`, `handover_recompose`, `handover_status_set` |
+| Requirements: quickscans | `quickscan_create`, `quickscan_read`, `quickscan_area_set`, `quickscan_fetch`, `quickscan_status_set`, `nitrogen_item_set`, `nitrogen_item_remove`, `nitrogen_settings_set`, `nitrogen_catalog`, `nitrogen_input_export`, `archaeology_disturbance_set`, `archaeology_rule_set`, `ecology_work_set`, `soil_work_set`, `oo_work_set` |
+| Requirements: rapporttemplates | `requirements_templates_list`, `requirements_template_apply` |
+
+De tools van Requirements draaien alleen in de app, niet in de rekendienst (ze hebben de
+kern, het IFC-model en de kaartdiensten nodig). Hun REST-routes beginnen met
+`/api/v1/requirements` (zie [api.md](api.md#routes)).
 
 `id` is een blad-id uit `project_get` of `sheets_list`. Elke wijziging van het
 project loopt via de bestaande acties van de projectstore: ze staat in de
@@ -97,6 +113,24 @@ includes, `evaluate` met de invoer van het blad en de projectgegevens als
 scope, `leesResultaat`/`leesGetallen`), niet via de rekenworker van de
 werkruimte. Een UC in `project_get` is "bekend" als het blad via deze server is
 doorgerekend en de invoer sindsdien niet veranderde.
+
+**Beelden in een blad.** Elk blad heeft een eigen verzameling beelden op naam, die mee het
+projectbestand in gaat; de regel `beeld("naam")` in de rekentekst toont er een, met de titel
+als onderschrift ([rekentaal.md](rekentaal.md#de-beelden-van-een-blad-beeld)).
+
+- `sheet_set_image` `{ id (of sheetId), name, data | path, title? }`: zet een PNG, JPEG of
+  SVG onder een naam (letters, cijfers en `_`, ten hoogste 64 tekens). `data` is base64 of een
+  data-URL met base64; `path` een bestand op deze computer (alleen de desktop-app). Ten
+  hoogste 8 MB per beeld en 64 per blad; de soort volgt uit de bytes, een SVG met script wordt
+  geweigerd. Dezelfde naam vervangt het beeld. Bron `api`.
+- `sheet_get_images` `{ id (of sheetId), name?, includeData? }`: per beeld naam, titel,
+  soort, grootte, bron (`fem-studio`, `api` of `user`), sleutel, datum, versie van FEM Studio
+  en maat in pixels; de bytes alleen met `includeData: true` (als data-URL).
+- `sheet_remove_image` `{ id (of sheetId), name }`: haalt een beeld weg.
+
+Een beeld onder een naam die een `@fembeeld`-blok in het blad noemt, vervangt de app als hij
+die view opnieuw ophaalt bij Open FEM Studio. Zetten en weghalen staan in de geschiedenis en
+maken het project onbewaard, zoals elke andere wijziging.
 
 Een fout komt terug als toolresultaat met `isError: true` en een code:
 `VALIDATION`, `NOT_FOUND`, `CONFLICT`, `READ_ONLY`, `PAUSED`, `CALC_ERROR`,

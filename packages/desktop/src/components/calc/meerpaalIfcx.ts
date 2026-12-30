@@ -39,10 +39,10 @@ const ATTR = {
   dekking: "bsi::ifc::presentation::opacity",
   mesh: "usd::usdgeom::mesh",
   plaatsing: "usd::xformop",
-  diameter: "ocss::calc::diameter",
-  merk: "ocss::calc::merk",
-  aantal: "ocss::calc::aantalStaven",
-  opmerking: "ocss::calc::opmerking",
+  diameter: "openaec::calcsheet::calc::diameter",
+  merk: "openaec::calcsheet::calc::merk",
+  aantal: "openaec::calcsheet::calc::aantalStaven",
+  opmerking: "openaec::calcsheet::calc::opmerking",
 } as const;
 
 const BETON_KLEUR = "#a8adb5";

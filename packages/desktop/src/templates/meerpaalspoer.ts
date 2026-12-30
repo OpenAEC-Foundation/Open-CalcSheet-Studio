@@ -156,6 +156,12 @@ M_fry = ?{0}*(kN*m)', moment om de y-as, frequent<span class="kolom-3"></span>'
 @end
 '<i>De momenten gaan via de paalreacties; een horizontale kracht in de kolomvoet niet. Die moet ergens anders zijn opgenomen, door de palen of door funderingsbalken. Zonder die bevestiging geeft dit blad geen eindoordeel.</i><span class="alleen-scherm"></span>
 
+'<h6>Prijzen, voor de begroting</h6>
+P_bet = ?{160}', beton, € per m³<span class="alleen-scherm">, geleverd en gestort</span><span class="kolom-3"></span>'
+P_wap = ?{1.8}', wapening, € per kg<span class="alleen-scherm">, geleverd en gevlochten</span><span class="kolom-3"></span>'
+P_bek = ?{45}', bekisting, € per m²<span class="alleen-scherm">, stellen en ontkisten</span><span class="kolom-3"></span>'
+f_wap = ?{10}', toeslag op de wapening, %<span class="alleen-scherm">, voor haken, overlappingen en snijverlies</span><span class="kolom-3"></span>'
+
 #hide
 vier = bool(n_p ≡ 4)
 ok_maten = bool(h_poer > 0 mm)*bool(p_x > 0 mm)*bool(p_y > 0 mm)*bool(c_x > 0 mm)*bool(c_y > 0 mm)*bool(c_o > 0 mm)*bool(c_z > 0 mm)*bool(d_g > 0 mm)*bool(e_p ≥ 0 mm)*bool(t_in ≥ 0 mm)*if(vier ≡ 1; bool(a_x > 0 mm)*bool(a_y > 0 mm)*bool(l_poer > 0 mm)*bool(b_poer > 0 mm); bool(a_3 > 0 mm)*bool(r_rand > 0 mm))
@@ -709,6 +715,25 @@ invoer_ok = ok_maten*ok_staven*ok_vorm*ok_last*ok_inpas*ok_hoogte*ok_project
         @end
         '<i>Het 3D-beeld: de poer als omtrek, de palen en de kolom als aanzet, de trekbanden in hun lagen. Draai het beeld met de muis.</i>
         #show
+
+        # 9. Kosten
+
+        #hide
+        ρ_st = 7850 kg/m^3
+        V_bet = A_c*h_poer
+        O_pl = if(vier ≡ 1; 2*(l_poer + b_poer); 3*L_g - 2*sqrt(3)*r_rand)
+        A_bek = if(ondergrond ≡ 1; O_pl*h_poer; 0 m^2)
+        L_band = if(vier ≡ 1; 2*(l_poer + b_poer - 4*c_z + 4*l_op); 3*(a_3 + 2*r_rand - 2*c_z + 2*l_op))
+        V_net = if(d_n > 0 mm; 2*A_c/s_n*A_n1; 0 mm^3)
+        V_wap = n_t*L_band*A_t1 + V_net + n_z*(O_pl - 8*c_z)*A_z
+        #show
+        m_wap = V_wap*ρ_st*(1 + f_wap/100) to kg', wapening<span class="alleen-scherm">: de lengte van elke staaf maal zijn doorsnede en 7850 kg/m³, met de toeslag</span><span class="kolom-2"></span>'
+        @kosten K "Poer op drie of vier palen"
+          "Beton"; V_bet; m^3; P_bet
+          "Wapening"; m_wap; kg; P_wap
+          "Bekisting van de zijkanten"; A_bek; m^2; P_bek
+        @end
+        '<span class="alleen-scherm"><i>De hoeveelheden komen uit de invoer. Het beton is het grondvlak maal de hoogte. De bekisting is de omtrek maal de hoogte, alleen bij een poer op een werkvloer. Bij de wapening telt elke band over de poer van rand tot rand met de opgebogen benen, het ondernet in twee richtingen over het hele grondvlak en een randbeugel als omloop langs de omtrek. Het totaal K is als doel te kiezen bij Optimaliseren in Varianten: de goedkoopste poer die voldoet.</i></span>
     #else
         # 3. Buiten het toepassingsgebied
         #if sc_av ≡ 0

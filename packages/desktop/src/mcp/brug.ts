@@ -148,9 +148,9 @@ async function startNu(): Promise<void> {
   }
   if (fout !== null) {
     opruimen();
-    // "kon niet binden" is de melding van mcp_bridge_start bij een bezette
+    // "could not bind" is de melding van mcp_bridge_start bij een bezette
     // poort; al het andere (bijv. een build zonder de brug) is een fout.
-    zet({ toestand: /kon niet binden/i.test(fout) ? "poort-bezet" : "fout", melding: fout });
+    zet({ toestand: /could not bind|kon niet binden/i.test(fout) ? "poort-bezet" : "fout", melding: fout });
   } else {
     zet({ toestand: "live", melding: "" });
   }

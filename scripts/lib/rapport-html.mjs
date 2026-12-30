@@ -39,7 +39,7 @@ const INGANG = `
   import { UitdraaiInhoud, useUitdraai } from "./components/calc/PrintDocument";
 
   export { i18next, useProjectStore, useBureauStore, useTemplateStore, useModuleKiezer, flushSync };
-  export { bladHashNu, bladUitkomsten } from "./components/calc/controleHash";
+  export { bladUitkomsten } from "./components/calc/bladUitkomstenNu";
   export { openBron, bronnenInvullen, bronSoort } from "./components/calc/bronnen";
 
   /** De losse uitdraai van de bladen (voorblad en bladen), zoals het afdrukvoorbeeld hem toont. */
@@ -75,6 +75,30 @@ const INGANG = `
         plek.remove();
       },
     };
+  }
+
+  import { hoofdstukStukkenHtml } from "./components/calc/HoofdstukBlad";
+  import { beeldEenheden } from "./components/calc/beeldEenheden";
+  import { evalOptiesVan } from "./store/projectEenheden";
+  import { designerVoor } from "./components/calc/designerKeuze";
+  export { leesProjectBestand } from "./store/projectBestand";
+  export { useModelStand } from "./model/modelLader";
+
+  /** De stukken van elk hoofdstuk zoals een blad met een plek ze toont, uit de stand van de store. */
+  export function hoofdstukkenNu() {
+    const s = useProjectStore.getState();
+    const bureau = s.rapport.bureau.naam ? s.rapport.bureau : useBureauStore.getState().profiel;
+    const eenheden = beeldEenheden(evalOptiesVan(s.gegevens).stelsel);
+    return hoofdstukStukkenHtml({ rapport: s.rapport, gegevens: s.gegevens, projectNaam: s.projectNaam, exemplaren: s.exemplaren, bureau, eenheden });
+  }
+
+  /** Het invoerscherm van een blad met een eigen formulier (een hoofdstukblad, het Voorblad), in het document. */
+  export function tekenInvoer(source) {
+    const plek = document.createElement("div");
+    document.body.appendChild(plek);
+    const wortel = createRoot(plek);
+    flushSync(() => wortel.render(designerVoor(source)));
+    return { plek, weg: () => { wortel.unmount(); plek.remove(); } };
   }
 
   export function teken() {

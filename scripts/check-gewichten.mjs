@@ -482,7 +482,7 @@ kop("Laden en teksten");
   const nl = JSON.parse(readFileSync(join(DESKTOP, "i18n/locales/nl/gewichten.json"), "utf8"));
   const sleutels = (o, voor = "") => Object.entries(o).flatMap(([k, v]) => (typeof v === "object" ? sleutels(v, `${voor}${k}.`) : [`${voor}${k}`]));
   gelijk("Engels en Nederlands hebben dezelfde sleutels", sleutels(en).sort(), sleutels(nl).sort());
-  const bronnen = ["components/rapport/gewichten/GewichtenVenster.tsx", "components/rapport/gewichten/RegelFormulier.tsx", "components/rapport/gewichten/GewichtenSectie.tsx"].map((p) => readFileSync(join(DESKTOP, p), "utf8")).join("\n");
+  const bronnen = ["components/rapport/gewichten/GewichtenVenster.tsx", "components/rapport/gewichten/RegelFormulier.tsx"].map((p) => readFileSync(join(DESKTOP, p), "utf8")).join("\n");
   meld(!/<form\b/.test(bronnen), "geen <form> rond ThemedSelect: die knoppen hebben geen type en zouden het versturen");
   const editor = readFileSync(join(DESKTOP, "components/rapport/paneel/OpbouwEditor.tsx"), "utf8");
   const gebruikt = [...bronnen.matchAll(/\bt\("([^"]+)"/g), ...editor.matchAll(/\btg\("([^"]+)"/g)].map((m) => m[1]);

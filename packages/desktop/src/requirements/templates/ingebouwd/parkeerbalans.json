@@ -1,0 +1,26 @@
+{
+  "formaat": 1,
+  "id": "parkeerbalans",
+  "groep": "regelgeving",
+  "land": "NL",
+  "status": "concept",
+  "naam": {
+    "nl": "Parkeerbalans",
+    "en": "Parking balance",
+    "lt": "Automobilių stovėjimo balansas"
+  },
+  "uitleg": {
+    "nl": "Parkeerbehoefte van woningen en overige functies uit de parkeernormen van de gemeente, getoetst aan het aantal plaatsen op eigen terrein. De normen vult u zelf in.",
+    "en": "Parking demand of dwellings and other functions from the parking standards of the municipality, checked against the number of spaces on the plot. You enter the standards yourself.",
+    "lt": "Būstų ir kitų funkcijų automobilių stovėjimo poreikis pagal savivaldybės normas, tikrinamas pagal vietų skaičių sklype. Normas įvedate patys."
+  },
+  "bladen": [
+    {
+      "soort": "rekenblad",
+      "bron": {
+        "nl": "\"Parkeerbalans\n'<i>Concept: de opzet van dit rapport staat, de inhoud is nog niet nagekeken. De waarden hieronder zijn voorbeelden; vul uw eigen uitgangspunten in, met de bron.</i>\n\n# 1. Programma en normen\nn_w = ?{24}', aantal woningen'\np_w = ?{1.4}', parkeernorm per woning, voor bewoners'\np_b = ?{0.3}', parkeernorm per woning, voor bezoekers'\nA_o = ?{400}*(m^2)', bruto vloeroppervlak van de overige functies'\np_o = ?{2.0}', parkeernorm per 100 m² voor de overige functies'\n\n# 2. Parkeerbehoefte\nP_w = n_w*(p_w + p_b)\nP_o = A_o/(100 m^2)*p_o\nP_nodig = ceil(P_w + P_o)\n\n# 3. Toets\nP_aanwezig = ?{50}', aantal parkeerplaatsen op eigen terrein'\nUC = P_nodig/P_aanwezig\n#if UC ≤ 1\n    'De parkeerbehoefte past op eigen terrein.\n#else\n    'De parkeerbehoefte past niet op eigen terrein.\n#end if\n'De normen komen uit het parkeerbeleid van de gemeente; noem het document en de datum bij de invoer.\n",
+        "en": "\"Parking balance\n'<i>Draft: the structure of this report is in place, the content has not been reviewed yet. The values below are examples; enter your own assumptions, with their source.</i>\n\n# 1. Programme and standards\nn_w = ?{24}', number of dwellings'\np_w = ?{1.4}', parking standard per dwelling, residents'\np_b = ?{0.3}', parking standard per dwelling, visitors'\nA_o = ?{400}*(m^2)', gross floor area of the other functions'\np_o = ?{2.0}', parking standard per 100 m² for the other functions'\n\n# 2. Parking demand\nP_w = n_w*(p_w + p_b)\nP_o = A_o/(100 m^2)*p_o\nP_nodig = ceil(P_w + P_o)\n\n# 3. Check\nP_aanwezig = ?{50}', number of parking spaces on the plot'\nUC = P_nodig/P_aanwezig\n#if UC ≤ 1\n    'The parking demand fits on the plot.\n#else\n    'The parking demand does not fit on the plot.\n#end if\n'The standards come from the parking policy of the municipality; name the document and its date with the input.\n"
+      }
+    }
+  ]
+}

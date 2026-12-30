@@ -112,7 +112,7 @@
 }
 
 .tv-rij.gekozen {
-  background: var(--theme-selected, var(--theme-hover));
+  background: var(--theme-selected);
   font-weight: 600;
 }
 
@@ -129,11 +129,11 @@
 }
 
 .tk-veld.tk-fout {
-  border-color: var(--theme-error, #dc2626);
+  border-color: var(--theme-error);
 }
 
 .tk-uitleg.tk-let-op {
-  color: var(--theme-warning, #b45309);
+  color: var(--theme-warning);
 }
 
 /* ─── Op papier ───────────────────────────────────────────────── */

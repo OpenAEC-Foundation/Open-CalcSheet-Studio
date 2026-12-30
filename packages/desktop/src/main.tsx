@@ -3,17 +3,27 @@ import ReactDOM from "react-dom/client";
 // Ontwerp 0.4: lettertypen en tokens uit het webpakket van de OpenAEC Blueprint.
 import "./openaec/openaec-fonts.css";
 import "./openaec/openaec-tokens.css";
+import "./openaec/openaec-components.css";
 import "./i18n/config";
 import App from "./App";
 import { version } from "../package.json";
+import { zetAppVersie } from "./store/moduleVersie";
 import { IN_WERKPLEK, zetPopupOmweg, zetWorkerOmweg } from "./werkplek/werkplek";
 import { useProjectStore } from "./store/projectStore";
 import { usePrintStore } from "./store/printStore";
 import { useBureauStore } from "./store/bureauProfiel";
 import { leesProjectBestand } from "./store/projectBestand";
 import { wachtOpDrukbeelden, wachtOpVellen, zetDrukvellenKlaar } from "./components/rapport/afdruk/drukvellen";
+import { laadKernOpAfroep } from "./requirements/kernOpAfroep";
 import "./themes.css";
 import "./App.css";
+import "./blueprint.css";
+
+// De modulebibliotheek weigert een module die een nieuwere app vraagt.
+zetAppVersie(version);
+
+// De extensie Requirements: de kern laadt op de achtergrond zodra het project hem nodig heeft.
+laadKernOpAfroep();
 
 // Alleen tijdens ontwikkeling: de stores op `window`, voor scripts/rapport-pdf.mjs.
 // Dat script stuurt een headless browser aan en moet dezelfde stores raken als

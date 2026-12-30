@@ -2,6 +2,7 @@ node_modules/
 dist/
 dist-platform/
 dist-rekendienst/
+dist-web/
 .vite/
 *.tsbuildinfo
 PROMPTS.md

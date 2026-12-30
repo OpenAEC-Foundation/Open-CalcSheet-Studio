@@ -18,7 +18,7 @@ echte JupyterLab-omgeving binnen de app. Er is geen Python-installatie nodig.
 Het project is de enige bewaarplek. De omgeving houdt zijn bestanden in het geheugen
 (`memoryStorageDriver`); bij het laden stuurt de app ze erheen, en na een wijziging
 haalt de app de stand op en bewaart die als ZIP in `Exemplaar.jupyter` en in het
-IFCX-attribuut `ocss::blad::jupyter`. Er blijft dus geen kopie van een werkmap achter
+IFCX-attribuut `openaec::source::embeddedFile`; de keuzes staan in `openaec::calcsheet::blad::jupyter`. Er blijft dus geen kopie van een werkmap achter
 in de opslag van de webview. Opslaan vraagt eerst de laatste stand op via dezelfde
 bewaarders als een spreadsheet (`bewaarOpenWerkmappen`). Wegklikken verliest niets: het
 venster blijft leven. Er leven hoogstens drie omgevingen tegelijk.

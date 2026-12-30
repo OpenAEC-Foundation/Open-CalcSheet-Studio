@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-platform/
+dist-web/
 .vite/
 *.tsbuildinfo
 src-tauri/target/

@@ -1,3 +1,5 @@
+import { OBJECT_EIGENSCHAP_RE, OBJECT_EIND_RE, OBJECT_RE } from './objecten.js';
+import { metVerwijzingen, NODE_BLOK_RE, NODE_REGEL_RE } from './gegevens.js';
 import { math } from './eenheden.js';
 
 const { Unit } = math;
@@ -9,11 +11,16 @@ import { PROCENT_IN_NAAM, naamMetProcent } from './naam.js';
 import { voegIncludesIn, type IncludeMelding, type IncludeStaat } from './include.js';
 import { IFRAME_RE, leesIframe } from './iframeBlok.js';
 import { BRON_RE, bronHtml, leesBron } from './bronBlok.js';
+import { AANZICHT_RE, AANZICHT_VERVOLG_RE, aanzichtHtml, leesAanzicht } from './aanzichtBlok.js';
+import { MODELTABEL_RE, MODELTABEL_VERVOLG_RE, leesModelTabel } from './modelTabelBlok.js';
+import { BEELD_RE, leesBeeldRegel } from './bladBeeld.js';
+import { FEM_BEELD_START_RE, leesFemBeeldBlok } from './femBeeldBlok.js';
 import { IFCX_RE, leesIfcxBlok } from './ifcxBlok.js';
 import { TOETS_START_RE, leesToetsBlok } from './toetsBlok.js';
 import { FEM_START_RE, leesFemBlok } from './femBlok.js';
 import { KERN_START_RE, leesKernBlok } from './kernBlok.js';
 import { LAST_START_RE, leesLastNode } from './lastBlok.js';
+import { KOSTEN_START_RE, leesKostenNode } from './kostenBlok.js';
 import { JS_PLEK_RE, haalJsBlokkenUit, leesJsBlok, type JsCode } from './jsBlok.js';
 
 /**
@@ -75,6 +82,7 @@ import { JS_PLEK_RE, haalJsBlokkenUit, leesJsBlok, type JsCode } from './jsBlok.
  *                       `@fem naam … @end` — plaatmodel of staafwerk, gerekend door Open FEM Studio; zie femBlok.ts en femStaafBlok.ts
  *                       `@kern naam = tool … @end` — rekentool van Open FEM Studio met geneste invoer; zie kernBlok.ts
  *                       `@last symbool "naam" lijn … @end` — lijnlast of puntlast uit belastingen; zie lastBlok.ts
+ *                       `@kosten symbool "naam" … @end` — de kosten van wat het blad uitrekent; zie kostenBlok.ts
  *                       `@js … @end` — JavaScript, letterlijk en afgeschermd; zie jsBlok.ts
  *
  *   Statement separator: `,'` (single comma + single-quote) splits one line into
@@ -259,10 +267,33 @@ function alleenInCode(source: string, fn: (code: string) => string, inLastBlok?:
   let inSelect = false;
   let in3d = false;
   let inLast = false;
+  let inAanzicht = false;
+  let inTabel = false;
   return source
     .split('\n')
     .map((regel) => {
       const t = regel.trim();
+      // `@aanzicht` en de ingesprongen regels eronder (aanzichtBlok.ts) zijn geen rekenwerk:
+      // `1,2 m boven "00 begane grond"` en `3d` blijven zoals ze er staan.
+      if (inAanzicht && !inSelect && !inLast && !in3d) {
+        if (AANZICHT_VERVOLG_RE.test(regel)) return regel;
+        inAanzicht = false;
+        if (/^@end\b/.test(t)) return regel;
+      }
+      // Idem voor `@tabel` (modelTabelBlok.ts): `hoogte >= 2,6 m` is daar geen formule.
+      if (inTabel && !inSelect && !inLast && !in3d) {
+        if (MODELTABEL_VERVOLG_RE.test(regel)) return regel;
+        inTabel = false;
+        if (/^@end\b/.test(t)) return regel;
+      }
+      if (!inSelect && !inLast && !in3d && AANZICHT_RE.test(t)) {
+        inAanzicht = true;
+        return regel;
+      }
+      if (!inSelect && !inLast && !in3d && MODELTABEL_RE.test(t)) {
+        inTabel = true;
+        return regel;
+      }
       if (inSelect) {
         if (/^@end\b/.test(t)) inSelect = false;
         return regel;
@@ -275,7 +306,8 @@ function alleenInCode(source: string, fn: (code: string) => string, inLastBlok?:
         else inLastBlok?.(regel);
         return regel;
       }
-      if (LAST_START_RE.test(t)) {
+      // Een `@kosten`-blok net zo: de omschrijvingen blijven letterlijk (kostenBlok.ts).
+      if (LAST_START_RE.test(t) || KOSTEN_START_RE.test(t)) {
         inLast = true;
         return regel;
       }
@@ -341,7 +373,7 @@ function alleenInCode(source: string, fn: (code: string) => string, inLastBlok?:
  * preceding word char.
  */
 function stripDollarSuffix(source: string): string {
-  if (!/^\s*@(?:3d\s*$|fem\b|kern\b|last\b|iframe\b|ifcx\b|js\u0003)/im.test(source)) return source.replace(/([\p{L}\p{N}_])\$/gu, '$1');
+  if (!/^\s*@(?:3d\s*$|fem\b|kern\b|last\b|kosten\b|iframe\b|ifcx\b|js\u0003)/im.test(source)) return source.replace(/([\p{L}\p{N}_])\$/gu, '$1');
   // De teksten in een `@3d`-blok blijven letterlijk (zie alleenInCode).
   let in3d = false;
   return source
@@ -352,7 +384,7 @@ function stripDollarSuffix(source: string): string {
         if (/^@end\b/.test(t)) in3d = false;
         return regel;
       }
-      if (DRIE_D_START_RE.test(t) || FEM_START_RE.test(t) || KERN_START_RE.test(t) || LAST_START_RE.test(t)) in3d = true;
+      if (DRIE_D_START_RE.test(t) || FEM_START_RE.test(t) || KERN_START_RE.test(t) || LAST_START_RE.test(t) || KOSTEN_START_RE.test(t)) in3d = true;
       // Een dollarteken in een adres is geen achtervoegsel van een naam.
       if (IFRAME_RE.test(t) || IFCX_RE.test(t) || JS_PLEK_RE.test(t) || BRON_RE.test(t)) return regel;
       return regel.replace(/([\p{L}\p{N}_])\$/gu, '$1');
@@ -1092,7 +1124,7 @@ function parseLines(
     const proseMatch = trimmed.match(PROSE_RE);
     if (proseMatch) {
       const inline = proseMatch[1].startsWith(INLINE_MARK);
-      const text = inline ? proseMatch[1].slice(INLINE_MARK.length) : proseMatch[1];
+      const text = metVerwijzingen(inline ? proseMatch[1].slice(INLINE_MARK.length) : proseMatch[1]);
       const textTrim = text.trim();
       const extra = inline ? { inline: true } : {};
       // Skip empty prose AND the language's persisted input values that latch
@@ -1315,6 +1347,22 @@ function parseLines(
       continue;
     }
 
+    // Beelden van een FEM-model (`@fembeeld naam … @end`), gemaakt door FEM Studio (femBeeldBlok.ts).
+    const femBeeldMatch = trimmed.match(FEM_BEELD_START_RE);
+    if (femBeeldMatch) {
+      const blokRegels: string[] = [];
+      i++;
+      while (i < end && !BLOCK_END_RE.test(lines[i].trim())) {
+        blokRegels.push(lines[i]);
+        i++;
+      }
+      const blok = leesFemBeeldBlok(femBeeldMatch[1], blokRegels, normaliseer3d);
+      if (i >= end) blok.fouten.push('@fembeeld-blok zonder @end');
+      nodes.push(markHidden({ type: 'fembeeld', ...blok }, state));
+      if (i < end) i++;
+      continue;
+    }
+
     // FEM-blok (`@fem naam … @end`): een plaatmodel of staafwerk dat FEM Studio doorrekent (femBlok.ts).
     const femMatch = trimmed.match(FEM_START_RE);
     if (femMatch) {
@@ -1358,6 +1406,69 @@ function parseLines(
       const blok = leesLastNode(trimmed, blokRegels, normaliseer3d);
       if (i >= end) blok.fouten.push('@last-blok zonder @end');
       nodes.push(markHidden({ type: 'last', ...blok }, state));
+      if (i < end) i++;
+      continue;
+    }
+
+    // `@style specification`: het blad krijgt op papier de opmaak van een bestek (codes links,
+    // tekst ingesprongen). De app leest de markering; in de uitwerking staat er niets.
+    if (/^@style\s+specification\s*$/i.test(trimmed)) {
+      nodes.push(markHidden({ type: 'text', html: true, text: '<div class="rb-bestek"></div>' }, state));
+      i++;
+      continue;
+    }
+
+    // Een object (`@article 22.31.10-a …`, objecten.ts): de eerste regel is een kop.
+    const objectMatch = OBJECT_RE.exec(trimmed);
+    if (objectMatch) {
+      nodes.push(markHidden({ type: 'heading', level: 3, text: [objectMatch[2], objectMatch[3]].filter(Boolean).join(' ') }, state));
+      i++;
+      while (i < end && OBJECT_EIGENSCHAP_RE.test(lines[i])) i++;
+      continue;
+    }
+    // Het eind van een object; elk ander blok leest zijn eigen `@end`.
+    if (OBJECT_EIND_RE.test(trimmed)) {
+      i++;
+      continue;
+    }
+
+    // `@module naam`: welk lint de app bij dit blad toont; in de uitwerking staat er niets.
+    if (/^@module\s+[a-z][a-z-]*\s*$/i.test(trimmed)) {
+      i++;
+      continue;
+    }
+
+    // Een gegeven (`@node`, gegevens.ts): voor de verwijzingen in de tekst.
+    if (NODE_REGEL_RE.test(trimmed)) {
+      i++;
+      continue;
+    }
+    if (NODE_BLOK_RE.test(trimmed)) {
+      i++;
+      while (i < end && !BLOCK_END_RE.test(lines[i].trim())) i++;
+      if (i < end) i++;
+      continue;
+    }
+
+    // Projectgegevens (`@project … @end`): voor de app, niet voor de uitwerking.
+    if (/^@project\s*$/i.test(trimmed)) {
+      i++;
+      while (i < end && !BLOCK_END_RE.test(lines[i].trim())) i++;
+      if (i < end) i++;
+      continue;
+    }
+
+    // Kostenblok (`@kosten symbool "naam" … @end`): posten met een hoeveelheid en een prijs (kostenBlok.ts).
+    if (KOSTEN_START_RE.test(trimmed)) {
+      const blokRegels: string[] = [];
+      i++;
+      while (i < end && !BLOCK_END_RE.test(lines[i].trim())) {
+        blokRegels.push(lines[i]);
+        i++;
+      }
+      const blok = leesKostenNode(trimmed, blokRegels, normaliseer3d);
+      if (i >= end) blok.fouten.push('@kosten-blok zonder @end');
+      nodes.push(markHidden({ type: 'kosten', ...blok }, state));
       if (i < end) i++;
       continue;
     }
@@ -1413,6 +1524,38 @@ function parseLines(
     const jsMatch = trimmed.match(JS_PLEK_RE);
     if (jsMatch) {
       nodes.push(markHidden({ type: 'js', ...leesJsBlok(jsMatch[2], state.jsBlokken[Number(jsMatch[1])], normaliseer3d) }, state));
+      i++;
+      continue;
+    }
+
+    // @aanzicht "Begane grond" (aanzichtBlok.ts): een lege figuur; de app tekent het beeld uit het model.
+    const aanzichtMatch = trimmed.match(AANZICHT_RE);
+    if (aanzichtMatch) {
+      // De ingesprongen regels eronder horen erbij: de snede en wat er te zien is. Een `@end`
+      // direct daarna mag, en sluit het blok.
+      const vervolg: string[] = [];
+      i++;
+      while (i < end && AANZICHT_VERVOLG_RE.test(lines[i])) vervolg.push(lines[i++]);
+      if (vervolg.length > 0 && i < end && BLOCK_END_RE.test(lines[i].trim())) i++;
+      nodes.push(markHidden({ type: 'text', text: aanzichtHtml(leesAanzicht(aanzichtMatch[1] ?? '', vervolg)), html: true }, state));
+      continue;
+    }
+
+    // @tabel ruimten … (modelTabelBlok.ts): de rekenkern rekent de namen en de toets, de app tekent de tabel.
+    const tabelMatch = trimmed.match(MODELTABEL_RE);
+    if (tabelMatch) {
+      const vervolg: string[] = [];
+      i++;
+      while (i < end && MODELTABEL_VERVOLG_RE.test(lines[i])) vervolg.push(lines[i++]);
+      if (vervolg.length > 0 && i < end && BLOCK_END_RE.test(lines[i].trim())) i++;
+      nodes.push(markHidden({ type: 'modeltabel', def: leesModelTabel(tabelMatch[1] ?? '', vervolg) }, state));
+      continue;
+    }
+
+    // beeld("vl_mxx"; 120) (bladBeeld.ts): een figuur die de app vult met het beeld van het blad.
+    const beeldMatch = trimmed.match(BEELD_RE);
+    if (beeldMatch) {
+      nodes.push(markHidden({ type: 'text', text: '', html: true, beeld: leesBeeldRegel(beeldMatch[1], beeldMatch[2]) }, state));
       i++;
       continue;
     }

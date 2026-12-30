@@ -12,6 +12,7 @@
  * boom op.
  */
 import type { EvaluatedNode, VastgelegdeToets } from './types.js';
+import type { BladBeeld } from './bladBeeld.js';
 import { bouwProjectIfcx } from './ifcx/document.js';
 import { bouwProjectStep } from './ifcx/step.js';
 import type { IfcxBestand, IfcxKnoop } from './ifcx/typen.js';
@@ -53,6 +54,8 @@ export interface IfcCalcSheet {
   nodes: EvaluatedNode[];
   /** Elementen in het bronmodel waar dit blad over gaat; leeg = losstaand. */
   elementen?: ElementRef[];
+  /** De aanzichten op het model die het blad op papier toont (ids uit het project). */
+  aanzichten?: string[];
   /**
    * Geometrie van dit blad als IFCX-knopen. Ze komen onder de bouwlaag in het
    * projectdocument, en in de STEP voor zover dat kan: een knoop met
@@ -70,6 +73,8 @@ export interface IfcCalcSheet {
   bronVersie?: string;
   /** Het kenmerk voor verwijzingen uit andere bladen (#1.R_paal). */
   ref?: string;
+  /** Het kenmerk van het blad waar dit blad onder hangt (app: store/bladBoom.ts). */
+  ouder?: string;
   /** De rekentekst. */
   source?: string;
   /** De invoer, per variabelenaam. */
@@ -82,7 +87,9 @@ export interface IfcCalcSheet {
   md?: { bestandsnaam: string; tekst: string; beelden?: Record<string, string>; koppenUit?: boolean; koppeling?: unknown };
   /** Bij een grafblad: de graaf. */
   graaf?: GraafGegevens;
-  /** Alleen bij een tekenblad: het vel met zijn views (ocss::blad::tekenvel). */
+  /** Bij een eisenblad: de lijst eisen; de app leest haar na (store/eisenBlad.ts). */
+  eisen?: EisenGegevens;
+  /** Alleen bij een tekenblad: het vel met zijn views (openaec::calcsheet::blad::tekenvel). */
   tekenvel?: Record<string, unknown>;
   /** Bij een Jupyter-blad: de werkmap als ZIP, in base64. */
   jupyter?: { bestandsnaam: string; data: string; metCode: boolean; automatisch?: boolean };
@@ -93,8 +100,18 @@ export interface IfcCalcSheet {
    * een kopie van de laatst gelezen tekst, zodat het blad ook zonder het bestand rekent.
    */
   includes?: { sleutel: string; pad: string; tekst: string; gelezenOp: string; hash: string }[];
+  /** Requirements (docs/requirements.md): het document van een plan-, oppervlakte-, PvE-, oplever-, quickscan-, Bbl- of energieblad. */
+  plan?: Record<string, unknown>;
+  oppervlakte?: Record<string, unknown>;
+  pve?: Record<string, unknown>;
+  oplevering?: Record<string, unknown>;
+  quickscan?: Record<string, unknown>;
+  bbl?: Record<string, unknown>;
+  energie?: Record<string, unknown>;
   /** De antwoorden van Open FEM Studio op de @toets-blokken, per hash van de invoer. */
   toetsingen?: Record<string, VastgelegdeToets>;
+  /** De beelden van het blad op naam (bladBeeld.ts): uit Open FEM Studio, van de API of van de gebruiker. */
+  beelden?: Record<string, BladBeeld>;
   /** Varianten van het blad: andere invoer naast het blad, met per variant alleen de eigen waarden. */
   varianten?: VariantenGegevens;
   /** De toetsregistratie (vier ogen) van het blad: controleur, datum, uitkomst, vrijgave met hash. */
@@ -106,7 +123,7 @@ export interface IfcCalcSheet {
 }
 
 /**
- * De varianten van een blad, zoals ze in een project staan (`ocss::blad::varianten`).
+ * De varianten van een blad, zoals ze in een project staan (`openaec::calcsheet::blad::varianten`).
  * De app leest ze na (store/varianten.ts); de uitkomsten staan er niet in, die rekent de
  * app opnieuw uit de tekst en de invoer.
  */
@@ -114,12 +131,17 @@ export interface VariantenGegevens {
   velden: string[];
   uitkomsten: string[];
   opPapier?: boolean;
+  /** Op papier ook de samenvatting met grafiek. */
+  samenvatting?: boolean;
   zoek?: unknown;
-  lijst: { id: string; naam: string; waarden: Record<string, string>; gezocht?: string[] }[];
+  /** Het optimalisatiemodel in zijn tekstvorm (desktop: rekenen/optimalisatie.ts). */
+  optimalisatie?: string;
+  /** `zoektocht`: hoe optimaliseren de variant vond, voor de grafiek op papier; de app leest hem na. */
+  lijst: { id: string; naam: string; waarden: Record<string, string>; gezocht?: string[]; zoektocht?: unknown }[];
 }
 
 /**
- * De toetsregistratie van een blad (`ocss::blad::controle`): elke controle met wie, wanneer,
+ * De toetsregistratie van een blad (`openaec::calcsheet::blad::controle`): elke controle met wie, wanneer,
  * de uitkomst en de opmerkingen, en de hashes van de stand die gecontroleerd is. De app
  * leest ze na (store/controle.ts) en vergelijkt de hashes met de stand van nu.
  */
@@ -143,6 +165,22 @@ export interface ControleGegevens {
 }
 
 /** De graaf van een grafblad, zoals hij in een project staat: nodes en verbindingen, geen uitkomsten. */
+/** De eisen van een eisenblad (openaec::calcsheet::blad::eisen): elke eis hangt aan een uitkomst van een rekenblad. */
+export interface EisenGegevens {
+  eisen: {
+    id: string;
+    code: string;
+    tekst: string;
+    bron: string;
+    /** Het id van het rekenblad dat de eis aantoont; leeg: niet gekoppeld. */
+    blad: string;
+    grootheid: string;
+    vergelijking: string;
+    grens: string;
+    eenheid: string;
+  }[];
+}
+
 export interface GraafGegevens {
   versie: number;
   nodes: {

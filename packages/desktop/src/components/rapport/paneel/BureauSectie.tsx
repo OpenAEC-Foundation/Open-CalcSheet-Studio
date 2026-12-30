@@ -5,6 +5,7 @@ import { useBureauStore } from "../../../store/bureauProfiel";
 import { useProjectStore } from "../../../store/projectStore";
 import { adresRegel, lettertypeNaam, zelfdeBureau } from "./hulp";
 import { Sectie } from "./velden";
+import BureauBijwerken from "./BureauBijwerken";
 
 /** De vier kleuren van de huisstijl; het label staat in rapport.json onder bureau.kleuren. */
 const KLEUREN: readonly Exclude<keyof Huisstijl, "lettertype">[] = [
@@ -20,27 +21,19 @@ const KLEUREN: readonly Exclude<keyof Huisstijl, "lettertype">[] = [
  *
  * Een rapport bewaart zijn eigen kopie, zodat een uitgebracht rapport niet
  * verandert als het profiel later wijzigt (een nieuw logo, een constructeur
- * die vertrekt). Bijwerken is een bewuste stap, en één stap in ongedaan
- * maken.
+ * die vertrekt). Bijwerken is een bewuste stap (BureauBijwerken.tsx: eerst
+ * wat verandert), en één stap in ongedaan maken.
  */
 export default function BureauSectie() {
   const { t } = useTranslation("rapport");
   const bureau = useProjectStore((s) => s.rapport.bureau);
   // De huisstijl uit het template gaat op papier voor; toon dan ook die.
   const huisstijl = useProjectStore((s) => s.rapport.huisstijl) ?? bureau.huisstijl;
-  const werkBij = useProjectStore((s) => s.werkRapportBij);
   const profiel = useBureauStore((s) => s.profiel);
 
   const gelijk = useMemo(() => zelfdeBureau(bureau, profiel), [bureau, profiel]);
   const vastgelegd = bureau.naam.trim() !== "";
   const profielIngevuld = profiel.naam.trim() !== "";
-
-  const bijwerken = () => {
-    if (vastgelegd && !confirm(t("bureau.bijwerkenVraag"))) {
-      return;
-    }
-    werkBij((r) => ({ ...r, bureau: structuredClone(profiel) }));
-  };
 
   let melding: string;
   if (!vastgelegd && !profielIngevuld) {
@@ -112,14 +105,7 @@ export default function BureauSectie() {
         <img className="rapport-voetbeeld" src={bureau.voetafbeelding} alt={t("bureau.voetafbeelding")} />
       )}
 
-      <button
-        type="button"
-        className="rapport-knop rapport-knop-primair"
-        disabled={!profielIngevuld || gelijk}
-        onClick={bijwerken}
-      >
-        {t("bureau.bijwerken")}
-      </button>
+      <BureauBijwerken />
     </Sectie>
   );
 }

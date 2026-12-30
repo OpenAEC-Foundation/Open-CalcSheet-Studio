@@ -19,7 +19,7 @@
 import type { Belastingen, Belastingklasse, Opbouw } from "./model.ts";
 import { categorie, dakQk, getal, klasseWaarden } from "./normwaarden.ts";
 import { leesVulling } from "./opbouw.ts";
-import { inTaal } from "./meertalig.ts";
+import { inTaal, mt, mtMet } from "./meertalig.ts";
 import { geldigSymbool } from "./belastingBronnen.ts";
 
 /** Het onderdeel van het rapport dat zo'n blad vult (opzet.ts). */
@@ -94,7 +94,7 @@ function klasseRegels(k: Belastingklasse, taal: string): string[] {
   const naam = c ? tekst(inTaal(c.label, taal)) : tekst(k.categorie);
   const uit: string[] = [`## ${naam}${symbool ? ` (${symbool})` : ""}`];
   if (!c) {
-    uit.push(`'Onbekende categorie: ${tekst(k.categorie)}`);
+    uit.push(`'${tekst(inTaal(mtMet("belastingblad.onbekendeCategorie", { naam: k.categorie }), taal))}`);
     return uit;
   }
   const w = klasseWaarden(k);
@@ -107,18 +107,18 @@ function klasseRegels(k: Belastingklasse, taal: string): string[] {
       uit.push(`q_k = ${g(dakQk(alfa))} kN/m^2`);
       qk = "q_k";
     } else {
-      uit.push("'Geen dakhelling ingevuld: q_k is niet te bepalen.");
+      uit.push(`'${inTaal(mt("belastingblad.geenDakhelling"), taal)}`);
       return uit;
     }
   } else {
     if (w?.qk === null || w?.qk === undefined) {
-      uit.push("'Geen q_k: vul de waarde in.");
+      uit.push(`'${inTaal(mt("belastingblad.geenQk"), taal)}`);
       return uit;
     }
     uit.push(`q_k = ${g(w.qk)} kN/m^2`);
     const toeslag = getal(k.lichteScheidingswanden);
     if (k.lichteScheidingswanden.trim() && Number.isFinite(toeslag)) {
-      uit.push("'Toeslag voor lichte scheidingswanden");
+      uit.push(`'${inTaal(mt("belastingblad.toeslagScheidingswanden"), taal)}`);
       uit.push(`Δq_k = ${g(toeslag)} kN/m^2`);
       qk = "q_k + Δq_k";
     } else qk = "q_k";

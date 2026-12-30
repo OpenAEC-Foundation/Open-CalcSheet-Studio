@@ -40,11 +40,11 @@
  * Inter voor de lopende tekst.
  */
 .print-opmaak {
-  --pr-accent: #D97706;
-  --pr-tekst: #36363E;
+  --pr-accent: #F08C0A;
+  --pr-tekst: #1C1917;
   --pr-zacht: #6b6b73;
   --pr-lijn: #e4e4e7;
-  --pr-vlak: #FAFAF9;
+  --pr-vlak: #FAF4EA;
   --pr-kop: "Space Grotesk", system-ui, sans-serif;
   --pr-letter: var(--font-body, "Inter", system-ui, sans-serif);
   --pr-kopkleur: var(--pr-tekst);
@@ -473,9 +473,29 @@
   flex-shrink: 0;
 }
 
-/* De toelichting begint met een komma; die hoort tegen de eenheid aan. */
-.print-opmaak .print-blad .calc-input-prompt > .calc-comment {
-  margin-left: -0.4em;
+/* De toelichting begint met een komma, die tegen de formule of de eenheid aan hoort. Hij hangt
+   links buiten zijn vak, in de tussenruimte van de regel. Past de toelichting niet meer op de
+   regel, dan begint ze op de volgende, zonder tussenruimte: de komma valt dan buiten de regel
+   en wordt afgesneden, zodat geen regel met een komma begint. */
+.print-opmaak .print-blad :is(.calc-line, .calc-input-prompt):has(.calc-komma) {
+  column-gap: 0.5em;
+  overflow-x: clip;
+}
+
+/* Een formule die over twee regels loopt: de onderste raakt de breuk erboven niet. */
+.print-opmaak .print-blad .calc-line .katex-display > .katex > .katex-html {
+  row-gap: 0.4em;
+}
+
+.print-opmaak .print-blad .calc-comment:has(.calc-komma) {
+  text-indent: -0.5em;
+}
+
+.print-opmaak .print-blad .calc-komma {
+  display: inline-block;
+  width: 0.5em;
+  text-indent: 0;
+  white-space: pre;
 }
 
 /* Lege alinea's: de browser maakt ze rond een kop of tabel in een tekstregel.
@@ -701,6 +721,22 @@
   font-size: 1em !important;
 }
 
+/* Een kostenblok (`@kosten`): net als een lastblok in het korps van de tekst (kostenBlok.ts). */
+.print-opmaak .print-blad .calc-kosten {
+  margin: 2px 0 4px !important;
+  font-size: 12.3px !important;
+  line-height: 1.4 !important;
+}
+
+.print-opmaak .print-blad .calc-kosten-kop {
+  margin: 0 0 1px !important;
+}
+
+.print-opmaak .print-blad .calc-kosten-tabel {
+  margin: 1px 0 !important;
+  font-size: 1em !important;
+}
+
 /* Alle tekst in een rekenblad is op papier even groot: ook een eigen <p> of lijst in een
    tekstregel (die buiten .calc-text valt) en de toelichting achter een formule. Een
    markdown-blad heeft zijn eigen maten (MarkdownBladWeergave.css). */
@@ -726,22 +762,13 @@
   padding-bottom: 0 !important;
 }
 
-/*
- * Tekeningen in de uitwerking krimpen op papier mee.
- *
- * De rekenbladen geven hun SVG's een `max-height` die op een scherm prettig
- * leest; vier van die tekeningen onder elkaar kosten op een A4 bijna een heel
- * vel. Het zijn vectoren, dus kleiner blijft scherp — en de bijschriften staan
- * in de tekening zelf mee te schalen. Breedte-begrenzing blijft staan, zodat
- * de verhouding klopt.
- */
-.print-opmaak .print-blad .calc-svg svg {
-  max-height: 150px !important;
+/* Gewone tekeningen houden hun eigen maat, tot de beschikbare bladbreedte
+   en -hoogte. Ook maatteksten en legenda's schalen met de tekening mee. */
+.print-opmaak .print-blad .calc-svg > svg {
+  max-height: 230mm;
 }
 
-/* Een ingevoegde tekening (DXF, class "dxf") is een plattegrond of detail:
-   met maximaal 150 px blijven maten en teksten onleesbaar. Op de
-   bladbreedte, tot ruim een halve bladzijde hoog. */
+/* Een ingevoegde plattegrond of detail krijgt tot ruim een halve bladzijde. */
 .print-opmaak .print-blad .calc-svg svg.dxf {
   max-height: 140mm !important;
 }
@@ -759,7 +786,7 @@
 .print-opmaak .calc-3d-beeld {
   height: auto !important;
   background: #ffffff;
-  border-color: #d6d3d1;
+  border-color: #E0CFB4;
   border-radius: 0;
 }
 
@@ -786,7 +813,7 @@
 .print-opmaak .calc-ifcx-beeld {
   height: auto !important;
   background: #ffffff;
-  border-color: #d6d3d1;
+  border-color: #E0CFB4;
   border-radius: 0;
 }
 
@@ -818,7 +845,7 @@
 
 .print-opmaak .calc-iframe-vak {
   background: #ffffff;
-  border-color: #57534e;
+  border-color: #5C534B;
 }
 
 .print-opmaak .calc-iframe-kader,
@@ -867,8 +894,8 @@
   display: inline-block;
   padding: 1mm 2mm;
   font-size: 8pt;
-  color: #57534e;
-  border: 0.2mm dashed #57534e;
+  color: #5C534B;
+  border: 0.2mm dashed #5C534B;
 }
 
 /* Een beeld waarvan op papier geen tekening op de gemeten hoogte schaalt, mag

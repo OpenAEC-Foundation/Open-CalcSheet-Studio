@@ -12,6 +12,7 @@ import NormenOverzicht from "./NormenOverzicht";
 import WindAreaMap from "./WindAreaMap";
 import LocatieKiezer from "./LocatieKiezer";
 import EenhedenEditor from "./EenhedenEditor";
+import PrijslijstEditor from "./PrijslijstEditor";
 import NormenEditor from "./NormenEditor";
 import { CanvasVlak } from "./CanvasBladWeergave";
 import "./ProjectGegevensPanel.css";
@@ -78,22 +79,16 @@ function Rij({ label, naam, hint, children, onder }: {
  * níét hier maar in het blad zelf, zodat twee exemplaren van dezelfde module elkaar
  * nooit in de weg zitten.
  */
-export default function ProjectGegevensPanel() {
+/**
+ * Een veld van de projectgegevens, zoals het formulier het toont: label, invoer of keuzelijst,
+ * de naam in de bladen en de toelichting. Het schrijft naar de projectgegevens; een ander
+ * formulier dat het toont (een hoofdstukblad), heeft dus geen eigen kopie.
+ */
+function useProjectVeld() {
   const { t, i18n } = useTranslation("werkruimte");
   const gegevens = useProjectStore((s) => s.gegevens);
   const keuze = useNormkeuze();
   const zetGegeven = useProjectStore((s) => s.zetGegeven);
-  const projectNaam = useProjectStore((s) => s.projectNaam);
-  const zetProjectNaam = useProjectStore((s) => s.zetProjectNaam);
-  const exemplaren = useProjectStore((s) => s.exemplaren);
-  const scope = useProjectScope();
-  // De windgebied-kaart is een hulpmiddel, geen invoerveld — inklapbaar zodat
-  // het formulier compact blijft voor wie het gebied al weet.
-  const [modelOpen, zetModelOpen] = useState(false);
-  const [kaartOpen, setKaartOpen] = useState(false);
-  // Wat aan de Nederlandse bijlage hangt, staat alleen op het formulier als die geldt.
-  const zichtbaarIn = (sleutel: string) => veldenVan(sleutel).filter((v) => veldZichtbaar(v.naam, keuze));
-
   const cc = parseFloat(gegevens.CC ?? "2");
   const kFi = kFiVoor(Number.isFinite(cc) ? cc : 2);
 
@@ -170,6 +165,36 @@ export default function ProjectGegevensPanel() {
       </Rij>
     );
   };
+  return { veld, groepNaam };
+}
+
+/**
+ * Velden van de projectgegevens op een ander formulier, met `namen` uit PROJECT_VELDEN in die
+ * volgorde. Wat aan de Nederlandse bijlage hangt, staat er alleen als die geldt.
+ */
+export function ProjectVelden({ namen, twee = false }: { namen: readonly string[]; twee?: boolean }) {
+  const { veld } = useProjectVeld();
+  const keuze = useNormkeuze();
+  const velden = namen.flatMap((n) => PROJECT_VELDEN.filter((v) => v.naam === n && veldZichtbaar(v.naam, keuze)));
+  return <div className={twee ? "pg-rijen pg-twee" : "pg-rijen"}>{velden.map(veld)}</div>;
+}
+
+export default function ProjectGegevensPanel() {
+  const { t } = useTranslation("werkruimte");
+  const gegevens = useProjectStore((s) => s.gegevens);
+  const keuze = useNormkeuze();
+  const zetGegeven = useProjectStore((s) => s.zetGegeven);
+  const projectNaam = useProjectStore((s) => s.projectNaam);
+  const zetProjectNaam = useProjectStore((s) => s.zetProjectNaam);
+  const exemplaren = useProjectStore((s) => s.exemplaren);
+  const scope = useProjectScope();
+  const { veld, groepNaam } = useProjectVeld();
+  // De windgebied-kaart is een hulpmiddel, geen invoerveld — inklapbaar zodat
+  // het formulier compact blijft voor wie het gebied al weet.
+  const [modelOpen, zetModelOpen] = useState(false);
+  const [kaartOpen, setKaartOpen] = useState(false);
+  // Wat aan de Nederlandse bijlage hangt, staat alleen op het formulier als die geldt.
+  const zichtbaarIn = (sleutel: string) => veldenVan(sleutel).filter((v) => veldZichtbaar(v.naam, keuze));
 
   // Het vlak met de eigen elementen: de rekentekst en invoer staan in de projectgegevens.
   const leesBron = useCallback(() => projectBladVan(useProjectStore.getState().gegevens), []);
@@ -192,7 +217,7 @@ export default function ProjectGegevensPanel() {
       <header className="pg-kop">
         <h1>{t("algemeen.projectgegevens")}</h1>
         <p>{exemplaren.length === 0 ? t("gegevens.introGeen") : t("gegevens.intro", { count: exemplaren.length })}</p>
-        <button type="button" onClick={() => zetModelOpen(true)}>{t("projectmodel.titel")}</button>
+        <button className="oa-button" type="button" onClick={() => zetModelOpen(true)}>{t("projectmodel.titel")}</button>
         {modelOpen && <Suspense fallback={null}><ProjectModelVenster sluit={() => zetModelOpen(false)} /></Suspense>}
       </header>
 
@@ -267,6 +292,11 @@ export default function ProjectGegevensPanel() {
           <EenhedenEditor />
         </section>
       </div>
+
+      <section className="pg-vak">
+        <h2>{t("gegevens.prijslijst.kop")}</h2>
+        <PrijslijstEditor />
+      </section>
 
       <p className="pg-voet">
         <Trans

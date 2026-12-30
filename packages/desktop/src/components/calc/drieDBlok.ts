@@ -22,7 +22,7 @@
  */
 import { useLayoutEffect, type RefObject } from "react";
 import type { DrieDScene } from "@ifc-calc/core";
-import type { DrieDTeksten, Kijker } from "./drieDWeergave";
+import type { DrieDTeksten, Kijker, MaatPlek } from "./drieDWeergave";
 
 type Weergave = typeof import("./drieDWeergave");
 
@@ -61,9 +61,12 @@ export class DrieDBeelden {
   private generatie = 0;
   private gesloten = false;
   private readonly teksten: () => DrieDTeksten;
+  private readonly opMaten?: (maten: MaatPlek[]) => void;
 
-  constructor(teksten: () => DrieDTeksten) {
+  /** `opMaten`: alleen in het invoerscherm (invoer/BladBeeld.tsx), voor de velden op de maatlijnen. */
+  constructor(teksten: () => DrieDTeksten, opMaten?: (maten: MaatPlek[]) => void) {
     this.teksten = teksten;
+    this.opMaten = opMaten;
   }
 
   /**
@@ -102,7 +105,7 @@ export class DrieDBeelden {
         return;
       }
       try {
-        this.kijkers[i] = new weergave!.Kijker(vak, scene, json, this.teksten());
+        this.kijkers[i] = new weergave!.Kijker(vak, scene, json, this.teksten(), this.opMaten);
       } catch (err) {
         console.warn("Geen WebGL; het 3D-blok blijft een stilstaande projectie.", err);
         geenWebGL = true;

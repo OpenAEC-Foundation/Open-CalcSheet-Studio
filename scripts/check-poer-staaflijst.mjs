@@ -381,8 +381,8 @@ for (const [naam, invoer] of Object.entries(TWEE_GEVALLEN)) {
   const bars = staafKnopen(doc);
   waar(`${naam}: ${bars.length} IfcReinforcingBar, evenveel als in de staaflijst`, bars.length === lijst.regels.reduce((s, r) => s + r.aantal, 0));
   waar(`${naam}: elke staaf heeft een merk uit de staaflijst, zijn diameter en zijn lengte`, bars.every((k) => {
-    const regel = lijst.regels.find((r) => r.merk === k.attributes["ocss::calc::merk"]);
-    return regel && dichtbij(k.attributes["ocss::calc::diameter"] * 1000, regel.d, 1e-6) && dichtbij(k.attributes["bsi::ifc::prop::Length"] * 1000, regel.lengte, 0.002);
+    const regel = lijst.regels.find((r) => r.merk === k.attributes["openaec::calcsheet::calc::merk"]);
+    return regel && dichtbij(k.attributes["openaec::calcsheet::calc::diameter"] * 1000, regel.d, 1e-6) && dichtbij(k.attributes["bsi::ifc::prop::Length"] * 1000, regel.lengte, 0.002);
   }));
   const a = afwijkingen(JSON.parse(JSON.stringify(doc)));
   waar(`${naam}: geldig volgens de specificatie`, a.length === 0, a.slice(0, 3).join(" | "));
@@ -402,7 +402,7 @@ for (const [naam, invoer] of Object.entries(MEER_GEVALLEN)) {
   waar(`${naam}: elke staaf heeft geometrie, een buis langs de hartlijn`, metVorm.length === staven.length, `${metVorm.length}`);
   waar(`${naam}: merk, diameter en lengte uit de staaflijst`, bars.every((k, i) => {
     const s = staven[i];
-    return k.attributes["ocss::calc::merk"] === lijst.merkVan[s.sleutel] && dichtbij(k.attributes["ocss::calc::diameter"] * 1000, s.d, 1e-6) && dichtbij(k.attributes["bsi::ifc::prop::Length"] * 1000, staafLengte(s), 0.002);
+    return k.attributes["openaec::calcsheet::calc::merk"] === lijst.merkVan[s.sleutel] && dichtbij(k.attributes["openaec::calcsheet::calc::diameter"] * 1000, s.d, 1e-6) && dichtbij(k.attributes["bsi::ifc::prop::Length"] * 1000, staafLengte(s), 0.002);
   }));
   const poer = uit.elementen.find((e) => e.klasse === "IfcFooting");
   const xs = m.omtrek.map((q) => q[0]);

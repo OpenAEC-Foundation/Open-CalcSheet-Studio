@@ -47,3 +47,32 @@
 .print-varianten-oordeel > * {
   border-top: 0.3mm solid #333;
 }
+
+/* De samenvatting met grafiek: elke figuur is een eigen blok voor de verdeling over vellen. */
+.print-varianten-kop2 {
+  font-size: 9.5pt;
+  margin: 3mm 0 1mm;
+}
+
+.print-varianten-regel {
+  font-size: 8.5pt;
+  margin: 0 0 1mm;
+}
+
+.print-varianten-figuur {
+  margin: 2mm 0 4mm;
+  max-width: 165mm;
+  break-inside: avoid;
+}
+
+.print-varianten-figuur svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.print-varianten-figuur figcaption {
+  font-size: 8pt;
+  color: #555;
+  margin-top: 1mm;
+}

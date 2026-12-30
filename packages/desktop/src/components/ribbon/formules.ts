@@ -97,6 +97,25 @@ export interface Formule {
 /** Regels van een fragment, onder elkaar. */
 const c = (...regels: string[]): string => regels.join("\n");
 
+/** De bron staat hier in het Nederlands; de normnummers blijven, de losse woorden niet. */
+const BRON_EN: [RegExp, string][] = [
+  [/\bmechanica\b/g, "mechanics"],
+  [/\belastische kipstabiliteit\b/g, "elastic lateral-torsional stability"],
+  [/\brechthoekig spanningsblok\b/g, "rectangular stress block"],
+  [/\bDeel\b/g, "Part"],
+  [/\bHoofdstuk\b/g, "Chapter"],
+  [/\btabel\b/g, "table"],
+  [/\bfiguur\b/g, "figure"],
+  [/\bbijlage\b/g, "annex"],
+  [/\bvolgens\b/g, "according to"],
+  [/\bmet\b/g, "with"],
+  [/\ben\b/g, "and"],
+];
+
+/** De bron van een formule in de taal van de app. */
+export const bronInTaal = (bron: string, taal: string | undefined): string =>
+  isNederlands(taal) ? bron : BRON_EN.reduce((s, [nl, en]) => s.replace(nl, en), bron);
+
 /** Het fragment in de taal van de app; zonder tekstregels is er maar één. Buiten het Nederlands: Engels. */
 export const codeVan = (f: Formule, taal: string | undefined): string =>
   (isNederlands(taal) ? undefined : f.codeEn) ?? f.code;

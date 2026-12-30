@@ -45,16 +45,7 @@
 
 /* Kleinere knop dan de voetknoppen van het venster */
 .settings-btn.erpnext-knop {
-  padding: 3px 10px;
+  
   min-width: 0;
   flex-shrink: 0;
-}
-
-.settings-btn.erpnext-knop:disabled {
-  opacity: 0.5;
-}
-
-.settings-btn.erpnext-knop:disabled:hover {
-  background: var(--theme-btn-secondary-bg);
-  border-color: var(--theme-dialog-input-border);
 }

@@ -15,7 +15,7 @@ import {
 } from "@codemirror/autocomplete";
 import { tags as t } from "@lezer/highlight";
 import type { Extension } from "@codemirror/state";
-import { LAST_START_RE, lastNamen, leesLastKop } from "@ifc-calc/core";
+import { KOSTEN_START_RE, LAST_START_RE, lastNamen, leesKostenKop, leesLastKop } from "@ifc-calc/core";
 import i18next from "../../i18n/config";
 
 // ── Block folding ──────────────────────────────────────────────────────
@@ -29,8 +29,10 @@ const FOLD_RULES: FoldRule[] = [
   { open: /^\s*@svg\b/, close: /^\s*@end\b/ },
   { open: /^\s*@3d\b/, close: /^\s*@end\b/ },
   { open: /^\s*@fem\b/, close: /^\s*@end\b/ },
+  { open: /^\s*@fembeeld\b/, close: /^\s*@end\b/ },
   { open: /^\s*@kern\b/, close: /^\s*@end\b/ },
   { open: /^\s*@last\b/, close: /^\s*@end\b/ },
+  { open: /^\s*@kosten\b/, close: /^\s*@end\b/ },
   { open: /^\s*@js\b/, close: /^\s*@end\s*$/ },
   { open: /^\s*@select\b/, close: /^\s*@end\b/ },
   { open: /^\s*#if\b/, close: /^\s*#end\s+if\b/ },
@@ -234,7 +236,7 @@ const parser: StreamParser<{ inPlot: boolean; inJs: boolean; inJsCommentaar: boo
     }
 
     // Block markers
-    if (stream.match(/^@(svg|3d|fem|last|end|select|gef|img|iframe|ifcx)\b/)) {
+    if (stream.match(/^@(svg|3d|fem|last|end|project|style|module|node|article|object|kosten|select|gef|img|iframe|ifcx)\b/)) {
       // For @img(), @iframe and @ifcx also consume the rest
       if (/^@(img|iframe|ifcx)$/.test(stream.current())) {
         stream.eatWhile(/[^\n]/);
@@ -371,6 +373,11 @@ const STATIC_COMPLETIONS: Aanvulling[] = [
   },
   { label: "@fem ligger", type: "namespace", sleutel: "femLigger", taal: "nl", apply: FEM_LIGGER.nl },
   { label: "@fem girder", type: "namespace", sleutel: "femLigger", taal: "en", apply: FEM_LIGGER.en },
+  {
+    label: "@fembeeld", type: "namespace", sleutel: "femBeeld",
+    apply: "@fembeeld vloer\n  vl_lasten: lasten; G\n  vl_mxx: mxx; max:UGT\n  vl_w: vervorming; UGT\n@end",
+  },
+  { label: "beeld(", type: "function", sleutel: "beeld", apply: "beeld(\"naam\")" },
   ...FEM_WOORDEN.flatMap(([nl, en]) => [
     { label: nl, type: "keyword" as const, sleutel: `fem.${nl}`, taal: "nl" as const },
     { label: en, type: "keyword" as const, sleutel: `fem.${nl}`, taal: "en" as const },
@@ -382,6 +389,10 @@ const STATIC_COMPLETIONS: Aanvulling[] = [
   {
     label: "@last", type: "namespace", sleutel: "lastBlok",
     apply: "@last q_L1 \"Ligger L1\" lijn\n  4.5 kN/m^2; 3.6 m; \"vloer\"\n  Q: 1.75 kN/m^2; 3.6 m; \"veranderlijk\"\n@end",
+  },
+  {
+    label: "@kosten", type: "namespace", sleutel: "kostenBlok",
+    apply: "@kosten K \"Vloer\"\n  \"Beton\"; 0.25 m*1 m^2; m^3; 145\n  \"Wapening\"; 22.5; kg; 1.35\n@end",
   },
   { label: "@iframe", type: "namespace", sleutel: "iframeBlok", apply: "@iframe https:// hoogte=120mm" },
   { label: "@js", type: "namespace", sleutel: "jsBlok", apply: "@js hoogte=80mm titel=\"\"\n\n@end" },
@@ -458,6 +469,14 @@ function dynamicCompletions(source: string): Completion[] {
       }
       continue;
     }
+    // Een `@kosten`-blok maakt zijn totaal; de bedragen per post volgen het aantal regels.
+    if (KOSTEN_START_RE.test(line)) {
+      const kop = leesKostenKop(line);
+      if (kop.fouten.length || seen.has(kop.symbool)) continue;
+      seen.add(kop.symbool);
+      out.push({ label: kop.symbool, type: "variable", detail: omschrijving("kostenUitkomst") });
+      continue;
+    }
     if (!line || line.startsWith("'") || line.startsWith("//") || line.startsWith("#") || line.startsWith("@") || line.startsWith("$") || line.startsWith('"')) continue;
 
     // Function def: f(x) = ... or g(a,b) = ...
@@ -506,6 +525,26 @@ function rekentaalCompletionSource(ctx: CompletionContext): CompletionResult | n
   };
 }
 
+/** De gegevens van het project (`@Naam`, `@Naam.veld`): de app meldt ze hier aan (modules/ModuleLaag.tsx). */
+let nodeBron: () => { label: string; uitleg: string }[] = () => [];
+export function zetNodeBron(bron: typeof nodeBron): void {
+  nodeBron = bron;
+}
+
+function nodeCompletionSource(ctx: CompletionContext): CompletionResult | null {
+  const voor = ctx.matchBefore(/@[\p{L}\p{N}_.]*$/u);
+  if (!voor) return null;
+  // Niet in een e-mailadres of een verwijzing die al verder loopt.
+  if (voor.from > 0 && /[\w.]/.test(ctx.state.sliceDoc(voor.from - 1, voor.from))) return null;
+  const opties = nodeBron();
+  if (!opties.length) return null;
+  return {
+    from: voor.from,
+    options: opties.map((o) => ({ label: o.label, detail: o.uitleg.length > 60 ? `${o.uitleg.slice(0, 58)}…` : o.uitleg, type: "variable", boost: 5 })),
+    validFor: /^@[\p{L}\p{N}_.]*$/u,
+  };
+}
+
 /** Composite extension consumed by `<CodeMirror extensions={[ifcCalcLang()]}/>`. */
 export function ifcCalcLang(): Extension {
   return [
@@ -513,7 +552,7 @@ export function ifcCalcLang(): Extension {
     syntaxHighlighting(ifcCalcHighlight),
     foldService.of(ifcCalcFoldService),
     autocompletion({
-      override: [rekentaalCompletionSource],
+      override: [nodeCompletionSource, rekentaalCompletionSource],
       activateOnTyping: true,
       defaultKeymap: true,
     }),

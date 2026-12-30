@@ -103,8 +103,8 @@ export default function RegelFormulier({ bestaand, opBewaar, opAnnuleer }: {
       </div>
       <div className="gew-formulier-voet">
         {foutVeld && <span className="gew-fout" role="alert">{t(`formulierFout.${foutVeld.replace(".", "_")}`)}</span>}
-        <button type="button" className="settings-btn settings-btn-secondary" onClick={opAnnuleer}>{t("annuleren")}</button>
-        <button type="button" className="settings-btn settings-btn-primary" onClick={bewaar}>{t("formulier.toevoegen")}</button>
+        <button type="button" className="oa-button settings-btn settings-btn-secondary" onClick={opAnnuleer}>{t("annuleren")}</button>
+        <button type="button" className="oa-button settings-btn oa-button--primary settings-btn-primary" onClick={bewaar}>{t("formulier.toevoegen")}</button>
       </div>
     </div>
   );

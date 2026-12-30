@@ -27,8 +27,8 @@ export default function McpStatusItem() {
       <span
         style={{ display: "inline-block", width: 7, height: 7, borderRadius: "50%", background: MCP_STATUSKLEUR[s.toestand] }}
       />
-      <span className="status-item-label">{t("mcp.label")}:</span>
-      <span className="status-item-value">{[t(sleutel[s.toestand]), ...extra].join(" · ")}</span>
+      {/* Werkt alles, dan is het bolletje genoeg; de tooltip zegt de rest. */}
+      {(s.toestand !== "live" || extra.length > 0) && <span className="status-item-label">{t("mcp.label")}: {[t(sleutel[s.toestand]), ...extra].join(", ")}</span>}
     </div>
   );
 }

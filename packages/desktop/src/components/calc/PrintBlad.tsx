@@ -1,3 +1,4 @@
+import GroepOverzicht from "./GroepOverzicht";
 import { useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Exemplaar } from "../../store/projectStore";
@@ -7,7 +8,7 @@ import { designerVoor } from "./designerKeuze";
 import { ucTekst, type Resultaat } from "./bladResultaat";
 import { rekenversie } from "./bladVersie";
 import { bladSoortVan, LosBladAfdruk } from "./bladSoorten";
-import { heeftEenheden, isCanvasBlad, legOpVellen, maxBreedte } from "../../store/canvasBlad";
+import { heeftEenheden, isCanvasBlad, legOpVellen, maxBreedte, metPlekken } from "../../store/canvasBlad";
 import { useEenheidMaten } from "./canvasMaten";
 import type { CanvasUitwerking } from "./canvasRekenen";
 import "./CanvasBladWeergave.css";
@@ -16,9 +17,16 @@ import "katex/dist/katex.min.css";
 import "./JupyterBlad.css";
 import { MATEN, type Maten } from "./paginering";
 import { UitwerkingHtml } from "./UitwerkingHtml";
+import { metDecimaalKomma, taalMetKomma } from "@ifc-calc/core";
+import { useMemo } from "react";
+import { useAfdrukTaal } from "./afdrukTaal";
+import { useInhoudsopgave } from "./useInhoudsopgave";
+import { schoonUitwerking } from "./uitwerkingOpschonen";
+import { RAPPORTBLAD_SCHEIDING, sectiesVanRapportBlad } from "../../rapport/rapportBladSecties";
 import VariantenAfdruk from "./varianten/VariantenAfdruk";
 import { BladNormenRegel, NbKeuzesTabel } from "./BladNormen";
-import { ControleKop } from "./ControlePaneel";
+import Plekbeeld from "../model/Plekbeeld";
+import Aanzichtbeeld from "../model/Aanzichtbeeld";
 import "./PrintDocument.css";
 
 /*
@@ -43,7 +51,9 @@ export function CanvasVellen({ eenheden, bladId }: { eenheden: CanvasUitwerking[
   const wortel = useRef<HTMLDivElement>(null);
   const maten = useEenheidMaten(wortel);
   const maatVan = (id: string) => maten[id] ?? { b: 0, h: 0 };
-  const plekken = legOpVellen(eenheden.map((e) => ({ x: e.x, y: e.y, ...maatVan(e.id) })));
+  // Vergrendelde eenheden hebben geen eigen plek: die komen onder elkaar.
+  const gestapeld = metPlekken(eenheden.map((e) => ({ id: e.id, x: e.x, y: e.y, tekst: "", vast: e.vast })), (e) => maatVan(e.id).h);
+  const plekken = legOpVellen(gestapeld.map((e) => ({ x: e.x, y: e.y, ...maatVan(e.id) })));
   const vellen: { eenheid: CanvasUitwerking; x: number; y: number }[][] = [];
   eenheden.forEach((eenheid, i) => {
     const { vel, x, y } = plekken[i];
@@ -72,6 +82,26 @@ export function CanvasVellen({ eenheden, bladId }: { eenheden: CanvasUitwerking[
       ))}
     </div>
   );
+}
+
+/**
+ * Een blad in de opmaak van het rapport (Voorblad, H1 … H6) op papier: zijn secties staan
+ * rechtstreeks in een wortel van het rapport, net als in het rapport zelf
+ * (RapportAfdruk.tsx). Zo gelden dezelfde opmaak en dezelfde verdeling over de vellen: elke
+ * sectie begint op een nieuw vel. De wikkels van een rekenblad (`.ifc-calc`) vervallen; die
+ * zouden de koppen en de marges van de rekenkern meebrengen.
+ */
+function RapportBladAfdruk({ htmls, anker }: { htmls: string[]; anker?: string }) {
+  const komma = taalMetKomma(useAfdrukTaal());
+  // Alleen de getallen die het blad uitrekent krijgen het decimaalteken van de taal: de tekst
+  // staat al zoals het rapport hem schreef. Vóór de inhoudsopgave, die er daarna in komt.
+  const bron = useMemo(() => htmls.map((h) => (komma ? metDecimaalKomma(h, { alleenWaarden: true }) : h)).join(RAPPORTBLAD_SCHEIDING), [htmls, komma]);
+  const metOpgave = useInhoudsopgave(bron);
+  const inhoud = useMemo(
+    () => ({ __html: sectiesVanRapportBlad(metOpgave.split(RAPPORTBLAD_SCHEIDING).map(schoonUitwerking)) }),
+    [metOpgave],
+  );
+  return <div className="rpa-wortel rpa-blad-wortel" data-inhoud={anker} dangerouslySetInnerHTML={inhoud} />;
 }
 
 /** Het oordeel als klein label: groen, rood of neutraal. */
@@ -117,9 +147,11 @@ function KopOordeel({ ex, r }: { ex: Exemplaar; r: Resultaat }) {
  *
  * `anker`: de plek van de kop voor de inhoudsopgave van het rapport.
  */
-export function PrintBlad({ ex, html, nummer, resultaat, projectregel, titelInKop = false, maten = MATEN.bladen, anker, eenheden }: {
+export function PrintBlad({ ex, html, nummer, resultaat, projectregel, titelInKop = false, maten = MATEN.bladen, anker, eenheden, klasse = "" }: {
   ex: Exemplaar; html: string; nummer: number | string; resultaat: Resultaat; projectregel?: ReactNode;
   titelInKop?: boolean; maten?: Maten; anker?: string; eenheden?: CanvasUitwerking[];
+  /** Extra klassen op de sectie: de opmaak van het huisstijlpakket. */
+  klasse?: string;
 }) {
   const { t, i18n } = useTranslation("beelden");
   const soort = bladSoortVan(ex);
@@ -146,9 +178,16 @@ export function PrintBlad({ ex, html, nummer, resultaat, projectregel, titelInKo
   // kopmarges) zou de opmaak van het rapport overschrijven.
   const canvas = (isCanvasBlad(ex) || heeftEenheden(ex.source)) && !!eenheden;
   if (canvas ? eenheden!.some((e) => e.html.includes("rpa-in-blad")) : html.includes("rpa-in-blad")) {
+    // Een canvasblad waarvan de blokken nog onder elkaar staan (H5), loopt door zoals het
+    // hoofdstuk in het rapport. Staat er een blok naast een ander, dan gelden de plekken.
+    const delen = canvas ? eenheden!.filter((e) => e.html.includes("rpa-in-blad")) : [];
+    if (!canvas || delen.every((e) => e.x === 0)) {
+      const htmls = canvas ? [...delen].sort((a, b) => a.y - b.y).map((e) => e.html) : [html];
+      return <RapportBladAfdruk htmls={htmls} anker={anker} />;
+    }
     return (
       <section className="rpa-blad" data-inhoud={anker}>
-        {canvas ? <CanvasVellen eenheden={eenheden!} bladId={ex.id} /> : <UitwerkingHtml html={html} bladId={ex.id} />}
+        <CanvasVellen eenheden={eenheden!} bladId={ex.id} />
       </section>
     );
   }
@@ -160,14 +199,13 @@ export function PrintBlad({ ex, html, nummer, resultaat, projectregel, titelInKo
     .filter(Boolean)
     .join(" · ");
   return (
-    <section className={titelInKop && resultaat.norm ? "print-blad print-titel-in-kop" : "print-blad"}>
+    <section className={["print-blad", titelInKop && resultaat.norm ? "print-titel-in-kop" : "", klasse].filter(Boolean).join(" ")}>
       <header className="print-blad-kop" data-inhoud={anker}>
         <span className="print-blad-nr">{nummer}</span>
         <span className="print-blad-titel">
           <span className="print-blad-naam">{ex.naam}</span>
           {onderkop && <span className="print-blad-norm">{onderkop}</span>}
           <BladNormenRegel source={ex.source} />
-          <ControleKop ex={ex} />
         </span>
         <span className="print-blad-uitkomst">
           {resultaat.uc !== null && <span className="print-blad-uc">UC {ucTekst(resultaat.uc, i18n.language)}</span>}
@@ -176,6 +214,12 @@ export function PrintBlad({ ex, html, nummer, resultaat, projectregel, titelInKo
       </header>
       <BladNormRegel ex={ex} />
       {projectregel}
+      {/* Een component (store/bladBoom.ts): zijn onderdelen met hun UC. */}
+      <GroepOverzicht ex={ex} papier />
+      {/* Waar in het model het blad over gaat, als er elementen aan gekoppeld zijn. */}
+      <Plekbeeld ex={ex} />
+      {/* De aanzichten op het model die bij het blad horen: 3D, plattegrond of van opzij. */}
+      <Aanzichtbeeld ex={ex} />
       {beeld && (
         <div className="print-beeld">
           <ExemplaarContext.Provider value={{ exemplaar: ex, alleenLezen: true }}>

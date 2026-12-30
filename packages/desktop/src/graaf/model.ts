@@ -2,7 +2,7 @@
  * De graaf van een grafblad: nodes en verbindingen, als gewone JSON.
  *
  * Dit is wat er in het projectbestand staat (`Exemplaar.graaf`, IFCX-attribuut
- * `ocss::blad::graaf`). Uitkomsten staan er niet in: die rekent rekenen.ts bij
+ * `openaec::calcsheet::blad::graaf`). Uitkomsten staan er niet in: die rekent rekenen.ts bij
  * elke wijziging opnieuw uit. Elke bewerking hieronder geeft een nieuw object
  * terug, zodat ongedaan maken in de projectstore werkt zoals bij de andere bladen.
  *

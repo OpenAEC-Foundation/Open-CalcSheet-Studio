@@ -25,7 +25,7 @@ export const rekentaalDemoEn: BladVertaling = {
 
     "1. Tekst en koppen": "1. Text and headings",
     "Een regel die met <code>\"</code> begint, is de titel van het blad (zie bovenaan). Met <code># 1. Kop</code> begin je een hoofdstuk en met <code>## 1.1 Kop</code> een paragraaf, tot zes niveaus diep. Een regel die met een apostrof <code>&#39;</code> begint, is tekst. Daarin mag HTML: <code>&lt;b&gt;</code> voor vet, <code>&lt;sub&gt;</code> voor een subscript en <code>&lt;sup&gt;</code> voor een superscript. Een regel die met <code>//</code> begint, is commentaar voor jezelf en verschijnt nergens":
-      "A line starting with <code>\"</code> is the title of the sheet (see the top). With <code># 1. Kop</code> you start a chapter and with <code>## 1.1 Kop</code> a section, up to six levels deep. A line starting with an apostrophe <code>&#39;</code> is text. HTML is allowed there: <code>&lt;b&gt;</code> for bold, <code>&lt;sub&gt;</code> for a subscript and <code>&lt;sup&gt;</code> for a superscript. A line starting with <code>//</code> is a comment for yourself and appears nowhere",
+      "A line starting with <code>\"</code> is the title of the sheet (see the top). With <code># 1. Heading</code> you start a chapter and with <code>## 1.1 Heading</code> a section, up to six levels deep. A line starting with an apostrophe <code>&#39;</code> is text. HTML is allowed there: <code>&lt;b&gt;</code> for bold, <code>&lt;sub&gt;</code> for a subscript and <code>&lt;sup&gt;</code> for a superscript. A line starting with <code>//</code> is a comment for yourself and appears nowhere",
     "Tekst met": "Text with",
     "vet": "bold",
     "onderstreept": "underlined",
@@ -36,7 +36,7 @@ export const rekentaalDemoEn: BladVertaling = {
 
     "2. Variabelen, formules en eenheden": "2. Variables, formulas and units",
     "Een toekenning schrijf je als <code>naam = waarde</code>, met de eenheid direct achter het getal. Een naam begint met een letter en mag cijfers, Griekse letters en liggende streepjes bevatten. Alles na het eerste streepje wordt subscript, een komma daarin ook: <code>f_y,d</code> staat er als f<sub>y,d</sub>. Tekst tussen apostrofs achter een formule komt er als toelichting naast: <code>t_pl = 12 mm&#39;, dikte&#39;</code>":
-      "You write an assignment as <code>naam = waarde</code>, with the unit directly after the number. A name starts with a letter and may contain digits, Greek letters and underscores. Everything after the first underscore becomes subscript, and so does a comma in it: <code>f_y,d</code> appears as f<sub>y,d</sub>. Text between apostrophes after a formula appears next to it as a note: <code>t_pl = 12 mm&#39;, dikte&#39;</code>",
+      "You write an assignment as <code>name = value</code>, with the unit directly after the number. A name starts with a letter and may contain digits, Greek letters and underscores. Everything after the first underscore becomes subscript, and so does a comma in it: <code>f_y,d</code> appears as f<sub>y,d</sub>. Text between apostrophes after a formula appears next to it as a note: <code>t_pl = 12 mm&#39;, dikte&#39;</code>",
     "dikte van een strip": "thickness of a strip",
     "breedte": "width",
     "Een formule toont drie stappen: de formule, de ingevulde waarden en de uitkomst. Eenheden rekenen vanzelf mee: millimeters maal centimeters geeft een oppervlak":
@@ -63,7 +63,7 @@ export const rekentaalDemoEn: BladVertaling = {
     "permanente last, zonder het eigen gewicht": "permanent load, without the self-weight",
     "veranderlijke last, vloer in een woning": "variable load, floor in a dwelling",
     "Een keuzelijst is een blok van <code>@select naam \"Omschrijving\"</code> tot <code>@end</code>, met per regel <code>tekst = getal</code>. Het getal van de gekozen regel komt in de variabele":
-      "A drop-down list is a block from <code>@select naam \"Omschrijving\"</code> to <code>@end</code>, with <code>tekst = getal</code> on each line. The number of the chosen line goes into the variable",
+      "A drop-down list is a block from <code>@select name \"Description\"</code> to <code>@end</code>, with <code>text = number</code> on each line. The number of the chosen line goes into the variable",
     "Profiel": "Section",
     "Staalsoort": "Steel grade",
     "Puntlast": "Point load",
@@ -75,7 +75,7 @@ export const rekentaalDemoEn: BladVertaling = {
     "Een tabel is een matrix tussen vierkante haken: <code>;</code> scheidt de elementen in een rij, <code>&#124;</code> begint een nieuwe rij. De profieltabel heeft zeven rijen: het nummer, h, b, t<sub>w</sub>, t<sub>f</sub> en r in mm, en de massa in kg/m; elk profiel is een kolom. In de editor staat hij verborgen; de tabel hieronder is met een herhaling opgebouwd (zie hoofdstuk 7)":
       "A table is a matrix between square brackets: <code>;</code> separates the elements in a row, <code>&#124;</code> starts a new row. The section table has seven rows: the number, h, b, t<sub>w</sub>, t<sub>f</sub> and r in mm, and the mass in kg/m; each section is a column. In the editor it is hidden; the table below is built up with a loop (see chapter 7)",
     "<code>hlookup(M; waarde; i; j)</code> zoekt in rij i van M de kolom met die waarde en geeft het element uit rij j van die kolom. Met het nummer uit de keuzelijst haal je zo de maten van het gekozen profiel op; de eenheid zet je er met een vermenigvuldiging bij":
-      "<code>hlookup(M; waarde; i; j)</code> looks in row i of M for the column with that value and returns the element from row j of that column. With the number from the drop-down list you fetch the dimensions of the chosen section this way; you add the unit with a multiplication",
+      "<code>hlookup(M; value; i; j)</code> looks in row i of M for the column with that value and returns the element from row j of that column. With the number from the drop-down list you fetch the dimensions of the chosen section this way; you add the unit with a multiplication",
     "eigen gewicht": "self-weight",
     "4.1 Doorsnedegrootheden uit de rekenkern": "4.1 Section properties from the calculation core",
     "De rekenkern heeft constructieve functies die een matrix als invoer nemen. <code>doorsnede(D)</code> berekent de grootheden van een doorsnede uit rechthoeken, cirkels of buizen en I-profielen. Elk deel is een kolom in D met tien rijen: de soort (3 = I-profiel), h, b, t<sub>w</sub>, t<sub>f</sub>, r, de plaats y en z van het hart, de factor n en de stand (0 = staand). De uitkomst is een vector in mm: [A; y<sub>c</sub>; z<sub>c</sub>; I<sub>y</sub>; I<sub>z</sub>; …]. Element k van een vector v haal je op met <code>v.k</code>. <code>doorsnede_pl(D; 1)</code> geeft het plastisch weerstandsmoment om de y-as":
@@ -96,7 +96,7 @@ export const rekentaalDemoEn: BladVertaling = {
     "aantal staven voor 400 mm²": "number of bars for 400 mm²",
     "5.1 Eigen functies": "5.1 User-defined functions",
     "Een eigen functie schrijf je als <code>naam(a; b) = formule</code>. Daarna gebruik je hem als elke andere functie, met of zonder eenheden. Hieronder het weerstandsmoment van een rechthoek, toegepast op een houten balk; de maten komen uit twee invoervelden":
-      "You write a user-defined function as <code>naam(a; b) = formule</code>. After that you use it like any other function, with or without units. Below the section modulus of a rectangle, applied to a timber beam; the dimensions come from two input fields",
+      "You write a user-defined function as <code>name(a; b) = formula</code>. After that you use it like any other function, with or without units. Below the section modulus of a rectangle, applied to a timber beam; the dimensions come from two input fields",
     "breedte van de balk": "width of the beam",
     "hoogte van de balk": "depth of the beam",
     "Toets op buiging volgens EN 1995-1-1, voor C24 in klimaatklasse 1 met een belasting van middellange duur en een gegeven rekenmoment": "Bending check according to EN 1995-1-1, for C24 in service class 1 with a medium-term load and a given design moment",
@@ -212,7 +212,7 @@ export const rekentaalDemoEn: BladVertaling = {
     "totale last op het linkerveld": "total load on the left span",
     "som van de reacties, gelijk aan Q<sub>1</sub>": "sum of the reactions, equal to Q<sub>1</sub>",
     "Het schema op schaal, met de reacties en de momentenlijn aan de trekzijde (met <code>ligger_svg</code>). De steunpunten en de reactiepijlen zijn macro’s: <code>#def naam&#36;(a&#36;; b&#36;)</code> … <code>#end def</code>, één keer beschreven en drie keer aangeroepen":
-      "The system to scale, with the reactions and the moment diagram on the tension side (with <code>ligger_svg</code>). The supports and the reaction arrows are macros: <code>#def naam&#36;(a&#36;; b&#36;)</code> … <code>#end def</code>, described once and called three times",
+      "The system to scale, with the reactions and the moment diagram on the tension side (with <code>ligger_svg</code>). The supports and the reaction arrows are macros: <code>#def name&#36;(a&#36;; b&#36;)</code> … <code>#end def</code>, described once and called three times",
     "Het verloop van het moment en de dwarskracht als grafiek met eenheden. <code>ligger_int(R; k; x)</code> geeft kolom k van de uitkomst in het punt x (k = 2 dwarskracht, k = 3 moment) als kaal getal in kN of kNm; vermenigvuldigd met de eenheid wordt het weer een grootheid. Met grenzen met een eenheid (<code>x = 0 m : L_1 + L_2</code>) rekent x in meters, en de eenheden komen bij de assen. <code>PlotHeight = 220</code> maakt de grafieken lager (standaard 320 pixels; de breedte zet je met <code>PlotWidth</code>)":
       "The variation of the moment and the shear force as a graph with units. <code>ligger_int(R; k; x)</code> gives column k of the result at point x (k = 2 shear force, k = 3 moment) as a bare number in kN or kNm; multiplied by the unit it is a quantity again. With limits that have a unit (<code>x = 0 m : L_1 + L_2</code>) x calculates in metres, and the units appear on the axes. <code>PlotHeight = 220</code> makes the graphs lower (default 320 pixels; you set the width with <code>PlotWidth</code>)",
     "het moment langs de ligger; positief geeft trek aan de onderzijde": "the moment along the beam; positive gives tension at the bottom",
@@ -244,14 +244,14 @@ export const rekentaalDemoEn: BladVertaling = {
     "11. Parametrische tekeningen": "11. Parametric drawings",
     "11.1 Een tekening met waarden: @svg": "11.1 A drawing with values: @svg",
     "Tussen <code>@svg</code> en <code>@end</code> staat een gewone SVG-tekening. Op de plek van <code>&#123;&#123;naam&#125;&#125;</code> komt de waarde van een variabele, zonder eenheid; ook tekst, zoals een kleur. Alleen een naam past daar, geen formule: reken maten daarom eerst verborgen uit":
-      "Between <code>@svg</code> and <code>@end</code> is an ordinary SVG drawing. In place of <code>&#123;&#123;naam&#125;&#125;</code> comes the value of a variable, without a unit; also text, such as a colour. Only a name fits there, no formula: so calculate dimensions first, hidden",
+      "Between <code>@svg</code> and <code>@end</code> is an ordinary SVG drawing. In place of <code>&#123;&#123;name&#125;&#125;</code> comes the value of a variable, without a unit; also text, such as a colour. Only a name fits there, no formula: so calculate dimensions first, hidden",
     "buiging": "bending",
     "11.2 Een tekening op tekstregels": "11.2 A drawing on text lines",
     "Meer vrijheid geeft een tekening op tekstregels: elke regel begint met een apostrof en is een stukje SVG, met formules tussen apostrofs, zoals <code>&lt;line x1=\"&#39;x_a + 10&#39;\" …/&gt;</code>. Tussen die regels mogen <code>#for</code> en <code>#if</code> staan. Hieronder tekent een herhaling de pijlen van de verdeelde last (meer pijlen bij een langere ligger) en verschijnt de puntlast alleen als die is meegenomen. Verander de overspanning, het profiel of de keuze voor de puntlast in hoofdstuk 3 en de tekening verandert mee":
       "A drawing on text lines gives more freedom: each line starts with an apostrophe and is a piece of SVG, with formulas between apostrophes, such as <code>&lt;line x1=\"&#39;x_a + 10&#39;\" …/&gt;</code>. <code>#for</code> and <code>#if</code> may stand between those lines. Below a loop draws the arrows of the distributed load (more arrows for a longer beam) and the point load appears only if it is included. Change the span, the section or the choice for the point load in chapter 3 and the drawing changes with it",
     "11.3 Kopplaat met bouten (EN 1993-1-8)": "11.3 End plate with bolts (EN 1993-1-8)",
     "Een tekening die door invoer en keuzes wordt gestuurd: de maten van de kopplaat volgen uit het profiel, het aantal boutrijen en de boutmaat kies je hieronder, en de randafstand e<sub>1</sub> bepaalt waar de bouten komen. Het profiel zelf tekent <code>doorsnede_svg(D; 1; x0; y0; schaal)</code>":
-      "A drawing driven by input and choices: the dimensions of the end plate follow from the section, you choose the number of bolt rows and the bolt size below, and the edge distance e<sub>1</sub> determines where the bolts go. The section itself is drawn by <code>doorsnede_svg(D; 1; x0; y0; schaal)</code>",
+      "A drawing driven by input and choices: the dimensions of the end plate follow from the section, you choose the number of bolt rows and the bolt size below, and the edge distance e<sub>1</sub> determines where the bolts go. The section itself is drawn by <code>doorsnede_svg(D; 1; x0; y0; scale)</code>",
     "Aantal boutrijen": "Number of bolt rows",
     "2 rijen": "2 rows",
     "3 rijen": "3 rows",
@@ -277,7 +277,7 @@ export const rekentaalDemoEn: BladVertaling = {
 
     "12. Een afbeelding: @img": "12. An image: @img",
     "Met <code>@img(bestand)</code> voeg je een afbeelding in. Een SVG-tekening die met de app is meegeleverd, komt als tekening in het blad; dit detail is er zo een. Een afbeelding is vast: anders dan de tekeningen van hoofdstuk 11 rekent er niets in mee":
-      "With <code>@img(bestand)</code> you insert an image. An SVG drawing supplied with the app appears as a drawing in the sheet; this detail is one of those. An image is fixed: unlike the drawings of chapter 11, nothing in it is calculated",
+      "With <code>@img(file)</code> you insert an image. An SVG drawing supplied with the app appears as a drawing in the sheet; this detail is one of those. An image is fixed: unlike the drawings of chapter 11, nothing in it is calculated",
 
     "13. Een ruimtelijk beeld: @3d": "13. A 3D view: @3d",
     "Tussen <code>@3d</code> en <code>@end</code> beschrijf je een ruimtelijk beeld, één element per regel: eerst wat het is, dan de maten. x en y liggen horizontaal, z wijst omhoog. <code>ibalk x1 y1 z1 x2 y2 z2 b h tw tf</code> is een I-profiel van punt 1 naar punt 2, <code>balk … b h</code> een rechthoekige balk, <code>kolom x y z0 z1 b h</code> een staande balk, <code>plaat x y z lx ly t</code> een plaat of poer, <code>lijnlast x1 y1 z1 x2 y2 z2 a</code> een rij pijlen van lengte a, <code>pijl x1 y1 z1 x2 y2 z2</code> een puntlast en <code>tekst x y z \"…\"</code> een label. Er zijn ook <code>buis</code>, <code>doos</code>, <code>staaf</code>, <code>knoop</code> en <code>oplegging</code>":
@@ -300,12 +300,12 @@ export const rekentaalDemoEn: BladVertaling = {
     "Betekenis": "Meaning",
     "titel van het blad": "title of the sheet",
     "hoofdstuk, paragraaf": "chapter, section",
-    "tekstregel, HTML mag; <code>&#39;formule&#39;</code> zet er een waarde in": "text line, HTML allowed; <code>&#39;formule&#39;</code> inserts a value",
+    "tekstregel, HTML mag; <code>&#39;formule&#39;</code> zet er een waarde in": "text line, HTML allowed; <code>&#39;formula&#39;</code> inserts a value",
     "commentaar, alleen in de editor": "comment, in the editor only",
     "toekenning met eenheid en toelichting": "assignment with unit and note",
     "omrekenen naar een eenheid": "convert to a unit",
     "invoerveld met standaardwaarde": "input field with default value",
-    "keuzelijst, per regel <code>tekst = getal</code>": "drop-down list, per line <code>tekst = getal</code>",
+    "keuzelijst, per regel <code>tekst = getal</code>": "drop-down list, per line <code>text = number</code>",
     "eigen functie": "user-defined function",
     "voorwaarde": "condition",
     "herhaling met een teller": "loop with a counter",
@@ -318,9 +318,9 @@ export const rekentaalDemoEn: BladVertaling = {
     "stelsel oplossen, inverse, determinant, getransponeerde": "solve a system, inverse, determinant, transpose",
     "grafiek; meer lijnen met &amp;, kromme met x(t)&#124;y(t), maat met PlotWidth en PlotHeight": "graph; more lines with &amp;, curve with x(t)&#124;y(t), size with PlotWidth and PlotHeight",
     "oplossen, maximum, minimum": "solve, maximum, minimum",
-    "<code>@svg</code> … <code>@end</code> met <code>&#123;&#123;naam&#125;&#125;</code>": "<code>@svg</code> … <code>@end</code> with <code>&#123;&#123;naam&#125;&#125;</code>",
+    "<code>@svg</code> … <code>@end</code> met <code>&#123;&#123;naam&#125;&#125;</code>": "<code>@svg</code> … <code>@end</code> with <code>&#123;&#123;name&#125;&#125;</code>",
     "tekening met waarden": "drawing with values",
-    "<code>&#39;&lt;svg …&gt;</code> met <code>&#39;formule&#39;</code>": "<code>&#39;&lt;svg …&gt;</code> with <code>&#39;formule&#39;</code>",
+    "<code>&#39;&lt;svg …&gt;</code> met <code>&#39;formule&#39;</code>": "<code>&#39;&lt;svg …&gt;</code> with <code>&#39;formula&#39;</code>",
     "parametrische tekening op tekstregels": "parametric drawing on text lines",
     "afbeelding": "image",
     "externe pagina, laadt pas na bevestiging": "external page, loads only after confirmation",

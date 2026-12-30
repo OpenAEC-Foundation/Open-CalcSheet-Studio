@@ -96,8 +96,10 @@ met dezelfde schema's en routes: `project_get`, `project_new`, `project_set_name
 `modules_list`, `sheets_list`, `sheet_add`, `sheet_add_pdf` (alleen `base64`),
 `sheet_get`, `sheet_set_source`, `sheet_set_input`, `sheet_set_pdf` (alleen `base64`),
 `sheet_rename`, `sheet_duplicate`, `sheet_move`, `sheet_remove`, `sheet_select`,
-`sheet_evaluate`, `sheet_insert_formula`, `calc_evaluate`, `formulas_list`, `formula_get`
-en `ifc_get`.
+`sheet_evaluate`, `sheet_insert_formula`, `calc_evaluate`, `formulas_list`, `formula_get`,
+`ifc_get` en de tools voor het eisenblad (`requirements_add`, `requirements_get`,
+`requirements_set`, `requirement_add`, `requirement_update`, `requirement_remove`,
+`requirements_for_sheet`).
 
 Alleen in de dienst (`packages/desktop/src/mcp/dienst/tools.ts`):
 

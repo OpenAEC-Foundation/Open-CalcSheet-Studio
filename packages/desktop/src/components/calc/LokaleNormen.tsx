@@ -97,7 +97,7 @@ export default function LokaleNormen({ zoek }: { zoek: string }) {
         <label>{t("normen.normnummer")}<input value={nummer} onChange={(event) => setNummer(event.target.value)} placeholder={t("normen.normnummerVoorbeeld")} required /></label>
         <label>{t("normen.editie")}<input value={editie} onChange={(event) => setEditie(event.target.value)} placeholder={t("normen.editieVoorbeeld")} required /></label>
         <label>{t("normen.pdfBestand")}<input ref={bestandVeld} type="file" accept=".pdf,application/pdf" onChange={(event) => setBestand(event.target.files?.[0] ?? null)} required /></label>
-        <button type="submit" className="settings-btn settings-btn-primary" disabled={bezig || !bestand}>{t("normen.toevoegen")}</button>
+        <button type="submit" className="oa-button settings-btn oa-button--primary settings-btn-primary" disabled={bezig || !bestand}>{t("normen.toevoegen")}</button>
       </form>
       {fout && <p className="mk-norm-fout" role="alert">{fout}</p>}
       <div className="mk-norm-lijst">
@@ -105,8 +105,8 @@ export default function LokaleNormen({ zoek }: { zoek: string }) {
         {gefilterd.map((item) => (
           <div className="mk-norm-regel" key={item.id}>
             <div><strong>{item.nummer}</strong><span>{item.editie} · {item.bestandsnaam}</span></div>
-            <button type="button" onClick={() => void tonen(item)}>{t("normen.openPdf")}</button>
-            <button type="button" onClick={() => void verwijderen(item)} aria-label={t("normen.verwijderLabel", { nummer: item.nummer })}>{t("normen.verwijder")}</button>
+            <button className="oa-button" type="button" onClick={() => void tonen(item)}>{t("normen.openPdf")}</button>
+            <button className="oa-button" type="button" onClick={() => void verwijderen(item)} aria-label={t("normen.verwijderLabel", { nummer: item.nummer })}>{t("normen.verwijder")}</button>
           </div>
         ))}
       </div>

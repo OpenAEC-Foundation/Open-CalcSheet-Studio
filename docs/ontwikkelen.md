@@ -2,6 +2,29 @@
 
 Lees voor de afspraken ook [overdracht.md](overdracht.md).
 
+## Woordenlijst voor ontwikkelaars
+
+| Naam in de broncode | Engelse vakterm |
+|---|---|
+| blad | sheet |
+| uitwerking | worked calculation |
+| toetsing | design check |
+| ligger | beam |
+| paal | pile |
+| poer op palen | pile cap |
+| tweepaalspoer | two-pile cap |
+| staaf | bar (wapening), member (staafmodel) |
+| trekband | tension tie |
+| beugel | stirrup |
+| wapening | reinforcement |
+| doorsnede | cross-section |
+| tekening | drawing |
+
+Bij de tweepaalspoer kiest [designerKeuze.tsx](../packages/desktop/src/components/calc/designerKeuze.tsx)
+het invoerscherm bij het blad. De code voor de tekening staat in
+[poerTekening.ts](../packages/desktop/src/components/calc/poerTekening.ts).
+De [toetsingsbeschrijving](tweepaalspoer-toetsing.md) hoort bij de berekening.
+
 ## Starten
 
 ```bash

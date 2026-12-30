@@ -158,5 +158,6 @@
     "bewaard_other": "Saved {{count}} entries.",
     "toegevoegd": "Added to your own library: {{naam}}.",
     "ingevoegd": "Inserted: {{naam}}."
-  }
+  },
+  "bronEigen": "own weights overview"
 }

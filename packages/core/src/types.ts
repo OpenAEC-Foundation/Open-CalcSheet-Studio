@@ -37,6 +37,8 @@ export interface TextNode {
   inline?: boolean;
   /** Een melding bij een `#include` (include.ts); de rekenkern zet de tekst in de taal van de uitvoer. */
   includeMelding?: IncludeMelding;
+  /** Een regel `beeld("naam" [; breedte])` (bladBeeld.ts); de rekenkern zet de figuur in de taal van de uitvoer. */
+  beeld?: { naam: string; breedte: number | null; fout?: string };
 }
 
 export interface AssignmentNode {
@@ -237,12 +239,16 @@ export interface IframeNode {
 /** Een `@ifcx`-regel: het 3D-beeld van een module, uit een IFCX-document (zie ifcxBlok.ts). */
 export interface IfcxBlokNode {
   type: 'ifcx';
-  /** De generator: `balklaag`. */
+  /** De generator: `balklaag`, `vloer-op-palen` (ifcxBlok.ts, IFCX_BRONNEN). */
   bron: string;
   hoogte?: string;
   papier?: string;
   /** De taal van de namen in het document (`nl`, `en`); standaard Nederlands. */
   taal?: string;
+  /** `ifc=…`: de elementen gaan ook in de IFC van het project (ifcxStuk.ts). */
+  ifc?: string;
+  /** `beeld=…`: het 3D-beeld in de uitwerking; standaard ja. */
+  beeld?: string;
   fouten: string[];
   hidden?: boolean;
   /** Alleen op het scherm, niet op papier (`#pre`). */
@@ -397,6 +403,38 @@ export interface FemNode {
   scherm?: boolean;
 }
 
+/** Wat een regel van een `@fembeeld`-blok toont (femBeeldBlok.ts). */
+export type FemBeeldWat = 'lasten' | 'vervorming' | 'reacties' | 'w' | 'mxx' | 'myy' | 'mxy' | 'vx' | 'vy';
+/** Het aanzicht van een beeld uit FEM Studio. */
+export type FemBeeldAanzicht = 'iso' | 'top' | 'front' | 'side';
+
+/** Een regel van een `@fembeeld`-blok: `naam: wat; bron; aanzicht; "titel"`. */
+export interface FemBeeldRegel {
+  regel: number;
+  naam: string;
+  wat: FemBeeldWat;
+  /** Het geval, de combinatie of de omhullende (`max:UGT_1|UGT_2`), of een uitdrukking die er een als tekst geeft. */
+  bron?: string;
+  aanzicht?: FemBeeldAanzicht;
+  titel?: string;
+  /** De voorwaarden van de `#if`-takken waarin de regel staat: alle waar, dan telt hij. */
+  als?: string[];
+}
+
+/**
+ * Een `@fembeeld model … @end`-blok: de beelden die Open FEM Studio van een `@fem`-model
+ * maakt, voor de beelden van het blad (femBeeldBlok.ts, bladBeeld.ts).
+ */
+export interface FemBeeldNode {
+  type: 'fembeeld';
+  /** De naam van het `@fem`-model. */
+  model: string;
+  regels: FemBeeldRegel[];
+  fouten: string[];
+  hidden?: boolean;
+  scherm?: boolean;
+}
+
 /** Een deel van een pad in een `@kern`-blok: `samples[k]` is de naam `samples` met de index `k` (vanaf 1). */
 export interface KernPadDeel {
   naam: string;
@@ -500,8 +538,56 @@ export type AstNode =
   | EenheidDefNode
   | ToetsNode
   | FemNode
+  | FemBeeldNode
   | KernNode
-  | LastNode;
+  | LastNode
+  | KostenNode
+  | ModelTabelNode;
+
+/** De kostensoort van een post in een `@kosten`-blok. */
+export type KostenSoort = 'materiaal' | 'arbeid' | 'materieel' | 'onderaannemer' | 'stelpost';
+
+/** Een regel van een `@kosten`-blok (kostenBlok.ts): een post, zoals hij in het blad staat. */
+export interface KostenRegel {
+  omschrijving: string;
+  /** De hoeveelheid als uitdrukking: `h*1 m^2`, `m_s`, `4`. */
+  hoeveelheid: string;
+  /** De eenheid van de post: `m^3`, `kg`, `st`. */
+  eenheid: string;
+  /** De prijs per eenheid in euro, als uitdrukking. */
+  prijs: string;
+  soort: KostenSoort;
+  /**
+   * De code van een artikel uit de prijslijst van het project (`artikel code; hoeveelheid`).
+   * De omschrijving, de eenheid, de prijs en de soort komen dan bij het rekenen uit de lijst
+   * en zijn hier leeg (prijslijst.ts).
+   */
+  artikel?: string;
+}
+
+/**
+ * Een `@kosten`-blok als structuur, zonder de rekenkern: wat `leesKostenBlok` uit de tekst
+ * leest en `schrijfKostenBlok` weer als tekst schrijft (kostenBlok.ts).
+ */
+export interface KostenBlok {
+  /** De naam van het totaal, zoals hij in het blad staat: `K`, `K_vloer`. */
+  symbool: string;
+  /** De naam tussen aanhalingstekens in de kop; leeg als hij ontbreekt. */
+  naam: string;
+  regels: KostenRegel[];
+  /** Wat er niet klopt; regels tellen vanaf 1, lege regels en commentaar niet mee. */
+  fouten: string[];
+}
+
+/** Een `@kosten symbool "naam" … @end`-blok: posten met een hoeveelheid en een prijs (kostenBlok.ts). */
+export interface KostenNode extends KostenBlok {
+  type: 'kosten';
+  /** Per regel ook de hoeveelheid en de prijs als uitdrukkingen voor de rekenkern. */
+  regels: (KostenRegel & { expr: { hoeveelheid: string; prijs: string } })[];
+  hidden?: boolean;
+  /** Alleen op het scherm, niet op papier (`#pre`). */
+  scherm?: boolean;
+}
 
 export interface EvaluatedHeading {
   type: 'heading';
@@ -586,6 +672,8 @@ export interface EvaluatedAssignment {
    * dit veld: formule, invulling en uitkomst (`#equ` met `#varsub`).
    */
   weergave?: 'val' | 'noc' | 'nosub' | 'novar';
+  /** Een variabele verbergt een eenheid in deze regel (`m = 5 kg`, daarna `2 m`): de melding. */
+  waarschuwing?: string;
   hidden?: boolean;
   /** Alleen op het scherm, niet op papier (`#pre`). */
   scherm?: boolean;
@@ -610,8 +698,12 @@ export interface EvaluatedInputPrompt {
    * verwijzing.ts): de verwijzing zoals getypt, en de waarde waarmee het veld rekent
    * (`12.5 kN`), of de melding waarom het niet rekent. Bij een melding staat het veld
    * niet in de scope: wat ervan afhangt, rekent niet.
+   *
+   * Of aan een uitkomst van een ander rekenblad (`#2.L`): de verwijzing en de waarde, of
+   * in `melding` waarom die er niet is. Dan rekent het veld met zijn standaardwaarde en
+   * houdt het blad zijn oordeel; `fout` is alleen voor een cel.
    */
-  koppeling?: { bron: string; waarde?: string; fout?: string };
+  koppeling?: { bron: string; waarde?: string; fout?: string; melding?: string };
   /** Alleen op het scherm, niet op papier (`#pre`). */
   scherm?: boolean;
 }
@@ -671,14 +763,17 @@ export type Punt3D = [number, number, number];
  * `doos`, een `lijnlast` is een rij `pijl`en met een `staaf` erover.
  */
 export type DrieDElement =
-  | { soort: 'balk'; van: Punt3D; naar: Punt3D; b: number; h: number; kleur: string }
-  | { soort: 'ibalk'; van: Punt3D; naar: Punt3D; b: number; h: number; tw: number; tf: number; kleur: string }
+  /** `draai`: de doorsnede gedraaid om de as, in graden (een gording loodrecht op het dakvlak). */
+  | { soort: 'balk'; van: Punt3D; naar: Punt3D; b: number; h: number; draai?: number; kleur: string }
+  | { soort: 'ibalk'; van: Punt3D; naar: Punt3D; b: number; h: number; tw: number; tf: number; draai?: number; kleur: string }
   | { soort: 'buis'; van: Punt3D; naar: Punt3D; d: number; kleur: string }
   | { soort: 'doos'; hoek: Punt3D; maat: Punt3D; kleur: string }
   | { soort: 'staaf'; van: Punt3D; naar: Punt3D; kleur: string }
   | { soort: 'knoop'; plek: Punt3D; r: number; kleur: string }
   | { soort: 'tekst'; plek: Punt3D; tekst: string; kleur: string }
   | { soort: 'pijl'; van: Punt3D; naar: Punt3D; kleur: string }
+  /** Een maatlijn, of een los getal als `van` en `naar` gelijk zijn. `invoer`: het invoerveld waarvan dit de maat is. */
+  | { soort: 'maat'; van: Punt3D; naar: Punt3D; tekst: string; invoer?: string; kleur: string }
   | { soort: 'oplegging'; plek: Punt3D; type: 'scharnier' | 'rol' | 'inklemming'; grootte: number; kleur: string }
   /**
    * Een lichaam met vrije vlakken, gelezen uit een IFCX-document (ifcxLezen.ts);
@@ -724,6 +819,8 @@ export interface EvaluatedIframe {
   scripts: boolean;
   titel?: string;
   meldingen: string[];
+  /** De taal van de vaste tekst in het kader (`nl` of `en`); standaard Nederlands. */
+  taal?: string;
   /** Alleen op het scherm, niet op papier (`#pre`). */
   scherm?: boolean;
 }
@@ -736,6 +833,10 @@ export interface EvaluatedIfcxBlok {
   hoogte: number;
   /** Ook op de uitdraai. */
   papier: boolean;
+  /** De elementen gaan ook in de IFC van het project (`ifc=ja`). */
+  ifc?: boolean;
+  /** Het 3D-beeld staat in de uitwerking; nee bij `beeld=nee` en in een `#hide`-stuk. */
+  beeld?: boolean;
   meldingen: string[];
   /** Alleen op het scherm, niet op papier (`#pre`). */
   scherm?: boolean;
@@ -763,6 +864,8 @@ export interface EvaluatedJsBlok {
   netwerk: string[];
   waarden: Record<string, JsWaarde>;
   meldingen: string[];
+  /** De taal van de vaste tekst in het kader (`nl` of `en`); standaard Nederlands. */
+  taal?: string;
   /** Alleen op het scherm, niet op papier (`#pre`). */
   scherm?: boolean;
 }
@@ -1167,6 +1270,47 @@ export interface EvaluatedFem {
   scherm?: boolean;
 }
 
+/** Eén beeld van een doorgerekend `@fembeeld`-blok. */
+export interface FemBeeldView {
+  naam: string;
+  /** Het onderschrift, in de taal van het blad. */
+  titel: string;
+  /** De hash van het model, de gebruikte combinaties en de view: bij een ander model een ander beeld. */
+  sleutel?: string;
+  /** De view zoals `gui_render_views` hem krijgt (zonder titel: het onderschrift maakt CalcSheet). */
+  view?: Record<string, unknown>;
+  /** Wat er niet klopt aan de regel. */
+  fout?: string;
+}
+
+/** Een doorgerekend `@fembeeld`-blok. */
+export interface EvaluatedFemBeeld {
+  type: 'fembeeld';
+  model: string;
+  /** `nl` of `en`: de vaste woorden. */
+  taal: string;
+  /**
+   * `klaar`: het model is gerekend en elk beeld heeft zijn sleutel; `geen-model`: het
+   * `@fem`-model is er (nog) niet, de bewaarde beelden staan er zonder sleutel; `fout`: in
+   * het blok, met de reden in `melding`.
+   */
+  status: 'klaar' | 'geen-model' | 'fout';
+  melding?: string;
+  beelden: FemBeeldView[];
+  /**
+   * De gevallen van het model met de hash van hun invoer: daarmee zoekt de app de
+   * rekenmodellen op. `displayLoads`: de lasten zoals een beeld ze tekent (vlakken en
+   * punten in plaats van knooplasten; femNet.ts, femWeergaveLasten).
+   */
+  gevallen?: { naam: string; hash: string; displayLoads?: Record<string, unknown>[] }[];
+  /** De combinaties die de beelden gebruiken, met hun factoren (geen nullen). */
+  combinaties?: { name: string; factors: Record<string, number> }[];
+  /** Alleen in de modus `vragen`: de app haalt ontbrekende en verouderde beelden op. */
+  vragen?: boolean;
+  verborgen?: boolean;
+  scherm?: boolean;
+}
+
 /** Een doorgerekend `@kern`-blok. */
 export interface EvaluatedKern {
   type: 'kern';
@@ -1272,5 +1416,78 @@ export type EvaluatedNode =
   | EvaluatedGefUpload
   | EvaluatedToets
   | EvaluatedFem
+  | EvaluatedFemBeeld
   | EvaluatedKern
-  | EvaluatedLast;
+  | EvaluatedLast
+  | EvaluatedKosten
+  | EvaluatedModelTabel;
+
+/** Een doorgerekende post van een `@kosten`-blok. */
+export interface KostenRij {
+  omschrijving: string;
+  soort: KostenSoort;
+  /** De hoeveelheid in de eenheid van de post, onafgerond. */
+  hoeveelheid: number;
+  /** De hoeveelheid zoals hij in de tabel staat. */
+  hoeveelheidTekst: string;
+  eenheid: string;
+  /** De prijs per eenheid in euro. */
+  prijs: number;
+  prijsTekst: string;
+  /** Het bedrag in euro, op centen afgerond. */
+  bedrag: number;
+  bedragTekst: string;
+  /** De naam van het bedrag in de rekentaal (`K_1`) en in de scope. */
+  naam: string;
+  scope: string;
+  /** De code van het artikel uit de prijslijst, als de post daar vandaan komt. */
+  artikel?: string;
+}
+
+/** Een doorgerekend `@kosten`-blok. */
+export interface EvaluatedKosten {
+  type: 'kosten';
+  /** De naam van het totaal zoals hij in het blad staat; leeg bij een ongeldige kop. */
+  symbool: string;
+  naam: string;
+  /** `klaar`: de uitkomsten staan in de scope; `fout`: de reden staat in `melding` en er is geen uitkomst. */
+  status: 'klaar' | 'fout';
+  melding?: string;
+  rijen: KostenRij[];
+  /** Het totaal in euro: de naam in de rekentaal, de naam in de scope, het getal en de tekst. Alleen bij `klaar`. */
+  totaal?: { naam: string; scope: string; waarde: number; tekst: string };
+  /** Het totaal per kostensoort, in euro. Alleen bij `klaar`. */
+  perSoort?: Record<KostenSoort, number>;
+  /** `nl` of `en`: de vaste woorden. */
+  taal: string;
+  /** Achter `#hide`: rekent mee, staat niet op het blad. */
+  verborgen?: boolean;
+  /** Alleen op het scherm, niet op papier (`#pre`). */
+  scherm?: boolean;
+}
+
+/** Een `@tabel`: een tabel uit het 3D-model van het project (modelTabelBlok.ts). */
+export interface ModelTabelNode {
+  type: 'modeltabel';
+  def: import('./modelTabelBlok.js').ModelTabel;
+  hidden?: boolean;
+  /** Alleen op het scherm, niet op papier (`#pre`). */
+  scherm?: boolean;
+}
+
+/** Een doorgerekende `@tabel`: de beschrijving met de grenzen uitgerekend, en wat het model erover zegt. */
+export interface EvaluatedModelTabel {
+  type: 'modeltabel';
+  def: import('./modelTabelBlok.js').ModelTabel;
+  /** `geenModel`: de app gaf geen model mee, de tabel rekende niet. */
+  status: 'klaar' | 'geenModel';
+  aantal: number;
+  /** De namen die de tabel in het blad zet, met hun waarde als getal in m, m² of stuks. */
+  namen: { naam: string; waarde: number }[];
+  /** De hoogste UC van de toetsen; null zonder toets die rekende. */
+  uc: number | null;
+  voldoet: boolean | null;
+  /** Of de tabel iets toetst of een naam zet: zonder model is het blad dan niet getoetst. */
+  rekent: boolean;
+  scherm?: boolean;
+}

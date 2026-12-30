@@ -30,6 +30,8 @@ export interface CanvasUitwerking {
   x: number;
   y: number;
   html: string;
+  /** Vergrendeld: geen eigen plek (store/canvasBlad.ts). */
+  vast?: boolean;
 }
 
 /** Een stuurteken, zodat de grens nooit in echte tekst staat. */
@@ -122,7 +124,7 @@ export function eenhedenMetHtml(uit: EenheidUitkomst[], namen?: Record<string, s
     } catch (err) {
       html = render([foutKnoop(err)]);
     }
-    return { id: eenheid.id, x: eenheid.x, y: eenheid.y, html };
+    return { id: eenheid.id, x: eenheid.x, y: eenheid.y, html, ...(eenheid.vast ? { vast: true } : {}) };
   });
 }
 

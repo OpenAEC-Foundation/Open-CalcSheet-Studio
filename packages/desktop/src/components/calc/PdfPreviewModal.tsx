@@ -91,12 +91,12 @@ export default function PdfPreviewModal({
       </div>
 
       <div className="pdf-preview-modal-footer">
-        <button className="pdf-preview-btn pdf-preview-btn-ghost" type="button" onClick={onClose}>
+        <button className="oa-button pdf-preview-btn oa-button--quiet pdf-preview-btn-ghost" type="button" onClick={onClose}>
           {t("pdfVoorbeeld.sluiten")}
         </button>
         {onSave && (
           <button
-            className="pdf-preview-btn pdf-preview-btn-primary"
+            className="oa-button pdf-preview-btn oa-button--primary pdf-preview-btn-primary"
             type="button"
             onClick={handleSaveClick}
             disabled={saving || !src}

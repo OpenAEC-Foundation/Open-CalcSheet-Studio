@@ -19,6 +19,8 @@
 
 mod erpnext;
 mod fem_studio;
+mod geo_studio;
+mod ifcx_bestand;
 mod jupyter_omgeving;
 mod mcp_bridge;
 mod bladwijzers;
@@ -41,9 +43,9 @@ mod rapport {
 #[cfg(not(feature = "rapportengine"))]
 mod rapport {
     pub fn genereer(_report: serde_json::Value) -> Result<Vec<u8>, String> {
-        Err("Deze build bevat de OpenAEC-rapportengine niet. Bouw met \
-             `--features rapportengine`, of gebruik Afdrukken (Ctrl+P) — die weg \
-             neemt ook de tekeningen mee."
+        Err("This build does not include the OpenAEC report engine. Build with \
+             `--features rapportengine`, or use Print (Ctrl+P), which also \
+             includes the drawings."
             .to_string())
     }
 }
@@ -116,7 +118,7 @@ fn navigatie_bewaker() -> tauri::plugin::TauriPlugin<tauri::Wry> {
     tauri::plugin::Builder::new("navigatie")
         .on_navigation(|_, url| match url.scheme() {
             "tauri" | "about" | "blob" | "data" => true,
-            "http" | "https" => matches!(url.host_str(), Some("localhost" | "127.0.0.1" | "tauri.localhost")),
+            "http" | "https" => matches!(url.host_str(), Some("localhost" | "127.0.0.1" | "tauri.localhost" | "bimviewer.localhost")),
             _ => false,
         })
         .build()
@@ -178,6 +180,40 @@ fn geen_voorspellende_verbindingen(identifier: &str) {
     }
 }
 
+/// De 3D-kern van Open BIM Suite (de webversie, map `bimviewer` bij de app) onder een eigen
+/// adres. Een eigen adres, want dan draait hij in een eigen proces: een groot model lezen houdt
+/// de app niet op. Alleen bestanden uit die ene map, op hun naam.
+fn bimviewer(app: &tauri::AppHandle, pad: &str) -> tauri::http::Response<Vec<u8>> {
+    let naam = match pad.trim_start_matches('/') {
+        "" => "index.html",
+        n => n,
+    };
+    let antwoord = |status: u16, soort: &str, inhoud: Vec<u8>| {
+        tauri::http::Response::builder().status(status).header("Content-Type", soort).body(inhoud).unwrap_or_default()
+    };
+    let soort = match naam.rsplit('.').next() {
+        Some("html") => "text/html; charset=utf-8",
+        Some("js") => "text/javascript",
+        Some("wasm") => "application/wasm",
+        Some("svg") => "image/svg+xml",
+        _ => return antwoord(404, "text/plain", Vec::new()),
+    };
+    if !naam.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_')) || naam.contains("..") {
+        return antwoord(404, "text/plain", Vec::new());
+    }
+    let bestand = tauri::Manager::path(app).resource_dir().ok().map(|m| m.join("bimviewer").join(naam));
+    match bestand.and_then(|b| std::fs::read(b).ok()) {
+        Some(inhoud) => antwoord(200, soort, inhoud),
+        None => antwoord(404, "text/plain", Vec::new()),
+    }
+}
+
+/// Staat de 3D-kern van Open BIM Suite bij de app?
+#[tauri::command]
+fn bimviewer_aanwezig(app: tauri::AppHandle) -> bool {
+    tauri::Manager::path(&app).resource_dir().is_ok_and(|m| m.join("bimviewer").join("index.html").is_file())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let context = tauri::generate_context!();
@@ -187,6 +223,11 @@ pub fn run() {
     #[cfg(windows)]
     let bouwer = bouwer.plugin(navigatie_bewaker());
     bouwer
+        .register_asynchronous_uri_scheme_protocol("bimviewer", |ctx, vraag, klaar| {
+            let app = ctx.app_handle().clone();
+            let pad = vraag.uri().path().to_string();
+            std::thread::spawn(move || klaar.respond(bimviewer(&app, &pad)));
+        })
         .plugin(geen_webrtc())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
@@ -205,6 +246,7 @@ pub fn run() {
             engine_save_pdf,
             engine_preview_pdf,
             startbestand,
+            bimviewer_aanwezig,
             toon_werkvenster,
             rapport_pdf::rapport_pdf_beschikbaar,
             rapport_pdf::rapport_pdf_schrijven,
@@ -218,6 +260,10 @@ pub fn run() {
             fem_studio::fem_studio_licentie,
             fem_studio::fem_studio_tools,
             fem_studio::fem_studio_aanroep,
+            fem_studio::fem_studio_afbreken,
+            fem_studio::fem_studio_beelden,
+            geo_studio::geo_studio_aanroep,
+            ifcx_bestand::ifcx_bewaar,
         ])
         .build(context)
         .expect("error while building tauri application")

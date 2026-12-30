@@ -105,12 +105,12 @@ meld(!("xlsx" in opId("ex-reken")) && !("xlsx" in opId("ex-pdf")), "een ander bl
 meld(opId("ex-pdf")?.pdf?.data === "JVBERi0=", "het PDF-blad ernaast blijft heel");
 
 const doc = projectIfcx(project, bladen);
-const knoop = doc.data.find((k) => k.attributes?.["ocss::blad"]?.id === "ex-xlsx");
+const knoop = doc.data.find((k) => k.attributes?.["openaec::calcsheet::blad"]?.id === "ex-xlsx");
 const attr = knoop.attributes;
-meld(attr["ocss::blad"].soort === "spreadsheet", "in het IFCX staat de soort spreadsheet");
-meld(attr["ocss::blad::xlsx"].mediaType === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "met het mediatype van XLSX");
-meld(attr["ocss::blad::xlsx"].grootte === bytes.length, `en de grootte in bytes (${bytes.length})`);
-meld(!("ocss::blad::rekentekst" in attr) && !("ocss::blad::invoer" in attr), "zonder rekentekst en invoer");
+meld(attr["openaec::calcsheet::blad"].soort === "spreadsheet", "in het IFCX staat de soort spreadsheet");
+meld(attr["openaec::source::embeddedFile"].mediaType === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "met het mediatype van XLSX");
+meld(attr["openaec::source::embeddedFile"].byteLength === bytes.length, `en de grootte in bytes (${bytes.length})`);
+meld(!("openaec::calcsheet::blad::rekentekst" in attr) && !("openaec::calcsheet::blad::invoer" in attr), "zonder rekentekst en invoer");
 
 const step = projectStep(project, bladen);
 meld(step.includes("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"), "de STEP noemt het mediatype");

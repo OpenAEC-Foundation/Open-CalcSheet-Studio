@@ -78,30 +78,35 @@ function Hoofdstukken({ groepen }: { groepen: readonly PaneelGroep[] }) {
     <>
       {/* De invulvelden staan bij de teksten; zonder teksthoofdstuk blijven ze hier in beeld. */}
       {!eersteTekst && <Invulvelden />}
-      {groepen.map((g) => {
-        const titel = groepTitel(g);
-        const kinderen = g.soort === "teksten" ? [] : g.knoop.kinderen ?? [];
-        switch (g.soort) {
-          case "teksten":
-            return <HoofdstukTeksten key={groepId(g)} id={groepId(g)} titel={titel} knopen={g.knopen} metInvulvelden={g === eersteTekst} />;
-          case "uitgangspunten":
-            return (
-              <UitgangspuntenSectie key={g.soort} knoop={g.knoop} titel={titel}>
-                {kinderen.map((k) => <KnoopInvoer key={k.id} knoop={k} />)}
-              </UitgangspuntenSectie>
-            );
-          case "belastingen":
-            return (
-              <BelastingenSectie key={g.soort} knoop={g.knoop} titel={titel}>
-                {kinderen.map((k) => <KnoopInvoer key={k.id} knoop={k} />)}
-              </BelastingenSectie>
-            );
-          case "berekeningen":
-            return <BerekeningenSectie key={g.soort} knoop={g.knoop} titel={titel} />;
-        }
-      })}
+      {groepen.map((g) => <GroepInvoer key={groepId(g)} groep={g} titel={groepTitel(g)} metInvulvelden={g === eersteTekst} />)}
     </>
   );
+}
+
+/**
+ * Het formulier van één groep hoofdstukken: hier in het paneel, en op het blad van een
+ * hoofdstuk (components/calc/HoofdstukInvoer.tsx).
+ */
+export function GroepInvoer({ groep: g, titel, metInvulvelden }: { groep: PaneelGroep; titel: string; metInvulvelden: boolean }) {
+  const kinderen = g.soort === "teksten" ? [] : g.knoop.kinderen ?? [];
+  switch (g.soort) {
+    case "teksten":
+      return <HoofdstukTeksten id={groepId(g)} titel={titel} knopen={g.knopen} metInvulvelden={metInvulvelden} />;
+    case "uitgangspunten":
+      return (
+        <UitgangspuntenSectie knoop={g.knoop} titel={titel}>
+          {kinderen.map((k) => <KnoopInvoer key={k.id} knoop={k} />)}
+        </UitgangspuntenSectie>
+      );
+    case "belastingen":
+      return (
+        <BelastingenSectie knoop={g.knoop} titel={titel}>
+          {kinderen.map((k) => <KnoopInvoer key={k.id} knoop={k} />)}
+        </BelastingenSectie>
+      );
+    case "berekeningen":
+      return <BerekeningenSectie knoop={g.knoop} titel={titel} />;
+  }
 }
 
 /**
@@ -165,7 +170,7 @@ function HoofdstukkenAlsBladen() {
   };
   return (
     <div className="rapport-knoppen rapport-alsbladen">
-      <button type="button" className="rapport-knop" title={t("alsBladen.uitleg")} onClick={maak}>
+      <button type="button" className="oa-button rapport-knop" title={t("alsBladen.uitleg")} onClick={maak}>
         {t("alsBladen.knop")}
       </button>
     </div>

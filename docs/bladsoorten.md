@@ -109,7 +109,7 @@ Buiten de afdruk heeft een soort nog deze plekken, zoals bij Markdown:
 
 ## Markdown
 
-De tekst staat in een eigen veld (`md` op het blad, `ocss::blad::markdown` in het
+De tekst staat in een eigen veld (`md` op het blad, `openaec::calcsheet::blad::markdown` in het
 bestand), niet in `source`: die is van de rekentekst. De html loopt door dezelfde
 opschoning als de uitwerking van een rekenblad, en een afbeelding van buiten laadt pas
 na bevestiging per domein (`iframeBlok.ts`); op papier staat zonder bevestiging de naam
@@ -278,23 +278,68 @@ wat in het voorbeeld staat, komt op papier.
   laatste gebruik van die naam, en na een `#include` splitst niets meer: die gelden bij het
   inlezen, alleen binnen hun eenheid. Tot je iets verschuift of typt, blijft de bron zoals hij
   was; daarna staan de merktekens erin en drukt het blad af zoals op het canvas.
-- **Graaf** staat in `graaf` op het blad (`ocss::blad::graaf`) en is aangemeld met
+- **Graaf** staat in `graaf` op het blad (`openaec::calcsheet::blad::graaf`) en is aangemeld met
   `GraafVellen`. `graaf/grafBestand.ts` leest een grafbestand (`.dyn`, JSON) in: elke node waarvan
   hier een gelijke bestaat wordt een gewone node, de rest blijft staan als `ingelezen` met zijn
   naam en poorten, en rekent niet. Er draait niets uit het bestand; een codeblok wordt rekentaal.
-- **Tekenblad** staat in `tekenvel` (`ocss::blad::tekenvel`) en is aangemeld met
+- **Tekenblad** staat in `tekenvel` (`openaec::calcsheet::blad::tekenvel`) en is aangemeld met
   `HeelBlad`, omdat de kop in de titelhoek van het vel staat.
-- **Jupyter** staat in `jupyter` (`ocss::blad::jupyter`) en is de uitzondering: dat blad
+- **Jupyter** staat in `jupyter` (`openaec::calcsheet::blad::jupyter`) en is de uitzondering: dat blad
   heeft nog een eigen tak in `PrintBlad.tsx` en `bladDoorrekenen.ts`, en staat niet in
   `SOORTEN`. Zie [`jupyter-blad.md`](jupyter-blad.md).
-- **Marimo** staat in `marimo` op het blad (`ocss::blad::marimo`), met de code als tekst en per cel de
+- **Marimo** staat in `marimo` op het blad (`openaec::calcsheet::blad::marimo`), met de code als tekst en per cel de
   laatste uitvoer, en is aangemeld met `MarimoPapier`. Een schuif staat op papier als zijn waarde. De
   Python-omgeving is die van de Jupyter-bladen: zie `docs/jupyter-blad.md`.
 
+## Eisen
+
+Een eisenblad (`templateId` `eisen`) is een lijst eisen, in een eigen veld (`eisen` op het
+blad, `openaec::calcsheet::blad::eisen` in het bestand). Elke eis hangt aan een rekenblad, op zijn id, en
+aan een uitkomst van dat blad: een naam uit de rekentekst, `UC` voor de maatgevende unity
+check, of het oordeel van het blad zelf. De oordelen staan niet in het bestand:
+`rekenen/eisUitkomsten.ts` rekent het blad door zoals de werkruimte dat doet, en
+`toetsEis` in `store/eisenBlad.ts` vergelijkt de waarde met de grens. Een eis die niet te
+toetsen is, zegt waarom (`EisReden`). De invoervelden van een blad zijn geen uitkomst: een
+eis op een invoerwaarde vraagt een regel in het blad die haar een naam geeft.
+
+De eenheid van een eis rekent mee: het blad geeft elke uitkomst in zijn eigen eenheid
+(`eenheden` in `BladUitkomst`), en `toetsEis` rekent de waarde om naar de eenheid van de eis
+(`omrekenen` uit de kern) voor hij vergelijkt. Zonder eenheid bij de eis geldt die van het blad.
+
+Op papier staat elke eis in een eigen blok, zodat de lijst over de vellen verdeelt. Bij de
+toets staat het rekenblad met zijn nummer in het rapport (`plekVanBlad`). Andersom weet een
+rekenblad welke eisen het aantoont (`eisenBijBlad`): het vakje naast zijn oordeel.
+
+De tools staan in `mcp/tools/eisen.ts`: de velden heten daar Engels (`text`, `sheetId`,
+`result`, `comparison` met `passes`, `limit`), de oordelen `met`, `notMet`, `notChecked` en
+`open`. Elke wijziging loopt via `voegEisenToe` en `zetEisen`, na `leesEisenLijst`.
+
+## Requirements
+
+De bladen van de extensie Requirements ([requirements.md](requirements.md)) zijn losse bladen
+(`isRequirementsBlad` in `store/spreadsheetBlad.ts`), elk met een eigen veld op het blad en
+een eigen attribuut in het IFCX. Ze zijn aangemeld in `bladSoorten.tsx` met plek `hoofdstuk`:
+
+| `templateId` | veld en attribuut | afdrukonderdeel |
+|---|---|---|
+| `plan` | `plan`, `openaec::calcsheet::blad::plan` (BLVC, V&G en bestek; de bibliotheek staat in het plan) | `PlanOfBestekPapier` |
+| `oppervlakte` | `oppervlakte`, `openaec::calcsheet::blad::oppervlakte` | `OppervlaktePapier` |
+| `pve` | `pve`, `openaec::calcsheet::blad::pve` | `PvePapier` |
+| `bbl-ruimten` | `bbl`, `openaec::calcsheet::blad::bbl` | `BblPapier` |
+| `energie` | `energie`, `openaec::calcsheet::blad::energie` | `EnergiePapier` |
+| `oplevering` | `oplevering`, `openaec::calcsheet::blad::oplevering` | `OpleverPapier` |
+| `quickscan` | `quickscan`, `openaec::calcsheet::blad::quickscan` (stikstof, archeologie, OO, bodem, ecologie) | `QuickscanPapier` |
+
+De afdrukonderdelen rekenen met de Requirements-kern, behalve het energieblad (dat rekent met
+`@openaec/energie`). De kern laadt pas als het project een van
+deze bladen heeft (`requirements/kernOpAfroep.ts`); tot hij er is, staat het onderdeel op
+`data-afdruk-laadt`. De afdruk is voorlopig alleen Nederlands.
+
 ## Het invoerscherm van een rekenblad
 
-Een rekenblad heeft naast de uitwerking een scherm om in te vullen (de tabs *Code + Visueel* en
-*Visueel + Uitwerking*). Welk scherm dat is, kiest de werkruimte in deze volgorde:
+Een rekenblad heeft drie vensters: *Code*, *Visueel* (of *Invoer*) en *Uitwerking*. De knoppen
+links in de balk zetten ze elk aan of uit; één, twee of alle drie naast elkaar, en minstens één
+blijft open. De app onthoudt de keuze. *Visueel* is het scherm om in te vullen. Welk scherm dat is, kiest de werkruimte in deze volgorde:
 
 1. **Een eigen parametrisch beeld** (`components/calc/designerKeuze.tsx`): de ingebouwde modules,
    herkend aan een tekst in de kop van het blad. Dat beeld staat ook op papier.
@@ -306,10 +351,10 @@ Een rekenblad heeft naast de uitwerking een scherm om in te vullen (de tabs *Cod
 3. **Het formulier uit de velden van het blad** (`components/calc/invoer/InvoerPaneel.tsx`): elk
    ander rekenblad met een `?`-veld of een keuzelijst. Een module hoeft er niets voor te doen.
 
-Een canvas houdt zijn eigen scherm, en een blad zonder invoer heeft alleen *Code + Uitwerking*.
+Een canvas houdt zijn eigen scherm, en een blad zonder invoer heeft alleen *Code* en *Uitwerking*.
 
 Een module opent met haar invoerscherm. Een blad waar je de rekentekst schrijft of leest, opent
-met de code en heeft het invoerscherm als tab erbij: een eigen rekenblad (ook een voorbeeld uit
+met de code en heeft het invoerscherm als venster erbij: een eigen rekenblad (ook een voorbeeld uit
 de bibliotheek), een los geopend bestand en de demo van de rekentaal (`opentMetInvoer` in
 `invoer/velden.ts`). Krijgt zo'n blad tijdens het typen zijn eerste invoerveld, dan blijft de
 editor staan.
@@ -346,6 +391,7 @@ en de controle erbij. De opmaak gebruikt alleen de tokens van het ontwerp (`--oa
 ```
 node scripts/check-invoerpaneel.mjs   # het invoerscherm: de velden, typen, rustig rekenen, het scherm in jsdom
 node scripts/check-markdown.mjs       # opslaan en heropenen, html, opschoning, op papier
+node scripts/check-eisen.mjs          # de toets per eis, de redenen, meerekenen, opslaan en heropenen
 node scripts/check-gekoppelde-bestanden.mjs  # RTF-lezer, werkmapbereik, paden, bijwerken, melding, sjabloon
 node scripts/check-rtf-uitvoer.mjs    # RTF-rekenuitvoer: uitlijning, lijnen, pagina-einde, tekeningen, export
 node scripts/check-paginering.mjs     # de verdeling en de nummers bij de ankers

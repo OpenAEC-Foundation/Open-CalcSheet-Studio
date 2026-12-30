@@ -21,22 +21,22 @@
     }
   ],
   "schemas": {
-    "ocss::poer::id": {
+    "openaec::calcsheet::poer::id": {
       "value": {
         "dataType": "String"
       }
     },
-    "ocss::paal::id": {
+    "openaec::calcsheet::paal::id": {
       "value": {
         "dataType": "String"
       }
     },
-    "ocss::poer::N_Ed": {
+    "openaec::calcsheet::poer::N_EdKn": {
       "value": {
         "dataType": "Real"
       }
     },
-    "ocss::poer::N_fr": {
+    "openaec::calcsheet::poer::N_frKn": {
       "value": {
         "dataType": "Real"
       }
@@ -203,9 +203,9 @@
           "uri": "https://identifier.buildingsmart.org/uri/buildingsmart/ifc/4.3/class/IfcFooting"
         },
         "bsi::ifc::prop::Name": "Poer P1",
-        "ocss::poer::id": "P1",
-        "ocss::poer::N_Ed": 1800,
-        "ocss::poer::N_fr": 1300,
+        "openaec::calcsheet::poer::id": "P1",
+        "openaec::calcsheet::poer::N_EdKn": 1800,
+        "openaec::calcsheet::poer::N_frKn": 1300,
         "usd::xformop": {
           "transform": [
             [
@@ -334,7 +334,7 @@
           "uri": "https://identifier.buildingsmart.org/uri/buildingsmart/ifc/4.3/class/IfcPile"
         },
         "bsi::ifc::prop::Name": "Paal P1-1",
-        "ocss::paal::id": "P1-1"
+        "openaec::calcsheet::paal::id": "P1-1"
       }
     },
     {
@@ -435,7 +435,7 @@
           "uri": "https://identifier.buildingsmart.org/uri/buildingsmart/ifc/4.3/class/IfcPile"
         },
         "bsi::ifc::prop::Name": "Paal P1-2",
-        "ocss::paal::id": "P1-2"
+        "openaec::calcsheet::paal::id": "P1-2"
       }
     },
     {
@@ -536,7 +536,7 @@
           "uri": "https://identifier.buildingsmart.org/uri/buildingsmart/ifc/4.3/class/IfcPile"
         },
         "bsi::ifc::prop::Name": "Paal P1-3",
-        "ocss::paal::id": "P1-3"
+        "openaec::calcsheet::paal::id": "P1-3"
       }
     },
     {
@@ -637,7 +637,7 @@
           "uri": "https://identifier.buildingsmart.org/uri/buildingsmart/ifc/4.3/class/IfcPile"
         },
         "bsi::ifc::prop::Name": "Paal P1-4",
-        "ocss::paal::id": "P1-4"
+        "openaec::calcsheet::paal::id": "P1-4"
       }
     },
     {
@@ -882,7 +882,7 @@
           "uri": "https://identifier.buildingsmart.org/uri/buildingsmart/ifc/4.3/class/IfcFooting"
         },
         "bsi::ifc::prop::Name": "Poer P2",
-        "ocss::poer::id": "P2",
+        "openaec::calcsheet::poer::id": "P2",
         "usd::xformop": {
           "transform": [
             [
@@ -1275,7 +1275,7 @@
           "uri": "https://identifier.buildingsmart.org/uri/buildingsmart/ifc/4.3/class/IfcPile"
         },
         "bsi::ifc::prop::Name": "Paal P2-1",
-        "ocss::paal::id": "P2-1"
+        "openaec::calcsheet::paal::id": "P2-1"
       }
     },
     {
@@ -1640,7 +1640,7 @@
           "uri": "https://identifier.buildingsmart.org/uri/buildingsmart/ifc/4.3/class/IfcPile"
         },
         "bsi::ifc::prop::Name": "Paal P2-2",
-        "ocss::paal::id": "P2-2"
+        "openaec::calcsheet::paal::id": "P2-2"
       }
     },
     {
@@ -2005,7 +2005,7 @@
           "uri": "https://identifier.buildingsmart.org/uri/buildingsmart/ifc/4.3/class/IfcPile"
         },
         "bsi::ifc::prop::Name": "Paal P2-3",
-        "ocss::paal::id": "P2-3"
+        "openaec::calcsheet::paal::id": "P2-3"
       }
     },
     {

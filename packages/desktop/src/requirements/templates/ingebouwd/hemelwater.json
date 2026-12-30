@@ -1,0 +1,26 @@
+{
+  "formaat": 1,
+  "id": "hemelwater",
+  "groep": "omgeving",
+  "land": "BE",
+  "status": "concept",
+  "naam": {
+    "nl": "Hemelwater: put en infiltratie",
+    "en": "Rainwater: tank and infiltration",
+    "lt": "Lietaus vanduo: talpykla ir infiltracija"
+  },
+  "uitleg": {
+    "nl": "Vereist volume van de hemelwaterput en vereist buffervolume en oppervlakte van de infiltratievoorziening uit het dakoppervlak, getoetst aan wat aanwezig is. De eisen per m² vult u zelf in uit de geldende verordening.",
+    "en": "Required volume of the rainwater tank and required buffer volume and area of the infiltration facility from the roof area, checked against what is provided. You enter the requirements per m² yourself from the regulation in force.",
+    "lt": "Reikalingas lietaus vandens talpyklos tūris ir infiltracijos įrenginio buferinis tūris bei plotas pagal stogo plotą, tikrinami pagal tai, kas įrengta. Reikalavimus už m² įvedate patys pagal galiojantį reglamentą."
+  },
+  "bladen": [
+    {
+      "soort": "rekenblad",
+      "bron": {
+        "nl": "\"Hemelwater: put en infiltratie\n'<i>Concept: de opzet van dit rapport staat, de inhoud is nog niet nagekeken. De waarden hieronder zijn voorbeelden; vul uw eigen uitgangspunten in, met de bron.</i>\n\n# 1. Dak en eisen\nA_dak = ?{180}*(m^2)', aangesloten dakoppervlak, horizontaal gemeten'\nv_put = ?{50}*(l/m^2)', vereist putvolume per m² dakoppervlak'\nv_inf = ?{33}*(l/m^2)', vereist buffervolume van de infiltratie per m² dakoppervlak'\na_inf = ?{8}', vereiste infiltratieoppervlakte in procenten van het dakoppervlak'\n\n# 2. Vereist\nV_put = A_dak*v_put to l\nV_inf = A_dak*v_inf to l\nA_inf = A_dak*a_inf/100\n\n# 3. Toets\nV_put_a = ?{10000}*(l)', volume van de hemelwaterput'\nV_inf_a = ?{6500}*(l)', buffervolume van de infiltratievoorziening'\nA_inf_a = ?{16}*(m^2)', infiltratieoppervlakte van de voorziening'\nUC_put = V_put/V_put_a\nUC_inf = V_inf/V_inf_a\nUC_opp = A_inf/A_inf_a\nUC = max(UC_put; UC_inf; UC_opp)\n#if UC ≤ 1\n    'De hemelwaterput en de infiltratievoorziening voldoen aan de ingevulde eisen.\n#else\n    'De hemelwaterput of de infiltratievoorziening voldoet niet aan de ingevulde eisen.\n#end if\n'De eisen per m² komen uit de geldende hemelwaterverordening van het gewest en van de gemeente; noem het document en de datum bij de invoer.\n",
+        "en": "\"Rainwater: tank and infiltration\n'<i>Draft: the structure of this report is in place, the content has not been reviewed yet. The values below are examples; enter your own assumptions, with their source.</i>\n\n# 1. Roof and requirements\nA_dak = ?{180}*(m^2)', connected roof area, measured horizontally'\nv_put = ?{50}*(l/m^2)', required tank volume per m² of roof'\nv_inf = ?{33}*(l/m^2)', required buffer volume of the infiltration per m² of roof'\na_inf = ?{8}', required infiltration area as a percentage of the roof area'\n\n# 2. Required\nV_put = A_dak*v_put to l\nV_inf = A_dak*v_inf to l\nA_inf = A_dak*a_inf/100\n\n# 3. Check\nV_put_a = ?{10000}*(l)', volume of the rainwater tank'\nV_inf_a = ?{6500}*(l)', buffer volume of the infiltration facility'\nA_inf_a = ?{16}*(m^2)', infiltration area of the facility'\nUC_put = V_put/V_put_a\nUC_inf = V_inf/V_inf_a\nUC_opp = A_inf/A_inf_a\nUC = max(UC_put; UC_inf; UC_opp)\n#if UC ≤ 1\n    'The rainwater tank and the infiltration facility meet the requirements entered.\n#else\n    'The rainwater tank or the infiltration facility does not meet the requirements entered.\n#end if\n'The requirements per m² come from the rainwater regulation of the region and the municipality in force; name the document and its date with the input.\n"
+      }
+    }
+  ]
+}

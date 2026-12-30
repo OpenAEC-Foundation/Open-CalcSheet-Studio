@@ -79,7 +79,7 @@ export default function BeeldenInvoer({ id }: { id: string }) {
               }}
             />
           </label>
-          <button type="button" className="rapport-knop" onClick={() => zet(lijst.filter((_, k) => k !== i))}>
+          <button type="button" className="oa-button rapport-knop" onClick={() => zet(lijst.filter((_, k) => k !== i))}>
             {t("beelden.verwijder")}
           </button>
         </div>
@@ -92,7 +92,7 @@ export default function BeeldenInvoer({ id }: { id: string }) {
         hidden
         onChange={(e) => void voegToe(e.target.files)}
       />
-      <button type="button" className="rapport-knop" onClick={() => kiezer.current?.click()}>
+      <button type="button" className="oa-button rapport-knop" onClick={() => kiezer.current?.click()}>
         {t("beelden.toevoegen")}
       </button>
       {melding && <p className="rapport-hint" role="alert">{melding}</p>}

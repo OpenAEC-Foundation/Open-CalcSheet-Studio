@@ -3,6 +3,7 @@
  * formulebibliotheek, IFC/IFCX en PDF exporteren, afdrukken, de weergave en de
  * instellingen van de app.
  */
+import { pastBijApp, teOudMelding, vergelijkVersie } from "../../store/moduleVersie.ts";
 import { bouwProjectStep } from "@ifc-calc/core";
 import type { McpContext, McpEenheden, McpInstellingen, McpToolDef, McpWeergave } from "../contracts.ts";
 import { isLosBlad } from "../../store/spreadsheetBlad.ts";
@@ -17,15 +18,6 @@ import { LEZEN, NIEUW, WEG, WIJZIGEN, fout, melding, objectSchema, ok, zoekBlad 
  * Dezelfde regel als in store/moduleBibliotheek.ts; daar staat hij in een
  * bestand met stores, dat Node niet laadt.
  */
-function vergelijkVersie(a: string, b: string): number {
-  const pa = a.split(".").map(Number);
-  const pb = b.split(".").map(Number);
-  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
-    if (d !== 0) return d;
-  }
-  return 0;
-}
 
 // ── Formules ────────────────────────────────────────────────────────────────
 
@@ -92,14 +84,14 @@ const EENHEDEN_SCHEMA = objectSchema({
   },
 });
 
-const WEERGAVEN: McpWeergave[] = ["code-visual", "code-output", "visual-output", "print-preview", "ifc"];
+const WEERGAVEN: McpWeergave[] = ["code", "visual", "output", "code-visual", "code-output", "visual-output", "code-visual-output", "print-preview", "ifc"];
 
 export const OVERIGE_TOOLS: McpToolDef[] = [
   {
     name: "library_list",
     kind: "read",
     description:
-      "The online module library (the public module repository of the OpenAEC Foundation): every module with id, version, name, category, status and norms, and whether it is installed (and an update is available). " +
+      "The online module library (the public module repository of the OpenAEC Foundation): every module with id, version, name, category, status and norms, whether it is installed (and an update is available), and whether it works in this app (compatible; minimaleAppVersie is the oldest app version it needs). " +
       "refresh=true fetches the catalog again. Needs internet.",
     inputSchema: objectSchema({ refresh: { type: "boolean", description: "Fetch the catalog again. Default: only the first time." } }),
     annotations: { ...LEZEN, openWorldHint: true },
@@ -107,6 +99,7 @@ export const OVERIGE_TOOLS: McpToolDef[] = [
     handler: async (args, ctx) => {
       const { modules, fout: f } = await ctx.omgeving.bibliotheek.catalogus(args.refresh === true);
       const geinstalleerd = ctx.omgeving.bibliotheek.geinstalleerd();
+      const app = ctx.omgeving.bibliotheek.appVersie();
       if (f && modules.length === 0) return fout("NOT_AVAILABLE", `The module library could not be reached: ${f}`, { installed: Object.keys(geinstalleerd) });
       return ok({
         modules: modules.map((m) => {
@@ -114,6 +107,8 @@ export const OVERIGE_TOOLS: McpToolDef[] = [
           return {
             ...m,
             installed: hier !== undefined,
+            appVersion: app || null,
+            compatible: pastBijApp(m.minimaleAppVersie, app),
             ...(hier ? { installedVersion: hier.versie, updateAvailable: vergelijkVersie(hier.versie, m.versie) < 0 } : {}),
           };
         }),
@@ -127,7 +122,7 @@ export const OVERIGE_TOOLS: McpToolDef[] = [
     name: "library_install",
     kind: "mutate",
     description:
-      "Install (or update) a module from the online module library by id (see library_list). It then appears in modules_list and can be added with sheet_add; existing sheets keep their own copy of the text. Needs internet.",
+      "Install (or update) a module from the online module library by id (see library_list). It then appears in modules_list and can be added with sheet_add; existing sheets keep their own copy of the text. A module that needs a newer app is refused (CONFLICT, reason APP_TOO_OLD) and the installed version stays. Needs internet.",
     inputSchema: objectSchema({ id: { type: "string", minLength: 1, description: "Module id from library_list." } }, ["id"]),
     annotations: { ...NIEUW, openWorldHint: true },
     rest: [{ method: "POST", path: "/library/{id}/install" }],
@@ -138,6 +133,14 @@ export const OVERIGE_TOOLS: McpToolDef[] = [
         return f && modules.length === 0
           ? fout("NOT_AVAILABLE", `The module library could not be reached: ${f}`)
           : fout("NOT_FOUND", `The module library has no module "${id}".`, { modules: modules.map((m) => m.id) });
+      }
+      const gekozen = modules.find((m) => m.id === id)!;
+      const app = ctx.omgeving.bibliotheek.appVersie();
+      if (!pastBijApp(gekozen.minimaleAppVersie, app)) {
+        return fout("CONFLICT", `Module "${id}": ${teOudMelding(gekozen.minimaleAppVersie ?? "", app)}`, {
+          reason: "APP_TOO_OLD", appVersion: app || null, requiredAppVersion: gekozen.minimaleAppVersie ?? null,
+          installedVersion: ctx.omgeving.bibliotheek.geinstalleerd()[id]?.versie ?? null,
+        });
       }
       const mislukt = await ctx.omgeving.bibliotheek.installeer(id);
       if (mislukt) return fout("NOT_AVAILABLE", `Installing "${id}" failed: ${mislukt}`);
@@ -339,7 +342,7 @@ export const OVERIGE_TOOLS: McpToolDef[] = [
   {
     name: "view_get",
     kind: "read",
-    description: "The view of the open sheet in the app: code-visual, code-output, visual-output, print-preview or ifc.",
+    description: "The view of the open sheet in the app: the panes that are open (code, visual, output, code-visual, code-output, visual-output, code-visual-output), print-preview or ifc.",
     inputSchema: objectSchema({}),
     annotations: LEZEN,
     rest: [{ method: "GET", path: "/view" }],
@@ -354,7 +357,7 @@ export const OVERIGE_TOOLS: McpToolDef[] = [
     name: "view_set",
     kind: "ui",
     description:
-      "Choose the view of the open sheet in the app: 'code-visual' (code and drawing), 'code-output' (code and worked-out calculation), 'visual-output' (drawing and calculation), " +
+      "Choose the view of the open sheet in the app: 'code-visual' (code and drawing), 'code-output' (code and worked-out calculation), 'visual-output' (drawing and calculation), 'code-visual-output' (all three), or one pane alone: 'code', 'visual', 'output', " +
       "'print-preview' (the printout of the open sheet, or of the report when the report is open), or 'ifc' (the IFC of the whole project). A sheet without a drawing shows code and calculation.",
     inputSchema: objectSchema({ view: { type: "string", enum: WEERGAVEN, description: "The view." } }, ["view"]),
     annotations: { ...LEZEN, readOnlyHint: false },

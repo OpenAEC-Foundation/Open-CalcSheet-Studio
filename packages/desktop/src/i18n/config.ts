@@ -6,6 +6,8 @@ import { IN_WERKPLEK } from "../werkplek/werkplek";
 
 import { NAMESPACES, RESOURCES } from "./bundels";
 import { BRONTAAL, TALEN } from "./talen";
+import { zetIngebouwdeTaal } from "../templates/rekentaal-includes";
+import { ADRES, INSLUITEN } from "../insluiten/insluiten";
 
 /** De keuzes voor de taal van de app: automatisch, en dan de talen uit talen.ts. */
 export const LANGUAGES = [
@@ -39,8 +41,10 @@ export const STANDAARD_TAAL = "en";
     },
   });
 
+zetIngebouwdeTaal(STANDAARD_TAAL);
 i18next.on("languageChanged", (lng) => {
   document.documentElement.setAttribute("lang", lng);
+  zetIngebouwdeTaal(lng);
 });
 
 // Load saved language from Tauri store on startup
@@ -52,9 +56,12 @@ const hostTaal = (): string | undefined => {
   if (!taal) return undefined;
   return Object.keys(i18next.options.resources || {}).includes(taal) ? taal : "en";
 };
-getSetting("language", STANDAARD_TAAL).then((lang) => {
-  changeLanguage(hostTaal() ?? lang);
-});
+// Een ingesloten blad of een adres met `taal=` (insluiten/insluiten.ts): die taal gaat voor;
+// ingesloten zonder `taal=` de taal van de browser, niet de bewaarde keuze.
+/** Klaar zodra de taal van de start is gezet; het blad uit het adres wacht daarop. */
+export const taalKlaar: Promise<unknown> = getSetting("language", STANDAARD_TAAL).then((lang) =>
+  changeLanguage(ADRES?.taal ?? hostTaal() ?? (INSLUITEN ? "auto" : lang)),
+);
 if (IN_WERKPLEK) {
   window.addEventListener("openaec-host-preferences", () => {
     const taal = hostTaal();

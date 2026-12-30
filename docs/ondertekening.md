@@ -61,6 +61,7 @@ proberen, met *Run workflow* of `gh workflow run build.yml --ref <tak>`.
 | Windows | Programma, uninstaller, installers (per machine en per gebruiker) | Azure Artifact Signing via `bundle.windows.signCommand`, tijdens het bundelen; RFC 3161-tijdstempel | [`windows-controleren.ps1`](../scripts/release/windows-controleren.ps1): installers en, na een stille installatie, alle `.exe`- en `.dll`-bestanden. Geldig, met tijdstempel, juiste uitgever; `WebView2Loader.dll` moet aanwezig zijn en is van Microsoft zelf ondertekend |
 | macOS | App en dmg | Developer ID, hardened runtime; notarisatie en ticket op app en dmg | [`macos-controleren.sh`](../scripts/release/macos-controleren.sh): de app uit de dmg met `codesign --verify --deep --strict`, Gatekeeper, `stapler validate`, team, tijdstempel, beide architecturen. Alleen ad-hoc ondertekend zakt |
 | Linux | `.deb`, `.AppImage` | Losse OpenPGP-handtekening (`.asc`) met de OpenAEC-releasesleutel | [`linux-controleren.sh`](../scripts/release/linux-controleren.sh): in een lege sleutelring, tegen de vaste vingerafdruk |
+| Web | `*_web.zip`, de webversie om zelf te hosten | Geen eigen handtekening: `SHA256SUMS.txt` dekt hem, en die is ondertekend | `sha256sum --check` op de download |
 | Alles | `SHA256SUMS.txt` over alle bestanden | Losse OpenPGP-handtekening | `sha256sum --check` op de downloads |
 
 Een `.asc` is geen ingebedde handtekening in het `.deb`-pakket en geen controle van

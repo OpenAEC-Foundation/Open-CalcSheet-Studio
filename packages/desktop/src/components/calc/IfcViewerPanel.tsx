@@ -172,8 +172,8 @@ function typeVan(k: IfcxKnoop): string {
   const a = k.attributes ?? {};
   const klasse = (a[IFCX_ATTR.klasse] as { code?: string } | undefined)?.code;
   if (klasse) return klasse;
-  if (a[IFCX_ATTR.figuur]) return `${(a[IFCX_ATTR.figuur] as { soort?: string }).soort ?? ""}`.toUpperCase() || "Figuur";
-  if (a[IFCX_ATTR.rapport]) return "Rapport";
+  if (a[IFCX_ATTR.figuur]) return `${(a[IFCX_ATTR.figuur] as { soort?: string }).soort ?? ""}`.toUpperCase() || i18next.t("werkruimte:ifc.typeFiguur");
+  if (a[IFCX_ATTR.rapport]) return i18next.t("werkruimte:ifc.typeRapport");
   if (a[IFCX_ATTR.mesh]) return "Mesh";
   return "—";
 }

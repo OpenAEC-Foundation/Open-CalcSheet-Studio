@@ -172,10 +172,10 @@ function TemplateBalk() {
         {rapport.huisstijl && ` ${t("opzet.huisstijlUitTemplate")}`}
       </p>
       <div className="rapport-knoppen">
-        <button type="button" className="rapport-knop" title={t("opzet.openenUitleg")} onClick={() => void open()}>{t("opzet.openen")}</button>
-        <button type="button" className="rapport-knop" title={t("opzet.bewarenUitleg")} onClick={() => vraagNaam("bestand")}>{t("opzet.bewaren")}</button>
-        <button type="button" className="rapport-knop" title={t("opzet.standaardUitleg")} onClick={() => vraagNaam("standaard")}>{t("opzet.standaardInstellen")}</button>
-        <button type="button" className="rapport-knop" disabled={ingebouwd} title={t("opzet.terugUitleg")} onClick={terug}>{t("opzet.terug")}</button>
+        <button type="button" className="oa-button rapport-knop" title={t("opzet.openenUitleg")} onClick={() => void open()}>{t("opzet.openen")}</button>
+        <button type="button" className="oa-button rapport-knop" title={t("opzet.bewarenUitleg")} onClick={() => vraagNaam("bestand")}>{t("opzet.bewaren")}</button>
+        <button type="button" className="oa-button rapport-knop" title={t("opzet.standaardUitleg")} onClick={() => vraagNaam("standaard")}>{t("opzet.standaardInstellen")}</button>
+        <button type="button" className="oa-button rapport-knop" disabled={ingebouwd} title={t("opzet.terugUitleg")} onClick={terug}>{t("opzet.terug")}</button>
       </div>
       {naamVoor !== null && (
         <div className="rapport-bewaar">
@@ -192,10 +192,10 @@ function TemplateBalk() {
               if (e.key === "Escape") setNaamVoor(null);
             }}
           />
-          <button type="button" className="rapport-knop rapport-knop-primair" disabled={naam.trim() === ""} onClick={() => void bevestigNaam()}>
+          <button type="button" className="oa-button rapport-knop oa-button--primary rapport-knop-primair" disabled={naam.trim() === ""} onClick={() => void bevestigNaam()}>
             {t("algemeen.bewaar")}
           </button>
-          <button type="button" className="rapport-knop" onClick={() => setNaamVoor(null)}>{t("algemeen.annuleer")}</button>
+          <button type="button" className="oa-button rapport-knop" onClick={() => setNaamVoor(null)}>{t("algemeen.annuleer")}</button>
         </div>
       )}
       {bericht && (
@@ -230,7 +230,7 @@ function TemplateBalk() {
                 <span className="rapport-kaart-titel">{naamVan(e.template)}</span>
                 <button
                   type="button"
-                  className="rapport-knop"
+                  className="oa-button rapport-knop"
                   title={t("opzet.toepassenUitleg")}
                   onClick={() => {
                     pasToe(e.template);
@@ -374,7 +374,7 @@ function ToevoegMenu({ ouder }: { ouder: Knoop | null }) {
     <div className={ouder ? "rapport-opzet-plus" : "rapport-menu-anker rapport-opzet-erbij"} ref={ref}>
       <button
         type="button"
-        className={ouder ? "rapport-icoon" : "rapport-knop"}
+        className={ouder ? "rapport-icoon" : "oa-button rapport-knop"}
         title={ouder ? t("opzet.toevoegenAan", { titel: titelVan(ouder, rapport) }) : undefined}
         aria-label={ouder ? t("opzet.toevoegenAan", { titel: titelVan(ouder, rapport) }) : undefined}
         aria-haspopup="menu"
@@ -411,7 +411,7 @@ function Weggehaald() {
           return (
             <li key={w.knoop.id}>
               <span className="rapport-kaart-titel">{titel}</span>
-              <button type="button" className="rapport-knop" onClick={() => werkBij((r) => zetKnoopTerug(r, w.knoop.id))}>
+              <button type="button" className="oa-button rapport-knop" onClick={() => werkBij((r) => zetKnoopTerug(r, w.knoop.id))}>
                 {t("opzet.terugzetten")}
               </button>
               <button

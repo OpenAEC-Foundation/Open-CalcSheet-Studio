@@ -125,6 +125,23 @@
       "en": "ec2/beugels.en.cpd"
     },
     {
+      "id": "library-ec2-staafafstand",
+      "library": "ec2",
+      "groep": "en1992",
+      "naam": {
+        "nl": "Vrije staafafstand",
+        "en": "Clear bar spacing"
+      },
+      "bron": "NEN-EN 1992-1-1 8.2(2)",
+      "uitleg": {
+        "nl": "Vrije afstand tussen gelijkmatig verdeelde losse staven in één laag, met de aanbevolen coëfficiënten.",
+        "en": "Clear spacing of evenly distributed individual bars in one layer, using the recommended coefficients."
+      },
+      "beeld": "en1992-buigwapening-rechthoek",
+      "nl": "ec2/staafafstand.nl.cpd",
+      "en": "ec2/staafafstand.en.cpd"
+    },
+    {
       "id": "library-ec3-normaalkracht",
       "library": "ec3",
       "groep": "en1993",

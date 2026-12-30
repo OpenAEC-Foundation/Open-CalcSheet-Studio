@@ -55,7 +55,10 @@ function useUitkomsten(taal: string): Map<string, Uitkomst> {
  */
 export default function BerekeningenSectie({ knoop, titel }: { knoop: Knoop; titel: string }) {
   const { t, i18n } = useTranslation("rapport");
-  const exemplaren = useProjectStore((s) => s.exemplaren);
+  const alle = useProjectStore((s) => s.exemplaren);
+  // Een blad in de opmaak van het rapport (Voorblad, H1 ... H6) is zelf een stuk van het
+  // rapport, geen berekening (useRapportWeergave.ts, weergaveZonderBladen).
+  const exemplaren = useMemo(() => alle.filter((ex) => !ex.source?.includes("rpa-in-blad")), [alle]);
   const zet = useProjectStore((s) => s.zetRapportVeld);
   const k = useNormkeuze();
   const rapport = useRapport();

@@ -67,18 +67,9 @@
 
 /* Kleinere knop dan de voetknoppen van het venster */
 .settings-btn.mcp-knop {
-  padding: 3px 10px;
+  
   min-width: 0;
   flex-shrink: 0;
-}
-
-.settings-btn.mcp-knop:disabled {
-  opacity: 0.5;
-}
-
-.settings-btn.mcp-knop:disabled:hover {
-  background: var(--theme-btn-secondary-bg);
-  border-color: var(--theme-dialog-input-border);
 }
 
 /* Kop boven een kopieerbaar blok: titel links, knop rechts */
@@ -101,7 +92,7 @@
   background: var(--theme-dialog-input-bg);
   color: var(--theme-dialog-input-text);
   font-family: var(--oa-font-mono, monospace);
-  font-size: 11px;
+  font-size: var(--oa-size-label);
   line-height: 1.4;
   white-space: pre;
   overflow: auto;

@@ -1,3 +1,4 @@
+import { rekenModelTabel, type ModelGegevens } from './modelTabelBlok.js';
 import type { MathNode } from 'mathjs';
 import { math, isEenheidNaam, geldigeEenheidNaam } from './eenheden.js';
 import { decimalenNa, doelInStelsel, toonInvoer, type Stelsel } from './eenheidstelsel.js';
@@ -10,12 +11,16 @@ import { bouwToets } from './toetsBlok.js';
 import { bouwFem } from './femBlok.js';
 import { bouwKern } from './kernBlok.js';
 import { bouwLast } from './lastBlok.js';
-import { FemModel, femWaarde, femStrook, femSvg, femGrootheid, FEM_EENHEID } from './femResultaat.js';
+import { bouwKosten } from './kostenBlok.js';
+import type { PrijsArtikel } from './prijslijst.js';
+import { FemModel, femWaarde, femStrook, femSvg, femTrajectSvg, femLijnSvg, femGrootheid, FEM_EENHEID } from './femResultaat.js';
 import { FemStaafModel, femStaafEenheid, femStaafGrootheid, femStaafKnoop, femStaafKrachten, femStaafSvg, femStaafWaarde } from './femStaafResultaat.js';
 import { bouwJsBlok } from './jsBlok.js';
 import { celNaam, celVerwijzingTekst, leesCelVerwijzing, leesVerwijzing, verwijzingNaam, verwijzingenInMelding, type CelFout, type CelVerwijzing } from './verwijzing.js';
 import { parse } from './parser.js';
 import { includeMeldingTekst } from './include.js';
+import { beeldRegelHtml } from './bladBeeld.js';
+import { bouwFemBeeld } from './femBeeldBlok.js';
 import { plaatOplossing, plaatSamenvatting, plaatDoorbuiging, plaatSvg, type PlaatInvoer } from './plaat.js';
 import { catalogusProfiel, catalogusReeksen, profielGrootheid, profielOmtrek } from './profielCatalogus.js';
 import {
@@ -218,6 +223,18 @@ function plat(args: unknown[]): unknown[] {
   return uit;
 }
 
+/**
+ * De rij zelf van een vector met alleen getallen, zonder kopie; anders null. Een blad dat
+ * duizenden uitkomsten van een rekenkern een voor een opvraagt, vouwt de vector zo niet
+ * telkens opnieuw uit. Alleen om te lezen.
+ */
+function getallen(v: unknown): number[] | null {
+  const d = math.isDenseMatrix(v) ? (v as unknown as { _data: unknown })._data : null;
+  if (!Array.isArray(d) || d.length === 0) return null;
+  for (let i = 0; i < d.length; i++) if (typeof d[i] !== 'number') return null;
+  return d as number[];
+}
+
 /** Een matrix (2D) als rijen; een vector wordt één kolom, een scalar 1 × 1. */
 function alsRijen(v: unknown): unknown[][] {
   const a = toArrayLike(v);
@@ -267,7 +284,7 @@ math.import(
           return rijen[i][j];
         }
       }
-      const lijst = plat(args.slice(1));
+      const lijst = (args.length === 2 && getallen(args[1])) || plat(args.slice(1));
       if (lijst.length === 0) return 0;
       const i = Math.min(Math.max(indexGetal(args[0], 'take'), 1), lijst.length) - 1;
       return lijst[i];
@@ -368,6 +385,11 @@ math.import(
     // de aanroep zelf; de andere zijn er voor latex.ts.
     _cp_los: function (...args: unknown[]) {
       return args[args.length - 1];
+    },
+    // Een eenheid in de doeleenheid van `to` (zie vertaalRekentaal): altijd de eenheid,
+    // ook als een variabele van het blad dezelfde naam heeft (`N = 50 kN`).
+    _cp_eenheid: function (naam: unknown) {
+      return new (math as unknown as { Unit: new (w: null, n: string) => unknown }).Unit(null, String(naam));
     },
   },
   { override: true },
@@ -926,6 +948,24 @@ math.import(
       return femSvg(femModelUit(model, 'fem_svg'), femTekst(set, 'fem_svg', 'het geval'), femTekst(grootheid, 'fem_svg', 'de grootheid'), b, huidigeTaal);
     },
     /**
+     * fem_traject(model; "UGT" [; breedte]) → de trajectoriën van de hoofdmomenten van een plaatmodel als <svg>:
+     * per vak een kruisje in de richting van m₁ en m₂, de lengte naar de grootte, blauw trek onder en rood trek boven.
+     */
+    /**
+     * fem_lijn(model; "UGT"; "mx"; x₁; y₁; x₂; y₂ [; grenzen [; breedte]]) → de verdeling langs een lijn als <svg>,
+     * met de stroken tussen de grenzen (afstanden vanaf het begin, een vector) en per strook het gemiddelde.
+     */
+    fem_lijn: function (model: unknown, set: unknown, grootheid: unknown, x1: unknown, y1: unknown, x2: unknown, y2: unknown, grenzen?: unknown, breedte?: unknown) {
+      const b = Math.min(1600, Math.max(240, breedte === undefined ? 640 : Math.round(liggerGetal(breedte))));
+      const lijst = grenzen === undefined ? [] : (math.flatten(math.matrix(grenzen as never)).toArray() as unknown[]).map((g) => femMeter(g));
+      return femLijnSvg(femModelUit(model, 'fem_lijn'), femTekst(set, 'fem_lijn', 'het geval'), femTekst(grootheid, 'fem_lijn', 'de grootheid'),
+        femMeter(x1), femMeter(y1), femMeter(x2), femMeter(y2), lijst, b, huidigeTaal);
+    },
+    fem_traject: function (model: unknown, set: unknown, breedte?: unknown) {
+      const b = Math.min(1600, Math.max(240, breedte === undefined ? 640 : Math.round(liggerGetal(breedte))));
+      return femTrajectSvg(femModelUit(model, 'fem_traject'), femTekst(set, 'fem_traject', 'het geval'), b, huidigeTaal);
+    },
+    /**
      * fem_staaf(model; "UGT"; "spoor"; "M"; x) → de waarde op de afstand x van het begin van een staaf: N en V in kN,
      * M in kNm, de doorbuiging "w" en de verplaatsing "ux", "uz" in mm. "max" of "min" als geval: de omhullende.
      */
@@ -1469,7 +1509,8 @@ const REKENTAAL_NAMEN: Record<string, (aantal: number) => string | null> = {
  *   • een literaal `[[a, b], [c, d]]` wordt `_cp_matrix_lit(_cp_rij(a, b), …)`
  *     en `[a, b]` wordt `_cp_vector_lit(a, b)`, zodat een vector als element
  *     wordt uitgevouwen en kortere rijen met nullen worden aangevuld;
- *   • de namen uit REKENTAAL_NAMEN gaan naar hun `_cp_`-functie.
+ *   • de namen uit REKENTAAL_NAMEN gaan naar hun `_cp_`-functie;
+ *   • een eenheid achter `to` blijft die eenheid, ook als een variabele zo heet.
  * De weergave van de formule (latex.ts) gebruikt de boom zonder deze stap.
  */
 function vertaalRekentaal(boom: MathNode): MathNode {
@@ -1491,8 +1532,67 @@ function vertaalRekentaal(boom: MathNode): MathNode {
         if (nieuw) return new math.FunctionNode(nieuw, f.args.map(vertaalRekentaal));
       }
     }
+    if (math.isOperatorNode(nd) && nd.fn === 'to' && nd.args.length === 2) {
+      const doel = nd.args[1].transform((d: MathNode) =>
+        math.isSymbolNode(d) && isEenheidNaam((d as unknown as { name: string }).name)
+          ? new math.FunctionNode('_cp_eenheid', [new math.ConstantNode((d as unknown as { name: string }).name as never)])
+          : d);
+      return new math.OperatorNode('to', 'to', [vertaalRekentaal(nd.args[0]), vertaalRekentaal(doel)] as never);
+    }
     return nd;
   });
+}
+
+/**
+ * De eenheden waarvan een gelijknamige variabele ongemerkt een andere uitkomst geeft: na
+ * `m = 5 kg` is `2 m` tien kilo. Alleen de namen waarmee een getal bijna altijd een
+ * eenheid bedoelt; `2 h` en `3 b` lezen in een berekening juist als hoogte en breedte.
+ */
+const EENHEID_NA_GETAL = new Set(['m', 'mm', 'cm', 'dm', 'km', 'N', 'kN', 'MN', 'kNm', 's', 'g', 'kg', 'K', 'J', 'W', 'Pa', 'kPa', 'MPa', 'GPa', 'rad', 'deg']);
+/** Per expressie de eenheden die direct op een getal volgen (`2 m`, `5 kN/m`), uit de cache. */
+const eenhedenNaGetal = new Map<string, readonly string[]>();
+
+function eenheidNaGetal(expr: string): readonly string[] {
+  let uit = eenhedenNaGetal.get(expr);
+  if (uit) return uit;
+  const namen = new Set<string>();
+  const naamVan = (nd: MathNode): string | null => {
+    const kern = math.isOperatorNode(nd) && nd.fn === 'pow' ? nd.args[0] : nd;
+    const naam = math.isSymbolNode(kern) ? (kern as unknown as { name: string }).name : null;
+    return naam && EENHEID_NA_GETAL.has(naam) ? naam : null;
+  };
+  /** `2 m`, en ook `5 kN` binnen `5 kN/m`: een getal met een eenheid erachter. */
+  const isMaat = (nd: MathNode): boolean => {
+    if (!math.isOperatorNode(nd)) return false;
+    const [a, b] = nd.args;
+    if (nd.fn === 'multiply' && nd.implicit) return (math.isConstantNode(a) || isMaat(a)) && naamVan(b) !== null;
+    return nd.fn === 'divide' && isMaat(a) && naamVan(b) !== null;
+  };
+  try {
+    ontleedExpr(expr).traverse((nd: MathNode) => {
+      if (isMaat(nd)) namen.add(naamVan((nd as unknown as { args: MathNode[] }).args[1])!);
+    });
+  } catch {
+    // Een expressie die niet te lezen is, geeft zijn fout bij het rekenen.
+  }
+  uit = [...namen];
+  if (eenhedenNaGetal.size >= CACHE_MAX) eenhedenNaGetal.clear();
+  eenhedenNaGetal.set(expr, uit);
+  return uit;
+}
+
+/** De melding als een variabele van het blad een eenheid in deze expressie verbergt; anders niets. */
+function verborgenEenheid(expr: string, scope: Scope): string | undefined {
+  const namen = eenheidNaGetal(expr).filter((n) => {
+    const w = Object.prototype.hasOwnProperty.call(scope, n) ? scope[n] : undefined;
+    return w !== undefined && typeof w !== 'function' && !(isUnit(w) && w.value === null);
+  });
+  if (!namen.length) return undefined;
+  const lijst = namen.join(', ');
+  const t = huidigeTaalCode.toLowerCase().slice(0, 2);
+  return t === 'nl' ? `Let op: ${lijst} is hier de variabele van dit blad, niet de eenheid. Geef de variabele een andere naam.`
+    : t === 'lt' ? `Dėmesio: ${lijst} čia yra šio lapo kintamasis, ne matavimo vienetas. Pervadinkite kintamąjį.`
+      : `Note: ${lijst} is the variable of this sheet here, not the unit. Give the variable another name.`;
 }
 
 /** Vertaalde en gecompileerde expressies, per brontekst. */
@@ -1539,7 +1639,11 @@ function werkEigenSleutelBij(): void {
  * gaat alleen de eenheid uit de tabel, en een volgend blad zet hem terug.
  */
 const basisEenheden = new Map<string, unknown>();
-const eenhedenTabel = math.Unit as unknown as { UNITS: Record<string, unknown>; deleteUnit(naam: string): void };
+const eenhedenTabel = math.Unit as unknown as {
+  UNITS: Record<string, unknown>;
+  UNIT_SYSTEMS: Record<string, Record<string, { unit?: { name?: string } }>>;
+  deleteUnit(naam: string): void;
+};
 
 export interface Scope {
   [key: string]: unknown;
@@ -1636,6 +1740,17 @@ export interface EvalOpties {
    * een `@last`-blok gebruikt hem als omschrijving van een regel (lastBlok.ts).
    */
   project?: { bron: string; waarden?: Record<string, string>; namen?: Record<string, string> };
+  /**
+   * De prijslijst van het project: de artikelen waar een regel `artikel code; hoeveelheid`
+   * in een `@kosten`-blok naar verwijst (prijslijst.ts). Gegevens, geen functie: de opties
+   * gaan ook naar de rekenworker.
+   */
+  prijzen?: PrijsArtikel[];
+  /**
+   * De ruimten, de bouwdelen en de bouwlagen uit het 3D-model van het project, voor `@tabel`
+   * (modelTabelBlok.ts). Gegevens, geen functie: de opties gaan ook naar de rekenworker.
+   */
+  model?: ModelGegevens;
 }
 
 /**
@@ -1813,6 +1928,12 @@ function ruimEenhedenOp(stand: Stand): void {
   // `deleteUnit` bestaat in mathjs 13, maar staat niet in de typen.
   for (const naam of stand.eenheden.reverse()) {
     eenhedenTabel.deleteUnit(naam);
+    // mathjs onthoudt een nieuwe eenheid ook als voorkeurseenheid van zijn grootheid
+    // (bij `.mph = 1 mi/h`: snelheid). `deleteUnit` haalt die niet weg, en dan toont
+    // `1 mi/h` zich bij de volgende doorrekening als een eenheid die niet meer bestaat.
+    for (const stelsel of Object.values(eenhedenTabel.UNIT_SYSTEMS))
+      for (const [grootheid, eenheid] of Object.entries(stelsel))
+        if (eenheid.unit?.name === naam) delete stelsel[grootheid];
     actieveEigen.delete(naam);
   }
   stand.eenheden = [];
@@ -1894,6 +2015,11 @@ function evaluateNodes(nodes: AstNode[], scope: Scope, selectValues: SelectValue
 
       case 'text':
         if (node.hidden) break;
+        if (node.beeld) {
+          // Een regel `beeld("naam")` (bladBeeld.ts): de figuur met de melding in de taal van de uitvoer.
+          result.push({ type: 'text', text: beeldRegelHtml(node.beeld, huidigeTaalCode), html: true });
+          break;
+        }
         if (node.includeMelding) {
           // Een melding bij een `#include` (include.ts), in de taal van de uitvoer.
           result.push({ type: 'text', text: includeMeldingTekst(node.includeMelding, huidigeTaalCode), includeMelding: node.includeMelding });
@@ -1925,7 +2051,11 @@ function evaluateNodes(nodes: AstNode[], scope: Scope, selectValues: SelectValue
           // De normbladen schrijven een uitkomst als {{naam}} in een tekstregel,
           // zoals in een tekening. Zonder invulling stond er letterlijk
           // "UC = {{UC_druk}}" op het blad.
-          const text = node.text.includes('{{') ? interpolateBraces(node.text, scope) : node.text;
+          // In een tabelregel staat het getal apart: op papier krijgt het het decimaalteken van de taal,
+          // terwijl een getypt getal (1.100) blijft zoals het is.
+          const inTabel = /^\s*\|.*\|\s*$/.test(node.text);
+          const tekst = inTabel ? node.text.replace(/\{\{(\w+)\}\}/g, '<span class="calc-waarde">$&</span>') : node.text;
+          const text = tekst.includes('{{') ? interpolateBraces(tekst, scope) : tekst;
           result.push({ type: 'text', text, html: node.html, ...(node.inline ? { inline: true } : {}) });
         }
         break;
@@ -1978,7 +2108,15 @@ function evaluateNodes(nodes: AstNode[], scope: Scope, selectValues: SelectValue
         // niet in de scope en rekent wat ervan afhangt niet. Zo staat er nooit een oordeel
         // op een waarde die niet uit de cel komt.
         const cel = ref ? null : leesCelVerwijzing(invoer);
-        let koppeling: { bron: string; waarde?: string; fout?: string } | undefined;
+        let koppeling: { bron: string; waarde?: string; fout?: string; melding?: string } | undefined;
+        // Een uitkomst van een ander blad: waar de waarde vandaan komt, voor het invoerscherm.
+        // Lukt het niet, dan een melding en geen fout: het veld rekent dan met zijn
+        // standaardwaarde (hierboven), en het blad houdt zijn oordeel, zoals altijd.
+        if (ref) {
+          koppeling = { bron: `#${ref.ref}.${ref.naam}` };
+          if (refFout) koppeling.melding = refFout;
+          else if (scope[node.name] !== undefined) koppeling.waarde = formatResult(scope[node.name]);
+        }
         if (cel) {
           const uit = celInvoer(cel, scope[celNaam(cel.ref, cel.blad, cel.cel)], node.unit);
           koppeling = { bron: celVerwijzingTekst({ ...cel, eenheid: '' }) };
@@ -2218,19 +2356,19 @@ function evaluateNodes(nodes: AstNode[], scope: Scope, selectValues: SelectValue
 
       case 'iframe':
         if (node.hidden) break;
-        result.push(bouwIframe(node, {
+        result.push({ ...bouwIframe(node, {
           reken: (expr) => reken(expr, scope),
           alsTekst: (waarde) => stringifyInterpolated(waarde, undefined, stand.decimalen),
-        }));
+        }), taal: huidigeTaal });
         break;
 
       case 'js':
         if (node.hidden) break;
-        result.push(bouwJsBlok(node, {
+        result.push({ ...bouwJsBlok(node, {
           reken: (expr) => reken(expr, scope),
           alsTekst: (waarde) => stringifyInterpolated(waarde, undefined, stand.decimalen),
           scope,
-        }));
+        }), taal: huidigeTaal });
         break;
 
       case 'toets': {
@@ -2259,6 +2397,11 @@ function evaluateNodes(nodes: AstNode[], scope: Scope, selectValues: SelectValue
         }));
         break;
       }
+
+      case 'fembeeld':
+        // Ook verborgen: de sleutels van de beelden gelden ook voor `beeld("naam")` elders.
+        result.push(bouwFemBeeld(node, { reken: (expr) => reken(expr, scope), scope, opties: stand.opties }));
+        break;
 
       case 'kern': {
         // Net als @toets en @fem: ook verborgen rekent het blok, en de teller van `per`
@@ -2303,8 +2446,40 @@ function evaluateNodes(nodes: AstNode[], scope: Scope, selectValues: SelectValue
         break;
       }
 
-      case 'ifcx':
+      case 'kosten':
+        // Het blok rekent zelf, ook verborgen: zijn uitkomsten gelden voor wat eronder staat.
+        result.push(bouwKosten(node, {
+          reken: (expr) => reken(expr, scope),
+          scope,
+          opties: stand.opties,
+          getal: (n) => formatGetal(n, opmaakVan(stand)),
+        }));
+        break;
+
+      case 'modeltabel': {
+        // De tabel rekent ook verborgen: zijn namen gelden voor wat eronder staat.
+        const uit = rekenModelTabel(node.def, stand.opties.model, {
+          reken: (expr) => reken(expr, scope),
+          getal: (n) => formatGetal(Math.round(n * 1000) / 1000, opmaakVan(stand)),
+        });
+        for (const n of uit.namen) scope[n.naam] = n.waarde;
         if (node.hidden) break;
+        result.push({
+          type: 'modeltabel',
+          def: uit.def,
+          status: uit.status,
+          aantal: uit.aantal,
+          namen: uit.namen.map((n) => ({ naam: n.naam, waarde: isUnit(n.waarde) ? getNumericValue(n.waarde) : Number(n.waarde) })),
+          uc: uit.uc,
+          voldoet: uit.voldoet,
+          rekent: node.def.toetsen.length > 0 || node.def.namen.length > 0,
+        });
+        break;
+      }
+
+      case 'ifcx':
+        // Verborgen telt alleen het IFC-stuk: zonder `ifc=` is er dan niets te doen.
+        if (node.hidden && !node.ifc) break;
         result.push(bouwIfcxBlok(node, { reken: (expr) => reken(expr, scope), scope }));
         break;
 
@@ -2325,12 +2500,21 @@ function evaluateNodes(nodes: AstNode[], scope: Scope, selectValues: SelectValue
         break;
 
       case 'select': {
-        const selectedValue = selectValues[node.name] ?? node.options[0]?.value ?? '0';
+        const standaard = node.options[0]?.value ?? '0';
+        let selectedValue = selectValues[node.name] ?? standaard;
+        // Een keuze uit een ander blad (`#1.betonklasse`), zoals bij een invoerveld: de app zet de
+        // waarde vooraf in de scope. Onbekend: de eerste keuze.
+        const ref = leesVerwijzing(selectedValue);
+        const gevonden = ref ? scope[verwijzingNaam(ref.ref, ref.naam)] : undefined;
+        if (ref) selectedValue = gevonden === undefined ? standaard : String(gevonden);
         // Always bind to scope; only emit when not hidden.
-        try {
-          scope[node.name] = math.evaluate(selectedValue, {});
-        } catch {
-          scope[node.name] = parseFloat(selectedValue) || 0;
+        if (gevonden !== undefined) scope[node.name] = gevonden;
+        else {
+          try {
+            scope[node.name] = math.evaluate(selectedValue, {});
+          } catch {
+            scope[node.name] = parseFloat(selectedValue) || 0;
+          }
         }
         if (!node.hidden) {
           result.push({
@@ -2505,6 +2689,9 @@ function evaluateAssignment(
       if (doel) rekenExpr = `${displayExpr} to (${doel})`;
     }
 
+    // Vóór het rekenen: na `m = 2 m` is m pas vanaf de volgende regel de variabele.
+    const waarschuwing = toon ? verborgenEenheid(displayExpr, scope) : undefined;
+
     // Evaluate the full expression (including "to unit" if present)
     const value = reken(rekenExpr, scope);
     const weergaveNaam = index === undefined ? name : kenElementToe(name, index, value, scope);
@@ -2535,6 +2722,7 @@ function evaluateAssignment(
       substitution,
       ...uitkomstVelden(value, opmaakVan(stand, formaat)),
       ...(weergave ? { weergave } : {}),
+      ...(waarschuwing ? { waarschuwing } : {}),
     };
   } catch (err) {
     // Bind to NaN so downstream references don't cascade into "Undefined

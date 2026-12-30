@@ -8,6 +8,7 @@ import { leesGrafBestandIn, voegLeegGrafbladToe } from "../graaf/grafbladToevoeg
 import { voegLeegJupyterToe, voegNotebookToe } from "./jupyterBlad";
 import { voegLeegMarimoToe, voegMarimoBestandToe } from "./marimoBlad";
 import { voegPdfBladToe } from "./pdfBlad";
+import { voegLeegEisenbladToe } from "./EisenBladWeergave";
 import { kiesWerkmapBereik, pasSjabloonToe, voegRtfToe } from "./koppelingen";
 import { Uitklap } from "../ribbon/RekentaalTab";
 import Icoon from "../Icoon";
@@ -52,6 +53,7 @@ export default function BladToevoegen() {
   const voegCanvasToe = useProjectStore((s) => s.voegCanvasToe);
   const voegJupyterToe = useProjectStore((s) => s.voegJupyterToe);
   const voegMarimoToe = useProjectStore((s) => s.voegMarimoToe);
+  const voegEisenToe = useProjectStore((s) => s.voegEisenToe);
 
   const nieuw: Keuze[] = [
     { naam: tw("browser.toevoegen.module"), uitleg: tw("browser.moduleToevoegenUitleg"), icoon: "calculation.module-picker", uit: "calculations", actie: () => openModuleKiezer() },
@@ -63,6 +65,7 @@ export default function BladToevoegen() {
     { naam: tw("browser.toevoegen.jupyter"), uitleg: tw("jupyter.toevoegenUitleg"), icoon: "file.structure", uit: "calculations", actie: () => voegLeegJupyterToe(voegJupyterToe) },
     { naam: tw("browser.toevoegen.marimo"), uitleg: tw("marimo.toevoegenUitleg"), icoon: "data.chart", actie: () => voegLeegMarimoToe(voegMarimoToe) },
     { naam: tw("browser.toevoegen.markdown"), uitleg: tw("markdown.toevoegenUitleg"), icoon: "report.template", actie: () => voegLeegMarkdownToe(voegMarkdownToe) },
+    { naam: tw("browser.toevoegen.eisen"), uitleg: tw("eisen.toevoegenUitleg"), icoon: "report.validate", uit: "calculations", actie: () => voegLeegEisenbladToe(voegEisenToe) },
   ];
   const uitBestand: Keuze[] = [
     { naam: tw("browser.toevoegen.pdf"), uitleg: tw("pdf.toevoegenUitleg"), icoon: "file.import", uit: "calculations", actie: () => void voegPdfBladToe(voegPdfToe) },

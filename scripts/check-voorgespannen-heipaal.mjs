@@ -61,4 +61,24 @@ const tekst = (t, m) => doorrekenen({ profiel: "6", T_Ed: t, M_Ed: m }).map((n) 
 assert.match(tekst("222", "0"), /Belastingpunt ligt binnen/);
 assert.match(tekst("223", "0"), /Trekweerstand overschreden/);
 assert.match(tekst("150", "6"), /Momentweerstand bij deze trekbelasting overschreden/);
+// Kosten, per paal. Handberekening met de voorbeeldprijzen van de module:
+//   profiel 1 (220, L = 18,5 m):  18,5 · 34 = 629,00   18,5 · 22 = 407,00   snellen 35,00   totaal 1071,00
+//   profiel 2 (250, L = 21,5 m):  21,5 · 42 = 903,00   21,5 · 22 = 473,00   snellen 35,00   totaal 1411,00
+//   profiel 4 (290) met L = 15 m: 15 · 54 = 810,00     15 · 22 = 330,00     snellen 35,00   totaal 1175,00
+//   profiel 2 met L = 12 m en de paal op 45 per m: 540,00 + 264,00 + 35,00 = 839,00
+for (const [waarden, bedragen, totaal] of [
+  [{ profiel: "1" }, [629, 407, 35], 1071],
+  [{ profiel: "2" }, [903, 473, 35], 1411],
+  [{ profiel: "4", L_in: "15" }, [810, 330, 35], 1175],
+  [{ profiel: "2", L_in: "12", P_250: "45" }, [540, 264, 35], 839],
+]) {
+  const kosten = doorrekenen(waarden).find((n) => n.type === "kosten");
+  assert.equal(kosten.status, "klaar", kosten.melding);
+  assert.deepEqual(kosten.rijen.map((r) => r.bedrag), bedragen);
+  assert.equal(kosten.totaal.waarde, totaal);
+  assert.deepEqual(kosten.rijen.map((r) => r.soort), ["materiaal", "onderaannemer", "onderaannemer"]);
+}
+// Een paal zonder lengte heeft geen begroting: dan is er ook geen bedrag.
+assert.equal(doorrekenen({ profiel: "1", L_in: "-1" }).some((n) => n.type === "kosten"), false);
+
 console.log("Zes profielen, tekenmaten, momenten en grensgevallen van de trektoets gecontroleerd.");

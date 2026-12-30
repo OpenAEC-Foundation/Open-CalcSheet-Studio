@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useInhoudsopgave } from "./useInhoudsopgave";
 import { defaultStyles, invoerNaarBron, isVerwijzingInvoer, toonInvoer } from "@ifc-calc/core";
@@ -12,10 +12,16 @@ import {
 import { useZoom } from "../../hooks/useZoom";
 import { useDoorrekening } from "../../rekenen/doorrekening";
 import { klikOpToetsKnop } from "../../rekenen/femToetsing";
+import { klikOpFemBeeldKnop, useBladBeeldenInvullen } from "../../rekenen/femBeelden";
 import HelpPanel from "./HelpPanel";
 import { NbKeuzesTabel } from "./BladNormen";
 import { bladenUitSleutel, bladNamenSleutel, bronnenInvullen, bronTeksten, openBron } from "./bronnen";
 import { useProjectStore } from "../../store/projectStore";
+import { klikOpNode, useNodesInvullen } from "../../modules/nodes";
+import { klikOpInvulplek } from "../../modules/Invulplek";
+import { nummerKoppen, useRapportStijl } from "../rapport/advies/rapportStijl";
+import { klikOpArtikel } from "../../modules/ModuleLaag";
+import KostenVenster, { kostenKnop } from "./KostenVenster";
 import i18next from "i18next";
 
 /** Een klik op een verwijzing met `@bron`: de PDF op die pagina (bronnen.ts). */
@@ -35,6 +41,8 @@ function klikOpBron(doel: EventTarget | null): boolean {
 }
 import { DrieDBeelden } from "./drieDBlok";
 import { IfcxBeelden, ifcxTeksten } from "./ifcxBlok";
+import { useAanzichtBlokken } from "../model/aanzichtBlok";
+import { useModelTabellen } from "../model/modelTabelBlok";
 import { IframeBeelden } from "./iframeBlok";
 import { JsBeelden } from "./jsBlok";
 import { schoonUitwerking } from "./uitwerkingOpschonen";
@@ -87,16 +95,21 @@ export default function Preview() {
   // verdween bij elke andere aanleiding (zoomen, de rekenstand) het
   // draaibare 3D-beeld uit de uitwerking.
   // Een verwijzing met `@bron` wordt een link naar de PDF op die pagina (bronnen.ts).
-  const { t: tb } = useTranslation("beelden");
+  const { t: tb, i18n: i18nTaal } = useTranslation("beelden");
   // Als tekst, zodat het object alleen verandert als een kenmerk of naam verandert: een nieuw
   // object zet de uitwerking opnieuw neer, en dan verliest een invoerveld zijn cursor.
   const bladNamen = useProjectStore((s) => bladNamenSleutel(s.exemplaren));
   // Een blad met de plek voor de inhoudsopgave (het Voorblad): gemaakt uit de bladen.
   const metOpgave = useInhoudsopgave(html);
-  const inhoud = useMemo(
-    () => ({ __html: bronnenInvullen(schoonUitwerking(metOpgave), bronTeksten(tb), bladenUitSleutel(bladNamen)) }),
+  const opgeschoond = useMemo(
+    () => bronnenInvullen(schoonUitwerking(metOpgave), bronTeksten(tb), bladenUitSleutel(bladNamen)),
     [metOpgave, tb, bladNamen],
   );
+  // De gegevens waar de tekst naar verwijst (`@Adviseur`, modules/nodes.ts).
+  const metNodes = useNodesInvullen(opgeschoond, i18nTaal.language);
+  // De beelden van het blad in `beeld(…)` en `@fembeeld` (rekenen/femBeelden.ts), in de taal van de uitvoer.
+  const metBeelden = useBladBeeldenInvullen(metNodes, exemplaar?.id, i18nTaal.language);
+  const inhoud = useMemo(() => ({ __html: metBeelden }), [metBeelden]);
 
   // Een `@3d`-blok krijgt een draaibaar beeld (drieDBlok.ts). De beelden
   // blijven bestaan over herberekeningen heen en verhuizen mee naar de nieuwe
@@ -177,6 +190,10 @@ export default function Preview() {
   const isEmpty = source.trim().length === 0;
   const bladId = exemplaar?.id;
   const bladNaam = exemplaar?.naam ?? "";
+  // Een aanzicht op het model in de tekst (`@aanzicht`, components/model/aanzichtBlok.ts).
+  useAanzichtBlokken(containerRef, html, bladId);
+  // Een tabel uit het model (`@tabel`, components/model/modelTabelBlok.ts).
+  useModelTabellen(containerRef, html);
   useLayoutEffect(() => {
     const wortel = isEmpty ? null : containerRef.current;
     beelden.current?.koppel(wortel, bladId);
@@ -196,7 +213,8 @@ export default function Preview() {
       const varName = sel.dataset.var;
       if (!varName) continue;
       const stored = selectValues[varName];
-      if (stored !== undefined) sel.value = String(stored);
+      // Een keuze uit een ander blad (`#1.betonklasse`): de uitwerking toont al welke dat is.
+      if (stored !== undefined && !isVerwijzingInvoer(String(stored))) sel.value = String(stored);
       const handler = () => {
         if (varName) setSelectValue(varName, sel.value);
       };
@@ -291,7 +309,27 @@ export default function Preview() {
     };
   }, [html, selectValues, setSelectValue]);
 
+  // Het venster met het recept van een `@kosten`-blok (KostenVenster.tsx): het symbool van het blok dat open staat.
+  const [kostenOpen, setKostenOpen] = useState<string | null>(null);
   const { ref: zoomRef, zoom } = useZoom();
+  const stijl = useRapportStijl(exemplaar?.id);
+  // Het papier is breder dan een smal paneel: dan wordt het kleiner, zodat de tekst te lezen blijft.
+  const [pasIn, setPasIn] = useState(1);
+  useEffect(() => {
+    const paneel = zoomRef.current;
+    if (!paneel || !stijl) return;
+    const meet = () => {
+      const papier = (stijl.breedteMm * 96) / 25.4 + 64;
+      setPasIn(Math.min(1, Math.max(0.35, paneel.clientWidth / papier)));
+    };
+    meet();
+    const ro = new ResizeObserver(meet);
+    ro.observe(paneel);
+    return () => ro.disconnect();
+  }, [stijl, zoomRef]);
+  useLayoutEffect(() => {
+    if (stijl && containerRef.current) nummerKoppen(containerRef.current);
+  }, [stijl, inhoud]);
 
   return (
     <div
@@ -302,9 +340,14 @@ export default function Preview() {
       {isEmpty ? (
         <HelpPanel />
       ) : (
-        <div className="calc-preview-content">
-          <div ref={containerRef} dangerouslySetInnerHTML={inhoud} onClick={(e) => { if (!klikOpBron(e.target)) klikOpToetsKnop(e.target); }} />
+        <div className={`calc-preview-content${stijl ? " adv-voorbeeld" : ""}`}>
+          <div className={stijl ? "adv-papier adv-bron print-opmaak" : undefined} style={stijl ? { ...stijl.variabelen, width: `${stijl.breedteMm}mm`, zoom: zoom * pasIn } : undefined}>
+          <div ref={containerRef} className={stijl?.klasse} dangerouslySetInnerHTML={inhoud} onClick={(e) => { const kosten = kostenKnop(e.target); if (kosten) { setKostenOpen(kosten); return; } if (!klikOpNode(e.target) && !klikOpInvulplek(e.target) && !klikOpArtikel(e.target) && !klikOpBron(e.target) && !klikOpFemBeeldKnop(e.target, exemplaar?.id)) klikOpToetsKnop(e.target); }} />
+          </div>
           <div ref={laagRef} className="calc-iframe-laag" />
+          {kostenOpen && bladId && (
+            <KostenVenster key={`${bladId}:${kostenOpen}`} bladId={bladId} bron={source} symbool={kostenOpen} invoer={doorrekening?.invoer} getallen={doorrekening?.uitkomst?.getallen} onSluit={() => setKostenOpen(null)} />
+          )}
           <NbKeuzesTabel source={source} nb={doorrekening?.uitkomst?.resultaat.nb} />
         </div>
       )}

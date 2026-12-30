@@ -25,7 +25,7 @@ export default function VeldKeuze({ velden, waarden, gekozen, eerste, onKlaar, o
     const z = zoek.trim().toLowerCase();
     const uit: { kop: string; velden: VariantVeld[] }[] = [];
     for (const v of velden) {
-      if (z && !v.naam.toLowerCase().includes(z) && !v.label.toLowerCase().includes(z)) continue;
+      if (z && !v.naam.toLowerCase().includes(z) && !v.toonNaam.toLowerCase().includes(z) && !v.label.toLowerCase().includes(z)) continue;
       const laatste = uit[uit.length - 1];
       if (laatste && laatste.kop === v.kop) laatste.velden.push(v);
       else uit.push({ kop: v.kop, velden: [v] });
@@ -58,7 +58,7 @@ export default function VeldKeuze({ velden, waarden, gekozen, eerste, onKlaar, o
             {g.velden.map((v) => (
               <label key={v.naam} className={keuze.has(v.naam) ? "var-veld aan" : "var-veld"}>
                 <input type="checkbox" checked={keuze.has(v.naam)} onChange={() => wissel(v.naam)} />
-                <span className="var-naam">{v.naam}</span>
+                <span className="var-naam">{v.toonNaam}</span>
                 {v.label && <span className="var-label">{v.label}</span>}
                 <span className="var-huidig">{bladTekst(v, waarden)}{v.eenheid ? ` ${v.eenheid}` : ""}</span>
               </label>
@@ -67,10 +67,10 @@ export default function VeldKeuze({ velden, waarden, gekozen, eerste, onKlaar, o
         ))}
       </div>
       <div className="var-knoppen">
-        <button className="var-knop hoofd" disabled={keuze.size === 0} onClick={klaar}>
+        <button className="oa-button oa-button--primary var-knop hoofd" disabled={keuze.size === 0} onClick={klaar}>
           {t(eerste ? "varianten.verder" : "varianten.opslaan")}
         </button>
-        {onAnnuleer && <button className="var-knop" onClick={onAnnuleer}>{t("varianten.annuleren")}</button>}
+        {onAnnuleer && <button className="oa-button var-knop" onClick={onAnnuleer}>{t("varianten.annuleren")}</button>}
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { openProjectBlad } from "../../../store/projectUitCode";
 import {
   Fragment,
   createContext,
@@ -10,9 +11,10 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { tekstRegels } from "../../../rapport/invullen";
+import { isOpmaak } from "../../../rapport/opmaaktekst";
 import { bouwOpzet, opzetVan, titelVan, type Rapportknoop } from "../../../rapport/opzet";
 import { bladVoorOpzet } from "../../calc/bladSoorten";
-import { PROJECT_ID, useProjectStore } from "../../../store/projectStore";
+import { useProjectStore } from "../../../store/projectStore";
 import { vindKnoop } from "./hulp";
 import { EenheidInvoer } from "./EenheidInvoer";
 import { useBeeldEenheden } from "../../calc/useBeeldEenheden";
@@ -85,7 +87,9 @@ export function OpzetBron({ children }: { children: ReactNode }) {
         loop(k.kinderen);
       }
     };
-    loop(bouwOpzet(rapport, exemplaren.map(bladVoorOpzet)));
+    // Een blad in de opmaak van het rapport (Voorblad, H1 … H6) is geen berekening: het telt
+    // niet mee in Berekeningen en bijlage A, net als op papier (useRapportWeergave.ts).
+    loop(bouwOpzet(rapport, exemplaren.filter((ex) => !ex.source?.includes("rpa-in-blad")).map(bladVoorOpzet)));
     return {
       nummer: (id) => nummers.get(id) ?? "",
       valtWeg: (id) => !nummers.has(id),
@@ -348,12 +352,17 @@ export function GroeiVeld({ waarde, onChange, placeholder, rijen = 2 }: {
  * de melding dat zulke regels gewone tekst blijven, met een knop om ze aan te
  * zetten.
  */
-export function SubkopMelding({ tekst }: { tekst: string }) {
+export function SubkopMelding({ tekst, zietVet = false }: {
+  tekst: string;
+  /** Het veld toont de opmaak zelf (OpmaakVeld): dan is er alleen iets te melden als de subkoppen uit staan. */
+  zietVet?: boolean;
+}) {
   const { t } = useTranslation("rapport");
   const aan = useProjectStore((s) => s.rapport.opmaak.subkoppen);
   const zet = useProjectStore((s) => s.zetRapportVeld);
-  const koppen = tekstRegels(tekst, true).filter((r) => r.kop).map((r) => r.tekst);
-  if (koppen.length === 0) return null;
+  // Een tekst met opmaak zegt zelf wat een kop is.
+  const koppen = isOpmaak(tekst) ? [] : tekstRegels(tekst, true).filter((r) => r.kop).map((r) => r.tekst);
+  if (koppen.length === 0 || (aan && zietVet)) return null;
   const lijst = koppen.map((k, i) => (
     <Fragment key={i}>
       {i > 0 && ", "}
@@ -424,9 +433,9 @@ export function Afgeleid({ regels, uitProjectgegevens = false }: {
 /** Springt naar het formulier Projectgegevens in de projectboom. */
 export function NaarProjectgegevens() {
   const { t } = useTranslation("rapport");
-  const selecteer = useProjectStore((s) => s.selecteer);
+  const { t: tl } = useTranslation("ribbon");
   return (
-    <button type="button" className="rapport-link" onClick={() => selecteer(PROJECT_ID)}>
+    <button type="button" className="rapport-link" onClick={() => openProjectBlad(tl("calc.project"))}>
       {t("velden.naarProjectgegevens")}
     </button>
   );

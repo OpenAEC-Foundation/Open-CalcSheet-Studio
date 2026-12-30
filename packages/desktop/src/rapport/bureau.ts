@@ -14,6 +14,7 @@
 
 /** Eén plek die weet hoe een profiel eruitziet: zie model.ts. */
 export { normaliseerBureau } from "./model.ts";
+import type { BureauProfiel } from "./model.ts";
 
 /** Een eigen tekstvariant: in de taal waarin hij is getypt, anders dan de meegeleverde. */
 export interface EigenVariant { label: string; tekst: string; }
@@ -70,5 +71,44 @@ export function zonderEigenVariant(eigen: EigenTeksten, id: string, index: numbe
   const uit = { ...eigen };
   if (rest.length > 0) uit[id] = rest;
   else delete uit[id];
+  return uit;
+}
+
+/** Eén veld van het bureau dat verschilt tussen de kopie in een rapport en het profiel. */
+export interface BureauVerschil {
+  /** De naam van het veld: "naam", "logo", "huisstijl.hoofdkleur", "constructeurs". */
+  veld: string;
+  /** Een afbeelding (data-URL of leeg): toon een miniatuur in plaats van tekst. */
+  beeld: boolean;
+  oud: string;
+  nieuw: string;
+}
+
+/** De velden van een bureau in de volgorde van het scherm; de afbeeldingen apart. */
+const TEKSTVELDEN = ["naam", "adres", "postcode", "plaats", "telefoon", "email", "kopTekst", "voetTekst"] as const;
+const BEELDVELDEN = ["logo", "voetafbeelding"] as const;
+const STIJLVELDEN = ["hoofdkleur", "accentkleur", "tabeltekst", "invoerkleur", "lettertype"] as const;
+
+/** De constructeurs als tekst, één per regel: naam, telefoon, e-mail. */
+function constructeursTekst(b: BureauProfiel): string {
+  return b.constructeurs.map((c) => [c.naam, c.telefoon, c.email].map((s) => s.trim()).filter((s) => s !== "").join(" · ")).join("\n");
+}
+
+/**
+ * Wat er verandert als de kopie van het bureau in een rapport (`oud`) wordt vervangen door
+ * het profiel uit de instellingen (`nieuw`): per veld de oude en de nieuwe waarde. Leeg als
+ * ze gelijk zijn. Een afbeelding is een data-URL; dezelfde afbeelding is dezelfde tekst.
+ */
+export function bureauVerschil(oud: BureauProfiel, nieuw: BureauProfiel): BureauVerschil[] {
+  const uit: BureauVerschil[] = [];
+  const tekst = (veld: string, a: string | undefined, b: string | undefined, beeld = false) => {
+    if ((a ?? "") !== (b ?? "")) uit.push({ veld, beeld, oud: a ?? "", nieuw: b ?? "" });
+  };
+  for (const v of TEKSTVELDEN.slice(0, 6)) tekst(v, oud[v], nieuw[v]);
+  for (const v of BEELDVELDEN) tekst(v, oud[v], nieuw[v], true);
+  if (oud.logoInKop !== nieuw.logoInKop) uit.push({ veld: "logoInKop", beeld: false, oud: String(oud.logoInKop), nieuw: String(nieuw.logoInKop) });
+  for (const v of TEKSTVELDEN.slice(6)) tekst(v, oud[v], nieuw[v]);
+  for (const v of STIJLVELDEN) tekst(`huisstijl.${v}`, oud.huisstijl[v], nieuw.huisstijl[v]);
+  tekst("constructeurs", constructeursTekst(oud), constructeursTekst(nieuw));
   return uit;
 }

@@ -233,7 +233,12 @@ g = get(profielen; 3; 2)
 t1 = take(2; 10; 20; 30)
 t2 = take(1; 10; 20; 30)
 t3 = take(2; [10; 20; 30])
-t4 = take(2; 3; [1; 2; 5 | 3; 6; 15 | 5; 10; 25])`);
+t4 = take(2; 3; [1; 2; 5 | 3; 6; 15 | 5; 10; 25])
+t5 = take(9; [10; 20; 30])
+t6 = take(0; [10; 20; 30])
+t7 = take([10; 20; 30]; 3)
+t8 = take(5; [1; 2; 5 | 3; 6; 15])
+t9 = take(2; [1 m; 2 m])/(1 m)`);
   meld(gelijk(s.b?.toNumber?.("mm"), 63) && gelijk(s.h?.toNumber?.("mm"), 146), "profiel 2: b = 63 mm, h = 146 mm", `${s.b}, ${s.h}`);
   meld(s.bg === 71 && s.bl === 63, "hlookup_ge en hlookup_le", `${s.bg}, ${s.bl}`);
   meld(s.niets === 0, "niets gevonden: 0", String(s.niets));
@@ -243,6 +248,8 @@ t4 = take(2; 3; [1; 2; 5 | 3; 6; 15 | 5; 10; 25])`);
   meld(s.g === 146, "get(M; 3; 2) = rij 3, kolom 2", String(s.g));
   meld(s.t1 === 20 && s.t2 === 10, "take(n; a; b; c) met losse getallen: het n-de", `${s.t1}, ${s.t2}`);
   meld(s.t3 === 20 && s.t4 === 15, "take(n; vector) en take(i; j; M)", `${s.t3}, ${s.t4}`);
+  meld(s.t5 === 30 && s.t6 === 10 && s.t7 === 30, "take buiten de vector: het eerste of laatste; de vector mag voorop", `${s.t5}, ${s.t6}, ${s.t7}`);
+  meld(s.t8 === 6 && s.t9 === 2, "take(n; matrix) rij voor rij, en een vector met eenheden", `${s.t8}, ${s.t9}`);
 }
 
 // ─── 7. Functienamen van de rekentaal ─────────────────────────────────────────────

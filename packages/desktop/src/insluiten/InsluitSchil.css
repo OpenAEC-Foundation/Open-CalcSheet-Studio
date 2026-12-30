@@ -1,0 +1,80 @@
+/*
+ * De schil als de app is ingesloten (InsluitSchil.tsx): dezelfde kop en hetzelfde
+ * bureau als de app, maar zonder lint en projectpaneel. Alles uit de tokens.
+ */
+.ins-schil {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-height: 0;
+  background: var(--oa-workspace);
+  font-family: var(--oa-font-body);
+}
+
+.ins-kop {
+  display: flex;
+  align-items: center;
+  gap: var(--oa-space-sm);
+  padding: 6px 10px;
+  background: var(--oa-frame);
+  color: var(--oa-text);
+  flex: none;
+}
+
+.ins-merk {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--oa-radius-small);
+  background: var(--oa-accent);
+  flex: none;
+}
+
+.ins-naam {
+  margin: 0;
+  font-family: var(--oa-font-heading);
+  font-size: var(--oa-size-dialog-heading);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1;
+}
+
+.ins-knoppen {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+
+.ins-melding {
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--oa-error-tint);
+  color: var(--oa-error);
+  border-bottom: 1px solid var(--oa-error-tint);
+  font-size: var(--oa-size-panel-heading);
+}
+
+.ins-lijf {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(280px, 2fr) 3fr;
+  gap: 6px;
+  padding: 6px;
+}
+
+.ins-vak {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+.ins-vak > * { flex: 1; min-width: 0; }
+
+/* Smal (een kolom in een artikel, een telefoon): onder elkaar, en de pagina scrolt. */
+@media (max-width: 760px) {
+  .ins-schil { height: auto; min-height: 100vh; }
+  .ins-lijf { grid-template-columns: 1fr; }
+  .ins-vak { min-height: 420px; }
+}

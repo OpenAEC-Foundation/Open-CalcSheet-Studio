@@ -16,6 +16,16 @@
 import type { EvaluatedNode } from "@ifc-calc/core";
 import { projectWaarde } from "../store/projectGegevens";
 
+/**
+ * De vaste teksten van het voorblad, per taal. Zonder taal Nederlands, zoals het altijd was;
+ * elke andere taal dan het Nederlands krijgt Engels.
+ */
+const VOORBLAD = {
+  nl: { projectnummer: "Projectnummer", projectnaam: "Projectnaam", onderdeel: "Onderdeel", opdrachtgever: "Opdrachtgever", constructeur: "Constructeur", locatie: "Locatie", gevolgklasse: "Gevolgklasse", betrouwbaarheid: "Betrouwbaarheidsklasse", levensduur: "Ontwerplevensduur", jaar: "jaar", bevat: (n: number) => `Deze uitdraai bevat ${n} ${n === 1 ? "rekenblad" : "rekenbladen"}.` },
+  en: { projectnummer: "Project number", projectnaam: "Project name", onderdeel: "Part", opdrachtgever: "Client", constructeur: "Structural engineer", locatie: "Location", gevolgklasse: "Consequence class", betrouwbaarheid: "Reliability class", levensduur: "Design working life", jaar: "years", bevat: (n: number) => `This printout contains ${n} calculation ${n === 1 ? "sheet" : "sheets"}.` },
+} as const;
+const voorbladTeksten = (taal: string | undefined) => (!taal || taal.startsWith("nl") ? VOORBLAD.nl : VOORBLAD.en);
+
 interface ContentBlock {
   type: string;
   [key: string]: unknown;
@@ -164,23 +174,24 @@ export function projectToReport(
   bladen: RapportBlad[],
   projectNaam: string,
   gegevens: Record<string, string> = {},
-  options: { author?: string; tenant?: string } = {},
+  options: { author?: string; tenant?: string; taal?: string } = {},
 ): ReportData {
   const sections: Section[] = [];
+  const w = voorbladTeksten(options.taal);
 
   // Voorblad — alleen de ingevulde velden, zodat een leeg project geen
   // pagina vol lege regels oplevert.
   const kop: Array<[string, string | undefined]> = [
-    ["Projectnummer", gegevens.project_nummer],
-    ["Projectnaam", gegevens.project_naam],
-    ["Onderdeel", gegevens.onderdeel],
-    ["Opdrachtgever", gegevens.opdrachtgever],
-    ["Constructeur", gegevens.constructeur],
-    ["Locatie", gegevens.locatie],
-    ["Gevolgklasse", gegevens.CC ? `CC${gegevens.CC}` : undefined],
-    ["Betrouwbaarheidsklasse", gegevens.RC ? `RC${gegevens.RC}` : undefined],
+    [w.projectnummer, gegevens.project_nummer],
+    [w.projectnaam, gegevens.project_naam],
+    [w.onderdeel, gegevens.onderdeel],
+    [w.opdrachtgever, gegevens.opdrachtgever],
+    [w.constructeur, gegevens.constructeur],
+    [w.locatie, gegevens.locatie],
+    [w.gevolgklasse, gegevens.CC ? `CC${gegevens.CC}` : undefined],
+    [w.betrouwbaarheid, gegevens.RC ? `RC${gegevens.RC}` : undefined],
     // De geldende waarde: een vervallen keuze staat er als haar vervanger.
-    ["Ontwerplevensduur", gegevens.DesignLife ? `${projectWaarde(gegevens, "DesignLife")} jaar` : undefined],
+    [w.levensduur, gegevens.DesignLife ? `${projectWaarde(gegevens, "DesignLife")} ${w.jaar}` : undefined],
   ];
   const voorblad: Section = { title: projectNaam, level: 1, content: [] };
   for (const [label, waarde] of kop) {
@@ -188,13 +199,14 @@ export function projectToReport(
   }
   voorblad.content.push({
     type: "paragraph",
-    text: `Deze uitdraai bevat ${bladen.length} ${bladen.length === 1 ? "rekenblad" : "rekenbladen"}.`,
+    text: w.bevat(bladen.length),
     style: "Normal",
   });
   sections.push(voorblad);
 
   for (const blad of bladen) {
-    const deel = documentToReport(blad.nodes, blad.naam, options);
+    const { taal: _taal, ...optiesZonderTaal } = options;
+    const deel = documentToReport(blad.nodes, blad.naam, optiesZonderTaal);
     const eigen = deel.sections;
     // De naam uit de projectboom wint van de titelregel in de bladtekst: bij
     // drie balklagen moet je in de PDF kunnen zien wélke je voor je hebt.

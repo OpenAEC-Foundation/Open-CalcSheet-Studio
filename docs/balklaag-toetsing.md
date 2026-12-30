@@ -268,3 +268,40 @@ onafhankelijk van K_FI/duurklasse, dus de eindconclusie "voldoet" blijft staan.
 B-07 is de enige echte fout aan de template-kant; overige punten zijn aannames
 (B-04), cosmetisch (B-06), geparkeerd (B-05), buiten deze casus (B-02/B-03) of
 aanbeveling (B-01).
+
+## Begroting
+
+Sectie 10 van het blad is een begroting met het blok `@kosten`
+([rekentaal.md](rekentaal.md)), onder de samenvatting en boven het 3D-beeld. De prijzen
+staan in die sectie als invoervelden met een beginwaarde; het zijn voorbeelden, geen
+prijslijst.
+
+Bij een balk in een balklaag staat de begroting **per m² vloer**, gemeten over L_tot: hart
+op hart van de eindopleggingen, met het overstek of het tweede veld. Zo is een variant
+met een andere h.o.h. of een ander profiel eerlijk te vergelijken.
+
+| post | hoeveelheid per m² | prijs, beginwaarde |
+|---|---|---|
+| Hout van de balken | b · h · l_balk / (h.o.h. · L_tot) | per m³, bij de sterkteklasse: `P_C18` 550, `P_C24` 625, `P_C30` 750, `P_GL24h` 900, `P_GL28h` 975 |
+| Vloerplaat | t_vloer · 1 m² | `P_pl` 600 per m³ |
+| Oplegging en bevestiging | n_opl / (h.o.h. · L_tot) | `P_opl` 7 per steunpunt |
+| Balken stellen en bevestigen (arbeid) | 1 / (h.o.h. · L_tot) | `P_stel` 25 per balk |
+| Vloerplaat leggen (arbeid) | 1 m² | `P_leg` 8 per m² |
+
+- **De lengte van een balk:** l_balk = L_tot plus de halve opleglengte aan elk einde dat op
+  een oplegging ligt: twee einden, bij een overstek één.
+- **Steunpunten:** n_opl = 2, bij twee velden 3.
+- **Het vloerveld:** staat de trillingstoets aan, dan kent het blad de breedte van het
+  vloerveld b_vloer, en staat het totaal voor het veld erbij: K_vloer = K · b_vloer · L_tot.
+- **Een onderslag of een raveelbalk** draagt andere balken: daar is de begroting per
+  ligger, met het hout van de ligger, twee opleggingen en het stellen. De balken die hij
+  draagt, de wisselbalk en de vloer zitten er niet in.
+- **Niet in de begroting:** randbalken, raveelwerk, snijverlies en de afwerking van de
+  vloer. Een eigen post zet je als regel in het blok in de code van het blad.
+
+Het totaal `K` is het doel bij optimaliseren ([varianten.md](varianten.md)). Zoek met het
+profiel en de h.o.h. samen: de goedkoopste die voldoet is niet altijd het kleinste profiel.
+`scripts/check-kosten-onderdelen.mjs` rekent de posten met de hand na (71×221 C24, dagmaat
+5000, h.o.h. 600: 48,18 €/m²), bij h.o.h. 400 en 800 (62,87 en 40,84 €/m²), bij een overstek,
+twee velden, een onderslag en een raveelbalk, en zoekt de goedkoopste combinatie van
+profiel en h.o.h. die voldoet.

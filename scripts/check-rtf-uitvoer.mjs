@@ -160,6 +160,11 @@ console.log("\n3  Tekeningen");
   const png = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d];
   const bin = rtfNaarMarkdown(rtf(String.raw`\pard{\pict\pngblip\bin${png.length} ` + String.fromCharCode(...png) + String.raw`}\par`));
   meld(Object.values(bin.beelden)[0]?.startsWith("data:image/png;base64,iVBORw0KGgo"), "een afbeelding met \\bin: de bytes zoals ze staan", Object.values(bin.beelden)[0]?.slice(0, 40));
+  const letters = (opties) => new DOMParser().parseFromString(metabestandNaarSvg(maakWmf(opties)), "image/svg+xml").querySelector("text");
+  const gewoon = letters({});
+  const gedraaid = letters({ omgekeerd: true, hoek: 900 });
+  meld(Number(gewoon.getAttribute("font-size")) > 1 && gewoon.getAttribute("font-size") === gedraaid.getAttribute("font-size"), "spiegelen van de verticale as behoudt de letterhoogte");
+  meld(gedraaid.getAttribute("transform")?.includes("rotate(-90 "), "een kwartslag uit het WMF-lettertype komt in de tekening");
   meld(metabestandNaarSvg(maakWmf({ plaatsbaar: true }))?.includes("q = 5 kN/m"), "een WMF met plaatsbare kop wordt ook getekend");
   meld(metabestandNaarSvg(new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8])) === null, "onzin is geen tekening: null");
 }

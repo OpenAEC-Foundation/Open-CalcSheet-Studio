@@ -118,7 +118,7 @@ function StramienSectie({ view }: { view: TekenView }) {
         </p>
       )}
       <div className="tk-knoppen">
-        <button className="tk-knop" disabled={!goed} onClick={plaats}>{t("view.stramienPlaatsen")}</button>
+        <button className="oa-button tk-knop" disabled={!goed} onClick={plaats}>{t("view.stramienPlaatsen")}</button>
       </div>
       <p className="tk-uitleg tk-zacht">{t("view.stramienUitleg")}</p>
     </section>

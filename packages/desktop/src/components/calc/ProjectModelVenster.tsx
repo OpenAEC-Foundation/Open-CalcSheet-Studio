@@ -86,7 +86,7 @@ export default function ProjectModelVenster({ sluit }: { sluit: () => void }) {
   }), [bladen, keuzes, maten]);
   const scene = useMemo(() => modelScene(rijen.flatMap(r => r.keuze.zichtbaar !== false && r.deel ? [r.deel] : [])), [rijen]);
   return createPortal(<dialog ref={dialoog} onCancel={sluit} className="pm-venster" aria-labelledby="pm-titel">
-    <header><h2 id="pm-titel">{t("projectmodel.titel")}</h2><button type="button" onClick={sluit}>{t("projectmodel.sluiten")}</button></header>
+    <header><h2 id="pm-titel">{t("projectmodel.titel")}</h2><button className="oa-button" type="button" onClick={sluit}>{t("projectmodel.sluiten")}</button></header>
     <div className="pm-indeling">
       <div className="pm-beeld">{scene.elementen.length ? <ModelBeeld scene={scene}/> : <p role="status">{t(`projectmodel.${fout ? "fout" : !maten ? "rekenen" : "leeg"}`)}</p>}</div>
       <aside><p>{t("projectmodel.plaatsing")}</p>{rijen.map(({ e, keuze, lengtes, deel }) => <section key={e.id}>

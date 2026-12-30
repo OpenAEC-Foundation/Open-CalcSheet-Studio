@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Open BIM Suite</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #f4f4f5; }
+      canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
+      #boot { position: fixed; inset: 0; display: grid; place-items: center; font: 14px system-ui, sans-serif; color: #666; }
+      body.running #boot { display: none; }
+    </style>
+  </head>
+  <body>
+    <div id="boot">Open BIM Suite</div>
+    <script type="module">
+      import init from "./open-3d-viewer.js";
+      // Een frame van 1280×800 of kleiner: de kern neemt de hele pagina.
+      new MutationObserver((_, o) => {
+        if (document.querySelector("canvas")) { document.body.classList.add("running"); o.disconnect(); }
+      }).observe(document.body, { childList: true, subtree: true });
+      const mis = (e) => parent.postMessage({ viewer: "fout", melding: String(e?.reason ?? e?.message ?? e) }, "*");
+      addEventListener("error", mis);
+      addEventListener("unhandledrejection", mis);
+      init({ module_or_path: "./open-3d-viewer_bg.wasm" }).catch(mis);
+    </script>
+  </body>
+</html>

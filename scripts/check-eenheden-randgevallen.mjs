@@ -27,6 +27,10 @@
  *     Q = I·t = 2 A · 3600 s = 7200 C; 250 mA = 0,25 A; 10 kV = 10 000 V; 4,7 kΩ = 4700 Ω;
  *     S = 230 V · 10 A = 2300 VA.
  *     Een variabele gaat voor een eenheid: na A = 300 mm² is 10 A gelijk aan 10 · 300 = 3000 mm².
+ *   Eigen eenheid uit een samengestelde eenheid (`.mph = 1 mi/h`)
+ *     1 mi = 1609,344 m, dus 175 mph = 175 · 1,609344 = 281,6352 km/h. Dat geldt bij elke
+ *     doorrekening, niet alleen bij de eerste: mathjs onthield `mph` als voorkeurseenheid van
+ *     snelheid, ook nadat hij weg was, en de tweede doorrekening gaf een fout.
  *
  * Draaien:  node scripts/check-eenheden-randgevallen.mjs
  * Vereist een gebouwde core:  npm --prefix packages/core run build
@@ -178,6 +182,36 @@ S_a = U*I to VA
   // Een variabele gaat voor een eenheid: na A = 300 mm² is 10 A gelijk aan 3000 mm².
   const schaduw = reken("A = 300 mm^2\nI = 10 A\n");
   meld(schaduw.uit.I?.result === "3000 mm^2", "een variabele A gaat voor de ampère", schaduw.uit.I?.result);
+}
+
+// ─── Een variabele met de naam van een eenheid ───────────────────
+{
+  console.log("\nEen variabele met de naam van een eenheid");
+  const massa = reken("x_1 = 2 m\nm = 5 kg\nx_2 = 2 m\nq = 5 kN/m\nA_1 = 3 m^2\nM = 2*m\n");
+  meld(!massa.uit.x_1?.waarschuwing && !massa.uit.m?.waarschuwing, "vóór m = 5 kg is 2 m een lengte, zonder melding");
+  meld(["x_2", "q", "A_1"].every((n) => /\bm\b/.test(massa.uit[n]?.waarschuwing ?? "")), "na m = 5 kg: een melding bij 2 m, 5 kN/m en 3 m²", JSON.stringify(massa.uit.x_2));
+  meld(!massa.uit.M?.waarschuwing, "2*m met een maalteken is de variabele: geen melding");
+  const kracht = reken("N = 50 kN\nA_s = 2000 mm^2\nF = 10 kN\ns_4 = F/A_s to N/mm^2\ns_5 = N/A_s to N/mm^2\n");
+  meld(kracht.uit.s_4?.result === "5 N / mm^2", "omrekenen naar N/mm² met een variabele N", kracht.uit.s_4?.result);
+  meld(kracht.uit.s_5?.result === "25 N / mm^2", "links van to is N de variabele, rechts de eenheid", kracht.uit.s_5?.result);
+  const maten = reken("h = 200 mm\nb = 100 mm\nW = 2 h\nk = 2 b\n");
+  meld(maten.uit.W?.result === "400 mm" && !maten.uit.W?.waarschuwing && !maten.uit.k?.waarschuwing, "2 h en 2 b zijn de hoogte en de breedte: geen melding", maten.uit.W?.result);
+}
+
+// ─── Eigen eenheid uit een samengestelde eenheid ─────────────────
+{
+  console.log("\nEigen eenheid: .mph = 1 mi/h");
+  const bron = ".mph = 1 mi/h\nV = 175 mph\nW = V to km/h\n";
+  for (const keer of ["eerste", "tweede", "derde"]) {
+    const r = reken(bron);
+    const def = plat(r.knopen).find((n) => n.type === "eenheid-def");
+    meld(!String(def?.result).startsWith("Error"), `${keer} doorrekening: de definitie geeft geen fout`, def?.result);
+    meld(r.uit.V?.result === "175 mph", `${keer} doorrekening: V = 175 mph`, r.uit.V?.result);
+    meld(String(r.uit.W?.result).startsWith("281.6 "), `${keer} doorrekening: 175 mph = 281,6 km/h (op vier cijfers)`, r.uit.W?.result);
+  }
+  // Na het blad bestaat de eenheid niet meer.
+  const erna = reken("V = 5 mph\n");
+  meld(String(erna.uit.V?.result).startsWith("Error"), "in het volgende blad is mph weer onbekend", erna.uit.V?.result);
 }
 
 console.log(fouten === 0 ? "\nAlle randgevallen van de eenheden kloppen." : `\n${fouten} fout(en).`);

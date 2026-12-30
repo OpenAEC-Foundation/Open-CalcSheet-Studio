@@ -55,7 +55,14 @@ export const BLADEN = {
   tekenblad: { id: "ex-teken", naam: "Plattegrond begane grond" },
   jupyter: { id: "ex-jupyter", naam: "Notebook hoeveelheden" },
   marimo: { id: "ex-marimo", naam: "Notebook met schuiven" },
+  eisen: { id: "ex-eisen", naam: "Eisen constructie", inHoofdstuk: true },
 };
+
+/** De eisen van het eisenblad: één die voldoet aan de kolom, één die nog niet gekoppeld is. */
+export const EISEN = [
+  { id: "e1", code: "E-001", tekst: "Proefeis normaalkracht kolom", bron: "PvE 4.2", blad: "ex-rekenblad", grootheid: "UC", vergelijking: "<=", grens: "1,0", eenheid: "" },
+  { id: "e2", code: "E-002", tekst: "Proefeis zonder blad", bron: "", blad: "", grootheid: "", vergelijking: "<=", grens: "", eenheid: "" },
+];
 
 /** Wat er van elk van deze bladen op zijn eigen pagina in de PDF hoort te staan. */
 export const KENMERKEN = {
@@ -348,6 +355,7 @@ export async function bouwGemengdProject() {
     },
     { ...b.jupyter, ...kale, templateId: JUPYTER_BLAD, jupyter: { bestandsnaam: "", data: maakJupyterWerkmap(), metCode: true } },
     { ...b.marimo, ...kale, templateId: MARIMO_BLAD, marimo: maakMarimoNotebook() },
+    { ...b.eisen, ...kale, templateId: "eisen", eisen: { eisen: EISEN } },
   ];
 
   const rapport = standaardRapport("01-09-2026", standaardTeksten("nl"), "nl");

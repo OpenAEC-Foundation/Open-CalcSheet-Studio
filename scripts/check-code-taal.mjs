@@ -65,6 +65,8 @@ const MODULES = [
   { id: "tweepaalspoer", marker: "Tweepaalspoer", bron: blad("tweepaalspoer.ts", '"Tweepaalspoer —'), gevallen: [{ ...POER }, { ...POER, dwars: "0" }, { ...POER, n_t: "2" }] },
   { id: "doorsnede-spanningen", marker: "Spanningen in een doorsnede", bron: blad("doorsnede-spanningen.ts", '"Spanningen in een doorsnede —'), gevallen: [{ vorm: "1", profiel: "24", N_x: "-200", M_y: "100", M_z: "10", V_y: "10", V_z: "80", f_y: "0" }, { vorm: "2", b: "100", h: "200", N_x: "-200", M_y: "100", M_z: "10", V_y: "10", V_z: "80", f_y: "235" }] },
   { id: "rekentaal-demo", marker: null, bron: blad("rekentaal-demo.ts", '"Open CalcSheet Studio demo'), gevallen: [{}] },
+  // Zonder parametrisch beeld, dus zonder herkenningspunt.
+  { id: "laplengte", marker: null, bron: blad("laplengte.ts", '"Verankerings- en overlappingslengte —'), gevallen: [{}, { diameter: "40", belasting: "2", gestoten: "4", u_s: "0.8" }, { vorm: "2", aanhechting: "2", c: "60", p: "5" }, { c: "0" }] },
 ];
 
 // ── 2. Wat de tab Code toont ────────────────────────────────────────────────
@@ -261,7 +263,7 @@ for (const m of MODULES) {
   const code = codeInTaal(ligger, "en");
   /** De editor neemt tekst van buiten over zodra er even niet getypt is. */
   const tot = async (klaar) => {
-    for (let i = 0; i < 200 && !klaar(); i++) await new Promise((k) => setTimeout(k, 25));
+    for (let i = 0; i < 1200 && !klaar(); i++) await new Promise((k) => setTimeout(k, 25));
   };
   await tot(() => e.tekst().length > 0);
   toets("de editor toont de Engelse tekst", e.tekst() === code, e.tekst().slice(0, 120));

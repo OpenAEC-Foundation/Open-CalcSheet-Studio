@@ -240,7 +240,7 @@ export default function LastBlokFormulier({ tekst, bronnen, uitkomst, onWijzig, 
       <div className="lb-voet">
         <button
           type="button"
-          className="lb-knop lb-plus"
+          className="oa-button lb-knop lb-plus"
           onClick={() => {
             zetMaten([...blok.regels.map((r, j) => maten[j] ?? matenVan(r)), { b: "", l: "" }]);
             zet({ regels: [...blok.regels, { soort: "G", bron: "", factoren: [] }] });
@@ -249,9 +249,9 @@ export default function LastBlokFormulier({ tekst, bronnen, uitkomst, onWijzig, 
           + {t("lastblok.regelErbij")}
         </button>
         <span className="lb-hint">{t(punt ? "lastblok.hintPunt" : "lastblok.hintLijn")}</span>
-        <button type="button" className="lb-knop" title={t("lastblok.alsTekstUitleg")} onClick={onAlsTekst}>{t("lastblok.alsTekst")}</button>
-        <button type="button" className="lb-knop" onClick={onVerwijder}>{t("lastblok.verwijder")}</button>
-        <button type="button" className="lb-knop lb-klaar" onClick={onKlaar}>{t("lastblok.klaar")}</button>
+        <button type="button" className="oa-button lb-knop" title={t("lastblok.alsTekstUitleg")} onClick={onAlsTekst}>{t("lastblok.alsTekst")}</button>
+        <button type="button" className="oa-button lb-knop" onClick={onVerwijder}>{t("lastblok.verwijder")}</button>
+        <button type="button" className="oa-button lb-knop lb-klaar" onClick={onKlaar}>{t("lastblok.klaar")}</button>
       </div>
       {bronnen.length === 0 && <p className="lb-melding">{t("lastblok.geenBronnen")}</p>}
       {uitkomst && blok.regels.some((r) => r.bron.trim() !== "") && <div className="lb-uitkomst">{uitkomst}</div>}

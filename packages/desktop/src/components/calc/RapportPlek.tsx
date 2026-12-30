@@ -21,7 +21,12 @@ export function useRapportPlek(bladId: string | undefined): Plekstuk[] {
   const rapport = useProjectStore((s) => s.rapport);
   const exemplaren = useProjectStore((s) => s.exemplaren);
   const { paginas, totaal } = useInhoudPaginas();
-  const regels = useMemo(() => inhoudVoorPaneel(rapport, exemplaren.map(bladVoorOpzet)), [rapport, exemplaren]);
+  // Een blad in de opmaak van het rapport (Voorblad, H1 … H6) is zelf een stuk van het rapport:
+  // het staat niet in Berekeningen of bijlage A (useRapportWeergave.ts).
+  const regels = useMemo(
+    () => inhoudVoorPaneel(rapport, exemplaren.filter((ex) => !ex.source?.includes("rpa-in-blad")).map(bladVoorOpzet)),
+    [rapport, exemplaren],
+  );
   return useMemo(() => (bladId ? plekVanBlad(regels, bladId, paginas, totaal) : []), [regels, bladId, paginas, totaal]);
 }
 

@@ -5,7 +5,8 @@ import { AfdrukTaal } from "../../calc/afdrukTaal";
 import { PrintBlad } from "../../calc/PrintBlad";
 import { MATEN } from "../../calc/paginering";
 import { BIJLAGE_A, bijlageAnker, bijlageBladAnker } from "../../../rapport/opzet";
-import { useRapportWeergave, type RapportBlad } from "./useRapportWeergave";
+import { ADV_REKEN, adviesMaten } from "../advies/AdviesRapport";
+import { useRapportPakket, useRapportWeergave, type RapportBlad } from "./useRapportWeergave";
 import { hoofdstukStukken, type Stuk } from "./Knopen";
 import Voorblad from "./Voorblad";
 import Situatie from "./Situatie";
@@ -52,6 +53,7 @@ type BijlageBlad = RapportBlad & { nummer: string };
  */
 export default function RapportAfdruk() {
   const w = useRapportWeergave();
+  const pakket = useRapportPakket();
   const secties = groepeer(hoofdstukStukken(w));
 
   // Bijlage A: de bladen waarvan de uitwerking niet in hoofdstuk Berekeningen staat,
@@ -85,7 +87,7 @@ export default function RapportAfdruk() {
           Een aangemelde soort tekent hier zijn eigen onderdeel, op de vellen van het rapport. */}
       {inBijlage.map((b) => (
         <PrintBlad key={b.ex.id} ex={b.ex} html={b.html} nummer={b.nummer} resultaat={b.resultaat} titelInKop
-          maten={MATEN.rapport} anker={bijlageBladAnker(b.ex.id)} eenheden={b.eenheden} />
+          maten={pakket ? adviesMaten(pakket) : MATEN.rapport} klasse={pakket ? ADV_REKEN : ""} anker={bijlageBladAnker(b.ex.id)} eenheden={b.eenheden} />
       ))}
     </div>
     </AfdrukTaal>

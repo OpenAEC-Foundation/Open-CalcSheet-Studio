@@ -12,8 +12,10 @@ import { leesGetallen, leesResultaat, metRefNamen } from "../components/calc/bla
 import { rekenUitwerking } from "../components/calc/canvasRekenen";
 import { leesNbKeuzes } from "../components/calc/nbKeuzes";
 import { leesInvoer } from "../components/calc/invoer/velden";
+import { leesGekoppeld } from "../components/calc/invoer/gekoppeld";
 import { bronVoorUitvoer } from "../templates/vertalingen";
 import { toetsHashes, verzamelVerzoeken } from "./toetsCache";
+import { verzamelFemBeelden } from "./femBeeldenOphalen";
 import type { RekenVerzoek, RekenAntwoord } from "./doorrekening";
 import { scopeMetVerwijzingen } from "./verwijzingen";
 
@@ -46,11 +48,14 @@ self.onmessage = (e: MessageEvent<RekenVerzoek>) => {
       verzoeken: verzamelVerzoeken(nodes),
       // Alle blokken, ook met antwoord: hun antwoorden worden bij het blad vastgelegd.
       toetsen: toetsHashes(nodes),
+      // De @fembeeld-blokken: de app haalt de beelden op die het blad mist (femBeelden.ts).
+      femBeelden: verzamelFemBeelden(nodes),
       // De invoervelden zoals de uitwerking ze nu toont, voor het invoerpaneel (invoer/velden.ts).
       invoer: leesInvoer(nodes, uitvoer.namen),
       uitkomst: {
         resultaat: metNb(leesResultaat(nodes, v.naam), leesNbKeuzes(v.source, nodes, naScope)),
         getallen: metRefNamen(leesGetallen(nodes), v.source),
+        gekoppeld: leesGekoppeld(v.source, v.waarden, naScope ?? {}),
       },
     };
   } catch (err) {

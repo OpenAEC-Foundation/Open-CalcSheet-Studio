@@ -1,0 +1,18 @@
+## Clear bar spacing
+'<small>NEN-EN 1992-1-1 8.2(2)</small>
+'Clear width inside the links, one layer of bars of equal diameter.
+b_i = 240 mm
+n_s = 5
+φ_s = 20 mm
+d_g = 16 mm
+#if min(n_s - 1; φ_s/mm; d_g/mm; b_i/mm - n_s*φ_s/mm) > 0
+#if n_s ≤ floor(n_s)
+'Recommended coefficients of 1 and 5 mm. Compare the required spacing with the available spacing.
+a_vrij = (b_i - n_s*φ_s)/(n_s - 1) to mm
+a_min = max(φ_s; d_g + 5 mm; 20 mm) to mm
+#else
+'The inputs do not define a usable bar layout.
+#end if
+#else
+'The inputs do not define a usable bar layout.
+#end if

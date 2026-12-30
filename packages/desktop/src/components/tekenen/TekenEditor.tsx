@@ -139,10 +139,10 @@ function Venster() {
           {gewijzigd && <span className="tk-gewijzigd" title={t("venster.gewijzigd")}> •</span>}
         </span>
         <span className="tk-kop-knoppen">
-          <button className={`tk-knop${toonCode ? " actief" : ""}`} onClick={() => setToonCode((c) => !c)}>
+          <button className={`oa-button tk-knop${toonCode ? " actief" : ""}`} onClick={() => setToonCode((c) => !c)}>
             {t("venster.code")}
           </button>
-          <button className="tk-knop primair" onClick={schrijfInCode} title={t(regel !== null ? "lint.bijwerkenTip" : "lint.invoegenTip")}>
+          <button className="oa-button oa-button--primary tk-knop primair" onClick={schrijfInCode} title={t(regel !== null ? "lint.bijwerkenTip" : "lint.invoegenTip")}>
             {t(regel !== null ? "lint.bijwerken" : "lint.invoegen")}
           </button>
           <button className="tk-sluit" onClick={sluitTekenen} title={t("lint.sluiten")} aria-label={t("lint.sluiten")}>

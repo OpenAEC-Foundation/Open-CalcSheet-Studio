@@ -13,7 +13,7 @@
  */
 import { invoerNaarBron, isVerwijzingInvoer, toonInvoer, type EvaluatedNode } from "@ifc-calc/core";
 import { isCanvasBlad } from "../../../store/canvasBlad.ts";
-import { VLOER_OP_PALEN, VLOER_VEREIST } from "./vloerOpPalen.ts";
+import { moduleVan, VLOER_OP_PALEN, VLOER_VEREIST } from "./vloerOpPalen.ts";
 import { PROFIEL_VELD, STAALPROFIELEN } from "./profielKiezer.ts";
 
 /** Een stukje toelichting; `stand` voor een index of een macht. */
@@ -42,7 +42,7 @@ export interface PaneelVeld {
   /** Alleen bij een keuzelijst. */
   keuzes: { tekst: string; waarde: string }[];
   /** Gekoppeld aan een spreadsheetcel: de waarde waarmee het blad rekende, of de melding (rekenkern). */
-  koppeling?: { bron: string; waarde?: string; fout?: string };
+  koppeling?: { bron: string; waarde?: string; fout?: string; melding?: string };
 }
 
 /** De velden onder één kop van het blad. */
@@ -285,8 +285,8 @@ export function pauzeVoor(source: string): number {
  *   - `null`: geen. Het blad heeft een eigen parametrisch beeld (designerKeuze.tsx), een
  *     eigen scherm (een canvas) of geen invoer;
  *   - `vloer-op-palen`: het formulier met de plattegrond en de doorsnede erboven. Hangt aan
- *     het `templateId` van de module uit de modulebibliotheek, en alleen zolang de tekst de
- *     maten van de vloer nog als invoer heeft;
+ *     de module uit de modulebibliotheek (`moduleVan`, ook als bovenste blad van een component),
+ *     en alleen zolang de tekst de maten van de vloer nog als invoer heeft;
  *   - `staalprofielen`: het formulier met de doorzoekbare profieltabel erboven. Hangt aan
  *     het `templateId` van het hulpmiddel, en alleen zolang de tekst het profiel nog als
  *     invoer heeft;
@@ -295,7 +295,7 @@ export function pauzeVoor(source: string): number {
 export function schermSoort(ex: { templateId?: string; source: string }, eigenBeeld: boolean): "vloer-op-palen" | "staalprofielen" | "paneel" | null {
   if (eigenBeeld || isCanvasBlad(ex) || !heeftInvoer(ex.source)) return null;
   if (ex.templateId === STAALPROFIELEN && standaardInvoer(ex.source)[PROFIEL_VELD]) return "staalprofielen";
-  if (ex.templateId === VLOER_OP_PALEN) {
+  if (moduleVan(ex) === VLOER_OP_PALEN) {
     const velden = standaardInvoer(ex.source);
     if (VLOER_VEREIST.every((naam) => velden[naam])) return "vloer-op-palen";
   }

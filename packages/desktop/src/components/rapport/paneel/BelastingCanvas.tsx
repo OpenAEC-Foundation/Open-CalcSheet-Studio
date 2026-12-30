@@ -224,18 +224,18 @@ export default function BelastingCanvas() {
     <div className="bc">
       <p className="rapport-hint">{t("blokken.uitleg")}</p>
       <div className="rapport-knoppen">
-        <button type="button" className="rapport-knop" onClick={() => voegToe("vloerenDaken", nieuweOpbouw("vlak"))}>
+        <button type="button" className="oa-button rapport-knop" onClick={() => voegToe("vloerenDaken", nieuweOpbouw("vlak"))}>
           + {t("blokken.vloerDak")}
         </button>
-        <button type="button" className="rapport-knop" onClick={() => voegToe("wanden", nieuweOpbouw("vlak"))}>
+        <button type="button" className="oa-button rapport-knop" onClick={() => voegToe("wanden", nieuweOpbouw("vlak"))}>
           + {e.label(t("blokken.wand"), "kN/m²")}
         </button>
-        <button type="button" className="rapport-knop" onClick={() => voegToe("wanden", nieuweOpbouw("gevel"))}>
+        <button type="button" className="oa-button rapport-knop" onClick={() => voegToe("wanden", nieuweOpbouw("gevel"))}>
           + {e.label(t("blokken.gevel"), "kN/m¹")}
         </button>
         <BibliotheekMenu knop={t("blokken.uitBibliotheek")} titel={t("opbouw.opbouwUitBibliotheekTitel")} groepen={bibliotheek} />
         {blokken.some((b) => heeftPlek(b.opbouw)) && (
-          <button type="button" className="rapport-knop" title={t("blokken.rangschikUitleg")} onClick={rangschik}>
+          <button type="button" className="oa-button rapport-knop" title={t("blokken.rangschikUitleg")} onClick={rangschik}>
             {t("blokken.rangschik")}
           </button>
         )}

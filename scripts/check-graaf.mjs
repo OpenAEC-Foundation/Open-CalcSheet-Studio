@@ -454,12 +454,12 @@ console.log("\nOpslaan en heropenen");
   meld(!("graaf" in terug.exemplaren.find((e) => e.id === "ex-reken")), "een rekenblad krijgt geen graaf");
 
   const doc = projectIfcx(project, bladen);
-  const attr = doc.data.find((k) => k.attributes?.["ocss::blad"]?.id === "ex-graaf").attributes;
-  meld(attr["ocss::blad"].soort === "graaf", "in het IFCX staat de soort graaf");
-  meld(Array.isArray(attr["ocss::blad::graaf"].nodes) && attr["ocss::blad::graaf"].verbindingen.length === 6, "de graaf staat in een eigen attribuut");
-  meld(Array.isArray(attr["ocss::blad::graaf"].nodes.find((n) => n.soort === "getal").invoer), "de velden van een node als paren, volgens het schema");
-  meld(!("ocss::blad::rekentekst" in attr) && !("ocss::blad::invoer" in attr), "zonder rekentekst en invoer");
-  meld(doc.schemas["ocss::blad::graaf"] !== undefined, "het schema staat in het bestand");
+  const attr = doc.data.find((k) => k.attributes?.["openaec::calcsheet::blad"]?.id === "ex-graaf").attributes;
+  meld(attr["openaec::calcsheet::blad"].soort === "graaf", "in het IFCX staat de soort graaf");
+  meld(Array.isArray(attr["openaec::calcsheet::blad::graaf"].nodes) && attr["openaec::calcsheet::blad::graaf"].verbindingen.length === 6, "de graaf staat in een eigen attribuut");
+  meld(Array.isArray(attr["openaec::calcsheet::blad::graaf"].nodes.find((n) => n.soort === "getal").invoer), "de velden van een node als paren, volgens het schema");
+  meld(!("openaec::calcsheet::blad::rekentekst" in attr) && !("openaec::calcsheet::blad::invoer" in attr), "zonder rekentekst en invoer");
+  meld(doc.schemas["openaec::calcsheet::blad::graaf"] !== undefined, "het schema staat in het bestand");
   const step = projectStep(project, bladen);
   meld(step.includes("application/json") && step.includes("'Momenten'"), "de STEP noemt het blad, met het type");
 
@@ -468,7 +468,7 @@ console.log("\nOpslaan en heropenen");
   meld(isGraafBlad(oud) && oud.graaf === undefined, "een grafblad zonder graaf blijft een grafblad");
   meld(normaliseerExemplaar({ id: "y", naam: "R", templateId: "", graaf: { nodes: [] } }, "n").graaf === undefined, "een rekenblad neemt geen graaf over uit een bestand");
   const bestandZonder = JSON.parse(tekst);
-  for (const k of bestandZonder.data) delete k.attributes?.["ocss::blad::graaf"];
+  for (const k of bestandZonder.data) delete k.attributes?.["openaec::calcsheet::blad::graaf"];
   meld(leesProjectBestand(JSON.stringify(bestandZonder), "proef").exemplaren.length === 2, "een bestand zonder het attribuut blijft leesbaar");
   const schoon = leesGraaf({
     nodes: [{ id: "n1", soort: "getal", x: "fout" }, { id: "n1", soort: "som" }, { soort: "som" }, { id: "n2", soort: "som", invoer: { a: 1, b: "x" } }],
@@ -934,7 +934,7 @@ console.log("\nModel versie 2");
     const bladen = bladenVoorIfc(project);
     const terug = leesProjectBestand(bouwProjectBestand(project, bladen), "proef");
     meld(json(terug.exemplaren[0].graaf) === json(g), "projectbestand_v2: groepen, teksten en de nieuwe velden komen terug", json(terug.exemplaren[0].graaf));
-    const schema = projectIfcx(project, bladen).schemas["ocss::blad::graaf"];
+    const schema = projectIfcx(project, bladen).schemas["openaec::calcsheet::blad::graaf"];
     meld(json(schema).includes('"groepen"') && json(schema).includes('"teksten"') && json(schema).includes('"label"'), "projectbestand_v2: het schema noemt de nieuwe velden");
   });
 }

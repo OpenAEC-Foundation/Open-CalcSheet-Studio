@@ -114,7 +114,7 @@ export default function ErpnextTab({
               onChange={(e) => onChange({ ...concept, geheim: e.target.value, wissen: false })}
             />
             <button
-              className="settings-btn settings-btn-secondary erpnext-knop"
+              className="oa-button settings-btn settings-btn-secondary erpnext-knop"
               disabled={!desktop || zonderAdres || adresFout || !heeftGeheim || concept.wissen}
               onClick={() => onChange({ ...concept, geheim: "", wissen: true })}
             >

@@ -1,5 +1,6 @@
 import { STELSELS, geldigeEenheidNaam, type EvalOpties, type Grootheid, type Stelsel } from "@ifc-calc/core";
 import type { ProjectGegevens } from "./projectGegevens";
+import { prijzenVoorRekenen } from "./projectPrijzen.ts";
 
 /**
  * Het eenhedenstelsel van een project (docs/superpowers/specs/2026-11-06-eenheden-design.md).
@@ -101,7 +102,8 @@ export function evalOptiesVan(g: ProjectGegevens): EvalOpties {
     : keuze === "eigen"
       ? { ...STELSELS["si-mm"], ...eigenStelselVan(g) }
       : STELSELS[keuze];
-  return { ...(stelsel ? { stelsel } : {}), eigenEenheden };
+  const prijzen = prijzenVoorRekenen(g);
+  return { ...(stelsel ? { stelsel } : {}), eigenEenheden, ...(prijzen.length ? { prijzen } : {}) };
 }
 
 /** De namen van de eigen eenheden van het project, voor het lezen van de bladen (ParseOptions.eenheden). */

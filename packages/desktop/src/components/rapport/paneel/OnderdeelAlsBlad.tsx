@@ -31,12 +31,12 @@ export default function OnderdeelAlsBlad({ knoopId, onderdeel, children }: {
       <div className="rapport-kaart rapport-alsblad">
         <p className="rapport-hint">{t("alsBlad.uitBlad", { naam: blad.naam })}</p>
         <div className="rapport-knoppen">
-          <button type="button" className="rapport-knop" onClick={() => selecteer(blad.id)}>
+          <button type="button" className="oa-button rapport-knop" onClick={() => selecteer(blad.id)}>
             {t("alsBlad.open")}
           </button>
           <button
             type="button"
-            className="rapport-knop"
+            className="oa-button rapport-knop"
             title={t("alsBlad.losUitleg")}
             onClick={() =>
               werkBij((r) => {
@@ -71,7 +71,7 @@ export default function OnderdeelAlsBlad({ knoopId, onderdeel, children }: {
     <>
       {children}
       <div className="rapport-knoppen rapport-alsblad-maak">
-        <button type="button" className="rapport-knop" title={t("alsBlad.maakUitleg")} onClick={maak}>
+        <button type="button" className="oa-button rapport-knop" title={t("alsBlad.maakUitleg")} onClick={maak}>
           {"</>"} {t("alsBlad.maak")}
         </button>
       </div>

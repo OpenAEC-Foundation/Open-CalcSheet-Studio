@@ -1,5 +1,6 @@
 import type { DrieDScene, Punt3D } from './types.js';
 import type { DrieDVlak } from './drieD.js';
+import { huidigeAttributen } from './ifcx/namespace.js';
 
 /**
  * Leest een IFCX-document (IFC5, buildingSMART/IFC5-development): de samenstelling
@@ -191,7 +192,7 @@ export function leesIfcx(document: unknown): IfcxGelezen {
       if (doel === null) delete v.inherits[naam];
       else v.inherits[naam] = doel;
     }
-    Object.assign(v.attributes, k.attributes ?? {});
+    Object.assign(v.attributes, huidigeAttributen(k.attributes ?? {}));
   }
 
   // Wortels: waar niets naar wijst.

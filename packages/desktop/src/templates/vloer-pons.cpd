@@ -1,0 +1,207 @@
+"Ponstoets — vloer op een paal volgens EN 1992-1-1, 6.4
+
+'Pons van de vloer rond één paal van de bedrijfsvloer. De paalreactie, de hoogte en de wapening komen uit het blad van de vloer.<span class="alleen-scherm"></span>
+
+#hide
+'Staat de paalreactie er? Zonder berekening door Open FEM Studio is er geen, en dan is er ook geen oordeel.
+ok = 0
+#show
+# Vloer en paal
+
+@select ligging "Ligging van de paal"
+  binnen in de vloer = 1
+  aan een rand = 2
+  in een hoek = 3
+@end
+V_Ed = ?{0}*(kN)', paalreactie, rekenwaarde<span class="kolom-3"></span>'
+d_kop = ?{400}*(mm)', paalkop, middellijn<span class="kolom-3"></span>'
+a_r = ?{300}*(mm)', paal tot de vloerrand<span class="kolom-3"></span>'
+h = ?{250}*(mm)', vloer, dikte<span class="kolom-3"></span>'
+d = ?{200}*(mm)', nuttige hoogte vloer<span class="kolom-3"></span>'
+ρ_l = ?{0.005}', wapening boven, gemiddeld over c + 6d<span class="kolom-3"></span>'
+@select betonklasse "Betonsterkteklasse"
+  C30/37 = 30
+  C20/25 = 20
+  C25/30 = 25
+  C28/35 = 28
+  C35/45 = 35
+  C45/55 = 45
+@end
+@select kop "Ponskop"
+  geen = 0
+  vierkante verdikking = 1
+@end
+#if kop ≡ 1
+b_k = ?{1000}*(mm)', ponskop, breedte<span class="kolom-3"></span>'
+#else
+#hide
+b_k = 0 mm
+#show
+#end if
+h_p = ?{250}*(mm)', dikte bij de paal<span class="kolom-3"></span>'
+d_p = ?{200}*(mm)', nuttige hoogte bij de paal<span class="kolom-3"></span>'
+@select ponswap "Ponswapening"
+  geen = 0
+  deuvelrails = 1
+@end
+#if ponswap ≡ 1
+ø_pw = ?{12}*(mm)', deuvel, Ø<span class="kolom-3"></span>'
+n_p = ?{3}', deuvels per rail<span class="kolom-3"></span>'
+n_r = ?{16}', rails rond de paal<span class="kolom-3"></span>'
+#else
+#hide
+ø_pw = 12 mm
+n_p = 3
+n_r = 16
+#show
+#end if
+#hide
+ok = bool(V_Ed > 0 kN and h > 0 mm and d > 0 mm and d < h and d_p > 0 mm and d_p < h_p and ρ_l > 0 and d_kop > 0 mm and a_r > 0 mm)
+#show
+#if ok ≡ 1
+#hide
+'Het belaste vlak als cirkel; een vierkante ponskop met straal 0,56·b_k (6.4.2(8)).
+r_c = if(kop ≡ 1; 0.56*b_k; d_kop/2)
+#show
+
+#hide
+TK_q = (2*(max(r_c; d_kop/2) + 2*d) + 400 mm)/(230 mm)
+TK_a = if(ligging ≡ 1; 10^6; a_r/(1 mm)/TK_q)
+TK_b = if(ligging ≡ 3; a_r/(1 mm)/TK_q; 10^6)
+TK_l = max(10; 140 - TK_a)
+TK_o = min(290; 150 + TK_b)
+TK_r1 = (r_c + 2*d)/(1 mm)/TK_q
+TK_rk = r_c/(1 mm)/TK_q
+TK_rp = d_kop/(2 mm)/TK_q
+TK_kz = if(kop ≡ 1; b_k/(1 mm)/TK_q; 0)
+TK_1 = 270 - TK_l
+TK_2 = TK_o - 10
+TK_3 = TK_l
+TK_4 = 270 - TK_l
+TK_5 = TK_o - 10
+TK_6 = 140 - TK_kz/2
+TK_7 = 150 - TK_kz/2
+TK_8 = 150 - TK_r1 - 6
+TK_9 = round((d_kop)/(1 mm); 0)
+TK_10 = round((a_r)/(1 mm); 0)
+TK_h = 70
+TK_s = 70/(h/(1 mm))
+TK_t = max(h_p; h)/(1 mm)*TK_s
+TK_dk = min(150; d_kop/(1 mm)*TK_s)
+TK_bk = if(kop ≡ 1; min(230; max(TK_dk + 20; b_k/(1 mm)*TK_s)); 0)
+TK_11 = 430 - TK_bk/2
+TK_12 = TK_bk
+TK_13 = if(TK_t > 0; TK_t; 1)
+TK_14 = 430 - TK_dk/2
+TK_15 = 90 + max(70; if(kop ≡ 1; TK_t; 70))
+TK_16 = TK_dk
+TK_17 = 90 + 70 - d/(1 mm)*TK_s
+TK_18 = 90 + 70 - d/(1 mm)*TK_s
+TK_19 = round((h)/(1 mm); 0)
+TK_20 = round((d)/(1 mm); 0)
+TK_21 = round((V_Ed)/(1 kN); 0)
+TK_22 = 126 + max(70; if(kop ≡ 1; TK_t; 70))
+TK_ro = round(100*ρ_l; 2)
+#show
+@svg
+<svg data-titel="Ponstoets" viewBox="0 0 560 325" style="width:100%; max-width:560px; font-size:12px; font-family:sans-serif">
+  <clipPath id="pvloer{{ligging}}"><rect x="{{TK_l}}" y="10" width="{{TK_1}}" height="{{TK_2}}"/></clipPath>
+  <rect x="{{TK_3}}" y="10" width="{{TK_4}}" height="{{TK_5}}" style="fill:#eef1f4; stroke:#334155; stroke-width:1.5"/>
+  <g clip-path="url(#pvloer{{ligging}})">
+  <circle cx="140" cy="150" r="{{TK_r1}}" style="fill:rgba(180,83,9,0.10); stroke:#b45309; stroke-width:1.5; stroke-dasharray:6 4"/>
+  <rect x="{{TK_6}}" y="{{TK_7}}" width="{{TK_kz}}" height="{{TK_kz}}" style="fill:#d5dbe3; stroke:#334155"/>
+  </g>
+  <circle cx="140" cy="150" r="{{TK_rp}}" style="fill:#94a3b8; stroke:#334155; stroke-width:1.5"/>
+  <text x="140" y="{{TK_8}}" text-anchor="middle" style="fill:#b45309; paint-order:stroke; stroke:#fff; stroke-width:4px">u₁ op 2d</text>
+  <text data-invoer="d_kop" x="140" y="154" text-anchor="middle" style="fill:#334155; paint-order:stroke; stroke:#fff; stroke-width:4px">Ø {{TK_9}} mm</text>
+  <text data-invoer="a_r" x="140" y="310" text-anchor="middle" style="fill:#334155; paint-order:stroke; stroke:#fff; stroke-width:4px">{{TK_10}} mm tot de vloerrand</text>
+  <rect x="{{TK_11}}" y="90" width="{{TK_12}}" height="{{TK_13}}" style="fill:#d5dbe3; stroke:#334155; stroke-width:1.5"/>
+  <rect x="310" y="90" width="240" height="70" style="fill:#eef1f4; stroke:#334155; stroke-width:1.5"/>
+  <rect x="{{TK_14}}" y="{{TK_15}}" width="{{TK_16}}" height="62" style="fill:#94a3b8; stroke:#334155; stroke-width:1.5"/>
+  <line x1="314" y1="{{TK_17}}" x2="546" y2="{{TK_18}}" style="stroke:#b91c1c; stroke-width:2.5"/>
+  <text data-invoer="h" x="330" y="82" text-anchor="start" style="fill:#334155; paint-order:stroke; stroke:#fff; stroke-width:4px">h = {{TK_19}} mm</text>
+  <text data-invoer="d" x="546" y="82" text-anchor="end" style="fill:#334155; paint-order:stroke; stroke:#fff; stroke-width:4px">d = {{TK_20}} mm</text>
+  <text data-invoer="V_Ed" x="430" y="{{TK_22}}" text-anchor="middle" style="fill:#b45309; paint-order:stroke; stroke:#fff; stroke-width:4px">V = {{TK_21}} kN</text>
+  <text data-invoer="ρ_l" x="430" y="310" text-anchor="middle" style="fill:#334155; paint-order:stroke; stroke:#fff; stroke-width:4px">ρ = {{TK_ro}} %</text>
+  <path d="M 430 270 l -5 9 l 3.5 0 l 0 22 l 3 0 l 0 -22 l 3.5 0 z" style="fill:#b45309"/>
+</svg>
+@end
+
+# Toets op 2d
+
+#hide
+f_ck = betonklasse*N/mm^2
+γ_c = 1.5
+f_cd = f_ck/γ_c
+f_yd = 500 N/mm^2/1.15
+'De omtrek op afstand e van een vlak met straal r: gesloten, of haaks naar de vrije rand als dat korter is (6.4.2(4)).
+u_c(r; e) = if(ligging ≡ 1; 2*π*(r + e); if(ligging ≡ 2; min(2*π*(r + e); π*(r + e) + 2*a_r); min(2*π*(r + e); π*(r + e)/2 + 2*a_r)))
+v_Rc(ρ; dd) = max(0.18/γ_c*min(1 + sqrt(200 mm/dd); 2)*(100*min(ρ; 0.02)*f_ck/MPa)^(1/3)*MPa; 0.035*min(1 + sqrt(200 mm/dd); 2)^1.5*sqrt(f_ck/MPa)*MPa)
+#show
+β = if(ligging ≡ 1; 1.15; if(ligging ≡ 2; 1.4; 1.5))', figuur 6.21N<span class="kolom-2"></span>'
+u_1 = u_c(r_c; 2*d) to mm', omtrek op 2d, 6.4.2<span class="kolom-2"></span>'
+v_Ed = β*V_Ed/(u_1*d) to N/mm^2', (6.38)<span class="kolom-2"></span>'
+v_Rd,c = v_Rc(ρ_l; d) to N/mm^2', (6.47), zonder ponswapening<span class="kolom-2"></span>'
+UC_1 = v_Ed/v_Rd,c', op u<sub>1</sub>, zonder ponswapening<span class="kolom-2"></span>'
+#hide
+UC_k = 0
+UC_pw = 0
+#show
+#if And(kop ≡ 1; (b_k - d_kop)/2 > 2*(h_p - h))
+'De ponskop steekt verder uit dan twee keer zijn verdikking: ook toetsen binnen de kop (6.4.2(9) en (10)).
+v_Ed,k = β*V_Ed/(u_c(d_kop/2; 2*d_p)*d_p) to N/mm^2', in de ponskop<span class="kolom-2"></span>'
+UC_k = v_Ed,k/v_Rc(ρ_l*d/d_p; d_p)', in de ponskop<span class="kolom-2"></span>'
+#end if
+
+# Bij de paal
+
+#hide
+u_vol = π*d_kop
+#show
+u_0 = if(ligging ≡ 1; u_vol; if(ligging ≡ 2; min(u_vol; d_kop + 3*d_p; 3*d_kop); min(u_vol; 3*d_p; 2*d_kop))) to mm', omtrek paalkop, 6.4.5(3)<span class="kolom-2"></span>'
+v_Ed,0 = β*V_Ed/(u_0*d_p) to N/mm^2', (6.53)<span class="kolom-2"></span>'
+v_Rd,max = 0.4*0.6*(1 - f_ck/(250 N/mm^2))*f_cd to N/mm^2', 6.4.5(3)<span class="kolom-2"></span>'
+UC_0 = v_Ed,0/v_Rd,max', bij de paalkop<span class="kolom-2"></span>'
+#hide
+UC_c = max(UC_1; UC_k)
+UC_p = UC_c
+#show
+#if And(UC_c > 1; ponswap ≡ 1)
+
+# Ponswapening
+
+#hide
+s_r = 0.75*d
+f_ywd = min(250 N/mm^2 + 0.25*d/(1 mm)*N/mm^2; f_yd)
+n_d = if(ligging ≡ 1; n_r; max(floor(n_r*u_1/(2*π*(r_c + 2*d))); 1))
+u_out = v_Ed/v_Rd,c*u_1
+a_g = u_out/(2*π) - r_c
+a_out = if(ligging ≡ 1; a_g; if(ligging ≡ 2; max(a_g; (u_out - 2*a_r)/π - r_c); max(a_g; 2*(u_out - 2*a_r)/π - r_c)))
+'Minstens twee omtrekken (9.4.3(1)); rails op u_1 hooguit 1,5·d en op de buitenste omtrek 2·d uit elkaar; per deuvel (9.11).
+n_o = max(2; ceil((a_out - 2*d)/s_r) + 1)
+n_min = max(ceil(2*π*(r_c + 2*d)/(1.5*d)); ceil(2*π*(r_c + 0.5*d + (n_p - 1)*s_r)/(2*d)))
+A_dmin = 0.08*sqrt(f_ck/MPa)/500*s_r*1.5*d/1.5 to mm^2
+#show
+A_nodig = max((v_Ed - 0.75*v_Rd,c)*u_1*s_r/(1.5*f_ywd); 0 mm^2) to mm^2', per omtrek, (6.52)<span class="kolom-2"></span>'
+A_sw = n_d*π*ø_pw^2/4 to mm^2', aanwezig per omtrek<span class="kolom-2"></span>'
+n_o', omtrekken nodig, van 'n_p' (6.54)<span class="kolom-2"></span>'
+n_min', rails nodig, van 'n_r' (9.4.3)<span class="kolom-2"></span>'
+#hide
+'De deuvels liggen naast de ponskop: binnen de kop (UC_k) helpen ze niet. Een vloer met ponswapening is minstens 200 mm (9.3.2(1)).
+UC_pw = max(UC_1/1.5; UC_k; A_nodig/A_sw; n_o/n_p; n_min/n_r; A_dmin/(π*ø_pw^2/4); 200 mm/h)
+UC_p = UC_pw
+#show
+UC_pw', met ponswapening<span class="kolom-2"></span>'
+#end if
+
+# Samenvatting
+
+UC_max = max(UC_0; UC_p)
+#if UC_max ≤ 1
+'<b>Maatgevende UC = 'UC_max'</b><span class="oordeel" style="color: green"> ≤ 1,0 → <b>de pons voldoet</b></span>
+#else
+'<b>Maatgevende UC = 'UC_max'</b><span class="oordeel" style="color: red"> > 1,0 → <b>de pons voldoet niet</b></span>
+#end if
+#else
+'<b style="color:#b91c1c">Eindoordeel: niet getoetst</b>: de paalreactie ontbreekt nog of een maat klopt niet. Reken eerst de vloer.
+#end if

@@ -35,7 +35,7 @@ function laadTegel(z: number, x: number, y: number): Promise<HTMLImageElement> {
     };
     img.onerror = () => {
       clearTimeout(klok);
-      nee(new Error(`tegel ${z}/${x}/${y} niet geladen`));
+      nee(new Error(`tile ${z}/${x}/${y} not loaded`));
     };
     img.src = TEGEL_URL(z, x, y);
   });
@@ -121,7 +121,7 @@ export async function maakKaartbeeld(
   const zoom = zoomVoor(p, k.breedte, k.meters);
   const tegels = uitsnede(p, zoom, k.breedte, k.hoogte);
   if (!isVolledig(tegels, k.breedte, k.hoogte)) {
-    throw new Error("Voor deze plek is geen volledige kaart beschikbaar.");
+    throw new Error("No complete map is available for this location.");
   }
   const plaatjes = await Promise.all(tegels.map((t) => laadTegel(t.z, t.x, t.y)));
 
@@ -129,7 +129,7 @@ export async function maakKaartbeeld(
   canvas.width = k.breedte;
   canvas.height = k.hoogte;
   const c = canvas.getContext("2d");
-  if (!c) throw new Error("Geen canvas beschikbaar.");
+  if (!c) throw new Error("No canvas available.");
   c.fillStyle = "#e8e8e8";
   c.fillRect(0, 0, k.breedte, k.hoogte);
   tegels.forEach((t, i) => c.drawImage(plaatjes[i], t.px, t.py, TEGEL, TEGEL));
@@ -219,6 +219,6 @@ export async function maakKaartbeeld(
     jpeg = url.slice(url.indexOf(",") + 1);
     if (jpeg.length <= MAX_BASE64) break;
   }
-  if (!jpeg) throw new Error("Het beeld kon niet worden bewaard.");
+  if (!jpeg) throw new Error("The image could not be saved.");
   return { id: k.id, zoom, jpeg };
 }

@@ -158,5 +158,6 @@
     "bewaard_other": "{{count}} regels opgeslagen.",
     "toegevoegd": "Toegevoegd aan je eigen bibliotheek: {{naam}}.",
     "ingevoegd": "Ingevoegd: {{naam}}."
-  }
+  },
+  "bronEigen": "eigen gewichtenoverzicht"
 }

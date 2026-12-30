@@ -1,6 +1,9 @@
+import i18next from "i18next";
+import { SCHEMA_VERSIE, schemaVersieVan } from "@ifc-calc/core";
 import { groepNaam, moduleNaam } from "../components/calc/moduleNaam";
 import { useProjectStore, PROJECT_ID, RAPPORT_ID } from "../store/projectStore";
 import { usePrintStore } from "../store/printStore";
+import { useBureauStore } from "../store/bureauProfiel";
 import { useModuleBibliotheek, type CatalogusModule } from "../store/moduleBibliotheek";
 import { leesProjectBestand } from "../store/projectBestand";
 import { templates } from "../templates";
@@ -15,9 +18,17 @@ import { datumTekst } from "../rapport/revisies";
 import { standaardTeksten } from "../rapport/standaardteksten";
 import { documentToReport, projectToReport } from "../lib/documentToReport";
 import { projectScope } from "../store/projectGegevens";
-import { rekenDoor } from "./rekenen";
+import { prijzenVan, rekenDoor } from "./rekenen";
+import { kernApi, laadKern } from "../requirements/kern";
+import { useIfcGeheugen, zorgVoorIfc } from "../requirements/model/ifcGeheugen";
+import { bewaarEigenPakket, ingebouwdeNormen, laadEigenNormen, normpakketNu, useEigenNormen } from "../requirements/normen/normenBibliotheek";
+import { leegBouwmodel } from "../store/bouwmodel";
+import { useEigenTemplates } from "../requirements/templates/eigenTemplates";
+import { inEenStap } from "../requirements/templates/inApp";
 import { appKoppeling, type SplitModus } from "./appKoppeling";
 import { kanRapportPdfSchrijven } from "../tauri/rapportPdf";
+import { bewaarIfcx, onthoudGeopend, OpslaanGeweigerd, vergeetGeopend } from "../tauri/geopendBestand";
+import { huidigeAppVersie } from "../store/moduleVersie";
 import { McpFout, type McpBibliotheekModule, type McpInstellingen, type McpOmgeving, type McpWeergave } from "./contracts";
 
 /**
@@ -53,10 +64,10 @@ function bestandsnaam(pad: string): string {
  * en useRecentFiles dat doen: bovenaan, hooguit tien, en de lijsten in de app
  * horen het via het event.
  */
-async function onthoud(pad: string): Promise<void> {
+async function onthoud(pad: string, schema: string | null): Promise<void> {
   const huidig = await getSetting<{ path: string }[]>("recentFiles", []);
   const nieuw = [
-    { path: pad, name: bestandsnaam(pad), type: "report", timestamp: Date.now() },
+    { path: pad, name: bestandsnaam(pad), type: "report", timestamp: Date.now(), schema: schema ?? undefined },
     ...huidig.filter((f) => f.path !== pad),
   ].slice(0, 10);
   await setSetting("recentFiles", nieuw);
@@ -83,8 +94,8 @@ function alsModule(m: CatalogusModule): McpBibliotheekModule {
   };
 }
 
-const SPLIT: Record<SplitModus, McpWeergave> = { cv: "code-visual", cu: "code-output", vu: "visual-output" };
-const TERUG: Partial<Record<McpWeergave, SplitModus>> = { "code-visual": "cv", "code-output": "cu", "visual-output": "vu" };
+const SPLIT: Record<SplitModus, McpWeergave> = { c: "code", v: "visual", u: "output", cv: "code-visual", cu: "code-output", vu: "visual-output", cvu: "code-visual-output" };
+const TERUG: Partial<Record<McpWeergave, SplitModus>> = Object.fromEntries(Object.entries(SPLIT).map(([m, w]) => [w, m as SplitModus]));
 
 async function leesInstellingen(): Promise<McpInstellingen> {
   const [theme, language, textSize, units] = await Promise.all([
@@ -118,11 +129,15 @@ export const liveOmgeving: McpOmgeving = {
   moduleNaam,
   groepNaam,
   speciaal: { project: PROJECT_ID, rapport: RAPPORT_ID },
+  bureauProfiel: () => useBureauStore.getState().profiel,
 
   acties: {
     voegToe: (templateId, basisNaam, source) => useProjectStore.getState().voegToe(templateId, basisNaam, source),
     voegPdfToe: (naam, pdf) => useProjectStore.getState().voegPdfToe(naam, pdf),
     zetPdf: (id, pdf) => useProjectStore.getState().zetPdf(id, pdf),
+    zetBeeld: (id, naam, beeld) => useProjectStore.getState().zetBladBeeld(id, naam, beeld ?? undefined),
+    voegEisenToe: (naam, eisen) => useProjectStore.getState().voegEisenToe(naam, eisen),
+    zetEisen: (id, eisen) => useProjectStore.getState().zetEisen(id, eisen),
     dupliceer: (id) => useProjectStore.getState().dupliceer(id),
     verplaats: (id, richting) => useProjectStore.getState().verplaats(id, richting),
     hernoem: (id, naam) => useProjectStore.getState().hernoem(id, naam),
@@ -145,19 +160,30 @@ export const liveOmgeving: McpOmgeving = {
 
   bestanden: {
     beschikbaar: isTauri,
-    nieuwProject: () => useProjectStore.getState().nieuwProject(),
+    nieuwProject: () => {
+      useProjectStore.getState().nieuwProject();
+      vergeetGeopend();
+    },
     openProject: async (pad) => {
       const raw = await lees(pad, async () => (await fs()).readTextFile(pad));
       const store = useProjectStore.getState();
       store.laadProject(leesProjectBestand(raw, bestandsnaam(pad)));
       store.markeerOpgeslagen(pad);
-      await onthoud(pad);
+      onthoudGeopend(pad, raw, projectInhoud);
+      await onthoud(pad, schemaVersieVan(raw));
     },
     bewaarProject: async (pad) => {
       await bewaarOudeVersie(pad);
-      await (await fs()).writeTextFile(pad, projectInhoud());
+      // Het eigen bestand: samenvoegen met wat er nu staat. Een ander pad is uitdrukkelijk gekozen.
+      try {
+        await bewaarIfcx(pad, projectInhoud(), pad === useProjectStore.getState().bestandspad);
+      } catch (e) {
+        // Een ander wijzigde dezelfde plek, of het bestand is niet te lezen: niets geschreven.
+        if (e instanceof OpslaanGeweigerd) throw new McpFout("CONFLICT", e.message);
+        throw e;
+      }
       useProjectStore.getState().markeerOpgeslagen(pad);
-      await onthoud(pad);
+      await onthoud(pad, SCHEMA_VERSIE);
     },
     recent: async () => {
       const lijst = await getSetting<{ path: string; name: string; timestamp: number }[]>("recentFiles", []);
@@ -169,6 +195,52 @@ export const liveOmgeving: McpOmgeving = {
     },
   },
 
+  // De extensie Requirements (docs/requirements.md).
+  requirements: {
+    laad: async () => {
+      await laadKern();
+      await laadEigenNormen();
+      await zorgVoorIfc();
+    },
+    kern: kernApi,
+    model: () => useProjectStore.getState().bouwmodel ?? leegBouwmodel(),
+    zetBouwmodel: (model) => useProjectStore.getState().zetBouwmodel(model),
+    zetGegevens: (gegevens) => useProjectStore.getState().zetGegevens(gegevens),
+    voegPlanToe: (bibliotheek, naam) => useProjectStore.getState().voegPlanToe(bibliotheek, naam),
+    zetPlan: (id, plan) => useProjectStore.getState().zetPlan(id, plan),
+    elementen: () => useIfcGeheugen.getState().elementen,
+    voegOppervlakteToe: (naam) => useProjectStore.getState().voegOppervlakteToe(naam),
+    zetOppervlakte: (id, oppervlakte) => useProjectStore.getState().zetOppervlakte(id, oppervlakte),
+    voegPveToe: (naam, pve) => useProjectStore.getState().voegPveToe(naam, pve),
+    zetPve: (id, pve) => useProjectStore.getState().zetPve(id, pve),
+    voegBblToe: (naam, bbl) => useProjectStore.getState().voegBblToe(naam, bbl),
+    zetBbl: (id, bbl) => useProjectStore.getState().zetBbl(id, bbl),
+    voegEnergieToe: (naam, model) => useProjectStore.getState().voegEnergieToe(naam, model),
+    zetEnergie: (id, model) => useProjectStore.getState().zetEnergie(id, model),
+    voegOpleveringToe: (naam, dossier) => useProjectStore.getState().voegOpleveringToe(naam, dossier),
+    zetOplevering: (id, dossier) => useProjectStore.getState().zetOplevering(id, dossier),
+    voegQuickscanToe: (thema, naam, doc) => useProjectStore.getState().voegQuickscanToe(thema, naam, doc),
+    zetQuickscan: (id, doc) => useProjectStore.getState().zetQuickscan(id, doc),
+    voegRekenbladToe: (naam, bron) => useProjectStore.getState().voegToe("leeg", naam, bron),
+    quickscanOphalen: async (doc) => (await import("../requirements/quickscan/bronnen")).haalQuickscan(doc),
+    perceel: async (punt) => (await import("../requirements/quickscan/bronnen")).haalPerceel(punt),
+    voegMarkdownToe: (naam, tekst) => useProjectStore.getState().voegMarkdownToe(naam, { bestandsnaam: "", tekst }),
+    ruimten: () => useIfcGeheugen.getState().ruimten,
+    vloeren: () => useIfcGeheugen.getState().vloeren,
+    normpakket: (onderwerp) => normpakketNu(onderwerp),
+    normpakketten: () => {
+      const eigen = useProjectStore.getState().normpakketten?.pakketten ?? [];
+      const alle = [...ingebouwdeNormen(), ...eigen, ...useEigenNormen.getState().pakketten];
+      return alle.filter((p, i) => alle.findIndex((q) => q.id === p.id && q.versie === p.versie) === i);
+    },
+    normkeuze: () => useProjectStore.getState().normpakketten?.keuze ?? {},
+    kiesNormpakket: (onderwerp, pakket) => useProjectStore.getState().kiesNormpakket(onderwerp, pakket),
+    bewaarNormpakket: (pakket) => bewaarEigenPakket(pakket),
+    eigenRapporttemplates: () => useEigenTemplates.getState().lijst,
+    inEenStap,
+    selecteer: (id) => useProjectStore.getState().selecteer(id),
+  },
+
   bibliotheek: {
     catalogus: async (vernieuw) => {
       if (vernieuw || useModuleBibliotheek.getState().catalogus === null) await useModuleBibliotheek.getState().haalCatalogus();
@@ -177,6 +249,7 @@ export const liveOmgeving: McpOmgeving = {
     },
     geinstalleerd: () =>
       Object.fromEntries(Object.entries(useModuleBibliotheek.getState().geinstalleerd).map(([id, m]) => [id, alsModule(m)])),
+    appVersie: huidigeAppVersie,
     installeer: async (id) => {
       const m = useModuleBibliotheek.getState().catalogus?.find((x) => x.id === id);
       if (!m) return `module "${id}" is not in the catalog`;
@@ -270,9 +343,9 @@ export const liveOmgeving: McpOmgeving = {
       const scope = projectScope(gegevens);
       const bladen = ids.map((id) => {
         const ex = exemplaren.find((e) => e.id === id)!;
-        return { naam: ex.naam, nodes: rekenDoor(ex.source, ex.waarden, scope, ex.naam).nodes };
+        return { naam: ex.naam, nodes: rekenDoor(ex.source, ex.waarden, scope, ex.naam, "lezen", prijzenVan(gegevens)).nodes };
       });
-      const report = bladen.length === 1 ? documentToReport(bladen[0].nodes, bladen[0].naam) : projectToReport(bladen, projectNaam, gegevens);
+      const report = bladen.length === 1 ? documentToReport(bladen[0].nodes, bladen[0].naam) : projectToReport(bladen, projectNaam, gegevens, { taal: i18next.language });
       const { invoke } = await import("@tauri-apps/api/core");
       try {
         return await invoke<number>("engine_save_pdf", { report, path: pad });

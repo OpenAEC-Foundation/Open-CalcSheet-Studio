@@ -1,6 +1,7 @@
 {
   "kit": {
     "klikWijzig": "{{naam}} — klik om te wijzigen",
+    "sleepWijzig": "{{naam}} — versleep om te wijzigen",
     "voldoet": "✓ voldoet",
     "voldoetNiet": "✗ voldoet niet",
     "nietGetoetst": "niet getoetst",
@@ -75,6 +76,7 @@
     "koppen": {
       "geometrie": "Palen en kolom",
       "overig": "Zijstaven en haarspelden",
+      "prijzen": "Prijzen voor de begroting",
       "dwars": "Dwarsstabiliteit"
     },
     "velden": {
@@ -95,6 +97,10 @@
       "haarspeldDiameter": "Diameter haarspeld",
       "dwarsstaven": "Dwarsstaven per helft diagonaal",
       "dwarsstaafDiameter": "Diameter dwarsstaaf",
+      "prijsBeton": "Beton (€/m³)",
+      "prijsWapening": "Wapening (€/kg)",
+      "prijsBekisting": "Bekisting (€/m²)",
+      "toeslagWapening": "Toeslag wapening (%)",
       "dwars": "Dwarsstabiliteit, H en M"
     },
     "keuzes": {
@@ -543,7 +549,7 @@
     "verbergBeeld": "Tekening verbergen",
     "toonBeeld": "Tekening tonen",
     "koppeling": {
-      "knop": "Koppel aan een spreadsheetcel",
+      "knop": "Koppelen aan een ander blad",
       "titel": "Waarde uit een spreadsheetcel",
       "spreadsheet": "Spreadsheet-blad",
       "werkblad": "Werkblad",
@@ -569,7 +575,64 @@
         "tekst": "De cel bevat geen getal: {{detail}}",
         "formulefout": "De formule geeft {{detail}}.",
         "geen-waarde": "De formule heeft nog geen uitkomst; open het spreadsheet-blad."
-      }
+      },
+      "titelBlad": "Waarde uit een ander rekenblad",
+      "blad": "Rekenblad",
+      "uitkomst": "Uitkomst",
+      "invoerVeld": "invoer",
+      "geenUitkomst": "Dit blad heeft geen uitkomst in een eenheid die bij dit veld past ({{eenheid}}).",
+      "geenUitkomstZonder": "Dit blad heeft geen uitkomst zonder eenheid.",
+      "rekentMet": "Het veld rekent met {{waarde}}.",
+      "bladUitleg": "Verandert dat blad, dan rekent dit blad vanzelf opnieuw. In het veld staat de verwijzing, zoals #2.L.",
+      "bronBlad": "Uit {{blad}}: {{naam}}",
+      "nietGevonden": "Niet gevonden; het veld rekent met de standaardwaarde {{standaard}}.",
+      "verwijderUitlegBlad": "Het veld houdt de laatste waarde uit het andere blad.",
+      "soortBlad": "Uitkomst van een rekenblad",
+      "soortCel": "Cel uit een spreadsheet",
+      "geenBron": "Dit project heeft nog geen ander rekenblad en geen spreadsheet-blad."
+    },
+    "sub": {
+      "kosten": "Kostenrecept",
+      "kostenNog": "nog niet gerekend",
+      "prijzen": "Prijzen en uitgangspunten",
+      "geoRcd": "Draagvermogen R_c;d",
+      "geoPunt": "Paalpuntniveau",
+      "geoVeer": "Veerstijfheid",
+      "geoNiet": "Nog niet opgehaald. Open de paalberekening in Open Geotechniek Studio en haal opnieuw op.",
+      "klaar": "Sluiten",
+      "kostenUitleg": "Beton, wapening en palen",
+      "geoInBlad": "Het blad van de funderingspaal eronder toetst het draagvermogen, met de paalreactie van deze vloer.",
+      "optimaliseren": "Optimaliseren",
+      "optimaliserenUitleg": "Zoek de goedkoopste combinatie die voldoet",
+      "geoOpnieuw": "Opnieuw ophalen",
+      "geoBezig": "Bezig met rekenen…",
+      "voldoet": "Voldoet.",
+      "voldoetNiet": "Voldoet niet.",
+      "geoOordeel": "Paalreactie {{reactie}}, UC {{uc}}.",
+      "geoMaat": "Paalmaat",
+      "geoKernNiet": "De paalkern vindt geen paal, of de vloer is nog niet gerekend."
+    },
+    "tab": {
+      "titel": "Invoer van de vloer",
+      "vloer": "Vloer",
+      "belasting": "Belasting",
+      "fundering": "Funderingsadvies",
+      "overig": "Overig",
+      "maten": "Alle maten als getal"
+    },
+    "advies": {
+      "los": "Nog geen funderingsadvies gekoppeld",
+      "losKernUitleg": "De vloer rekent nu voorlopig, met een voorbeeld van de grondopbouw.",
+      "losZelfUitleg": "De vloer rekent nu met een zelf ingevuld draagvermogen.",
+      "losBladUitleg": "Het blad van de paal onder de vloer toetst het draagvermogen.",
+      "gekoppeld": "Funderingsadvies gekoppeld",
+      "gekoppeldUitleg": "De paal en het draagvermogen komen uit Open Geotechniek Studio.",
+      "nietGevonden": "Funderingsadvies niet gevonden",
+      "nietGevondenUitleg": "Open het project met het funderingsadvies in Open Geotechniek Studio en haal opnieuw op.",
+      "koppel": "Koppel funderingsadvies",
+      "ontkoppel": "Ontkoppelen",
+      "zonder": "Zonder advies rekenen",
+      "keuzePaal": "Zelf een paal kiezen uit het advies"
     }
   },
   "profielKiezer": {
@@ -582,15 +645,29 @@
     "profiel": "Profiel",
     "klik": "Klik op een rij om dat profiel in het blad te zetten."
   },
+  "bladBeeld": {
+    "klik": "Klik op een blauwe waarde om hem te wijzigen.",
+    "ookIn": "Wijzigt de maat in “{{blad}}”; de andere onderdelen volgen",
+    "drieD": "3D",
+    "tekening": "Tekening"
+  },
   "vloerOpPalen": {
     "plattegrond": "Plattegrond",
     "doorsnede": "Doorsnede bij een paal",
     "strook": "strook",
     "kop": "ponskop",
     "paal": "paal",
-    "klik": "Klik op een blauwe maat om hem te wijzigen.",
+    "klik": "Klik op een maat of op de wapening om hem te wijzigen.",
     "oudeMaten": "De tekening toont de laatste geldige maten: een paalafstand en de vloerdikte moeten groter zijn dan nul.",
-    "geenModel": "Vul een paalafstand en een vloerdikte groter dan nul in om de tekening te zien."
+    "geenModel": "Vul een paalafstand en een vloerdikte groter dan nul in om de tekening te zien.",
+    "laag": {
+      "boven": "Net boven",
+      "bijleg": "Bijleg",
+      "onder": "Net onder",
+      "strook": "Bijleg strook"
+    },
+    "diameter": "Diameter, mm",
+    "afstand": "Hart op hart, mm"
   },
   "afdruk": {
     "titel": "Afdrukvoorbeeld",
@@ -604,6 +681,8 @@
     "alleen": "Alleen: {{naam}}",
     "zoom": "Zoom",
     "afdrukken": "PDF / afdrukken…",
+    "femBeeldenOphalen": "Beelden opnieuw ophalen",
+    "femBeeldenOphalenUitleg": "Haalt de beelden uit Open FEM Studio van dit blad opnieuw op",
     "sluiten": "Sluiten",
     "paginaVan": "Pagina {{nummer}} van {{totaal}}",
     "voldoet": "voldoet",
@@ -645,7 +724,25 @@
       "uitleg": "{{naam}} met andere invoer; niet genoemde invoer is gelijk aan het blad hierboven.",
       "blad": "Blad",
       "uc": "Maatgevende UC",
-      "oordeel": "Oordeel"
+      "oordeel": "Oordeel",
+      "samenvatting": "Samenvatting",
+      "grafiekTitel": "{{doel}} tegen de maatgevende UC",
+      "legendaVoldoet": "voldoet",
+      "legendaVoldoetNiet": "voldoet niet",
+      "legendaVariant": "blad of variant",
+      "optimum": "optimum",
+      "grens": "UC = {{grens}}",
+      "genetisch_one": "{{variant}}: genetisch algoritme, {{count}} berekening, {{generaties}} generaties na de beginpopulatie, startwaarde {{zaad}}.",
+      "genetisch_other": "{{variant}}: genetisch algoritme, {{count}} berekeningen, {{generaties}} generaties na de beginpopulatie, startwaarde {{zaad}}.",
+      "rooster_one": "{{variant}}: elke combinatie doorgerekend, {{count}} berekening.",
+      "rooster_other": "{{variant}}: elke combinatie doorgerekend, {{count}} berekeningen.",
+      "gevonden": "Gevonden: {{waarden}}; {{doel}} = {{waarde}} bij UC {{uc}}.",
+      "geenOptimum": "Geen combinatie voldeed.",
+      "afgebroken": "De zoektocht is afgebroken; dit is de beste tot dan.",
+      "grafiekUitleg": "Elk rondje is een doorgerekende combinatie, elk vierkantje het blad of een variant; gevuld voldoet, open voldoet niet. Links van de streeplijn blijft de maatgevende UC binnen de grens. De ring is het optimum: de laagste {{doel}} die voldoet.",
+      "verloopTitel": "Beste {{doel}} per generatie ({{variant}})",
+      "generatie": "Generatie",
+      "besteDoel": "Beste {{doel}}"
     },
     "normenKop": "Normen en nationale bijlagen",
     "normenNiet": "De edities van de normen en de nationale bijlagen zijn niet vastgelegd in de projectgegevens.",
@@ -676,10 +773,86 @@
     "inRapport": "In het rapport",
     "plekVanBlad": "dit blad: {{nummers}}",
     "huisstijl": "Huisstijl",
+    "huisstijlToevoegen": "Huisstijl toevoegen…",
     "huisstijlUitleg": "Welke huisstijl de kop, de voet en het voorblad opmaakt: het bureauprofiel uit de instellingen, of de OpenAEC-standaard die in de app zit. De keuze gaat mee in het projectbestand (IFCX).",
     "huisstijlBron": {
       "bureau": "Bureau",
       "openaec": "OpenAEC"
-    }
+    },
+    "plek": "Plaats in het model",
+    "plekAlt": "Het model, met de elementen van dit blad gekleurd",
+    "aanzichtAlt": "Aanzicht {{naam}} van het model",
+    "aanzichtSoort": {
+      "3d": "3D",
+      "plattegrond": "Plattegrond",
+      "voor": "Vooraanzicht",
+      "achter": "Achteraanzicht",
+      "links": "Linkerzijaanzicht",
+      "rechts": "Rechterzijaanzicht"
+    },
+    "plekMeer": "en nog {{aantal}}",
+    "aanzichtUitBlad": "het aanzicht van dit blad",
+    "aanzichtSnede": {
+      "boven": "snede {{hoogte}} m boven {{laag}}",
+      "op": "snede op {{as}} = {{maat}} m",
+      "as": "snede door as {{as}}"
+    },
+    "aanzichtWeergave": {
+      "draad": "draadmodel",
+      "verborgen": "verborgen lijnen",
+      "geschaduwd": "geschaduwd",
+      "kleuren": "kleuren"
+    },
+    "aanzichtSchaal": "schaal 1:{{schaal}}",
+    "modelTabel": {
+      "veld": {
+        "naam": "Naam",
+        "bouwlaag": "Bouwlaag",
+        "klasse": "Klasse",
+        "oppervlakte": "Oppervlakte",
+        "hoogte": "Hoogte",
+        "breedte": "Breedte",
+        "lengte": "Lengte",
+        "onderkant": "Onderkant",
+        "bovenkant": "Bovenkant",
+        "peil": "Peil"
+      },
+      "eis": "Eis",
+      "oordeel": "Oordeel",
+      "voldoet": "voldoet",
+      "voldoetNiet": "voldoet niet",
+      "nietGetoetst": "niet getoetst",
+      "totaal": "Totaal",
+      "geenModel": "@tabel: er is geen model aan het project gekoppeld.",
+      "laadt": "De tabel wordt uit het model gelezen…",
+      "geenBron": "@tabel: noem wat er in de tabel staat, zoals ruimten, wanden of bouwlagen.",
+      "leeg": "Het model heeft hiervoor geen rijen."
+    },
+    "aanzichtNoot": {
+      "geenRuimten": "Het model heeft in dit beeld geen ruimten (IfcSpace) om te bematen.",
+      "element": "Er is in dit beeld geen element met de naam {{naam}}.",
+      "pastNiet": "De tekening met haar maatlijnen past niet in de figuur. Kies een kleinere schaal of een grotere breedte.",
+      "maat3d": "Maten en een schaal kunnen alleen op een plattegrond, een aanzicht van opzij of een doorsnede.",
+      "assenKruisen": "Tussen stramienlijn {{van}} en {{naar}} is geen maat te zetten: ze lopen niet evenwijdig, of niet recht in dit beeld.",
+      "geenStramien": "Het model heeft in dit beeld geen twee stramienlijnen om te bematen.",
+      "peilenInPlattegrond": "Peilen staan in een aanzicht of doorsnede, niet in een plattegrond.",
+      "geenPeilen": "Het model heeft geen bouwlagen met een peil.",
+      "punt": "Een maat tussen twee punten: de punten vallen samen of zijn niet te lezen.",
+      "bouwlaag": "Bouwlaag {{naam}} staat niet in het model.",
+      "as": "Stramienlijn {{naam}} staat niet in het model.",
+      "schuineAs": "Stramienlijn {{naam}} loopt schuin; een snede kan alleen langs x of y.",
+      "kant": "{{kant}} past niet bij deze snede; de standaardkant is gebruikt.",
+      "onbekend": "Niet begrepen: {{tekst}}"
+    },
+    "aanzichtZonderNaam": "@aanzicht: noem de naam van een aanzicht uit het scherm Model.",
+    "aanzichtGeenModel": "Aanzicht {{naam}}: er is geen model aan het project gekoppeld.",
+    "aanzichtOnbekend": "Aanzicht {{naam}} bestaat niet. Bewaar het in het scherm Model, of pas de naam aan.",
+    "aanzichtMislukt": "Aanzicht {{naam}} kon niet getekend worden."
+  },
+  "groep": {
+    "vervalt": "vervalt",
+    "onderdelen": "Onderdelen",
+    "pad": "Plek in het project",
+    "rekent": "rekent…"
   }
 }

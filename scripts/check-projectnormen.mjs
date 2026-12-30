@@ -83,7 +83,7 @@ const bestand = bouwProjectBestand(
 );
 const terug = leesProjectBestand(bestand, "normen");
 meld(terug.gegevens[NORMEN_SLEUTEL] === project[NORMEN_SLEUTEL], "opslaan en openen geeft dezelfde vastlegging");
-meld(bestand.includes("ocss::project") && bestand.includes("NEN-EN 1995-1-1"), "de vastlegging staat in ocss::project van het IFCX");
+meld(bestand.includes("openaec::calcsheet::project") && bestand.includes("NEN-EN 1995-1-1"), "de vastlegging staat in openaec::calcsheet::project van het IFCX");
 
 console.log("\nOp papier (de echte afdruk in jsdom)");
 const { laadRapportAfdruk } = await import("./lib/rapport-html.mjs");

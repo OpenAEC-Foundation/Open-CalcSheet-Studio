@@ -1,7 +1,7 @@
 /**
  * De normen van een project: per norm de editie en de nationale bijlage die in dit project
  * gelden, vastgelegd in de projectgegevens onder `normen_editie` (een JSON-lijst). Zo gaan ze
- * mee in het projectbestand (IFCX, `ocss::project`), het herstelbestand, ongedaan maken en de
+ * mee in het projectbestand (IFCX, `openaec::calcsheet::project`), het herstelbestand, ongedaan maken en de
  * API (`project_data_set`), en staan ze op het voorblad en in de kop van elk blad.
  *
  * Geen variabele voor de bladen (projectScope rekent alleen met PROJECT_VELDEN): een editie

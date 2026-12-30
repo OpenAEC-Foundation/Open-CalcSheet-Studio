@@ -95,7 +95,7 @@ function Kop({ titel, verwijder }: { titel: string; verwijder?: boolean }) {
     <div className="tk-sectie-kop">
       <span>{titel}</span>
       {verwijder !== false && (
-        <button className="tk-knop-klein" onClick={verwijderSelectie} title={t("lint.verwijderen")}>
+        <button className="oa-button oa-button--compact tk-knop-klein" onClick={verwijderSelectie} title={t("lint.verwijderen")}>
           {t("lint.verwijderen")}
         </button>
       )}
@@ -590,8 +590,8 @@ function ReeksSectie() {
         <GetalVeld waarde={dy} stap={5} onZet={setDy} />
       </div>
       <div className="tk-knoppen">
-        <button className="tk-knop" onClick={kopieerSelectie} title={t("lint.kopierenTip")}>{t("lint.kopieren")}</button>
-        <button className="tk-knop" onClick={() => maakReeks(aantal, dx, dy)}>{t("paneel.reeksMaken")}</button>
+        <button className="oa-button tk-knop" onClick={kopieerSelectie} title={t("lint.kopierenTip")}>{t("lint.kopieren")}</button>
+        <button className="oa-button tk-knop" onClick={() => maakReeks(aantal, dx, dy)}>{t("paneel.reeksMaken")}</button>
       </div>
     </section>
   );

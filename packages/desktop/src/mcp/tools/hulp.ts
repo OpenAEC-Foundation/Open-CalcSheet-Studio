@@ -10,10 +10,11 @@ import { isPdfBlad, lijktOpPdf, PDF_GROOT_BYTES, base64Bytes } from "../../store
 import { isLosBlad, isSpreadsheetBlad } from "../../store/spreadsheetBlad.ts";
 import { isMarkdownBlad } from "../../store/markdownBlad.ts";
 import { isGraafBlad } from "../../store/graafBlad.ts";
+import { isEisenBlad } from "../../store/eisenBlad.ts";
 import { isTekenBlad } from "../../store/tekenBlad.ts";
 import { isJupyterBlad } from "../../store/jupyterBlad.ts";
 import { isMarimoBlad } from "../../store/marimoBlad.ts";
-import { jsonGetal, leesBron, rekenDoor, type Doorrekening } from "../rekenen.ts";
+import { jsonGetal, leesBron, metPrijzen, prijzenVan, rekenDoor, type Doorrekening } from "../rekenen.ts";
 import { scopeMetVerwijzingen, verwezenBladen, type VerwijsBlad } from "../../rekenen/verwijzingen.ts";
 import { metToetsingen } from "../../rekenen/toetsCache.ts";
 import { rekentaalIncludes, rekentaalImageUrls } from "../../templates/rekentaal-includes.ts";
@@ -86,14 +87,23 @@ export function bladUit(
 
 /** Een rekenblad, geen PDF-, spreadsheet-, Markdown-, graaf-, teken- of Jupyter-blad: die hebben geen rekentekst en geen invoer. */
 export function geenPdfBlad(blad: McpBlad): McpToolResultaat | null {
+  const req = REQUIREMENTS_SOORT[blad.templateId];
   return isLosBlad(blad)
-    ? fout("VALIDATION", `Sheet "${blad.naam}" is a ${isPdfBlad(blad) ? "PDF" : isMarkdownBlad(blad) ? "Markdown" : isGraafBlad(blad) ? "graph" : isTekenBlad(blad) ? "drawing" : isJupyterBlad(blad) ? "Jupyter" : isMarimoBlad(blad) ? "Marimo" : "spreadsheet"} sheet: it has no calculation text or inputs.`)
+    ? fout("VALIDATION", `Sheet "${blad.naam}" is a ${req ? REQUIREMENTS_NAAM[req] : isPdfBlad(blad) ? "PDF" : isMarkdownBlad(blad) ? "Markdown" : isGraafBlad(blad) ? "graph" : isTekenBlad(blad) ? "drawing" : isJupyterBlad(blad) ? "Jupyter" : isMarimoBlad(blad) ? "Marimo" : isEisenBlad(blad) ? "requirements" : "spreadsheet"} sheet: it has no calculation text or inputs.`)
     : null;
 }
 
+/** De bladen van de extensie Requirements (docs/requirements.md): `templateId` naar de soort in de API. */
+const REQUIREMENTS_SOORT: Record<string, "plan" | "areas" | "program" | "handover" | "quickscan" | "bbl" | "energy" | undefined> = {
+  plan: "plan", oppervlakte: "areas", pve: "program", oplevering: "handover", quickscan: "quickscan", "bbl-ruimten": "bbl", energie: "energy",
+};
+const REQUIREMENTS_NAAM = {
+  plan: "plan", areas: "area calculation", program: "design brief", handover: "handover file", quickscan: "quick scan", bbl: "building code check", energy: "energy",
+} as const;
+
 /** De soort van een blad, zoals de API die noemt. */
-export function bladSoort(blad: McpBlad): "pdf" | "spreadsheet" | "markdown" | "graph" | "drawing" | "jupyter" | "marimo" | "calculation" {
-  return isPdfBlad(blad) ? "pdf" : isSpreadsheetBlad(blad) ? "spreadsheet" : isMarkdownBlad(blad) ? "markdown" : isGraafBlad(blad) ? "graph" : isTekenBlad(blad) ? "drawing" : isJupyterBlad(blad) ? "jupyter" : isMarimoBlad(blad) ? "marimo" : "calculation";
+export function bladSoort(blad: McpBlad): "pdf" | "spreadsheet" | "markdown" | "graph" | "drawing" | "jupyter" | "marimo" | "requirements" | "plan" | "areas" | "program" | "handover" | "quickscan" | "bbl" | "energy" | "calculation" {
+  return REQUIREMENTS_SOORT[blad.templateId] ?? (isPdfBlad(blad) ? "pdf" : isSpreadsheetBlad(blad) ? "spreadsheet" : isMarkdownBlad(blad) ? "markdown" : isGraafBlad(blad) ? "graph" : isTekenBlad(blad) ? "drawing" : isJupyterBlad(blad) ? "jupyter" : isMarimoBlad(blad) ? "marimo" : isEisenBlad(blad) ? "requirements" : "calculation");
 }
 
 /** Een invoerwaarde als tekst: getallen zoals de app ze bewaart. */
@@ -143,6 +153,36 @@ export function kiesKeuze(v: Invoerveld, invoer: string): string | null {
   return v.keuzes.find((k) => k.text.trim().toLowerCase() === klein)?.value ?? null;
 }
 
+/** Het veld met deze naam; ook zoals het in de tekst staat, met een komma: `v_b,0` is `v_b_0`. */
+export function veldMetNaam(velden: readonly Invoerveld[], naam: string): Invoerveld | undefined {
+  return velden.find((v) => v.naam === naam) ?? velden.find((v) => v.naam === naam.replace(/,/g, "_"));
+}
+
+/**
+ * De invoer bij een losse rekentekst: elke naam zoals het veld heet, en van een keuzelijst alleen
+ * een waarde die erin staat. Een naam zonder veld gaat mee zoals hij is.
+ */
+export function waardenVoorTekst(source: string, ruw: unknown): { waarden: Record<string, string> } | { fout: McpToolResultaat } {
+  const waarden: Record<string, string> = {};
+  if (!ruw || typeof ruw !== "object") return { waarden };
+  const { velden } = veldenVan(source);
+  for (const [naam, w] of Object.entries(ruw as Record<string, unknown>)) {
+    const tekst = alsTekst(w);
+    if (tekst === null) continue;
+    const veld = veldMetNaam(velden, naam);
+    if (veld?.soort !== "keuze") {
+      waarden[veld?.naam ?? naam] = tekst;
+      continue;
+    }
+    const gekozen = kiesKeuze(veld, tekst);
+    if (gekozen === null) {
+      return { fout: fout("VALIDATION", `"${tekst}" is not an option of ${naam}.`, { options: veld.keuzes.map((k) => ({ value: k.value, text: k.text })) }) };
+    }
+    waarden[veld.naam] = gekozen;
+  }
+  return { waarden };
+}
+
 // ── Uitkomsten die deze server al kent ─────────────────────────────────────
 
 /**
@@ -152,8 +192,8 @@ export function kiesKeuze(v: Invoerveld, invoer: string): string | null {
  */
 const bekend = new Map<string, { sleutel: string; resultaat: Resultaat }>();
 
-function sleutelVan(b: McpBlad, scope: Record<string, unknown>, verwezen: readonly VerwijsBlad[]): string {
-  return JSON.stringify([b.naam, b.waarden, scope, b.source, verwezen]);
+function sleutelVan(b: McpBlad, scope: Record<string, unknown>, verwezen: readonly VerwijsBlad[], prijzen: readonly unknown[] = []): string {
+  return JSON.stringify([b.naam, b.waarden, scope, b.source, verwezen, prijzen]);
 }
 
 /**
@@ -168,13 +208,15 @@ export function rekenBlad(
   alle: readonly McpBlad[] = [],
 ): { ok: true; d: Doorrekening } | { ok: false; fout: string } {
   const basis = projectScope(gegevens);
+  // Met de prijslijst van het project: anders rekent een artikelregel in @kosten niet.
+  const prijzen = prijzenVan(gegevens);
   try {
     const verwezen = verwezenBladen(b.source, b.waarden, alle);
     const scope = verwezen.length
-      ? scopeMetVerwijzingen(b.source, b.waarden, basis, verwezen, { includes: rekentaalIncludes, imageUrls: rekentaalImageUrls }, metToetsingen({}, "lezen"))
+      ? scopeMetVerwijzingen(b.source, b.waarden, basis, verwezen, { includes: rekentaalIncludes, imageUrls: rekentaalImageUrls }, metToetsingen(metPrijzen(prijzen), "lezen"))
       : basis;
-    const d = rekenDoor(b.source, b.waarden, scope, b.naam);
-    bekend.set(b.id, { sleutel: sleutelVan(b, basis, verwezen), resultaat: d.resultaat });
+    const d = rekenDoor(b.source, b.waarden, scope, b.naam, "lezen", prijzen);
+    bekend.set(b.id, { sleutel: sleutelVan(b, basis, verwezen, prijzen), resultaat: d.resultaat });
     return { ok: true, d };
   } catch (e) {
     bekend.delete(b.id);

@@ -17,7 +17,8 @@
  */
 import { parse, evaluate } from "@ifc-calc/core";
 import { metToetsingen } from "../rekenen/toetsCache.ts";
-import type { AstNode, EvaluatedNode } from "@ifc-calc/core";
+import type { AstNode, EvalOpties, EvaluatedNode, PrijsArtikel } from "@ifc-calc/core";
+import { prijzenVoorRekenen } from "../store/projectPrijzen.ts";
 import { rekentaalIncludes, rekentaalIncludeStaat, rekentaalImageUrls } from "../templates/rekentaal-includes.ts";
 import { leesGetallen, leesResultaat, metRefNamen, type Resultaat } from "../components/calc/bladLezen.ts";
 import { rekenEenhedenDoor } from "../components/calc/canvasRekenen.ts";
@@ -47,6 +48,9 @@ export interface Doorrekening {
  * Een `@toets`-blok leest de antwoorden van FEM Studio (rekenen/toetsCache.ts). `vragen`
  * alleen vóór het afdrukken (femToetsing.ts, werkToetsingenBij): dan geeft een blok
  * zonder antwoord zijn verzoek mee. Hier gaat zelf niets naar FEM Studio.
+ *
+ * `prijzen` is de prijslijst van het project (`prijzenVan`). Zonder rekent een
+ * `@kosten`-regel `artikel code; hoeveelheid` niet: geef hem mee waar het project bekend is.
  */
 export function rekenDoor(
   source: string,
@@ -54,8 +58,9 @@ export function rekenDoor(
   scope: Record<string, unknown>,
   naam: string,
   toetsModus: "vragen" | "lezen" = "lezen",
+  prijzen: readonly PrijsArtikel[] = [],
 ): Doorrekening {
-  const evalOpties = metToetsingen({}, toetsModus);
+  const evalOpties = metToetsingen(metPrijzen(prijzen), toetsModus);
   // Een canvas-blad langs dezelfde route als op het scherm: een fout blijft bij zijn eenheid.
   const nodes = heeftEenheden(source)
     ? rekenEenhedenDoor(source, waarden, scope, { includes: rekentaalIncludes, includeStaat: rekentaalIncludeStaat, imageUrls: rekentaalImageUrls }, evalOpties).flatMap((u) => u.nodes)
@@ -65,6 +70,16 @@ export function rekenDoor(
     resultaat: leesResultaat(nodes, naam),
     getallen: metRefNamen(leesGetallen(nodes), source),
   };
+}
+
+/** De prijslijst van het project, zoals `rekenDoor` hem verwacht. Leeg als er geen is. */
+export function prijzenVan(gegevens: Record<string, string> | null | undefined): PrijsArtikel[] {
+  return gegevens ? prijzenVoorRekenen(gegevens) : [];
+}
+
+/** De rekenopties met de prijslijst erin; zonder prijzen de lege opties van voorheen. */
+export function metPrijzen(prijzen: readonly PrijsArtikel[]): EvalOpties {
+  return prijzen.length ? { prijzen: [...prijzen] } : {};
 }
 
 /** Een getal dat JSON overleeft: ∞ en NaN worden tekst. */
@@ -120,6 +135,7 @@ export function regels(nodes: EvaluatedNode[], max: number): { regels: McpRegel[
           if (n.unit) regel.unit = n.unit;
           if (typeof n.waarde === "number") regel.value = jsonGetal(n.waarde);
           if (n.result.startsWith("Error")) regel.error = n.result;
+          if (n.waarschuwing) regel.warning = n.waarschuwing;
           uit.push(regel);
           break;
         }

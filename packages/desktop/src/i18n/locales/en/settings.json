@@ -91,6 +91,23 @@
     "placeholder": "Plugin management will appear here."
   },
   "bureau": {
+    "pakketReden": {
+      "geenBrand": "This folder has no brand.yaml, so it is not a house style.",
+      "meerBureaus": "This folder holds several house styles. Choose the folder of one firm.",
+      "geenNaam": "brand.yaml has no name (brand: name).",
+      "geenHuisstijl": "This is not a house style of the client environment."
+    },
+    "pakket": "House style",
+    "pakketHint": "Everything you print goes on the stationery of the chosen firm: reports, single calculation sheets, specifications, plans and checks. Cover, colophon, stationery, fonts, colours and logo come from the house style. A house style is a folder with brand.yaml, fonts, stationery and templates.",
+    "pakketGeenKort": "none",
+    "pakketStatusUitleg": "The paper reports and calculation sheets are printed on. Click to choose a house style or add a folder.",
+    "pakketKeuze": "House style",
+    "pakketGeen": "None, default layout",
+    "pakketMap": "Choose folder…",
+    "pakketBezig": "Reading…",
+    "pakketVerwijderen": "Remove",
+    "pakketGelezen": "The house style of {{naam}} has been read and now applies to everything you print.",
+    "pakketFout": "The house style could not be read. {{reden}}",
     "intro": "These details and the house style appear on everything that goes on paper: the report, single sheets and the title block of drawings. A report uses this profile until you store it in the report with Update from office profile; after that, changes here no longer affect that report.",
     "alleenSessie": "Outside the desktop app the profile is not saved: it is kept until the app reloads.",
     "gegevens": "Office details",
@@ -140,9 +157,9 @@
     "bestandLezenMislukt": "reading failed",
     "kopTekst": "Header",
     "voetTekst": "Footer",
-    "kopVoetVoorbeeldKop": "{project}||{blad}",
-    "kopVoetVoorbeeldVoet": "{bureau}|page {pagina} of {paginas}|{datum}",
-    "kopVoetHint": "The header and the footer of every page of a printout of sheets. Left, centre and right separated by |. {bureau}, {project}, {blad}, {pagina}, {paginas} and {datum} are filled in. Empty: as the app always makes them."
+    "kopVoetVoorbeeldKop": "{project}||{sheet}",
+    "kopVoetVoorbeeldVoet": "{office}|page {page} of {pages}|{date}",
+    "kopVoetHint": "The header and the footer of every page of a printout of sheets. Left, centre and right separated by |. {office}, {project}, {sheet}, {page}, {pages} and {date} are filled in. Empty: as the app always makes them."
   },
   "mcp": {
     "intro": "An AI assistant (such as Claude Code, through MCP) or another program (through the REST API) can work with this app: everything you can do in the app, from opening and saving a project to adding sheets, setting inputs, computing and exporting. The server only listens on this computer (127.0.0.1) and requires a token. Changes on this tab apply immediately.",
@@ -215,6 +232,7 @@
   "about": {
     "appName": "Open CalcSheet Studio",
     "version": "Version",
+    "schema": "IFCX schema",
     "framework": "Framework",
     "license": "License",
     "description": "Structural calculation sheets with live output, parametric views and a structural report. Part of the OpenAEC family.",

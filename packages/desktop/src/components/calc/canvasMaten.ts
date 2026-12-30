@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useState, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { pxPerMm } from "./paginering";
 
 /** Gemeten breedte en hoogte per eenheid van een canvas-blad, in millimeter. */
@@ -29,12 +29,32 @@ export function useEenheidMaten(wortel: RefObject<HTMLElement | null>): EenheidM
     });
   }, [wortel]);
   useLayoutEffect(meet);
+  // Eén waarnemer zolang het vel bestaat; na een render komen alleen de nieuwe blokken erbij.
+  const waarnemer = useRef<ResizeObserver | null>(null);
+  const gevolgd = useRef(new WeakSet<Element>());
+  useEffect(() => {
+    if (typeof ResizeObserver === "undefined") return;
+    let wacht = 0;
+    waarnemer.current = new ResizeObserver(() => {
+      cancelAnimationFrame(wacht);
+      wacht = requestAnimationFrame(meet);
+    });
+    gevolgd.current = new WeakSet();
+    return () => {
+      cancelAnimationFrame(wacht);
+      waarnemer.current?.disconnect();
+      waarnemer.current = null;
+    };
+  }, [meet]);
   useEffect(() => {
     const el = wortel.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(meet);
-    el.querySelectorAll("[data-eenheid]").forEach((e) => ro.observe(e));
-    return () => ro.disconnect();
+    const ro = waarnemer.current;
+    if (!el || !ro) return;
+    el.querySelectorAll("[data-eenheid]").forEach((e) => {
+      if (gevolgd.current.has(e)) return;
+      gevolgd.current.add(e);
+      ro.observe(e);
+    });
   });
   return maten;
 }

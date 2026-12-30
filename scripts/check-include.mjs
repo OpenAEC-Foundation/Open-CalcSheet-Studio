@@ -175,7 +175,7 @@ try {
   const main = terug.exemplaren.find((e) => e.id === "ex-main");
   meld(main?.source === bron, "de #include blijft in de rekentekst: een verwijzing");
   meld(JSON.stringify(main?.includes) === JSON.stringify(g3.kopieen), "de kopieën gaan mee in het projectbestand", main?.includes?.map((k) => k.sleutel));
-  meld(terug.exemplaren.find((e) => e.id === "ex-los")?.includes === undefined && (bestand.match(/ocss::blad::includes"\s*:\s*\[/g) ?? []).length === 1, "een blad zonder #include krijgt geen veld");
+  meld(terug.exemplaren.find((e) => e.id === "ex-los")?.includes === undefined && (bestand.match(/openaec::calcsheet::blad::includes"\s*:\s*\[/g) ?? []).length === 1, "een blad zonder #include krijgt geen veld");
   meld(leesIncludeKopieen([{ sleutel: "a.cpd" }, { sleutel: "", tekst: "x" }, "x"]) === undefined, "onbruikbare kopieën vallen weg");
 
   // Het bestand is weg en het project wordt op een andere plek geopend: het rekent met de kopie.

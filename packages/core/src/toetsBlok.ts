@@ -43,8 +43,28 @@ export const TOETS_UITGESLOTEN = {
   namen: ['open_fem_3d_ifc_importeren', 'fem_resultaten_ifc_schrijven', 'fem_resultaten_ifc_lezen'],
 } as const;
 
-/** Mag een blad deze tool van FEM Studio gebruiken? Alle rekentools, zie TOETS_UITGESLOTEN. */
+/**
+ * De tools van Open Geotechniek Studio die een blad mag gebruiken (`@kern naam = studio_…`):
+ * alleen lezen uit de Geotechniek Studio die open staat. Een blad kan daar niets openen,
+ * wijzigen, opslaan of exporteren. Dezelfde lijst als de app
+ * (`GEO_TOOLS` in packages/desktop/src-tauri/src/geo_studio.rs).
+ */
+export const GEO_TOOLS = ['studio_get_state', 'studio_get_calculation', 'studio_get_capacity_table', 'studio_get_foundation_advice', 'studio_get_cpt'] as const;
+
+/** Hoort deze tool bij Open Geotechniek Studio? Zijn tools beginnen met `studio_`; FEM Studio heeft die niet. */
+export function isGeoTool(tool: string): boolean {
+  return tool.startsWith('studio_');
+}
+
+/**
+ * De paalkern van Open Geotechniek Studio die in CalcSheet zelf zit: `@kern naam = pile_options`
+ * geeft per maat en puntniveau het draagvermogen (packages/desktop/src/rekenen/paalOpties.ts).
+ */
+export const PAAL_TOOL = 'pile_options';
+
+/** Mag een blad deze tool gebruiken? Van FEM Studio alle rekentools, zie TOETS_UITGESLOTEN; van Geotechniek Studio alleen GEO_TOOLS. */
 export function toetsToolToegestaan(tool: string): boolean {
+  if (isGeoTool(tool)) return (GEO_TOOLS as readonly string[]).includes(tool);
   return /^[a-z][a-z0-9_]*$/.test(tool)
     && !TOETS_UITGESLOTEN.voorvoegsels.some((v) => tool.startsWith(v))
     && !(TOETS_UITGESLOTEN.namen as readonly string[]).includes(tool);

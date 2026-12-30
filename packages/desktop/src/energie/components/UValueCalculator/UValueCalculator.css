@@ -1,0 +1,319 @@
+/* ============================================================
+   U-value Calculator styles
+   ============================================================ */
+
+.uvalue-view {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.uvalue-view h2 {
+  font-size: var(--oa-size-dialog-heading);
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: var(--theme-text);
+  font-family: var(--oa-font-heading);
+  letter-spacing: -0.02em;
+}
+
+/* ---- Cards ---- */
+
+.uvalue-card {
+  background: var(--theme-content-bg);
+  border: 1px solid var(--theme-border);
+  border-radius: var(--oa-radius-large);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.uvalue-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: var(--theme-bg-lighter);
+  border-bottom: 1px solid var(--theme-border);
+}
+
+.uvalue-card-header h3 {
+  font-size: var(--oa-size-panel-heading);
+  font-weight: 600;
+  color: var(--theme-text);
+  margin: 0;
+  font-family: var(--oa-font-heading);
+  letter-spacing: -0.02em;
+}
+
+/* ---- Surface position selector ---- */
+
+.uvalue-surface-selector {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+}
+
+.uvalue-surface-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--theme-border);
+  border-radius: var(--oa-radius-medium);
+  background: var(--theme-content-bg);
+  color: var(--theme-text);
+  cursor: pointer;
+  font-size: var(--oa-size-panel-heading);
+  font-weight: 500;
+  transition: all 0.15s;
+}
+
+.uvalue-surface-btn:hover {
+  background: var(--theme-hover);
+}
+
+.uvalue-surface-btn.active {
+  border-color: var(--theme-accent);
+  background: var(--theme-accent);
+  color: var(--theme-accent-text);
+}
+
+.uvalue-surface-rsi-rse {
+  font-size: var(--oa-size-label);
+  font-family: var(--oa-font-numbers);
+  opacity: 0.7;
+}
+
+/* ---- Results bar ---- */
+
+.uvalue-results-bar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 20px;
+  background: var(--theme-content-bg);
+  border: 1px solid var(--theme-border);
+  border-radius: var(--oa-radius-large);
+  margin-bottom: 16px;
+}
+
+.uvalue-result-item {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.uvalue-result-label {
+  font-size: var(--oa-size-body);
+  font-weight: 600;
+  color: var(--theme-text-secondary);
+  text-transform: none;
+}
+
+.uvalue-result-value {
+  font-size: var(--oa-size-page-heading);
+  font-weight: 700;
+  color: var(--theme-text);
+  font-family: var(--oa-font-numbers);
+}
+
+.uvalue-result-unit {
+  font-size: var(--oa-size-label);
+  color: var(--theme-text-secondary);
+}
+
+.uvalue-result-highlight .uvalue-result-value {
+  color: var(--theme-accent-tint);
+}
+
+/* ---- Cross-section visual ---- */
+
+.uvalue-cross-section {
+  display: flex;
+  align-items: stretch;
+  height: 80px;
+  padding: 8px 16px;
+  gap: 2px;
+}
+
+.uvalue-cs-boundary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  min-width: 36px;
+  border: 1px dashed var(--theme-border);
+  border-radius: var(--oa-radius-small);
+  background: transparent;
+}
+
+.uvalue-cs-label {
+  font-size: var(--oa-size-label);
+  font-weight: 600;
+  color: var(--theme-text-secondary);
+  writing-mode: vertical-lr;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+}
+
+.uvalue-cs-layer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--oa-radius-small);
+  min-width: 20px;
+  position: relative;
+  transition: flex 0.2s;
+}
+
+.uvalue-cs-layer-label {
+  font-size: var(--oa-size-label);
+  font-weight: 600;
+  color: #333;
+  text-shadow: 0 0 3px rgba(255,255,255,0.8);
+}
+
+/* ---- Layers table ---- */
+
+.uvalue-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--oa-size-body);
+}
+
+.uvalue-table th {
+  text-align: start;
+  padding: 6px 10px;
+  color: var(--theme-text-secondary);
+  font-weight: 500;
+  border-bottom: 1px solid var(--theme-border);
+  white-space: nowrap;
+}
+
+.uvalue-th-order {
+  width: 40px;
+}
+
+.uvalue-table td {
+  padding: 5px 10px;
+  color: var(--theme-text);
+  border-bottom: 1px solid var(--theme-border);
+  vertical-align: middle;
+}
+
+.uvalue-layer-row:hover td {
+  background: rgba(128, 128, 128, 0.05);
+}
+
+.uvalue-boundary-row td {
+  color: var(--theme-text-secondary);
+  font-style: italic;
+  font-size: var(--oa-size-label);
+  background: var(--theme-bg-lighter);
+}
+
+.uvalue-total-row td {
+  background: var(--theme-bg-lighter);
+  border-top: 2px solid var(--theme-border);
+}
+
+.uvalue-td-mono {
+  font-family: var(--oa-font-numbers);
+  text-align: right;
+}
+
+.uvalue-fixed-label {
+  font-size: var(--oa-size-label);
+  color: var(--theme-text-secondary);
+}
+
+/* ---- Inputs ---- */
+
+.uvalue-input {
+  width: 100%;
+  
+  
+  
+  
+  
+  
+  font-family: inherit;
+}
+
+.uvalue-input-num {
+  width: 80px;
+  text-align: right;
+  font-family: var(--oa-font-numbers);
+}
+
+.uvalue-select {
+  width: 100%;
+  
+  
+  
+  
+  
+  
+  font-family: inherit;
+  
+}
+
+.uvalue-delete-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: none;
+  border-radius: var(--oa-radius-medium);
+  background: transparent;
+  color: var(--theme-text-secondary);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.uvalue-delete-btn:hover {
+  color: var(--oa-error);
+  background: rgba(231, 76, 60, 0.1);
+}
+
+/* ---- Order buttons ---- */
+
+.uvalue-td-order {
+  width: 40px;
+}
+
+.uvalue-order-btns {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.uvalue-order-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px;
+  border: none;
+  background: transparent;
+  color: var(--theme-text-secondary);
+  cursor: pointer;
+  border-radius: var(--oa-radius-medium);
+  transition: all 0.15s;
+}
+
+.uvalue-order-btn:hover:not(:disabled) {
+  color: var(--theme-accent-tint);
+  background: var(--theme-hover);
+}
+
+.uvalue-order-btn:disabled {
+  opacity: 0.2;
+  cursor: default;
+}
+
+.uvalue-grip {
+  color: var(--theme-text-secondary);
+  opacity: 0.3;
+}

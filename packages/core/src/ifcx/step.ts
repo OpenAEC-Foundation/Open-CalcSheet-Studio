@@ -27,14 +27,15 @@ import type { IfcxBestand, IfcxKnoop } from './typen.js';
 import { platteKnopen } from './document.js';
 import { ifcGuid, isUuid, uuidVan } from './identiteit.js';
 import { Eenheden, reeel, stepTekst } from './eenheden.js';
-import { ATTR } from './namespace.js';
+import { ATTR, GEDEELD } from './namespace.js';
+import { IFCX_SET } from '../ifcxStuk.js';
 import type { BladUitkomstGegevens } from './uitkomst.js';
 
 /** Elementen die rechtstreeks in STEP kunnen; de rest wordt een proxy met de klasse als ObjectType. */
 const ELEMENT_KLASSEN = new Set([
   'IfcBeam', 'IfcColumn', 'IfcMember', 'IfcPlate', 'IfcSlab', 'IfcWall', 'IfcFooting', 'IfcPile',
   'IfcBuildingElementProxy', 'IfcCovering', 'IfcRoof', 'IfcRailing', 'IfcBearing', 'IfcElementAssembly',
-  'IfcReinforcingBar',
+  'IfcReinforcingBar', 'IfcReinforcingMesh',
 ]);
 
 /** Wat van een element niet als eigenschap in STEP hoort: dat staat er al op een andere manier. */
@@ -274,11 +275,19 @@ export function bouwProjectStep(doc: IfcxBestand, opties: StepOpties = {}): stri
     const type = entiteit === 'IfcBeam' ? '.BEAM.'
       : entiteit === 'IfcFooting' ? '.PAD_FOOTING.'
       : '.NOTDEFINED.';
-    const diameter = k.attributes?.['ocss::calc::diameter'];
+    const diameter = k.attributes?.['openaec::calcsheet::calc::diameter'];
+    /** Een maat uit het IFCX (meter) als lengte in de STEP (millimeter). */
+    const mm = (attribuut: string) => {
+      const w = k.attributes?.[attribuut];
+      return typeof w === 'number' && Number.isFinite(w) ? reeel(w * 1000) : '$';
+    };
     const slot = entiteit === 'IfcPile' ? `${type},$`
       : entiteit === 'IfcElementAssembly' ? `$,${type}`
       // SteelGrade, NominalDiameter, CrossSectionArea, BarLength, PredefinedType, BarSurface
       : entiteit === 'IfcReinforcingBar' ? `$,${typeof diameter === 'number' ? reeel(diameter * 1000) : '$'},$,$,${type},$`
+      // SteelGrade, MeshLength, MeshWidth, de diameter langs en dwars, hun doorsnede, de h.o.h. langs en dwars, PredefinedType
+      : entiteit === 'IfcReinforcingMesh'
+        ? `$,${mm(ATTR.lengte)},${mm(ATTR.breedte)},${mm('openaec::calcsheet::calc::diameter')},${mm('openaec::calcsheet::calc::diameterDwars')},$,$,${mm('openaec::calcsheet::calc::hartOpHart')},${mm('openaec::calcsheet::calc::hartOpHartDwars')},${type}`
       : type;
     const id = voeg(
       `${entiteit.toUpperCase()}(${elementGuid(k, plek)},${oh},${optLabel(naamVan(k))},${optTekst(k.attributes?.[ATTR.omschrijving])},${objectType},${plaats},${vorm},${tag},${slot})`,
@@ -371,7 +380,10 @@ export function bouwProjectStep(doc: IfcxBestand, opties: StepOpties = {}): stri
     gegevens.map((g) => ({ naam: g.naam, waarde: tekstWaarde(g.waarde) })), [ifcProject], wortel.path);
 
   // De maten en overige gegevens van elk element. Lengtes in IFCX in meter, hier in millimeter.
-  const LENGTES = new Set<string>([ATTR.lengte, ATTR.breedte, ATTR.hoogte, 'bsi::ifc::prop::Depth', 'ocss::calc::diameter']);
+  const LENGTES = new Set<string>([
+    ATTR.lengte, ATTR.breedte, ATTR.hoogte, 'bsi::ifc::prop::Depth', 'openaec::calcsheet::calc::diameter',
+    'openaec::calcsheet::calc::hartOpHart', 'openaec::calcsheet::calc::diameterDwars', 'openaec::calcsheet::calc::hartOpHartDwars', 'openaec::calcsheet::calc::overspanning',
+  ]);
   for (const { pad, id, k } of elementEigenschappen) {
     const eigen: Eigenschap[] = [];
     for (const [a, w] of Object.entries(k.attributes ?? {})) {
@@ -386,6 +398,25 @@ export function bouwProjectStep(doc: IfcxBestand, opties: StepOpties = {}): stri
       }
     }
     maakSet('OCSS_Element', 'element', eigen, [id], pad);
+
+    // Een set van een module (`openaec::calcsheet::set::<Naam>`, ifcxStuk.ts): een eigen property set OCSS_<Naam>.
+    for (const [a, w] of Object.entries(k.attributes ?? {})) {
+      if (!a.startsWith(IFCX_SET) || !w || typeof w !== 'object' || Array.isArray(w)) continue;
+      const setNaam = a.slice(IFCX_SET.length);
+      const rijen: Eigenschap[] = [];
+      for (const [naam, v] of Object.entries(w as Record<string, unknown>)) {
+        if (typeof v === 'number' && Number.isFinite(v)) rijen.push({ naam, waarde: `IFCREAL(${reeel(v)})` });
+        else if (typeof v === 'string') rijen.push({ naam, waarde: tekstWaarde(v) });
+        else if (typeof v === 'boolean') rijen.push({ naam, waarde: `IFCBOOLEAN(.${v ? 'T' : 'F'}.)` });
+        else if (v && typeof v === 'object') {
+          const { waarde, eenheid, omschrijving } = v as { waarde?: unknown; eenheid?: unknown; omschrijving?: unknown };
+          if (typeof waarde !== 'number' || !Number.isFinite(waarde)) continue;
+          const spec = typeof omschrijving === 'string' ? omschrijving : undefined;
+          rijen.push({ naam, spec, ...metEenheid(naam, waarde, typeof eenheid === 'string' && eenheid ? eenheid : undefined) });
+        }
+      }
+      maakSet(`OCSS_${setNaam}`, `set-${setNaam}`, rijen, [id], pad);
+    }
   }
 
   // ── Rapport ───────────────────────────────────────────────────────────────
@@ -437,10 +468,13 @@ export function bouwProjectStep(doc: IfcxBestand, opties: StepOpties = {}): stri
     const a = k.attributes!;
     const blad = a[ATTR.blad] as { id: string; templateId: string; soort: string; module?: string; bronVersie?: string };
     const uitkomst = a[ATTR.uitkomst] as BladUitkomstGegevens | undefined;
-    const pdf = (a[ATTR.pdf] ?? a[ATTR.xlsx] ?? a[ATTR.markdown] ?? a[ATTR.jupyter]) as { bestandsnaam?: string; mediaType?: string; grootte?: number } | undefined;
+    const gedeeld = a[GEDEELD.bestand] as { fileName?: string; mediaType?: string; byteLength?: number } | undefined;
+    const pdf = gedeeld
+      ? { bestandsnaam: gedeeld.fileName, mediaType: gedeeld.mediaType, grootte: gedeeld.byteLength }
+      : a[ATTR.markdown] as { bestandsnaam?: string; mediaType?: string; grootte?: number } | undefined;
     const invoer = (a[ATTR.invoer] as Array<{ naam: string; waarde: string }> | undefined) ?? [];
     const naam = naamVan(k) || blad.id;
-    const isBijlage = blad.soort === 'pdf' || blad.soort === 'spreadsheet' || blad.soort === 'markdown' || blad.soort === 'graaf' || blad.soort === 'tekenblad' || blad.soort === 'jupyter' || blad.soort === 'marimo';
+    const isBijlage = blad.soort === 'pdf' || blad.soort === 'spreadsheet' || blad.soort === 'markdown' || blad.soort === 'graaf' || blad.soort === 'tekenblad' || blad.soort === 'jupyter' || blad.soort === 'marimo' || blad.soort === 'eisen';
 
     const groep = voeg(`IFCGROUP(${guid(k.path)},${oh},${label(naam)},${optTekst(uitkomst?.norm)},'Rekenblad')`);
     const elementen = elementenVanBlad.get(k.path) ?? [];
@@ -451,7 +485,7 @@ export function bouwProjectStep(doc: IfcxBestand, opties: StepOpties = {}): stri
     const docInfo = voeg(
       `IFCDOCUMENTINFORMATION(${label(blad.id)},${label(naam)},${optTekst(uitkomst?.titel)},` +
       `${stepTekst(`urn:uuid:${isUuid(k.path) ? k.path : ifcGuid(k.path)}`)},${isBijlage ? "'Bijlage'" : "'Constructieve toetsing'"},$,$,` +
-      `${optLabel(blad.bronVersie)},$,$,$,$,${blad.soort === 'graaf' ? "'application/json'" : isBijlage && pdf?.mediaType ? stepTekst(pdf.mediaType) : "'text/plain'"},$,$,$,$)`,
+      `${optLabel(blad.bronVersie)},$,$,$,$,${blad.soort === 'graaf' || blad.soort === 'eisen' ? "'application/json'" : isBijlage && pdf?.mediaType ? stepTekst(pdf.mediaType) : "'text/plain'"},$,$,$,$)`,
     );
     const op = [groep, ...elementen];
     voeg(`IFCRELASSOCIATESDOCUMENT(${rolGuid(k.path, 'document')},${oh},$,$,(${op.join(',')}),${docInfo})`);

@@ -134,6 +134,7 @@ jobs:
         - **Windows (User)**: Download the `*_x64_user-setup.exe` installer for current user only (no admin required)
         - **macOS**: Download the `.dmg` file (universal - supports Intel and Apple Silicon)
         - **Linux**: Download the `.deb` package or `.AppImage`
+        - **Web**: `*_web.zip` is the web version to host yourself, with the `<ocs-blad>` component to embed a calculation sheet in a website, such as a course page. See [docs/insluiten.md](https://github.com/${{ github.repository }}/blob/main/docs/insluiten.md).
 
         ### Verification
         Windows installers carry an Authenticode signature with timestamp, the macOS app and `.dmg` a Developer ID signature with a notarization ticket. Linux packages and `SHA256SUMS.txt` have detached OpenPGP signatures (`.asc`); the public key is `openaec-release-key.asc`, fingerprint `13F6D414ADEE4ED4CD09AC60601D86C93C504D29`. How to verify: [docs/ondertekening.md](https://github.com/${{ github.repository }}/blob/main/docs/ondertekening.md).

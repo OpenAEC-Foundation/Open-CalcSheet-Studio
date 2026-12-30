@@ -1,6 +1,7 @@
 {
   "kit": {
     "klikWijzig": "{{naam}} — click to edit",
+    "sleepWijzig": "{{naam}} — drag to change",
     "voldoet": "✓ passes",
     "voldoetNiet": "✗ fails",
     "nietGetoetst": "not verified",
@@ -75,6 +76,7 @@
     "koppen": {
       "geometrie": "Piles and column",
       "overig": "Side bars and hairpins",
+      "prijzen": "Prices for the estimate",
       "dwars": "Transverse stability"
     },
     "velden": {
@@ -95,6 +97,10 @@
       "haarspeldDiameter": "Hairpin diameter",
       "dwarsstaven": "Transverse bars per half strut",
       "dwarsstaafDiameter": "Transverse bar diameter",
+      "prijsBeton": "Concrete (€/m³)",
+      "prijsWapening": "Reinforcement (€/kg)",
+      "prijsBekisting": "Formwork (€/m²)",
+      "toeslagWapening": "Reinforcement allowance (%)",
       "dwars": "Transverse stability, H and M"
     },
     "keuzes": {
@@ -543,7 +549,7 @@
     "verbergBeeld": "Hide drawing",
     "toonBeeld": "Show drawing",
     "koppeling": {
-      "knop": "Link to a spreadsheet cell",
+      "knop": "Link to another sheet",
       "titel": "Value from a spreadsheet cell",
       "spreadsheet": "Spreadsheet sheet",
       "werkblad": "Worksheet",
@@ -569,7 +575,64 @@
         "tekst": "The cell does not hold a number: {{detail}}",
         "formulefout": "The formula gives {{detail}}.",
         "geen-waarde": "The formula has no result yet; open the spreadsheet sheet."
-      }
+      },
+      "titelBlad": "Value from another calculation sheet",
+      "blad": "Calculation sheet",
+      "uitkomst": "Result",
+      "invoerVeld": "input",
+      "geenUitkomst": "This sheet has no result in a unit that fits this field ({{eenheid}}).",
+      "geenUitkomstZonder": "This sheet has no result without a unit.",
+      "rekentMet": "The field calculates with {{waarde}}.",
+      "bladUitleg": "When that sheet changes, this sheet recalculates by itself. The field holds the reference, such as #2.L.",
+      "bronBlad": "From {{blad}}: {{naam}}",
+      "nietGevonden": "Not found; the field calculates with the default value {{standaard}}.",
+      "verwijderUitlegBlad": "The field keeps the last value from the other sheet.",
+      "soortBlad": "Result of a calculation sheet",
+      "soortCel": "Cell from a spreadsheet",
+      "geenBron": "This project has no other calculation sheet and no spreadsheet sheet yet."
+    },
+    "sub": {
+      "kosten": "Cost recipe",
+      "kostenNog": "not calculated yet",
+      "prijzen": "Prices and assumptions",
+      "geoRcd": "Bearing capacity R_c;d",
+      "geoPunt": "Pile toe level",
+      "geoVeer": "Spring stiffness",
+      "geoNiet": "Not fetched yet. Open the pile calculation in Open Geotechniek Studio and fetch again.",
+      "klaar": "Close",
+      "kostenUitleg": "Concrete, reinforcement and piles",
+      "geoInBlad": "The foundation pile sheet below verifies the bearing capacity, with the pile reaction of this slab.",
+      "optimaliseren": "Optimise",
+      "optimaliserenUitleg": "Find the cheapest combination that passes",
+      "geoOpnieuw": "Fetch again",
+      "geoBezig": "Calculating…",
+      "voldoet": "Passes.",
+      "voldoetNiet": "Does not pass.",
+      "geoOordeel": "Pile reaction {{reactie}}, UC {{uc}}.",
+      "geoMaat": "Pile size",
+      "geoKernNiet": "The pile engine finds no pile, or the slab has not been calculated yet."
+    },
+    "tab": {
+      "titel": "Input of the floor",
+      "vloer": "Floor",
+      "belasting": "Loads",
+      "fundering": "Foundation advice",
+      "overig": "Other",
+      "maten": "All dimensions as numbers"
+    },
+    "advies": {
+      "los": "No foundation advice linked yet",
+      "losKernUitleg": "The floor now calculates provisionally, with an example of the soil layers.",
+      "losZelfUitleg": "The floor now calculates with a bearing capacity you entered.",
+      "losBladUitleg": "The sheet of the pile under the floor checks the bearing capacity.",
+      "gekoppeld": "Foundation advice linked",
+      "gekoppeldUitleg": "The pile and its bearing capacity come from Open Geotechniek Studio.",
+      "nietGevonden": "Foundation advice not found",
+      "nietGevondenUitleg": "Open the project with the foundation advice in Open Geotechniek Studio and fetch again.",
+      "koppel": "Link foundation advice",
+      "ontkoppel": "Unlink",
+      "zonder": "Calculate without advice",
+      "keuzePaal": "Choose a pile from the advice yourself"
     }
   },
   "profielKiezer": {
@@ -582,15 +645,29 @@
     "profiel": "Section",
     "klik": "Click a row to put that section in the sheet."
   },
+  "bladBeeld": {
+    "klik": "Click a blue value to change it.",
+    "ookIn": "Changes the dimension in “{{blad}}”; the other parts follow",
+    "drieD": "3D",
+    "tekening": "Drawing"
+  },
   "vloerOpPalen": {
     "plattegrond": "Plan",
     "doorsnede": "Section at a pile",
     "strook": "strip",
     "kop": "drop panel",
     "paal": "pile",
-    "klik": "Click a blue dimension to edit it.",
+    "klik": "Click a dimension or the reinforcement to change it.",
     "oudeMaten": "The drawing shows the last valid dimensions: a pile spacing and the floor thickness must be greater than zero.",
-    "geenModel": "Enter a pile spacing and a floor thickness greater than zero to see the drawing."
+    "geenModel": "Enter a pile spacing and a floor thickness greater than zero to see the drawing.",
+    "laag": {
+      "boven": "Top mesh",
+      "bijleg": "Extra bars",
+      "onder": "Bottom mesh",
+      "strook": "Strip bars"
+    },
+    "diameter": "Diameter, mm",
+    "afstand": "Spacing, mm"
   },
   "afdruk": {
     "titel": "Print preview",
@@ -604,6 +681,8 @@
     "alleen": "Only: {{naam}}",
     "zoom": "Zoom",
     "afdrukken": "PDF / print…",
+    "femBeeldenOphalen": "Fetch images again",
+    "femBeeldenOphalenUitleg": "Fetches the images from Open FEM Studio for this sheet again",
     "sluiten": "Close",
     "paginaVan": "Page {{nummer}} of {{totaal}}",
     "voldoet": "OK",
@@ -645,7 +724,25 @@
       "uitleg": "{{naam}} with other input; input not listed is the same as in the sheet above.",
       "blad": "Sheet",
       "uc": "Governing UC",
-      "oordeel": "Verdict"
+      "oordeel": "Verdict",
+      "samenvatting": "Summary",
+      "grafiekTitel": "{{doel}} against the governing UC",
+      "legendaVoldoet": "passes",
+      "legendaVoldoetNiet": "fails",
+      "legendaVariant": "sheet or variant",
+      "optimum": "optimum",
+      "grens": "UC = {{grens}}",
+      "genetisch_one": "{{variant}}: genetic algorithm, {{count}} calculation, {{generaties}} generations after the initial population, seed {{zaad}}.",
+      "genetisch_other": "{{variant}}: genetic algorithm, {{count}} calculations, {{generaties}} generations after the initial population, seed {{zaad}}.",
+      "rooster_one": "{{variant}}: every combination calculated, {{count}} calculation.",
+      "rooster_other": "{{variant}}: every combination calculated, {{count}} calculations.",
+      "gevonden": "Found: {{waarden}}; {{doel}} = {{waarde}} at UC {{uc}}.",
+      "geenOptimum": "No combination passed.",
+      "afgebroken": "The search was stopped; this is the best so far.",
+      "grafiekUitleg": "Each circle is a calculated combination, each square the sheet or a variant; filled passes, open fails. Left of the dashed line the governing UC stays within the limit. The ring is the optimum: the lowest {{doel}} that passes.",
+      "verloopTitel": "Best {{doel}} per generation ({{variant}})",
+      "generatie": "Generation",
+      "besteDoel": "Best {{doel}}"
     },
     "normenKop": "Standards and national annexes",
     "normenNiet": "The editions of the standards and the national annexes are not recorded in the project data.",
@@ -676,10 +773,86 @@
     "inRapport": "In the report",
     "plekVanBlad": "this sheet: {{nummers}}",
     "huisstijl": "House style",
+    "huisstijlToevoegen": "Add house style…",
     "huisstijlUitleg": "Which house style lays out the header, the footer and the cover page: the office profile from the settings, or the OpenAEC standard built into the app. The choice is saved in the project file (IFCX).",
     "huisstijlBron": {
       "bureau": "Office",
       "openaec": "OpenAEC"
-    }
+    },
+    "plek": "Location in the model",
+    "plekAlt": "The model, the elements of this sheet coloured",
+    "aanzichtAlt": "View {{naam}} of the model",
+    "aanzichtSoort": {
+      "3d": "3D",
+      "plattegrond": "Floor plan",
+      "voor": "Front elevation",
+      "achter": "Rear elevation",
+      "links": "Left elevation",
+      "rechts": "Right elevation"
+    },
+    "plekMeer": "and {{aantal}} more",
+    "aanzichtUitBlad": "the view of this sheet",
+    "aanzichtSnede": {
+      "boven": "section {{hoogte}} m above {{laag}}",
+      "op": "section at {{as}} = {{maat}} m",
+      "as": "section through axis {{as}}"
+    },
+    "aanzichtWeergave": {
+      "draad": "wireframe",
+      "verborgen": "hidden line",
+      "geschaduwd": "shaded",
+      "kleuren": "colours"
+    },
+    "aanzichtSchaal": "scale 1:{{schaal}}",
+    "modelTabel": {
+      "veld": {
+        "naam": "Name",
+        "bouwlaag": "Storey",
+        "klasse": "Class",
+        "oppervlakte": "Area",
+        "hoogte": "Height",
+        "breedte": "Width",
+        "lengte": "Length",
+        "onderkant": "Bottom",
+        "bovenkant": "Top",
+        "peil": "Level"
+      },
+      "eis": "Requirement",
+      "oordeel": "Verdict",
+      "voldoet": "complies",
+      "voldoetNiet": "does not comply",
+      "nietGetoetst": "not checked",
+      "totaal": "Total",
+      "geenModel": "@tabel: no model is linked to the project.",
+      "laadt": "Reading the table from the model…",
+      "geenBron": "@tabel: name what the table lists, such as spaces, walls or storeys.",
+      "leeg": "The model has no rows for this."
+    },
+    "aanzichtNoot": {
+      "geenRuimten": "The model has no spaces (IfcSpace) to dimension in this view.",
+      "element": "There is no element named {{naam}} in this view.",
+      "pastNiet": "The drawing with its dimension lines does not fit in the figure. Choose a smaller scale or a larger width.",
+      "maat3d": "Dimensions and a scale only work on a floor plan, an elevation or a section.",
+      "assenKruisen": "No dimension can be placed between grid lines {{van}} and {{naar}}: they are not parallel, or not straight in this view.",
+      "geenStramien": "The model has no two grid lines to dimension in this view.",
+      "peilenInPlattegrond": "Levels belong in an elevation or section, not in a floor plan.",
+      "geenPeilen": "The model has no storeys with a level.",
+      "punt": "A dimension between two points: the points coincide or could not be read.",
+      "bouwlaag": "Storey {{naam}} is not in the model.",
+      "as": "Grid line {{naam}} is not in the model.",
+      "schuineAs": "Grid line {{naam}} is skewed; a section can only run along x or y.",
+      "kant": "{{kant}} does not fit this section; the default side was used.",
+      "onbekend": "Not understood: {{tekst}}"
+    },
+    "aanzichtZonderNaam": "@aanzicht: name a view from the Model screen.",
+    "aanzichtGeenModel": "View {{naam}}: no model is linked to the project.",
+    "aanzichtOnbekend": "View {{naam}} does not exist. Save it in the Model screen, or change the name.",
+    "aanzichtMislukt": "View {{naam}} could not be drawn."
+  },
+  "groep": {
+    "vervalt": "not applicable",
+    "onderdelen": "Parts",
+    "pad": "Place in the project",
+    "rekent": "calculating…"
   }
 }

@@ -1,0 +1,317 @@
+/* ============================================================
+   Heat Pump Sizing Calculator styles
+   ============================================================ */
+
+.hp-view {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.hp-view h2 {
+  font-size: var(--oa-size-dialog-heading);
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: var(--theme-text);
+  font-family: var(--oa-font-heading);
+  letter-spacing: -0.02em;
+}
+
+/* ---- Results bar ---- */
+
+.hp-results-bar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 20px;
+  background: var(--theme-content-bg);
+  border: 1px solid var(--theme-border);
+  border-radius: var(--oa-radius-large);
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.hp-result-item {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.hp-result-label {
+  font-size: var(--oa-size-body);
+  font-weight: 600;
+  color: var(--theme-text-secondary);
+  text-transform: none;
+}
+
+.hp-result-value {
+  font-size: var(--oa-size-page-heading);
+  font-weight: 700;
+  color: var(--theme-text);
+  font-family: var(--oa-font-numbers);
+}
+
+.hp-result-unit {
+  font-size: var(--oa-size-label);
+  color: var(--theme-text-secondary);
+}
+
+.hp-result-highlight .hp-result-value {
+  color: var(--theme-accent-tint);
+}
+
+.hp-result-divider {
+  width: 1px;
+  height: 32px;
+  background: var(--theme-border);
+}
+
+/* ---- Cards ---- */
+
+.hp-card {
+  background: var(--theme-content-bg);
+  border: 1px solid var(--theme-border);
+  border-radius: var(--oa-radius-large);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.hp-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: var(--theme-bg-lighter);
+  border-bottom: 1px solid var(--theme-border);
+}
+
+.hp-card-header h3 {
+  font-size: var(--oa-size-panel-heading);
+  font-weight: 600;
+  color: var(--theme-text);
+  margin: 0;
+  font-family: var(--oa-font-heading);
+  letter-spacing: -0.02em;
+}
+
+.hp-card-body {
+  padding: 12px 16px;
+}
+
+/* ---- Input row ---- */
+
+.hp-input-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: end;
+}
+
+.hp-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hp-input-label {
+  font-size: var(--oa-size-label);
+  font-weight: 500;
+  color: var(--theme-text-secondary);
+}
+
+.hp-input {
+  
+  
+  
+  
+  
+  
+  font-family: var(--oa-font-numbers);
+  width: 100px;
+  text-align: right;
+}
+
+.hp-select {
+  
+  
+  
+  
+  
+  
+  font-family: inherit;
+  
+}
+
+.hp-checkbox-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 2px;
+}
+
+.hp-checkbox-group label {
+  font-size: var(--oa-size-body);
+  color: var(--theme-text);
+  cursor: pointer;
+}
+
+/* ---- Table ---- */
+
+.hp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--oa-size-body);
+}
+
+.hp-table th {
+  text-align: start;
+  padding: 6px 10px;
+  color: var(--theme-text-secondary);
+  font-weight: 500;
+  border-bottom: 1px solid var(--theme-border);
+  white-space: nowrap;
+}
+
+.hp-table td {
+  padding: 5px 10px;
+  color: var(--theme-text);
+  border-bottom: 1px solid var(--theme-border);
+  vertical-align: middle;
+}
+
+.hp-table tr:hover td {
+  background: rgba(128, 128, 128, 0.05);
+}
+
+.hp-td-mono {
+  font-family: var(--oa-font-numbers);
+  text-align: right;
+}
+
+.hp-total-row td {
+  background: var(--theme-bg-lighter);
+  border-top: 2px solid var(--theme-border);
+  font-weight: 600;
+}
+
+.hp-subtotal-row td {
+  background: var(--theme-bg-lighter);
+  font-weight: 500;
+  font-size: var(--oa-size-label);
+}
+
+/* ---- Summary grid ---- */
+
+.hp-summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.hp-summary-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 8px 12px;
+  background: var(--theme-bg-lighter);
+  border-radius: var(--oa-radius-medium);
+}
+
+.hp-summary-label {
+  font-size: var(--oa-size-body);
+  color: var(--theme-text-secondary);
+}
+
+.hp-summary-value {
+  font-size: var(--oa-size-panel-heading);
+  font-weight: 600;
+  font-family: var(--oa-font-numbers);
+  color: var(--theme-text);
+}
+
+.hp-summary-item.hp-summary-highlight {
+  background: var(--theme-accent);
+  grid-column: 1 / -1;
+}
+
+.hp-summary-item.hp-summary-highlight .hp-summary-label,
+.hp-summary-item.hp-summary-highlight .hp-summary-value {
+  color: #fff;
+}
+
+/* ---- Zone section ---- */
+
+.hp-zone-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.hp-zone-header h4 {
+  font-size: var(--oa-size-panel-heading);
+  font-weight: 600;
+  color: var(--theme-text);
+  margin: 0;
+}
+
+.hp-zone-badge {
+  font-size: var(--oa-size-label);
+  font-family: var(--oa-font-numbers);
+  padding: 2px 8px;
+  border-radius: var(--oa-radius-large);
+  background: var(--theme-bg-lighter);
+  color: var(--theme-text-secondary);
+}
+
+.hp-zone-toggle {
+  font-size: var(--oa-size-label);
+  color: var(--theme-text-secondary);
+  transition: transform 0.2s;
+}
+
+.hp-zone-toggle.hp-expanded {
+  transform: rotate(90deg);
+}
+
+.hp-zone-content {
+  padding: 8px 0 0 0;
+}
+
+.hp-section-title {
+  font-size: var(--oa-size-label);
+  font-weight: var(--oa-weight-regular);
+  font-family: var(--oa-font-mono);
+  color: var(--oa-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: var(--oa-letter-spacing-mono-label);
+  padding: 8px 10px 4px;
+}
+
+/* ---- No data ---- */
+
+.hp-no-data {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--theme-text-secondary);
+  font-size: var(--oa-size-panel-heading);
+}
+
+/* ---- Param badges ---- */
+
+.hp-param-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-inline-start: auto;
+}
+
+.hp-param-badge {
+  font-size: var(--oa-size-label);
+  font-family: var(--oa-font-numbers);
+  padding: 2px 8px;
+  border-radius: var(--oa-radius-large);
+  background: var(--theme-content-bg);
+  border: 1px solid var(--theme-border);
+  color: var(--theme-text-secondary);
+}

@@ -440,13 +440,13 @@ export default function LocatieKiezer() {
             }
           }}
         />
-        <button type="button" className="lk-knop" onClick={() => void zoek()} disabled={!tekst.trim()}>
+        <button type="button" className="oa-button oa-button--primary lk-knop" onClick={() => void zoek()} disabled={!tekst.trim()}>
           {bezig ? t("gegevens.situatie.zoekt") : t("gegevens.situatie.zoeken")}
         </button>
       </div>
       {erpBeschikbaar && (
         <div className="lk-kaarten">
-          <button type="button" className="lk-knop" onClick={() => void neemOverUitErp()} disabled={erpBezig}>
+          <button type="button" className="oa-button oa-button--primary lk-knop" onClick={() => void neemOverUitErp()} disabled={erpBezig}>
             {erpBezig ? t("gegevens.situatie.erpBezig") : t("gegevens.situatie.erpOvernemen")}
           </button>
         </div>
@@ -497,7 +497,7 @@ export default function LocatieKiezer() {
       </div>
       {punt && !IN_WERKPLEK && (
         <div className="lk-kaarten">
-          <button type="button" className="lk-knop" onClick={() => void maakKaarten(punt)} disabled={kaartenBezig}>
+          <button type="button" className="oa-button oa-button--primary lk-knop" onClick={() => void maakKaarten(punt)} disabled={kaartenBezig}>
             {kaartenBezig
               ? t("gegevens.situatie.kaartenBezig")
               : situatie
@@ -512,7 +512,7 @@ export default function LocatieKiezer() {
       {kaartenMelding && <div className="lk-melding" role="status">{kaartenMelding}</div>}
       {punt && situatie && stand === "actueel" && !IN_WERKPLEK && (
         <div className="lk-kaarten">
-          <button type="button" className="lk-knop" onClick={() => void meetAfstand(punt)} disabled={waterBezig || kaartenBezig}>
+          <button type="button" className="oa-button oa-button--primary lk-knop" onClick={() => void meetAfstand(punt)} disabled={waterBezig || kaartenBezig}>
             {waterBezig ? t("gegevens.situatie.waterBezig") : t("gegevens.situatie.waterMeten")}
           </button>
         </div>
@@ -528,7 +528,7 @@ export default function LocatieKiezer() {
           {punt ? puntTekst(punt, i18n.language) : t("gegevens.situatie.geenPunt")}
         </span>
         {punt && (
-          <button type="button" className="lk-knop lk-knop-rustig" onClick={wis}>
+          <button type="button" className="oa-button lk-knop lk-knop-rustig" onClick={wis}>
             {t("gegevens.situatie.wis")}
           </button>
         )}

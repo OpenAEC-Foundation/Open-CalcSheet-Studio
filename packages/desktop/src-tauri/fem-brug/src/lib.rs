@@ -13,7 +13,10 @@
 //! volgende aanroep start het opnieuw (`FemStudio::proces_via`).
 //!
 //! Alleen reken- en opzoektools mogen (`toegestaan`): nooit de tools die de app
-//! van FEM Studio aansturen of bestanden lezen of schrijven.
+//! van FEM Studio aansturen of bestanden lezen of schrijven. De enige uitzondering
+//! zijn de beelden van een `@fembeeld`-blok (`beeld_toegestaan`): een eigen, kleine
+//! lijst met een eigen aanroep (`Proces::beeld_tool`), die een rekenblad niet kan
+//! gebruiken.
 //!
 //! Deze crate kent Tauri niet; de app (`src/fem_studio.rs`) zoekt de server en
 //! maakt de commando's. Zie
@@ -42,10 +45,17 @@ pub const TIJD_AANROEP: Duration = Duration::from_secs(300);
 /// rekent in stapjes door tot de grens en kan zo enkele minuten kosten.
 pub const TIJD_PLAAT: Duration = Duration::from_secs(900);
 
+/// De app van FEM Studio starten (`gui_start_app`): een venster en een stuurkanaal.
+pub const TIJD_APP: Duration = Duration::from_secs(120);
+/// De beelden van een model (`gui_render_views`): de app rekent elk geval en tekent elke view.
+pub const TIJD_BEELDEN: Duration = Duration::from_secs(600);
+
 /// Hoe lang een aanroep van deze tool mag duren.
 pub fn wachttijd(tool: &str) -> Duration {
     match tool {
         "compute_plate_analysis" => TIJD_PLAAT,
+        "gui_start_app" => TIJD_APP,
+        "gui_render_views" => TIJD_BEELDEN,
         _ => TIJD_AANROEP,
     }
 }
@@ -118,6 +128,23 @@ pub fn toegestaan(tool: &str) -> bool {
     naam_klopt && !UITGESLOTEN_VOORVOEGSELS.iter().any(|v| tool.starts_with(v)) && !UITGESLOTEN_NAMEN.contains(&tool)
 }
 
+/// De tools voor de beelden van een `@fembeeld`-blok, en geen andere: de status van de app
+/// van FEM Studio, die app starten, en de beelden maken. Dezelfde lijst als de webview
+/// (`FEM_BEELD_TOOLS` in packages/core/src/femBeeldBlok.ts); scripts/check-blad-beelden.mjs
+/// vergelijkt ze.
+///
+/// Waarom apart van `toegestaan`: `gui_render_views` werkt alleen in de draaiende app van
+/// FEM Studio. Een rekenblad (`@toets`, `@kern`, `@fem`) mag die app nooit aansturen: de
+/// uitsluitlijst houdt `gui_*` daar dicht, en dat blijft zo. Deze lijst gaat alleen via een
+/// eigen opdracht (`fem_studio_beelden` in src/fem_studio.rs), die de app zelf aanroept als
+/// een `@fembeeld`-blok beelden mist; de tool en de argumenten komen niet uit de rekentekst.
+pub const BEELD_TOOLS: [&str; 3] = ["gui_status", "gui_start_app", "gui_render_views"];
+
+/// Mag deze tool voor de beelden? Alleen een naam uit `BEELD_TOOLS`.
+pub fn beeld_toegestaan(tool: &str) -> bool {
+    BEELD_TOOLS.contains(&tool)
+}
+
 /// Argumenten die naar een bestand wijzen, gaan niet mee: een toets krijgt zijn
 /// model in het verzoek zelf (dezelfde regel als de clouddienst van FEM Studio).
 pub fn argumenten_toegestaan(argumenten: &Value) -> bool {
@@ -178,7 +205,14 @@ pub struct Proces {
 impl Proces {
     /// Start de server en doet `initialize`.
     pub fn start(pad: &Path) -> Result<Self, String> {
+        Self::start_met(pad, &[])
+    }
+
+    /// Als `start`, met argumenten voor het programma: een app die zijn server achter een
+    /// vlag heeft (`geo_studio.rs`).
+    pub fn start_met(pad: &Path, argumenten: &[&str]) -> Result<Self, String> {
         let mut opdracht = Command::new(pad);
+        opdracht.args(argumenten);
         opdracht.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
         #[cfg(windows)]
         {
@@ -299,6 +333,22 @@ impl Proces {
         toolresultaat(resultaat)
     }
 
+    /// Eén aanroep voor de beelden van een `@fembeeld`-blok: alleen een tool uit
+    /// `BEELD_TOOLS`, en de argumenten mogen niet naar een bestand wijzen (de beelden komen
+    /// als base64 terug). Een fout is `{melding, gestructureerd?}`.
+    pub fn beeld_tool(&self, tool: &str, argumenten: Value) -> Result<Value, Value> {
+        if !beeld_toegestaan(tool) {
+            return Err(json!({ "melding": format!("De tool \"{tool}\" van FEM Studio is voor beelden niet toegestaan.") }));
+        }
+        if !argumenten_toegestaan(&argumenten) {
+            return Err(json!({ "melding": "De beelden komen terug in het antwoord, niet in een bestand." }));
+        }
+        let resultaat = self
+            .roep("tools/call", json!({ "name": tool, "arguments": argumenten }), wachttijd(tool))
+            .map_err(|m| json!({ "melding": m }))?;
+        toolresultaat(resultaat)
+    }
+
     /// Stopt het proces; de leesdraad ziet dan het einde van de stroom.
     pub fn stop(&self) {
         let mut kind = self.kind.lock().unwrap();
@@ -315,10 +365,51 @@ impl Drop for Proces {
 
 // ── Eén proces of geen ───────────────────────────────────────────────────────
 
-/// De staat in de app: één proces of geen; het start bij de eerste aanroep.
+/// De staat in de app: één proces of geen; het start bij de eerste aanroep. Een aanroep die
+/// minuten duurt en naast andere loopt, krijgt een eigen proces (`apart`).
 #[derive(Default)]
 pub struct FemStudio {
     proces: Mutex<Option<Arc<Proces>>>,
+    apart: Mutex<Vec<(String, Arc<Proces>)>>,
+    /// Wie een eigen proces start, doet dat na elkaar: anders zien ze elkaars geheugen niet.
+    starten: Mutex<()>,
+    /// Hoe vaak een groep is afgebroken: wie nog wacht op geheugen, start dan niet meer.
+    afgebroken: Mutex<HashMap<String, u64>>,
+}
+
+/// Zoveel geheugen kan één zware aanroep vragen (gemeten: 1,2 GB bij 3600 elementen).
+const GEHEUGEN_PER_PROCES: u64 = 1_500_000_000;
+
+/// Mag er een proces bij? Het eerste altijd; daarna alleen met ruimte voor alle die lopen,
+/// want die zijn misschien nog niet op hun top. Onbekend geheugen: hoogstens twee.
+fn past_erbij(lopend: usize, vrij: Option<u64>) -> bool {
+    lopend == 0 || vrij.map_or(lopend < 2, |v| v >= (lopend as u64 + 1) * GEHEUGEN_PER_PROCES)
+}
+
+/// Het geheugen dat nu vrij is, in bytes.
+#[cfg(windows)]
+fn vrij_geheugen() -> Option<u64> {
+    #[repr(C)]
+    struct Stand {
+        lengte: u32,
+        belasting: u32,
+        /// Totaal en vrij: fysiek, wisselbestand, virtueel; daarna het uitgebreide vrije deel.
+        waarden: [u64; 7],
+    }
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GlobalMemoryStatusEx(stand: *mut Stand) -> i32;
+    }
+    let mut stand = Stand { lengte: std::mem::size_of::<Stand>() as u32, belasting: 0, waarden: [0; 7] };
+    // SAFETY: `Stand` is MEMORYSTATUSEX, met zijn eigen lengte erin.
+    (unsafe { GlobalMemoryStatusEx(&mut stand) } != 0).then_some(stand.waarden[1])
+}
+
+#[cfg(not(windows))]
+fn vrij_geheugen() -> Option<u64> {
+    let tekst = std::fs::read_to_string("/proc/meminfo").ok()?;
+    let regel = tekst.lines().find(|r| r.starts_with("MemAvailable:"))?;
+    regel.split_whitespace().nth(1)?.parse::<u64>().ok().map(|kb| kb * 1024)
 }
 
 impl FemStudio {
@@ -339,8 +430,61 @@ impl FemStudio {
         Ok(proces)
     }
 
+    /// Eén aanroep in een eigen proces, dat daarna stopt. In één proces lopen zware aanroepen
+    /// elkaar in de weg: twee tegelijk duren samen langer dan na elkaar. `groep` is wat
+    /// `stop_groep` in één keer afbreekt.
+    pub fn apart(&self, pad: &Path, groep: &str, tool: &str, argumenten: Value) -> Result<Value, Value> {
+        let ronde = self.ronde(groep);
+        let proces = {
+            let _een = self.starten.lock().unwrap();
+            loop {
+                if self.ronde(groep) != ronde {
+                    return Err(json!({ "melding": GESTOPT }));
+                }
+                if past_erbij(self.apart.lock().unwrap().len(), vrij_geheugen()) {
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(250));
+            }
+            let proces = Arc::new(Proces::start(pad).map_err(|m| json!({ "melding": m }))?);
+            self.apart.lock().unwrap().push((groep.to_owned(), proces.clone()));
+            proces
+        };
+        // Afgebroken tijdens het starten: `stop_groep` zag dit proces nog niet.
+        if self.ronde(groep) != ronde {
+            self.apart.lock().unwrap().retain(|(_, p)| !Arc::ptr_eq(p, &proces));
+            proces.stop();
+            return Err(json!({ "melding": GESTOPT }));
+        }
+        let uit = proces.tool(tool, argumenten);
+        self.apart.lock().unwrap().retain(|(_, p)| !Arc::ptr_eq(p, &proces));
+        proces.stop();
+        uit
+    }
+
+    fn ronde(&self, groep: &str) -> u64 {
+        self.afgebroken.lock().unwrap().get(groep).copied().unwrap_or(0)
+    }
+
+    /// Breekt de aanroepen van een groep af, door hun processen te stoppen.
+    pub fn stop_groep(&self, groep: &str) {
+        *self.afgebroken.lock().unwrap().entry(groep.to_owned()).or_default() += 1;
+        let weg: Vec<Arc<Proces>> = {
+            let mut apart = self.apart.lock().unwrap();
+            let weg = apart.iter().filter(|(g, _)| g == groep).map(|(_, p)| p.clone()).collect();
+            apart.retain(|(g, _)| g != groep);
+            weg
+        };
+        for p in weg {
+            p.stop();
+        }
+    }
+
     /// Bij het afsluiten van de app.
     pub fn stop(&self) {
+        for (_, p) in self.apart.lock().unwrap().drain(..) {
+            p.stop();
+        }
         if let Some(p) = self.proces.lock().unwrap().take() {
             p.stop();
         }
@@ -384,6 +528,17 @@ pub fn geinstalleerd() -> Vec<PathBuf> {
 mod tests {
     use super::*;
     use std::io::Cursor;
+
+    #[test]
+    fn een_proces_erbij_vraagt_geheugen() {
+        assert!(past_erbij(0, Some(0)), "het eerste rekent altijd");
+        assert!(!past_erbij(1, Some(2_900_000_000)));
+        assert!(past_erbij(1, Some(3_000_000_000)));
+        assert!(!past_erbij(3, Some(5_000_000_000)));
+        assert!(past_erbij(1, None) && !past_erbij(2, None));
+        #[cfg(any(windows, target_os = "linux"))]
+        assert!(vrij_geheugen().is_some_and(|v| v > 1_000_000 && v < 1 << 45));
+    }
 
     #[test]
     fn sha256_van_een_bestand() {
@@ -469,6 +624,30 @@ mod tests {
     }
 
     #[test]
+    fn beelden_met_een_eigen_lijst() {
+        for ja in ["gui_status", "gui_start_app", "gui_render_views"] {
+            assert!(beeld_toegestaan(ja), "{ja} hoort voor beelden toegestaan te zijn");
+            // Een rekenblad mag ze nog steeds niet: de uitsluitlijst blijft dicht.
+            assert!(!toegestaan(ja), "{ja} hoort voor een rekenblad geweigerd te worden");
+        }
+        for nee in [
+            "gui_quit", "gui_load_model", "gui_screenshot", "gui_solve", "app_project_save", "project_new", "model3d_get",
+            "solve_open_fem_3d", "check_steel_beam", "", "GUI_RENDER_VIEWS", "gui_render_views ",
+        ] {
+            assert!(!beeld_toegestaan(nee), "{nee} hoort voor beelden geweigerd te worden");
+        }
+        assert_eq!(wachttijd("gui_render_views"), TIJD_BEELDEN);
+        assert_eq!(wachttijd("gui_start_app"), TIJD_APP);
+    }
+
+    #[test]
+    fn beelden_niet_naar_een_bestand() {
+        // `beeld_tool` weigert dezelfde argumenten als een toets: de beelden komen als base64 terug.
+        assert!(!argumenten_toegestaan(&json!({ "output_path": "C:/beeld.png" })));
+        assert!(argumenten_toegestaan(&json!({ "request": {}, "views": [] })));
+    }
+
+    #[test]
     fn antwoorden_op_id_gekoppeld() {
         let wachtend: Wachtend = Arc::default();
         let (z1, o1) = channel();
@@ -513,6 +692,9 @@ mod tests {
         let namen: Vec<&str> = lijst["tools"].as_array().unwrap().iter().filter_map(|t| t["name"].as_str()).collect();
         assert!(namen.contains(&"check_steel_beam"), "geen check_steel_beam: verkeerde editie?");
         assert!(proces.tool("list_steel_grades", json!({})).is_ok());
+        let staat = FemStudio::default();
+        assert!(staat.apart(&echte(), "proef", "list_steel_grades", json!({})).is_ok());
+        assert!(staat.apart.lock().unwrap().is_empty(), "het eigen proces is weg na de aanroep");
         assert!(proces.tool("check_steel_beam", json!({})).is_err());
         assert!(proces.tool("gui_quit", json!({})).is_err());
     }

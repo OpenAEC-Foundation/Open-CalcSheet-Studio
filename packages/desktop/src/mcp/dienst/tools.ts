@@ -14,10 +14,10 @@
  * Wat niet meegaat en waarom staat in NIET_GEDEELD; scripts/check-rekendienst.mjs
  * controleert dat elke tool van de app in een van beide lijsten staat.
  */
-import { MCP_TOOLS } from "../tools.ts";
+import { MCP_TOOLS, REQUIREMENTS_TOOLS } from "../tools.ts";
 import { McpFout, type McpContext, type McpOmgeving, type McpToolDef } from "../contracts.ts";
 import { rekentaalIncludes } from "../../templates/rekentaal-includes.ts";
-import { LEZEN, NIEUW, alsTekst, fout, melding, objectSchema, ok, tekstOfGetal } from "../tools/hulp.ts";
+import { LEZEN, NIEUW, alsTekst, fout, melding, objectSchema, ok, tekstOfGetal, waardenVoorTekst } from "../tools/hulp.ts";
 import type { GeheugenProject } from "./geheugen.ts";
 import { activeer, bladUitkomsten, rekenTekst, vraagFem, type FemVerbinding, type FemVerslag } from "./rekenen.ts";
 
@@ -26,8 +26,9 @@ export const GEDEELD: readonly string[] = [
   "project_get", "project_new", "project_set_name", "project_set_data", "project_set_visibility",
   "report_get", "report_set", "undo", "redo",
   "modules_list", "sheets_list", "sheet_add", "sheet_add_pdf", "sheet_get", "sheet_set_source", "sheet_set_input",
-  "sheet_set_pdf", "sheet_rename", "sheet_duplicate", "sheet_move", "sheet_remove", "sheet_select", "sheet_evaluate",
+  "sheet_set_pdf", "sheet_set_image", "sheet_get_images", "sheet_remove_image", "sheet_rename", "sheet_duplicate", "sheet_move", "sheet_remove", "sheet_select", "sheet_evaluate",
   "sheet_insert_formula", "calc_evaluate", "formulas_list", "formula_get", "ifc_get",
+  "requirements_add", "requirements_get", "requirements_for_sheet", "requirement_add", "requirement_update", "requirement_remove", "requirements_set",
 ];
 
 /** De tools van de app die de dienst niet aanbiedt, met de reden. */
@@ -48,6 +49,10 @@ export const NIET_GEDEELD: Readonly<Record<string, string>> = {
   view_set: "de weergave van het venster",
   settings_get: "de instellingen van de desktop-app",
   settings_set: "de instellingen van de desktop-app",
+  report_update_bureau: "het bureauprofiel staat in de instellingen van de desktop-app",
+  // De extensie Requirements (docs/requirements.md): de Rust-kern als WebAssembly, het
+  // gelezen IFC-model en de open kaartdiensten horen bij de app; de dienst heeft ze niet.
+  ...Object.fromEntries(REQUIREMENTS_TOOLS.map((t) => [t.name, "de extensie Requirements draait alleen in de app (kern, IFC-model, kaartdiensten)"])),
 };
 
 /** Wat de tools van de dienst van de dienst zelf nodig hebben. */
@@ -227,11 +232,9 @@ function eigenTools(deps: DienstDeps): McpToolDef[] {
       annotations: LEZEN,
       rest: [{ method: "POST", path: "/evaluate/sheet" }],
       handler: (args, ctx) => {
-        const waarden: Record<string, string> = {};
-        for (const [k, w] of Object.entries((args.values ?? {}) as Record<string, unknown>)) {
-          const t = alsTekst(w);
-          if (t !== null) waarden[k] = t;
-        }
+        const invoer = waardenVoorTekst(String(args.source), args.values);
+        if ("fout" in invoer) return invoer.fout;
+        const { waarden } = invoer;
         const p = deps.projectVan(ctx.omgeving);
         const gegevens = { ...p.stand().gegevens };
         for (const [k, w] of Object.entries((args.projectData ?? {}) as Record<string, unknown>)) {

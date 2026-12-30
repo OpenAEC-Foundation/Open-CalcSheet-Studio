@@ -3,7 +3,7 @@
 De map `library/gewichten/` is iets anders: de gewichtenbibliotheek. Die gaat wel mee in de
 installer, want hij moet ook zonder verbinding werken; zie [onderaan](#gewichtenbibliotheek).
 
-De voorbeelden in de Library van het projectpaneel zitten niet in de installer. De app
+De voorbeelden in het formulevenster (lint Rekentaal, Formules) zitten niet in de installer. De app
 haalt ze bij elke start op uit de map [`library/`](../library) op `main` van deze
 repository. Zo is een fout in een voorbeeld voor iedereen hersteld zonder nieuwe release.
 
@@ -30,9 +30,9 @@ er toen is ingevoegd.
 | `formaat` | de versie van deze index; verhoog die alleen als oude apps hem niet meer kunnen lezen |
 | `groepen` | `id`, `naam` en `onder`, in `nl` en `en` |
 | `voorbeelden[].id` | uniek, kebab-case; ook het id in de API |
-| `voorbeelden[].library` | de groep in het paneel |
+| `voorbeelden[].library` | de groep |
 | `voorbeelden[].groep` | de groep in het formulevenster (`FORMULE_GROEPEN` in `formules.ts`) |
-| `voorbeelden[].naam`, `uitleg` | in `nl` en `en`; de naam past op een smal paneel |
+| `voorbeelden[].naam`, `uitleg` | in `nl` en `en`; een korte naam |
 | `voorbeelden[].bron` | herkomst, bijvoorbeeld `NEN-EN 1993-1-1 6.2.5` |
 | `voorbeelden[].soort` | `grafiek` of `tekening`, voor het icoon; anders weglaten |
 | `voorbeelden[].beeld` | de schets uit `formuleBeeld.ts` die erbij hoort; een onbekende naam geeft geen schets |
@@ -79,3 +79,25 @@ ingevulde `p` gaat voor `d` × `rho`. Een waarde uit kg krijgt de omrekening in 
 Geen bron is geen regel. Uit een norm alleen losse waarden die ook in een vrij leesbare bron staan, nooit
 een tabel vrijwel integraal; geen bronnen met een CC-BY-SA-licentie. Lees een tabel uit een pdf op het
 beeld van de pagina: de tekstlaag laat rijen van plaats wisselen.
+
+## Componenten: een module van meer bladen
+
+Een component is een module die een boom van bladen toevoegt, al aan elkaar gekoppeld: een
+dakkapel met de balklaag, de slaper en de gording eronder, en daaronder de toets per balk.
+De lagen staan in `store/bladBoom.ts`; het project onthoudt per blad het kenmerk van het blad
+erboven (`ouder`).
+
+Een modulebestand (`.ocsmodule`, JSON) lees je in met *Module toevoegen, Module van schijf…*.
+Het heeft een `id`, `naam` en `omschrijving` in `nl` en `en`, en óf `bron` (één blad) óf
+`component`:
+
+| veld | wat |
+|---|---|
+| `component.delen[].sleutel` | naam van het deel, uniek binnen de component |
+| `component.delen[].ouder` | de sleutel van het deel erboven; ontbreekt alleen bij het eerste deel |
+| `component.delen[].naam` | de naam van het blad, in `nl` en `en` |
+| `component.delen[].blad` | de rekentekst |
+| `component.delen[].waarden` | de invoer; `@sleutel.naam` neemt een waarde uit een ander deel over |
+
+De lasten gaan van boven naar beneden: een blad eronder leest van het blad erboven, nooit
+andersom, want dat geeft een kring. De hoogste UC van een groep rekent de app zelf uit.

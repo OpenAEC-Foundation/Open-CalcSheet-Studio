@@ -8,8 +8,10 @@ import RibbonButtonStack from "./RibbonButtonStack";
 import { REKENTAAL_LINT, type LintGroep, type LintItem, type MenuSectie, type SyntaxKnop, fragmentInTaal } from "./rekentaalLint";
 import { b2, glyph } from "./calcIcons";
 import { voegIn } from "./invoegen";
+import GewichtenVenster from "../rapport/gewichten/GewichtenVenster";
 import FormuleVenster from "./FormuleVenster";
 import { useProjectStore } from "../../store/projectStore";
+import { useTerugloop } from "../../store/terugloop";
 import { bladOpen, metEditor } from "../../store/codeVerzoek";
 
 const icoon = (k: SyntaxKnop) => (k.icoon ? b2(k.icoon.id, k.icoon.sprite) : glyph(k.glyph));
@@ -130,7 +132,9 @@ export default function RekentaalTab() {
   const w = useLintWoorden();
   const { t, i18n } = useTranslation("rekentaal");
   const open = useProjectStore(bladOpen);
+  const { t: tg } = useTranslation("gewichten");
   const [formules, setFormules] = useState(false);
+  const [gewichten, setGewichten] = useState(false);
   const balk = useRef<HTMLDivElement>(null);
   const [ingeklapt, setIngeklapt] = useState(0);
 
@@ -156,6 +160,9 @@ export default function RekentaalTab() {
   }, []);
   useEffect(() => setIngeklapt(0), [i18n.language]);
 
+  const terugloop = useTerugloop((s) => s.aan);
+  const wisselTerugloop = useTerugloop((s) => s.wissel);
+  const nl = i18n.language.startsWith("nl");
   const grens = REKENTAAL_LINT.length - ingeklapt;
   return (
     <div className="ribbon-content" ref={balk}>
@@ -164,6 +171,13 @@ export default function RekentaalTab() {
         <RibbonGroup label={w.groep("bibliotheek")}>
           <RibbonButton icon={b2("data.table", "standard")} label={t("lint.knop.formules")} title={t("formules.titel")}
             size="large" disabled={!open} onClick={() => setFormules(true)} />
+          <RibbonButton icon={b2("rapport.gewicht", "rapport")} label={t("lint.knop.gewichten")} title={tg("sectieUitleg")}
+            size="large" onClick={() => setGewichten(true)} />
+        </RibbonGroup>
+        <RibbonGroup label={nl ? "Weergave" : "View"}>
+          <RibbonButton icon={b2("draw.text", "calculations")} label={nl ? "Terugloop" : "Word wrap"} active={terugloop}
+            title={nl ? "Lange regels in de code afbreken op de breedte van het paneel" : "Wrap long lines of code at the width of the pane"}
+            size="large" onClick={wisselTerugloop} />
         </RibbonGroup>
         {REKENTAAL_LINT.map((groep, i) =>
           i < grens ? (
@@ -175,6 +189,7 @@ export default function RekentaalTab() {
           ),
         )}
       </div>
+      {gewichten && <GewichtenVenster open onSluit={() => setGewichten(false)} />}
       <FormuleVenster open={formules} onSluit={() => setFormules(false)} />
     </div>
   );

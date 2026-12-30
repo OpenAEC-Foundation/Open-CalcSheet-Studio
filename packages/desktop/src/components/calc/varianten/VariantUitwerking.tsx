@@ -44,7 +44,7 @@ export default function VariantUitwerking({ ex, variant, onTerug }: { ex: Exempl
   return (
     <div className="var-uitwerking">
       <div className="var-uitwerking-kop">
-        <button className="var-knop" onClick={onTerug}>{t("varianten.terug")}</button>
+        <button className="oa-button var-knop" onClick={onTerug}>{t("varianten.terug")}</button>
         <b>{virtueel.naam}</b>
         <span className="var-uitwerking-oordeel">
           {blad.resultaat.uc !== null && <span>UC {ucTekst(blad.resultaat.uc, i18n.language)}</span>}

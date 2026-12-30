@@ -9,27 +9,16 @@ import RapportAfdruk from "../rapport/afdruk/RapportAfdruk";
 import { useRapportBureau } from "../rapport/afdruk/useRapportWeergave";
 import { MATEN } from "./paginering";
 import { leesEenheden, schrijfEenheden } from "../../store/canvasBlad";
-import Icoon from "../Icoon";
 
 /**
- * "Hoofdstukken als bladen" in de projectboom, en de modules H1 tot en met H5: maakt van
+ * "Hoofdstukken als bladen" bij Rapport toevoegen (TemplateKiezer.tsx), en de modules H1 tot en met H5: maakt van
  * de hoofdstukken van het rapport bladen met code (rapport/hoofdstukkenAlsBladen.ts), met
  * dezelfde uitdraai. Het rapport wordt daarvoor even buiten beeld opgemaakt, op de breedte
  * van het papier, en daaruit gelezen. Hoofdstuk 5 wordt een canvasblad.
  */
 export default function RapportAlsBladen() {
-  const { t } = useTranslation("rapport");
   const vraag = useHoofdstukMaken((s) => s.vraag);
-  const maak = useHoofdstukMaken((s) => s.maak);
-  return (
-    <>
-      <button className="pb-rij pb-toevoegen" title={t("alsBladen.uitleg")} disabled={vraag !== null} onClick={() => maak([])}>
-        <Icoon id="report.generate" />
-        <span className="pb-naam">{t("alsBladen.knop")}</span>
-      </button>
-      {vraag !== null && <Omzetten ankers={vraag} />}
-    </>
-  );
+  return vraag === null ? null : <Omzetten ankers={vraag} />;
 }
 
 /** Het rapport buiten beeld; zodra het stil staat, worden de gevraagde hoofdstukken bladen. */

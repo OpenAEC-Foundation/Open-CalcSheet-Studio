@@ -1,0 +1,26 @@
+{
+  "formaat": 1,
+  "id": "uitvoering",
+  "groep": "rapporten",
+  "land": "NL",
+  "status": "concept",
+  "naam": {
+    "nl": "Uitvoering",
+    "en": "Construction",
+    "lt": "Statybos darbų vykdymas"
+  },
+  "uitleg": {
+    "nl": "Twee rekenbladen in één keer: BLVC-plan en V&G-plan.",
+    "en": "Two calculation sheets at once: BLVC plan and health and safety plan."
+  },
+  "bladen": [
+    {
+      "soort": "rekenblad",
+      "template": "blvc-plan"
+    },
+    {
+      "soort": "rekenblad",
+      "template": "vg-plan"
+    }
+  ]
+}

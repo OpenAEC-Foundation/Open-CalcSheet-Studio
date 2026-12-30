@@ -74,6 +74,11 @@ export function inhoudHash(bytes: Uint8Array): string {
   return `${h.toString(16).padStart(8, "0")}-${bytes.length.toString(16)}`;
 }
 
+/** Versie van de omzetting: lees een oude kopie eenmaal opnieuw uit dezelfde bron. */
+export function koppelHash(bytes: Uint8Array): string {
+  return "2:" + inhoudHash(bytes);
+}
+
 // ── Paden ─────────────────────────────────────────────────────────────────────
 
 /** Een Windows-pad: met stationsletter of als netwerkpad. Daar telt hoofdletter niet. */
@@ -218,7 +223,7 @@ export async function controleerKoppeling(
   } catch {
     return { staat: "ontbreekt", gezocht };
   }
-  const hash = inhoudHash(bytes);
+  const hash = koppelHash(bytes);
   if (hash === k.hash) {
     return plekAnders ? { staat: "ongewijzigd", gezien, koppeling: plek } : { staat: "ongewijzigd", gezien };
   }

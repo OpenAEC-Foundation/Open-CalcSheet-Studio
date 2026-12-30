@@ -98,7 +98,7 @@ eis(!("pdf" in terugBlad) && terugBlad.waarden.L === "4,2", "het rekenblad is ve
 const opgeslagen = JSON.parse(pdfGeopend.raw);
 eis(JSON.stringify(Object.keys(opgeslagen)) === JSON.stringify(["header", "imports", "schemas", "data"]),
   "het bestand heeft andere velden dan IFCX toestaat");
-eis(opgeslagen.data.some((k) => k.attributes?.["ocss::blad::rekentekst"] === rekenblad.source),
+eis(opgeslagen.data.some((k) => k.attributes?.["openaec::calcsheet::blad::rekentekst"] === rekenblad.source),
   "de rekentekst staat niet op zijn blad in het bestand");
 eis(base64Bytes(pdfData) === pdfBytes.length, `base64Bytes: ${base64Bytes(pdfData)} in plaats van ${pdfBytes.length}`);
 eis(lijktOpPdf(new Uint8Array(pdfBytes)) && !lijktOpPdf(new Uint8Array(Buffer.from("PK\x03\x04"))), "lijktOpPdf herkent niet goed");

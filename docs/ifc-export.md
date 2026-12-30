@@ -32,24 +32,25 @@ inhoud met de extensie `.ifcx` is hetzelfde bestand. De code staat in
     "timestamp": "2026-11-02T08:00:00.000Z"
   },
   "imports": [
+    { "uri": "https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v2026.52.1/openaec.ifcx" },
     { "uri": "https://ifcx.dev/@standards.buildingsmart.org/ifc/core/ifc@v5a.ifcx" },
     { "uri": "https://ifcx.dev/@standards.buildingsmart.org/ifc/core/prop@v5a.ifcx" }
   ],
-  "schemas": { "ocss::blad": { "value": { "dataType": "Object", "objectRestrictions": { … } } }, … },
+  "schemas": { "openaec::calcsheet::blad": { "value": { "dataType": "Object", "objectRestrictions": { … } } }, … },
   "data": [
     { "path": "6b0c…", "children": { "Site": "…", "Rekenbladen": "…", "Constructierapport": "…" },
       "attributes": {
         "bsi::ifc::class": { "code": "IfcProject", "uri": "https://identifier.buildingsmart.org/uri/buildingsmart/ifc/4.3/class/IfcProject" },
         "bsi::ifc::prop::Name": "Proefproject",
-        "ocss::project": { "formaatversie": 2, "gegevens": [{ "naam": "CC", "waarde": "2" }, …], "verborgen": { "rapport": true } } } },
+        "openaec::calcsheet::project": { "formaatversie": 2, "gegevens": [{ "naam": "CC", "waarde": "2" }, …], "verborgen": { "rapport": true } } } },
     { "path": "a41f…", "children": { "Figuur_1": "…" },
       "attributes": {
         "bsi::ifc::class": { "code": "IfcGroup", … },
         "bsi::ifc::prop::Name": "BL-01 begane grond",
-        "ocss::blad": { "id": "ex-…", "volgorde": 0, "templateId": "balklaag", "soort": "rekenblad", "bronVersie": "abc1234" },
-        "ocss::blad::rekentekst": "# Balklaag — EN 1995\n…",
-        "ocss::blad::invoer": [{ "naam": "b_balk", "waarde": "75" }, …],
-        "ocss::blad::uitkomst": {
+        "openaec::calcsheet::blad": { "id": "ex-…", "volgorde": 0, "templateId": "balklaag", "soort": "rekenblad", "bronVersie": "abc1234" },
+        "openaec::calcsheet::blad::rekentekst": "# Balklaag — EN 1995\n…",
+        "openaec::calcsheet::blad::invoer": [{ "naam": "b_balk", "waarde": "75" }, …],
+        "openaec::calcsheet::blad::uitkomst": {
           "status": "voldoet", "titel": "Balklaag", "norm": "EN 1995", "uc": 0.82,
           "invoervelden": [{ "naam": "b_balk", "label": "Breedte", "soort": "veld", "waarde": "75", "getal": 75, "eenheid": "mm" }, …],
           "variabelen": [{ "naam": "f_m_d", "tekst": "13.62 N / mm^2", "waarde": 13.62497, "eenheid": "N / mm^2", "formule": "k_mod*f_m_k/γ_M", "invulling": "0.9*(19.68 N / mm^2)/1.3", "kop": "Sterkte" }, …],
@@ -61,23 +62,23 @@ inhoud met de extensie `.ifcx` is hetzelfde bestand. De code staat in
 ### De boom
 
 ```
-Project (IfcProject)                ocss::project
+Project (IfcProject)                openaec::calcsheet::project
 ├─ Site (IfcSite)
 │  └─ Hoofdgebouw (IfcBuilding)
 │     └─ Begane grond (IfcBuildingStorey)
-│        ├─ BL-01 (IfcBeam)         ocss::element, met verwijzingen naar zijn toetsing
+│        ├─ BL-01 (IfcBeam)         openaec::calcsheet::element, met verwijzingen naar zijn toetsing
 │        └─ geometrie van een blad  zie hieronder
 ├─ Rekenbladen
-│  └─ blad (IfcGroup)               ocss::blad, ::rekentekst, ::invoer, ::elementen, ::pdf, ::xlsx, ::markdown, ::uitkomst
-│     └─ figuur                     ocss::figuur: svg, plot, 3d, afbeelding, iframe, ifcx
-└─ Constructierapport               ocss::rapport
-   └─ belasting                     ocss::belasting: symbool, soort (G of Q), waarde en eenheid
+│  └─ blad (IfcGroup)               openaec::calcsheet::blad, ::rekentekst, ::invoer, ::elementen, ::pdf, ::markdown, ::uitkomst
+│     └─ figuur                     openaec::calcsheet::figuur: svg, plot, 3d, afbeelding, iframe, ifcx
+└─ Constructierapport               openaec::calcsheet::rapport
+   └─ belasting                     openaec::calcsheet::belasting: symbool, soort (G of Q), waarde en eenheid
 ```
 
 Paden zijn UUID's, afgeleid van de plek in het project, dus gelijk bij elke
 opslag. De namen onder `children` zijn leesbaar en zonder `/`; de echte naam
 staat in `bsi::ifc::prop::Name`. De volgorde van de bladen staat in
-`ocss::blad.volgorde`, niet in de volgorde van de knopen.
+`openaec::calcsheet::blad.volgorde`, niet in de volgorde van de knopen.
 
 **Elk blad staat erin**, herkend of niet. Een blad is een `IfcGroup` en geen
 element, want een kruipfactor of een bout is geen bouwdeel. Een `IfcBeam` hangt
@@ -89,13 +90,13 @@ constructeur een element heeft aangewezen.
 Bij het openen telt: de projectnaam, de gegevens, de verborgen onderdelen, het
 rapport, en per blad zijn naam, id, `templateId`, `bronVersie`, rekentekst,
 invoer, elementen, PDF, werkmap en Markdown-tekst (met de koppeling van een gekoppeld blad: soort, pad, relatief pad, verwijzing, moment en hash van de laatste lezing), en de antwoorden van Open FEM
-Studio op de `@toets`-blokken (`ocss::blad::toetsing`). Die antwoorden zijn geen
+Studio op de `@toets`-blokken (`openaec::calcsheet::blad::toetsing`). Die antwoorden zijn geen
 afleiding: de app kan ze niet zelf opnieuw maken. Per hash van de invoer op het
 blad staan er de tool, de datum, de herkomst (`versie`, `sha256`, `schema`) en het
 verzoek en het antwoord als JSON-tekst.
 
-Afgeleid, en alleen voor andere lezers: `ocss::blad::uitkomst`, `ocss::figuur`,
-`ocss::belasting`, de elementen in de ruimtelijke boom en de geometrie. De app rekent die bij het
+Afgeleid, en alleen voor andere lezers: `openaec::calcsheet::blad::uitkomst`, `openaec::calcsheet::figuur`,
+`openaec::calcsheet::belasting`, de elementen in de ruimtelijke boom en de geometrie. De app rekent die bij het
 openen opnieuw uit de tekst en de invoer. Zo kan een andere lezer de resultaten
 gebruiken zonder de rekentaal te kennen, en blijft de tekst de waarheid.
 
@@ -112,17 +113,17 @@ app het document opnieuw op uit wat ze heeft gelezen, doorgerekend zoals bij het
 opslaan; wat het bestand meer heeft, is van een ander en gaat apart mee
 (`vreemd` in de projectstore). Bij het opslaan komt het terug:
 
-- een **knoop** met een pad dat de app niet schrijft en zonder attribuut `ocss::`,
+- een **knoop** met een pad dat de app niet schrijft en zonder attribuut `openaec::calcsheet::`,
   met al zijn attributen, `children` en `inherits`;
 - een **attribuut** dat de app op een van haar eigen paden niet zet, buiten
-  `ocss::`, zoals een categorie of een materiaalverwijzing op een gekoppelde balk;
+  `openaec::calcsheet::`, zoals een categorie of een materiaalverwijzing op een gekoppelde balk;
 - een **naam** onder `children` of `inherits` die de app op dat pad niet gebruikt;
 - de **schema's** die de app niet schrijft, en de **imports** die ze zelf nooit
   schrijft; de imports van de standaard die vreemde attributen nodig hebben, komen
   erbij.
 
 Wat de app zelf schrijft gaat voor: krijgt een vreemd attribuut later dezelfde
-naam als iets van de app, dan wint de app. Een knoop met `ocss::` die de app niet
+naam als iets van de app, dan wint de app. Een knoop met `openaec::calcsheet::` die de app niet
 meer schrijft (een verwijderd blad), vervalt; vreemde attributen op een pad dat de
 app niet meer schrijft (een ontkoppelde balk), blijven als eigen knoop staan.
 Meerdere knopen met hetzelfde pad komen samengesteld terug in één knoop.
@@ -172,22 +173,35 @@ huidige nummer en naam. Alleen een export die een eerdere versie van de app maak
 nadat het project hernoemd was, maar voordat het zo werd opgeslagen, heeft andere
 paden; die moet opnieuw gekoppeld worden.
 
-### De namespace `ocss::`
+### De namespace `openaec::calcsheet::`
 
 Wat de standaard al kent, gaat daar: `bsi::ifc::class`, `bsi::ifc::prop::Name`,
 `Length`, `Width`, `Height`, `RefElevation`, en `usd::…` voor geometrie. Maten
 onder `bsi::ifc::prop::` staan in meter, zoals in de voorbeelden van
 buildingSMART. De uitkomsten dragen hun eigen eenheid.
 
-Voor rekenresultaten is nergens een afspraak: buildingSMART publiceert alleen
-`bsi::` en `usd::`, en op ifcx.dev staat niets van OpenAEC. De zusterprogramma's
-schrijven de afkorting van het programma en dan het onderwerp (`oses::calc::…`,
-`openbim::project`). Dezelfde vorm dus: één namespace `ocss::`, die **volledig
-in elk bestand** staat onder `schemas`. Wie het bestand opent, heeft geen netwerk
-nodig om te weten wat er staat. Niet onder `bsi::`, want dat is de namespace van
-een ander, en niet onder `ifcx::`, want die naam is van het formaat zelf en in
-Ifc-Factory bezet voor tekeningen. Mocht er een OpenAEC-afspraak komen, dan gaat
-dit daarin op met één nieuwe formaatversie.
+De eigen namen volgen het gedeelde IFCX-schema van OpenAEC
+([ifcx-schema](https://github.com/OpenAEC-Foundation/ifcx-schema)):
+`openaec::<tool>::<begrip>`. Alles van deze app staat dus onder `openaec::calcsheet::`, en
+staat zelf ook in dat schema, als `parts/Open-CalcSheet-Studio.ifcx`. Verandert hier een
+definitie, werk dat deel dan bij.
+
+Wat meer programma's kennen, komt uit de gedeelde begrippen:
+
+| Wat | Gedeeld begrip | Wat de app er zelf bij zet |
+|---|---|---|
+| De inhoud van een PDF, een werkmap of een Jupyter-werkmap | `openaec::source::embeddedFile` | `blad::pdf` (aantekeningen), `blad::jupyter` (keuzes) |
+| Naam, nummer, opdrachtgever en constructeur van het project | `openaec::project::metadata` | `project` met alle gegevens |
+| Prijs en bedrag van een kostenpost | `openaec::cost::estimateItem` | `kostenpost` (soort, naam in het blad) |
+| De hoeveelheid van die post, als eigen knoop | `openaec::quantity` | — |
+
+`imports` noemt de release van het gedeelde schema waar het bestand mee geschreven is
+(`SCHEMA_VERSIE` in `namespace.ts`). De gedeelde begrippen staan daarom niet nog eens onder
+`schemas`. De namen onder `openaec::calcsheet::` wel, compleet: die release kent ze nog niet.
+
+Tot en met 2026.52 heette de namespace `ocss::`, en daarvoor `oscs::`. De app leest die
+bestanden nog en schrijft bij opslaan de huidige namen. Andersom gaat het niet: een versie
+tot en met 2026.52 opent een nieuw bestand niet.
 
 Schrijvers van attributen buiten die lijst (de geometrie van een blad) krijgen
 automatisch een beschrijving in het bestand, want de lezer van buildingSMART
@@ -200,7 +214,7 @@ keurt een attribuut zonder schema af.
   niet. Dit bestand volgt de voorbeelden.
 - Het type `Blob` staat in de specificatie, maar de lezer van buildingSMART kent
   het niet en keurt het af. Een PDF staat daarom als `String` (base64), met
-  `mediaType` en `grootte` erbij.
+  `mediaType` en `byteLength` erbij.
 
 ## Oude bestanden
 
@@ -264,21 +278,101 @@ toetsing van dat blad. In de STEP wordt zo'n knoop een element, met
 samenstelling via `IfcRelAggregates`. Een klasse die niet in de lijst in `step.ts`
 staat, wordt een proxy met de klasse als `ObjectType`.
 
-Drie modules leveren geometrie: de balklaag (`packages/core/src/balklaagIfcx.ts`), de
-tweepaalspoer (`components/calc/poerIfcx.ts`) en de poer op drie of vier palen
-(`components/calc/meerpaalIfcx.ts`). Een poer is een `IfcFooting` met zijn palen
+Vier modules leveren geometrie: de balklaag (`packages/core/src/balklaagIfcx.ts`), de
+tweepaalspoer (`components/calc/poerIfcx.ts`), de poer op drie of vier palen
+(`components/calc/meerpaalIfcx.ts`) en de bedrijfsvloer op palen
+(`packages/core/src/vloerOpPalenIfcx.ts`, zie hieronder). Een poer is een `IfcFooting` met zijn palen
 (`IfcPile`), een `IfcColumn` en een samenstelling met de korf: elke staaf een
 `IfcReinforcingBar` met een buis langs de hartlijn als geometrie, zijn diameter
-(`NominalDiameter`), zijn merk uit de staaflijst (`ocss::calc::merk`) en zijn lengte.
+(`NominalDiameter`), zijn merk uit de staaflijst (`openaec::calcsheet::calc::merk`) en zijn lengte.
 Palen en kolom zijn alleen de aanzet; hun lengte staat niet in het blad. Het document van
 de tweepaalspoer is ook het 3D-model in het beeld van de poer.
 
-De samenstelling van een poer draagt het revisienummer van zijn detail (`ocss::revisie`,
+De samenstelling van een poer draagt het revisienummer van zijn detail (`openaec::calcsheet::revisie`,
 geheel getal, zie [tweepaalspoer-toetsing.md](tweepaalspoer-toetsing.md), §10). Komt de
 poer uit een palenplan, dan dragen de samenstelling en de `IfcFooting` de vaste id van de
-poer (`ocss::poer::id`) en elke `IfcPile` die van zijn paal (`ocss::paal::id`), en staat
+poer (`openaec::calcsheet::poer::id`) en elke `IfcPile` die van zijn paal (`openaec::calcsheet::paal::id`), en staat
 de samenstelling met `usd::xformop` op zijn plaats en in zijn draaiing in het plan. Zonder
 palenplan staat de poer op de oorsprong en zijn er alleen de vaste paden van het blad.
+
+### Voeg geometrie toe aan IFC
+
+Een module zegt in haar rekentekst welke geometrie zij levert, met het blok `@ifcx`
+(`packages/core/src/ifcxBlok.ts`, zie [rekentaal.md](rekentaal.md)):
+
+```
+#pre
+@select ifc_geometrie "Voeg geometrie toe aan IFC"
+  nee = 0
+  ja = 1
+@end
+#if ifc_geometrie ≡ 1
+@ifcx vloer-op-palen ifc=ja hoogte=360
+#end if
+#post
+```
+
+De bron (`vloer-op-palen`) is een generator die uit de waarden van het blad op die plek een
+IFCX-document maakt. Met `ifc=ja` gaan de elementen van dat document ook in de IFC van het
+project: `store/projectIfcx.ts` zoekt in elk doorgerekend blad de blokken met `ifc=ja`
+(`ifcGeometrieUitNodes` in `packages/core/src/ifcxStuk.ts`), leidt hun paden opnieuw af van
+het blad en laat de ruimtelijke boom van het losse document weg. Het stuk komt in
+`IfcCalcSheet.geometrie`, dus onder de bouwlaag, met de verwijzing naar de toetsing, en
+in de STEP. Het 3D-beeld in de uitwerking en de IFC lezen hetzelfde document.
+
+**De schakelaar staat in het blad**, als een keuze zoals elke andere optie van een blad
+(`toon_3d` en `druk_3d` bij de balklaag). Zo bewaart hij zich met de invoer, gaat hij
+mee met *Opslaan*, varianten en de API (`sheet_set_input ifc_geometrie=1`), en werkt hij
+zonder iets in de werkruimte. Standaard uit. In een `#pre`-stuk staat het beeld alleen
+op het scherm; `beeld=nee` laat het beeld weg, en een blok in een `#hide`-stuk levert
+alleen het IFC-stuk. De paden zijn vaste UUID's, afgeleid van het blad: elke export geeft
+dezelfde GlobalId's.
+
+**Eigenschappensets.** Wat bij elkaar hoort (de belastingen, de toetsen, de paalreactie)
+staat op een element als één attribuut `openaec::calcsheet::set::<Naam>`: een object met per naam een
+getal, tekst of ja/nee, of `{ waarde, eenheid, omschrijving }`. In de STEP wordt dat een
+property set `OCSS_<Naam>`, met de omschrijving in `Description` en het maattype bij de
+eenheid (`kN / m^2` een `IfcPlanarForceMeasure`, `kN` een `IfcForceMeasure`). Het
+viewerpaneel van het 3D-beeld toont een set als een kop met een rij per eigenschap.
+
+**Een andere module overnemen.** Schrijf een generator die uit de scope van het blad een
+document maakt, met `ifcxStukDocument` voor de ruimtelijke boom en `ifcxSet` voor de sets
+(`ifcxStuk.ts`), zet hem met één regel in `IFCX_BRONNEN` (`ifcxBlok.ts`), en zet de keuze
+en het blok `@ifcx <bron> ifc=ja` aan het eind van de module. Het blok staat bij voorkeur
+aan het eind: daar bestaan alle uitkomsten. De balklaag en de poeren gaan nog langs hun
+eigen route (op `templateId` in `projectIfcx.ts`, altijd aan); een bestaand blad heeft de
+schakelaar niet in zijn tekst.
+
+### De bedrijfsvloer op palen
+
+`@ifcx vloer-op-palen` (`packages/core/src/vloerOpPalenIfcx.ts`) maakt het rekenmodel van
+het blad: n × n velden met de rand, x en y vanaf de hoek van het model, de eerste paal op
+(a_r, a_r), z = 0 op de bovenkant van de vloer.
+
+| Element | Klasse | Wat erin staat |
+|---|---|---|
+| Vloerplaat | `IfcSlab` | B_x × B_y × h, beton met sterkteklasse, maatgevende UC; de sets hieronder |
+| Ponskop n | `IfcSlab` | onder de vloer tot t_kd, b_k × b_k, aan de rand tot de vloerrand |
+| Strook x/y n | `IfcSlab` | onder de vloer tot t_sd, over de paalrij, over de hele vloer |
+| Paal n | `IfcPile` | Ø d_kop, de paallengte uit de begroting, onder de ponskop of strook; set `Paal`: soort, R_d (grootste over de UGT-combinaties), R_k (BGT), k_paal |
+| Net onder, Net boven | `IfcReinforcingMesh` | elke staaf, binnen de dekking, x buiten; in de STEP MeshLength, MeshWidth, diameter en h.o.h. langs en dwars |
+| Bijleg boven paal n | `IfcReinforcingBar` | Ø_bb-s_bb over de kolomstrook, l_bx × l_by, in de lagen van het net boven |
+| Bijleg onder strook n | `IfcReinforcingBar` | Ø_bs-s_bs onder in de strook |
+
+Op de vloerplaat de sets `Belastingen` (g_afw, q_k, ψ_1, het volumiek gewicht, de
+heftruck met Q_wk, a_ht, c_w en ψ_qh, en γ_Gd en γ_Q), `Toetsen` (de UC per toets van de
+samenvatting, de maatgevende UC en het oordeel), `Krachtsverdeling` (de momenten per zone
+in kNm/m en de doorbuiging), `Paalreacties` (R_binnen, R_rand, R_hoek, R_paal) en
+`Wapening` (netten, bijleg, ponswapening, dekking).
+
+Zonder antwoord van FEM Studio staan er de vloer, de koppen en stroken, de palen, de
+netten, de bijleg onder, de belastingen en het oordeel *niet gerekend*; de bijleg boven,
+de krachtsverdeling en de reacties volgen pas uit de krachtsverdeling. Het net onder is
+getekend op de dekking tot de onderkant van de vloer, ook waar een kop of strook ligt; dat
+staat als opmerking op het net. Een staaf is een balkje met de diameter als zijde, en de
+staven van één net of bijleg zijn één element met één vorm. Een h.o.h. die tijdens het
+typen naar 1 mm gaat, geeft een gelijk verdeelde selectie van hooguit 400 staven per
+richting, met het echte aantal erbij (`aantalStaven`, `aantalGetoond`).
 
 ## Koppelen aan een bestaand model
 
@@ -318,12 +412,12 @@ referentiemodel van IFCX Explorer, `/elements/0900886be4fa5a0fab2c5a3b2c6282be`
 `scripts/check-ifcx-pilot.mjs` controleert dat openen, wijzigen en opslaan de
 vreemde knoop, de vreemde attributen, hun waarden, paden, verwijzingen, schema's
 en imports ongewijzigd laat, dat het blad en de balk hun pad houden, en dat
-`ocss::blad::uitkomst` en de verwijzing in `ocss::element` de nieuwe uitkomst
+`openaec::calcsheet::blad::uitkomst` en de verwijzing in `openaec::calcsheet::element` de nieuwe uitkomst
 tonen. Met `--schrijf` maakt het de twee projectbestanden opnieuw.
 
 Een lezer vindt de toetsing van een element langs twee wegen: het blad met
-`ocss::blad::elementen` waarin het pad staat, of `ocss::element.toetsingen[].ref`
-op het element. Uit `ocss::blad::uitkomst` leest hij de norm (`norm`), de
+`openaec::calcsheet::blad::elementen` waarin het pad staat, of `openaec::calcsheet::element.toetsingen[].ref`
+op het element. Uit `openaec::calcsheet::blad::uitkomst` leest hij de norm (`norm`), de
 maatgevende UC (`uc`, zonder eenheid), de invoer met eenheid (`invoervelden`) en
 het oordeel (`status`). Alleen `voldoet` is voldoet; `geen_oordeel` en
 `niet_doorgerekend` zijn niet getoetst. IFCX Explorer toont dat bij het selecteren
@@ -353,6 +447,15 @@ zijne, een nieuw project krijgt een andere id. `scripts/check-ifcx-pilot.mjs`
 controleert de proef met de funderingsbalk en de gegevens van een andere Studio,
 ook na hernoemen.
 
+`scripts/check-vloer-ifcx.mjs` controleert *Voeg geometrie toe aan IFC* bij de vloer op
+palen: de schakelaar en de opties van het blok, de specificatie op vijf combinaties, het
+raster, de maten, de netten en de belastingen zonder FEM-antwoord, en met de vastgelegde
+antwoorden (`scripts/fixtures/fem/vloer-op-palen-ifc.json.gz`) de UC per toets, de
+momenten, de reactie per paal tegen R_binnen, R_rand en R_hoek van het blad en de bijleg
+boven. Daarna de IFC van het project, de STEP met zijn sets, het projectbestand, de
+MCP-tool `export_ifc` en de Engelse namen. Met `--schrijf` en een geïnstalleerde FEM
+Studio maakt het de antwoorden opnieuw.
+
 Daarnaast, met de hand en lokaal, want er komt software van buiten bij kijken:
 
 - de lezer van buildingSMART (`src/ifcx-core`, `IfcxLayerStackBuilder`) over het
@@ -376,3 +479,25 @@ oorsprong van de bouwlaag.
 **Bladen uit het ontwerpbeeld.** Tekeningen die een parametrisch beeld op het
 scherm tekent, staan niet in het bestand als figuur; alleen wat de rekentekst zelf
 tekent.
+
+## Opslaan zonder verlies
+
+De desktop-app onthoudt het bestand waar het open project uit kwam: de tekst zoals die op
+schijf stond, en wat de app er zelf meteen na het openen van zou schrijven
+(`packages/desktop/src/tauri/geopendBestand.ts`). Bij het opslaan gaat alleen het verschil
+tussen toen en nu in het bestand zoals het dan op schijf staat. Dat doet de crate
+`openaec-file` uit de OpenAEC Blueprint (`openaec/crates`, aangeroepen in
+`src-tauri/src/ifcx_bestand.rs`):
+
+- wat een ander programma in het bestand zette, blijft staan, met elk cijfer van een getal;
+- wat een collega intussen opsloeg, blijft staan; wijzigden beide dezelfde plek, dan wordt er
+  niets geschreven en noemt de melding die plek;
+- opslaan zonder wijziging verandert geen byte;
+- een IFCX-bestand van een ander programma opent als leeg project, en opslaan zet het deel van
+  deze app erbij.
+
+De map `openaec/` komt uit de Blueprint (`scripts/take_over.py` daar ververst hem); wijzig hem
+hier niet. `node scripts/check-ifcx-zonder-verlies.mjs` draait de controle van de Blueprint
+(`openaec/check/check_ifcx_lossless.py`) op `openaec/check/shared.ifcx`. De browserversie en de
+werkplek schrijven het hele document, met de gegevens van anderen die de app bij het openen
+apart hield.

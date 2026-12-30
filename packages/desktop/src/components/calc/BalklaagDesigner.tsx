@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useProjectStore } from "../../store/projectStore";
 import { useActiefExemplaar, useAlleenLezen, useProjectScope } from "../../store/actiefBlad";
-import { JaNee, IconKeuze, SchemaIcoon, StelselGetal, useBeeldEenheden, type SchemaSoort } from "./designerKit";
+import { JaNee, IconKeuze, SchemaIcoon, SleepGreep, StelselGetal, useBeeldEenheden, type SchemaSoort } from "./designerKit";
 import {
   KLEUR_M, KLEUR_V, KLEUR_U, Label, Oplegging, LijnLast, PuntLast, KrachtenLijn,
   RaveelPlattegrond, raveelMaten, raveelHoogte, extremen, randwaarden, nl as nlInTaal,
@@ -12,6 +12,7 @@ import { leesBlad, rekenBladDoor, useBladUitkomst } from "./bladResultaat";
 import { belastinggevallen, helften, lijnen, omhullende, wisselOmhullende, type Ligger, type Lijnen } from "./balklaagLijnen";
 import { balklaagKent, kdefUitKlimaat } from "./balklaagBlad";
 import { hoortBij, weergaveNaamVoor } from "../../templates/vertalingen";
+import { useGekoppeldeInvoer } from "./useGekoppeldeInvoer";
 import "./VoetplaatDesigner.css"; // hergebruik vd-* stijlen
 
 /**
@@ -221,13 +222,9 @@ export default function BalklaagDesigner() {
   const exemplaar = useActiefExemplaar();
   const alleenLezen = useAlleenLezen();
   const activeId = alleenLezen ? "" : (exemplaar?.id ?? "");
-  const zetWaarde = useProjectStore((s) => s.zetWaarde);
   const seedWaarden = useProjectStore((s) => s.seedWaarden);
   const source = exemplaar?.source ?? "";
-  const zetBladWaarde = useCallback(
-    (naam: string, waarde: string) => zetWaarde(activeId, naam, waarde),
-    [activeId, zetWaarde],
-  );
+  const { waarden: vals, zet: zetBladWaarde, vast } = useGekoppeldeInvoer();
   const seedBladWaarden = useCallback(
     (defaults: Record<string, string>) => seedWaarden(activeId, defaults),
     [activeId, seedWaarden],
@@ -243,6 +240,9 @@ export default function BalklaagDesigner() {
   // Het eenhedenstelsel van het project: wat in beeld staat, rekent om (beeldEenheden.ts).
   const eenheden = useBeeldEenheden();
   const [editing, setEditing] = useState<string | null>(null);
+  // Een maat die met de muis versleept wordt: de tekening toont de nieuwe waarde,
+  // het blad krijgt hem pas bij loslaten (SleepGreep in designerKit.tsx).
+  const [sleep, setSleep] = useState<{ naam: string; waarde: number } | null>(null);
   // Uitkomst van de ontwerpknop. De handtekening is een vingerafdruk van de
   // invoer waarop gezocht is — het profiel zit er bewust NIET in, want dat
   // verandert de knop zelf. Wijzigt de gebruiker daarna iets anders, dan klopt
@@ -290,7 +290,6 @@ export default function BalklaagDesigner() {
 
   if (!isBalklaag) return null;
 
-  const vals = exemplaar?.waarden ?? {};
   const num = (name: string, def: number): number => {
     const raw = vals[name];
     if (raw === undefined || raw === "") return def;
@@ -563,9 +562,11 @@ export default function BalklaagDesigner() {
   const hMin = 130;
   // Het label van de raveelbalk hier vertaald, in dezelfde taal als de rest van
   // het beeld: de plattegrond meet er de breedte van zijn labelkolom op af.
+  const tijdensSlepen = (naam: string, w: number) => (sleep?.naam === naam ? sleep.waarde : w);
   const raveel = {
-    bSparing, lStaart, hoh, bBalk: b, label: t("raveel.raveelbalk", { profiel: profielNaam(prof) }).trim(),
-    ...(metWissel ? { lW: Lw, bW, nW, lSparing } : {}),
+    bSparing: tijdensSlepen("b_sparing", bSparing), lStaart: tijdensSlepen("l_staart", lStaart), hoh, bBalk: b,
+    label: t("raveel.raveelbalk", { profiel: profielNaam(prof) }).trim(),
+    ...(metWissel ? { lW: Lw, bW, nW, lSparing: tijdensSlepen("l_sparing", lSparing) } : {}),
   };
   // De plattegrond krijgt de hoogte waarbij hij de breedte vult: op het scherm
   // scrollt de kolom, en op papier is het beeld zo hoog als zijn inhoud.
@@ -612,7 +613,7 @@ export default function BalklaagDesigner() {
               if (e.key === "Escape") setEditing(null);
             }} />
         ) : (
-          <button className="vd-dim-num" title={t("kit.klikWijzig", { naam: weergaveNaamVoor(source, i18n.language, name) })} onClick={() => setEditing(name)}>
+          <button className="vd-dim-num" title={t("kit.klikWijzig", { naam: weergaveNaamVoor(source, i18n.language, name) })} onClick={() => { if (!vast(name)) setEditing(name); }}>
             {omgerekend
               ? <>{tg(value, "mm", 0)}<small>{eenheden.eenheid("mm")}</small></>
               : Number.isInteger(value) ? value : value.toFixed(0)}
@@ -942,9 +943,29 @@ export default function BalklaagDesigner() {
                   const m = raveelMaten(W, H, raveel);
                   return (
                     <>
-                      <Dim name="b_sparing" value={bSparing} x={m.xMaatB - 3} y={(m.yI1 + m.yI2) / 2} step={100} anker="end" />
-                      <Dim name="l_staart" value={lStaart} x={(m.x0 + m.xR) / 2} y={m.yMaat1 - 9} step={100} />
-                      {m.twee && <Dim name="l_sparing" value={lSparing} x={(m.xR + m.xR2) / 2} y={m.yMaat1 - 9} step={100} />}
+                      <Dim name="b_sparing" value={raveel.bSparing} x={m.xMaatB - 3} y={(m.yI1 + m.yI2) / 2} step={100} anker="end" />
+                      <Dim name="l_staart" value={raveel.lStaart} x={(m.x0 + m.xR) / 2} y={m.yMaat1 - 9} step={100} />
+                      {m.twee && <Dim name="l_sparing" value={raveel.lSparing ?? lSparing} x={(m.xR + m.xR2) / 2} y={m.yMaat1 - 9} step={100} />}
+                      {/* De maten versleep je ook: aan de einden van de maatlijn van de sparing,
+                          en aan het eind van de staart (en van de sparing bij twee raveelbalken). */}
+                      {([[m.yI1, -1], [m.yI2, 1]] as const).map(([y, teken]) => (
+                        <SleepGreep key={`b${teken}`} x={m.xMaatB} y={y} as="y" waarde={bSparing} mmPerPx={teken / m.s}
+                          step={100} min={Math.max(100, 2 * hoh)} titel={t("kit.sleepWijzig", { naam: weergaveNaamVoor(source, i18n.language, "b_sparing") })}
+                          onSleep={(w) => setSleep(w === null ? null : { naam: "b_sparing", waarde: w })}
+                          onKlaar={(w) => setVal("b_sparing", w)} />
+                      ))}
+                      <SleepGreep x={m.xR} y={m.yMaat1} as="x" waarde={lStaart} mmPerPx={1 / m.s}
+                        step={100} min={100} max={m.heel ? Lw - (m.twee ? lSparing : 0) - 100 : undefined}
+                        titel={t("kit.sleepWijzig", { naam: weergaveNaamVoor(source, i18n.language, "l_staart") })}
+                        onSleep={(w) => setSleep(w === null ? null : { naam: "l_staart", waarde: w })}
+                        onKlaar={(w) => setVal("l_staart", w)} />
+                      {m.twee && (
+                        <SleepGreep x={m.xR2} y={m.yMaat1} as="x" waarde={lSparing} mmPerPx={1 / m.s}
+                          step={100} min={100} max={Lw - lStaart - 100}
+                          titel={t("kit.sleepWijzig", { naam: weergaveNaamVoor(source, i18n.language, "l_sparing") })}
+                          onSleep={(w) => setSleep(w === null ? null : { naam: "l_sparing", waarde: w })}
+                          onKlaar={(w) => setVal("l_sparing", w)} />
+                      )}
                       {m.heel && <Dim name="L_w" value={Lw} x={m.xm} y={m.yMaat2 - 9} step={100} />}
                     </>
                   );

@@ -91,6 +91,23 @@
     "placeholder": "Čia bus rodomas papildinių valdymas."
   },
   "bureau": {
+    "pakket": "Įmonės stilius",
+    "pakketHint": "Viskas, ką spausdinate, pateikiama ant pasirinktos įmonės blanko: ataskaitos, atskiri skaičiavimo lapai, specifikacijos, planai ir patikros. Viršelis, leidinio duomenys, blankas, šriftai, spalvos ir logotipas imami iš įmonės stiliaus. Įmonės stilius yra aplankas su brand.yaml, šriftais, blankais ir šablonais.",
+    "pakketGeenKort": "nėra",
+    "pakketStatusUitleg": "Ant kokio blanko spausdinamos ataskaitos ir skaičiavimo lapai. Spustelėkite, kad pasirinktumėte įmonės stilių arba pridėtumėte aplanką.",
+    "pakketKeuze": "Įmonės stilius",
+    "pakketGeen": "Nėra, įprastas išdėstymas",
+    "pakketMap": "Pasirinkti aplanką…",
+    "pakketBezig": "Skaitoma…",
+    "pakketVerwijderen": "Pašalinti",
+    "pakketGelezen": "Įmonės stilius „{{naam}}“ nuskaitytas ir dabar taikomas viskam, ką spausdinate.",
+    "pakketFout": "Įmonės stilius nenuskaitytas. {{reden}}",
+    "pakketReden": {
+      "geenBrand": "Šiame aplanke nėra brand.yaml, todėl tai ne įmonės stilius.",
+      "meerBureaus": "Šiame aplanke yra keli įmonės stiliai. Pasirinkite vienos įmonės aplanką.",
+      "geenNaam": "Faile brand.yaml nėra pavadinimo (brand: name).",
+      "geenHuisstijl": "Tai nėra kliento aplinkos įmonės stilius."
+    },
     "intro": "Šie duomenys ir firminis stilius rodomi visame, kas spausdinama: ataskaitoje, atskiruose lapuose ir brėžinių pagrindinių įrašų lentelėje. Ataskaita naudoja šį profilį, kol jį išsaugote ataskaitoje komanda „Atnaujinti iš biuro profilio“; po to čia atlikti pakeitimai tos ataskaitos nebekeičia.",
     "alleenSessie": "Ne darbalaukio programoje profilis neišsaugomas: jis galioja, kol programa bus įkelta iš naujo.",
     "gegevens": "Biuro duomenys",
@@ -140,9 +157,9 @@
     "bestandLezenMislukt": "nepavyko perskaityti",
     "kopTekst": "Puslapio antraštė",
     "voetTekst": "Poraštė",
-    "kopVoetVoorbeeldKop": "{project}||{blad}",
-    "kopVoetVoorbeeldVoet": "{bureau}|puslapis {pagina} iš {paginas}|{datum}",
-    "kopVoetHint": "Kiekvieno atskirai spausdinamų lapų puslapio antraštė ir poraštė. Kairė, vidurys ir dešinė atskiriami ženklu |. Įrašoma {bureau}, {project}, {blad}, {pagina}, {paginas} ir {datum}. Palikus tuščią – tokios, kokias programa sukuria įprastai."
+    "kopVoetVoorbeeldKop": "{project}||{sheet}",
+    "kopVoetVoorbeeldVoet": "{office}|puslapis {page} iš {pages}|{date}",
+    "kopVoetHint": "Kiekvieno atskirai spausdinamų lapų puslapio antraštė ir poraštė. Kairė, vidurys ir dešinė atskiriami ženklu |. Įrašoma {office}, {project}, {sheet}, {page}, {pages} ir {date}. Palikus tuščią – tokios, kokias programa sukuria įprastai."
   },
   "mcp": {
     "intro": "DI asistentas (pavyzdžiui, Claude Code per MCP) arba kita programa (per REST API) gali dirbti su šia programa ir atlikti viską, ką joje galite atlikti jūs: nuo projekto atidarymo ir išsaugojimo iki lapų pridėjimo, įvesties nustatymo, skaičiavimo ir eksportavimo. Serveris klausosi tik šiame kompiuteryje (127.0.0.1) ir reikalauja prieigos rakto. Šios kortelės pakeitimai įsigalioja iškart.",
@@ -215,6 +232,7 @@
   "about": {
     "appName": "Open CalcSheet Studio",
     "version": "Versija",
+    "schema": "IFCX schema",
     "framework": "Karkasas",
     "license": "Licencija",
     "description": "Konstrukcijų skaičiavimo lapai su tiesiogine išvestimi, parametriniais vaizdais ir konstrukcijų ataskaita. OpenAEC šeimos dalis.",

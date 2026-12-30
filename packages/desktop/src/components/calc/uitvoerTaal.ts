@@ -4,8 +4,8 @@
  * De rekentekst blijft de bron: de rekenversie, "Bijwerken", opgeslagen bestanden en
  * de sleutels van de invoer kennen alleen die tekst. Pas bij het doorrekenen voor de
  * weergave vervangt een vertaaltabel per module de teksten in de bron: prozaregels,
- * toelichtingen achter een formule, koppen, keuzelijsten en de tekenreeksen in een
- * expressie. Alleen wat precies overeenkomt: tekst die de gebruiker zelf schreef,
+ * toelichtingen achter een formule, koppen, keuzelijsten, de naam en de omschrijvingen
+ * van een `@kosten`-blok en de tekenreeksen in een expressie. Alleen wat precies overeenkomt: tekst die de gebruiker zelf schreef,
  * blijft staan zoals die is, en de code blijft onaangeroerd.
  *
  * Een tabel werkt op stukjes tekst, niet op hele regels. Een regel wordt eerst
@@ -148,7 +148,7 @@ function symbolen(tekst: string, namen: Readonly<Record<string, string>>): strin
 }
 
 /** Vertaalt één stukje tekst; zonder treffer blijft het staan, op de symbolen na. */
-function vertaalStuk(stuk: string, v: BladVertaling): string {
+export function vertaalStuk(stuk: string, v: BladVertaling): string {
   const [voor, kern, na] = ontleed(stuk);
   if (kern === "") return stuk;
   return voor + (v.tekst[kern] ?? symbolen(kern, v.namen)) + na;
@@ -201,7 +201,7 @@ function inCommentaar(regel: string, bezoek: Bezoek): string {
  */
 export function doorloop(bron: string, bezoek: Bezoek, opIfcx?: (regel: string) => string, alles = false): string {
   const stand = { inTag: false };
-  let blok: "" | "select" | "svg" | "overslaan" = "";
+  let blok: "" | "select" | "svg" | "kosten" | "overslaan" = "";
   let verborgen = false;
   return bron
     .split("\n")
@@ -223,6 +223,14 @@ export function doorloop(bron: string, bezoek: Bezoek, opIfcx?: (regel: string) 
         }
         return loopTekst(regel, stand, (s) => bezoek(s, verborgen));
       }
+      if (blok === "kosten") {
+        if (/^@end\b/.test(t)) {
+          blok = "";
+          return regel;
+        }
+        // Een post: alleen de omschrijving is tekst, de rest is rekendeel.
+        return regel.replace(/^(\s*)"([^"]*)"/, (_m, voor: string, tekst: string) => `${voor}"${bezoek(tekst, verborgen)}"`);
+      }
       if (blok === "overslaan") {
         if (/^@end\b/.test(t)) blok = "";
         return alles ? inCommentaar(regel, bezoek) : regel;
@@ -232,6 +240,10 @@ export function doorloop(bron: string, bezoek: Bezoek, opIfcx?: (regel: string) 
         blok = "select";
         return regel.replace(/"([^"]*)"\s*$/, (_m, label: string) => `"${bezoek(label, verborgen)}"`);
       }
+      if (/^@kosten\b/i.test(t)) {
+        blok = "kosten";
+        return regel.replace(/"([^"]*)"\s*$/, (_m, naam: string) => `"${bezoek(naam, verborgen)}"`);
+      }
       if (/^@svg\s*$/.test(t)) {
         blok = "svg";
         return regel;
@@ -239,6 +251,11 @@ export function doorloop(bron: string, bezoek: Bezoek, opIfcx?: (regel: string) 
       if (/^@3d\s*$/.test(t) || /^@js\b/.test(t)) {
         blok = "overslaan";
         return regel.replace(/\btitel="([^"]*)"/, (_m, titel: string) => `titel="${bezoek(titel, verborgen)}"`);
+      }
+      // De opdracht aan een rekenkern (`variant = "GL+FNL"`): waarden voor het programma, geen tekst in beeld.
+      if (/^@(?:kern|toets)\b/.test(t)) {
+        blok = "overslaan";
+        return regel;
       }
       if (/^@iframe\b/.test(t)) return regel.replace(/\btitel="([^"]*)"/, (_m, titel: string) => `titel="${bezoek(titel, verborgen)}"`);
       if (/^@ifcx\b/.test(t)) return opIfcx ? opIfcx(regel) : regel;

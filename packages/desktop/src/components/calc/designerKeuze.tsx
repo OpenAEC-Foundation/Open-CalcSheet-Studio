@@ -6,6 +6,10 @@ import LiggerDesigner from "./LiggerDesigner";
 import TweepaalspoerDesigner from "./TweepaalspoerDesigner";
 import MeerpaalspoerDesigner from "./MeerpaalspoerDesigner";
 import { hoortBij } from "../../templates/vertalingen";
+import { heeftVoorbladPlek } from "../../rapport/voorbladPlek";
+import VoorbladInvoer from "./VoorbladBlad";
+import HoofdstukInvoer from "./HoofdstukInvoer";
+import { hoofdstukMetFormulier } from "../../rapport/hoofdstukPlek";
 
 /**
  * Welk parametrisch beeld hoort bij een rekenblad.
@@ -29,11 +33,16 @@ const DESIGNERS: { marker: string; beeld: () => ReactElement }[] = [
 
 /** Het beeld dat bij deze bladtekst hoort, of null als er geen is. */
 export function designerVoor(source: string): ReactElement | null {
+  // Het blad Voorblad: de documentgegevens en de revisies van het rapport.
+  if (heeftVoorbladPlek(source)) return <VoorbladInvoer />;
+  // Een hoofdstukblad (H1 … H5): het formulier van dat hoofdstuk.
+  const hoofdstuk = hoofdstukMetFormulier(source);
+  if (hoofdstuk) return <HoofdstukInvoer anker={hoofdstuk.anker} letterlijk={hoofdstuk.letterlijk} />;
   const treffer = DESIGNERS.find((d) => hoortBij(source, d.marker));
   return treffer ? treffer.beeld() : null;
 }
 
 /** Heeft dit blad een parametrisch beeld? */
 export function heeftDesigner(source: string): boolean {
-  return DESIGNERS.some((d) => hoortBij(source, d.marker));
+  return heeftVoorbladPlek(source) || !!hoofdstukMetFormulier(source) || DESIGNERS.some((d) => hoortBij(source, d.marker));
 }

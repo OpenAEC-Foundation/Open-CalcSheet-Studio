@@ -19,6 +19,9 @@ import { INHOUD_PLEK } from "./inhoudVanBladen.ts";
 import type { Belastingen, Opbouw } from "./model.ts";
 import { categorie, klasseWaarden } from "./normwaarden.ts";
 import { leesVulling } from "./opbouw.ts";
+import { NIEUW_VEL } from "./rapportBladSecties.ts";
+import { VOORBLAD_PLEK } from "./voorbladPlek.ts";
+import { BEREKENINGEN, HOOFDSTUKKEN_MET_FORMULIER, hoofdstukPlek } from "./hoofdstukPlek.ts";
 
 /** Het hoofdstuk dat een canvasblad wordt. */
 export const CANVAS_HOOFDSTUK = "belastingen";
@@ -171,12 +174,36 @@ function rekenregels(anker: string, invoer: RapportInvoer): string[] {
 }
 
 /**
+ * De invoer die een kopie van dit hoofdstuk (van vóór de plek) bovenaan zou hebben als hij nu
+ * uit het rapport werd gemaakt: `naam` → waarde, uit de regels `naam = ?{waarde}`. Wijkt de
+ * invoer van een kopie daarvan af (met de hand veranderd), dan toont hij andere getallen dan
+ * het rapport (hoofdstukPlek.ts, invoerGelijk).
+ */
+export function verwachteInvoer(anker: string, invoer: RapportInvoer): Record<string, string> {
+  return invoerVan(rekenregels(anker, invoer).join("\n"));
+}
+
+/** De invoervelden `naam = ?{waarde}` van een tekst. */
+export function invoerVan(tekst: string): Record<string, string> {
+  return Object.fromEntries([...tekst.matchAll(/^([\p{L}_][\p{L}\p{N}_]*) = \?\{([^}]*)\}/gmu)].map((m) => [m[1], m[2]]));
+}
+
+/**
  * Een getal dat het rapport uitrekent, als naam voor de rekentaal: `'q_p:F2'`. Een getal
  * waarvoor het blad geen rekenregel heeft (q_p zonder gebouwhoogte), blijft staan.
  */
 function metRekenwaarden(html: string, bekend: ReadonlySet<string>): string {
   return html.replace(/<span data-reken="([^"]+)"(?: data-format="([^"]*)")?>([^<]*)<\/span>/g, (_heel, naam: string, format: string | undefined, tekst: string) =>
-    bekend.has(naam) ? `'${naam}${format ? `:${format}` : ""}'` : tekst);
+    bekend.has(naam) ? `'${naam}${format || zoalsGetoond(tekst) ? `:${format || zoalsGetoond(tekst)}` : ""}'` : tekst);
+}
+
+/**
+ * De opmaak van een getal zonder eigen opmaak: met de decimalen waarmee het in het rapport
+ * staat. Wat als "0,30" is getypt, staat zo ook in het blad, en niet als 0,3.
+ */
+function zoalsGetoond(tekst: string): string {
+  const m = tekst.trim().match(/^-?\d+(?:[.,](\d+))?$/);
+  return m ? `F${m[1]?.length ?? 0}` : "";
 }
 
 /** De namen die de rekenregels uitrekenen, en wat de projectgegevens al geven. */
@@ -195,6 +222,21 @@ function regel(html: string, bekend: ReadonlySet<string> = new Set()): string {
   return "'" + metRekenwaarden(tekst, bekend);
 }
 
+/**
+ * De HTML van een stuk, met een lege `span` tussen twee stukken tekst die in het rapport los
+ * van elkaar staan ("Algemeen" en " q" voor een index). Als HTML zouden ze één stuk tekst
+ * worden, en dat meet de browser een fractie van een punt anders: dan staat een woord op
+ * papier net niet op dezelfde plek als in het rapport.
+ */
+function metNaden(stuk: Element): string {
+  const kopie = stuk.cloneNode(true) as Element;
+  const loper = kopie.ownerDocument.createTreeWalker(kopie, 4 /* NodeFilter.SHOW_TEXT */);
+  const naden: Node[] = [];
+  for (let n = loper.nextNode(); n; n = loper.nextNode()) if (n.nextSibling?.nodeType === 3) naden.push(n);
+  for (const n of naden) n.parentNode?.insertBefore(kopie.ownerDocument.createElement("span"), n.nextSibling);
+  return kopie.outerHTML;
+}
+
 /** Begint met dit stuk een hoofdstuk? Dan zijn kop: een h1 met een anker voor de inhoud. */
 function hoofdstukKop(el: Element): HTMLElement | null {
   return el.querySelector<HTMLElement>("h1.rpa-h1[data-inhoud]");
@@ -207,6 +249,18 @@ interface Stuk {
   nieuweSectie: boolean;
   /** De klasse van de sectie waar het stuk in stond (het voorblad heeft een eigen opmaak). */
   klasse?: string;
+  /** De sleutel van het stuk in het rapport (`data-stuk`, Knopen.tsx). */
+  sleutel?: string;
+}
+
+/**
+ * Krijgt dit hoofdstuk een plek? Als het een formulier heeft en elk stuk zijn sleutel draagt.
+ * Een ander hoofdstuk met een rekenblad erin blijft een kopie; Berekeningen (H6) niet: zijn
+ * plek rekent de bladen zelf door.
+ */
+function metPlek(anker: string, stukken: readonly Stuk[]): boolean {
+  return HOOFDSTUKKEN_MET_FORMULIER.includes(anker) && stukken.length > 0 && stukken.every((s) => s.sleutel)
+    && (anker === BEREKENINGEN || !stukken.some((s) => /class="rpa-hb|class="print-blad/.test(s.html)));
 }
 
 /** px naar mm, bij 96 px per inch. */
@@ -236,8 +290,14 @@ export function hoofdstukkenUitAfdruk(wortel: HTMLElement, invoer: RapportInvoer
         v.stukken.push({ html: INHOUD_PLEK, hoogte: 0, nieuweSectie: true, klasse: sectie.className });
         continue;
       }
+      // Het voorblad zelf ook niet: het blad krijgt een plek die uit de projectgegevens en de
+      // documentgegevens wordt gevuld (voorbladPlek.ts), zodat een wijziging daar doorwerkt.
+      if (sectie.classList.contains("rpa-voorblad")) {
+        v.stukken.push({ html: VOORBLAD_PLEK, hoogte: 0, nieuweSectie: true, klasse: sectie.className });
+        continue;
+      }
       Array.from(sectie.children).forEach((stuk, i) =>
-        v!.stukken.push({ html: stuk.outerHTML, hoogte: (stuk as HTMLElement).offsetHeight * MM, nieuweSectie: i === 0, klasse: sectie.className }));
+        v!.stukken.push({ html: metNaden(stuk), hoogte: (stuk as HTMLElement).offsetHeight * MM, nieuweSectie: i === 0, klasse: sectie.className }));
       continue;
     }
     let eerste = true;
@@ -251,11 +311,19 @@ export function hoofdstukkenUitAfdruk(wortel: HTMLElement, invoer: RapportInvoer
       }
       const h = hoofdstukken[hoofdstukken.length - 1];
       if (!h) continue;
-      h.stukken.push({ html: stuk.outerHTML, hoogte: (stuk as HTMLElement).offsetHeight * MM, nieuweSectie: eerste });
+      h.stukken.push({ html: metNaden(stuk), hoogte: (stuk as HTMLElement).offsetHeight * MM, nieuweSectie: eerste, sleutel: stuk.getAttribute("data-stuk") ?? undefined });
       eerste = false;
     }
   }
   return hoofdstukken.map(({ anker, nummer, titel, stukken }) => {
+    // Een hoofdstuk met een formulier: het blad krijgt een plek die uit de gegevens van het
+    // rapport wordt gevuld (hoofdstukPlek.ts), geen kopie. Het canvasblad een plek per blok.
+    if (metPlek(anker, stukken)) {
+      if (anker !== CANVAS_HOOFDSTUK) return { anker, nummer, titel, canvas: false, bron: [open, regel(hoofdstukPlek(anker)), sluit].join("\n") + "\n" };
+      const eenheden: Eenheid[] = stukken.map((s) => ({ id: s.sleutel!, x: 0, y: 0, tekst: [open, regel(hoofdstukPlek(anker, s.sleutel)), sluit].join("\n") }));
+      const hoogte = new Map(eenheden.map((e, i) => [e.id, stukken[i].hoogte]));
+      return { anker, nummer, titel, canvas: true, bron: schrijfEenheden(stapelOnderElkaar(eenheden, (e) => hoogte.get(e.id))) + "\n" };
+    }
     const reken = rekenregels(anker, invoer);
     const bekend = namenVan(reken);
     if (anker === CANVAS_HOOFDSTUK) {
@@ -263,7 +331,9 @@ export function hoofdstukkenUitAfdruk(wortel: HTMLElement, invoer: RapportInvoer
       // rekenregels staan in de eerste: die rekent als eerste, en de rest ziet ze.
       const eenheden: Eenheid[] = stukken.map((s, i) => ({
         id: `h${i + 1}`, x: 0, y: 0,
-        tekst: [open, regel('<section class="rpa-sectie">'), regel(s.html, bekend), regel("</section>"), sluit].join("\n"),
+        // Een stuk dat in het rapport op een nieuw vel begint (WANDEN), doet dat hier ook
+        // (rapportBladSecties.ts).
+        tekst: [open, regel(`<section class="rpa-sectie"${s.nieuweSectie && i > 0 ? ` ${NIEUW_VEL}` : ""}>`), regel(s.html, bekend), regel("</section>"), sluit].join("\n"),
       }));
       const hoogte = new Map(eenheden.map((e, i) => [e.id, stukken[i].hoogte]));
       const gestapeld = stapelOnderElkaar(eenheden, (e) => hoogte.get(e.id));

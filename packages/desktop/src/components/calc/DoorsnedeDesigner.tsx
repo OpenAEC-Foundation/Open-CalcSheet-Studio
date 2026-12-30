@@ -264,7 +264,7 @@ export default function DoorsnedeDesigner() {
 
       <div className="vd-foot">
         <span>{t("doorsnede.klik")}</span>
-        <button type="button" className="settings-btn settings-btn-secondary" onClick={bewaar}>{t("doorsnede.bewaarSvg")}</button>
+        <button type="button" className="oa-button settings-btn settings-btn-secondary" onClick={bewaar}>{t("doorsnede.bewaarSvg")}</button>
       </div>
     </div>
   );

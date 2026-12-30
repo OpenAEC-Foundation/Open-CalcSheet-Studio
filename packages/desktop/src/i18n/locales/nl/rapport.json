@@ -1,4 +1,9 @@
 {
+  "advies": {
+    "projectNummer": "Project {{nummer}}",
+    "inhoud": "Inhoud",
+    "samenvatting": "Samenvatting"
+  },
   "paneel": {
     "titel": "Rapport",
     "intro": "Documentgegevens, teksten, uitgangspunten en belastingen van het constructierapport. Alles hier hoort bij het project en gaat mee in opslaan en ongedaan maken. Grijze waarden komen uit de projectgegevens of de norm.",
@@ -407,6 +412,31 @@
     "afgekapt_one": "Alleen het eerste vel is afgedrukt; de werkmap is langer.",
     "afgekapt_other": "Alleen de eerste {{count}} vellen zijn afgedrukt; de werkmap is langer."
   },
+  "eisenBlad": {
+    "soort": "Eisenlijst",
+    "leeg": "Deze lijst heeft geen eisen.",
+    "bladVoldoet": "{{blad}} voldoet",
+    "geheel": {
+      "voldoet": "Alle eisen voldoen",
+      "voldoetNiet": "Niet alle eisen voldoen",
+      "nietGetoetst": "Nog niet alles getoetst",
+      "open": "Nog niet alles gekoppeld"
+    },
+    "telling": "{{voldoet}} van {{totaal}} voldoen · {{voldoetNiet}} voldoen niet · {{open}} open",
+    "kolom": {
+      "code": "Nr.",
+      "eis": "Eis",
+      "toets": "Toets",
+      "waarde": "Waarde",
+      "oordeel": "Oordeel"
+    },
+    "oordeel": {
+      "voldoet": "Voldoet",
+      "voldoetNiet": "Voldoet niet",
+      "nietGetoetst": "Niet getoetst",
+      "open": "Open"
+    }
+  },
   "graafBlad": {
     "soort": "Grafblad",
     "ontbreekt": "De graaf van dit blad ontbreekt.",
@@ -463,6 +493,27 @@
     "soort": "Marimo",
     "ontbreekt": "Het notebook van dit blad ontbreekt.",
     "nogNietGedraaid": "Dit notebook heeft nog niet gedraaid, dus er is geen uitvoer om af te drukken. Open het blad en druk op Run."
+  },
+  "planBlad": {
+    "soort": "Plan"
+  },
+  "oppervlakteBlad": {
+    "soort": "Oppervlakteberekening"
+  },
+  "pveBlad": {
+    "soort": "Programma van eisen"
+  },
+  "bblBlad": {
+    "soort": "Bbl-toets op ruimten"
+  },
+  "energieBlad": {
+    "soort": "Energieprestatie (BENG)"
+  },
+  "opleverBlad": {
+    "soort": "Opleverdossier"
+  },
+  "quickscanBlad": {
+    "soort": "Quickscan"
   },
   "afdruk": {
     "voorblad": {
@@ -694,6 +745,74 @@
     "uitleg": "Maakt van elk hoofdstuk van dit rapport een blad, met als code precies wat het rapport nu toont.",
     "geenVoorbeeld": "Het voorbeeld van het rapport is nog niet opgemaakt. Wacht tot het rechts klaar is en probeer het opnieuw.",
     "blijvendTitel": "Blijvende belastingen",
-    "voorblad": "Voorblad"
+    "voorblad": "Voorblad",
+    "voorbladIntro": "Wat op het voorblad staat, komt uit de projectgegevens en uit de documentgegevens en revisies hieronder. Een wijziging staat meteen op het voorblad.",
+    "bureauIntro": "Het rapport houdt een eigen kopie van het bureau (logo, voetafbeelding, huisstijl, kop- en voettekst, bureaugegevens, constructeurs), zodat een uitgebracht rapport niet verandert. Bijwerken neemt het profiel uit Instellingen → Bureau over."
+  },
+  "hoofdstukBlad": {
+    "intro": "Wat je hier invult, staat meteen in het blad, op het scherm en op papier. Het hoort bij het rapport en de projectgegevens, niet bij dit blad alleen.",
+    "gegevens": "Gegevens in de tekst",
+    "gegevensIntro": "De teksten vullen {projectnaam}, {projectnummer}, {opdrachtgever} en {locatie} in met deze projectgegevens. Een wijziging hier geldt voor het hele project.",
+    "formulier": "Inhoud",
+    "nietInOpzet": "Dit hoofdstuk staat niet in de opzet van het rapport. Het blad blijft leeg.",
+    "kopie": "Dit blad toont nog een vaste kopie van het hoofdstuk, die met de hand is aangepast. Het formulier hieronder werkt pas in het blad als je het koppelt.",
+    "koppel": "Koppel aan het formulier",
+    "koppelVraag": "De kopie in het blad maakt plaats voor het hoofdstuk uit het formulier. Wat met de hand in de kopie is aangepast, valt weg. Doorgaan?",
+    "grondslagen": "Grondslagen van het project",
+    "grondslagenIntro": "Land, normen, gevolgklasse en ontwerplevensduur horen bij het hele project: een wijziging hier geldt ook in de projectgegevens en in elk blad. Wat eruit volgt (β, K_FI, de belastingfactoren) rekent het hoofdstuk zelf uit.",
+    "normen": "Normen van dit land",
+    "wind": "Wind: gebied en terrein",
+    "windIntro": "Windgebied en terreincategorie horen bij het hele project: een wijziging hier geldt ook in de projectgegevens en in elk blad. De stuwdruk rekent hoofdstuk 5 er zelf mee uit."
+  },
+  "bureauBijwerken": {
+    "knop": "Bijwerken naar bureauprofiel",
+    "gelijk": "Gelijk aan het bureauprofiel",
+    "geenProfiel": "Er is nog geen bureauprofiel. Vul het in onder Instellingen → Bureau.",
+    "uitleg": "Vervangt de kopie van het bureau in dit rapport door het profiel uit Instellingen → Bureau. Eerst zie je wat er verandert.",
+    "titel": "Wat er verandert",
+    "intro_one": "Eén veld verandert. Bevestig om het profiel over te nemen; ongedaan maken zet het terug.",
+    "intro_other": "{{count}} velden veranderen. Bevestig om het profiel over te nemen; ongedaan maken zet het terug.",
+    "veld": "Veld",
+    "oud": "Nu in het rapport",
+    "nieuw": "Uit het bureauprofiel",
+    "bevestig": "Bijwerken",
+    "leeg": "leeg",
+    "velden": {
+      "naam": "Naam",
+      "adres": "Adres",
+      "postcode": "Postcode",
+      "plaats": "Plaats",
+      "telefoon": "Telefoon",
+      "email": "E-mail",
+      "logo": "Logo",
+      "voetafbeelding": "Voetafbeelding",
+      "logoInKop": "Logo in de kop",
+      "kopTekst": "Kop van de pagina",
+      "voetTekst": "Voet van de pagina",
+      "huisstijl": {
+        "hoofdkleur": "Hoofdkleur",
+        "accentkleur": "Accentkleur",
+        "tabeltekst": "Tabeltekst",
+        "invoerkleur": "Invoerkleur",
+        "lettertype": "Lettertype"
+      },
+      "constructeurs": "Constructeurs"
+    }
+  },
+  "opmaak": {
+    "balk": "Opmaak van de tekst",
+    "vet": "Vet (Ctrl+B)",
+    "cursief": "Cursief (Ctrl+I)",
+    "onderstreept": "Onderstreept (Ctrl+U)",
+    "laag": "Laag: een index, zoals in f_ck",
+    "hoog": "Hoog: een macht, zoals in m²",
+    "kop": "Kop: een vette regel die niet los onderaan een vel blijft",
+    "kopKnop": "Kop",
+    "punten": "Opsomming met streepjes",
+    "nummers": "Genummerde lijst",
+    "wis": "Opmaak van de selectie wissen",
+    "klaar": "Klaar",
+    "typHier": "Typ hier de tekst",
+    "geenTekst": "Dit blok heeft geen eigen tekst: vul het in het formulier van het hoofdstuk."
   }
 }

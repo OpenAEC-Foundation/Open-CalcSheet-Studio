@@ -72,7 +72,7 @@ for (const [naam, invoer] of Object.entries(GEVALLEN)) {
   const uit = leesIfcx(JSON.parse(JSON.stringify(doc)));
   waar(`${naam}: de lezer heeft geen meldingen`, uit.meldingen.length === 0, uit.meldingen.join(" | "));
   const eigen = new Set(doc.data.flatMap((k) => Object.keys(k.attributes ?? {})).filter((x) => !STANDAARD[x]));
-  waar(`${naam}: wat de standaard niet kent, staat onder ocss:: met een schema`, [...eigen].every((x) => x.startsWith("ocss::") && POER_IFCX_SCHEMAS[x]), [...eigen].join(" "));
+  waar(`${naam}: wat de standaard niet kent, staat onder openaec::calcsheet:: met een schema`, [...eigen].every((x) => x.startsWith("openaec::calcsheet::") && POER_IFCX_SCHEMAS[x]), [...eigen].join(" "));
 }
 
 // ── 2. Het model tegen de definitie en de tekening ───────────────────────────
@@ -185,8 +185,8 @@ console.log("\n4. Invoer die niet klopt");
   waar(`een hart-op-hart van 1 mm blijft te tekenen (${uit.elementen.length} elementen)`, uit.meldingen.length === 0 && uit.elementen.length <= 500 && telling.getoond < telling.totaal, `${telling.getoond} van ${telling.totaal}`);
   waar("hooguit 120 beugels in het model", metNaam(uit.elementen, NL.beugel).length <= 120, String(metNaam(uit.elementen, NL.beugel).length));
   waar("per soort hooguit de grens", metNaam(uit.elementen, NL.trekband).length <= POER_MAX_PER_SOORT * 2 && metNaam(uit.elementen, NL.bovenstaaf).length === POER_MAX_PER_SOORT);
-  const korf = doc.data.find((k) => k.attributes?.["ocss::calc::aantalStaven"] !== undefined);
-  waar("het document zegt hoeveel er getoond zijn", korf.attributes["ocss::calc::aantalStaven"] === telling.totaal && korf.attributes["ocss::calc::aantalGetoond"] === telling.getoond);
+  const korf = doc.data.find((k) => k.attributes?.["openaec::calcsheet::calc::aantalStaven"] !== undefined);
+  waar("het document zegt hoeveel er getoond zijn", korf.attributes["openaec::calcsheet::calc::aantalStaven"] === telling.totaal && korf.attributes["openaec::calcsheet::calc::aantalGetoond"] === telling.getoond);
   for (const [naam, invoer] of [
     ["klein been en grote doorn", { ...GEMEEN, l_op: "10", D_m: "500" }],
     ["dekking groter dan de poer", { ...GEMEEN, c_z: "2000", c_o: "2000" }],
@@ -211,7 +211,7 @@ console.log("\n5. De IFC-uitvoer");
   const [blad] = bladenVoorIfc(project);
   waar("een poerblad krijgt zijn geometrie uit de invoer", !blad.fout && (blad.geometrie?.length ?? 0) > 0, blad.fout ?? "");
   const doc = projectIfcx(project);
-  const a = afwijkingen({ ...doc, data: doc.data }).filter((x) => !x.includes("wortels") && !x.includes("ocss::"));
+  const a = afwijkingen({ ...doc, data: doc.data }).filter((x) => !x.includes("wortels") && !x.includes("openaec::calcsheet::"));
   waar("het projectbestand is geldig IFCX", a.length === 0, a.slice(0, 3).join(" | "));
   const uit = leesIfcx(doc);
   const p = poerVan(ex.waarden);

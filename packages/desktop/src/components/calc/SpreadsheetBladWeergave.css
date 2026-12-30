@@ -50,7 +50,7 @@
 .spreadsheet-rijkoppen {
   position: absolute;
   overflow: hidden;
-  background: #f4f4f5;
+  background: #FAF4EA;
   border: solid #d4d4d8;
   border-width: 0 1px 1px 0;
   box-sizing: border-box;
@@ -96,14 +96,14 @@
 
 .spreadsheet-koppen [data-actief="true"] {
   background: #fde8c8;
-  color: var(--oa-primary-dark, #92400e);
+  color: var(--oa-primary-dark);
   font-weight: 600;
 }
 
 /* De hulplijn bij het slepen van een kolombreedte of rijhoogte. */
 .spreadsheet-hulplijn {
   position: absolute;
-  background: var(--oa-primary, #d97706);
+  background: var(--oa-primary);
   pointer-events: none;
 }
 
@@ -247,7 +247,7 @@
   margin: 0 0 2pt;
   font-size: 9pt;
   font-weight: 600;
-  color: #2a2a32;
+  color: #1C1917;
 }
 
 .print-opmaak figure.print-xlsx img {

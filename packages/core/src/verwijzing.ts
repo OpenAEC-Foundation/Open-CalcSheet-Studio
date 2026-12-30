@@ -6,6 +6,10 @@
  * formule of een invoerveld neemt `#1.R_paal` de waarde `R_paal` uit dat blad
  * over, met zijn eenheid. Een naam met een komma-index mag ook: `#vloer.V_Ed,0`.
  *
+ * Een blad in een ander rapport van het project heeft het id van dat rapport ervoor:
+ * `#r2_1.R_paal` is `R_paal` uit blad 1 van rapport r2. Voor de kern is `r2_1` een kenmerk
+ * als elk ander; de app zoekt het blad erbij (rekenen/verwijzingen.ts).
+ *
  * De kern rekent één blad tegelijk. Bij het inlezen wordt `#ref.naam` een
  * gewone naam (`ref__1__R_paal`); de app rekent het blad waarnaar verwezen
  * wordt eerst door en zet de waarde onder die naam in de scope. In beeld staat
@@ -80,7 +84,7 @@ export function verwijzingVanNaam(naam: string): { ref: string; naam: string } |
 
 /** Zet de interne namen in een foutmelding terug naar `#ref.naam`. */
 export function verwijzingenInMelding(melding: string): string {
-  return melding.replace(/ref__([A-Za-z0-9]+)__([\p{L}\p{N}_]+)/gu, '#$1.$2');
+  return melding.replace(/ref__([A-Za-z0-9]+(?:_[A-Za-z0-9]+)*?)__([\p{L}\p{N}_]+)/gu, '#$1.$2');
 }
 
 /*

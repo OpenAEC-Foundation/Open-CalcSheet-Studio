@@ -1,0 +1,237 @@
+/* Het eisenblad: de lijst eisen met hun toets aan de rekenbladen (EisenBladWeergave.tsx). */
+
+.eisen-blad {
+  height: 100%;
+  padding: 20px 28px 40px;
+  overflow: auto;
+  color: var(--theme-text);
+  background: var(--theme-bg);
+}
+
+.eisen-kop h1 {
+  margin: 0 0 4px;
+  font-size: var(--oa-size-page-heading);
+}
+
+.eisen-kop p {
+  max-width: 78ch;
+  margin: 0 0 10px;
+  font-size: var(--oa-size-body);
+  color: var(--theme-text-muted);
+}
+
+.eisen-stand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: var(--oa-size-body);
+}
+
+.eisen-tabel {
+  min-width: 900px;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--oa-size-body);
+}
+
+.eisen-tabel th {
+  padding: 5px 6px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 2px solid var(--theme-border);
+}
+
+.eisen-tabel td {
+  padding: 4px 6px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--theme-border-subtle);
+}
+
+.eisen-tabel input[type="text"],
+.eisen-tabel select,
+.eisen-tabel textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 6px;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--theme-text);
+  background: var(--theme-bg-lighter);
+  border: 1px solid var(--theme-border-subtle);
+  border-radius: var(--oa-radius-medium);
+}
+
+.eisen-tabel textarea {
+  display: block;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.eisen-tabel :is(input, select, textarea):focus {
+  outline: none;
+  border-color: var(--theme-accent);
+}
+
+.eisen-tabel .eis-bron {
+  margin-top: 3px;
+  font-size: var(--oa-size-label);
+}
+
+.eis-k-code { width: 9%; }
+.eis-k-tekst { width: 31%; }
+.eis-k-blad { width: 15%; }
+.eis-k-grootheid { width: 11%; }
+.eis-k-waarde { width: 10%; }
+.eis-k-oordeel { width: 11%; }
+.eis-k-knoppen { width: 64px; }
+.eis-c-vergelijking { width: 62px; }
+.eis-c-grens { width: 70px; }
+.eis-c-eenheid { width: 56px; }
+
+.eis-c-waarde {
+  padding-top: 8px !important;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.eis-c-knoppen {
+  white-space: nowrap;
+}
+
+.eis-c-knoppen button {
+  width: 20px;
+  height: 22px;
+  padding: 0;
+  font-size: var(--oa-size-label);
+  color: var(--theme-text);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--oa-radius-medium);
+}
+
+.eis-c-knoppen button:hover:not(:disabled) {
+  background: var(--theme-bg-hover);
+}
+
+.eis-c-knoppen button:disabled {
+  cursor: default;
+  opacity: 0.3;
+}
+
+.eis-oordeel {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: var(--oa-size-label);
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: var(--oa-radius-large);
+}
+
+.eis-voldoet { color: var(--oa-success); background: var(--oa-success-tint); }
+.eis-voldoetNiet { color: var(--oa-error); background: var(--oa-error-tint); }
+.eis-nietGetoetst { color: var(--oa-warning); background: var(--oa-warning-tint); }
+.eis-open { color: var(--oa-text-secondary); background: var(--oa-hover); }
+
+.eis-reden {
+  display: block;
+  margin-top: 3px;
+  font-size: var(--oa-size-label);
+  color: var(--theme-text-muted);
+}
+
+.eis-rij-voldoetNiet td:first-child {
+  box-shadow: inset 3px 0 0 var(--oa-error);
+}
+
+.eisen-leeg {
+  margin: 14px 0;
+  font-size: var(--oa-size-body);
+  color: var(--theme-text-muted);
+}
+
+.eisen-erbij {
+  margin-top: 12px;
+  padding: 5px 12px;
+  font-family: inherit;
+  font-size: var(--oa-size-body);
+  color: var(--theme-text);
+  cursor: pointer;
+  background: var(--theme-bg-lighter);
+  border: 1px solid var(--theme-border-subtle);
+  border-radius: var(--oa-radius-small);
+}
+
+.eisen-erbij:hover {
+  border-color: var(--theme-accent);
+}
+
+/* ─── Op papier ───────────────────────────────────────────────── */
+
+.print-opmaak .eisen-papier-stand {
+  margin: 0 0 3mm;
+  font-size: 9.5pt;
+}
+
+/* Elke eis is een eigen blok: het afdrukvoorbeeld zet hem als geheel op een vel. */
+.print-opmaak .eisen-papier-rij {
+  display: grid;
+  grid-template-columns: 12% 34% 27% 13% 14%;
+  padding: 1.2mm 0;
+  font-size: 9pt;
+  line-height: 1.35;
+  border-bottom: 0.2mm solid #bbb;
+  break-inside: avoid;
+}
+
+.print-opmaak .eisen-papier-rij > span {
+  padding-right: 2mm;
+  overflow-wrap: anywhere;
+}
+
+.print-opmaak .eisen-papier-rij > span:nth-child(4) {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.print-opmaak .eisen-papier-rij small {
+  display: block;
+  font-size: 7.5pt;
+  color: #555;
+}
+
+.print-opmaak .eisen-papier-kop {
+  font-weight: 700;
+  border-bottom: 0.4mm solid #333;
+}
+
+.print-opmaak .eisen-papier-rij.eis-rij-voldoetNiet > span:last-child {
+  font-weight: 700;
+}
+
+/* ─── Van en naar het rekenblad ───────────────────────────────── */
+
+.eis-naar-blad {
+  margin-top: 3px;
+  padding: 0;
+  font-family: inherit;
+  font-size: var(--oa-size-label);
+  color: var(--theme-accent-tint);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.eis-naar-blad:hover {
+  text-decoration: underline;
+}
+
+.eisen-bij-blad {
+  font-family: inherit;
+  cursor: pointer;
+  border: 0;
+}

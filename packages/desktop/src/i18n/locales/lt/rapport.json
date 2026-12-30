@@ -1,4 +1,9 @@
 {
+  "advies": {
+    "projectNummer": "Projektas {{nummer}}",
+    "inhoud": "Turinys",
+    "samenvatting": "Santrauka"
+  },
   "paneel": {
     "titel": "Ataskaita",
     "intro": "Konstrukcijų ataskaitos dokumento duomenys, tekstai, projektavimo prielaidos ir apkrovos. Visa tai priklauso projektui ir įtraukiama išsaugant bei anuliuojant veiksmus. Pilkos reikšmės paimtos iš projekto duomenų arba standarto.",
@@ -415,6 +420,31 @@
     "afgekapt_many": "Spausdinama tik {{count}} popieriaus lapo; darbaknygė yra ilgesnė.",
     "afgekapt_other": "Spausdinama tik {{count}} pirmųjų popieriaus lapų; darbaknygė yra ilgesnė."
   },
+  "eisenBlad": {
+    "soort": "Reikalavimų sąrašas",
+    "leeg": "Šiame sąraše nėra reikalavimų.",
+    "bladVoldoet": "{{blad}} tenkina",
+    "geheel": {
+      "voldoet": "Visi reikalavimai tenkinami",
+      "voldoetNiet": "Ne visi reikalavimai tenkinami",
+      "nietGetoetst": "Dar ne viskas patikrinta",
+      "open": "Dar ne viskas susieta"
+    },
+    "telling": "{{voldoet}} iš {{totaal}} tenkina · {{voldoetNiet}} netenkina · {{open}} atviri",
+    "kolom": {
+      "code": "Nr.",
+      "eis": "Reikalavimas",
+      "toets": "Tikrinimas",
+      "waarde": "Reikšmė",
+      "oordeel": "Išvada"
+    },
+    "oordeel": {
+      "voldoet": "Tenkina",
+      "voldoetNiet": "Netenkina",
+      "nietGetoetst": "Nepatikrinta",
+      "open": "Atviras"
+    }
+  },
   "graafBlad": {
     "soort": "Grafo lapas",
     "ontbreekt": "Trūksta šio lapo grafo.",
@@ -471,6 +501,27 @@
     "soort": "Marimo",
     "ontbreekt": "Trūksta šio lapo užrašų knygelės.",
     "nogNietGedraaid": "Ši užrašų knygelė dar nebuvo paleista, todėl nėra ką spausdinti. Atidarykite lapą ir paspauskite Paleisti."
+  },
+  "planBlad": {
+    "soort": "Planas"
+  },
+  "oppervlakteBlad": {
+    "soort": "Plotų skaičiavimas"
+  },
+  "pveBlad": {
+    "soort": "Projektavimo užduotis"
+  },
+  "bblBlad": {
+    "soort": "Patalpų atitikties statybos taisyklėms patikra"
+  },
+  "energieBlad": {
+    "soort": "Energinis naudingumas (BENG)"
+  },
+  "opleverBlad": {
+    "soort": "Perdavimo byla"
+  },
+  "quickscanBlad": {
+    "soort": "Greitoji apžvalga"
   },
   "afdruk": {
     "voorblad": {
@@ -706,6 +757,76 @@
     "uitleg": "Kiekvieną šios ataskaitos skyrių paverčia lapu, kurio kodas yra tiksliai tai, ką ataskaita rodo dabar.",
     "geenVoorbeeld": "Ataskaitos peržiūra dar neparengta. Palaukite, kol ji bus paruošta dešinėje, ir bandykite dar kartą.",
     "blijvendTitel": "Nuolatinės apkrovos",
-    "voorblad": "Titulinis lapas"
+    "voorblad": "Titulinis lapas",
+    "voorbladIntro": "Tituliniame lape rodomi projekto duomenys ir toliau pateikti dokumento duomenys bei pakeitimai. Pakeitimas iš karto matomas tituliniame lape.",
+    "bureauIntro": "Ataskaita saugo savo biuro kopiją (logotipas, poraštės paveikslėlis, firminis stilius, antraštė ir poraštė, biuro duomenys, konstruktoriai), kad išleista ataskaita nesikeistų. Atnaujinus perimamas profilis iš Nustatymai → Biuras."
+  },
+  "hoofdstukBlad": {
+    "intro": "Tai, ką čia įvedate, iš karto matoma lape – ekrane ir popieriuje. Tai priklauso ataskaitai ir projekto duomenims, ne vien šiam lapui.",
+    "gegevens": "Duomenys tekste",
+    "gegevensIntro": "Tekstuose {projectnaam}, {projectnummer}, {opdrachtgever} ir {locatie} užpildomi šiais projekto duomenimis. Pakeitimas čia galioja visam projektui.",
+    "formulier": "Turinys",
+    "nietInOpzet": "Šio skyriaus nėra ataskaitos struktūroje. Lapas lieka tuščias.",
+    "kopie": "Šiame lape vis dar rodoma fiksuota skyriaus kopija, pakeista rankiniu būdu. Toliau esanti forma lape veiks tik ją susiejus.",
+    "koppel": "Susieti su forma",
+    "koppelVraag": "Lape esanti kopija bus pakeista skyriumi iš formos. Rankiniu būdu kopijoje atlikti pakeitimai bus prarasti. Tęsti?",
+    "grondslagen": "Projekto projektavimo pagrindai",
+    "grondslagenIntro": "Šalis, normos, pasekmių klasė ir projektinis eksploatavimo laikas priklauso visam projektui: pakeitimas čia galioja ir projekto duomenyse bei kiekviename lape. Tai, kas iš jų išplaukia (β, K_FI, apkrovų koeficientai), skyrius apskaičiuoja pats.",
+    "normen": "Šios šalies normos",
+    "wind": "Vėjas: rajonas ir vietovė",
+    "windIntro": "Vėjo rajonas ir vietovės kategorija priklauso visam projektui: pakeitimas čia galioja ir projekto duomenyse bei kiekviename lape. 5 skyrius pagal juos pats apskaičiuoja didžiausią vėjo greičio slėgį."
+  },
+  "bureauBijwerken": {
+    "knop": "Atnaujinti pagal biuro profilį",
+    "gelijk": "Sutampa su biuro profiliu",
+    "geenProfiel": "Biuro profilio dar nėra. Užpildykite jį skiltyje Nustatymai → Biuras.",
+    "uitleg": "Pakeičia šios ataskaitos biuro kopiją profiliu iš Nustatymai → Biuras. Pirmiausia matote, kas pasikeis.",
+    "titel": "Kas pasikeis",
+    "intro_one": "Pasikeis vienas laukas. Patvirtinkite, kad perimtumėte profilį; anuliavimas grąžina ankstesnę būseną.",
+    "intro_few": "Pasikeis {{count}} laukai. Patvirtinkite, kad perimtumėte profilį; anuliavimas grąžina ankstesnę būseną.",
+    "intro_many": "Pasikeis {{count}} laukų. Patvirtinkite, kad perimtumėte profilį; anuliavimas grąžina ankstesnę būseną.",
+    "intro_other": "Pasikeis {{count}} laukų. Patvirtinkite, kad perimtumėte profilį; anuliavimas grąžina ankstesnę būseną.",
+    "veld": "Laukas",
+    "oud": "Dabar ataskaitoje",
+    "nieuw": "Iš biuro profilio",
+    "bevestig": "Atnaujinti",
+    "leeg": "tuščia",
+    "velden": {
+      "naam": "Pavadinimas",
+      "adres": "Adresas",
+      "postcode": "Pašto kodas",
+      "plaats": "Miestas",
+      "telefoon": "Telefonas",
+      "email": "El. paštas",
+      "logo": "Logotipas",
+      "voetafbeelding": "Poraštės paveikslėlis",
+      "logoInKop": "Logotipas antraštėje",
+      "kopTekst": "Puslapio antraštė",
+      "voetTekst": "Puslapio poraštė",
+      "huisstijl": {
+        "hoofdkleur": "Pagrindinė spalva",
+        "accentkleur": "Akcento spalva",
+        "tabeltekst": "Lentelės tekstas",
+        "invoerkleur": "Įvesties spalva",
+        "lettertype": "Šriftas"
+      },
+      "constructeurs": "Konstruktoriai"
+    }
+  },
+  "opmaak": {
+    "balk": "Teksto formatavimas",
+    "vet": "Paryškintas (Ctrl+B)",
+    "cursief": "Kursyvas (Ctrl+I)",
+    "onderstreept": "Pabrauktas (Ctrl+U)",
+    "laag": "Apatinis indeksas, kaip f_ck",
+    "hoog": "Viršutinis indeksas, kaip m²",
+    "kop": "Antraštė: paryškinta eilutė, kuri nelieka viena puslapio apačioje",
+    "kopKnop": "Antraštė",
+    "punten": "Sąrašas su brūkšneliais",
+    "nummers": "Numeruotas sąrašas",
+    "wis": "Išvalyti pažymėto teksto formatavimą",
+    "klaar": "Baigta",
+    "typHier": "Čia įveskite tekstą",
+    "geenTekst": "Šis blokas neturi savo teksto: užpildykite jį skyriaus formoje."
   }
 }

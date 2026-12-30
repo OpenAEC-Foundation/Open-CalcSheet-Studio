@@ -41,6 +41,7 @@ const DEFAULTS: Record<string, number> = {
   n_t: 6, d_t: 25, s_t: 70, lagen: 1, vorm_t: 2, l_op: 600, D_m: 125,
   d_s: 12, s_s: 100, n_s: 4, n_z: 5, d_z: 12, n_b: 3, d_b: 12, n_hp: 2, d_hp: 12, n_dw: 3, d_dw: 16,
   F_Ed: 1800, F_fr: 1200, dwars: 0,
+  P_bet: 160, P_wap: 1.8, P_bek: 45, f_wap: 10,
 };
 
 const DIAMETERS = [8, 10, 12, 16, 20, 25, 32];
@@ -224,6 +225,12 @@ export default function TweepaalspoerDesigner() {
           <label>{t("tweepaalspoer.velden.dwarsstaven")}{getal("n_dw", 1)}</label>
           <label>{t("tweepaalspoer.velden.dwarsstaafDiameter")}{diameter("d_dw")}</label>
 
+          <span className="vd-ctrl-h">{t("tweepaalspoer.koppen.prijzen")}</span>
+          <label>{t("tweepaalspoer.velden.prijsBeton")}{getal("P_bet", 5)}</label>
+          <label>{t("tweepaalspoer.velden.prijsWapening")}{getal("P_wap", 0.05)}</label>
+          <label>{t("tweepaalspoer.velden.prijsBekisting")}{getal("P_bek", 1)}</label>
+          <label>{t("tweepaalspoer.velden.toeslagWapening")}{getal("f_wap", 1)}</label>
+
           <span className="vd-ctrl-h">{t("tweepaalspoer.koppen.dwars")}</span>
           <label>{t("tweepaalspoer.velden.dwars")}
             <select value={Math.round(d("dwars"))} onChange={(e) => set("dwars", parseInt(e.target.value))}>
@@ -265,7 +272,7 @@ export default function TweepaalspoerDesigner() {
 
       <div className="vd-foot">
         <span>{t("tweepaalspoer.klik")}</span>
-        <button type="button" className="settings-btn settings-btn-secondary" onClick={bewaar}>{t("tweepaalspoer.bewaarSvg")}</button>
+        <button type="button" className="oa-button settings-btn settings-btn-secondary" onClick={bewaar}>{t("tweepaalspoer.bewaarSvg")}</button>
       </div>
     </div>
   );

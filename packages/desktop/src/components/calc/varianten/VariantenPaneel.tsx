@@ -4,31 +4,40 @@ import Modal from "../../Modal";
 import { useProjectStore, type Exemplaar } from "../../../store/projectStore";
 import { nieuweVariant, plakBlok, zetVelden, type Variant, type Varianten } from "../../../store/varianten";
 import { useVariantUitkomsten } from "../../../rekenen/variantRekenen";
+import { groepNaam } from "../../../rekenen/varianten";
+import { useVariantenWeergave } from "../../../store/variantenWeergave";
 import { leesBlad } from "../bladResultaat";
+import { bronVoorUitvoer } from "../../../templates/vertalingen";
 import { leesCel, variantVelden, type VariantVeld } from "./velden";
 import VeldKeuze from "./VeldKeuze";
 import VariantenTabel, { type VariantActie } from "./VariantenTabel";
 import ReeksDialoog from "./ReeksDialoog";
 import OptimaliseerDialoog from "./OptimaliseerDialoog";
 import VariantUitwerking from "./VariantUitwerking";
+import OptimalisatiePaneel from "./optimalisatie/OptimalisatiePaneel";
 import "./Varianten.css";
 
 type Dialoog = null | "velden" | "reeks" | "optimaliseren" | "uitkomst";
 
 /** De tab Varianten van een blad (docs/varianten.md). */
 export default function VariantenPaneel({ ex }: { ex: Exemplaar }) {
-  const { t } = useTranslation("werkruimte");
+  const { t, i18n } = useTranslation("werkruimte");
   const zetVarianten = useProjectStore((s) => s.zetVarianten);
   const neemVariantOver = useProjectStore((s) => s.neemVariantOver);
   const variantAlsBlad = useProjectStore((s) => s.variantAlsBlad);
+  // Koppen, labels en namen in de taal van de app, zoals het invoerpaneel ze toont; de namen
+  // waaronder de invoer is opgeslagen blijven die van de bron.
+  const uitvoer = useMemo(() => bronVoorUitvoer(ex.source, i18n.language), [ex.source, i18n.language]);
+  const exemplaren = useProjectStore((s) => s.exemplaren);
+  const toon = (naam: string) => groepNaam(naam, exemplaren, (n) => uitvoer.namen?.[n] ?? n);
   const ast = useMemo(() => {
     try {
-      return leesBlad(ex.source);
+      return leesBlad(uitvoer.bron);
     } catch {
       return [];
     }
-  }, [ex.source]);
-  const alleVelden = useMemo(() => variantVelden(ast), [ast]);
+  }, [uitvoer]);
+  const alleVelden = useMemo(() => variantVelden(ast, uitvoer.namen), [ast, uitvoer]);
   const uitkomsten = useVariantUitkomsten(ex);
   const [dialoog, setDialoog] = useState<Dialoog>(null);
   const [bekijk, setBekijk] = useState<string | null>(null);
@@ -36,10 +45,28 @@ export default function VariantenPaneel({ ex }: { ex: Exemplaar }) {
   const [meldingen, setMeldingen] = useState<string[]>([]);
   const zet = (nieuw: Varianten | undefined, sleutel?: string) => zetVarianten(ex.id, nieuw, sleutel);
   const vs = ex.varianten;
+  const weergave = useVariantenWeergave((s) => s.weergave);
+  const setWeergave = useVariantenWeergave((s) => s.zetWeergave);
+  const schakel = (
+    <div className="var-weergave" role="tablist">
+      <button role="tab" aria-selected={weergave === "tabel"} className={weergave === "tabel" ? "aan" : ""} onClick={() => setWeergave("tabel")}>{t("varianten.weergaveTabel")}</button>
+      <button role="tab" aria-selected={weergave === "optimalisatie"} className={weergave === "optimalisatie" ? "aan" : ""} onClick={() => setWeergave("optimalisatie")}>{t("varianten.weergaveOptimalisatie")}</button>
+    </div>
+  );
+
+  if (weergave === "optimalisatie") {
+    return (
+      <div className="var-paneel">
+        {schakel}
+        <OptimalisatiePaneel ex={ex} vs={vs} velden={alleVelden} uitkomsten={uitkomsten} toon={toon} zet={(n) => zet(n)} />
+      </div>
+    );
+  }
 
   if (!vs || vs.velden.length === 0) {
     return (
       <div className="var-paneel">
+        {schakel}
         <VeldKeuze
           eerste
           velden={alleVelden}
@@ -87,18 +114,25 @@ export default function VariantenPaneel({ ex }: { ex: Exemplaar }) {
   if (bekeken) return <div className="var-paneel"><VariantUitwerking ex={ex} variant={bekeken} onTerug={() => setBekijk(null)} /></div>;
   return (
     <div className="var-paneel">
+      {schakel}
       <div className="var-balk">
-        <button className="var-knop" onClick={() => zet({ ...vs, lijst: [...vs.lijst, nieuweVariant(vs.lijst)] })}>{t("varianten.nieuw")}</button>
-        <button className="var-knop" disabled={!gekozen || !vs.lijst[gekozen.kolom]} onClick={() => gekozen && actie("kopie", vs.lijst[gekozen.kolom])}>{t("varianten.kopie")}</button>
-        <button className="var-knop" onClick={() => void plakKnop()}>{t("varianten.plakken")}</button>
-        <button className="var-knop" onClick={() => setDialoog("reeks")}>{t("varianten.reeks")}</button>
-        <button className="var-knop" disabled={vs.lijst.length === 0} onClick={() => setDialoog("optimaliseren")}>{t("varianten.optimaliseren")}</button>
-        <button className="var-knop" onClick={() => setDialoog("velden")}>{t("varianten.invoerveld")}</button>
-        <button className="var-knop" disabled={beschikbaar.length === 0} onClick={() => setDialoog("uitkomst")}>{t("varianten.uitkomstKnop")}</button>
+        <button className="oa-button var-knop" onClick={() => zet({ ...vs, lijst: [...vs.lijst, nieuweVariant(vs.lijst)] })}>{t("varianten.nieuw")}</button>
+        <button className="oa-button var-knop" disabled={!gekozen || !vs.lijst[gekozen.kolom]} onClick={() => gekozen && actie("kopie", vs.lijst[gekozen.kolom])}>{t("varianten.kopie")}</button>
+        <button className="oa-button var-knop" onClick={() => void plakKnop()}>{t("varianten.plakken")}</button>
+        <button className="oa-button var-knop" onClick={() => setDialoog("reeks")}>{t("varianten.reeks")}</button>
+        <button className="oa-button var-knop" disabled={vs.lijst.length === 0} onClick={() => setDialoog("optimaliseren")}>{t("varianten.optimaliseren")}</button>
+        <button className="oa-button var-knop" onClick={() => setDialoog("velden")}>{t("varianten.invoerveld")}</button>
+        <button className="oa-button var-knop" disabled={beschikbaar.length === 0} onClick={() => setDialoog("uitkomst")}>{t("varianten.uitkomstKnop")}</button>
         <label className="var-vink">
           <input type="checkbox" checked={!!vs.opPapier} onChange={(e) => zet({ ...vs, opPapier: e.target.checked || undefined })} />
           {t("varianten.opPapier")}
         </label>
+        {vs.opPapier && (
+          <label className="var-vink">
+            <input type="checkbox" checked={!!vs.samenvatting} onChange={(e) => zet({ ...vs, samenvatting: e.target.checked || undefined })} />
+            {t("varianten.samenvatting")}
+          </label>
+        )}
         <span className="var-stand">{stand}</span>
       </div>
       <VariantenTabel
@@ -106,6 +140,7 @@ export default function VariantenPaneel({ ex }: { ex: Exemplaar }) {
         vs={vs}
         velden={velden}
         uitkomsten={uitkomsten}
+        toon={toon}
         gekozen={gekozen}
         kies={(rij, kolom) => setGekozen({ rij, kolom })}
         zet={zet}
@@ -116,11 +151,11 @@ export default function VariantenPaneel({ ex }: { ex: Exemplaar }) {
       {meldingen.length > 0 && (
         <div className="var-meldingen">
           {meldingen.map((m, i) => <p key={i}>{m}</p>)}
-          <button className="var-knop" onClick={() => setMeldingen([])}>{t("varianten.sluiten")}</button>
+          <button className="oa-button var-knop" onClick={() => setMeldingen([])}>{t("varianten.sluiten")}</button>
         </div>
       )}
       <div className="var-onder">
-        <button className="var-knop zacht" onClick={() => zet(undefined)}>{t("varianten.allesWeg")}</button>
+        <button className="oa-button oa-button--quiet var-knop zacht" onClick={() => zet(undefined)}>{t("varianten.allesWeg")}</button>
       </div>
 
       {dialoog === "velden" && (
@@ -145,6 +180,8 @@ export default function VariantenPaneel({ ex }: { ex: Exemplaar }) {
           ex={ex}
           vs={vs}
           velden={velden}
+          uitkomsten={Object.keys(uitkomsten.blad.uitkomst?.getallen ?? {})}
+          toon={toon}
           onSluit={() => setDialoog(null)}
           onKlaar={(n, m) => {
             zet(n);
@@ -156,6 +193,7 @@ export default function VariantenPaneel({ ex }: { ex: Exemplaar }) {
       {dialoog === "uitkomst" && (
         <UitkomstKeuze
           namen={beschikbaar}
+          toon={toon}
           teksten={uitkomsten.blad.uitkomst?.teksten ?? {}}
           onKies={(naam) => {
             zet({ ...vs, uitkomsten: [...vs.uitkomsten, naam] });
@@ -169,8 +207,9 @@ export default function VariantenPaneel({ ex }: { ex: Exemplaar }) {
 }
 
 /** Een uitkomst erbij: elke benoemde waarde uit de uitwerking van het blad, met zijn waarde. */
-function UitkomstKeuze({ namen, teksten, onKies, onSluit }: {
+function UitkomstKeuze({ namen, toon, teksten, onKies, onSluit }: {
   namen: string[];
+  toon: (naam: string) => string;
   teksten: Record<string, string>;
   onKies: (naam: string) => void;
   onSluit: () => void;
@@ -183,9 +222,9 @@ function UitkomstKeuze({ namen, teksten, onKies, onSluit }: {
       <div className="var-dialoog">
         <input className="var-zoek" autoFocus placeholder={t("varianten.zoekUitkomst")} value={zoek} onChange={(e) => setZoek(e.target.value)} />
         <div className="var-uitkomsten">
-          {namen.filter((n) => !z || n.toLowerCase().includes(z)).map((n) => (
+          {namen.filter((n) => !z || n.toLowerCase().includes(z) || toon(n).toLowerCase().includes(z)).map((n) => (
             <button key={n} className="var-uitkomst-keuze" onClick={() => onKies(n)}>
-              <span className="var-naam">{n}</span>
+              <span className="var-naam">{toon(n)}</span>
               <span className="var-huidig">{teksten[n]}</span>
             </button>
           ))}

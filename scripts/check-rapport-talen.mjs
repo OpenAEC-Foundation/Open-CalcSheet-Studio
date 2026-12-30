@@ -393,7 +393,8 @@ kop("5. De afdruk als html");
     await taal(appTaal);
     zet(rapport);
     // De markering van een rekenend getal (raster.tsx, R) is geen opmaak: zonder die span vergelijken.
-    const html = perRegel(m.teken()).replace(/<span data-reken="[^"]*"(?: data-format="[^"]*")?>([^<]*)<\/span>/g, "$1");
+    // Zonder de merktekens voor een blad (data-reken, data-stuk, data-uitwerking-van): die staan niet op papier.
+    const html = perRegel(m.teken()).replace(/<span data-reken="[^"]*"(?: data-format="[^"]*")?>([^<]*)<\/span>/g, "$1").replace(/ data-(?:stuk|uitwerking-van)="[^"]*"/g, "");
     if (BEWAAR && appTaal === "nl") writeFileSync(join(hier, bestand), `${html}\n`);
     const goud = lees(bestand).trimEnd();
     const a = html.split("\n");

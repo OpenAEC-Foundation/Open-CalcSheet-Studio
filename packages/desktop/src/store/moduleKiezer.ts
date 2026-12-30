@@ -16,7 +16,7 @@ import { nieuwVel } from "../components/tekenen/vel";
  * naam staan.
  */
 /** De tabbladen van het scherm; zie ModuleKiezer.tsx. */
-export type KiezerTab = "modules" | "bibliotheek" | "online" | "normbestanden";
+export type KiezerTab = "modules" | "rapporten" | "bibliotheek" | "online" | "normbestanden";
 
 interface ModuleKiezerState {
   open: boolean;

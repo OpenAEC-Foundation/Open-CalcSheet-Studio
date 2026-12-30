@@ -7,7 +7,7 @@
  *   1  tekst in JSX;
  *   2  de attributen title, placeholder, aria-label, alt en label;
  *   3  een terugvaltekst in t("sleutel", "tekst"): die verdoezelt een ontbrekende vertaling;
- *   4  alert, confirm en de titel van een bestandsvenster;
+ *   4  alert, confirm, de titel van een bestandsvenster en de namen van zijn bestandsfilters;
  *   5  new Error met een Nederlandse tekst: die komt in een melding terecht.
  *
  * Symbolen, eenheden, formules en productnamen zijn geen tekst om te vertalen: die staan
@@ -47,6 +47,8 @@ const TOEGESTAAN = new Set([
   "· UC =", "M_Ed = q_d*L^2/8", "IFCX JSON", "IFC4x3 STEP", "STEP", "IFCX", "6.3.1.2 NEN-EN 1991-1-1",
   // Namen.
   "OA", "Open CalcSheet Studio", "Tauri + React + TypeScript", "LGPL-3.0",
+  // De namen van bestandsformaten van de app zelf in een bestandsvenster.
+  "Calculations", "OpenAEC Calculations", "OpenAEC Calculation (IFCX)",
   // Tekens.
   "&middot;", "&times;",
 ]);
@@ -54,7 +56,7 @@ const TOEGESTAAN = new Set([
 /** Woorden waaraan een Nederlandse foutmelding te herkennen is. */
 const NL_WOORD = /\b(?:het|een|van|bij|met|voor|uit|naar|niet|geen|alleen|maar|ook|wordt|worden|kon|kan|mag|moet|bestand|blad|mislukt|ontbreekt|onleesbaar|ongeldig|ongeldige|onbekend|onbekende|groter|lezen|opslaan|openen)\b/i;
 
-const MAPPEN = ["components", "store", "mcp", "tauri", "normen", "App.tsx"];
+const MAPPEN = ["components", "store", "mcp", "tauri", "normen", "App.tsx", "lib", "rapport", "kaart", "rekenen", "graaf", "hooks", "werkplek"];
 /** Vertaalbestanden in de vorm van code, en de tweetalige formulebibliotheek. */
 const OVERSLAAN = new Set([join("components", "calc", "spreadsheetNl.ts")]);
 
@@ -115,6 +117,14 @@ for (const f of bestanden) {
             if (t !== undefined && heeftLetters(t)) vondsten.melding.push(`${plek(e)}  titel "${t}"`);
           }
         }
+      }
+    }
+    // De naam van een bestandsfilter (`{ name: "…", extensions: [...] }`, ook in een constante) staat in het venster van het besturingssysteem.
+    if (ts.isObjectLiteralExpression(n) && n.properties.some((e) => ts.isPropertyAssignment(e) && e.name.getText() === "extensions")) {
+      for (const e of n.properties) {
+        if (!ts.isPropertyAssignment(e) || e.name.getText() !== "name") continue;
+        const t = literal(e.initializer);
+        if (t !== undefined && heeftLetters(t) && !TOEGESTAAN.has(t)) vondsten.melding.push(`${plek(e)}  bestandsfilter "${t}"`);
       }
     }
     if (ts.isNewExpression(n) && n.expression.getText() === "Error") {

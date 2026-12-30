@@ -164,7 +164,7 @@ export function gebruikteSymbolen(b: Belastingen, teksten: readonly string[]): S
   return uit;
 }
 
-/** Een belasting als los object in het IFCX-document (`ocss::belasting`). */
+/** Een belasting als los object in het IFCX-document (`openaec::calcsheet::belasting`). */
 export interface BelastingVoorIfc {
   symbool: string;
   naam: string;

@@ -83,14 +83,14 @@ const nogEens = bouwProjectBestand({ ...project, exemplaren: terug.exemplaren },
 meld(leesProjectBestand(nogEens, "proef").exemplaren.find((e) => e.id === "ex-md")?.md?.tekst === TEKST, "ook na een tweede keer opslaan");
 
 const doc = projectIfcx(project, bladen);
-const attr = doc.data.find((k) => k.attributes?.["ocss::blad"]?.id === "ex-md").attributes;
-meld(attr["ocss::blad"].soort === "markdown", "in het IFCX staat de soort markdown");
-meld(attr["ocss::blad::markdown"].mediaType === "text/markdown", "met het mediatype van Markdown");
-meld(attr["ocss::blad::markdown"].tekst === TEKST, "en de tekst als gewone tekst, niet gecodeerd");
-meld(attr["ocss::blad::markdown"].grootte === Buffer.byteLength(TEKST), `en de grootte in bytes (${Buffer.byteLength(TEKST)})`);
-meld(!("ocss::blad::rekentekst" in attr) && !("ocss::blad::invoer" in attr), "zonder rekentekst en invoer");
-meld(attr["ocss::blad::uitkomst"].status === "geen_oordeel", "zonder oordeel");
-meld(Boolean(doc.schemas["ocss::blad::markdown"]), "het schema staat in het bestand");
+const attr = doc.data.find((k) => k.attributes?.["openaec::calcsheet::blad"]?.id === "ex-md").attributes;
+meld(attr["openaec::calcsheet::blad"].soort === "markdown", "in het IFCX staat de soort markdown");
+meld(attr["openaec::calcsheet::blad::markdown"].mediaType === "text/markdown", "met het mediatype van Markdown");
+meld(attr["openaec::calcsheet::blad::markdown"].tekst === TEKST, "en de tekst als gewone tekst, niet gecodeerd");
+meld(attr["openaec::calcsheet::blad::markdown"].grootte === Buffer.byteLength(TEKST), `en de grootte in bytes (${Buffer.byteLength(TEKST)})`);
+meld(!("openaec::calcsheet::blad::rekentekst" in attr) && !("openaec::calcsheet::blad::invoer" in attr), "zonder rekentekst en invoer");
+meld(attr["openaec::calcsheet::blad::uitkomst"].status === "geen_oordeel", "zonder oordeel");
+meld(Boolean(doc.schemas["openaec::calcsheet::blad::markdown"]), "het schema staat in het bestand");
 
 const step = projectStep(project, bladen);
 meld(step.includes("'text/markdown'"), "de STEP noemt het mediatype");

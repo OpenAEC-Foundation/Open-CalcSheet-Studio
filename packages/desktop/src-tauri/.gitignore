@@ -17,3 +17,7 @@
 # Intermediate source rendered by scripts/generate-icons.mjs; the final
 # icon.ico / icon.png / icon.icns under icons/ are committed.
 icon-source.png
+
+# De webversie van de 3D-kern (scripts/haal-bimviewer.mjs): gebouwd, niet in git.
+/bimviewer/*.js
+/bimviewer/*.wasm

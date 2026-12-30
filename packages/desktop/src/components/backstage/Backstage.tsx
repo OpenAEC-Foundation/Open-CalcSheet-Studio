@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { rapportAlsPdf } from "../../tauri/rapportPdf";
 import { rapportAlsDocument } from "../../tauri/rapportDocument";
 import { useTranslation } from "react-i18next";
+import { SCHEMA_VERSIE } from "@ifc-calc/core";
 import { useRecentFiles, type RecentFile } from "../../hooks/useRecentFiles";
 import { useBestandActies } from "../../hooks/useBestandActies";
 import { useAfdrukken, type DocumentFormaat } from "../../store/printStore";
@@ -257,6 +258,7 @@ function AboutPanel() {
         <div className="bs-about-app-info">
           <h1 className="bs-about-app-name">{t("aboutPanel.appName")}</h1>
           <p className="bs-about-version">{t("aboutPanel.version")} {pakketVersie}</p>
+          <p className="bs-about-version">{t("aboutPanel.schema")} {SCHEMA_VERSIE}</p>
         </div>
       </div>
       <p className="bs-about-tagline">{t("aboutPanel.tagline")}</p>
@@ -409,6 +411,11 @@ function OpenPanel({
                 <div style={{ fontSize: "0.75rem", color: "var(--theme-text-muted, #888)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {file.path}
                 </div>
+                {file.schema && (
+                  <div style={{ fontSize: "0.75rem", color: "var(--theme-text-muted, #888)" }}>
+                    {t("aboutPanel.schema")} {file.schema}
+                  </div>
+                )}
               </div>
               <span style={{ fontSize: "0.75rem", color: "var(--theme-text-muted, #888)", flexShrink: 0 }}>
                 {formatDate(file.timestamp)}

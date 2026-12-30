@@ -201,3 +201,27 @@ Palen en poer overnemen uit een palenplan, de vaste ids en de revisies van het d
 gaan zoals bij de tweepaalspoer ([tweepaalspoer-toetsing.md](tweepaalspoer-toetsing.md),
 §10). Bij drie palen kiest de lezer als bovenste paal van het blad de paal die in het plan
 het dichtst bij de y-as boven het midden staat, en zet de draaiing in `plan_hoek`.
+
+## Begroting
+
+Sectie 9 van het blad is een begroting van de poer, met het blok `@kosten`
+([rekentaal.md](rekentaal.md)). De prijzen staan bij de invoer onder Prijzen.
+
+| post | hoeveelheid |
+|---|---|
+| Beton | grondvlak · h |
+| Wapening | de staven hieronder, maal 7850 kg/m³ en de toeslag `f_wap` |
+| Bekisting van de zijkanten | omtrek · h bij een poer op een werkvloer, anders 0 |
+
+De omtrek is 2 · (l + b) bij vier palen en 3 · L − 2√3 · r bij drie palen, met L de zijde
+van de driehoek om de poer en r de afstand van een paalhart tot de rand. De wapening:
+
+- de banden: bij vier palen twee in x en twee in y, van rand tot rand min de dekking; bij
+  drie palen drie banden van a + 2 · r min de dekking; elk met n_t staven en twee
+  opgebogen benen;
+- het ondernet: in twee richtingen over het hele grondvlak, 2 · A/s_n per staafdoorsnede;
+- de randbeugels: n_z omlopen van de omtrek min 8 · c_z.
+
+De lengte van een schuine band bij drie palen is een benadering; de staaflijst van het
+detail geeft de lengte per staaf. Het totaal `K` is het doel bij optimaliseren.
+`scripts/check-kosten-onderdelen.mjs` rekent een poer op vier en op drie palen met de hand na.

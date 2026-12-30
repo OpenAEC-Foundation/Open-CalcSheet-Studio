@@ -1,0 +1,25 @@
+{
+  "formaat": 1,
+  "id": "kostenraming",
+  "groep": "gebouw",
+  "status": "concept",
+  "naam": {
+    "nl": "Kostenraming op elementniveau",
+    "en": "Cost estimate at element level",
+    "lt": "Sąmata elementų lygiu"
+  },
+  "uitleg": {
+    "nl": "Raming van de bouwkosten uit het bruto vloeroppervlak en kengetallen per m², met opslagen voor algemene kosten, winst en risico, bijkomende kosten en onvoorzien. Een rekenblad: u vult de kengetallen zelf in en past de opzet aan in de rekentekst.",
+    "en": "Estimate of the construction cost from the gross floor area and figures per m², with mark-ups for overheads, profit and risk, additional cost and contingency. A calculation sheet: you enter the figures yourself and change the structure in the calculation text.",
+    "lt": "Statybos kainos įvertis pagal bendrąjį plotą ir rodiklius už m², su priedais pridėtinėms išlaidoms, pelnui ir rizikai, papildomoms išlaidoms ir nenumatytiems darbams. Skaičiavimo lapas: rodiklius įvedate patys, o struktūrą keičiate skaičiavimo tekste."
+  },
+  "bladen": [
+    {
+      "soort": "rekenblad",
+      "bron": {
+        "nl": "\"Kostenraming op elementniveau\n'<i>Concept: de opzet van dit rapport staat, de inhoud is nog niet nagekeken. De waarden hieronder zijn voorbeelden; vul uw eigen uitgangspunten in, met de bron.</i>\n\n.EUR = 1\n\n# 1. Uitgangspunten\nBVO = ?{1500}*(m^2)', bruto vloeroppervlak'\nk_bouw = ?{1400}*(EUR/m^2)', bouwkundige kosten per m² BVO'\nk_inst = ?{450}*(EUR/m^2)', installaties per m² BVO'\nk_terrein = ?{60}*(EUR/m^2)', terrein per m² BVO'\n\n# 2. Directe kosten\nK_bouw = BVO*k_bouw\nK_inst = BVO*k_inst\nK_terrein = BVO*k_terrein\nK_direct = K_bouw + K_inst + K_terrein\n\n# 3. Opslagen\np_ak = ?{8}', algemene kosten in procenten van de directe kosten'\np_wr = ?{5}', winst en risico in procenten'\np_bij = ?{15}', bijkomende kosten (advies, leges, toezicht) in procenten'\np_onv = ?{10}', onvoorzien in procenten'\nK_ak = K_direct*p_ak/100\nK_wr = (K_direct + K_ak)*p_wr/100\nK_bouwsom = K_direct + K_ak + K_wr\nK_bij = K_bouwsom*p_bij/100\nK_onv = (K_bouwsom + K_bij)*p_onv/100\n\n# 4. Uitkomst\nK_totaal = K_bouwsom + K_bij + K_onv\nk_m2 = K_totaal/BVO\n'Bedragen zonder btw, op het prijspeil van de ingevulde kengetallen.\n",
+        "en": "\"Cost estimate at element level\n'<i>Draft: the structure of this report is in place, the content has not been reviewed yet. The values below are examples; enter your own assumptions, with their source.</i>\n\n.EUR = 1\n\n# 1. Assumptions\nBVO = ?{1500}*(m^2)', gross floor area'\nk_bouw = ?{1400}*(EUR/m^2)', building works per m² gross floor area'\nk_inst = ?{450}*(EUR/m^2)', services per m² gross floor area'\nk_terrein = ?{60}*(EUR/m^2)', site works per m² gross floor area'\n\n# 2. Direct cost\nK_bouw = BVO*k_bouw\nK_inst = BVO*k_inst\nK_terrein = BVO*k_terrein\nK_direct = K_bouw + K_inst + K_terrein\n\n# 3. Mark-ups\np_ak = ?{8}', overheads as a percentage of the direct cost'\np_wr = ?{5}', profit and risk as a percentage'\np_bij = ?{15}', additional cost (consultants, fees, supervision) as a percentage'\np_onv = ?{10}', contingency as a percentage'\nK_ak = K_direct*p_ak/100\nK_wr = (K_direct + K_ak)*p_wr/100\nK_bouwsom = K_direct + K_ak + K_wr\nK_bij = K_bouwsom*p_bij/100\nK_onv = (K_bouwsom + K_bij)*p_onv/100\n\n# 4. Result\nK_totaal = K_bouwsom + K_bij + K_onv\nk_m2 = K_totaal/BVO\n'Amounts exclude VAT, at the price level of the figures entered.\n"
+      }
+    }
+  ]
+}

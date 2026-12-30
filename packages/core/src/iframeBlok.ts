@@ -246,6 +246,6 @@ export function renderIframe(node: EvaluatedIframe): string {
   const titel = node.titel ? escapeHtml(node.titel) : '';
   return `<div class="calc-iframe" data-iframe-url="${url}"${node.scripts ? ' data-iframe-scripts="ja"' : ''}${titel ? ` data-iframe-titel="${titel}"` : ''}>${meldingen}`
     + `<div class="calc-iframe-vak" style="height:${node.hoogteMm}mm"><div class="calc-iframe-kader">`
-    + `<span class="calc-iframe-kop">${titel || 'Externe pagina'}</span><span class="calc-iframe-url">${url}</span>`
+    + `<span class="calc-iframe-kop">${titel || (node.taal === 'en' ? 'External page' : 'Externe pagina')}</span><span class="calc-iframe-url">${url}</span>`
     + `</div></div><p class="calc-iframe-bron">${titel ? `${titel}: ` : ''}${url}</p></div>`;
 }

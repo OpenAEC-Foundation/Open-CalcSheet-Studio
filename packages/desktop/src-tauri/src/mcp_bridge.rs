@@ -671,7 +671,7 @@ pub fn mcp_bridge_start(
     let server = match bind_with_retry(port) {
         Ok(s) => Arc::new(s),
         Err(e) => {
-            let msg = format!("kon niet binden op 127.0.0.1:{port}: {e}");
+            let msg = format!("could not bind to 127.0.0.1:{port}: {e}");
             emit_status(&app, "error", port, &msg);
             return Err(msg);
         }

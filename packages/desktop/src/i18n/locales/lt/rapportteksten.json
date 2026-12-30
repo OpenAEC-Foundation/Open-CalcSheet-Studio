@@ -611,5 +611,11 @@
       }
     },
     "locatiewaarde": "Vietos reikšmė (žr. standartą)"
+  },
+  "belastingblad": {
+    "onbekendeCategorie": "Nežinoma kategorija: {naam}",
+    "geenDakhelling": "Nenurodytas stogo nuolydis: q_k negalima nustatyti.",
+    "geenQk": "Nėra q_k: įveskite reikšmę.",
+    "toeslagScheidingswanden": "Priedas lengvoms pertvaroms"
   }
 }

@@ -29,8 +29,8 @@ export default function ThemedSelect({ value, options, onChange, style }: Themed
 
   return (
     <div className="themed-select" ref={ref} style={style}>
-      <button className="themed-select-trigger" onClick={() => setOpen(!open)}>
-        <span className="themed-select-label">{selected?.label ?? value}</span>
+      <button className="oa-field themed-select-trigger" onClick={() => setOpen(!open)}>
+        <span className="themed-select-label" title={selected?.label ?? value}>{selected?.label ?? value}</span>
         <svg className="themed-select-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none">
           <path d="M2.5 4L5 6.5L7.5 4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>

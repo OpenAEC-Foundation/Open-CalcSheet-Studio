@@ -1,0 +1,524 @@
+[
+  {
+    "id": "torenkraan",
+    "naam": "Torenkraan",
+    "vorm": "kraan",
+    "ifc_klasse": "IfcTransportElement",
+    "ifc_type": "CRANEWAY",
+    "kleur": "#f2b705",
+    "omschrijving": "Vaste kraan op een fundatie, met giek en contragiek.",
+    "eigenschappen": [
+      {
+        "id": "giek_m",
+        "label": "Gieklengte (bereik)",
+        "eenheid": "m",
+        "standaard": 40.0
+      },
+      {
+        "id": "hoogte_m",
+        "label": "Hoogte onder de haak",
+        "eenheid": "m",
+        "standaard": 30.0
+      },
+      {
+        "id": "contragiek_m",
+        "label": "Contragiek",
+        "eenheid": "m",
+        "standaard": 12.0
+      },
+      {
+        "id": "max_last_t",
+        "label": "Maximale last",
+        "eenheid": "t",
+        "standaard": 6.0
+      },
+      {
+        "id": "last_afmeting_m",
+        "label": "Grootste afmeting maatgevende last",
+        "eenheid": "m",
+        "standaard": 8.0
+      },
+      {
+        "id": "langs_gevel",
+        "label": "Hijsen langs gevel of steiger (1 = ja)",
+        "eenheid": "",
+        "standaard": 1.0
+      }
+    ]
+  },
+  {
+    "id": "mobiele-kraan",
+    "naam": "Mobiele kraan",
+    "vorm": "kraan",
+    "ifc_klasse": "IfcTransportElement",
+    "ifc_type": "CRANEWAY",
+    "kleur": "#f28705",
+    "omschrijving": "Telescoop- of rupskraan, tijdelijk opgesteld op stempels of rijplaten.",
+    "eigenschappen": [
+      {
+        "id": "giek_m",
+        "label": "Vlucht (bereik)",
+        "eenheid": "m",
+        "standaard": 25.0
+      },
+      {
+        "id": "hoogte_m",
+        "label": "Hijshoogte",
+        "eenheid": "m",
+        "standaard": 25.0
+      },
+      {
+        "id": "contragiek_m",
+        "label": "Achterzwaai",
+        "eenheid": "m",
+        "standaard": 5.0
+      },
+      {
+        "id": "max_last_t",
+        "label": "Maximale last bij vlucht",
+        "eenheid": "t",
+        "standaard": 4.0
+      },
+      {
+        "id": "last_afmeting_m",
+        "label": "Grootste afmeting maatgevende last",
+        "eenheid": "m",
+        "standaard": 6.0
+      },
+      {
+        "id": "langs_gevel",
+        "label": "Hijsen langs gevel of steiger (1 = ja)",
+        "eenheid": "",
+        "standaard": 1.0
+      }
+    ]
+  },
+  {
+    "id": "kraanschip",
+    "naam": "Kraanschip of ponton met kraan",
+    "vorm": "kraan",
+    "ifc_klasse": "IfcTransportElement",
+    "ifc_type": "CRANEWAY",
+    "kleur": "#d96c06",
+    "omschrijving": "Drijvende kraan voor werk vanaf het water, zoals afmeerpalen plaatsen.",
+    "eigenschappen": [
+      {
+        "id": "giek_m",
+        "label": "Giek (bereik)",
+        "eenheid": "m",
+        "standaard": 20.0
+      },
+      {
+        "id": "hoogte_m",
+        "label": "Giekhoogte",
+        "eenheid": "m",
+        "standaard": 24.0
+      },
+      {
+        "id": "contragiek_m",
+        "label": "Achterzwaai",
+        "eenheid": "m",
+        "standaard": 4.0
+      },
+      {
+        "id": "max_last_t",
+        "label": "Maximale last",
+        "eenheid": "t",
+        "standaard": 10.0
+      },
+      {
+        "id": "last_afmeting_m",
+        "label": "Grootste afmeting maatgevende last",
+        "eenheid": "m",
+        "standaard": 12.0
+      },
+      {
+        "id": "langs_gevel",
+        "label": "Hijsen langs gevel of steiger (1 = ja)",
+        "eenheid": "",
+        "standaard": 0.0
+      },
+      {
+        "id": "lengte_m",
+        "label": "Lengte schip",
+        "eenheid": "m",
+        "standaard": 30.0
+      },
+      {
+        "id": "breedte_m",
+        "label": "Breedte schip",
+        "eenheid": "m",
+        "standaard": 8.0
+      }
+    ]
+  },
+  {
+    "id": "bouwlift",
+    "naam": "Bouwlift",
+    "vorm": "blok",
+    "ifc_klasse": "IfcTransportElement",
+    "ifc_type": "LIFTINGGEAR",
+    "kleur": "#8c6d1f",
+    "omschrijving": "Personen- en goederenlift langs de gevel.",
+    "eigenschappen": [
+      {
+        "id": "lengte_m",
+        "label": "Lengte",
+        "eenheid": "m",
+        "standaard": 2.0
+      },
+      {
+        "id": "breedte_m",
+        "label": "Breedte",
+        "eenheid": "m",
+        "standaard": 1.5
+      },
+      {
+        "id": "hoogte_m",
+        "label": "Hoogte mast",
+        "eenheid": "m",
+        "standaard": 20.0
+      }
+    ]
+  },
+  {
+    "id": "steiger",
+    "naam": "Steiger",
+    "vorm": "blok",
+    "ifc_klasse": "IfcBuildingElementProxy",
+    "ifc_type": "USERDEFINED",
+    "kleur": "#9aa5b1",
+    "omschrijving": "Gevelsteiger met leuningwerk, steigergaas of vangschotten.",
+    "eigenschappen": [
+      {
+        "id": "lengte_m",
+        "label": "Lengte",
+        "eenheid": "m",
+        "standaard": 20.0
+      },
+      {
+        "id": "breedte_m",
+        "label": "Breedte",
+        "eenheid": "m",
+        "standaard": 1.0
+      },
+      {
+        "id": "hoogte_m",
+        "label": "Hoogte",
+        "eenheid": "m",
+        "standaard": 10.0
+      }
+    ]
+  },
+  {
+    "id": "hekwerk",
+    "naam": "Bouwhekwerk (afscheiding)",
+    "vorm": "lijn",
+    "ifc_klasse": "IfcRailing",
+    "ifc_type": "FENCE",
+    "kleur": "#2e7d32",
+    "omschrijving": "Fysieke afscheiding van de bouwplaats. Een gesloten lijn is de afscheiding waartegen de app kranen, zones en keten toetst.",
+    "eigenschappen": [
+      {
+        "id": "hoogte_m",
+        "label": "Hoogte",
+        "eenheid": "m",
+        "standaard": 2.0
+      }
+    ]
+  },
+  {
+    "id": "poort",
+    "naam": "Toegangspoort",
+    "vorm": "punt",
+    "ifc_klasse": "IfcDoor",
+    "ifc_type": "GATE",
+    "kleur": "#388e3c",
+    "omschrijving": "Poort in het hekwerk voor bouwverkeer of personeel.",
+    "eigenschappen": [
+      {
+        "id": "breedte_m",
+        "label": "Doorrijbreedte",
+        "eenheid": "m",
+        "standaard": 6.0
+      }
+    ]
+  },
+  {
+    "id": "keet",
+    "naam": "Bouwkeet",
+    "vorm": "blok",
+    "ifc_klasse": "IfcBuildingElementProxy",
+    "ifc_type": "USERDEFINED",
+    "kleur": "#1e88e5",
+    "omschrijving": "Schaft-, kantoor- of sanitaire keet.",
+    "eigenschappen": [
+      {
+        "id": "lengte_m",
+        "label": "Lengte",
+        "eenheid": "m",
+        "standaard": 6.0
+      },
+      {
+        "id": "breedte_m",
+        "label": "Breedte",
+        "eenheid": "m",
+        "standaard": 2.5
+      },
+      {
+        "id": "hoogte_m",
+        "label": "Hoogte per laag",
+        "eenheid": "m",
+        "standaard": 2.8
+      },
+      {
+        "id": "lagen",
+        "label": "Aantal lagen",
+        "eenheid": "",
+        "standaard": 1.0
+      }
+    ]
+  },
+  {
+    "id": "container",
+    "naam": "Container",
+    "vorm": "blok",
+    "ifc_klasse": "IfcBuildingElementProxy",
+    "ifc_type": "USERDEFINED",
+    "kleur": "#6d4c41",
+    "omschrijving": "Afval- of opslagcontainer.",
+    "eigenschappen": [
+      {
+        "id": "lengte_m",
+        "label": "Lengte",
+        "eenheid": "m",
+        "standaard": 6.0
+      },
+      {
+        "id": "breedte_m",
+        "label": "Breedte",
+        "eenheid": "m",
+        "standaard": 2.4
+      },
+      {
+        "id": "hoogte_m",
+        "label": "Hoogte",
+        "eenheid": "m",
+        "standaard": 2.6
+      }
+    ]
+  },
+  {
+    "id": "silo",
+    "naam": "Silo",
+    "vorm": "cilinder",
+    "ifc_klasse": "IfcBuildingElementProxy",
+    "ifc_type": "USERDEFINED",
+    "kleur": "#78909c",
+    "omschrijving": "Mortel- of lijmsilo.",
+    "eigenschappen": [
+      {
+        "id": "diameter_m",
+        "label": "Diameter",
+        "eenheid": "m",
+        "standaard": 2.5
+      },
+      {
+        "id": "hoogte_m",
+        "label": "Hoogte",
+        "eenheid": "m",
+        "standaard": 8.0
+      }
+    ]
+  },
+  {
+    "id": "opslag",
+    "naam": "Opslagterrein",
+    "vorm": "vlak",
+    "ifc_klasse": "IfcSpatialZone",
+    "ifc_type": "RESERVATION",
+    "kleur": "#a1887f",
+    "omschrijving": "Opslag van materiaal binnen de afscheiding.",
+    "eigenschappen": [
+      {
+        "id": "lengte_m",
+        "label": "Lengte",
+        "eenheid": "m",
+        "standaard": 10.0
+      },
+      {
+        "id": "breedte_m",
+        "label": "Breedte",
+        "eenheid": "m",
+        "standaard": 6.0
+      }
+    ]
+  },
+  {
+    "id": "laadplaats",
+    "naam": "Laad- en losplaats",
+    "vorm": "vlak",
+    "ifc_klasse": "IfcSpatialZone",
+    "ifc_type": "TRANSPORT",
+    "kleur": "#ffb300",
+    "omschrijving": "Plek waar vrachtwagens laden en lossen, bij voorkeur binnen de hekken.",
+    "eigenschappen": [
+      {
+        "id": "lengte_m",
+        "label": "Lengte",
+        "eenheid": "m",
+        "standaard": 18.0
+      },
+      {
+        "id": "breedte_m",
+        "label": "Breedte",
+        "eenheid": "m",
+        "standaard": 4.0
+      }
+    ]
+  },
+  {
+    "id": "route",
+    "naam": "Aan- en afvoerroute",
+    "vorm": "lijn",
+    "ifc_klasse": "IfcSpatialZone",
+    "ifc_type": "TRANSPORT",
+    "kleur": "#e53935",
+    "omschrijving": "Route van het bouwverkeer, met rijrichting langs de punten.",
+    "eigenschappen": [
+      {
+        "id": "breedte_m",
+        "label": "Vrije breedte",
+        "eenheid": "m",
+        "standaard": 3.5
+      }
+    ]
+  },
+  {
+    "id": "verkeersmaatregel",
+    "naam": "Verkeersmaatregel",
+    "vorm": "punt",
+    "ifc_klasse": "IfcSign",
+    "ifc_type": "USERDEFINED",
+    "kleur": "#c62828",
+    "omschrijving": "Bebording, afzetting of verkeersregelaar.",
+    "eigenschappen": []
+  },
+  {
+    "id": "bouwbord",
+    "naam": "Bouwbord",
+    "vorm": "punt",
+    "ifc_klasse": "IfcSign",
+    "ifc_type": "USERDEFINED",
+    "kleur": "#3949ab",
+    "omschrijving": "Bord met projectinformatie en contactgegevens.",
+    "eigenschappen": []
+  },
+  {
+    "id": "boom",
+    "naam": "Boom",
+    "vorm": "cilinder",
+    "ifc_klasse": "IfcGeographicElement",
+    "ifc_type": "VEGETATION",
+    "kleur": "#43a047",
+    "omschrijving": "Te beschermen boom; de beschermzone is de kroonprojectie plus 1 m.",
+    "eigenschappen": [
+      {
+        "id": "diameter_m",
+        "label": "Kroondiameter",
+        "eenheid": "m",
+        "standaard": 8.0
+      },
+      {
+        "id": "hoogte_m",
+        "label": "Hoogte",
+        "eenheid": "m",
+        "standaard": 10.0
+      }
+    ]
+  },
+  {
+    "id": "brandkraan",
+    "naam": "Brandkraan",
+    "vorm": "punt",
+    "ifc_klasse": "IfcFireSuppressionTerminal",
+    "ifc_type": "FIREHYDRANT",
+    "kleur": "#d50000",
+    "omschrijving": "Brandkraan die bereikbaar en vrij moet blijven.",
+    "eigenschappen": []
+  },
+  {
+    "id": "aggregaat",
+    "naam": "Aggregaat of pomp",
+    "vorm": "blok",
+    "ifc_klasse": "IfcElectricGenerator",
+    "ifc_type": "USERDEFINED",
+    "kleur": "#546e7a",
+    "omschrijving": "Stroomaggregaat of bemalingspomp, met bronvermogen voor de geluidsbeoordeling.",
+    "eigenschappen": [
+      {
+        "id": "lengte_m",
+        "label": "Lengte",
+        "eenheid": "m",
+        "standaard": 3.0
+      },
+      {
+        "id": "breedte_m",
+        "label": "Breedte",
+        "eenheid": "m",
+        "standaard": 1.2
+      },
+      {
+        "id": "hoogte_m",
+        "label": "Hoogte",
+        "eenheid": "m",
+        "standaard": 1.6
+      },
+      {
+        "id": "bronvermogen_db",
+        "label": "Bronvermogen",
+        "eenheid": "dB(A)",
+        "standaard": 95.0
+      }
+    ]
+  },
+  {
+    "id": "ponton",
+    "naam": "Ponton of werkvlot",
+    "vorm": "blok",
+    "ifc_klasse": "IfcTransportElement",
+    "ifc_type": "USERDEFINED",
+    "kleur": "#00897b",
+    "omschrijving": "Drijvend werkplatform, verlicht en afgemeerd aan bolders.",
+    "eigenschappen": [
+      {
+        "id": "lengte_m",
+        "label": "Lengte",
+        "eenheid": "m",
+        "standaard": 12.0
+      },
+      {
+        "id": "breedte_m",
+        "label": "Breedte",
+        "eenheid": "m",
+        "standaard": 6.0
+      },
+      {
+        "id": "hoogte_m",
+        "label": "Hoogte boven water",
+        "eenheid": "m",
+        "standaard": 0.8
+      }
+    ]
+  },
+  {
+    "id": "bouwveiligheidszone",
+    "naam": "Bouwveiligheidszone (handmatig)",
+    "vorm": "lijn",
+    "ifc_klasse": "IfcSpatialZone",
+    "ifc_type": "RESERVATION",
+    "kleur": "#ff7043",
+    "omschrijving": "Een zelf getekende zone, bijvoorbeeld een fase of een zone op de kade. De app berekent daarnaast zelf de BVZ uit de bouwhoogte.",
+    "eigenschappen": []
+  }
+]

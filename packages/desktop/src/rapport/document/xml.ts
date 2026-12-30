@@ -61,27 +61,27 @@ export function leesXml(bron: string): XmlElement {
     if (lt > i) voegTekst(stapel[stapel.length - 1], bron.slice(i, lt));
     if (bron.startsWith("<!--", lt)) {
       const eind = bron.indexOf("-->", lt + 4);
-      if (eind < 0) throw new Error("XML: commentaar sluit niet");
+      if (eind < 0) throw new Error("XML: comment is not closed");
       i = eind + 3;
     } else if (bron.startsWith("<![CDATA[", lt)) {
       const eind = bron.indexOf("]]>", lt + 9);
-      if (eind < 0) throw new Error("XML: CDATA sluit niet");
+      if (eind < 0) throw new Error("XML: CDATA is not closed");
       stapel[stapel.length - 1].kinderen.push(bron.slice(lt + 9, eind));
       i = eind + 3;
     } else if (bron[lt + 1] === "?" || bron[lt + 1] === "!") {
       const eind = bron.indexOf(">", lt);
-      if (eind < 0) throw new Error("XML: opdracht sluit niet");
+      if (eind < 0) throw new Error("XML: instruction is not closed");
       i = eind + 1;
     } else if (bron[lt + 1] === "/") {
       const eind = bron.indexOf(">", lt);
-      if (eind < 0) throw new Error("XML: sluittag sluit niet");
+      if (eind < 0) throw new Error("XML: closing tag is not closed");
       const naam = kaal(bron.slice(lt + 2, eind).trim());
       const open = stapel.pop();
-      if (!open || open === wortel || open.naam !== naam) throw new Error(`XML: </${naam}> sluit <${open?.naam ?? "?"}>`);
+      if (!open || open === wortel || open.naam !== naam) throw new Error(`XML: </${naam}> closes <${open?.naam ?? "?"}>`);
       i = eind + 1;
     } else {
       const tag = /^<([^\s/>]+)((?:\s+[^\s=/>]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>/.exec(bron.slice(lt));
-      if (!tag) throw new Error(`XML: onleesbare tag bij positie ${lt}`);
+      if (!tag) throw new Error(`XML: unreadable tag at position ${lt}`);
       const el: XmlElement = { naam: kaal(tag[1]), attr: {}, kinderen: [] };
       for (const a of tag[2].matchAll(/([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
         el.attr[kaal(a[1])] = ontsleutel(a[2] ?? a[3] ?? "");
@@ -91,9 +91,9 @@ export function leesXml(bron: string): XmlElement {
       i = lt + tag[0].length;
     }
   }
-  if (stapel.length > 1) throw new Error(`XML: <${stapel[stapel.length - 1].naam}> sluit niet`);
+  if (stapel.length > 1) throw new Error(`XML: <${stapel[stapel.length - 1].naam}> is not closed`);
   const eerste = wortel.kinderen.find((k): k is XmlElement => typeof k !== "string");
-  if (!eerste) throw new Error("XML: geen element");
+  if (!eerste) throw new Error("XML: no element");
   return eerste;
 }
 

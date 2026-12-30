@@ -1,0 +1,116 @@
+.building-3d-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--theme-content-bg);
+}
+
+.building-3d-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--theme-bg-lighter);
+  border-bottom: 1px solid var(--theme-border);
+  flex-shrink: 0;
+}
+
+.building-3d-toolbar button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  
+  
+  
+  
+  
+  
+  
+  
+}
+
+.building-3d-toolbar button:hover {
+  background: var(--theme-hover);
+}
+
+.building-3d-toolbar .toolbar-separator {
+  width: 1px;
+  height: 20px;
+  background: var(--theme-border);
+  margin: 0 4px;
+}
+
+.building-3d-toolbar .toolbar-label {
+  font-size: var(--oa-size-label);
+  color: var(--theme-text-secondary);
+  margin-inline-end: 4px;
+}
+
+.building-3d-canvas-container {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.building-3d-canvas-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.building-3d-canvas-container canvas:active {
+  cursor: grabbing;
+}
+
+.building-3d-legend {
+  position: absolute;
+  bottom: 12px;
+  inset-inline-start: 12px;
+  background: var(--theme-bg-lighter);
+  border: 1px solid var(--theme-border);
+  border-radius: var(--oa-radius-medium);
+  padding: 8px 12px;
+  font-size: var(--oa-size-label);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  opacity: 0.9;
+}
+
+.building-3d-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.building-3d-legend-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--oa-radius-small);
+  border: 1px solid var(--theme-border);
+}
+
+.building-3d-info {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  background: var(--theme-bg-lighter);
+  border: 1px solid var(--theme-border);
+  border-radius: var(--oa-radius-medium);
+  padding: 8px 12px;
+  font-size: var(--oa-size-label);
+  opacity: 0.9;
+  color: var(--theme-text-secondary);
+  max-width: 200px;
+}
+
+.building-3d-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--theme-text-secondary);
+  font-size: var(--oa-size-panel-heading);
+}

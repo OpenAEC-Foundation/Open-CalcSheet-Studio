@@ -20,11 +20,12 @@ FROM node:${NODE_VERSIE}-bookworm-slim AS bouw
 WORKDIR /bron
 COPY package.json package-lock.json ./
 COPY packages/core/package.json packages/core/package.json
+COPY packages/energie/package.json packages/energie/package.json
 COPY packages/desktop/package.json packages/desktop/package.json
 RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY . .
-RUN npm run build --workspace=@ifc-calc/core \
- && node scripts/bouw-rekendienst.mjs --paginas \
+RUN npm run postinstall \
+ && npm run build:rekendienst \
  && mkdir -p /uit/paginas \
  && node scripts/vermeldingen-derden.mjs /uit/THIRD-PARTY-NOTICES.txt \
  && cp -r packages/headless/dist/rekendienst.mjs LICENSE /uit/ \

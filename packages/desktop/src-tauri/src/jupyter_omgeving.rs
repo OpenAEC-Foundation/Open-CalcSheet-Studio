@@ -134,7 +134,7 @@ impl Pak {
         let mut kop = [0u8; 16];
         f.read_exact(&mut kop).map_err(|e| format!("{}: {e}", pad.display()))?;
         if &kop[..8] != PAK_KOP {
-            return Err(format!("{}: geen pakbestand van deze versie", pad.display()));
+            return Err(format!("{}: not a package file of this version", pad.display()));
         }
         let lengte = u64::from_le_bytes(kop[8..16].try_into().map_err(|_| "kop".to_string())?);
         let mut json = vec![0u8; lengte as usize];
@@ -224,7 +224,7 @@ fn bind() -> Result<tiny_http::Server, String> {
 fn start(pak_pad: &Path) -> Result<u16, String> {
     let pak = Arc::new(Pak::open(pak_pad)?);
     let server = Arc::new(bind()?);
-    let poort = server.server_addr().to_ip().map(|a| a.port()).ok_or("geen poort")?;
+    let poort = server.server_addr().to_ip().map(|a| a.port()).ok_or("no port")?;
     for _ in 0..WERKERS {
         let server = server.clone();
         let pak = pak.clone();

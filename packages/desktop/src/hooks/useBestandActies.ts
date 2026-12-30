@@ -1,7 +1,10 @@
+import { onthoudGeopend, vergeetGeopend } from "../tauri/geopendBestand";
+import { SCHEMA_VERSIE, schemaVersieVan } from "@ifc-calc/core";
 import { useCallback } from "react";
 import { useProjectStore } from "../store/projectStore";
 import { bouwProjectBestand, leesProjectBestand, PROJECT_FORMAAT_VERSIE } from "../store/projectBestand";
 import { bladenVoorIfc } from "../store/projectIfcx";
+import { rapportenVoorOpslag } from "../store/rapporten";
 import { bewaarOpenWerkmappen } from "../store/spreadsheetBlad";
 import {
   openCalculationFile,
@@ -28,9 +31,9 @@ const melding = (sleutel: string, fout?: unknown) =>
  * Wat een ander programma in het geopende bestand zette, gaat ongewijzigd mee.
  */
 export function projectInhoud(): string {
-  const { projectId, projectNaam, gegevens, exemplaren, rapport, verborgen, vreemd } = useProjectStore.getState();
+  const { projectId, projectNaam, gegevens, exemplaren, rapport, modellen, aanzichten, verborgen, vreemd, bouwmodel, normpakketten } = useProjectStore.getState();
   return bouwProjectBestand(
-    { versie: PROJECT_FORMAAT_VERSIE, id: projectId, naam: projectNaam, gegevens, exemplaren, rapport, verborgen: Object.keys(verborgen).length ? verborgen : undefined, vreemd },
+    { versie: PROJECT_FORMAAT_VERSIE, id: projectId, naam: projectNaam, gegevens, exemplaren, rapport, rapporten: rapportenVoorOpslag(useProjectStore.getState()), modellen, aanzichten, verborgen: Object.keys(verborgen).length ? verborgen : undefined, vreemd, bouwmodel, normpakketten },
     bladenVoorIfc({ exemplaren, gegevens }),
   );
 }
@@ -47,8 +50,8 @@ export function useBestandActies() {
   const { addRecentFile } = useRecentFiles();
 
   const onthoud = useCallback(
-    (pad: string) =>
-      addRecentFile({ path: pad, name: bestandsnaam(pad), type: "report", timestamp: Date.now() }),
+    (pad: string, schema?: string | null) =>
+      addRecentFile({ path: pad, name: bestandsnaam(pad), type: "report", timestamp: Date.now(), schema: schema ?? undefined }),
     [addRecentFile],
   );
 
@@ -58,6 +61,7 @@ export function useBestandActies() {
       if (!ok) return;
     }
     useProjectStore.getState().nieuwProject();
+    vergeetGeopend();
   }, []);
 
   const openen = useCallback(async () => {
@@ -67,7 +71,8 @@ export function useBestandActies() {
       const store = useProjectStore.getState();
       store.laadProject(leesProjectBestand(file.raw, file.name));
       store.markeerOpgeslagen(file.path);
-      await onthoud(file.path);
+      onthoudGeopend(file.path, file.raw, projectInhoud);
+      await onthoud(file.path, schemaVersieVan(file.raw));
     } catch (err) {
       console.error("Open file failed:", err);
       alert(melding("openenMislukt", err));
@@ -82,7 +87,7 @@ export function useBestandActies() {
       const pad = await saveCalculationFile(projectInhoud(), projectNaam, bestandspad);
       if (!pad) return;
       useProjectStore.getState().markeerOpgeslagen(pad);
-      await onthoud(pad);
+      await onthoud(pad, SCHEMA_VERSIE);
     } catch (err) {
       console.error("Save file failed:", err);
       alert(melding("opslaanMislukt", err));
@@ -101,11 +106,12 @@ export function useBestandActies() {
       await bewaarOpenWerkmappen();
       const opgeslagen = await schrijfCalculationFile(pad, projectInhoud());
       useProjectStore.getState().markeerOpgeslagen(opgeslagen);
+      await onthoud(opgeslagen, SCHEMA_VERSIE);
     } catch (err) {
       console.error("Save file failed:", err);
       alert(melding("opslaanMislukt", err));
     }
-  }, [opslaanAls]);
+  }, [opslaanAls, onthoud]);
 
   return { nieuw, openen, opslaan, opslaanAls };
 }

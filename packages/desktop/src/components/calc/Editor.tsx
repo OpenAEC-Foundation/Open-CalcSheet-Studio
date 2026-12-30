@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import CodeMirror from "@uiw/react-codemirror";
-import type { EditorView } from "@codemirror/view";
+import { EditorView } from "@codemirror/view";
+import { useTerugloop } from "../../store/terugloop";
 import { useEditorViewStore } from "../../store/editorViewStore";
 import { useActieveBron, useZetActieveBron } from "../../store/actiefBlad";
 import { useZoom } from "../../hooks/useZoom";
@@ -64,6 +65,10 @@ export default function Editor() {
     [setSource, taal],
   );
 
+  // Terugloop (store/terugloop.ts): lange regels breken af op de breedte van het paneel.
+  const terugloop = useTerugloop((s) => s.aan);
+  const extensies = useMemo(() => [ifcCalcLang(), ...(terugloop ? [EditorView.lineWrapping] : [])], [terugloop]);
+
   return (
     <div
       className="calc-editor"
@@ -72,7 +77,7 @@ export default function Editor() {
     >
       <CodeMirror
         value={code}
-        extensions={[ifcCalcLang()]}
+        extensions={extensies}
         onChange={onChange}
         onCreateEditor={onCreateEditor}
         basicSetup={{

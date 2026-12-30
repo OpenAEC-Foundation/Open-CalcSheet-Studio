@@ -136,6 +136,15 @@ de dimensie van een kracht; de kern toont het daarom als kN.
   grootste en kleinste getal op hun plek. Een moment rood (trek boven) – wit – blauw (trek
   onder), de doorbuiging van wit naar blauw.
 - `fem_reacties(vloer; "UGT")`: per veer [x; y; R].
+- `fem_traject(vloer; "UGT" [; breedte])`: de trajectoriën van de hoofdmomenten, als `<svg>`. Per vak
+  een kruisje in de richting van m₁ en m₂, met m₁,₂ = (m_x + m_y)/2 ± √(((m_x − m_y)/2)² + m_xy²)
+  en θ = ½·atan2(2·m_xy, m_x − m_y); de lengte naar de grootte, blauw trek onder en rood trek
+  boven. Bij een fijn raster één kruisje per groepje vakken (ongeveer 26 over de breedte).
+- **Omhullende.** Overal waar een geval of combinatie staat, mag ook een omhullende:
+  `"max:UGT_1,UGT_2"` (per knoop en grootheid de grootste), `"min:…"` (de kleinste) of
+  `"absmax:…"` (de grootste in absolute waarde, met haar teken). Zonder namen na de dubbele
+  punt: alle combinaties. Bij de doorbuiging is max de grootste doorbuiging omlaag. Tussen
+  knopen interpoleert `fem_waarde` de omhullende van de knopen.
 - In een `@3d`-blok: `fem vloer UGT w [h]` tekent het vlak, elke knoop op zijn plaats met de
   waarde als hoogte (omlaag bij een positief getal, zoals een momentenlijn aan de
   trekzijde), in de kleuren van `fem_svg`. h is de getekende hoogte van het grootste getal

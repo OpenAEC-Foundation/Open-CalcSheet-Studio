@@ -59,7 +59,7 @@ export function BladVersieMelding({ ex }: { ex: Exemplaar }) {
         {" — "}
         {heeftEigenCode(ex) ? t("bladVersie.meldingEigen", versies) : t("bladVersie.meldingUitleg", versies)}
       </span>
-      <button type="button" className="rapport-knop" onClick={() => openen([ex.id])}>
+      <button type="button" className="oa-button rapport-knop" onClick={() => openen([ex.id])}>
         {t("bladVersie.vergelijken")}
       </button>
     </div>

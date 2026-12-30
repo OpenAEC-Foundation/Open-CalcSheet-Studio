@@ -1,0 +1,177 @@
+/**
+ * De koppeling van de app aan de onderdelen van de OpenAEC Blueprint (openaec-components.css).
+ *
+ * Knoppen en velden krijgen in de code de klassen oa-button, oa-icon-button en oa-field. Wat hier
+ * staat, geeft dezelfde vorm aan onderdelen die hun eigen klasse houden (het lint, de tabs, het
+ * projectpaneel, de vensters) en aan velden zonder klasse. Alleen tokens: geen eigen kleur, hoek
+ * of lettergrootte (scripts/check-blueprint.mjs). Het papier van een blad of rapport blijft erbuiten.
+ */
+
+/* ── Velden: de vorm van .oa-field, zonder gewicht, zodat een scherm de breedte zelf zet ── */
+:where(.main-view, .modal-overlay, .left-panel, .right-panel, .ribbon-container, .backstage, .split-tabs)
+  :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"]), select, textarea):where(:not(.calc-preview *, .spreadsheet-editor *, .cm-editor *, .lb *, .graaf-vlak *)) {
+  height: var(--oa-row);
+  padding: 0 8px;
+  border: 1px solid var(--oa-border-strong);
+  border-radius: var(--oa-radius-medium);
+  background: var(--oa-field);
+  color: var(--oa-text);
+  font-size: var(--oa-size-body);
+}
+:where(.main-view, .modal-overlay, .left-panel, .right-panel, .ribbon-container)
+  :where(textarea):where(:not(.calc-preview *, .cm-editor *, .lb *)) {
+  height: auto;
+  min-height: 64px;
+  padding: 6px 8px;
+  line-height: 1.4;
+  resize: vertical;
+}
+:where(input, select, textarea):where(:not(.calc-preview *, .spreadsheet-editor *, .cm-editor *, [type="checkbox"], [type="radio"], [type="range"])):where(:hover:not(:disabled)) { border-color: var(--oa-text); }
+:where(input, select, textarea):where(:not(.calc-preview *, .spreadsheet-editor *, .cm-editor *)):where(:focus) { outline: 2px solid var(--oa-focus); outline-offset: -2px; }
+:where(input, select, textarea):where(:disabled) { border-color: var(--oa-border); background: var(--oa-panel); color: var(--oa-text-disabled); }
+:where(input, textarea)::placeholder { color: var(--oa-text-secondary); }
+:where(input[type="checkbox"], input[type="radio"]) { width: 16px; height: 16px; accent-color: var(--oa-accent); }
+:where(input[type="range"]) { accent-color: var(--oa-accent); }
+
+/* ── Knoppen in balken die geen eigen klasse per knop hebben: de vorm van .oa-button ── */
+:where(.av-balk, .pg-prijs-rij, .rapport-nav, .building-3d-toolbar, .object-voet, .object-aantal, .wizard-antwoord, .wizard-alles, .bpl-balk, .bpl-zij, .norm-knoppen, .opp-editor, .plan-editor, .pve-editor, .rt-zonder, .canvas-balk) :where(button):where(:not(.oa-button, .oa-icon-button)) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--oa-row);
+  padding: 0 12px;
+  border: 1px solid var(--oa-border-strong);
+  border-radius: var(--oa-radius-medium);
+  background: var(--oa-raised);
+  color: var(--oa-text);
+  font-size: var(--oa-size-body);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+:where(.av-balk, .pg-prijs-rij, .rapport-nav, .building-3d-toolbar, .object-voet, .object-aantal, .wizard-antwoord, .wizard-alles, .bpl-balk, .bpl-zij, .norm-knoppen, .opp-editor, .plan-editor, .pve-editor, .rt-zonder, .canvas-balk) :where(button):where(:not(.oa-button, .oa-icon-button)):where(:hover:not(:disabled)) { background: var(--oa-hover); }
+:where(.av-balk, .pg-prijs-rij, .rapport-nav, .building-3d-toolbar, .object-voet, .object-aantal, .wizard-antwoord, .wizard-alles, .bpl-balk, .bpl-zij, .norm-knoppen, .opp-editor, .plan-editor, .pve-editor, .rt-zonder, .canvas-balk) :where(button):where(:disabled) { border-color: var(--oa-border); color: var(--oa-text-disabled); cursor: default; }
+:is(.object-voet, .wizard-antwoord, .wizard-alles, .av-balk, .bpl-zij) button:is(.primair, .av-primair):not(:disabled) { border-color: transparent; background: var(--oa-accent); color: var(--oa-text-on-accent); font-weight: var(--oa-weight-semibold); }
+.oa-button { flex-shrink: 0; }
+.oa-button.actief, .oa-button[aria-pressed="true"] { border-color: var(--oa-selected-bar); background: var(--oa-selected); color: var(--oa-accent-text); }
+
+/* ── Schakelaar tussen weergaven: overal dezelfde ── */
+:is(.av-schakel, .var-weergave, .opt-schakel) { display: inline-flex; gap: 2px; height: var(--oa-row); padding: 2px; border: 1px solid var(--oa-border); border-radius: var(--oa-radius-medium); background: var(--oa-frame); }
+:is(.av-schakel, .var-weergave, .opt-schakel) button { display: inline-flex; align-items: center; height: 100%; padding: 0 12px; border: 0; border-radius: var(--oa-radius-small); background: transparent; color: var(--oa-text-secondary); font: var(--oa-weight-medium) var(--oa-size-body) var(--oa-font-body); cursor: pointer; }
+:is(.av-schakel, .var-weergave, .opt-schakel) button:hover { color: var(--oa-text); }
+:is(.av-schakel, .var-weergave, .opt-schakel) button:is(.actief, .aan) { background: var(--oa-panel); color: var(--oa-text); box-shadow: var(--oa-shadow-panel); }
+
+/* ── Kleine kopjes ── */
+.panel-section-header, .left-panel-title, .werk-paneel-titel, .ribbon-group-label, .tk-titel, .rekentaal-menu-kop, .left-panel-collapsed-tab span, .mk-groep h3, .mk-groep h4, .vd-ctrl-h {
+  font-family: var(--oa-font-body);
+  font-size: var(--oa-size-label);
+  font-weight: var(--oa-weight-semibold);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--oa-text-secondary);
+}
+.vd-ctrl-h { border-bottom: 0; padding-bottom: 2px; }
+
+/* ── Titelbalk ── */
+.titlebar { background-color: var(--oa-frame); border-bottom-color: var(--oa-frame); }
+.titlebar-title { color: var(--oa-text); font-weight: var(--oa-weight-medium); }
+.titlebar-version { color: var(--oa-text-secondary); opacity: 1; font-weight: var(--oa-weight-regular); }
+.titlebar-quick-btn, .titlebar-button { color: var(--oa-text); }
+.titlebar-quick-access { border-left-color: var(--oa-border); }
+.titlebar-quick-btn:hover, .titlebar-button:not(.titlebar-close):hover { background: var(--oa-hover); border-color: transparent; color: var(--oa-text); }
+.send-feedback-btn { color: var(--oa-text-secondary); }
+.send-feedback-btn:hover { color: var(--oa-text); }
+
+/* ── Tabs van het lint en van een blad: een amber lijn onder de gekozen tab ── */
+.ribbon-container { background: var(--oa-panel); }
+.ribbon-tabs { gap: 0; background: var(--oa-panel); border-bottom: 1px solid var(--oa-border); align-items: stretch; }
+.ribbon-tab-border, .ribbon-tab-gap { display: none; }
+.ribbon-tab, .split-tab { position: relative; display: inline-flex; align-items: center; margin: 0; padding: 0 12px; border: 0; border-radius: 0; color: var(--oa-text-secondary); font-size: var(--oa-size-body); font-weight: var(--oa-weight-medium); }
+.ribbon-tab:hover, .split-tab:hover { background: var(--oa-hover); color: var(--oa-text); }
+.ribbon-tab.active, .split-tab.active { background: none; color: var(--oa-text); font-weight: var(--oa-weight-semibold); }
+.ribbon-tab.active::after, .split-tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--oa-accent); }
+.ribbon-tab.file-tab { align-self: center; height: 22px; margin-right: 8px; border-radius: var(--oa-radius-medium); background: var(--oa-accent); color: var(--oa-text-on-accent); font-weight: var(--oa-weight-semibold); }
+.ribbon-tab.file-tab:hover { background: var(--oa-accent-hover); color: var(--oa-text-on-accent); }
+.split-tabs { gap: 0; height: var(--oa-row); background: var(--oa-panel); border-bottom-color: var(--oa-border); }
+
+/* ── Lint ── */
+.ribbon-content-wrapper { box-sizing: border-box; background: var(--oa-panel); border-bottom: 1px solid var(--oa-border); }
+.ribbon-group { padding: 0 8px; border-right-color: var(--oa-border); }
+/* De groepsnamen op één lijn, ook naast een stapel van drie. */
+.ribbon-group-content { flex: 0 0 70px; height: 70px; }
+.ribbon-group-label { border-top: 0; padding: 0; }
+.ribbon-btn, .ribbon-btn.small, .ribbon-btn.medium { border-radius: var(--oa-radius-medium); }
+.ribbon-btn { padding: 3px 6px 1px; }
+.ribbon-btn:hover { background: var(--oa-hover); border-color: transparent; }
+.ribbon-btn.active { background: var(--oa-selected); border-color: var(--oa-selected-bar); }
+.ribbon-btn.active .ribbon-btn-label { color: var(--oa-accent-text); font-weight: var(--oa-weight-semibold); }
+/* Een knop met keuzes: een pijltje achter het woord, dat blijft staan in een volle groep. */
+.ribbon-btn.lint-keuze { min-width: 112px; }
+.lint-keuze .ribbon-btn-label::after { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 1px 2px 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.lint-keuze[aria-expanded="true"] { background: var(--oa-hover); }
+.lint-keuze-rij { height: var(--oa-row); }
+.lint-keuze-rij .ribbon-btn-icon .oa-b2-16 { display: none; }
+.lint-keuze-rij .ribbon-btn-icon svg.oa-icon { width: 20px; height: 20px; }
+.lint-keuze-rij.gekozen { background: var(--oa-selected); font-weight: var(--oa-weight-semibold); }
+
+/* ── Projectpaneel ── */
+.project-browser { background: var(--oa-panel); border-right: 1px solid var(--oa-border); }
+.project-browser .pb-rij { border-left: 0; padding-left: 10px; }
+.project-browser .pb-rij.gekozen { background: var(--oa-selected); box-shadow: inset 3px 0 var(--oa-selected-bar); font-weight: var(--oa-weight-semibold); }
+.project-browser .pb-ref { opacity: 0; }
+.project-browser .pb-rij:hover .pb-ref, .project-browser .pb-rij.gekozen .pb-ref { opacity: 1; }
+
+/* ── Werkruimte ── */
+.werk-paneel-kop { height: var(--oa-row); padding: 0 12px; background: var(--oa-panel); border-bottom-color: var(--oa-border); }
+.canvas-weergave, .av-vellen, .adv-voorbeeld { background: var(--oa-workspace); }
+.document-bar { display: none; }
+.av-balk { height: auto; min-height: 40px; flex-wrap: wrap; row-gap: 4px; padding-block: 4px; }
+.av-balk .av-tel { white-space: nowrap; }
+
+/* ── Vaste statuslabels: de vorm van .oa-status ── */
+.vd-uc, .pb-uc { border: 1px solid currentColor; border-radius: var(--oa-radius-full); font-family: var(--oa-font-numbers); font-size: var(--oa-size-label); font-weight: var(--oa-weight-regular); line-height: 1.4; padding: 1px 8px; white-space: nowrap; }
+
+/* ── Vensters: wit, de titel zonder balk, ruime marge ── */
+.modal-dialog { max-width: calc(100vw - 32px); overflow: hidden; border: 0; border-radius: var(--oa-radius-large); background: var(--oa-raised); box-shadow: var(--oa-shadow-dialog); }
+.modal-header { height: auto; padding: 18px 16px 12px 20px; background: none; border-bottom: 0; }
+.modal-header h2 { color: var(--oa-text); font-family: var(--oa-font-heading); font-size: var(--oa-size-dialog-heading); font-weight: var(--oa-weight-medium); letter-spacing: var(--oa-letter-spacing-heading); }
+.modal-body { background: var(--oa-raised); color: var(--oa-text); }
+.modal-footer { gap: 8px; padding: 16px 20px 20px; background: none; border-top: 0; }
+.modal-inhoud { min-height: 0; overflow: auto; padding: 0 20px 4px; }
+:is(.gew-venster .modal-body, .bv-inhoud, .feedback-formulier, .invulplek-venster, .object-venster, .gegevens-venster, .koppel-venster, .var-dialoog, .kv, .vg, .bron-venster) { padding: 0 20px 4px; }
+.modal-dialog:not(:has(> .modal-footer)) > .modal-body { padding-bottom: 20px; }
+.modal-body > .settings-body { border-top: 1px solid var(--oa-border); }
+.modal-dialog:has(.settings-body) > .modal-footer { border-top: 1px solid var(--oa-border); padding-top: 12px; padding-bottom: 12px; }
+.modal-dialog:has(.settings-body):not(:has(> .modal-footer)) > .modal-body { padding-bottom: 0; }
+
+/* In de Blueprint wint de blauwe kleur van een gewone melding het van die van een oordeel. */
+.oa-banner--error > .oa-icon.oa-icon { color: var(--oa-error); }
+.oa-banner--warning > .oa-icon.oa-icon { color: var(--oa-warning); }
+.oa-banner--success > .oa-icon.oa-icon { color: var(--oa-success); }
+
+/* ── Uitklaplijsten ── */
+.themed-select-menu, .theme-dropdown-menu { margin-top: 4px; padding: 4px; border: 0; border-radius: var(--oa-radius-large); background: var(--oa-raised); box-shadow: var(--oa-shadow-popup); }
+.themed-select-item { height: var(--oa-row); padding: 0 8px; border-radius: var(--oa-radius-small); color: var(--oa-text); font-size: var(--oa-size-body); }
+.themed-select-item:hover { background: var(--oa-hover); color: var(--oa-text); }
+.themed-select-item.active { background: var(--oa-selected); color: var(--oa-text); font-weight: var(--oa-weight-semibold); }
+
+/* ── Een leeg project en de bibliotheek: tegels ── */
+.werkruimte-leeg { max-width: 640px; text-align: left; }
+.werkruimte-leeg h2 { font-family: var(--oa-font-heading); font-size: var(--oa-size-page-heading); font-weight: var(--oa-weight-medium); letter-spacing: var(--oa-letter-spacing-heading); }
+.werkruimte-leeg-keuzes button, .mk-tegel { border: 1px solid var(--oa-border); border-radius: var(--oa-radius-large); background: var(--oa-raised); color: var(--oa-text); text-align: left; cursor: pointer; }
+.werkruimte-leeg-keuzes button { padding: 12px 16px; }
+.werkruimte-leeg-keuzes button.primair { border-color: transparent; background: var(--oa-accent); color: var(--oa-text-on-accent); }
+.werkruimte-leeg-keuzes button.primair span { color: inherit; }
+.werkruimte-leeg-keuzes button.primair:hover { background: var(--oa-accent-hover); }
+.mk-tegel:hover:not(:disabled) { border-color: var(--oa-accent); background: var(--oa-raised); }
+.rt-icoon { display: grid; place-items: center; flex: 0 0 40px; height: 40px; border: 1px solid color-mix(in srgb, var(--oa-accent) 35%, var(--oa-raised)); border-radius: var(--oa-radius-medium); background: var(--oa-selected); }
+.mk-tegel .rt-icoon svg.oa-icon { width: 24px; height: 24px; color: var(--oa-accent-text); --icon-accent: currentColor; }
+.rt-tegel .mk-kop { gap: 11px; }
+.rt-tegel .mk-naam { min-width: 0; font-size: var(--oa-size-panel-heading); overflow-wrap: anywhere; hyphens: auto; }
+
+/* ── Schuifbalken, focus en beweging ── */
+:where(*) { scrollbar-width: thin; scrollbar-color: var(--oa-border-strong) transparent; }
+:where(button, [role="tab"], [role="radio"], summary):focus-visible { outline: 2px solid var(--oa-focus); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) {
+  .ribbon-content-panel { animation: none !important; }
+}

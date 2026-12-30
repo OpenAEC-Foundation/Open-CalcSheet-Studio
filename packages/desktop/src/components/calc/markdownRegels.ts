@@ -162,6 +162,7 @@ function vasteStukken(blok: Element): Element[] {
   return regels.map((regel, i) => {
     if (stijl) regel.setAttribute("style", stijl);
     if (i === 0) regel.classList.add("rtf-eerste");
+    if (regels.length > 1 && (i === 0 || i === regels.length - 2)) regel.classList.add("rpa-houd");
     if (i === regels.length - 1) regel.classList.add("rtf-laatste");
     return regel;
   });
@@ -198,6 +199,24 @@ function lijstStukken(lijst: Element, doc: Document, diepte = 1): Element[] {
 function tabelStukken(tabel: Element, doc: Document): Element[] {
   const rijen = [...tabel.querySelectorAll("tr")].filter((r) => r.closest("table") === tabel);
   if (rijen.length === 0) return [tabel];
+  if (tabel.classList.contains("werkmap-tabel")) {
+    const stukken: Element[] = [];
+    let groep: HTMLTableSectionElement;
+    let einde = -1;
+    rijen.forEach((rij, i) => {
+      if (i > einde) {
+        const deel = tabel.cloneNode(false) as HTMLTableElement;
+        deel.classList.add("md-tabel");
+        const kolommen = tabel.querySelector("colgroup");
+        if (kolommen) deel.appendChild(kolommen.cloneNode(true));
+        groep = deel.createTBody();
+        stukken.push(deel);
+      }
+      for (const cel of rij.cells) einde = Math.max(einde, i + Math.max(1, cel.rowSpan) - 1);
+      groep.appendChild(rij);
+    });
+    return stukken;
+  }
   const aantal = Math.max(...rijen.map((r) => r.children.length));
   const gewicht = Array.from({ length: aantal }, (_, k) =>
     Math.min(40, Math.max(4, ...rijen.map((r) => (r.children[k]?.textContent ?? "").trim().length))));

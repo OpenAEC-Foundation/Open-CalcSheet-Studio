@@ -141,7 +141,7 @@ export function maakContouren(kaart: WindContourKaart) {
   const perGebied = new Map<WindGebied, WindContour>();
   for (const f of kaart.features) perGebied.set(f.properties.gebied, f);
   for (const g of [1, 2, 3] as const) {
-    if (!perGebied.has(g)) throw new Error(`Contour van windgebied ${g} ontbreekt.`);
+    if (!perGebied.has(g)) throw new Error(`Contour of wind area ${g} is missing.`);
   }
 
   /** De contour van een gebied. */

@@ -41,7 +41,7 @@ import {
   verwijzingTekst, werkbladen, MAX_CELLEN,
 } from "../packages/desktop/src/store/werkmapBereik.ts";
 import {
-  controleerKoppeling, inhoudHash, kandidaatPaden, leesKoppeling, losOp, mapVan, meldingVoor, metPlek, relatiefPad, Wachter,
+  controleerKoppeling, koppelHash, kandidaatPaden, leesKoppeling, losOp, mapVan, meldingVoor, metPlek, relatiefPad, Wachter,
 } from "../packages/desktop/src/store/koppeling.ts";
 import { maakOmzetter } from "../packages/desktop/src/store/koppelingOmzetten.ts";
 import { leesMarkdownBestand, MARKDOWN_BLAD } from "../packages/desktop/src/store/markdownBlad.ts";
@@ -49,7 +49,8 @@ import { bouwProjectBestand, leesProjectBestand, PROJECT_FORMAAT_VERSIE } from "
 import { bladenVoorIfc, projectIfcx } from "../packages/desktop/src/store/projectIfcx.ts";
 import { legeGegevens } from "../packages/desktop/src/store/projectGegevens.ts";
 import { maakOpschoner } from "../packages/desktop/src/components/calc/uitwerkingRegels.ts";
-import { markdownVoorScherm } from "../packages/desktop/src/components/calc/markdownRegels.ts";
+import { werkmapTabel } from "../packages/desktop/src/store/werkmapTabel.ts";
+import { markdownVoorPapier, markdownVoorScherm } from "../packages/desktop/src/components/calc/markdownRegels.ts";
 import { afwijkingen } from "./lib/ifcx-specificatie.mjs";
 
 const hier = dirname(fileURLToPath(import.meta.url));
@@ -224,6 +225,26 @@ const werkmapV2 = maakWerkmap({
   namen: { Belastingen: "'Lasten blad'!$A$1:$D$4" },
 });
 
+// Een echt werkmapbereik met een gekleurde titel over de eerste twee kolommen.
+for (const bytes of [werkmapV1, werkmapV2]) {
+  const wb = openWorkbook(bytes);
+  try {
+    wb.applyOps([{ type: "setColWidth", sheet: 0, col: 0, width: 40 }]);
+    wb.applyOps([{ type: "mergeCells", sheet: 0, range: { start: { row: 0, col: 0 }, end: { row: 0, col: 1 } } }]);
+    wb.patchRangeStyle(0, "A1:B1", { fillColor: "#226699", bold: true, horizontalAlignment: "center" });
+    const bereik = leesBereik(wb, "Belastingen");
+    const tekst = werkmapTabel(wb, 0, bereik.a1, bereik.rijen, bereik.getallen);
+    const papier = markdownVoorPapier({ tekst }, { id: "lasten", naam: "Lasten" }, schoon);
+    for (const dom of [html(tekst), new DOMParser().parseFromString(papier, "text/html")]) {
+      const titel = dom.querySelector("td");
+      meld(titel.colSpan === 2 && titel.style.textAlign === "center" && titel.style.backgroundColor === "rgb(34, 102, 153)", "titel behoudt samenvoeging, kleur en uitlijning", titel.outerHTML);
+      const [eerste, tweede] = dom.querySelectorAll("col");
+      meld(parseFloat(eerste.style.width) > 2 * parseFloat(tweede.style.width), "brede omschrijvingskolom ook op papier");
+      meld(dom.querySelectorAll("tr").length === (bytes === werkmapV2 ? 4 : 3) && [...dom.querySelectorAll("td")].some(cel => cel.textContent === "2.50"), "rijgroei en getalnotatie blijven zichtbaar");
+    }
+  } finally { wb.dispose(); }
+}
+
 {
   const wb = await openWerkmap(werkmapV1);
   meld(JSON.stringify(bereikNamen(wb)) === JSON.stringify(["Belastingen", "Twee"]), "de bereiknamen voor de keuzelijst, zonder kapotte namen", bereikNamen(wb));
@@ -339,7 +360,7 @@ try {
   const projPad = join(projMap, "project.ifcx");
   const bronPad = join(projMap, "bronnen", "lasten.xlsx");
   schrijf(bronPad, werkmapV1);
-  const k0 = metPlek({ soort: "werkmapbereik", pad: bronPad, verwijzing: "Belastingen", gelezenOp: "2026-01-01T00:00:00.000Z", hash: inhoudHash(werkmapV1) }, bronPad, projPad);
+  const k0 = metPlek({ soort: "werkmapbereik", pad: bronPad, verwijzing: "Belastingen", gelezenOp: "2026-01-01T00:00:00.000Z", hash: koppelHash(werkmapV1) }, bronPad, projPad);
   meld(k0.relatief === "bronnen/lasten.xlsx", "de koppeling krijgt een pad relatief tot het project", k0.relatief);
   const wb = await openWerkmap(werkmapV1);
   let md = { bestandsnaam: "lasten.xlsx", tekst: bereikNaarMarkdown(leesBereik(wb, "Belastingen")), koppeling: k0 };
@@ -357,7 +378,7 @@ try {
   schrijf(bronPad, werkmapV2);
   c = await controleerKoppeling(md, { projectPad: projPad, toegang: tellend, omzetten, vorige, nu });
   meld(c.staat === "bijgewerkt" && gelezen === 1, "na opslaan van de werkmap: bijgewerkt", c.staat);
-  meld(c.staat === "bijgewerkt" && c.md.tekst.includes("Sneeuw") && c.md.koppeling.hash === inhoudHash(werkmapV2) && c.md.koppeling.gelezenOp === "2026-02-02T10:00:00.000Z", "de nieuwe rij staat erin, met nieuwe hash en leesmoment");
+  meld(c.staat === "bijgewerkt" && c.md.tekst.includes("Sneeuw") && c.md.koppeling.hash === koppelHash(werkmapV2) && c.md.koppeling.gelezenOp === "2026-02-02T10:00:00.000Z", "de nieuwe rij staat erin, met nieuwe hash en leesmoment");
   md = c.md;
   const vorige2 = c.gezien;
 
@@ -397,7 +418,7 @@ try {
   const rtfV2 = strToU8(rtf(String.raw`\pard Versie {\b twee}.\par{\pntext\'b7\tab}\pard\li720 punt\par`));
   schrijf(rtfPad, rtfV1);
   const r1 = rtfNaarMarkdown(rtfV1);
-  let rmd = { bestandsnaam: "toelichting.rtf", tekst: r1.tekst, koppeling: metPlek({ soort: "rtf", pad: rtfPad, gelezenOp: "2026-01-01T00:00:00.000Z", hash: inhoudHash(rtfV1) }, rtfPad, join(projMapB, "project.ifcx")) };
+  let rmd = { bestandsnaam: "toelichting.rtf", tekst: r1.tekst, koppeling: metPlek({ soort: "rtf", pad: rtfPad, gelezenOp: "2026-01-01T00:00:00.000Z", hash: koppelHash(rtfV1) }, rtfPad, join(projMapB, "project.ifcx")) };
   schrijf(`${rtfPad}.nieuw`, rtfV2);
   rmSync(rtfPad);
   renameSync(`${rtfPad}.nieuw`, rtfPad);

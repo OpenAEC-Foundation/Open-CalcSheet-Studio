@@ -9,12 +9,16 @@ import { useProjectStore } from "../../../store/projectStore";
 import { leesPunt } from "../../../kaart/punt";
 import { situatieActueel, stelselSleutel } from "../../../rapport/situatie";
 import { Afgeleid, Keuze, Sectie, TekstVak, Veld, useRapport, type Optie } from "./velden";
+import { ProjectVelden } from "../../calc/ProjectGegevensPanel";
 
 /**
  * Sectie Document: wat op het voorblad staat en niet al in de
  * projectgegevens zit.
  */
-export default function DocumentSectie() {
+export default function DocumentSectie({ projectvelden = false }: {
+  /** De projectgegevens van het voorblad als velden om in te vullen (op het blad Voorblad), niet grijs. */
+  projectvelden?: boolean;
+}) {
   const { t, i18n } = useTranslation("rapport");
   const rapport = useRapport();
   const gegevens = useProjectStore((s) => s.gegevens);
@@ -121,16 +125,24 @@ export default function DocumentSectie() {
           {verouderd && <span className="rapport-hint">{t("velden.situatieVerouderd")}</span>}
         </div>
       )}
-      <Afgeleid
-        uitProjectgegevens
-        regels={[
-          { label: t("document.projectnummer"), waarde: gegevens.project_nummer || "—" },
-          { label: t("document.projectnaam"), waarde: gegevens.project_naam || "—" },
-          { label: t("document.opdrachtgever"), waarde: gegevens.opdrachtgever || "—" },
-          { label: t("document.locatie"), waarde: gegevens.locatie || "—" },
-          { label: t("document.land"), waarde: inTaal(k.land.naam, i18n.language) },
-        ]}
-      />
+      {projectvelden ? (
+        // Op het Voorblad zelf te bewerken: dezelfde velden als in de projectgegevens, die daar naartoe schrijven.
+        <>
+          <ProjectVelden namen={["project_nummer", "project_naam", "opdrachtgever", "locatie"]} twee />
+          <Afgeleid uitProjectgegevens regels={[{ label: t("document.land"), waarde: inTaal(k.land.naam, i18n.language) }]} />
+        </>
+      ) : (
+        <Afgeleid
+          uitProjectgegevens
+          regels={[
+            { label: t("document.projectnummer"), waarde: gegevens.project_nummer || "—" },
+            { label: t("document.projectnaam"), waarde: gegevens.project_naam || "—" },
+            { label: t("document.opdrachtgever"), waarde: gegevens.opdrachtgever || "—" },
+            { label: t("document.locatie"), waarde: gegevens.locatie || "—" },
+            { label: t("document.land"), waarde: inTaal(k.land.naam, i18n.language) },
+          ]}
+        />
+      )}
     </Sectie>
   );
 }

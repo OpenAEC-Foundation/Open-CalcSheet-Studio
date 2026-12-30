@@ -2,22 +2,12 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Modal from "../Modal";
 import { isNederlands } from "../../i18n/talen";
-import { FORMULES, FORMULE_GROEPEN, codeVan, type Formule, type Tekst } from "./formules";
+import { FORMULES, FORMULE_GROEPEN, bronInTaal, codeVan, type Formule, type Tekst } from "./formules";
 import { voegFormuleIn } from "./formuleInvoegen";
 import { formuleBeeld } from "./formuleBeeld";
 import { useLibrary } from "../../store/library";
 import "../settings/SettingsDialog.css";
 import "./FormuleVenster.css";
-
-/** De bron staat in formules.ts in het Nederlands; de normnummers blijven, de losse woorden niet. */
-const BRON_EN: [RegExp, string][] = [
-  [/\bmechanica\b/g, "mechanics"],
-  [/\belastische kipstabiliteit\b/g, "elastic lateral-torsional stability"],
-  [/\btabel\b/g, "table"],
-  [/\bfiguur\b/g, "figure"],
-  [/\bbijlage\b/g, "annex"],
-  [/\ben\b/g, "and"],
-];
 
 /**
  * De formulebibliotheek: mechanica en normformules (formules.ts), doorzoekbaar
@@ -30,7 +20,7 @@ export default function FormuleVenster({ open, onSluit }: { open: boolean; onSlu
   const { t, i18n } = useTranslation("rekentaal");
   const { t: tc } = useTranslation();
   const taal = (w: Tekst) => (isNederlands(i18n.language) ? w.nl : w.en) || w.nl;
-  const bronTekst = (b: string) => (!isNederlands(i18n.language) ? BRON_EN.reduce((s, [nl, en]) => s.replace(nl, en), b) : b);
+  const bronTekst = (b: string) => bronInTaal(b, i18n.language);
   const [groep, setGroep] = useState<string | null>(null);
   const [zoek, setZoek] = useState("");
   const [gekozen, setGekozen] = useState<Formule | null>(null);
@@ -53,8 +43,8 @@ export default function FormuleVenster({ open, onSluit }: { open: boolean; onSlu
     <>
       <span className="fv-aantal">{t("formules.aantal", { count: lijst.length })}</span>
       <div className="settings-footer-right">
-        <button className="settings-btn settings-btn-secondary" onClick={onSluit}>{tc("cancel")}</button>
-        <button className="settings-btn settings-btn-primary" disabled={!gekozen} onClick={() => invoegen(gekozen)}>
+        <button className="oa-button settings-btn settings-btn-secondary" onClick={onSluit}>{tc("cancel")}</button>
+        <button className="oa-button settings-btn oa-button--primary settings-btn-primary" disabled={!gekozen} onClick={() => invoegen(gekozen)}>
           {t("formules.invoegen")}
         </button>
       </div>

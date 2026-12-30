@@ -27,11 +27,22 @@ function isTauri(): boolean {
   }
 }
 
-const SUPPORTED_FILTERS = [
-  { name: "Calculations", extensions: ["ifccalculation", "ifcx", "ifc-calculation", "cpd", "cpdz"] },
-  { name: "Rekentekst", extensions: ["cpd", "cpdz"] },
+/** De tekst van een bestand: een bestek in SUF (.s01) is Windows-1252, de rest UTF-8. */
+function leesBestandTekst(bytes: Uint8Array, naam: string): string {
+  return new TextDecoder(/\.(?:s01|suf)$/i.test(naam) ? "windows-1252" : "utf-8").decode(bytes);
+}
+
+/** De tekst van een gekozen bestand in de browser; alleen SUF heeft een andere tekenset. */
+async function tekstVanBestand(f: File, naam: string): Promise<string> {
+  return /\.(?:s01|suf)$/i.test(naam) ? leesBestandTekst(new Uint8Array(await f.arrayBuffer()), naam) : f.text();
+}
+
+/** De filters van het venster Openen; de namen zijn in de taal van de app. */
+const ondersteundeFilters = () => [
+  { name: "Calculations", extensions: ["ifccalculation", "ifcspecification", "osf", "s01", "ifcx", "ifc-calculation", "cpd", "cpdz"] },
+  { name: i18next.t("werkruimte:bestandDialoog.filterRekentekst"), extensions: ["cpd", "cpdz"] },
   { name: "OpenAEC Calculations", extensions: ["ifccalculation", "ifcx", "ifc-calculation"] },
-  { name: "Alle bestanden", extensions: ["*"] },
+  { name: i18next.t("werkruimte:bestandDialoog.alleBestanden"), extensions: ["*"] },
 ];
 
 export interface OpenedFile {
@@ -197,17 +208,18 @@ export async function openCalculationFile(): Promise<OpenedFile | null> {
   if (host) return kiesUitDocs(host);
   if (isTauri()) {
     const { open } = await import("@tauri-apps/plugin-dialog");
-    const { readTextFile } = await import("@tauri-apps/plugin-fs");
+    const { readFile } = await import("@tauri-apps/plugin-fs");
 
     const picked = await open({
       title: i18next.t("werkruimte:bestandDialoog.openen"),
       multiple: false,
       directory: false,
-      filters: SUPPORTED_FILTERS,
+      filters: ondersteundeFilters(),
     });
     if (!picked || typeof picked !== "string") return null;
 
-    const raw = await readTextFile(picked);
+    // Een bestek in SUF is Windows-1252, de rest UTF-8 (modules/suf.ts).
+    const raw = leesBestandTekst(await readFile(picked), picked);
     const name = pathBaseName(picked);
     return { path: picked, name, raw };
   }
@@ -220,7 +232,7 @@ export async function openCalculationFile(): Promise<OpenedFile | null> {
         excludeAcceptAllOption: false,
       });
       if (!handle) return null;
-      const raw = await (await handle.getFile()).text();
+      const raw = await tekstVanBestand(await handle.getFile(), handle.name);
       browserHandle = handle;
       browserBestandsnaam = handle.name;
       return { path: handle.name, name: stripExt(handle.name), raw };
@@ -234,11 +246,11 @@ export async function openCalculationFile(): Promise<OpenedFile | null> {
   return new Promise<OpenedFile | null>((resolve) => {
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = ".ifccalculation,.ifcx,.ifc-calculation,.cpd,.cpdz,.txt";
+    input.accept = ".ifccalculation,.ifcspecification,.osf,.s01,.ifcx,.ifc-calculation,.cpd,.cpdz,.txt";
     input.onchange = async () => {
       const f = input.files?.[0];
       if (!f) return resolve(null);
-      const raw = await f.text();
+      const raw = await tekstVanBestand(f, f.name);
       browserHandle = null;
       browserBestandsnaam = null;
       resolve({ path: f.name, name: stripExt(f.name), raw });
@@ -294,15 +306,15 @@ function sanitizeFileName(name: string): string {
 /**
  * Kan "Opslaan" zonder dialoog over dit bestand heen schrijven? Alleen in de
  * app (de browser kent geen pad) en alleen over een bestand in het eigen
- * formaat: een geopend `.cpd` of een oud `.ifc-calculation` overschrijf je
+ * formaat (`.ifccalculation`, of `.ifcx`: dezelfde inhoud): een geopend `.cpd` of een oud `.ifc-calculation` overschrijf je
  * niet ongemerkt, daarvoor komt eerst de dialoog.
  */
 export function kanDirectOpslaan(path: string | null): path is string {
   if (path && isDocsPad(path)) {
     const docs = docsBestanden.get(path);
-    return !!docs && !docs.readOnly && /\.ifccalculation$/i.test(docs.name);
+    return !!docs && !docs.readOnly && /\.(ifccalculation|ifcx)$/i.test(docs.name);
   }
-  return !!path && /\.ifccalculation$/i.test(path) &&
+  return !!path && /\.(ifccalculation|ifcx)$/i.test(path) &&
     (isTauri() || (browserHandle !== null && browserBestandsnaam === path));
 }
 
@@ -321,9 +333,10 @@ export async function schrijfCalculationFile(path: string, payload: string): Pro
     await writable.close();
     return path;
   }
-  const { writeTextFile } = await import("@tauri-apps/plugin-fs");
   await bewaarOudeVersie(path);
-  await writeTextFile(path, payload);
+  // Pas hier geladen: alleen de desktop-app voegt samen (tauri/geopendBestand.ts).
+  const { bewaarIfcx } = await import("./geopendBestand.ts");
+  await bewaarIfcx(path, payload, true);
   alNieuw.add(path);
   return path;
 }
@@ -352,7 +365,6 @@ export async function saveCalculationFile(
 
   if (isTauri()) {
     const { save } = await import("@tauri-apps/plugin-dialog");
-    const { writeTextFile } = await import("@tauri-apps/plugin-fs");
     const scheiding = huidigPad?.match(/[\\/]/)?.[0];
     const map = huidigPad && scheiding ? huidigPad.slice(0, huidigPad.lastIndexOf(scheiding)) : null;
     const path = await save({
@@ -360,12 +372,15 @@ export async function saveCalculationFile(
       defaultPath: map ? `${map}${scheiding}${defaultFile}` : defaultFile,
       filters: [
         { name: "OpenAEC Calculation (IFCX)", extensions: ["ifccalculation"] },
-        { name: "Alle bestanden", extensions: ["*"] },
+        { name: "IFCX", extensions: ["ifcx"] },
+        { name: i18next.t("werkruimte:bestandDialoog.alleBestanden"), extensions: ["*"] },
       ],
     });
     if (!path) return null;
     await bewaarOudeVersie(path);
-    await writeTextFile(path, payload);
+    // De gebruiker koos dit pad zelf: wat er stond mag weg, wat in het geopende bestand stond gaat mee.
+    const { bewaarIfcx } = await import("./geopendBestand.ts");
+    await bewaarIfcx(path, payload, false);
     alNieuw.add(path);
     return path;
   }

@@ -1,0 +1,153 @@
+/*
+ * Een rapport in de huisstijl van een bureau. Alle kleuren en letters komen als
+ * CSS-variabelen uit het huisstijlpakket (adviesVariabelen).
+ *
+ * De regels gelden in de meetopstelling van het afdrukvoorbeeld (.adv-bron) en op elk vel
+ * (.adv-pagina). Op een vel staat een blok los van zijn ouders: daarom hangt alles aan die
+ * twee klassen plus de klasse van het blok zelf.
+ */
+.adv-vel { position: relative; width: 210mm; height: 297mm; overflow: hidden; background: #fff; }
+.adv-achtergrond { position: absolute; inset: 0; width: 210mm; height: 297mm; display: block; }
+.adv-foto { position: absolute; overflow: hidden; background: linear-gradient(#dfeaf2, #f8f7f4 75%); }
+.adv-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 60%; display: block; mix-blend-mode: multiply; }
+/* `top` is de grondlijn: met regelhoogte 0 en de tekst eronder komt de letter erop te staan. */
+.adv-plek, .adv-nummer { position: absolute; line-height: 1; white-space: nowrap; transform: translateY(-0.8em); overflow: hidden; text-overflow: ellipsis; }
+.adv-nummer { font-family: var(--adv-letter); overflow: visible; }
+
+.adv-pagina .av-pagina-inhoud { z-index: 1; }
+.adv-pagina > .adv-achtergrond { z-index: 0; }
+
+.adv-bron .adv-blad, .adv-pagina .adv-blad { font-family: var(--adv-letter); font-size: 9pt; line-height: 13pt; color: var(--adv-tekst); }
+.adv-bron .adv-blad p, .adv-pagina .adv-blad p { margin: 0 0 6pt; }
+.adv-bron .adv-blad strong, .adv-bron .adv-blad b, .adv-pagina .adv-blad strong, .adv-pagina .adv-blad b, .adv-bron .adv-blad th, .adv-pagina .adv-blad th, .adv-bron .adv-blad dt, .adv-pagina .adv-blad dt { font-family: var(--adv-vet); font-weight: 700; }
+.adv-bron .adv-blad em, .adv-pagina .adv-blad em, .adv-bron .adv-blad figcaption, .adv-pagina .adv-blad figcaption { font-family: var(--adv-cursief); font-style: italic; }
+
+/* Hoofdstukken */
+.adv-bron .adv-blad .plan-papier-kop, .adv-pagina .adv-blad .plan-papier-kop { font: 400 18pt/23pt var(--adv-letter); letter-spacing: 0; color: var(--adv-hoofd); border: 0; margin: 0; padding: 14pt 0 8pt; }
+/* Het rapport heeft een eigen inhoudsopgave. */
+.adv-bron .adv-blad .alleen-los, .adv-pagina .adv-blad .alleen-los { display: none; }
+.adv-bron .adv-blad .plan-papier-kop[data-nr=""]::before, .adv-pagina .adv-blad .plan-papier-kop[data-nr=""]::before { margin: 0; }
+.adv-bron .adv-blad .model-papier-beeld, .adv-pagina .adv-blad .model-papier-beeld { padding-top: 3pt; }
+.adv-bron .adv-blad .plan-papier-kop::before, .adv-pagina .adv-blad .plan-papier-kop::before { content: attr(data-nr); color: var(--adv-accent); margin-right: 9pt; }
+.adv-bron .adv-blad h4, .adv-pagina .adv-blad h4, .adv-bron .adv-blad .qs-papier-conclusie h3, .adv-pagina .adv-blad .qs-papier-conclusie h3 { font: 400 12pt/16pt var(--adv-letter); letter-spacing: 0; color: var(--adv-kop2); margin: 8pt 0 4pt; }
+
+/* Tabellen */
+.adv-bron .adv-blad table, .adv-pagina .adv-blad table { width: 100%; border-collapse: collapse; margin: 4pt 0 10pt; border: 0; font-size: 8pt; line-height: 10.8pt; }
+.adv-bron .adv-blad th, .adv-pagina .adv-blad th { background: var(--adv-tabelkop); color: var(--adv-tabelkoptekst); text-align: left; font-size: 7.6pt; line-height: 10pt; padding: 4.5pt 5pt; border: 0; }
+.adv-bron .adv-blad td, .adv-pagina .adv-blad td { border: 0; border-bottom: 0.6pt solid var(--adv-lijn); padding: 4.5pt 5pt; vertical-align: top; background: none; }
+/* Een lang webadres mag overal afbreken; gewone woorden niet. */
+.adv-bron .adv-blad td .qs-papier-klein, .adv-pagina .adv-blad td .qs-papier-klein { overflow-wrap: anywhere; }
+.adv-bron .adv-blad tbody tr:nth-child(even) td, .adv-pagina .adv-blad tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--adv-lijn) 18%, #fff); }
+
+/* Blokken */
+.adv-bron .adv-blad .plan-papier-status, .adv-pagina .adv-blad .plan-papier-status { font-size: 8pt; color: var(--adv-kop2); }
+.adv-bron .adv-blad .plan-papier-open, .adv-pagina .adv-blad .plan-papier-open { border: 0; border-left: 3pt solid #f0c385; background: #fdf3e2; padding: 7pt 9pt; border-radius: 0 5pt 5pt 0; font-size: 8.2pt; line-height: 11.4pt; }
+.adv-bron .adv-blad .qs-papier-conclusie, .adv-pagina .adv-blad .qs-papier-conclusie { background: color-mix(in srgb, var(--adv-lijn) 22%, #fff); border-radius: 0 6pt 6pt 0; padding: 9pt 12pt; font-size: 10pt; line-height: 14.5pt; }
+.adv-bron .adv-blad .model-papier-beeld img, .adv-pagina .adv-blad .model-papier-beeld img, .adv-bron .adv-blad .qs-papier-kaart svg, .adv-pagina .adv-blad .qs-papier-kaart svg { border: 0; border-radius: 5pt; }
+/* Een kaart laat op hetzelfde vel ruimte voor tekst. */
+.adv-bron .adv-blad .qs-papier-kaart svg, .adv-pagina .adv-blad .qs-papier-kaart svg { aspect-ratio: 16 / 9; }
+.adv-bron .adv-blad li::marker, .adv-pagina .adv-blad li::marker { color: var(--adv-accent); font-family: var(--adv-vet); font-weight: var(--adv-vet-gewicht, 700); }
+
+/* Inhoud */
+.adv-bron .adv-toc-titel, .adv-pagina .adv-toc-titel { font: 400 20pt/24pt var(--adv-letter); letter-spacing: 0; color: var(--adv-hoofd); margin: 0 0 14pt; }
+.adv-toc-regel { display: flex; gap: 8pt; padding: 3pt 0; font-size: 10.5pt; line-height: 15pt; color: var(--adv-tekst); }
+.adv-toc-regel i { width: 34pt; flex: none; font-style: normal; color: var(--adv-accent); }
+.adv-toc-regel span { flex: 1; }
+.adv-pagina .adv-toc-regel b, .adv-bron .adv-toc-regel b { font-family: var(--adv-letter); font-weight: 400; }
+
+/* Een rekenblad: de uitwerking van de rekentekst, en de opmaak die een tekstregel mag gebruiken. */
+.adv-bron .adv-blad.adv-tekst .ifc-calc h1, .adv-pagina .adv-blad.adv-tekst .ifc-calc h1 { font: 400 18pt/23pt var(--adv-letter); letter-spacing: 0; color: var(--adv-hoofd); border: 0; background: none; margin: 0; padding: 14pt 0 8pt; text-align: left; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc h1::before, .adv-pagina .adv-blad.adv-tekst .ifc-calc h1::before { content: attr(data-nr); color: var(--adv-accent); margin-right: 9pt; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc h1[data-nr=""]::before, .adv-pagina .adv-blad.adv-tekst .ifc-calc h1[data-nr=""]::before { margin: 0; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc h2, .adv-pagina .adv-blad.adv-tekst .ifc-calc h2 { font: 400 12.5pt/17pt var(--adv-letter); letter-spacing: 0; color: var(--adv-kop2); border: 0; margin: 0; padding: 10pt 0 4pt; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc h3, .adv-pagina .adv-blad.adv-tekst .ifc-calc h3 { font: 700 9.5pt/13pt var(--adv-vet); letter-spacing: 0; color: var(--adv-hoofd); border: 0; margin: 0; padding: 8pt 0 3pt; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc :is(p, li), .adv-pagina .adv-blad.adv-tekst .ifc-calc :is(p, li) { font: 400 9pt/13pt var(--adv-letter); color: var(--adv-tekst); margin: 0 0 6pt; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc :is(ul, ol), .adv-pagina .adv-blad.adv-tekst .ifc-calc :is(ul, ol) { margin: 0 0 6pt; padding-left: 14pt; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc li, .adv-pagina .adv-blad.adv-tekst .ifc-calc li { margin-bottom: 2pt; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc .calc-comment, .adv-pagina .adv-blad.adv-tekst .ifc-calc .calc-comment { font-family: var(--adv-letter); color: var(--adv-tekst); }
+.adv-bron .adv-blad.adv-tekst .ifc-calc p.rb-groot, .adv-pagina .adv-blad.adv-tekst .ifc-calc p.rb-groot { font-size: 11pt; line-height: 16pt; color: var(--adv-hoofd); }
+.adv-bron .adv-blad.adv-tekst .ifc-calc p.rb-klein, .adv-pagina .adv-blad.adv-tekst .ifc-calc p.rb-klein { font-size: 7.6pt; line-height: 11pt; opacity: .8; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc .rb-let, .adv-pagina .adv-blad.adv-tekst .ifc-calc .rb-let { border-left: 3pt solid #f0c385; background: #fdf3e2; padding: 7pt 9pt; border-radius: 0 5pt 5pt 0; font-size: 8.2pt; line-height: 11.4pt; margin: 6pt 0; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc .rb-kern, .adv-pagina .adv-blad.adv-tekst .ifc-calc .rb-kern { border-left: 3pt solid var(--adv-accent); background: color-mix(in srgb, var(--adv-lijn) 22%, #fff); padding: 9pt 12pt; border-radius: 0 6pt 6pt 0; font-size: 10pt; line-height: 14.5pt; margin: 6pt 0; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc .rb-cijfers, .adv-pagina .adv-blad.adv-tekst .ifc-calc .rb-cijfers { display: flex; gap: 5pt; margin: 8pt 0; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc .rb-cijfers > div, .adv-pagina .adv-blad.adv-tekst .ifc-calc .rb-cijfers > div { flex: 1; background: var(--adv-hoofd); color: #fff; border-radius: 6pt; padding: 8pt 7pt; font: 400 7.3pt/9.6pt var(--adv-letter); }
+.adv-bron .adv-blad.adv-tekst .ifc-calc .rb-cijfers b, .adv-pagina .adv-blad.adv-tekst .ifc-calc .rb-cijfers b { display: block; font-size: 14.5pt; line-height: 19pt; color: var(--adv-accent); }
+.adv-bron .adv-blad.adv-tekst .ifc-calc table.rb-kv th, .adv-pagina .adv-blad.adv-tekst .ifc-calc table.rb-kv th { background: none; color: var(--adv-kop2); width: 27%; border-bottom: 0.6pt solid var(--adv-lijn); font-size: 8.3pt; vertical-align: top; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc .rb-merk, .adv-pagina .adv-blad.adv-tekst .ifc-calc .rb-merk { display: inline-block; border-radius: 8pt; padding: 0 6pt; font: 700 7pt/11pt var(--adv-vet); background: #ece5ee; color: #6b5867; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc .rb-goed, .adv-pagina .adv-blad.adv-tekst .ifc-calc .rb-goed { background: #bfe6dc; color: #1c5d4e; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc .rb-fout, .adv-pagina .adv-blad.adv-tekst .ifc-calc .rb-fout { background: #e1574b; color: #fff; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc .rb-open, .adv-pagina .adv-blad.adv-tekst .ifc-calc .rb-open { background: #f0c385; color: #40124a; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc :is(.calc-figuur, figure), .adv-pagina .adv-blad.adv-tekst .ifc-calc :is(.calc-figuur, figure) { margin: 4pt 0 10pt; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc :is(.calc-figuur, figure) img, .adv-pagina .adv-blad.adv-tekst .ifc-calc :is(.calc-figuur, figure) img { border-radius: 5pt; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc .calc-tabel-begin, .adv-pagina .adv-blad.adv-tekst .ifc-calc .calc-tabel-begin { margin-bottom: 0; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc .calc-tabel-vervolg, .adv-pagina .adv-blad.adv-tekst .ifc-calc .calc-tabel-vervolg { margin: 0; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc .calc-tabel-vervolg tr td, .adv-pagina .adv-blad.adv-tekst .ifc-calc .calc-tabel-vervolg tr td { background: none; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc .calc-tabel-vervolg.calc-tabel-even tr td, .adv-pagina .adv-blad.adv-tekst .ifc-calc .calc-tabel-vervolg.calc-tabel-even tr td { background: color-mix(in srgb, var(--adv-lijn) 18%, #fff); }
+.adv-bron .adv-blad.adv-tekst .ifc-calc .calc-tabel-kaal td:first-child, .adv-pagina .adv-blad.adv-tekst .ifc-calc .calc-tabel-kaal td:first-child { font-family: var(--adv-vet); font-weight: 700; color: var(--adv-kop2); }
+.adv-bron .adv-blad.adv-tekst .ifc-calc .calc-tabel-kaal td:first-child, .adv-pagina .adv-blad.adv-tekst .ifc-calc .calc-tabel-kaal td:first-child { width: 27%; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc :is(table, td, .rb-let, .rb-kern, .rb-merk), .adv-pagina .adv-blad.adv-tekst .ifc-calc :is(table, td, .rb-let, .rb-kern, .rb-merk) { font-family: var(--adv-letter); }
+.adv-bron .adv-blad.adv-tekst .ifc-calc :is(th, .rb-merk, table b, .rb-let b), .adv-pagina .adv-blad.adv-tekst .ifc-calc :is(th, .rb-merk, table b, .rb-let b) { font-family: var(--adv-vet); font-weight: var(--adv-vet-gewicht, 700); }
+.adv-bron .adv-blad.adv-tekst .ifc-calc :is(p, li), .adv-pagina .adv-blad.adv-tekst .ifc-calc :is(p, li) { font-size: 9pt !important; line-height: 13pt !important; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc p.rb-groot, .adv-pagina .adv-blad.adv-tekst .ifc-calc p.rb-groot { font-size: 11.5pt !important; line-height: 17pt !important; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc p.rb-klein, .adv-pagina .adv-blad.adv-tekst .ifc-calc p.rb-klein { font-size: 7.6pt !important; line-height: 11pt !important; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc :is(.rb-cijfers, .rb-cijfers div), .adv-pagina .adv-blad.adv-tekst .ifc-calc :is(.rb-cijfers, .rb-cijfers div) { font-family: var(--adv-letter); }
+.adv-bron .adv-blad.adv-tekst .ifc-calc .rb-cijfers b, .adv-pagina .adv-blad.adv-tekst .ifc-calc .rb-cijfers b { font-family: var(--adv-vet); font-weight: var(--adv-vet-gewicht, 700); }
+.adv-bron .adv-blad.adv-tekst .ifc-calc .calc-blad-beeld img, .adv-pagina .adv-blad.adv-tekst .ifc-calc .calc-blad-beeld img { border: 0; border-radius: 5pt; width: 100%; }
+.adv-bron .adv-blad.adv-tekst .ifc-calc figure figcaption, .adv-pagina .adv-blad.adv-tekst .ifc-calc figure figcaption { font: italic 7.3pt/10pt var(--adv-cursief); margin-top: 3pt; text-align: left; }
+
+/* Een bestek (`@style specification`): de code in een eigen kolom links, de tekst hangend ernaast. */
+.adv-bron .adv-blad.adv-tekst.adv-bestek .ifc-calc .rb-bestek, .adv-pagina .adv-blad.adv-tekst.adv-bestek .ifc-calc .rb-bestek { display: none; }
+.adv-bron .adv-blad.adv-tekst.adv-bestek .ifc-calc h1, .adv-pagina .adv-blad.adv-tekst.adv-bestek .ifc-calc h1 { font: 700 10.5pt/14pt var(--adv-vet); color: var(--adv-tekst); text-transform: uppercase; padding: 16pt 0 4pt 62pt; text-indent: -62pt; }
+.adv-bron .adv-blad.adv-tekst.adv-bestek .ifc-calc h1::before, .adv-pagina .adv-blad.adv-tekst.adv-bestek .ifc-calc h1::before { content: none; }
+.adv-bron .adv-blad.adv-tekst.adv-bestek .ifc-calc h2, .adv-pagina .adv-blad.adv-tekst.adv-bestek .ifc-calc h2 { font: 700 9.2pt/12.5pt var(--adv-vet); color: var(--adv-tekst); text-transform: uppercase; padding: 12pt 0 3pt 62pt; text-indent: -62pt; }
+.adv-bron .adv-blad.adv-tekst.adv-bestek .ifc-calc h3, .adv-pagina .adv-blad.adv-tekst.adv-bestek .ifc-calc h3 { font: 400 8.6pt/12pt var(--adv-letter); color: var(--adv-tekst); text-transform: uppercase; text-decoration: underline; text-underline-offset: 1.5pt; padding: 9pt 0 0 62pt; text-indent: -62pt; }
+.adv-bron .adv-blad.adv-tekst.adv-bestek .ifc-calc h4, .adv-pagina .adv-blad.adv-tekst.adv-bestek .ifc-calc h4 { font: italic 400 8.4pt/11.6pt var(--adv-cursief); color: var(--adv-tekst); text-transform: uppercase; border: 0; margin: 0; padding: 1pt 0 0 80pt; text-indent: -18pt; }
+.adv-bron .adv-blad.adv-tekst.adv-bestek .ifc-calc h5, .adv-pagina .adv-blad.adv-tekst.adv-bestek .ifc-calc h5 { font: italic 400 8.4pt/11.6pt var(--adv-cursief); color: var(--adv-tekst); text-transform: uppercase; text-decoration: underline; text-underline-offset: 1.5pt; border: 0; margin: 0; padding: 3pt 0 0 62pt; text-indent: -22pt; }
+.adv-bron .adv-blad.adv-tekst.adv-bestek .ifc-calc .calc-kopcode, .adv-pagina .adv-blad.adv-tekst.adv-bestek .ifc-calc .calc-kopcode { display: inline-block; width: 62pt; text-indent: 0; text-decoration: inherit; text-transform: none; }
+.adv-bron .adv-blad.adv-tekst.adv-bestek .ifc-calc h4 .calc-kopcode, .adv-pagina .adv-blad.adv-tekst.adv-bestek .ifc-calc h4 .calc-kopcode { width: 18pt; }
+.adv-bron .adv-blad.adv-tekst.adv-bestek .ifc-calc h5 .calc-kopcode, .adv-pagina .adv-blad.adv-tekst.adv-bestek .ifc-calc h5 .calc-kopcode { width: 22pt; }
+.adv-bron .adv-blad.adv-tekst.adv-bestek .ifc-calc :is(p, li), .adv-pagina .adv-blad.adv-tekst.adv-bestek .ifc-calc :is(p, li) { font: 400 8.4pt/11.6pt var(--adv-letter) !important; margin: 0; }
+.adv-bron .adv-blad.adv-tekst.adv-bestek .ifc-calc p, .adv-pagina .adv-blad.adv-tekst.adv-bestek .ifc-calc p { padding-left: 80pt; }
+.adv-bron .adv-blad.adv-tekst.adv-bestek .ifc-calc :is(ul, ol), .adv-pagina .adv-blad.adv-tekst.adv-bestek .ifc-calc :is(ul, ol) { margin: 0 0 0 80pt; padding-left: 8pt; list-style: '- '; }
+.adv-bron .adv-blad.adv-tekst.adv-bestek .ifc-calc li::marker, .adv-pagina .adv-blad.adv-tekst.adv-bestek .ifc-calc li::marker { color: var(--adv-tekst); font-family: var(--adv-letter); }
+.adv-bron .adv-blad.adv-tekst.adv-bestek .ifc-calc .rb-merk, .adv-pagina .adv-blad.adv-tekst.adv-bestek .ifc-calc .rb-merk { background: none; color: inherit; padding: 0; border-bottom: 0.8pt dotted #c08a2e; border-radius: 0; font: 400 8.4pt/11.6pt var(--adv-letter); }
+.adv-bestekkop { position: absolute; z-index: 2; display: flex; justify-content: space-between; gap: 8pt; border-bottom: 0.5pt solid #999; padding-bottom: 3pt; font: 400 7.2pt/9pt var(--adv-letter); color: var(--adv-tekst); }
+.adv-bestekkop span:nth-child(2) { text-transform: uppercase; }
+.adv-toc-bestek .adv-toc-regel { padding: 5pt 0 0; font: 700 8.4pt/11.4pt var(--adv-vet); text-transform: uppercase; }
+.adv-toc-bestek .adv-toc-regel i { color: inherit; width: 48pt; }
+.adv-toc-bestek .adv-toc-diep { padding: 0; font: 400 8.2pt/11.2pt var(--adv-letter); }
+.adv-toc-deel { font: 700 9.6pt/13pt var(--adv-vet); text-transform: uppercase; color: var(--adv-hoofd); padding: 12pt 0 2pt; }
+
+/* Een berekening in de huisstijl: een bladkop als hoofdstuk, de paragrafen in de koppen van een tekstblad. */
+:is(.adv-bron, .adv-pagina) .adv-reken .print-blad-kop { border-bottom: 0.8pt solid var(--adv-accent); margin: 0 0 6pt; padding-bottom: 6pt; gap: 9pt; color: var(--adv-hoofd); align-items: baseline; }
+:is(.adv-bron, .adv-pagina) .adv-reken .print-blad-nr { width: auto; height: auto; background: none; border-radius: 0; font: 400 18pt/22pt var(--adv-letter); color: var(--adv-accent); }
+:is(.adv-bron, .adv-pagina) .adv-reken .print-blad-naam { font: 400 18pt/22pt var(--adv-letter); letter-spacing: 0; }
+:is(.adv-bron, .adv-pagina) .adv-reken .print-blad-norm { font: 400 8pt/11pt var(--adv-letter); color: var(--adv-kop2); }
+:is(.adv-bron, .adv-pagina) .adv-reken .print-blad-uc { font: 700 10pt/14pt var(--adv-familie); }
+:is(.adv-bron, .adv-pagina) .adv-blad.adv-reken .ifc-calc h1 { font: 400 13pt/17pt var(--adv-letter); padding: 10pt 0 3pt; border: 0; }
+:is(.adv-bron, .adv-pagina) .adv-blad.adv-reken .ifc-calc h1::before { content: none; }
+:is(.adv-bron, .adv-pagina) .adv-blad.adv-reken .ifc-calc h2 { font: 700 9.5pt/13pt var(--adv-familie); color: var(--adv-kop2); padding: 6pt 0 2pt; }
+:is(.adv-bron, .adv-pagina) .adv-blad.adv-reken .ifc-calc :is(p, li) { margin: 1.5px 0; }
+
+/* De invoer op papier: de naam in de kleur van het bureau, de waarde en de uitleg in de tekst. */
+:is(.adv-bron, .adv-pagina) .adv-blad.adv-tekst :is(.calc-input-label, .calc-select-label) { font: 700 1em/1.4 var(--adv-familie); color: var(--adv-kop2); }
+:is(.adv-bron, .adv-pagina) .adv-blad.adv-tekst .calc-input-unit { font-style: normal; color: var(--adv-tekst); }
+:is(.adv-bron, .adv-pagina) .adv-blad.adv-tekst :is(.calc-input-value, .calc-select-input) { color: var(--adv-tekst) !important; }
+:is(.adv-bron, .adv-pagina) .adv-blad.adv-tekst .calc-select { font-size: 12.3px; align-items: baseline; }
+
+/* Het constructierapport op het papier van het bureau: hetzelfde raster en dezelfde vlakken, op de
+   maat van zijn bladspiegel, met de letter, de koppen en de tabelkleuren van een los blad. */
+.adv-rapport .rpa-wortel, .adv-rapport.rpa-wortel { --rpa-kolom: var(--adv-kolom); --rpa-rij: var(--adv-rij); }
+/* Het papier draagt het logo en de voet al. */
+.adv-rapport .rpa-vb-logo, .adv-rapport .rpa-voet { display: none; }
+.adv-rapport .rpa-sectie.rpa-sectie { font: 400 8pt/var(--rpa-rij) var(--adv-familie); color: var(--adv-tekst); }
+.adv-rapport .rpa-h1.rpa-h1 { font: 400 18pt/calc(2 * var(--rpa-rij)) var(--adv-letter); }
+.adv-rapport .rpa-vb-titel.rpa-vb-titel { font-size: 20pt; }
+.adv-rapport .rpa-vb-ondertitel.rpa-vb-ondertitel { font-size: 12pt; }
+.adv-rapport .rpa-h2.rpa-h2 { font-size: 10.5pt; }
+.adv-rapport :is(.rpa-hb, .rpa-io-kop, .rpa-h3):is(.rpa-hb, .rpa-io-kop, .rpa-h3) { font-size: 10pt; }
+.adv-rapport .rpa-h4.rpa-h4 { font-size: 8pt; }
+.adv-rapport .rpa-norm.rpa-norm { font-size: 7pt; color: var(--adv-tekst); }
+.adv-rapport :is(.rpa-kop-donker, .rpa-kop-licht):is(.rpa-kop-donker, .rpa-kop-licht) { background: var(--adv-tabelkop); color: var(--adv-tabelkoptekst); }
+.adv-rapport .rpa-wortel, .adv-rapport.rpa-wortel { --rpa-lijn: 0.5pt solid var(--adv-tekst); }
+:is(.adv-bron, .adv-pagina) .adv-blad.adv-reken .ifc-calc :is(h3, h4, h5, h6) { font: 700 8.6pt/12pt var(--adv-familie); color: var(--adv-kop2); padding: 5pt 0 2pt; }

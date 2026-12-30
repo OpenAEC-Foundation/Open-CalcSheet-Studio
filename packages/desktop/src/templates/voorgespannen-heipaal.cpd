@@ -739,6 +739,32 @@ buis {{b_beeld-60}} {{b_beeld-60}} 0 {{b_beeld-60}} {{b_beeld-60}} 240 12 rood
 #else
 'Ongeldige lengte voor deze transportoplegging.
 #end if
+# Kosten
+'<h6>Prijzen, voor de begroting</h6>
+#if b ≡ 220 mm
+    P_220 = ?{34}', paal 220 × 220, € per m<span class="alleen-scherm">, geleverd op het werk</span>'
+    #hide
+    P_paal = P_220
+    #show
+#else if b ≡ 250 mm
+    P_250 = ?{42}', paal 250 × 250, € per m<span class="alleen-scherm">, geleverd op het werk</span>'
+    #hide
+    P_paal = P_250
+    #show
+#else
+    P_290 = ?{54}', paal 290 × 290, € per m<span class="alleen-scherm">, geleverd op het werk</span>'
+    #hide
+    P_paal = P_290
+    #show
+#end if
+P_hei = ?{22}', heien, € per m paal'
+P_snel = ?{35}', paalkop snellen, € per paal'
+@kosten K "Prefab betonpaal, per paal"
+  "Paal geleverd"; L; m; P_paal
+  "Heien"; L; m; P_hei; onderaannemer
+  "Paalkop snellen"; 1; st; P_snel; onderaannemer
+@end
+'<span class="alleen-scherm"><i>De begroting staat per paal. De prijzen zijn voorbeelden: vul de prijzen van het werk in. Aan- en afvoer van de heistelling staat er niet in; die is per werk en niet per paal. Zo zijn een andere schacht en een andere lengte te vergelijken, en is K te kiezen als doel bij Varianten.</i></span>
 #else
 'De paallengte moet positief zijn.
 #end if

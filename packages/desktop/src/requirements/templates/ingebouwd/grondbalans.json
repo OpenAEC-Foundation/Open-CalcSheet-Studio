@@ -1,0 +1,25 @@
+{
+  "formaat": 1,
+  "id": "grondbalans",
+  "groep": "uitvoering",
+  "status": "concept",
+  "naam": {
+    "nl": "Grondbalans",
+    "en": "Earthworks balance",
+    "lt": "Grunto balansas"
+  },
+  "uitleg": {
+    "nl": "Hoeveelheden grond bij een ontgraving: vast en los volume, hergebruik op het terrein, afvoer en aanvoer, en het aantal vrachten. Een rekenblad dat u naar eigen inzicht uitbreidt.",
+    "en": "Soil quantities for an excavation: in-situ and loose volume, reuse on site, removal and supply, and the number of truck loads. A calculation sheet you can extend as you see fit.",
+    "lt": "Grunto kiekiai kasant: natūralus ir išpurentas tūris, pakartotinis naudojimas sklype, išvežimas ir atvežimas, reisų skaičius. Skaičiavimo lapas, kurį galite plėsti savo nuožiūra."
+  },
+  "bladen": [
+    {
+      "soort": "rekenblad",
+      "bron": {
+        "nl": "\"Grondbalans\n'<i>Concept: de opzet van dit rapport staat, de inhoud is nog niet nagekeken. De waarden hieronder zijn voorbeelden; vul uw eigen uitgangspunten in, met de bron.</i>\n\n# 1. Ontgraving\nL = ?{30}*(m)', lengte van de bouwput'\nB = ?{12}*(m)', breedte van de bouwput'\nD = ?{1.5}*(m)', diepte van de ontgraving'\nV_vast = L*B*D\nf_los = ?{1.2}', uitleveringsfactor: los volume gedeeld door vast volume'\nV_los = V_vast*f_los\n\n# 2. Hergebruik en aanvulling\nV_her = ?{150}*(m^3)', vast volume dat op het terrein wordt hergebruikt'\nV_aan = ?{220}*(m^3)', vast volume dat nodig is voor aanvulling'\n\n# 3. Balans\nV_afvoer = (V_vast - V_her)*f_los\nV_aanvoer = max(V_aan - V_her; 0 m^3)*f_los\nV_vracht = ?{15}*(m^3)', los volume per vracht'\nn_afvoer = ceil(V_afvoer/V_vracht)\nn_aanvoer = ceil(V_aanvoer/V_vracht)\n'De kwaliteit van de grond en de bestemming van de afvoer staan in het bodemonderzoek; dit blad rekent alleen de hoeveelheden.\n",
+        "en": "\"Earthworks balance\n'<i>Draft: the structure of this report is in place, the content has not been reviewed yet. The values below are examples; enter your own assumptions, with their source.</i>\n\n# 1. Excavation\nL = ?{30}*(m)', length of the excavation'\nB = ?{12}*(m)', width of the excavation'\nD = ?{1.5}*(m)', depth of the excavation'\nV_vast = L*B*D\nf_los = ?{1.2}', bulking factor: loose volume divided by in-situ volume'\nV_los = V_vast*f_los\n\n# 2. Reuse and backfill\nV_her = ?{150}*(m^3)', in-situ volume reused on site'\nV_aan = ?{220}*(m^3)', in-situ volume needed for backfill'\n\n# 3. Balance\nV_afvoer = (V_vast - V_her)*f_los\nV_aanvoer = max(V_aan - V_her; 0 m^3)*f_los\nV_vracht = ?{15}*(m^3)', loose volume per truck'\nn_afvoer = ceil(V_afvoer/V_vracht)\nn_aanvoer = ceil(V_aanvoer/V_vracht)\n'The quality of the soil and the destination of the surplus are in the soil report; this sheet only calculates the quantities.\n"
+      }
+    }
+  ]
+}
