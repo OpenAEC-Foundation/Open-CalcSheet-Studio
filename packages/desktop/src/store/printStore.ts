@@ -60,6 +60,8 @@ interface PrintState {
   documentFormaat: DocumentFormaat | null;
   /** Start het afdrukken; een opgegeven selectie of soort wordt eerst ingesteld. */
   afdrukken: (selectie?: string[] | null, soort?: AfdrukSoort) => void;
+  /** Start het afdrukken van de vellen naar een bestand, zonder printdialoog. */
+  afdrukkenNaarPdf: (pad: string, selectie?: string[] | null, soort?: AfdrukSoort) => void;
   /** Start het afdrukken van het rapport naar een bestand. */
   rapportNaarPdf: (pad: string, stil?: boolean) => void;
   /** Zet het rapport klaar voor de export als DOCX of ODT. */
@@ -101,6 +103,7 @@ export const usePrintStore = create<PrintState>((set) => ({
   pdfBytes: 0,
   documentFormaat: null,
   afdrukken: (selectie, soort) => set({ bezig: true, pdfPad: null, stil: false, documentFormaat: null, ...opgegeven(selectie, soort) }),
+  afdrukkenNaarPdf: (pad, selectie, soort) => set({ bezig: true, pdfPad: pad, pdfGeschreven: null, pdfFout: null, stil: false, documentFormaat: null, ...opgegeven(selectie, soort) }),
   rapportNaarPdf: (pad, stil = false) => set({ bezig: true, pdfPad: pad, pdfGeschreven: null, pdfFout: null, stil, documentFormaat: null, ...opgegeven(null, "rapport") }),
   rapportNaarDocument: (formaat) => set({ bezig: true, pdfPad: null, stil: false, documentFormaat: formaat, ...opgegeven(null, "rapport") }),
   meldPdfGeschreven: (pad, bytes = 0) => set({ pdfGeschreven: pad, pdfBytes: bytes }),

@@ -6,6 +6,8 @@
  * de browser en op een platform zonder die opdracht blijft de printdialoog over.
  */
 import i18next from "../i18n/config";
+import { papierNu } from "../components/calc/paginering";
+import type { AfdrukSoort } from "../store/printStore";
 
 function isTauri(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -45,7 +47,15 @@ export interface PdfKop { titel: string; niveau: number; doel: string }
  */
 export async function schrijfRapportPdf(pad: string, koppen: readonly PdfKop[] = []): Promise<number> {
   const { invoke } = await import("@tauri-apps/api/core");
-  return invoke<number>("rapport_pdf_schrijven", { pad, koppen });
+  // Op macOS drukt de web view af zoals de dialoog dat doet: met dezelfde paginaregels
+  // (zetPaginaStijl) en het papier van het project. Elders staat dat al in de opmaak.
+  const mac = await invoke<boolean>("systeem_afdrukken_beschikbaar").catch(() => false);
+  if (mac) zetPaginaStijl();
+  try {
+    return await invoke<number>("rapport_pdf_schrijven", { pad, koppen, papier: papierNu() });
+  } finally {
+    if (mac) haalPaginaStijlWeg();
+  }
 }
 
 /**
@@ -80,6 +90,35 @@ export async function rapportAlsPdf(): Promise<void> {
   }
   // Het hele project is het rapport: voorblad, hoofdstukken en bijlage A.
   afdrukken(null, "rapport");
+}
+
+/**
+ * De vellen van het voorbeeld (het hele project, één blad of het rapport) als PDF, met een
+ * bestandsnaam uit het project (en het blad): de knop "Opslaan als PDF". Kan de app dat niet, of lukt het kiezen niet, dan
+ * neemt de printdialoog het over; een geannuleerde bestandskeuze doet niets.
+ */
+export async function afdrukAlsPdf(selectie?: string[] | null, soort?: AfdrukSoort): Promise<void> {
+  const { usePrintStore } = await import("../store/printStore");
+  const { useProjectStore } = await import("../store/projectStore");
+  const { afdrukken, afdrukkenNaarPdf } = usePrintStore.getState();
+  try {
+    if (await kanRapportPdfSchrijven()) {
+      const { projectNaam, bestandspad, exemplaren } = useProjectStore.getState();
+      // Eén blad los: de bestandsnaam is dan "project - blad". Geen selectie of een ander soort
+      // (het rapport) houdt de naam van het project.
+      const huidig = usePrintStore.getState();
+      const welke = selectie === undefined ? huidig.selectie : selectie;
+      const alleenBlad = (soort ?? huidig.soort) === "bladen" && welke?.length === 1
+        ? exemplaren.find((ex) => ex.id === welke[0])?.naam.trim()
+        : "";
+      const pad = await kiesRapportPdf(alleenBlad ? `${projectNaam} - ${alleenBlad}` : projectNaam, bestandspad);
+      if (pad) afdrukkenNaarPdf(pad, selectie, soort);
+      return;
+    }
+  } catch (err) {
+    console.warn("Geen bestandsnaam gekozen; de printdialoog neemt het over:", err);
+  }
+  afdrukken(selectie, soort);
 }
 
 const PAGINA_STIJL = "data-afdruk-pagina";
