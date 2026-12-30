@@ -402,6 +402,34 @@ function meerpaalspoer() {
   return b.svg();
 }
 
+// ── Naslag en rekenhulpen (templates/hulpmiddelen) ───────────────────────────
+
+/** Een stuk I-profiel langs y, van achter naar voor: onderflens, lijf, bovenflens. */
+function iProfiel(b, x0, y0, lengte, h, bf, tf, tw, boven = LICHT) {
+  b.blok(x0, y0, 0, bf, lengte, tf, LEI);
+  b.blok(x0 + bf / 2 - tw / 2, y0, tf, tw, lengte, h - 2 * tf, LEI);
+  b.blok(x0, y0, h - tf, bf, lengte, tf, boven);
+}
+
+/** Een stuk koker langs y, met de holte op de snede vooraan. */
+function koker(b, x0, y0, lengte, h, breed, t, kleuren = LEI) {
+  b.blok(x0, y0, 0, breed, lengte, h, kleuren);
+  const y1 = y0 + lengte;
+  b.vlak([[x0 + t, y1, t], [x0 + breed - t, y1, t], [x0 + breed - t, y1, h - t], [x0 + t, y1, h - t]], "#1c2f43");
+}
+
+/** Staalprofielen: een I-profiel, een koker en een buis naast elkaar. */
+function staalprofielen() {
+  const b = beeld();
+  b.schaduw(-170, -70, 330, 150, 40);
+  iProfiel(b, -170, -70, 150, 132, 96, 15, 13);
+  koker(b, -36, -50, 130, 96, 78, 11, LICHT);
+  // de buis staat rechtop: een schijf met dikte, en de holte bovenin
+  b.schijf(112, 20, 0, 44, TURKOOIS.boven, 118, TURKOOIS.rechts);
+  b.schijf(112, 20, 118.2, 31, "#2f6f66");
+  return b.svg();
+}
+
 /** Verankerings- en overlappingslengte: een strook beton met twee staven die elkaar in het midden overlappen. */
 function laplengte() {
   const b = beeld();
@@ -539,6 +567,7 @@ function staalDoorsnede() {
 }
 
 const BEELDEN = {
+  "hm-staalprofielen": staalprofielen,
   "staal-doorsnede": staalDoorsnede,
   "kopplaat-moment": kopplaatMoment,
   kolomvoetplaat,

@@ -132,7 +132,8 @@
       "cat-beton": "Betonas",
       "cat-staal": "Plienas",
       "rekentaal-samples": "Pavyzdžiai",
-      "cat-rapport": "Ataskaita"
+      "cat-rapport": "Ataskaita",
+      "cat-hulpmiddelen": "Žinynas ir skaičiavimo priemonės"
     },
     "modules": {
       "ligger": "Sija (medinė arba plieninė)",
@@ -156,6 +157,7 @@
       "rapport-h6": "H6 Skaičiavimai",
       "rapport-voorblad": "Titulinis lapas",
       "vloer-op-palen": "Pramoninės grindys ant polių (BEM)",
+      "hm-staalprofielen": "Plieno profiliai",
       "pons": "Prasispaudimas (plokštė ant kolonos arba polio)"
     }
   },

@@ -1,0 +1,107 @@
+"Staalprofielen — doorsnedegrootheden
+'<small>Bron: de profielcatalogus van Open FEM Studio. IPE, HEA, HEB en HEM: tabelwaarden volgens EN 10365, behalve I_w: die is berekend en ligt iets lager dan in de tabellen. De andere reeksen: berekend uit de genormeerde maten.</small>
+'<i>Kies een profiel in de tabel boven de invoer, of typ de naam tussen dubbele aanhalingstekens. In een eigen blad geeft de functie profiel dezelfde waarden, en in een @fem-blok werkt doorsnede met dezelfde naam.</i><span class="alleen-scherm"></span>
+
+# 1. Profiel
+
+profielnaam = ?{"HEA 200"}', naam uit de catalogus'
+#hide
+bestaat = profiel(profielnaam; "bestaat")
+#show
+#if bestaat ≡ 0
+    '<b style="color:#b91c1c">Dit profiel staat niet in de catalogus.</b> Kies een profiel in de tabel, of schrijf de naam zoals hij in de tabel staat.
+#else
+    #hide
+    soort = profiel(profielnaam; "soort_nr")
+    h = profiel(profielnaam; "h")
+    b = profiel(profielnaam; "b")
+    t_w = profiel(profielnaam; "t_w")
+    t_f = profiel(profielnaam; "t_f")
+    r = profiel(profielnaam; "r")
+    A = profiel(profielnaam; "A") to cm^2
+    'Massa per meter met 7850 kg/m³.
+    G_m = A*7850 kg/m^3 to kg/m
+    I_y = profiel(profielnaam; "I_y") to cm^4
+    W_el,y = profiel(profielnaam; "W_el,y") to cm^3
+    W_pl,y = profiel(profielnaam; "W_pl,y") to cm^3
+    i_y = profiel(profielnaam; "i_y") to cm
+    A_v,z = profiel(profielnaam; "A_v,z") to cm^2
+    I_z = profiel(profielnaam; "I_z") to cm^4
+    W_el,z = profiel(profielnaam; "W_el,z") to cm^3
+    W_pl,z = profiel(profielnaam; "W_pl,z") to cm^3
+    i_z = profiel(profielnaam; "i_z") to cm
+    A_v,y = profiel(profielnaam; "A_v,y") to cm^2
+    I_t = profiel(profielnaam; "I_t") to cm^4
+    I_w = profiel(profielnaam; "I_w") to cm^6
+    I_u = profiel(profielnaam; "I_u") to cm^4
+    I_v = profiel(profielnaam; "I_v") to cm^4
+    kromme_y = profiel(profielnaam; "knik_y")
+    kromme_z = profiel(profielnaam; "knik_z")
+    'De tekening: de grootste maat op 140 px, het midden van het profiel op (x_m, y_m).
+    h_g = h/(1 mm)
+    b_g = b/(1 mm)
+    s_t = 140/max(h_g; b_g)
+    x_m = 120
+    y_m = 86
+    x_r = x_m + b_g*s_t/2
+    x_l = x_m - b_g*s_t/2
+    y_b = y_m - h_g*s_t/2
+    y_o = y_m + h_g*s_t/2
+    #show
+    '<svg viewBox="0 0 280 200" width="280" height="200" style="max-width:100%; font-family:sans-serif; font-size:11px">
+    '  <path d="'profiel_svg(profielnaam; x_m; y_m; s_t)'" fill-rule="evenodd" style="fill:#cbd5e1; stroke:#334155; stroke-width:1.2"/>
+    '  <line x1="'x_l - 4'" y1="'y_m'" x2="'x_r + 4'" y2="'y_m'" style="stroke:#94a3b8; stroke-width:0.6; stroke-dasharray:6 2 1 2"/>
+    '  <line x1="'x_m'" y1="'y_b - 4'" x2="'x_m'" y2="'y_o + 4'" style="stroke:#94a3b8; stroke-width:0.6; stroke-dasharray:6 2 1 2"/>
+    '  <text x="'x_r + 7'" y="'y_m + 4'" style="fill:#64748b">y</text>
+    '  <text x="'x_m - 3'" y="'y_o + 14'" style="fill:#64748b">z</text>
+    '  <line x1="'x_r + 22'" y1="'y_b'" x2="'x_r + 22'" y2="'y_o'" style="stroke:#b45309; stroke-width:0.8"/>
+    '  <line x1="'x_r + 18'" y1="'y_b'" x2="'x_r + 26'" y2="'y_b'" style="stroke:#b45309; stroke-width:0.8"/>
+    '  <line x1="'x_r + 18'" y1="'y_o'" x2="'x_r + 26'" y2="'y_o'" style="stroke:#b45309; stroke-width:0.8"/>
+    '  <text x="'x_r + 28'" y="'y_m - 8'" style="fill:#b45309">h = 'h_g'</text>
+    '  <line x1="'x_l'" y1="'y_o + 22'" x2="'x_r'" y2="'y_o + 22'" style="stroke:#b45309; stroke-width:0.8"/>
+    '  <line x1="'x_l'" y1="'y_o + 18'" x2="'x_l'" y2="'y_o + 26'" style="stroke:#b45309; stroke-width:0.8"/>
+    '  <line x1="'x_r'" y1="'y_o + 18'" x2="'x_r'" y2="'y_o + 26'" style="stroke:#b45309; stroke-width:0.8"/>
+    '  <text x="'x_m + 8'" y="'y_o + 35'" style="fill:#b45309">b = 'b_g'</text>
+    '</svg>
+
+    # 2. Maten
+
+    h', hoogte<span class="kolom-3"></span>'
+    b', breedte<span class="kolom-3"></span>'
+    #if soort ≤ 2
+        t_w', lijfdikte<span class="kolom-3"></span>'
+        t_f', flensdikte<span class="kolom-3"></span>'
+        r', afrondingsstraal<span class="kolom-3"></span>'
+    #else if soort ≡ 3
+        t_w', wanddikte<span class="kolom-3"></span>'
+        r', buitenstraal van de hoek<span class="kolom-3"></span>'
+    #else if soort ≡ 4
+        t_w', wanddikte<span class="kolom-3"></span>'
+    #else if soort ≡ 5
+        t_w', dikte<span class="kolom-3"></span>'
+        r', afrondingsstraal<span class="kolom-3"></span>'
+    #end if
+
+    # 3. Doorsnedegrootheden
+
+    A', oppervlak<span class="kolom-3"></span>'
+    G_m', massa per meter<span class="kolom-3"></span>'
+    I_t', torsie<span class="kolom-3"></span>'
+    I_y', om de y-as<span class="kolom-3"></span>'
+    W_el,y'<span class="kolom-3"></span>'
+    W_pl,y'<span class="kolom-3"></span>'
+    i_y'<span class="kolom-3"></span>'
+    A_v,z', afschuiving langs z<span class="kolom-3"></span>'
+    I_w', welving<span class="kolom-3"></span>'
+    I_z', om de z-as<span class="kolom-3"></span>'
+    W_el,z'<span class="kolom-3"></span>'
+    W_pl,z'<span class="kolom-3"></span>'
+    i_z'<span class="kolom-3"></span>'
+    A_v,y', afschuiving langs y<span class="kolom-3"></span>'
+    #if soort ≡ 5
+        I_u', om de sterke hoofdas<span class="kolom-3"></span>'
+        I_v', om de zwakke hoofdas<span class="kolom-3"></span>'
+    #end if
+    'Knikkromme volgens EN 1993-1-1 tabel 6.2: om de y-as <b>'kromme_y'</b>, om de z-as <b>'kromme_z'</b>.
+    '<i>De knikkromme geldt voor S235 tot en met S420; kokers en buizen als warmgewalst. De toetsing van een staaf loopt via Open FEM Studio (@toets).</i><span class="alleen-scherm"></span>
+#end if

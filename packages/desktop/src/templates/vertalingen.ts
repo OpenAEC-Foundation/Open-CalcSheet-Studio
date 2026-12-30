@@ -25,6 +25,7 @@ import { kopplaatMomentEn } from "./kopplaat-moment.en.ts";
 import { hoeklassenEn } from "./hoeklassen.en.ts";
 import { trekstaafBoutenEn } from "./trekstaaf-bouten.en.ts";
 import { staalDoorsnedeEn } from "./staal-doorsnede.en.ts";
+import { hulpmiddelenEn, hulpmiddelenLt } from "./hulpmiddelen/vertaling.ts";
 
 export { bronNaBewerking };
 
@@ -33,22 +34,33 @@ export { bronNaBewerking };
  * net als bij de parametrische beelden (designerKeuze.tsx). De bron is Nederlands: in
  * die taal is er niets te vertalen.
  */
-const ENGELS: BladVertaling[] = [liggerEn, balklaagEn, tweepaalspoerEn, meerpaalspoerEn, laplengteEn, doorsnedeSpanningenEn, rekentaalDemoEn, voorgespannenHeipaalEn, vloerOpPalenEn, vloerPonsEn, vloerPaalEn, ponsEn, liggerDwarskrachtEn, kolomvoetplaatEn, kopplaatMomentEn, trekstaafBoutenEn, hoeklassenEn, staalDoorsnedeEn];
+const ENGELS: BladVertaling[] = [liggerEn, balklaagEn, tweepaalspoerEn, meerpaalspoerEn, laplengteEn, doorsnedeSpanningenEn, rekentaalDemoEn, voorgespannenHeipaalEn, vloerOpPalenEn, vloerPonsEn, vloerPaalEn, ponsEn, liggerDwarskrachtEn, kolomvoetplaatEn, kopplaatMomentEn, trekstaafBoutenEn, hoeklassenEn, staalDoorsnedeEn, ...hulpmiddelenEn];
+
+/**
+ * De bladen met een tabel in nog een taal, per taalcode. Een blad zonder tabel in die taal
+ * staat er in het Engels: de eigen tabel gaat voor, daarna de Engelse.
+ */
+const EIGEN_TAAL: Readonly<Record<string, readonly BladVertaling[]>> = { lt: hulpmiddelenLt };
+
+const ALLE: readonly BladVertaling[] = [...ENGELS, ...Object.values(EIGEN_TAAL).flat()];
 
 const inNederlands = (taal: string | undefined) => !taal || taal.startsWith("nl");
 
-/** De tabel van dit blad, ook als de kop in de tab Code is aangepast. */
-function tabelVan(bron: string): BladVertaling | null {
-  return ENGELS.find((v) => bron.includes(v.marker) || bron.includes(v.markerVertaald)) ?? null;
+const taalCode = (taal: string | undefined) => (taal ?? "").slice(0, 2).toLowerCase();
+
+/** De tabel van dit blad in deze taal, ook als de kop in de tab Code is aangepast. */
+function tabelVan(bron: string, taal: string | undefined): BladVertaling | null {
+  const tabellen = [...(EIGEN_TAAL[taalCode(taal)] ?? []), ...ENGELS];
+  return tabellen.find((v) => bron.includes(v.marker) || bron.includes(v.markerVertaald)) ?? null;
 }
 
 export function vertalingVoor(bron: string, taal: string | undefined): BladVertaling | null {
-  return inNederlands(taal) ? null : tabelVan(bron);
+  return inNederlands(taal) ? null : tabelVan(bron, taal);
 }
 
 /** De tabel als dit blad helemaal vertaald is: het heeft de vertaalde kop, en niet de kop van de bron. */
 function helemaalVertaald(bron: string): BladVertaling | null {
-  return ENGELS.find((v) => bron.includes(v.markerVertaald) && !bron.includes(v.kenmerkBron ?? v.marker)) ?? null;
+  return ALLE.find((v) => bron.includes(v.markerVertaald) && !bron.includes(v.kenmerkBron ?? v.marker)) ?? null;
 }
 
 /**
@@ -60,7 +72,10 @@ export function bronVoorUitvoer(bron: string, taal: string | undefined): Uitvoer
     const v = helemaalVertaald(bron);
     return { bron: v ? vertaalTerug(bron, v) : bron };
   }
-  return uitvoerBron(bron, vertalingVoor(bron, taal), "en");
+  const v = vertalingVoor(bron, taal);
+  // De taal van de tabel: een blad zonder eigen tabel in deze taal staat er in het Engels.
+  const eigen = v !== null && (EIGEN_TAAL[taalCode(taal)] ?? []).includes(v);
+  return uitvoerBron(bron, v, eigen ? taalCode(taal) : "en");
 }
 
 /**
@@ -72,7 +87,7 @@ export function codeInTaal(bron: string, taal: string | undefined): string {
     const v = helemaalVertaald(bron);
     return v ? vertaalTerug(bron, v) : bron;
   }
-  const v = tabelVan(bron);
+  const v = tabelVan(bron, taal);
   return v ? vertaalVoorCode(bron, v) : bron;
 }
 

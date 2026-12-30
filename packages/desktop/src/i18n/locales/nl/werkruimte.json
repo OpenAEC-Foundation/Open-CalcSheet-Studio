@@ -130,7 +130,8 @@
       "cat-beton": "Beton",
       "cat-staal": "Staal",
       "rekentaal-samples": "Voorbeelden",
-      "cat-rapport": "Rapport"
+      "cat-rapport": "Rapport",
+      "cat-hulpmiddelen": "Naslag en rekenhulpen"
     },
     "modules": {
       "ligger": "Ligger (hout of staal)",
@@ -154,6 +155,7 @@
       "rapport-h6": "H6 Berekeningen",
       "rapport-voorblad": "Voorblad",
       "vloer-op-palen": "Bedrijfsvloer op palen (FEM)",
+      "hm-staalprofielen": "Staalprofielen",
       "pons": "Pons (plaat op kolom of paal)"
     }
   },

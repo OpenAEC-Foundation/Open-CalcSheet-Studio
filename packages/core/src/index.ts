@@ -38,7 +38,11 @@ export {
   type FemStaafGrootheid, type FemStaafSet, type FemSnedekracht,
 } from './femStaafResultaat.js';
 export { FEM_STAAF_WOORDEN, FEM_GEVAL_ZONDER_NAAM, isFemStaafwerk, renderFemStaven } from './femStaafBlok.js';
-export { I_TABEL, staafProfiel, STAAF_PROFIELEN, type IRegel, type StaafProfiel } from './profielTabel.js';
+export { I_TABEL, staafProfiel, STAAF_PROFIELEN, STAAF_REEKSEN, type IRegel, type StaafProfiel } from './profielTabel.js';
+export {
+  catalogusProfiel, catalogusProfielen, catalogusReeksen, profielGrootheid, profielOmtrek, profielSleutel, PROFIEL_CATALOGUS_VERSIE, PROFIEL_GROOTHEDEN, SOORT_NR,
+  type CatalogusProfiel, type ProfielSoort,
+} from './profielCatalogus.js';
 export { exprToLatex, nameToLatex } from './latex.js';
 export {
   drieDVlakken, drieDBeeldvlak, drieDGrenzen, drieDGrootte, drieDSvg, DRIE_D_KLEUREN, type DrieDVlak,

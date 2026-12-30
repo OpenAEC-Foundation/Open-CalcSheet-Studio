@@ -7,6 +7,8 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Naslag en rekenhulpen: in *Module toevoegen* staat een nieuwe groep met hulpmiddelen die je als klein rekenblad aan een project toevoegt. Het eerste is Staalprofielen: kies een profiel in een doorzoekbare tabel en het blad geeft de maten, de doorsnedegrootheden, de massa per meter, de knikkromme en de doorsnede op schaal. In het Nederlands, Engels en Litouws (docs/hulpmiddelen.md)
+- Profielcatalogus met de Europese reeksen: IPE, HEA, HEB, HEM, INP, UNP, UPE, kokers, buizen, hoekstaal, rondstaal en strip, uit Open FEM Studio. In een `@fem`-blok werkt nu ook `doorsnede HEA340`, `doorsnede RHS 200x100x8` of `staaf A; B; IPE500`; de profielen die er al waren, rekenen precies zoals voorheen. In een eigen blad geeft `profiel("HEA 340"; "I_y")` een grootheid met zijn eenheid
 - Gekoppeld werkmapbereik: de tabel volgt de werkmap nauwkeuriger. Getallen zonder eigen uitlijning staan weer rechts, onderstrepen, doorhalen, inspringen, *centreren over selectie* en rood voor negatieve getallen komen mee, tekst loopt door in lege cellen ernaast in plaats van af te breken, verborgen rijen en kolommen blijven weg en woorden worden niet meer midden doorgebroken. Een smalle tabel wordt niet uitgerekt. Een bestaande koppeling wordt eenmaal opnieuw gelezen zodra de werkmap bereikbaar is.
 - DOCX en ODT: een gekoppeld werkmapbereik houdt zijn kolombreedtes, achtergrondkleuren, randen en letterkleur. Eerder kregen alle kolommen dezelfde breedte en viel de opmaak van de cellen weg.
 - RTF-rekenuitvoer: de tekst in een WMF-tekening heeft ook de juiste grootte als de tekening haar lettertype kiest voordat ze haar maten zet.
