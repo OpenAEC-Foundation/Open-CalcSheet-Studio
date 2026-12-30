@@ -76,6 +76,9 @@ const regels = paginaRegels("letter");
 toets("papier: Letter zet het papier van de pagina's en de marges van het rapport",
   regels.includes("@page { size: letter portrait; }") && regels.includes("@page rapportvel { size: letter portrait; }")
     && regels.includes("@page rapport { size: letter portrait; margin: 6.6mm 9.9mm 22mm 9.85mm; }"), regels);
+toets("papier: een tekenblad houdt op Letter zijn eigen formaat",
+  regels.includes("@page tekenvel-a4-staand { size: 210mm 297mm; }") && regels.includes("@page tekenvel-a3-liggend { size: 420mm 297mm; }")
+    && regels.indexOf("tekenvel-") > regels.indexOf("@page { size: letter"), regels);
 toets("papier: A4 laat de opmaakbestanden hun gang gaan", paginaRegels("a4") === "");
 
 // Afronding: gemeten hoogtes tellen een fractie van een pixel te veel op.

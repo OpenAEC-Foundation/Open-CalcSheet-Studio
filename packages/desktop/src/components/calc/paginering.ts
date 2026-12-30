@@ -114,6 +114,9 @@ export function zetPapier(papier: Papiersoort): void {
 
 export const papierNu = (): Papiersoort => actiefPapier;
 
+/** De formaten van een tekenblad in mm, gelijk aan de `@page tekenvel-…`-regels in PrintDocument.css. */
+const TEKENVELLEN = [["a4", 210, 297], ["a3", 297, 420], ["a2", 420, 594]] as const;
+
 /**
  * De `@page`-regels voor dit papier, of niets bij A4: dan gelden de regels in de opmaakbestanden
  * (PrintDocument.css, RapportAfdruk.css). Voor Letter komen ze als stijlblad achter die regels en
@@ -128,6 +131,12 @@ export function paginaRegels(papier: Papiersoort): string {
     `@page { size: ${css} portrait; }`,
     `@page rapport { size: ${css} portrait; margin: ${mm(marge.boven)} ${mm(marge.rechts)} ${mm(marge.onder)} ${mm(marge.links)}; }`,
     `@page rapportvel { size: ${css} portrait; }`,
+    // Een tekenblad houdt zijn eigen formaat. De algemene regel hierboven komt later dan die
+    // van PrintDocument.css en gaat in de browser boven zijn benoemde pagina: dus nog een keer.
+    ...TEKENVELLEN.flatMap(([naam, kort, lang]) => [
+      `@page tekenvel-${naam}-staand { size: ${kort}mm ${lang}mm; }`,
+      `@page tekenvel-${naam}-liggend { size: ${lang}mm ${kort}mm; }`,
+    ]),
   ].join("\n");
 }
 
