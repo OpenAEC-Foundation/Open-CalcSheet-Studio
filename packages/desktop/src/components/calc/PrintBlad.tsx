@@ -16,6 +16,7 @@ import { isJupyterBlad } from "../../store/jupyterBlad";
 import "katex/dist/katex.min.css";
 import "./JupyterBlad.css";
 import { MATEN, type Maten } from "./paginering";
+import { usePapier } from "../../store/papierKoppeling";
 import { UitwerkingHtml } from "./UitwerkingHtml";
 import { metDecimaalKomma, taalMetKomma } from "@ifc-calc/core";
 import { useMemo } from "react";
@@ -50,6 +51,8 @@ import "./PrintDocument.css";
 export function CanvasVellen({ eenheden, bladId }: { eenheden: CanvasUitwerking[]; bladId?: string }) {
   const wortel = useRef<HTMLDivElement>(null);
   const maten = useEenheidMaten(wortel);
+  // De vouwen volgen het papier (legOpVellen).
+  usePapier();
   const maatVan = (id: string) => maten[id] ?? { b: 0, h: 0 };
   // Vergrendelde eenheden hebben geen eigen plek: die komen onder elkaar.
   const gestapeld = metPlekken(eenheden.map((e) => ({ id: e.id, x: e.x, y: e.y, tekst: "", vast: e.vast })), (e) => maatVan(e.id).h);

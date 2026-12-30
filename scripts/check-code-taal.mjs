@@ -221,7 +221,9 @@ for (const m of MODULES) {
   const code = codeInTaal(m.bron, "en");
   const u = bronVoorUitvoer(code, "en");
   const html = render(evaluate(parse(u.bron), { ...BALKLAAG, schema: "4", b_sparing: "2400", l_staart: "1800" }, PROJECT), { namen: u.namen });
-  toets("hele Engelse tekst in het Engels: de namen in beeld kloppen", />b_opening =<\/label>/.test(html));
+  // De naam bij een invoerveld staat als formule (renderer.ts, renderInputPrompt): de TeX is b met subscript opening.
+  const labels = html.match(/<label class="calc-input-label">[\s\S]*?<\/label>/g) ?? [];
+  toets("hele Engelse tekst in het Engels: de namen in beeld kloppen", labels.some((l) => /x-tex">\{b_\{\\text\{opening\}\}\} =<\/annotation>/.test(l)) && !labels.some((l) => /sparing/.test(l)));
   toets("een Nederlandse bron in het Nederlands blijft precies de bron", bronVoorUitvoer(m.bron, "nl").bron === m.bron);
 }
 

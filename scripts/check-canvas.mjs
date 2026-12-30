@@ -25,6 +25,7 @@ import {
   nieuwId, maxBreedte, opRaster, klemOpVel, velVan, velBegin, naastDeVouw, legOpVellen,
   ZOOM_MIN, ZOOM_MAX, zoomNaWiel, splitsOpKoppen, stapelOnderElkaar, STAPEL_RUIMTE,
 } from "../packages/desktop/src/store/canvasBlad.ts";
+import { matenVoor, zetPapier } from "../packages/desktop/src/components/calc/paginering.ts";
 import { rekenEenhedenDoor, rekenUitwerking } from "../packages/desktop/src/components/calc/canvasRekenen.ts";
 import { bronVoorUitvoer } from "../packages/desktop/src/templates/vertalingen.ts";
 import { liggerEn } from "../packages/desktop/src/templates/ligger.en.ts";
@@ -348,6 +349,18 @@ console.log("\nEen gewoon rekenblad op het canvas");
   meld(gestapeld.map((e) => e.tekst).join() === reeks.map((e) => e.tekst).join(), "de tekst blijft zoals hij was");
   const geschat = stapelOnderElkaar([E("a", 0, 0, "x\ny\nz"), E("b", 0, 1, "w")], () => undefined);
   meld(geschat[1].y >= 15 + STAPEL_RUIMTE, "zolang er niets gemeten is: een schatting naar het aantal regels");
+}
+
+console.log("\nVellen op US Letter");
+{
+  // Letter is 279,4 mm hoog; min 24 en 20 mm marge en 4 mm speling blijft 231,4 mm over.
+  // Elk vel is 20 mm lager dan op A4: het eerste 200 mm, de volgende 225 mm.
+  zetPapier("letter");
+  meld(velBegin(1) === 200 && velBegin(2) === 425, "de vouwen op 200 en 425 mm", `${velBegin(1)}, ${velBegin(2)}`);
+  meld(velBegin(2) - velBegin(1) <= matenVoor("letter").bladen.inhoud.vulhoogte, "een vel van het canvas past op een vel Letter");
+  meld(naastDeVouw(195, 20) === 200, "over de vouw: naar het volgende vel");
+  zetPapier("a4");
+  meld(velBegin(1) === EERSTE_VEL && velBegin(2) === EERSTE_VEL + VEL_HOOGTE, "terug op A4: de vouwen als altijd");
 }
 
 console.log("\nZoomen met Ctrl en scrollen");
