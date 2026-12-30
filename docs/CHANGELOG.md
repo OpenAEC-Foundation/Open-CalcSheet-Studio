@@ -9,6 +9,9 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 - Gekoppeld werkmapbereik: de tabel volgt de werkmap nauwkeuriger. Getallen zonder eigen uitlijning staan weer rechts, onderstrepen, doorhalen, inspringen, *centreren over selectie* en rood voor negatieve getallen komen mee, tekst loopt door in lege cellen ernaast in plaats van af te breken, verborgen rijen en kolommen blijven weg en woorden worden niet meer midden doorgebroken. Een smalle tabel wordt niet uitgerekt. Een bestaande koppeling wordt eenmaal opnieuw gelezen zodra de werkmap bereikbaar is.
 - DOCX en ODT: een gekoppeld werkmapbereik houdt zijn kolombreedtes, achtergrondkleuren, randen en letterkleur. Eerder kregen alle kolommen dezelfde breedte en viel de opmaak van de cellen weg.
+- Opslaan zonder verlies: de app schrijft alleen wat jij wijzigde in het bestand zoals het op schijf staat. Wat een ander programma erin zette blijft staan, tot op het laatste cijfer van een getal, en ook wat een collega intussen opsloeg. Wijzigden jullie dezelfde plek, dan slaat de app niet op en noemt hij die plek. Opslaan zonder wijziging verandert het bestand niet.
+- Een IFCX-bestand van een ander programma opent nu als leeg project in plaats van een foutmelding. Opslaan zet de berekeningen erbij, in hetzelfde bestand.
+- Bij elke keer opslaan gaat de vorige versie van het bestand naar de reservekopieën van OpenAEC (in de instellingenmap van de gebruiker).
 
 ## v2026.52.1 — 2026-12-26
 
