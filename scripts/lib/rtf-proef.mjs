@@ -131,7 +131,7 @@ function ligger() {
 // ── WMF ──────────────────────────────────────────────────────────────────────
 
 /** Een WMF zonder plaatsbare kop, zoals een RTF-bestand hem in `\wmetafile8` zet. */
-export function maakWmf({ plaatsbaar = false, omgekeerd = false, hoek = 0 } = {}) {
+export function maakWmf({ plaatsbaar = false, omgekeerd = false, hoek = 0, letterVooraf = false } = {}) {
   const t = ligger();
   const recs = [];
   const rec = (functie, woorden = []) => {
@@ -146,9 +146,12 @@ export function maakWmf({ plaatsbaar = false, omgekeerd = false, hoek = 0 } = {}
     for (let i = 0; i < bytes.length; i += 2) w.push(bytes[i] | (bytes[i + 1] << 8));
     return w;
   };
-  rec(0x0103, [8]); // SETMAPMODE: anisotroop
-  rec(0x020b, [0, 0]); // SETWINDOWORG y, x
-  rec(0x020c, [omgekeerd ? -t.venster[1] : t.venster[1], t.venster[0]]); // SETWINDOWEXT y, x
+  const zetVenster = () => {
+    rec(0x0103, [8]); // SETMAPMODE: anisotroop
+    rec(0x020b, [0, 0]); // SETWINDOWORG y, x
+    rec(0x020c, [omgekeerd ? -t.venster[1] : t.venster[1], t.venster[0]]); // SETWINDOWEXT y, x
+  };
+  if (!letterVooraf) zetVenster();
   rec(0x0102, [1]); // SETBKMODE: doorzichtig
   // Objecten: 0 dikke pen, 1 dunne pen, 2 penseel grijs, 3 lettertype.
   const pen = (dik, kleur) => rec(0x02fa, [0, dik, 0, kleur & 0xffff, kleur >>> 16]);
@@ -166,6 +169,11 @@ export function maakWmf({ plaatsbaar = false, omgekeerd = false, hoek = 0 } = {}
   fontWoorden.push(0, 0, 0, 0);
   for (let i = 0; i < font.length; i += 2) fontWoorden.push(font[i] | (font[i + 1] << 8));
   rec(0x02fb, fontWoorden);
+  // Het lettertype gekozen voordat het venster er is: Windows schaalt het bij het tekenen.
+  if (letterVooraf) {
+    rec(0x012d, [3]);
+    zetVenster();
+  }
   const lijn = (l) => {
     rec(0x012d, [l.dik > 4 ? 0 : 1]);
     rec(0x0214, [l.van[1], l.van[0]]);
@@ -181,7 +189,7 @@ export function maakWmf({ plaatsbaar = false, omgekeerd = false, hoek = 0 } = {}
   rec(0x041b, [o, r, b, l]);
   const [el, eb, er, eo] = t.ellips;
   rec(0x0418, [eo, er, eb, el]);
-  rec(0x012d, [3]);
+  if (!letterVooraf) rec(0x012d, [3]);
   rec(0x0209, [0, 0]); // SETTEXTCOLOR zwart
   for (const s of t.teksten) rec(0x0521, [s.tekst.length, ...tekstWoorden(s.tekst), s.y, s.x]);
   rec(0x0000);

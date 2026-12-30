@@ -7,6 +7,7 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- RTF-rekenuitvoer: de tekst in een WMF-tekening heeft ook de juiste grootte als de tekening haar lettertype kiest voordat ze haar maten zet.
 - Opslaan zonder verlies: de app schrijft alleen wat jij wijzigde in het bestand zoals het op schijf staat. Wat een ander programma erin zette blijft staan, tot op het laatste cijfer van een getal, en ook wat een collega intussen opsloeg. Wijzigden jullie dezelfde plek, dan slaat de app niet op en noemt hij die plek. Opslaan zonder wijziging verandert het bestand niet.
 - Een IFCX-bestand van een ander programma opent nu als leeg project in plaats van een foutmelding. Opslaan zet de berekeningen erbij, in hetzelfde bestand.
 - Bij elke keer opslaan gaat de vorige versie van het bestand naar de reservekopieën van OpenAEC (in de instellingenmap van de gebruiker).
