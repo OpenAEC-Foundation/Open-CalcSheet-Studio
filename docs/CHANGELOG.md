@@ -11,6 +11,12 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 - Papierformaat: in de projectgegevens kies je A4 (de standaard) of US Letter. Het geldt voor de rekenbladen en het rapport, in het afdrukvoorbeeld en op papier; een tekenblad houdt zijn eigen formaat, en met een huisstijl blijft het A4. Op Letter hebben de rekenbladen een bladspiegel van 183,9 × 235,4 mm, en het rapport 38 regels met een ondermarge van 22 mm. Een bestaand project blijft op A4. De export naar Word en ODT is nog A4
 - Afdrukken op macOS: de knop PDF / afdrukken opent nu de afdrukdialoog van macOS, met Bewaar als PDF. De dialoog heeft papierformaat, afdrukstand en schaal, en geeft geen lege vellen meer. Daarvoor deed `window.print()` in de web view niets zichtbaars, en leek de afdruk te openen en meteen te sluiten
 - Invoerveld met een naam met subscript: bij `L_x = ?{5} m` of `F_v,Rd = ?{3} kN` stond voor het veld de tekst L_x, nu als formule, zoals in de regel eronder: L met subscript x, F met subscript v,Rd
+- Gekoppeld werkmapbereik: de tabel volgt de werkmap nauwkeuriger. Getallen zonder eigen uitlijning staan weer rechts, onderstrepen, doorhalen, inspringen, *centreren over selectie* en rood voor negatieve getallen komen mee, tekst loopt door in lege cellen ernaast in plaats van af te breken, verborgen rijen en kolommen blijven weg en woorden worden niet meer midden doorgebroken. Een smalle tabel wordt niet uitgerekt. Een bestaande koppeling wordt eenmaal opnieuw gelezen zodra de werkmap bereikbaar is.
+- DOCX en ODT: een gekoppeld werkmapbereik houdt zijn kolombreedtes, achtergrondkleuren, randen en letterkleur. Eerder kregen alle kolommen dezelfde breedte en viel de opmaak van de cellen weg.
+- RTF-rekenuitvoer: de tekst in een WMF-tekening heeft ook de juiste grootte als de tekening haar lettertype kiest voordat ze haar maten zet.
+- Opslaan zonder verlies: de app schrijft alleen wat jij wijzigde in het bestand zoals het op schijf staat. Wat een ander programma erin zette blijft staan, tot op het laatste cijfer van een getal, en ook wat een collega intussen opsloeg. Wijzigden jullie dezelfde plek, dan slaat de app niet op en noemt hij die plek. Opslaan zonder wijziging verandert het bestand niet.
+- Een IFCX-bestand van een ander programma opent nu als leeg project in plaats van een foutmelding. Opslaan zet de berekeningen erbij, in hetzelfde bestand.
+- Bij elke keer opslaan gaat de vorige versie van het bestand naar de reservekopieën van OpenAEC (in de instellingenmap van de gebruiker).
 
 ## v2026.52.1 — 2026-12-26
 

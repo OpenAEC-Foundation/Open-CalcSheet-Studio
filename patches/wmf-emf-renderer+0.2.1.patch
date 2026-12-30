@@ -1,7 +1,37 @@
 diff --git a/node_modules/wmf-emf-renderer/index.js b/node_modules/wmf-emf-renderer/index.js
+index d391d88..42e7c1e 100644
 --- a/node_modules/wmf-emf-renderer/index.js
 +++ b/node_modules/wmf-emf-renderer/index.js
-@@ -6758,7 +6758,8 @@
+@@ -6616,6 +6616,12 @@ var require_wmfDrawer = __commonJS({
+         const mode = this.readWordFromData(data, 0);
+         __wmfEmfRendererLog("SetMapMode:", mode);
+         this.coordinateTransformer.setMapMode(mode);
++        this.herzieLettertype();
++      }
++      // Een lettertype dat voor het venster is gekozen, volgt de nieuwe schaal.
++      herzieLettertype() {
++        const font = this.gdiObjectManager._currentFont;
++        if (font) this.applyGdiObject(font);
+       }
+       processSetWindowOrg(data) {
+         if (data.length < 4) return;
+@@ -6630,6 +6636,7 @@ var require_wmfDrawer = __commonJS({
+         const x = this.readShortFromData(data, 2);
+         __wmfEmfRendererLog("SetWindowExt:", x, y);
+         this.coordinateTransformer.setWindowExt(x, y);
++        this.herzieLettertype();
+       }
+       processSetViewportOrg(data) {
+         if (data.length < 4) return;
+@@ -6644,6 +6651,7 @@ var require_wmfDrawer = __commonJS({
+         const x = this.readShortFromData(data, 2);
+         __wmfEmfRendererLog("SetViewportExt:", x, y);
+         this.coordinateTransformer.setViewportExt(x, y);
++        this.herzieLettertype();
+       }
+       processSetBkColor(data) {
+         if (data.length < 4) return;
+@@ -6758,7 +6766,8 @@ var require_wmfDrawer = __commonJS({
          }
          if (faceName === "") faceName = "Arial";
          __wmfEmfRendererLog("CreateFontIndirect: height=", height, "width=", width, "weight=", weight, "charset=", charset, "faceName=", faceName);
@@ -11,7 +41,7 @@ diff --git a/node_modules/wmf-emf-renderer/index.js b/node_modules/wmf-emf-rende
        }
        processSelectClipRgn(data) {
          if (data.length < 2) return;
-@@ -6787,7 +6788,7 @@
+@@ -6787,7 +6796,7 @@ var require_wmfDrawer = __commonJS({
          } else if (obj.type === "font") {
            let fontSize = Math.abs(obj.height) || 12;
            const scale = this.coordinateTransformer.getScale();
@@ -20,7 +50,7 @@ diff --git a/node_modules/wmf-emf-renderer/index.js b/node_modules/wmf-emf-rende
            __wmfEmfRendererLog("Font size conversion:", obj.height, "logical units ->", fontSize, "pixels (scale:", scale.y, ")");
            const fontWeight = obj.weight >= 700 ? "bold" : "normal";
            const fontStyle = obj.italic ? "italic" : "normal";
-@@ -7236,6 +7237,10 @@
+@@ -7236,6 +7245,10 @@ var require_wmfDrawer = __commonJS({
            this.ctx.stroke();
          }
        }
@@ -31,7 +61,7 @@ diff --git a/node_modules/wmf-emf-renderer/index.js b/node_modules/wmf-emf-rende
        processTextOut(data) {
          if (data.length < 2) return;
          const textLength = this.readWordFromData(data, 0);
-@@ -7243,8 +7248,10 @@
+@@ -7243,8 +7256,10 @@ var require_wmfDrawer = __commonJS({
          let text = this.readStringFromData(data, 2, textLength);
          text = this.mapMathTypeString(text, textLength);
          text = this.mapSymbolString(text);
@@ -44,7 +74,7 @@ diff --git a/node_modules/wmf-emf-renderer/index.js b/node_modules/wmf-emf-rende
          let finalX;
          let finalY;
          if (this.textUpdateCp && this.hasValidPosition) {
-@@ -7261,7 +7268,7 @@
+@@ -7261,7 +7276,7 @@ var require_wmfDrawer = __commonJS({
            finalY = transformed.y;
          }
          __wmfEmfRendererLog("TextOut:", text, "at", x, y, "->", finalX, finalY);
@@ -53,7 +83,7 @@ diff --git a/node_modules/wmf-emf-renderer/index.js b/node_modules/wmf-emf-rende
          if (this.textUpdateCp) {
            this.updateCurrentPositionByText(text);
          }
-@@ -7352,16 +7359,18 @@
+@@ -7352,16 +7367,18 @@ var require_wmfDrawer = __commonJS({
          if (dxList) {
            const drawChars = chars || Array.from(text);
            const drawDx = charDx || dxList;
@@ -75,7 +105,7 @@ diff --git a/node_modules/wmf-emf-renderer/index.js b/node_modules/wmf-emf-rende
              advance += drawDx[i] || 0;
            }
            if (this.textUpdateCp) {
-@@ -7376,7 +7385,7 @@
+@@ -7376,7 +7393,7 @@ var require_wmfDrawer = __commonJS({
              this.ctx.canvas.width,
              this.ctx.canvas.height
            );
