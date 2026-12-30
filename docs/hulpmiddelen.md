@@ -25,7 +25,7 @@ de app meelevert (`list_steel_profiles`) en schrijft
 afgeronde waarden van de profieltabel (EN 10365), met I_w uit de doorsnedemotor van de
 server; de andere reeksen zijn berekend uit de genormeerde maten.
 
-De catalogus is op drie plekken te gebruiken:
+De catalogus is op vier plekken te gebruiken:
 
 - **Het hulpmiddel Staalprofielen.** Boven de invoer staat de tabel, te doorzoeken op naam
   (`hea 2`, `200x100`) en te beperken tot één reeks. Een klik op een rij zet het profiel in
@@ -41,6 +41,9 @@ De catalogus is op drie plekken te gebruiken:
   `staaf A; B; IPE500` neemt A, I_y, I_z en I_t uit de catalogus. De 27 profielen die de
   staalmodules al hadden (HEA en HEB 100 tot 300, IPE 200 tot 400) houden de getallen van
   `profielTabel.ts`: een bestaand blad rekent dus precies zoals het deed.
+- **In de tekenbibliotheek:** de maten van de I-, H- en UNP-profielen die de rekenbladen niet
+  zelf kennen, komen uit de catalogus (`components/tekenen/staalprofielen.ts`). Kokers en
+  hoeklijnen houden daar hun eigen maten: die reeksen verschillen van de catalogus.
 
 De knikkromme is die van EN 1993-1-1 tabel 6.2 zoals de server hem bij het profiel geeft:
 voor S235 tot en met S420, en kokers en buizen als warmgewalst.
