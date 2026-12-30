@@ -7,6 +7,8 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Invoerveld met een naam met subscript: bij `L_x = ?{5} m` of `F_v,Rd = ?{3} kN` stond voor het veld de tekst L_x, nu als formule, zoals in de regel eronder: L met subscript x, F met subscript v,Rd
+
 ## v2026.52.1 — 2026-12-26
 
 - De AppImage opent weer op computers met een nieuwe Linux. Daar bleef het venster leeg.
