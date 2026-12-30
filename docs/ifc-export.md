@@ -479,3 +479,25 @@ oorsprong van de bouwlaag.
 **Bladen uit het ontwerpbeeld.** Tekeningen die een parametrisch beeld op het
 scherm tekent, staan niet in het bestand als figuur; alleen wat de rekentekst zelf
 tekent.
+
+## Opslaan zonder verlies
+
+De desktop-app onthoudt het bestand waar het open project uit kwam: de tekst zoals die op
+schijf stond, en wat de app er zelf meteen na het openen van zou schrijven
+(`packages/desktop/src/tauri/geopendBestand.ts`). Bij het opslaan gaat alleen het verschil
+tussen toen en nu in het bestand zoals het dan op schijf staat. Dat doet de crate
+`openaec-file` uit de OpenAEC Blueprint (`openaec/crates`, aangeroepen in
+`src-tauri/src/ifcx_bestand.rs`):
+
+- wat een ander programma in het bestand zette, blijft staan, met elk cijfer van een getal;
+- wat een collega intussen opsloeg, blijft staan; wijzigden beide dezelfde plek, dan wordt er
+  niets geschreven en noemt de melding die plek;
+- opslaan zonder wijziging verandert geen byte;
+- een IFCX-bestand van een ander programma opent als leeg project, en opslaan zet het deel van
+  deze app erbij.
+
+De map `openaec/` komt uit de Blueprint (`scripts/take_over.py` daar ververst hem); wijzig hem
+hier niet. `node scripts/check-ifcx-zonder-verlies.mjs` draait de controle van de Blueprint
+(`openaec/check/check_ifcx_lossless.py`) op `openaec/check/shared.ifcx`. De browserversie en de
+werkplek schrijven het hele document, met de gegevens van anderen die de app bij het openen
+apart hield.
