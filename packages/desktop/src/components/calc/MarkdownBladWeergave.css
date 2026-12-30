@@ -385,5 +385,10 @@ div.rtf-melding {
   color: #555;
 }
 
+/* De rijen van een werkmaptabel staan op papier in stukken: hun randen vallen over elkaar. */
+.print-opmaak .md-papier .ifc-calc .md-tabel.werkmap-vervolg {
+  margin-top: -1px;
+}
+
 /* Schaal de letters van een gekoppeld bereik mee met de beschikbare breedte. */
 .md-tekst:has(.werkmap-tabel) { container-type: inline-size; }

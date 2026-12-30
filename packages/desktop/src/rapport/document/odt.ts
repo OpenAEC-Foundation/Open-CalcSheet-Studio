@@ -8,7 +8,7 @@
  */
 import { strToU8, zipSync, type Zippable } from "fflate";
 import { leesXml, platteTekst, schrijfXml, xmlTekst, type XmlElement } from "./xml.ts";
-import { rooster, type Alinea, type DocBlok, type RapportDocument, type Run, type Tabel, type TekstRun } from "./model.ts";
+import { BLADSPIEGEL_MM, rooster, type Alinea, type CelOpmaak, type DocBlok, type RapportDocument, type Run, type Tabel, type TekstRun } from "./model.ts";
 
 const NS = [
   'xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"',
@@ -45,6 +45,7 @@ class Stijlen {
       r.vet ? 'fo:font-weight="bold"' : "",
       r.cursief ? 'fo:font-style="italic"' : "",
       r.onderstreept ? 'style:text-underline-style="solid" style:text-underline-width="auto" style:text-underline-color="font-color"' : "",
+      r.doorgehaald ? 'style:text-line-through-style="solid"' : "",
       r.positie === "sub" ? 'style:text-position="sub 58%"' : r.positie === "sup" ? 'style:text-position="super 58%"' : "",
       r.mono ? 'style:font-name="Consolas" fo:font-family="Consolas"' : "",
       r.kleur ? `fo:color="#${r.kleur}"` : "",
@@ -54,6 +55,36 @@ class Stijlen {
     let naam = this.tekst.get(sleutel);
     if (!naam) this.tekst.set(sleutel, (naam = `T${this.tekst.size + 1}`));
     return naam;
+  }
+
+  /** Stijlen voor tabellen met eigen maten en cellen, zoals uit een werkmap. */
+  private eigen = new Map<string, string>();
+
+  private stijlNaam(familie: "table" | "table-column" | "table-cell", voorvoegsel: string, eigenschappen: string): string {
+    const sleutel = `${familie}|${voorvoegsel}|${eigenschappen}`;
+    let naam = this.eigen.get(sleutel);
+    if (!naam) this.eigen.set(sleutel, (naam = `${voorvoegsel}${this.eigen.size + 1}`));
+    return naam;
+  }
+
+  tabelStijl(breedteMm: number): string {
+    return this.stijlNaam("table", "Werkmaptabel", `style:width="${breedteMm.toFixed(2)}mm" table:align="left" table:border-model="collapsing"`);
+  }
+
+  kolomStijl(breedteMm: number): string {
+    return this.stijlNaam("table-column", "Kol", `style:column-width="${breedteMm.toFixed(2)}mm"`);
+  }
+
+  celStijl(o: CelOpmaak): string {
+    const rand = (kant: string, r: CelOpmaak["randen"]["boven"]) =>
+      // Een dubbele lijn heeft in ODT ruimte nodig voor twee lijnen en het wit ertussen.
+      `fo:border-${kant}="${r ? `${r.punten.toFixed(2)}pt ${r.soort} #${r.kleur}` : "none"}"`;
+    return this.stijlNaam("table-cell", "Vak", [
+      'fo:padding="0.7mm"',
+      rand("top", o.randen.boven), rand("right", o.randen.rechts), rand("bottom", o.randen.onder), rand("left", o.randen.links),
+      o.achtergrond ? `fo:background-color="#${o.achtergrond}"` : "",
+      `style:vertical-align="${o.verticaal === "boven" ? "top" : o.verticaal === "midden" ? "middle" : "bottom"}"`,
+    ].filter(Boolean).join(" "));
   }
 
   alineaStijl(a: Alinea): string {
@@ -79,7 +110,11 @@ class Stijlen {
       const tp = tekst ? `<style:text-properties ${tekst}/>` : "";
       return `<style:style style:name="${naam}" style:family="paragraph" style:parent-style-name="${basis}"><style:paragraph-properties ${eig}/>${tp}</style:style>`;
     });
-    return [...tekst, ...alinea].join("");
+    const eigen = [...this.eigen].map(([sleutel, naam]) => {
+      const [familie, , ...eig] = sleutel.split("|");
+      return `<style:style style:name="${naam}" style:family="${familie}"><style:${familie}-properties ${eig.join("|")}/></style:style>`;
+    });
+    return [...tekst, ...alinea, ...eigen].join("");
   }
 }
 
@@ -182,10 +217,16 @@ function tabel(d: RapportDocument, s: Stijlen, t: Tabel, nummer: number): string
         const metVet = vak.cel.kop ? { ...a, runs: a.runs.map((r) => (r.soort === "tekst" ? { ...r, vet: true } : r)) } : a;
         return alinea(d, s, metVet).replace('text:style-name="Standard"', 'text:style-name="Tabelinhoud"');
       }).join("");
-    return `<table:table-cell table:style-name="Cel" office:value-type="string"${span}>${alineas}</table:table-cell>`;
+    return `<table:table-cell table:style-name="${vak.cel.opmaak ? s.celStijl(vak.cel.opmaak) : "Cel"}" office:value-type="string"${span}>${alineas}</table:table-cell>`;
   }).join("");
   const voor = t.nieuwePagina ? `<text:p text:style-name="${s.alineaStijl({ soort: "alinea", runs: [], nieuwePagina: true })}"/>` : "";
-  return `${voor}<table:table table:name="Tabel${nummer}" table:style-name="Tabel"><table:table-column table:number-columns-repeated="${kolommen}"/>` +
+  // Met maten uit een werkmap: elke kolom zijn eigen breedte.
+  const maten = t.maten?.kolommen.length === kolommen ? t.maten : null;
+  const tabelMm = BLADSPIEGEL_MM * (maten?.breedte ?? 1);
+  const kolomXml = maten
+    ? maten.kolommen.map((deel) => `<table:table-column table:style-name="${s.kolomStijl(tabelMm * deel)}"/>`).join("")
+    : `<table:table-column table:number-columns-repeated="${kolommen}"/>`;
+  return `${voor}<table:table table:name="Tabel${nummer}" table:style-name="${maten ? s.tabelStijl(tabelMm) : "Tabel"}">${kolomXml}` +
     vakken.map((r) => `<table:table-row>${rij(r)}</table:table-row>`).join("") + "</table:table>";
 }
 

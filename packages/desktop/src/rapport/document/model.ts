@@ -13,6 +13,7 @@ export interface TekstRun {
   vet?: boolean;
   cursief?: boolean;
   onderstreept?: boolean;
+  doorgehaald?: boolean;
   /** Verlaagd of verhoogd, zoals een index of een macht. */
   positie?: "sub" | "sup";
   /** Vaste breedte, voor code. */
@@ -65,12 +66,32 @@ export interface Cel {
   kolommen: number;
   rijen: number;
   kop?: boolean;
+  /** Eigen opmaak, zoals van een cel uit een werkmap. Zonder: de gewone tabelcel. */
+  opmaak?: CelOpmaak;
+}
+
+export interface Rand {
+  /** De dikte in punten. */
+  punten: number;
+  soort: "solid" | "dashed" | "dotted" | "double";
+  /** Als `RRGGBB`. */
+  kleur: string;
+}
+
+export interface CelOpmaak {
+  /** Als `RRGGBB`; niets is wit. */
+  achtergrond?: string;
+  verticaal?: "boven" | "midden" | "onder";
+  /** Alleen de kanten met een lijn; de andere kanten hebben er geen. */
+  randen: { boven?: Rand; rechts?: Rand; onder?: Rand; links?: Rand };
 }
 
 export interface Tabel {
   soort: "tabel";
   rijen: Cel[][];
   nieuwePagina?: boolean;
+  /** De kolombreedtes in verhouding (samen 1) en de breedte als deel van de bladspiegel. */
+  maten?: { kolommen: number[]; breedte: number };
 }
 
 export type DocBlok = Alinea | Tabel;

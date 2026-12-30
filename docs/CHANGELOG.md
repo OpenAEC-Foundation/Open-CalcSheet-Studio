@@ -7,6 +7,9 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Gekoppeld werkmapbereik: de tabel volgt de werkmap nauwkeuriger. Getallen zonder eigen uitlijning staan weer rechts, onderstrepen, doorhalen, inspringen, *centreren over selectie* en rood voor negatieve getallen komen mee, tekst loopt door in lege cellen ernaast in plaats van af te breken, verborgen rijen en kolommen blijven weg en woorden worden niet meer midden doorgebroken. Een smalle tabel wordt niet uitgerekt. Een bestaande koppeling wordt eenmaal opnieuw gelezen zodra de werkmap bereikbaar is.
+- DOCX en ODT: een gekoppeld werkmapbereik houdt zijn kolombreedtes, achtergrondkleuren, randen en letterkleur. Eerder kregen alle kolommen dezelfde breedte en viel de opmaak van de cellen weg.
+
 ## v2026.52.1 — 2026-12-26
 
 - De AppImage opent weer op computers met een nieuwe Linux. Daar bleef het venster leeg.

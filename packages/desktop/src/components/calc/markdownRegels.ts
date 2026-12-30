@@ -207,6 +207,9 @@ function tabelStukken(tabel: Element, doc: Document): Element[] {
       if (i > einde) {
         const deel = tabel.cloneNode(false) as HTMLTableElement;
         deel.classList.add("md-tabel");
+        // Sluit aan op het stuk erboven, zodat de randen niet dubbel komen (MarkdownBladWeergave.css).
+        // Alleen als dit stuk boven een rand heeft: anders dekt het de rand erboven af.
+        if (stukken.length > 0 && [...rij.cells].some((c) => c.style.borderTopStyle !== "" && c.style.borderTopStyle !== "none")) deel.classList.add("werkmap-vervolg");
         const kolommen = tabel.querySelector("colgroup");
         if (kolommen) deel.appendChild(kolommen.cloneNode(true));
         groep = deel.createTBody();

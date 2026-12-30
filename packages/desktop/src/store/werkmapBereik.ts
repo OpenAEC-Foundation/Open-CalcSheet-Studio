@@ -22,15 +22,17 @@
  * trefwoord noemt. `stelVoor` toetst die regel; zonder regel staat het aan.
  */
 
+import type { CelWaarde } from "./werkmapTabel.ts";
+
 /** Het deel van een geopende werkmap dat hier nodig is. */
 export interface BereikLezer {
-  tabelHtml?(blad: number, a1: string, rijen: string[][], getallen: boolean[][]): string;
+  tabelHtml?(blad: number, a1: string, rijen: string[][], waarden: CelWaarde[][]): string;
   listDefinedNames(): { items: { name: string; refersTo: string; scope: number | null; hidden?: boolean }[] };
   readCells(verzoek: { ranges: { sheetId: string; range: { kind: "a1"; a1: string } }[] }):
     | {
       ok: true;
       sheets: { sheetId: string; name: string }[];
-      ranges: { cells: { displayText: string; value: { kind: string } }[][] }[];
+      ranges: { cells: { displayText: string; value: CelWaarde }[][] }[];
     }
     | { ok: false; failure?: { code?: string; message?: string } };
 }
@@ -107,6 +109,8 @@ export type GelezenBereik =
     rijen: string[][];
     /** Per cel: is het een getal? */
     getallen: boolean[][];
+    /** Per cel de waarde zoals de werkmap hem kent, voor de opmaak. */
+    waarden: CelWaarde[][];
   }
   | { ok: false; reden: BereikReden; detail?: string };
 
@@ -175,8 +179,10 @@ export function leesBereik(wb: BereikLezer, verwijzing: string | Verwijzing): Ge
   const cellen = r.ranges[0]?.cells ?? [];
   const rijen = cellen.map((rij) => rij.map((c) => c.displayText ?? ""));
   const getallen = cellen.map((rij) => rij.map((c) => c.value?.kind === "number"));
+  const waarden = cellen.map((rij) => rij.map((c) => c.value));
+  // Met opmaak blijft het bereik zoals het is: een lege cel kan een kleur of rand hebben.
   if (!wb.tabelHtml) snoei(rijen, getallen);
-  return { ok: true, blad: blad.name, bladIndex: catalogus.sheets.indexOf(blad), a1: plek.a1, rijen, getallen };
+  return { ok: true, blad: blad.name, bladIndex: catalogus.sheets.indexOf(blad), a1: plek.a1, rijen, getallen, waarden };
 }
 
 /** Een cel als tekst in een Markdown-tabel: gewone tekst, op één regel. */
@@ -203,7 +209,7 @@ export function bereikNaarMarkdown(bereik: Extract<GelezenBereik, { ok: true }>)
 }
 
 export function tabelVoorBlad(wb: BereikLezer, bereik: Extract<GelezenBereik, { ok: true }>): string {
-  return wb.tabelHtml?.(bereik.bladIndex, bereik.a1, bereik.rijen, bereik.getallen) ?? bereikNaarMarkdown(bereik);
+  return wb.tabelHtml?.(bereik.bladIndex, bereik.a1, bereik.rijen, bereik.waarden) ?? bereikNaarMarkdown(bereik);
 }
 
 // ── Sjabloon ──────────────────────────────────────────────────────────────────
