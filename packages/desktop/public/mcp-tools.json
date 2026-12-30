@@ -66,6 +66,7 @@
           "type": "string",
           "enum": [
             "eenheden",
+            "papierformaat",
             "rekenwijze",
             "project_nummer",
             "project_naam",

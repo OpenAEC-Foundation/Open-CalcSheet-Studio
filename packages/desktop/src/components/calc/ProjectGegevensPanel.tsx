@@ -28,6 +28,7 @@ const ProjectModelVenster = lazy(() => import("./ProjectModelVenster"));
 
 const GROEP_SLEUTELS: Record<string, string> = {
   "Units": "eenheden",
+  "Paper": "papier",
   "Calculation method": "rekenwijze",
   "Project": "project",
   "Country and standards": "land",
@@ -135,8 +136,8 @@ function useProjectVeld() {
       <Rij
         key={v.naam}
         label={veldTekst(v, "label")}
-        // Het land, het eenhedenstelsel en de rekenwijze zijn geen variabelen voor de bladen.
-        naam={v.naam === "eenheden" || v.naam === "rekenwijze" || v.naam === "land" ? undefined : v.naam}
+        // Het land, het eenhedenstelsel, het papier en de rekenwijze zijn geen variabelen voor de bladen.
+        naam={v.naam === "eenheden" || v.naam === "papierformaat" || v.naam === "rekenwijze" || v.naam === "land" ? undefined : v.naam}
         hint={v.hint ? veldTekst(v, "hint") : undefined}
         onder={
           <>
@@ -292,6 +293,11 @@ export default function ProjectGegevensPanel() {
           <EenhedenEditor />
         </section>
       </div>
+
+      <section className="pg-vak">
+        <h2>{groepNaam("papier")}</h2>
+        <div className="pg-rijen">{zichtbaarIn("papier").map(veld)}</div>
+      </section>
 
       <section className="pg-vak">
         <h2>{t("gegevens.prijslijst.kop")}</h2>
