@@ -2,7 +2,7 @@ import { math } from './eenheden.js';
 import type { FemRekenaar } from './femBlok.js';
 import { FEM_GEVAL_ZONDER_NAAM, FEM_STAVEN_TOOL, maakFemStaafModel, vLengte, vMin, type FemStaafInvoer, type FemStaafInvoerLast, type Vec3 } from './femStaven.js';
 import { FemStaafModel, femStaafModelSvg, femStaafSvg, type FemSnedekracht, type FemStaafSet } from './femStaafResultaat.js';
-import { STAAF_PROFIELEN, staafProfiel } from './profielTabel.js';
+import { STAAF_REEKSEN, staafProfiel } from './profielTabel.js';
 import { toetsHash } from './toetsBlok.js';
 import type { EvaluatedFem, FemBereik, FemNode, FemRegel, FemStaafBlad, FemStaafRekenmodel, FemStaafUitkomstCompact, ToetsAntwoord, ToetsVerzoek } from './types.js';
 
@@ -223,7 +223,7 @@ function leesStaafInvoer(node: FemNode, r: FemRekenaar): Gelezen {
   /** Een profiel uit de tabel als doorsnede, met de naam zonder spatie (`HEA200`). */
   const profielDoorsnede = (naam: string, profiel: string, materiaal?: number): number => {
     const p = staafProfiel(profiel);
-    if (!p) throw new Error(`er is geen profiel ${profiel} (wel: ${STAAF_PROFIELEN.join(', ')})`);
+    if (!p) throw new Error(`er is geen profiel ${profiel} (wel de reeksen ${STAAF_REEKSEN.join(', ')}; bijvoorbeeld HEA200, IPE300 of RHS 200x100x8)`);
     if (doorsnedeNamen.has(naam)) throw new Error(`de doorsnede ${naam} staat er al`);
     const twaalf = (v: number) => Number(v.toPrecision(12));
     inv.doorsneden.push({ naam, A: twaalf(p.A / 1e6), Iy: twaalf(p.Iy / 1e12), Iz: twaalf(p.Iz / 1e12), It: twaalf(p.It / 1e12), materiaal: materiaal ?? staalMateriaal() });

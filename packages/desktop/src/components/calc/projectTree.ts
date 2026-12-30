@@ -181,6 +181,19 @@ export const moduleCatalogus: TreeNode[] = [
       { kind: "item", id: "sheet-hoeklassen", label: "Hoeklassen (gelaste verbinding)", templateId: "hoeklassen", normen: ["NEN-EN 1993-1-1", "NEN-EN 1993-1-8", NB], status: "controleren" },
     ],
   },
+  // Naslag en snelle rekenhulpen (templates/hulpmiddelen): tabellen en korte normformules als
+  // klein rekenblad. Geen status: een hulpmiddel toetst niets en geeft geen oordeel. Zie
+  // docs/hulpmiddelen.md.
+  {
+    kind: "category",
+    id: "cat-hulpmiddelen",
+    label: "Naslag en rekenhulpen",
+    defaultExpanded: true,
+    count: 1,
+    children: [
+      { kind: "item", id: "sheet-hm-staalprofielen", label: "Staalprofielen", templateId: "hm-staalprofielen", normen: ["NEN-EN 1993-1-1"] },
+    ],
+  },
 ];
 
 export const bibliotheek: TreeNode[] = [

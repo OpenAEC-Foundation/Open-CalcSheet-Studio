@@ -59,6 +59,8 @@ rapportpaneel; `i18n/bundels.ts` vindt de map vanzelf, en in Node doet
 - De uitwerking van de modules (balklaag, ligger, tweepaalspoer, meerpaalspoer, doorsnede,
   voorgespannen paal, vloer op palen, laplengte, demoblad) heeft een Nederlandse bron en een Engelse
   vertaaltabel (`templates/*.en.ts`). In een andere taal staat die uitwerking in het Engels.
+  De hulpmiddelen ([hulpmiddelen.md](hulpmiddelen.md)) hebben ook een Litouwse tabel; een nieuwe
+  taal voor de uitwerking komt erbij in `EIGEN_TAAL` in `templates/vertalingen.ts`.
   Een nieuwe module krijgt zijn tabel mee; `NOG_ZONDER_VERTALING` in
   `scripts/check-uitvoer-taal.mjs` is leeg en laat een module zonder tabel zakken.
 - De namen die andere bladen aanroepen blijven Nederlands: de projectvariabelen, `R_binnen`,

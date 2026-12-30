@@ -130,7 +130,8 @@
       "cat-beton": "Concrete",
       "cat-staal": "Steel",
       "rekentaal-samples": "Examples",
-      "cat-rapport": "Report"
+      "cat-rapport": "Report",
+      "cat-hulpmiddelen": "Reference and quick tools"
     },
     "modules": {
       "ligger": "Beam (timber or steel)",
@@ -154,6 +155,7 @@
       "rapport-h6": "H6 Calculations",
       "rapport-voorblad": "Cover page",
       "vloer-op-palen": "Pile-supported industrial floor (FEM)",
+      "hm-staalprofielen": "Steel sections",
       "pons": "Punching shear (slab on column or pile)"
     }
   },

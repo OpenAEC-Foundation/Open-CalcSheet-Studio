@@ -445,6 +445,123 @@
   color: var(--oa-text-muted);
 }
 
+/* De profieltabel van het hulpmiddel Staalprofielen (ProfielKiezerBeeld.tsx): een zoekbalk,
+   een tabel die binnen het vak van het beeld schuift, en een regel uitleg. */
+.ip-pk {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ip-pk-balk {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--oa-space-sm);
+  padding: var(--oa-space-sm) var(--oa-space-md);
+  border-bottom: 1px solid var(--oa-border-subtle);
+}
+.ip-pk-zoek {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 var(--oa-space-sm);
+  border: 1px solid var(--oa-border);
+  border-radius: var(--oa-radius-small);
+  background: var(--oa-frame);
+  color: var(--oa-text);
+  font: inherit;
+}
+.ip-pk-reeks {
+  flex: none;
+  height: 26px;
+  border: 1px solid var(--oa-border);
+  border-radius: var(--oa-radius-small);
+  background: var(--oa-frame);
+  color: var(--oa-text);
+  font: inherit;
+}
+.ip-pk-zoek:focus-visible,
+.ip-pk-reeks:focus-visible {
+  outline: 2px solid var(--oa-focus);
+}
+.ip-pk-aantal {
+  flex: none;
+  font-size: var(--oa-size-label);
+  color: var(--oa-text-muted);
+}
+.ip-pk-tabel {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+.ip-pk-tabel table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--oa-size-label);
+}
+.ip-pk-tabel thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 3px var(--oa-space-sm);
+  background: var(--oa-panel);
+  border-bottom: 1px solid var(--oa-border);
+  color: var(--oa-text-secondary);
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+.ip-pk-tabel thead th small {
+  font-weight: 400;
+  color: var(--oa-text-muted);
+}
+.ip-pk-tabel thead th:first-child,
+.ip-pk-tabel tbody th {
+  text-align: left;
+}
+.ip-pk-tabel tbody th,
+.ip-pk-tabel tbody td {
+  padding: 2px var(--oa-space-sm);
+  border-bottom: 1px solid var(--oa-border-subtle);
+  white-space: nowrap;
+}
+.ip-pk-tabel tbody th {
+  font-weight: 500;
+  color: var(--oa-text);
+}
+.ip-pk-tabel tbody td {
+  text-align: right;
+  font-family: var(--oa-font-numbers);
+  color: var(--oa-text-secondary);
+}
+.ip-pk-tabel tbody tr {
+  cursor: pointer;
+}
+.ip-pk-tabel tbody tr:hover {
+  background: var(--oa-border-subtle);
+}
+.ip-pk-tabel tbody tr:focus-visible {
+  outline: 2px solid var(--oa-focus);
+  outline-offset: -2px;
+}
+.ip-pk-tabel tbody tr.ip-pk-gekozen {
+  background: color-mix(in srgb, var(--oa-accent) 16%, var(--oa-panel));
+}
+.ip-pk-tabel tbody tr.ip-pk-gekozen th {
+  color: var(--oa-accent);
+  font-weight: 700;
+}
+.ip-pk-uitleg {
+  flex: none;
+  margin: 0;
+  padding: 3px var(--oa-space-md);
+  border-top: 1px solid var(--oa-border-subtle);
+  font-size: var(--oa-size-label);
+  color: var(--oa-text-muted);
+}
+
 /* De keuze tussen een uitkomst van een rekenblad en een cel uit een spreadsheet. */
 .ip-kiezer-soort {
   display: flex;

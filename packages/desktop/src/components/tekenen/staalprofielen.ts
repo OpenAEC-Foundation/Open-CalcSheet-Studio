@@ -4,7 +4,10 @@
  * Eén bron. De profielen die de rekenbladen kennen, komen met hun maten
  * (h, b, t_w, t_f, r) uit components/calc/profielen.ts. AANVULLING hieronder
  * heeft alleen wat daar niet in staat: de grotere en kleinere I- en
- * H-profielen, HEM, UNP, kokers en de overige hoeklijnen. Een profiel staat in
+ * H-profielen, HEM, UNP, kokers en de overige hoeklijnen. Van de I-, H- en
+ * UNP-profielen staan hier alleen de namen; de maten komen uit de
+ * profielcatalogus van de kern. Kokers (koudgevormd) en hoeklijnen houden hun
+ * eigen maten: die reeksen zijn niet dezelfde als in de catalogus. Een profiel staat in
  * de ene of in de andere lijst, nooit in beide; scripts/check-tekenen-symbolen.mjs
  * bewaakt dat, en rekent de aanvulling na met een steekproef van
  * tabeloppervlakken.
@@ -13,8 +16,9 @@
  * EN 10056-1 (hoeklijnen). UNP tekent met evenwijdige flenzen. Een rechthoekige
  * koker heet naar EN 10219 hoogte × breedte × wanddikte.
  *
- * Geen imports buiten profielen.ts: het controlescript laadt dit in Node.
+ * Geen imports buiten profielen.ts en de kern: het controlescript laadt dit in Node.
  */
+import { catalogusProfiel } from "@ifc-calc/core";
 import { HOEKSTALEN, PROFIELEN } from "../calc/profielen.ts";
 
 /** Hoe de doorsnede getekend wordt; bepaalt ook welke maten hij heeft. */
@@ -54,96 +58,36 @@ type KRegel = readonly [string, number, number, number];
 /** [naam, h, b, t, r] */
 type LRegel = readonly [string, number, number, number, number];
 
-const AANVULLING_I: Record<"HEA" | "HEB" | "HEM" | "IPE", readonly IRegel[]> = {
+/** I- en H-profielen: alleen de namen; de maten komen uit de profielcatalogus van de kern. */
+const AANVULLING_I: Record<"HEA" | "HEB" | "HEM" | "IPE", readonly string[]> = {
   HEA: [
-    ["HEA 280", 270, 280, 8, 13, 24],
-    ["HEA 320", 310, 300, 9, 15.5, 27],
-    ["HEA 340", 330, 300, 9.5, 16.5, 27],
-    ["HEA 360", 350, 300, 10, 17.5, 27],
-    ["HEA 400", 390, 300, 11, 19, 27],
-    ["HEA 450", 440, 300, 11.5, 21, 27],
-    ["HEA 500", 490, 300, 12, 23, 27],
-    ["HEA 550", 540, 300, 12.5, 24, 27],
-    ["HEA 600", 590, 300, 13, 25, 27],
-    ["HEA 650", 640, 300, 13.5, 26, 27],
-    ["HEA 700", 690, 300, 14.5, 27, 27],
-    ["HEA 800", 790, 300, 15, 28, 30],
-    ["HEA 900", 890, 300, 16, 30, 30],
-    ["HEA 1000", 990, 300, 16.5, 31, 30],
+    "HEA 280", "HEA 320", "HEA 340", "HEA 360", "HEA 400", "HEA 450", "HEA 500", "HEA 550",
+    "HEA 600", "HEA 650", "HEA 700", "HEA 800", "HEA 900", "HEA 1000",
   ],
   HEB: [
-    ["HEB 280", 280, 280, 10.5, 18, 24],
-    ["HEB 320", 320, 300, 11.5, 20.5, 27],
-    ["HEB 340", 340, 300, 12, 21.5, 27],
-    ["HEB 360", 360, 300, 12.5, 22.5, 27],
-    ["HEB 400", 400, 300, 13.5, 24, 27],
-    ["HEB 450", 450, 300, 14, 26, 27],
-    ["HEB 500", 500, 300, 14.5, 28, 27],
-    ["HEB 550", 550, 300, 15, 29, 27],
-    ["HEB 600", 600, 300, 15.5, 30, 27],
-    ["HEB 650", 650, 300, 16, 31, 27],
-    ["HEB 700", 700, 300, 17, 32, 27],
-    ["HEB 800", 800, 300, 17.5, 33, 30],
-    ["HEB 900", 900, 300, 18.5, 35, 30],
-    ["HEB 1000", 1000, 300, 19, 36, 30],
+    "HEB 280", "HEB 320", "HEB 340", "HEB 360", "HEB 400", "HEB 450", "HEB 500", "HEB 550",
+    "HEB 600", "HEB 650", "HEB 700", "HEB 800", "HEB 900", "HEB 1000",
   ],
   HEM: [
-    ["HEM 100", 120, 106, 12, 20, 12],
-    ["HEM 120", 140, 126, 12.5, 21, 12],
-    ["HEM 140", 160, 146, 13, 22, 12],
-    ["HEM 160", 180, 166, 14, 23, 15],
-    ["HEM 180", 200, 186, 14.5, 24, 15],
-    ["HEM 200", 220, 206, 15, 25, 18],
-    ["HEM 220", 240, 226, 15.5, 26, 18],
-    ["HEM 240", 270, 248, 18, 32, 21],
-    ["HEM 260", 290, 268, 18, 32.5, 24],
-    ["HEM 280", 310, 288, 18.5, 33, 24],
-    ["HEM 300", 340, 310, 21, 39, 27],
-    ["HEM 320", 359, 309, 21, 40, 27],
-    ["HEM 340", 377, 309, 21, 40, 27],
-    ["HEM 360", 395, 308, 21, 40, 27],
-    ["HEM 400", 432, 307, 21, 40, 27],
-    ["HEM 450", 478, 307, 21, 40, 27],
-    ["HEM 500", 524, 306, 21, 40, 27],
-    ["HEM 550", 572, 306, 21, 40, 27],
-    ["HEM 600", 620, 305, 21, 40, 27],
-    ["HEM 650", 668, 305, 21, 40, 27],
-    ["HEM 700", 716, 304, 21, 40, 27],
-    ["HEM 800", 814, 303, 21, 40, 30],
-    ["HEM 900", 910, 302, 21, 40, 30],
-    ["HEM 1000", 1008, 302, 21, 40, 30],
+    "HEM 100", "HEM 120", "HEM 140", "HEM 160", "HEM 180", "HEM 200", "HEM 220", "HEM 240",
+    "HEM 260", "HEM 280", "HEM 300", "HEM 320", "HEM 340", "HEM 360", "HEM 400", "HEM 450",
+    "HEM 500", "HEM 550", "HEM 600", "HEM 650", "HEM 700", "HEM 800", "HEM 900", "HEM 1000",
   ],
   IPE: [
-    ["IPE 80", 80, 46, 3.8, 5.2, 5],
-    ["IPE 100", 100, 55, 4.1, 5.7, 7],
-    ["IPE 120", 120, 64, 4.4, 6.3, 7],
-    ["IPE 140", 140, 73, 4.7, 6.9, 7],
-    ["IPE 160", 160, 82, 5, 7.4, 9],
-    ["IPE 180", 180, 91, 5.3, 8, 9],
-    ["IPE 220", 220, 110, 5.9, 9.2, 12],
-    ["IPE 450", 450, 190, 9.4, 14.6, 21],
-    ["IPE 500", 500, 200, 10.2, 16, 21],
-    ["IPE 550", 550, 210, 11.1, 17.2, 24],
-    ["IPE 600", 600, 220, 12, 19, 24],
+    "IPE 80", "IPE 100", "IPE 120", "IPE 140", "IPE 160", "IPE 180", "IPE 220", "IPE 450",
+    "IPE 500", "IPE 550", "IPE 600",
   ],
 };
 
-/** U-profielen, getekend met evenwijdige flenzen. */
-const AANVULLING_UNP: readonly IRegel[] = [
-  ["UNP 80", 80, 45, 6, 8, 8],
-  ["UNP 100", 100, 50, 6, 8.5, 8.5],
-  ["UNP 120", 120, 55, 7, 9, 9],
-  ["UNP 140", 140, 60, 7, 10, 10],
-  ["UNP 160", 160, 65, 7.5, 10.5, 10.5],
-  ["UNP 180", 180, 70, 8, 11, 11],
-  ["UNP 200", 200, 75, 8.5, 11.5, 11.5],
-  ["UNP 220", 220, 80, 9, 12.5, 12.5],
-  ["UNP 240", 240, 85, 9.5, 13, 13],
-  ["UNP 260", 260, 90, 10, 14, 14],
-  ["UNP 280", 280, 95, 10, 15, 15],
-  ["UNP 300", 300, 100, 10, 16, 16],
+/** U-profielen uit de catalogus, getekend met evenwijdige flenzen. */
+const AANVULLING_UNP: readonly string[] = [
+  "UNP 80", "UNP 100", "UNP 120", "UNP 140", "UNP 160", "UNP 180", "UNP 200",
+  "UNP 220", "UNP 240", "UNP 260", "UNP 280", "UNP 300", "UNP 350",
+];
+
+/** U-profielen die niet in de catalogus staan. */
+const AANVULLING_UNP_EIGEN: readonly IRegel[] = [
   ["UNP 320", 320, 100, 14, 17.5, 17.5],
-  ["UNP 350", 350, 100, 14, 16, 16],
   ["UNP 380", 380, 102, 13.5, 16, 16],
   ["UNP 400", 400, 110, 14, 18, 18],
 ];
@@ -211,11 +155,19 @@ const AANVULLING_HOEK: readonly LRegel[] = [
 /** De aanvulling, per familie, voor het controlescript. */
 export function aanvullingNamen(): string[] {
   return [
-    ...Object.values(AANVULLING_I).flatMap((l) => l.map((r) => r[0])),
-    ...AANVULLING_UNP.map((r) => r[0]),
+    ...Object.values(AANVULLING_I).flat(),
+    ...AANVULLING_UNP,
+    ...AANVULLING_UNP_EIGEN.map((r) => r[0]),
     ...AANVULLING_KOKER.map((r) => r[0]),
     ...AANVULLING_HOEK.map((r) => r[0]),
   ];
+}
+
+/** De maten van een I- of U-profiel uit de catalogus. */
+function uitCatalogus(naam: string): ProfielRij {
+  const p = catalogusProfiel(naam);
+  if (!p) throw new Error(`section not in the catalogue: ${naam}`);
+  return { naam, maten: { h: p.h, b: p.b, tw: p.tw, tf: p.tf, r: p.r }, bron: "aanvulling" };
 }
 
 // ── De families ──────────────────────────────────────────────────────────────
@@ -229,7 +181,7 @@ function iFamilie(id: "HEA" | "HEB" | "HEM" | "IPE"): ProfielRij[] {
   const uitTabel: ProfielRij[] = Object.values(PROFIELEN)
     .filter((p) => p.naam.startsWith(`${id} `))
     .map((p) => ({ naam: p.naam, maten: { h: p.h, b: p.b, tw: p.tw, tf: p.tf, r: p.r }, bron: "profielen" }));
-  return [...uitTabel, ...AANVULLING_I[id].map(iRij)].sort((a, b) => nummer(a.naam) - nummer(b.naam));
+  return [...uitTabel, ...AANVULLING_I[id].map(uitCatalogus)].sort((a, b) => nummer(a.naam) - nummer(b.naam));
 }
 
 function hoekFamilie(): ProfielRij[] {
@@ -253,7 +205,7 @@ export const FAMILIES: readonly Familie[] = [
   { id: "HEB", vorm: "i", standaard: "HEB 200", rijen: iFamilie("HEB") },
   { id: "HEM", vorm: "i", standaard: "HEM 200", rijen: iFamilie("HEM") },
   { id: "IPE", vorm: "i", standaard: "IPE 200", rijen: iFamilie("IPE") },
-  { id: "UNP", vorm: "u", standaard: "UNP 200", rijen: AANVULLING_UNP.map(iRij) },
+  { id: "UNP", vorm: "u", standaard: "UNP 200", rijen: [...AANVULLING_UNP.map(uitCatalogus), ...AANVULLING_UNP_EIGEN.map(iRij)].sort((a, b) => nummer(a.naam) - nummer(b.naam)) },
   {
     id: "koker",
     vorm: "koker",

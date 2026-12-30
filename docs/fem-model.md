@@ -271,8 +271,9 @@ M_max = ligger.s1.M_max
 
 Meer is er niet nodig:
 
-- **Een profiel uit de tabel.** `doorsnede HEA200` (of `IPE300`, `HEB300`, …) haalt A, I_y,
-  I_z en I_t uit de profieltabel van de app en rekent met staal (E = 210000 N/mm²,
+- **Een profiel uit de tabel.** `doorsnede HEA200` (of `IPE500`, `HEB300`, `RHS 200x100x8`,
+  `CHS 219.1x10`, …) haalt A, I_y, I_z en I_t uit de profielcatalogus van de app
+  ([hulpmiddelen.md](hulpmiddelen.md#de-profielcatalogus)) en rekent met staal (E = 210000 N/mm²,
   ν = 0,3). Een materiaal schrijf je dan niet. Hout blijft `materiaal` met `rechthoek`.
 - **Geen geval.** Zonder regel `geval` horen alle lasten bij één belastinggeval (het heet
   `belasting`), en de uitkomsten lees je zonder geval of combinatie:
@@ -420,7 +421,7 @@ en een woord (`scharnier`, `rol`, `projectie`) staan er zoals ze zijn.
 |---|---|---|
 | `materiaal [naam:] E; G` | elasticiteitsmodulus en glijdingsmodulus, zoals bij hout. Ook `E; ν` (G volgt dan uit E en ν) en `E; ν; G`. De tweede waarde is G als hij een spanning is, anders ν | MPa |
 | `rechthoek naam: b; h [; materiaal]` | een rechthoekige doorsnede; h staat in het vlak van de buiging. Zonder materiaal: het laatste | mm |
-| `doorsnede HEA200` | een profiel uit de tabel (HEA, HEB, IPE), van staal; met een eigen naam `doorsnede ligger: HEA200 [; materiaal]`. Ook achter een staaf: `staaf A; B; IPE300` | |
+| `doorsnede HEA200` | een profiel uit de catalogus (IPE, HEA, HEB, HEM, INP, UNP, UPE, kokers, buizen, hoekstaal), van staal; met een eigen naam `doorsnede ligger: HEA200 [; materiaal]`. Ook achter een staaf: `staaf A; B; IPE300` | |
 | `doorsnede naam: A; I_y [; I_z; I_t] [; materiaal]` | vrije waarden; ruimtelijk zijn I_z en I_t nodig | mm², mm⁴ |
 | `knoop naam: x; z` | een benoemde knoop; ruimtelijk `x; y; z` | m |
 | `staaf [naam:] knoop; knoop [; doorsnede] [; scharnier] [; trek]` | een staaf tussen twee knopen. Zonder doorsnede: de laatste. Zonder naam heet hij `s1`, `s2`, … | |
@@ -727,8 +728,8 @@ die zoekt CalcSheet op een rij plaatsen langs de staaf, niet precies op de top.
   oplegging van een staafeind).
 - **Dwarskrachtvervorming:** de doorsnede gaat zonder dwarskrachtoppervlak naar FEM
   Studio (Euler-Bernoulli).
-- **Meer profielen.** De tabel heeft HEA 100 tot 300, HEB 100 tot 300 en IPE 200 tot 400,
-  dezelfde als de staalmodules van de app. Een ander profiel schrijf je als
+- **Een eigen profiel.** De catalogus heeft de Europese reeksen. Een profiel dat er niet in
+  staat (een samengestelde ligger, een oud profiel) schrijf je als
   `doorsnede naam: A; I_y; I_z; I_t` met `materiaal 210000 N/mm^2; 0.3`.
 - **Namen in een lus:** een staaf in een `#for` heeft geen eigen naam; hij heet `s1`,
   `s2`, … naar zijn volgnummer.

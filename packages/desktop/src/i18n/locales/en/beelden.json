@@ -635,6 +635,16 @@
       "keuzePaal": "Choose a pile from the advice yourself"
     }
   },
+  "profielKiezer": {
+    "zoek": "Search a section, for example HEA 2 or 200x100",
+    "reeks": "Series",
+    "alle": "All series",
+    "aantal_one": "{{count}} section",
+    "aantal_other": "{{count}} sections",
+    "geen": "No section matches this search.",
+    "profiel": "Section",
+    "klik": "Click a row to put that section in the sheet."
+  },
   "bladBeeld": {
     "klik": "Click a blue value to change it.",
     "ookIn": "Changes the dimension in “{{blad}}”; the other parts follow",
