@@ -8,7 +8,7 @@
  */
 import { strToU8, zipSync, type Zippable } from "fflate";
 import { mathmlNaarOmml } from "./mathmlNaarOmml.ts";
-import { rooster, type Alinea, type DocBlok, type RapportDocument, type Run, type Tabel, type TekstRun } from "./model.ts";
+import { rooster, type Alinea, type CelOpmaak, type DocBlok, type RapportDocument, type Run, type Tabel, type TekstRun } from "./model.ts";
 import { xmlTekst } from "./xml.ts";
 
 const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -38,6 +38,7 @@ function tekstRun(r: TekstRun, grootte?: number): string {
     r.mono ? '<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:cs="Consolas"/>' : "",
     r.vet ? "<w:b/>" : "",
     r.cursief ? "<w:i/>" : "",
+    r.doorgehaald ? "<w:strike/>" : "",
     r.kleur ? `<w:color w:val="${r.kleur}"/>` : "",
     // De volgorde in rPr ligt vast: sz na color en vóór u.
     grootte ? `<w:sz w:val="${Math.round(grootte * 2)}"/><w:szCs w:val="${Math.round(grootte * 2)}"/>` : "",
@@ -86,10 +87,26 @@ function alinea(d: RapportDocument, a: Alinea): string {
   return `<w:p>${pr ? `<w:pPr>${pr}</w:pPr>` : ""}${runs(d, a.runs, a.grootte)}</w:p>`;
 }
 
+const RANDSOORT = { solid: "single", dashed: "dashed", dotted: "dotted", double: "double" } as const;
+
+/** Randen, achtergrond en verticale uitlijning van een cel; de volgorde in tcPr ligt vast. */
+function celEigenschappen(o: CelOpmaak | undefined): string {
+  if (!o) return "";
+  const randen = ([["top", o.randen.boven], ["left", o.randen.links], ["bottom", o.randen.onder], ["right", o.randen.rechts]] as const)
+    .map(([kant, r]) => (r ? `<w:${kant} w:val="${RANDSOORT[r.soort]}" w:sz="${Math.max(2, Math.round((r.soort === "double" ? r.punten / 3 : r.punten) * 8))}" w:space="0" w:color="${r.kleur}"/>` : `<w:${kant} w:val="nil"/>`))
+    .join("");
+  const vlak = o.achtergrond ? `<w:shd w:val="clear" w:color="auto" w:fill="${o.achtergrond}"/>` : "";
+  const hoog = o.verticaal === "boven" ? "top" : o.verticaal === "midden" ? "center" : "bottom";
+  return `<w:tcBorders>${randen}</w:tcBorders>${vlak}<w:vAlign w:val="${hoog}"/>`;
+}
+
 function tabel(d: RapportDocument, t: Tabel): string {
   const { vakken, kolommen } = rooster(t);
-  const breedte = Math.round(170 * TWIP_MM / kolommen);
-  const grid = Array.from({ length: kolommen }, () => `<w:gridCol w:w="${breedte}"/>`).join("");
+  // Kolommen even breed, of in de verhouding en op de breedte van de werkmap.
+  const delen = t.maten?.kolommen.length === kolommen ? t.maten.kolommen : null;
+  const totaal = 170 * TWIP_MM * (delen ? t.maten!.breedte : 1);
+  const breedtes = Array.from({ length: kolommen }, (_, k) => Math.round(totaal * (delen ? delen[k] : 1 / kolommen)));
+  const grid = breedtes.map((b) => `<w:gridCol w:w="${b}"/>`).join("");
   const rijen = vakken.map((rij) => {
     const cellen: string[] = [];
     rij.forEach((vak, k) => {
@@ -102,13 +119,14 @@ function tabel(d: RapportDocument, t: Tabel): string {
       const binnen = vak.bedekt || vak.cel.alineas.length === 0
         ? "<w:p/>"
         : vak.cel.alineas.map((a) => alinea(d, vak.cel.kop ? { ...a, runs: a.runs.map((r) => (r.soort === "tekst" ? { ...r, vet: true } : r)) } : a)).join("");
-      cellen.push(`<w:tc><w:tcPr><w:tcW w:w="${breedte * Math.max(1, vak.cel.kolommen)}" w:type="dxa"/>${span}${merge}</w:tcPr>${binnen}</w:tc>`);
+      const breedte = breedtes.slice(k, k + Math.max(1, vak.cel.kolommen)).reduce((a, b) => a + b, 0);
+      cellen.push(`<w:tc><w:tcPr><w:tcW w:w="${breedte}" w:type="dxa"/>${span}${merge}${celEigenschappen(vak.cel.opmaak)}</w:tcPr>${binnen}</w:tc>`);
     });
     const kop = rij.some((v) => !v.bedekt && v.cel.kop) && rij.every((v) => v.cel.kop) ? "<w:trPr><w:tblHeader/></w:trPr>" : "";
     return `<w:tr>${kop}${cellen.join("")}</w:tr>`;
   }).join("");
   const voor = t.nieuwePagina ? '<w:p><w:r><w:br w:type="page"/></w:r></w:p>' : "";
-  return `${voor}<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="0" w:type="auto"/><w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="0" w:noVBand="1"/></w:tblPr>` +
+  return `${voor}<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/>${delen ? `<w:tblW w:w="${breedtes.reduce((a, b) => a + b, 0)}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="40" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tblCellMar>` : '<w:tblW w:w="0" w:type="auto"/>'}<w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="0" w:noVBand="1"/></w:tblPr>` +
     `<w:tblGrid>${grid}</w:tblGrid>${rijen}</w:tbl><w:p/>`;
 }
 
