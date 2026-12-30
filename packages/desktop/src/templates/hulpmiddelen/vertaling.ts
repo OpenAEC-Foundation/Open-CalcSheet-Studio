@@ -38,9 +38,9 @@ const BLADEN: readonly Blad[] = [
     titel: ["Staalprofielen — doorsnedegrootheden", "Steel sections — section properties", "Plieno profiliai — skerspjūvio rodikliai"],
     tekst: [
       [
-        "Bron: de profielcatalogus van Open FEM Studio. IPE, HEA, HEB en HEM: tabelwaarden volgens EN 10365. De andere reeksen: berekend uit de genormeerde maten",
-        "Source: the section catalogue of Open FEM Studio. IPE, HEA, HEB and HEM: table values to EN 10365. The other series: calculated from the standardised dimensions",
-        "Šaltinis: „Open FEM Studio“ profilių katalogas. IPE, HEA, HEB ir HEM: lentelių reikšmės pagal EN 10365. Kitos serijos: apskaičiuota iš standartinių matmenų",
+        "Bron: de profielcatalogus van Open FEM Studio. IPE, HEA, HEB en HEM: tabelwaarden volgens EN 10365, behalve I_w: die is berekend en ligt iets lager dan in de tabellen. De andere reeksen: berekend uit de genormeerde maten",
+        "Source: the section catalogue of Open FEM Studio. IPE, HEA, HEB and HEM: table values to EN 10365, except I_w: that is calculated and slightly lower than in the tables. The other series: calculated from the standardised dimensions",
+        "Šaltinis: „Open FEM Studio“ profilių katalogas. IPE, HEA, HEB ir HEM: lentelių reikšmės pagal EN 10365, išskyrus I_w: jis apskaičiuotas ir šiek tiek mažesnis nei lentelėse. Kitos serijos: apskaičiuota iš standartinių matmenų",
       ],
       [
         "Kies een profiel in de tabel boven de invoer, of typ de naam tussen dubbele aanhalingstekens. In een eigen blad geeft de functie profiel dezelfde waarden, en in een @fem-blok werkt doorsnede met dezelfde naam",

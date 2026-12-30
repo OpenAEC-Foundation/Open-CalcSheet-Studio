@@ -1,5 +1,5 @@
 "Staalprofielen — doorsnedegrootheden
-'<small>Bron: de profielcatalogus van Open FEM Studio. IPE, HEA, HEB en HEM: tabelwaarden volgens EN 10365. De andere reeksen: berekend uit de genormeerde maten.</small>
+'<small>Bron: de profielcatalogus van Open FEM Studio. IPE, HEA, HEB en HEM: tabelwaarden volgens EN 10365, behalve I_w: die is berekend en ligt iets lager dan in de tabellen. De andere reeksen: berekend uit de genormeerde maten.</small>
 '<i>Kies een profiel in de tabel boven de invoer, of typ de naam tussen dubbele aanhalingstekens. In een eigen blad geeft de functie profiel dezelfde waarden, en in een @fem-blok werkt doorsnede met dezelfde naam.</i><span class="alleen-scherm"></span>
 
 # 1. Profiel
