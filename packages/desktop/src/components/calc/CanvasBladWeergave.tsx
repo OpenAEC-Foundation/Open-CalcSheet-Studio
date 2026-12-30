@@ -22,6 +22,7 @@ import { pxPerMm } from "./paginering";
 import { schoonUitwerking } from "./uitwerkingOpschonen";
 import "katex/dist/katex.min.css";
 import "./PrintDocument.css";
+import { usePapier } from "../../store/papierKoppeling";
 import { belastingBronnen, type Belastingbron } from "../../rapport/belastingBronnen";
 import { isLastBlok, lastSymbolen, ruimLastOp } from "../../store/lastBlok";
 import LastBlokFormulier, { nieuwLastBlok } from "./LastBlokFormulier";
@@ -87,6 +88,8 @@ interface Sleep {
 /** Werkruimte: het vel met de eenheden van een canvas-blad. */
 export function CanvasBladWeergave({ ex }: { ex: Exemplaar }) {
   const { t } = useTranslation("werkruimte");
+  // De vouwen volgen het papier.
+  usePapier();
   const zetBladBron = useProjectStore((s) => s.zetBron);
   const zetBladWaarde = useProjectStore((s) => s.zetWaarde);
   const scope = useProjectScope();

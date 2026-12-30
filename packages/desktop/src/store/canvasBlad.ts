@@ -22,7 +22,7 @@
  * laden dit bestand rechtstreeks. Het doorrekenen staat in
  * components/calc/canvasRekenen.ts.
  */
-import { INHOUD } from "../components/calc/paginering.ts";
+import { INHOUD, papierNu } from "../components/calc/paginering.ts";
 
 /** `templateId` van een canvas-blad. Geen module: er is geen sjabloon met deze naam. */
 export const CANVAS_BLAD = "canvas";
@@ -44,6 +44,14 @@ export const VEL_BREEDTE = INHOUD.breedte;
  */
 export const VEL_HOOGTE = 245;
 export const EERSTE_VEL = 220;
+
+/*
+ * US Letter is 17,6 mm lager dan A4 (vulhoogte 231,4 mm): elk vel is daar 20 mm lager, zodat
+ * de vouw op het raster blijft en niets van het papier valt. De posities in de rekentekst
+ * veranderen niet; wat over de vouw valt, schuift naar het volgende vel.
+ */
+export const velHoogte = (): number => (papierNu() === "letter" ? VEL_HOOGTE - 20 : VEL_HOOGTE);
+export const eersteVel = (): number => (papierNu() === "letter" ? EERSTE_VEL - 20 : EERSTE_VEL);
 
 /** Eén eenheid op het canvas; x en y in millimeter vanaf de linkerbovenhoek. */
 export interface Eenheid {
@@ -316,12 +324,12 @@ export function klemOpVel(x: number, y: number): { x: number; y: number } {
 
 /** Op welk vel (vanaf 0) deze hoogte valt. */
 export function velVan(y: number): number {
-  return y < EERSTE_VEL ? 0 : 1 + Math.floor((y - EERSTE_VEL) / VEL_HOOGTE);
+  return y < eersteVel() ? 0 : 1 + Math.floor((y - eersteVel()) / velHoogte());
 }
 
 /** De hoogte op het canvas waar dit vel begint. */
 export function velBegin(vel: number): number {
-  return vel === 0 ? 0 : EERSTE_VEL + (vel - 1) * VEL_HOOGTE;
+  return vel === 0 ? 0 : eersteVel() + (vel - 1) * velHoogte();
 }
 
 /**
@@ -331,7 +339,7 @@ export function velBegin(vel: number): number {
  */
 export function naastDeVouw(y: number, h: number): number {
   const einde = velBegin(velVan(y) + 1);
-  return y + h <= einde || h > VEL_HOOGTE ? y : einde;
+  return y + h <= einde || h > velHoogte() ? y : einde;
 }
 
 /** Waar een eenheid op papier komt: op welk vel, en de plek vanaf de linkerbovenhoek daarvan. */
