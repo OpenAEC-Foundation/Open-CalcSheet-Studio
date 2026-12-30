@@ -71,6 +71,7 @@ import type {
   QuickscanDocument,
   QuickscanThema,
 } from "../requirements/typen";
+import { herinnerGeopend } from "../tauri/geopendBestand";
 import { leesModellen, modellenVoorOpslag, nieuweModelId, type ProjectModel } from "./modellen";
 import { aanzichtenVoorOpslag, leesAanzichten, nieuweAanzichtId, type Aanzicht } from "./aanzichten";
 import { EERSTE_RAPPORT, isProjectRapporten, nieuweRapportId, rapportenVan, rapportenVoorOpslag, type ProjectRapporten, type RapportDeel } from "./rapporten";
@@ -1815,6 +1816,8 @@ void leesProjectStand<Persisted>().then((saved) => {
       normpakketten: leesProjectNormen(saved.normpakketten),
       dirty: false,
     });
+    // Hoe het bestand was bij het openen, zodat opslaan ook na een herstart samenvoegt.
+    if (saved.bestandspad) void herinnerGeopend(saved.bestandspad);
     volgTaalVanApp();
     volgStandaardTemplate(null);
     void leesRegioVanSysteem();

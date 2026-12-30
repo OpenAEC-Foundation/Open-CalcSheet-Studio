@@ -264,6 +264,8 @@ pub fn run() {
             fem_studio::fem_studio_beelden,
             geo_studio::geo_studio_aanroep,
             ifcx_bestand::ifcx_bewaar,
+            ifcx_bestand::ifcx_onthoud,
+            ifcx_bestand::ifcx_herinner,
         ])
         .build(context)
         .expect("error while building tauri application")

@@ -6,7 +6,8 @@
  *     verandert er geen byte; na een wijziging is er niets weg;
  *   • een bestand van een ander programma opent als leeg project, en opslaan zet het
  *     deel van deze app erbij;
- *   • een eigen project met gegevens van een ander erin, heen en terug.
+ *   • een eigen project met gegevens van een ander erin, heen en terug;
+ *   • na een herstart van de app weet hij weer hoe het bestand was.
  *
  * Het samenvoegen is dezelfde code als in de app, als WebAssembly
  * (packages/desktop/src/openaec-kit/openaec-file.wasm). Dat een collega het bestand
@@ -21,7 +22,7 @@ import { join } from "node:path";
 import { isProjectIfcx } from "../packages/core/dist/index.js";
 import { bouwProjectBestand, leesProjectBestand, PROJECT_FORMAAT_VERSIE } from "../packages/desktop/src/store/projectBestand.ts";
 import { bladenVoorIfc } from "../packages/desktop/src/store/projectIfcx.ts";
-import { bewaarIfcx, huidigGeopend, onthoudGeopend, teSchrijven, vergeetGeopend } from "../packages/desktop/src/tauri/geopendBestand.ts";
+import { bewaarIfcx, herinnerGeopend, huidigGeopend, onthoudGeopend, teSchrijven, vergeetGeopend } from "../packages/desktop/src/tauri/geopendBestand.ts";
 
 let fouten = 0;
 let aantal = 0;
@@ -123,6 +124,27 @@ try {
   const los = schrijf({ ...terug, vreemd: undefined, projectNaam: "Los" });
   await bewaarIfcx("gedeeld.ifcx", los, false, aanroep);
   meld(schijf.get("gedeeld.ifcx") === los, "een nieuw project over een bestaand bestand: het hele document, niets samengevoegd");
+
+  console.log("\nNa een herstart:");
+  const herstart = open("kopie.ifcx");
+  const onthouden = { ...huidigGeopend() };
+  vergeetGeopend(); // Zo begint de app: het project komt terug, het bestand is niet geopend.
+  let geef;
+  const traag = (opdracht) => (opdracht === "ifcx_herinner" ? new Promise((r) => (geef = () => r(onthouden))) : Promise.reject(new Error(opdracht)));
+  void herinnerGeopend("kopie.ifcx", traag);
+  const bezig = bewaarIfcx("kopie.ifcx", schrijf({ ...herstart, projectNaam: "Na herstart" }), true, aanroep);
+  geef();
+  await bezig;
+  uitslag = nietsWeg(gedeeld, schijf.get("kopie.ifcx"));
+  meld(uitslag.ok && leesProjectBestand(schijf.get("kopie.ifcx"), "x").projectNaam === "Na herstart" && schijf.get("kopie.ifcx").includes("9007199254740993123"), "opslaan wacht op het onthouden bestand en voegt samen", uitslag.detail);
+  vergeetGeopend();
+  await herinnerGeopend("ander.ifcx", async () => onthouden);
+  meld(huidigGeopend() === null, "een onthouden bestand met een ander pad telt niet");
+  const laat = herinnerGeopend("kopie.ifcx", traag);
+  open("gedeeld.ifcx");
+  geef();
+  await laat;
+  meld(huidigGeopend()?.path === "gedeeld.ifcx", "is er intussen een ander bestand geopend, dan blijft dat staan");
 
   console.log("\nGeen IFCX:");
   onthoudGeopend("oud.cpd", '"Los blad\nL = 4 m\n', () => "x");

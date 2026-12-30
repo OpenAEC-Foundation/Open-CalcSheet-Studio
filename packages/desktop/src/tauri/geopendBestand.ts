@@ -7,6 +7,11 @@
  * wat een collega intussen opsloeg. Wijzigden beide dezelfde plek, dan wordt er niets
  * geschreven en noemt de melding die plek.
  *
+ * Na een herstart staat het project er weer. Wat hierboven onthouden wordt, staat daarom ook in
+ * een eigen bestand op deze computer, dat alleen bij openen en opslaan geschreven wordt. Niet bij
+ * de stand van het project (store/projectHerstel.ts): die gaat bij elke wijziging weg, en dit
+ * zijn twee hele documenten.
+ *
  * Alleen in de desktop-app. De browserversie en de werkplek schrijven het hele document,
  * met de gegevens van anderen die de app bij het openen apart hield (core: ifcx/vreemd.ts).
  */
@@ -21,7 +26,18 @@ export interface Geopend {
   base: string;
 }
 
+type Aanroep = (opdracht: string, invoer: Record<string, unknown>) => Promise<unknown>;
+
 let geopend: Geopend | null = null;
+/** Telt elk ander bestand of project: wat na een herstart terugkomt, mag dat niet overschrijven. */
+let beurt = 0;
+/** Zolang het onthouden bestand nog binnenkomt, wacht het opslaan daarop. */
+let herinnering: Promise<void> = Promise.resolve();
+let wachter: ReturnType<typeof setTimeout> | null = null;
+
+/** Later dan de stand van het project zelf (400 ms): een oud geheugen bij een nieuw project is
+ *  onschadelijk (ander pad, of samenvoegen met hetzelfde), andersom niet. */
+const ONTHOUD_NA_MS = 2000;
 
 const isTauri = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -43,7 +59,7 @@ function isIfcxTekst(tekst: string): boolean {
  * worden samengevoegd en wordt bij opslaan in zijn geheel geschreven.
  */
 export function onthoudGeopend(pad: string, tekst: string, basis: () => string): void {
-  geopend = null;
+  vergeetGeopend();
   if (!isIfcxTekst(tekst)) return;
   try {
     geopend = { path: pad, text: tekst, base: basis() };
@@ -56,6 +72,34 @@ export function onthoudGeopend(pad: string, tekst: string, basis: () => string):
 /** Een nieuw project, of een bestand uit een andere bron: er is geen bestand om in te voegen. */
 export function vergeetGeopend(): void {
   geopend = null;
+  beurt++;
+  if (!isTauri()) return;
+  if (wachter) clearTimeout(wachter);
+  wachter = setTimeout(() => {
+    wachter = null;
+    void import("@tauri-apps/api/core")
+      .then(({ invoke }) => invoke("ifcx_onthoud", { geopend }))
+      .catch((fout) => console.warn("geopendBestand: niet onthouden voor na een herstart", fout));
+  }, ONTHOUD_NA_MS);
+}
+
+/**
+ * Na een herstart, als het project van de vorige keer er weer staat: hoe zijn bestand was bij
+ * het openen. Alleen als het om hetzelfde bestand gaat en er intussen niets anders geopend is.
+ */
+export function herinnerGeopend(pad: string, aanroep?: Aanroep): Promise<void> {
+  if (!aanroep && !isTauri()) return Promise.resolve();
+  const mijn = beurt;
+  herinnering = (async () => {
+    try {
+      const invoke: Aanroep = aanroep ?? (await import("@tauri-apps/api/core")).invoke;
+      const oud = (await invoke("ifcx_herinner", {})) as Geopend | null;
+      if (oud && beurt === mijn && !geopend && zelfde(oud.path, pad)) geopend = oud;
+    } catch (fout) {
+      console.warn("geopendBestand: het vorige bestand is niet terug te halen", fout);
+    }
+  })();
+  return herinnering;
 }
 
 /** Voor de tests. */
@@ -81,8 +125,6 @@ export function teSchrijven(ours: string, bron: Geopend | null): string {
   return bron && zonderTijd(ours) === zonderTijd(bron.base) ? bron.base : ours;
 }
 
-type Aanroep = (opdracht: string, invoer: Record<string, unknown>) => Promise<unknown>;
-
 /**
  * Schrijft het project naar `pad`. `eigenBestand` is waar als dit het bestand van het open
  * project is (Opslaan); bij Opslaan als koos de gebruiker het pad zelf en mag een bestand dat
@@ -90,10 +132,15 @@ type Aanroep = (opdracht: string, invoer: Record<string, unknown>) => Promise<un
  */
 export async function bewaarIfcx(pad: string, ours: string, eigenBestand: boolean, aanroep?: Aanroep): Promise<{ samengevoegd: boolean }> {
   const invoke: Aanroep = aanroep ?? (await import("@tauri-apps/api/core")).invoke;
+  await herinnering;
   const bron = geopend && (!eigenBestand || zelfde(geopend.path, pad)) ? geopend : null;
   try {
     const uit = (await invoke("ifcx_bewaar", { pad, geopend: bron, ours: teSchrijven(ours, bron), overschrijf: !eigenBestand })) as { opened: Geopend; merged: boolean };
     geopend = isIfcxTekst(ours) ? uit.opened : null;
+    beurt++;
+    // De app-kant heeft het nieuwe bestand al onthouden; een uitgestelde beurt is niet meer nodig.
+    if (wachter) clearTimeout(wachter);
+    wachter = null;
     return { samengevoegd: uit.merged };
   } catch (fout) {
     const f = fout as { melding?: unknown; botsing?: unknown };
