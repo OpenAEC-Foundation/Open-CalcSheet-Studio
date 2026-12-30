@@ -76,7 +76,7 @@ export function inhoudHash(bytes: Uint8Array): string {
 
 /** Versie van de omzetting: lees een oude kopie eenmaal opnieuw uit dezelfde bron. */
 export function koppelHash(bytes: Uint8Array): string {
-  return "2:" + inhoudHash(bytes);
+  return "3:" + inhoudHash(bytes);
 }
 
 // ── Paden ─────────────────────────────────────────────────────────────────────

@@ -198,8 +198,19 @@ de lezing. Lettertypen, kleuren, stijlen en onbekende `\*`-groepen vallen stil w
 **Werkmapbereik** (`store/werkmapBereik.ts`): de rekenkern van het spreadsheet-blad leest
 de werkmap. Een bereiknaam wordt bij elke lezing opnieuw opgezocht, zodat ingevoegde rijen
 meegaan. De cellen komen als de werkmap ze toont: getallen in hun notatie, formules als hun
-uitkomst. De eerste rij is de kop, lege rijen en kolommen aan het eind vallen weg, en een
-kolom met alleen getallen staat rechts.
+uitkomst.
+
+De tabel staat als html in het blad (`store/werkmapTabel.ts`), met de opmaak van de werkmap:
+samengevoegde cellen, centreren over de selectie, kolombreedtes in verhouding, rijhoogtes,
+achtergrond, letter (vet, cursief, onderstreept, doorgehaald, kleur), randen, uitlijning
+(algemeen: getallen rechts, tekst links), inspringen, terugloop en de kleur uit de
+getalnotatie (`[Red]`). Verborgen rijen en kolommen blijven weg. De tabel is nooit breder dan
+in de werkmap; op een smaller vel krimpt hij als geheel, met de letter. DOCX en ODT krijgen
+dezelfde kolombreedtes, samenvoegingen, achtergronden, randen en letter. Alles uit de werkmap
+wordt gecontroleerd voor het in de html komt.
+
+Niet overgenomen: voorwaardelijke opmaak, opmaak binnen een deel van een cel, *tekst
+passend maken*, gedraaide tekst, afbeeldingen en grafieken.
 
 **Werkmapsjabloon**: een JSON-bestand met per onderdeel de naam, de verwijzing, de plek en
 het blad ervoor (`maakSjabloon`). Toepassen op een andere werkmap toont per onderdeel wat
@@ -393,6 +404,7 @@ node scripts/check-invoerpaneel.mjs   # het invoerscherm: de velden, typen, rust
 node scripts/check-markdown.mjs       # opslaan en heropenen, html, opschoning, op papier
 node scripts/check-eisen.mjs          # de toets per eis, de redenen, meerekenen, opslaan en heropenen
 node scripts/check-gekoppelde-bestanden.mjs  # RTF-lezer, werkmapbereik, paden, bijwerken, melding, sjabloon
+node scripts/check-werkmap-opmaak.mjs # opmaak van een werkmapbereik: scherm, papier, DOCX en ODT
 node scripts/check-rtf-uitvoer.mjs    # RTF-rekenuitvoer: uitlijning, lijnen, pagina-einde, tekeningen, export
 node scripts/check-paginering.mjs     # de verdeling en de nummers bij de ankers
 node scripts/check-rapport-pdf.mjs    # een echte PDF van een gemengd project, alle soorten

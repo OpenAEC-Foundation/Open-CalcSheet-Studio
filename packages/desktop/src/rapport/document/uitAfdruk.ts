@@ -23,6 +23,9 @@ import type { TFunction } from "i18next";
 import katex from "katex";
 import {
   pasInBladspiegel,
+  BLADSPIEGEL_MM,
+  type CelOpmaak,
+  type Rand,
   type Alinea,
   type Beeld,
   type Cel,
@@ -142,7 +145,7 @@ class Lezer {
     // De afdruk knipt een lange tabel in stukken om hem over vellen te verdelen. Twee
     // tabellen direct na elkaar met evenveel kolommen zijn hier weer één tabel.
     const vorige = this.blokken[this.blokken.length - 1];
-    if (b.soort === "tabel" && !b.nieuwePagina && vorige?.soort === "tabel" && kolommenVan(vorige) === kolommenVan(b)) {
+    if (b.soort === "tabel" && !b.nieuwePagina && vorige?.soort === "tabel" && zelfdeTabel(vorige, b)) {
       vorige.rijen.push(...b.rijen);
       return;
     }
@@ -192,6 +195,10 @@ class Lezer {
     if ((parseInt(s.fontWeight, 10) || 400) >= 600 || this.eigen.kop) r.vet = true;
     if (s.fontStyle === "italic" || s.fontStyle.startsWith("oblique")) r.cursief = true;
     if (el.closest("u, ins")) r.onderstreept = true;
+    // Een cel uit een werkmap draagt zijn strepen in zijn eigen stijl.
+    const strepen = el.closest<HTMLElement>(".werkmap-tabel td")?.style.textDecoration ?? "";
+    if (strepen.includes("underline")) r.onderstreept = true;
+    if (strepen.includes("line-through")) r.doorgehaald = true;
     const sub = el.closest("sub, sup");
     if (sub) r.positie = sub.tagName === "SUB" ? "sub" : "sup";
     else if (s.verticalAlign === "sub") r.positie = "sub";
@@ -421,6 +428,9 @@ class Lezer {
 
   private tabel(el: HTMLTableElement) {
     this.sluitAlinea();
+    const maten = werkmapMaten(el);
+    // Een tabel die smaller op het vel komt dan in de werkmap, krijgt een kleinere letter.
+    const factor = maten ? Math.min(1, (BLADSPIEGEL_MM * maten.breedte) / Number(el.dataset.mm)) : 1;
     const rijen: Cel[][] = [];
     for (const tr of el.rows) {
       if (this.verborgen(tr)) continue;
@@ -430,8 +440,21 @@ class Lezer {
         if (this.verborgen(td)) continue;
         const sub = new Lezer(this.t, this.beelden, this.nietMee, this.pdfRegels);
         sub.blok(td);
+        const alineas = sub.blokken.flatMap((b) => (b.soort === "tabel" ? tabelAlsAlineas(b) : [b]));
+        const opmaak = maten ? celOpmaak(td) : undefined;
+        if (maten) {
+          const punten = Math.max(5, Math.round(Number(td.dataset.pt) * factor * 2) / 2);
+          for (const a of alineas) {
+            if (punten) a.grootte = punten;
+            // Witte letters op een gekleurd vak blijven wit; op wit papier valt wit weg.
+            if (opmaak?.achtergrond && hexVan(td.style.color) === "FFFFFF") {
+              for (const r of a.runs) if (r.soort === "tekst") r.kleur = "FFFFFF";
+            }
+          }
+        }
         rij.push({
-          alineas: sub.blokken.flatMap((b) => (b.soort === "tabel" ? tabelAlsAlineas(b) : [b])),
+          ...(opmaak ? { opmaak } : {}),
+          alineas,
           kolommen: Math.max(1, td.colSpan || 1),
           rijen: Math.max(1, td.rowSpan || 1),
           kop: kopRij || td.tagName === "TH",
@@ -439,7 +462,7 @@ class Lezer {
       }
       rijen.push(rij);
     }
-    if (rijen.some((r) => r.length)) this.voeg({ soort: "tabel", rijen } satisfies Tabel);
+    if (rijen.some((r) => r.length)) this.voeg({ soort: "tabel", rijen, ...(maten ? { maten } : {}) } satisfies Tabel);
   }
 }
 
@@ -507,6 +530,48 @@ function kolommenVan(t: Tabel): number {
   return (t.rijen[0] ?? []).reduce((som, c) => som + c.kolommen, 0);
 }
 
+/** Twee stukken van dezelfde tabel: evenveel kolommen, of dezelfde maten uit een werkmap. */
+function zelfdeTabel(a: Tabel, b: Tabel): boolean {
+  if (a.maten || b.maten) return JSON.stringify(a.maten) === JSON.stringify(b.maten);
+  return kolommenVan(a) === kolommenVan(b);
+}
+
+/** De maten van een tabel uit een werkmap (store/werkmapTabel.ts). */
+function werkmapMaten(el: HTMLTableElement): Tabel["maten"] {
+  const mm = Number(el.dataset.mm);
+  if (!el.classList.contains("werkmap-tabel") || !(mm > 0)) return undefined;
+  const delen = [...el.querySelectorAll<HTMLElement>(":scope > colgroup > col")].map((c) => parseFloat(c.style.width) || 0);
+  const som = delen.reduce((x, y) => x + y, 0);
+  if (!(som > 0)) return undefined;
+  return { kolommen: delen.map((d) => d / som), breedte: Math.min(1, mm / BLADSPIEGEL_MM) };
+}
+
+/** Een CSS-kleur als `RRGGBB`, ook wit en zwart. */
+function hexVan(css: string): string | undefined {
+  const hex = /^#([0-9a-f]{6})$/i.exec(css);
+  if (hex) return hex[1].toUpperCase();
+  const m = /^rgb\(\s*(\d+),\s*(\d+),\s*(\d+)\s*\)$/.exec(css);
+  return m ? m.slice(1).map((n) => Number(n).toString(16).padStart(2, "0")).join("").toUpperCase() : undefined;
+}
+
+/** Achtergrond, randen en verticale uitlijning van een cel uit een werkmap, uit zijn eigen stijl. */
+function celOpmaak(td: HTMLTableCellElement): CelOpmaak {
+  const s = td.style;
+  const randen: CelOpmaak["randen"] = {};
+  for (const [kant, naam] of [["boven", "Top"], ["rechts", "Right"], ["onder", "Bottom"], ["links", "Left"]] as const) {
+    const dikte = parseFloat(s[`border${naam}Width`]);
+    const soort = s[`border${naam}Style`];
+    if (!(dikte > 0) || !["solid", "dashed", "dotted", "double"].includes(soort)) continue;
+    randen[kant] = { punten: dikte * 0.75, soort: soort as Rand["soort"], kleur: hexVan(s[`border${naam}Color`]) ?? "000000" };
+  }
+  const achtergrond = hexVan(s.backgroundColor);
+  return {
+    randen,
+    ...(achtergrond && achtergrond !== "FFFFFF" ? { achtergrond } : {}),
+    verticaal: s.verticalAlign === "top" ? "boven" : s.verticalAlign === "middle" ? "midden" : "onder",
+  };
+}
+
 /** Een tabel in een cel: zijn rijen als alinea's, de cellen met een tab ertussen. */
 function tabelAlsAlineas(t: Tabel): Alinea[] {
   return t.rijen.map((rij) => ({
@@ -516,7 +581,7 @@ function tabelAlsAlineas(t: Tabel): Alinea[] {
 }
 
 function zelfdeOpmaak(a: TekstRun, b: TekstRun): boolean {
-  return a.vet === b.vet && a.cursief === b.cursief && a.onderstreept === b.onderstreept && a.positie === b.positie && a.mono === b.mono && a.kleur === b.kleur;
+  return a.vet === b.vet && a.cursief === b.cursief && a.onderstreept === b.onderstreept && a.doorgehaald === b.doorgehaald && a.positie === b.positie && a.mono === b.mono && a.kleur === b.kleur;
 }
 
 function ancestors(el: Element): Element[] {
