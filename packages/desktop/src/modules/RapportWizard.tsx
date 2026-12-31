@@ -12,6 +12,9 @@ import Modal from "../components/Modal";
 import { leesGetypt } from "../components/calc/invoer/velden";
 import { kiesbaar } from "../rekenen/matenKiezen";
 import { useMaten } from "../rekenen/matenApp";
+import { gewichtVelden } from "../rapport/bladKoppeling";
+import BelastingCanvas from "../components/rapport/paneel/BelastingCanvas";
+import "../components/rapport/RapportPanel.css";
 import { inEenStap } from "../store/eenStap";
 import { projectScope } from "../store/projectGegevens";
 import { usePrintStore } from "../store/printStore";
@@ -21,12 +24,13 @@ import { artikelCatalogusTekst } from "./artikelen";
 import { useWizard, type WizardBegin } from "./wizardStand";
 import { keuzesVan, leesbaar, leesHoofdstukken, leesStappen, metCatalogus, nodesInGebruik, pasAntwoordenToe, voorstelVoor, type Hoofdstuk, type Stap, type Vraag } from "./wizardStappen";
 import WizardMaten from "./WizardMaten";
+import WizardModel, { heeftBeeld } from "./WizardModel";
 import "./modules.css";
 
 interface Blad { id: string; naam: string; bron: string; waarden: Readonly<Record<string, string>>; hoofdstukken: Hoofdstuk[]; stappen: Stap[]; weg: Set<number> }
-type Fase = "project" | "hoofdstukken" | "algemeen" | "hoofdstuk" | "maten" | "klaar";
+type Fase = "project" | "hoofdstukken" | "algemeen" | "hoofdstuk" | "gewichten" | "maten" | "klaar";
 type Scherm =
-  | { soort: "project" | "maten" | "klaar"; fase: Fase; sleutel: string; titel: string }
+  | { soort: "project" | "gewichten" | "maten" | "klaar"; fase: Fase; sleutel: string; titel: string }
   | { soort: "hoofdstukken"; fase: Fase; sleutel: string; titel: string; blad: Blad }
   | { soort: "vragen"; fase: Fase; sleutel: string; titel: string; blad: Blad; stap: Stap };
 
@@ -74,11 +78,17 @@ export default function RapportWizard() {
     if (!bladen) return;
     void (async () => {
       const uit: Blad[] = [];
+      const samen = useWizard.getState().rapport;
+      const lasten = useProjectStore.getState().rapport.belastingen;
       for (const ex of useProjectStore.getState().exemplaren.filter((e) => bladen.includes(e.id) && typeof e.source === "string")) {
         // Een bestek: de hoofdstukken die er niet in staan, zijn er weer bij te kiezen.
         const b = /^@style\s+specification\s*$/m.test(ex.source) && /^@article\b/m.test(ex.source)
           ? metCatalogus(ex.source, await artikelCatalogusTekst()) : { bron: ex.source, erbij: new Set<number>() };
-        uit.push({ id: ex.id, naam: ex.naam, bron: b.bron, waarden: ex.waarden ?? {}, hoofdstukken: leesHoofdstukken(b.bron), stappen: leesStappen(b.bron, document.documentElement.lang || "nl"), weg: b.erbij });
+        // Een gewicht dat uit een opbouw van 5.5 volgt, vraagt de stap Gewichten.
+        const gewicht = samen ? gewichtVelden(lasten, ex.id) : new Set<string>();
+        const stappen = leesStappen(b.bron, document.documentElement.lang || "nl")
+          .map((s) => ({ ...s, vragen: s.vragen.filter((v) => v.soort !== "veld" || !gewicht.has(v.id.slice(5))) })).filter((s) => s.vragen.length);
+        uit.push({ id: ex.id, naam: ex.naam, bron: b.bron, waarden: ex.waarden ?? {}, hoofdstukken: leesHoofdstukken(b.bron), stappen, weg: b.erbij });
       }
       if (!weg) setKlaar(uit);
     })();
@@ -96,6 +106,10 @@ function Inhoud({ bladen, begin }: { bladen: Blad[]; begin: WizardBegin }) {
   const zoekt = useMaten((s) => s.bezig);
   const gegevens = useProjectStore.getState().gegevens as Record<string, string | undefined>;
   const [project, setProject] = useState<Record<string, string>>(() => Object.fromEntries(PROJECT.map(([k]) => [k, gegevens[k] ?? ""])));
+  const klasse = useProjectStore((s) => s.gegevens.CC);
+  const exemplaren = useProjectStore((s) => s.exemplaren);
+  const lasten = useProjectStore((s) => s.rapport.belastingen);
+  const metGewichten = samen && lasten.vloerenDaken.length + lasten.wanden.length > 0;
   const [waarden, setWaarden] = useState<Record<string, Record<string, string>>>({});
   const [weg, setWeg] = useState<Record<string, Set<number>>>(() => Object.fromEntries(bladen.map((b) => [b.id, b.weg])));
 
@@ -126,12 +140,13 @@ function Inhoud({ bladen, begin }: { bladen: Blad[]; begin: WizardBegin }) {
       ...bladen.filter((b) => b.hoofdstukken.filter((h) => h.weglaatbaar).length > 2)
         .map((b): Scherm => ({ soort: "hoofdstukken", fase: "hoofdstukken", sleutel: `${b.id}:h`, titel: bladen.length > 1 ? b.naam : T("Welke hoofdstukken horen bij dit werk?", "Which chapters belong to this work?"), blad: b })),
       ...per("algemeen"), ...per("hoofdstuk"),
+      ...(metGewichten ? [{ soort: "gewichten", fase: "gewichten", sleutel: "gewichten", titel: T("Eigen gewichten", "Self-weights") } as Scherm] : []),
       ...(metMaten.length ? [{ soort: "maten", fase: "maten", sleutel: "maten", titel: T("Maten kiezen", "Choose sizes") } as Scherm] : []),
       { soort: "klaar", fase: "klaar", sleutel: "klaar", titel: T("Overzicht", "Overview") },
     ];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bladen, weg, nl, actief, metMaten]);
-  const FASEN: [Fase, string][] = [["project", "Project"], ["hoofdstukken", T("Hoofdstukken", "Chapters")], ["algemeen", T("Algemeen", "General")], ["hoofdstuk", samen ? T("Per onderdeel", "By part") : T("Per hoofdstuk", "By chapter")], ["maten", T("Maten kiezen", "Choose sizes")], ["klaar", T("Overzicht", "Overview")]];
+  }, [bladen, weg, nl, actief, metMaten, metGewichten]);
+  const FASEN: [Fase, string][] = [["project", "Project"], ["hoofdstukken", T("Hoofdstukken", "Chapters")], ["algemeen", T("Algemeen", "General")], ["hoofdstuk", samen ? T("Per onderdeel", "By part") : T("Per hoofdstuk", "By chapter")], ["gewichten", T("Gewichten", "Weights")], ["maten", T("Maten kiezen", "Choose sizes")], ["klaar", T("Overzicht", "Overview")]];
 
   const [nu, setNu] = useState(() => Math.max(0, begin === "project" ? 0 : schermen.findIndex((s) => s.soort === begin)));
   const scherm = schermen[Math.min(nu, schermen.length - 1)];
@@ -143,7 +158,9 @@ function Inhoud({ bladen, begin }: { bladen: Blad[]; begin: WizardBegin }) {
     lijst.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
   }, [nu]);
 
-  const antwoord = (b: Blad, v: Vraag) => waarden[b.id]?.[v.id] ?? (v.soort === "veld" ? b.waarden[v.id.slice(5)] : undefined) ?? voorstelVoor(v, project);
+  // Een waarde kan ook van elders komen (hoofdstuk 5, Maten kiezen): dan telt wat er nu in het blad staat.
+  const inBlad = (b: Blad, veld: string) => exemplaren.find((e) => e.id === b.id)?.waarden[veld] ?? b.waarden[veld];
+  const antwoord = (b: Blad, v: Vraag) => waarden[b.id]?.[v.id] ?? (v.soort === "veld" ? inBlad(b, v.id.slice(5)) : undefined) ?? voorstelVoor(v, project);
   const foutVan = (b: Blad, v: Vraag) => {
     if (v.soort !== "veld" || v.keuzes) return "";
     const t = antwoord(b, v).trim();
@@ -165,6 +182,8 @@ function Inhoud({ bladen, begin }: { bladen: Blad[]; begin: WizardBegin }) {
       if (!ex) continue;
       const alle: Record<string, string> = {};
       for (const v of b.stappen.flatMap((x) => x.vragen)) {
+        // Een veld waar niets aan veranderd is, staat al goed in het blad.
+        if (v.soort === "veld" && waarden[b.id]?.[v.id] === undefined && inBlad(b, v.id.slice(5)) !== undefined) continue;
         const a = antwoord(b, v).trim();
         if (a && !foutVan(b, v)) alle[v.id] = v.soort === "veld" ? a.replace(/^([-+]?\d*),(\d+)$/, "$1.$2") : a;
       }
@@ -183,19 +202,28 @@ function Inhoud({ bladen, begin }: { bladen: Blad[]; begin: WizardBegin }) {
     // Een project zonder eigen naam heet voortaan zoals het project.
     if (project.project_naam.trim() && isStandaardNaam(s().projectNaam)) s().zetProjectNaam(project.project_naam.trim());
   });
+  // Het beeld volgt wat je typt: een halve seconde na de laatste toets staat het in het blad.
+  const metBeeld = useMemo(() => new Set(samen ? bladen.filter((b) => heeftBeeld(useProjectStore.getState().exemplaren, b.id)).map((b) => b.id) : []), [bladen, samen]);
+  useEffect(() => {
+    if (!metBeeld.size || !Object.keys(waarden).length) return;
+    const klok = window.setTimeout(bewaar, 500);
+    return () => window.clearTimeout(klok);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waarden, metBeeld]);
   const naar = (i: number) => { bewaar(); setNu(Math.max(0, Math.min(i, schermen.length - 1))); };
   const sluit = () => { bewaar(); sluiten(); };
-  const toonVoorbeeld = () => { sluit(); if (samen) usePrintStore.getState().toonVoorbeeld(null, "rapport"); else usePrintStore.getState().toonVoorbeeld(bladen.map((b) => b.id), "bladen"); };
+  const toonVoorbeeld = () => { sluit(); if (samen) usePrintStore.getState().toonVoorbeeld(null, "bladen"); else usePrintStore.getState().toonVoorbeeld(bladen.map((b) => b.id), "bladen"); };
 
   const zet = (b: Blad, v: Vraag, w: string) => setWaarden((s) => ({ ...s, [b.id]: { ...s[b.id], [v.id]: w } }));
   const laatste = nu >= schermen.length - 1;
   // Bij meer bladen hoort de naam van het onderdeel erbij: twee dakkapellen hebben dezelfde stappen.
   const volleTitel = (s: Scherm) => (bladen.length > 1 && s.soort === "vragen" && s.titel !== s.blad.naam ? `${s.blad.naam}: ${s.titel}` : s.titel);
   const inFase = schermen.map((s, i) => ({ s, i })).filter((x) => x.s.fase === scherm.fase);
+  const beeldVan = scherm.soort === "vragen" ? [scherm.blad].filter((b) => metBeeld.has(b.id)) : scherm.soort === "maten" || scherm.soort === "klaar" ? bladen.filter((b) => metBeeld.has(b.id)) : [];
   const titel = bladen.length === 1 ? bladen[0].naam : samen ? bladen.map((b) => b.naam).join(", ") : T(`${bladen.length} bladen`, `${bladen.length} sheets`);
 
   return (
-    <Modal open onClose={sluit} title={T(`Invullen — ${titel}`, `Fill in — ${titel}`)} width={Math.min(1040, window.innerWidth - 32)} height="84vh" className="wizard"
+    <Modal open onClose={sluit} title={T(`Invullen — ${titel}`, `Fill in — ${titel}`)} width={Math.min(metBeeld.size ? 1360 : 1040, window.innerWidth - 32)} height="84vh" className="wizard"
       footer={<>
         <span className="wizard-voortgang"><i><b style={{ width: `${(100 * totaal.n) / Math.max(1, totaal.van)}%` }} /></i>{T(`${totaal.n} van ${totaal.van} ingevuld`, `${totaal.n} of ${totaal.van} filled in`)}</span>
         {!laatste && <button type="button" className="oa-button settings-btn settings-btn-secondary" title={T("Bewaart wat er staat; later verder met de knop Wizard in het lint", "Keeps what is there; continue later with Wizard on the ribbon")} onClick={sluit}>{T("Later verder", "Continue later")}</button>}
@@ -204,7 +232,7 @@ function Inhoud({ bladen, begin }: { bladen: Blad[]; begin: WizardBegin }) {
           ? <button type="button" className="oa-button settings-btn oa-button--primary settings-btn-primary" onClick={sluit}>{T("Naar het rapport", "Go to the report")}</button>
           : <button type="button" className="oa-button settings-btn oa-button--primary settings-btn-primary" disabled={zoekt} onClick={() => naar(nu + 1)}>{T("Volgende", "Next")}</button>}
       </>}>
-      <div className={`wizard-venster${inFase.length > 1 ? "" : " zonder-lijst"}`} onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (laatste) sluit(); else naar(nu + 1); } }}>
+      <div className={`wizard-venster${inFase.length > 1 ? "" : " zonder-lijst"}${beeldVan.length ? " met-beeld" : ""}`} onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (laatste) sluit(); else naar(nu + 1); } }}>
         <ol className="wizard-fasen">
           {FASEN.filter(([f]) => schermen.some((s) => s.fase === f)).map(([f, naam], k) => {
             const t = schermen.filter((s) => s.fase === f).map(telling).reduce((a, x) => ({ n: a.n + x.n, van: a.van + x.van }), { n: 0, van: 0 });
@@ -242,6 +270,14 @@ function Inhoud({ bladen, begin }: { bladen: Blad[]; begin: WizardBegin }) {
                 <label key={k} className="wizard-vraag"><span>{T(n, e)}</span>
                   <input value={project[k]} placeholder={nl ? vb : ""} onChange={(x) => setProject((s) => ({ ...s, [k]: x.target.value }))} /></label>
               ))}
+              {samen && (
+                <label className="wizard-vraag"><span>{T("Gevolgklasse", "Consequence class")}</span>
+                  <select value={klasse ?? "2"} data-wizard="CC" onChange={(x) => inEenStap(() => { const s = useProjectStore.getState(); s.zetGegeven("CC", x.target.value); s.zetGegeven("RC", x.target.value); })}>
+                    <option value="1">{T("CC1: eengezinswoning, bijgebouw, schuur", "CC1: single-family house, outbuilding, barn")}</option>
+                    <option value="2">{T("CC2: appartementen, kantoor, school, winkel", "CC2: apartments, office, school, shop")}</option>
+                    <option value="3">{T("CC3: hoogbouw, tribune, groot publiek gebouw", "CC3: high-rise, grandstand, large public building")}</option>
+                  </select></label>
+              )}
             </>
           )}
           {scherm.soort === "hoofdstukken" && <Hoofdstukken blad={scherm.blad} weg={weg[scherm.blad.id]} nl={nl} zet={(w) => setWeg((s) => ({ ...s, [scherm.blad.id]: w }))} />}
@@ -251,6 +287,12 @@ function Inhoud({ bladen, begin }: { bladen: Blad[]; begin: WizardBegin }) {
               <VraagVeld v={v} waarde={antwoord(scherm.blad, v)} voorstel={waarden[scherm.blad.id]?.[v.id] === undefined && !!voorstelVoor(v, project)} fout={foutVan(scherm.blad, v)} nl={nl} zet={(w) => zet(scherm.blad, v, w)} />
             </Fragment>
           ))}</div>}
+          {scherm.soort === "gewichten" && (
+            <>
+              <p>{T("Zo zijn de gewichten opgebouwd. Een wijziging gaat meteen mee in de berekening. In het rapport staat dit in 5.5.", "This is how the weights are built up. The calculation follows every change. In the report this is section 5.5.")}</p>
+              <div className="rapport-panel blijvend-venster"><BelastingCanvas /></div>
+            </>
+          )}
           {scherm.soort === "maten" && <WizardMaten bladen={metMaten} />}
           {scherm.soort === "klaar" && (
             <>
@@ -270,6 +312,7 @@ function Inhoud({ bladen, begin }: { bladen: Blad[]; begin: WizardBegin }) {
             </>
           )}
         </div>
+        {beeldVan.length > 0 && <WizardModel bladen={beeldVan} />}
       </div>
     </Modal>
   );

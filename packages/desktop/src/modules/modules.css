@@ -56,6 +56,20 @@
 /* De wizard (RapportWizard.tsx): de fasen boven, links de stappen van deze fase, rechts de vragen. */
 .wizard-venster { display: grid; grid-template: auto minmax(0, 1fr) / 260px minmax(0, 1fr); height: 100%; min-height: 0; }
 .wizard-venster.zonder-lijst { grid-template-columns: minmax(0, 1fr); }
+/* Het 3D-beeld naast de vragen (WizardModel.tsx). */
+.wizard-venster.met-beeld { grid-template-columns: 240px minmax(0, 1fr) minmax(0, 1.15fr); }
+.wizard-venster.met-beeld.zonder-lijst { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+.wizard-model { display: flex; flex-direction: column; gap: 12px; min-height: 0; padding: 16px; overflow-y: auto; border-left: 1px solid var(--oa-border); }
+.wizard-model figure { display: flex; flex-direction: column; flex: 1 0 320px; min-height: 0; margin: 0; }
+.wizard-model figure > div, .wizard-model .calc-3d { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.wizard-model .calc-3d-beeld { position: relative; flex: 1; min-height: 300px; height: auto !important; overflow: hidden; border: 1px solid var(--oa-border); border-radius: var(--oa-radius-medium); }
+.wizard-model .calc-3d-beeld > svg, .wizard-model .calc-3d-beeld > canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+.wizard-model figcaption { padding-bottom: 6px; font-weight: 600; }
+.wizard-inhoud .blijvend-venster { min-height: 460px; }
+@media (max-width: 1000px) {
+  .wizard-venster.met-beeld, .wizard-venster.met-beeld.zonder-lijst { grid-template: auto minmax(0, 1fr) 260px / minmax(0, 1fr); }
+  .wizard-venster.met-beeld > .wizard-stappen { display: none; }
+}
 .wizard-fasen { grid-column: 1 / -1; display: flex; margin: 0; padding: 0 12px; list-style: none; background: var(--oa-frame); border-bottom: 1px solid var(--oa-border-strong); }
 .wizard-fasen li { flex: 1; min-width: 0; }
 .wizard-fasen button { display: flex; align-items: center; gap: 8px; width: 100%; height: 46px; padding: 0 10px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--oa-text-secondary); font: inherit; font-size: var(--oa-size-panel-heading); white-space: nowrap; cursor: pointer; }

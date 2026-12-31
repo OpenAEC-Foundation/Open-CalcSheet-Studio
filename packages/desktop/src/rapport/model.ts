@@ -237,7 +237,11 @@ export interface Uitgangspunten {
 }
 
 export interface Windcoefficient { omschrijving: string; c: string; }
+/** Een invoerveld van een rekenblad waar een waarde in hoofdstuk 5 aan hangt (rapport/bladKoppeling.ts). */
+export interface Bladveld { blad: string; veld: string; }
 export interface Wind {
+  /** De hoogtes in de bladen; de hoogste is de gebouwhoogte. */
+  uit?: Bladveld[];
   /** m */
   gebouwhoogte: string;
   cscd: string;
@@ -259,10 +263,12 @@ export interface Belastingklasse {
   Qk?: string;
   /** De naam waaronder q_k in de rekenbladen bestaat (rapport/belastingBronnen.ts). */
   symbool?: string;
+  /** De invoervelden waar deze waarden aan hangen. */
+  uit?: Partial<Record<"qk" | "lichteScheidingswanden" | "dakhelling", Bladveld[]>>;
 }
 
 /** Een laag in een vlakopbouw: p = d × ρ, of de ingevulde p als die er staat. */
-export interface Laag { naam: string; d: string; rho: string; p: string; }
+export interface Laag { naam: string; d: string; rho: string; p: string; dUit?: Bladveld[]; rhoUit?: Bladveld[]; pUit?: Bladveld[]; }
 /** Een laag in een gevelopbouw: q = p × h × vulling. */
 export interface Gevellaag { naam: string; p: string; h: string; vulling: string; }
 
@@ -271,7 +277,7 @@ export interface Gevellaag { naam: string; p: string; h: string; vulling: string
  * bestaat (rapport/belastingBronnen.ts), en zijn plek op het canvas van 5.5 in px. Zonder
  * plek zet het canvas hem zelf neer.
  */
-export interface Blokplek { symbool?: string; x?: number; y?: number; }
+export interface Blokplek { symbool?: string; x?: number; y?: number; /** De last in een blad die de som van deze opbouw is. */ uit?: Bladveld[]; }
 
 export type Opbouw =
   | ({ soort: "vlak"; naam: string; lagen: Laag[] } & Blokplek)
@@ -757,14 +763,23 @@ function blokplek(o: Los): Blokplek {
   return uit;
 }
 
+/** De velden waar een waarde aan hangt, uit een bestand; zonder geldige velden niets. */
+function bladvelden(x: unknown): Bladveld[] | undefined {
+  const uit = Array.isArray(x) ? x.filter((v): v is Bladveld => typeof v?.blad === "string" && typeof v?.veld === "string").map((v) => ({ blad: v.blad, veld: v.veld })) : [];
+  return uit.length ? uit : undefined;
+}
+const metUit = <K extends string>(sleutel: K, x: unknown) => { const u = bladvelden(x); return (u ? { [sleutel]: u } : {}) as Partial<Record<K, Bladveld[]>>; };
+
 function normaliseerOpbouw(o: Los): Opbouw | null {
   const naam = tekst(o.naam, "");
   if (o.soort === "vlak") {
     return {
       ...blokplek(o),
+      ...metUit("uit", o.uit),
       soort: "vlak", naam,
       lagen: lijst(o.lagen, [], (l): Laag => ({
         naam: tekst(l.naam, ""), d: tekst(l.d, ""), rho: tekst(l.rho, ""), p: tekst(l.p, ""),
+        ...metUit("dUit", l.dUit), ...metUit("rhoUit", l.rhoUit), ...metUit("pUit", l.pUit),
       })),
     };
   }
@@ -1008,6 +1023,7 @@ export function normaliseerRapport(
       wind: {
         gebouwhoogte: tekst(wind.gebouwhoogte, sb.wind.gebouwhoogte),
         cscd: tekst(wind.cscd, sb.wind.cscd),
+        ...metUit("uit", wind.uit),
         coefficienten: lijst(wind.coefficienten, sb.wind.coefficienten, (c): Windcoefficient => ({
           omschrijving: tekst(c.omschrijving, ""), c: tekst(c.c, ""),
         })),
@@ -1021,6 +1037,11 @@ export function normaliseerRapport(
         ...(tekst(k.qk, "").trim() ? { qk: tekst(k.qk, "") } : {}),
         ...(tekst(k.Qk, "").trim() ? { Qk: tekst(k.Qk, "") } : {}),
         ...(typeof k.symbool === "string" && k.symbool.trim() ? { symbool: k.symbool.trim() } : {}),
+        ...(() => {
+          const u = object(k.uit);
+          const uit = u ? { ...metUit("qk", u.qk), ...metUit("lichteScheidingswanden", u.lichteScheidingswanden), ...metUit("dakhelling", u.dakhelling) } : {};
+          return Object.keys(uit).length ? { uit } : {};
+        })(),
       })),
       vloerenDaken: lijst(b.vloerenDaken, sb.vloerenDaken, normaliseerOpbouw),
       wanden: lijst(b.wanden, sb.wanden, normaliseerOpbouw),

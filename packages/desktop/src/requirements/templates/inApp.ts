@@ -6,6 +6,9 @@
 import i18next from "../../i18n/config";
 import { componenten, moduleRapporten } from "../../store/componenten";
 import { moduleRapportenSamen, vulRapport } from "../../store/moduleRapport";
+import { useHoofdstukMaken } from "../../store/hoofdstukMaken";
+import { trekGelijk } from "../../rapport/bladKoppeling";
+import { metSymbolen } from "../../rapport/belastingBronnen";
 import { inEenStap } from "../../store/eenStap";
 import { useProjectStore } from "../../store/projectStore";
 import { templates } from "../../templates";
@@ -128,15 +131,18 @@ export function voegCompleetRapportToe(moduleId: string, alsRapport: boolean): s
  * Zet een rapport met meer modules in het project (modules/RapportSamenstellen.tsx): de bladen in
  * de gekozen volgorde, en daaromheen één rapport met de teksten en belastingklassen van alle
  * modules die ze hebben. Een module zonder eigen rapport levert alleen haar blad. Dezelfde regels
- * voor een nieuw of leeg rapport als hierboven, en ook één stap. Geeft de bovenste bladen.
+ * voor een nieuw of leeg rapport als hierboven, en ook één stap. Een nieuw of leeg rapport krijgt
+ * ook zijn voorblad en hoofdstukken als bladen (RapportAlsBladen.tsx, kort hierna), en een nieuw
+ * project de gevolgklasse van de modules. Geeft de bovenste bladen.
  */
 export function stelRapportSamen(delen: readonly { templateId: string; naam: string }[], alsRapport: boolean): string[] {
   const bekend = delen.filter((d) => componenten[d.templateId] || templates[d.templateId]);
   if (!bekend.length) return [];
   const rapport = moduleRapportenSamen(bekend.flatMap((d) => moduleRapporten[d.templateId] ?? []));
-  return inEenStap(() => {
+  const leeg = useProjectStore.getState().exemplaren.length === 0;
+  const eersteRapport = leeg && useProjectStore.getState().rapporten.length <= 1;
+  const uit = inEenStap(() => {
     const s = () => useProjectStore.getState();
-    const leeg = s().exemplaren.length === 0;
     if (alsRapport) s().voegRapportToe(rapport ? inTaal(rapport.titel, i18next.language) : bekend[0].naam);
     const ids = bekend.map((d) => {
       const component = componenten[d.templateId];
@@ -145,10 +151,21 @@ export function stelRapportSamen(delen: readonly { templateId: string; naam: str
       if (!s().exemplaren.some((e) => e.naam === d.naam)) s().hernoem(id, d.naam);
       return id;
     });
-    if (rapport && (alsRapport || leeg)) useProjectStore.setState((p) => ({ rapport: vulRapport(p.rapport, rapport) }));
+    if (rapport && (alsRapport || leeg)) {
+      const modules = bekend.flatMap((d, i) => (moduleRapporten[d.templateId] ? [{ rapport: moduleRapporten[d.templateId], bladId: ids[i], naam: d.naam }] : []));
+      const nieuw = vulRapport(s().rapport, rapport, modules);
+      const gelijk = trekGelijk(nieuw.belastingen, s().exemplaren, nieuw.taal);
+      useProjectStore.setState({ rapport: { ...nieuw, belastingen: metSymbolen(gelijk?.belastingen ?? nieuw.belastingen) } });
+      if (rapport.gevolgklasse && eersteRapport) {
+        s().zetGegeven("CC", rapport.gevolgklasse);
+        s().zetGegeven("RC", rapport.gevolgklasse);
+      }
+    }
     s().selecteer(ids[0]);
     return ids;
   });
+  if (alsRapport || leeg) useHoofdstukMaken.getState().maak([]);
+  return uit;
 }
 
 /**
