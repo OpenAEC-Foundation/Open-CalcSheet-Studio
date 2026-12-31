@@ -24,6 +24,21 @@ const PLAATJES: Record<string, Record<string, React.ReactNode>> = {
   fundering: {
     1: <>{nieuw("M20 4h8v18h8v7H12v-7h8z")}<path className="mv-lijn" d="M4 30h40" /></>,
     2: <>{nieuw("M8 6h32v8H8zM13 14h5v18h-5zM30 14h5v18h-5z")}<path className="mv-lijn" d="M4 14h4M18 14h12M35 14h9" /></>,
+    3: <>{nieuw("M6 12h36v14h-7v-7H13v7H6z")}<path className="mv-lijn" d="M2 12h4M42 12h4" /></>,
+  },
+  // Van opzij gezien.
+  dak: {
+    1: <>{huis("M10 14h28v18H10z")}{nieuw("M7 9h34v5H7z")}</>,
+    2: <>{huis("M10 18h28v14H10z")}{nieuw("M24 3 44 18H4z")}</>,
+  },
+  verd: {
+    1: nieuw("M10 18h28v14H10z"),
+    2: <>{nieuw("M10 4h28v13H10zM10 19h28v13H10z")}</>,
+    3: <>{nieuw("M10 4h28v11H10zM10 21h28v11H10z")}{huis("M10 15h28v6H10z")}</>,
+  },
+  opening: {
+    1: <>{huis("M4 6h40v8H4zM4 14h9v18H4zM35 14h9v18h-9z")}{nieuw("M10 12h28v4H10z")}</>,
+    2: <>{huis("M4 6h40v6H4z")}{nieuw("M8 12h32v20h-4V16H12v16H8z")}</>,
   },
   // Een doorbraak van voren gezien.
   opzet: {
