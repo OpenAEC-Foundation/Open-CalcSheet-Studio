@@ -125,6 +125,8 @@ const wandsoort = (hsb: boolean): Beeld => hsb
   ? [r("nieuw3", 0, 0, 44, 36), r("hout", 0, 0, 44, 3), r("hout", 0, 33, 44, 3), ...[0, 10, 20.5, 31, 41].map((x) => r("hout", x, 3, 3, 30))]
   : metsel(0, 0, 44, 36).map((v) => (v.soort === "steen" ? { ...v, soort: "nieuw3" as const } : v));
 
+/** Een paal in de grond onder een balk, met zijn doorsnede ernaast. */
+const paal = (schacht: Beeld, doorsnede: Beeld): Beeld => [l("lijn", [0, 9], [62, 9]), r("wand", 8, 3, 26, 9), ...schacht, ...doorsnede];
 const fundering = (x: Beeld): Beeld => [l("lijn", [-4, 10], [64, 10]), r("wand", 10, -8, 5, 18), r("wand", 45, -8, 5, 18), ...x];
 
 
@@ -192,6 +194,12 @@ export const BEELDEN: Readonly<Record<string, Readonly<Record<string, Readonly<R
       2: fundering([r("nieuw", 8, 10, 9, 6), r("nieuw", 43, 10, 9, 6), p("nieuw2", [10.5, 16], [14.5, 16], [14.5, 34], [12.5, 38], [10.5, 34]), p("nieuw2", [45.5, 16], [49.5, 16], [49.5, 34], [47.5, 38], [45.5, 34])]),
       3: fundering([p("nieuw", [6, 6], [54, 6], [54, 22], [44, 22], [41, 12], [19, 12], [16, 22], [6, 22])]),
     },
+    paaltype: {
+      1: paal([r("beton", 17, 12, 8, 34), p("beton", [17, 46], [25, 46], [21, 52])], [r("beton", 47, 24, 10, 10)]),
+      2: paal([r("staal", 18, 12, 6, 38), r("staal2", 16.5, 50, 9, 2)], [rond("staal", 52, 29, 6), rond("beton", 52, 29, 4.4)]),
+      3: paal([r("beton", 18, 12, 6, 38), ...reeks(6, (i) => p("staal", [14, 19 + i * 5.4], [28, 16.6 + i * 5.4], [28, 18 + i * 5.4], [14, 20.4 + i * 5.4])), p("staal", [18, 50], [24, 50], [21, 55])], [rond("beton", 52, 29, 5)]),
+      4: paal([p("beton", [16, 12], [26, 12], [26.8, 20], [25.6, 28], [26.6, 38], [25.8, 51], [16.2, 51], [15.3, 40], [16.4, 30], [15.2, 20])], [rond("beton", 52, 29, 5.5), rond("staal", 50, 27, 0.9), rond("staal", 54, 27, 0.9), rond("staal", 50, 31, 0.9), rond("staal", 54, 31, 0.9)]),
+    },
   },
   dakopbouw: {
     dak: { 1: opbouw(), 2: [...blok(0, 8, 0, 6, 0, 3, "wand"), ...zadel(5.6, 8.4, 3)] },
@@ -235,7 +243,7 @@ export const BEELDEN: Readonly<Record<string, Readonly<Record<string, Readonly<R
 const moduleVan = (templateId: string | undefined) => templateId?.split("/")[0] ?? "";
 
 /** De keuzes die de vorm of de constructie bepalen; de ontwerptool zet ze bovenaan, in deze volgorde. */
-export const HOOFDKEUZES: readonly string[] = ["plek", "vorm", "kapvorm", "rand", "n_dk", "dak", "verd", "opzet", "opening", "fundering", "voet"];
+export const HOOFDKEUZES: readonly string[] = ["plek", "vorm", "kapvorm", "rand", "n_dk", "dak", "verd", "opzet", "opening", "fundering", "paaltype", "voet"];
 
 /** De plaatjes bij een keuzelijst, of null als er geen zijn. */
 export const beeldenVan = (templateId: string | undefined, naam: string): Readonly<Record<string, Beeld>> | null => BEELDEN[moduleVan(templateId)]?.[naam] ?? null;
