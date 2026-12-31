@@ -21,6 +21,8 @@ export interface ModuleOpbouw {
   groep: "vloerenDaken" | "wanden";
   naam: Tweetalig;
   veld?: string;
+  /** Alleen bij deze keuze in het bovenste blad: `"wand=2"`. */
+  als?: string;
   lagen: { naam: Tweetalig; p?: string; d?: string; rho?: string }[];
 }
 
@@ -35,7 +37,7 @@ export interface ModuleRapport {
    * De belastingklassen in hoofdstuk Belastingen, als code (rapport/normwaarden.ts), met de dakhelling
    * of de lichte scheidingswanden. Een waarde met een @ ervoor is een veld van het bovenste blad: `qk: "@q_v"`.
    */
-  klassen?: { categorie: string; symbool: string; qk?: string; lichteScheidingswanden?: string; dakhelling?: string; qlast?: string }[];
+  klassen?: { categorie: string; symbool: string; als?: string; qk?: string; lichteScheidingswanden?: string; dakhelling?: string; qlast?: string }[];
   /** 5.5 Blijvende belastingen. */
   opbouwen?: ModuleOpbouw[];
   /** Het veld met de hoogte van het gebouw, voor 5.2 Wind. */
@@ -58,7 +60,7 @@ export function moduleRapportFout(x: unknown): string | null {
   for (const [id, t] of Object.entries(r.teksten ?? {})) if (!tweetalig(t)) return `rapport: ${id}`;
   if (r.klassen !== undefined && !(Array.isArray(r.klassen) && r.klassen.every((k) =>
     k && typeof k.categorie === "string" && typeof k.symbool === "string" && Object.values(k).every((w) => typeof w === "string")))) return "rapport: klassen";
-  if (r.opbouwen !== undefined && !(Array.isArray(r.opbouwen) && r.opbouwen.every((o) => o && (o.groep === "vloerenDaken" || o.groep === "wanden") && tweetalig(o.naam)
+  if (r.opbouwen !== undefined && !(Array.isArray(r.opbouwen) && r.opbouwen.every((o) => o && (o.groep === "vloerenDaken" || o.groep === "wanden") && tweetalig(o.naam) && (o.als === undefined || /^[^=]+=[^=]+$/.test(o.als))
     && Array.isArray(o.lagen) && o.lagen.length > 0 && o.lagen.every((l) => l && tweetalig(l.naam) && (typeof l.p === "string" || (typeof l.d === "string" && typeof l.rho === "string")))))) return "rapport: opbouwen";
   if (r.gevolgklasse !== undefined && !["1", "2", "3"].includes(r.gevolgklasse)) return "rapport: gevolgklasse";
   if (r.soortBouwwerk !== undefined && !tweetalig(r.soortBouwwerk)) return "rapport: soortBouwwerk";
@@ -126,7 +128,8 @@ export function lastenVan(modules: readonly ModuleInRapport[], taal: "nl" | "en"
     const veld = (x: string | undefined): Bladveld[] => (x?.startsWith("@") ? [{ blad: bladId, veld: x.slice(1) }] : []);
     for (const o of m.opbouwen ?? []) {
       const eigen = o.lagen.some((l) => l.d?.startsWith("@"));
-      const sleutel = JSON.stringify([o.groep, o.naam.nl, o.lagen, eigen ? bladId : ""]);
+      const sleutel = JSON.stringify([o.groep, o.naam.nl, o.lagen, eigen || o.als ? bladId : ""]);
+      const als = o.als?.split("=");
       const dubbel = eigen && naam && uit[o.groep].some((x) => x.naam === o.naam[taal]);
       const al = gezien.get(sleutel) as Extract<Opbouw, { soort: "vlak" }> | undefined;
       if (al) {
@@ -140,6 +143,7 @@ export function lastenVan(modules: readonly ModuleInRapport[], taal: "nl" | "en"
       }
       const nieuw: Opbouw = {
         soort: "vlak", naam: dubbel ? `${o.naam[taal]}, ${naam}` : o.naam[taal], ...(o.veld ? { uit: [{ blad: bladId, veld: o.veld }] } : {}),
+        ...(als?.length === 2 ? { als: { blad: bladId, veld: als[0].trim(), waarde: als[1].trim() } } : {}),
         lagen: o.lagen.map((l) => ({
           naam: l.naam[taal], p: notatie(ruw(l.p)), d: notatie(ruw(l.d)), rho: notatie(ruw(l.rho)),
           ...(veld(l.d).length ? { dUit: veld(l.d) } : {}), ...(veld(l.rho).length ? { rhoUit: veld(l.rho) } : {}), ...(veld(l.p).length ? { pUit: veld(l.p) } : {}),
@@ -150,7 +154,8 @@ export function lastenVan(modules: readonly ModuleInRapport[], taal: "nl" | "en"
     }
     for (const k of m.klassen ?? []) {
       const { symbool, ...rest } = k;
-      const sleutel = JSON.stringify(Object.entries(rest).sort());
+      const sleutel = JSON.stringify([...Object.entries(rest).sort(), k.als ? bladId : ""]);
+      const als = k.als?.split("=");
       const koppel = { qk: veld(k.qk), lichteScheidingswanden: veld(k.lichteScheidingswanden), dakhelling: veld(k.dakhelling) };
       const al = gezien.get(sleutel) as Rapport["belastingen"]["klassen"][number] | undefined;
       if (al) {
@@ -162,7 +167,7 @@ export function lastenVan(modules: readonly ModuleInRapport[], taal: "nl" | "en"
       const gekoppeld = Object.fromEntries(Object.entries(koppel).filter(([, v]) => v.length));
       const nieuw: Rapport["belastingen"]["klassen"][number] = {
         categorie: k.categorie, symbool: vrij, lichteScheidingswanden: notatie(ruw(k.lichteScheidingswanden)), dakhelling: notatie(ruw(k.dakhelling)), qlast: notatie(k.qlast ?? ""),
-        ...(ruw(k.qk) ? { qk: notatie(ruw(k.qk)) } : {}), ...(Object.keys(gekoppeld).length ? { uit: gekoppeld } : {}),
+        ...(ruw(k.qk) ? { qk: notatie(ruw(k.qk)) } : {}), ...(als?.length === 2 ? { als: { blad: bladId, veld: als[0].trim(), waarde: als[1].trim() } } : {}), ...(Object.keys(gekoppeld).length ? { uit: gekoppeld } : {}),
       };
       gezien.set(sleutel, nieuw);
       uit.klassen.push(nieuw);

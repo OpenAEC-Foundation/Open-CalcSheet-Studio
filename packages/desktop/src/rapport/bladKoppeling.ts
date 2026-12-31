@@ -40,6 +40,31 @@ function veldIn(blad: KoppelBlad, veld: string): { waarde: number; factor: numbe
 
 const rond = (n: number, d: number) => Number(n.toFixed(d));
 
+/** De keuze in een keuzelijst van een blad; zonder invoer de eerste keuze. */
+function keuzeIn(blad: KoppelBlad, veld: string): string | undefined {
+  if (blad.waarden[veld]?.trim()) return blad.waarden[veld].trim();
+  return new RegExp(`^[ \\t]*@select[ \\t]+${veilig(veld)}\\b[^\\n]*\\r?\\n[^\\n]*=[ \\t]*(\\S+)[ \\t]*\\r?$`, "mu").exec(blad.source)?.[1];
+}
+
+/** Zet elke opbouw met een voorwaarde bij de actieve of bij de slapende; hetzelfde object als alles al goed staat. */
+function verdeel(b: Belastingen, bladen: ReadonlyMap<string, KoppelBlad>): Belastingen {
+  const mee = (o: Pick<Opbouw, "als">) => {
+    const blad = o.als && bladen.get(o.als.blad);
+    return !blad || keuzeIn(blad, o.als!.veld) === o.als!.waarde;
+  };
+  const wakker = (b.slapend ?? []).filter((s) => mee(s.opbouw));
+  const groepen = ["vloerenDaken", "wanden"] as const;
+  const slaapt = groepen.flatMap((groep) => b[groep].filter((o) => !mee(o)).map((opbouw) => ({ groep, opbouw })));
+  const kWakker = (b.slapendeKlassen ?? []).filter(mee);
+  const kSlaapt = b.klassen.filter((k) => !mee(k));
+  if (!wakker.length && !slaapt.length && !kWakker.length && !kSlaapt.length) return b;
+  const slapendeKlassen = [...(b.slapendeKlassen ?? []).filter((k) => !kWakker.includes(k)), ...kSlaapt];
+  const slapend = [...(b.slapend ?? []).filter((s) => !wakker.includes(s)), ...slaapt];
+  const van = (groep: (typeof groepen)[number]) => [...b[groep].filter(mee), ...wakker.filter((s) => s.groep === groep).map((s) => s.opbouw)];
+  const { slapend: _weg, slapendeKlassen: _ook, ...rest } = b;
+  return { ...rest, klassen: [...b.klassen.filter(mee), ...kWakker], ...(slapendeKlassen.length ? { slapendeKlassen } : {}), vloerenDaken: van("vloerenDaken"), wanden: van("wanden"), ...(slapend.length ? { slapend } : {}) };
+}
+
 export interface Gevolg {
   belastingen: Belastingen;
   /** De invoer die in de bladen verandert. */
@@ -64,9 +89,10 @@ export function metSom(o: Opbouw, doel: number, taal: string): Opbouw {
  * Wat er gelijk te trekken is; null als alles klopt. `vorig` is de stand ervoor: daaruit volgt
  * welke kant gewijzigd is. Zonder `vorig` gaan de bladen voor.
  */
-export function trekGelijk(b: Belastingen, bladen: readonly KoppelBlad[], taal: string, vorig?: { belastingen: Belastingen; bladen: readonly KoppelBlad[] }): Gevolg | null {
+export function trekGelijk(b0: Belastingen, bladen: readonly KoppelBlad[], taal: string, vorig?: { belastingen: Belastingen; bladen: readonly KoppelBlad[] }): Gevolg | null {
   const waarden: Gevolg["waarden"] = {};
   const perId = new Map(bladen.map((x) => [x.id, x]));
+  const b = verdeel(b0, perId);
   const oudPerId = new Map((vorig?.bladen ?? []).map((x) => [x.id, x]));
   const tekst = (n: number, d: number) => inNotatie(n.toFixed(d).replace(".", ","), taal);
 
@@ -123,14 +149,14 @@ export function trekGelijk(b: Belastingen, bladen: readonly KoppelBlad[], taal: 
   const wind = Number.isFinite(h) && Math.abs(h - naarGetal(b.wind.gebouwhoogte)) > 1e-6 || (Number.isFinite(h) && !b.wind.gebouwhoogte.trim())
     ? { ...b.wind, gebouwhoogte: inNotatie(String(rond(h, 2)).replace(".", ","), taal) } : b.wind;
   const anders = wind !== b.wind || [[vloerenDaken, b.vloerenDaken], [wanden, b.wanden], [klassen, b.klassen]].some(([n, o]) => (n as unknown[]).some((x, i) => x !== (o as unknown[])[i]));
-  if (!anders && !Object.keys(waarden).length) return null;
+  if (!anders && b === b0 && !Object.keys(waarden).length) return null;
   return { belastingen: anders ? { ...b, wind, vloerenDaken, wanden, klassen } : b, waarden };
 }
 
 /** De velden van een blad die aan 5.5 hangen: de wizard vraagt ze bij de gewichten. */
 export function gewichtVelden(b: Belastingen, bladId: string): Set<string> {
   const uit = new Set<string>();
-  for (const o of [...b.vloerenDaken, ...b.wanden]) {
+  for (const o of [...b.vloerenDaken, ...b.wanden, ...(b.slapend ?? []).map((s) => s.opbouw)]) {
     for (const u of o.uit ?? []) if (u.blad === bladId) uit.add(u.veld);
     if (o.soort === "vlak") for (const l of o.lagen) for (const u of [...(l.rhoUit ?? []), ...(l.pUit ?? [])]) if (u.blad === bladId) uit.add(u.veld);
   }

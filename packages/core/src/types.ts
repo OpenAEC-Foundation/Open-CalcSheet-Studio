@@ -783,6 +783,8 @@ export interface DrieDDeel {
   materiaal?: string;
   /** 1 is dekkend. */
   opaciteit?: number;
+  /** De kleur van de vormen zonder eigen kleur, als `#rrggbb`. */
+  kleur?: string;
 }
 
 export type DrieDVorm =
