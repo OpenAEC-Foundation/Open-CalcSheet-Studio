@@ -109,6 +109,11 @@ console.log("Een opbouw bij een keuze");
   gelijk("een andere keuze wisselt de opbouw, met de last uit het blad", [g.wanden.map((o) => [o.naam, som(o)]), g.slapend[0].opbouw.naam], [[["Houtskelet", 0.8]], "Spouwmuur"]);
   const terug = trekGelijk(g, eerst, "nl", { belastingen: g, bladen: [blad("a", { wand: "2" }, B2)] }).belastingen;
   gelijk("en terug", terug.wanden.map((o) => [o.naam, som(o)]), [["Spouwmuur", 3.5]]);
+  const K = { ...M, klassen: [{ categorie: "H-dak", symbool: "q_k2", dakhelling: "0", als: "wand=1" }, { categorie: "H-dak", symbool: "q_k2", dakhelling: "@α", als: "wand=2" }] };
+  const kl = maak([{ rapport: K, bladId: "a" }], [blad("a", { α: "30" }, B2)]).belastingen;
+  const kap = trekGelijk(kl, [blad("a", { α: "30", wand: "2" }, B2)], "nl").belastingen;
+  gelijk("een klasse bij een keuze: 0° of de helling uit het blad", [kl.klassen.map((k) => k.dakhelling), kap.klassen.map((k) => k.dakhelling)], [["0"], ["30"]]);
+  meld(isDeepStrictEqual(normaliseerRapport(JSON.parse(JSON.stringify({ ...r, belastingen: metSymbolen(kap) })), standaardRapport("01-01-2027", {}, "nl")).belastingen, metSymbolen(kap)), "de slapende klasse staat in het bestand");
   meld(isDeepStrictEqual(normaliseerRapport(JSON.parse(JSON.stringify({ ...r, belastingen: metSymbolen(s) })), standaardRapport("01-01-2027", {}, "nl")).belastingen, metSymbolen(s)), "ook de slapende staat in het bestand");
 }
 

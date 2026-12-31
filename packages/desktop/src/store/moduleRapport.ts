@@ -37,7 +37,7 @@ export interface ModuleRapport {
    * De belastingklassen in hoofdstuk Belastingen, als code (rapport/normwaarden.ts), met de dakhelling
    * of de lichte scheidingswanden. Een waarde met een @ ervoor is een veld van het bovenste blad: `qk: "@q_v"`.
    */
-  klassen?: { categorie: string; symbool: string; qk?: string; lichteScheidingswanden?: string; dakhelling?: string; qlast?: string }[];
+  klassen?: { categorie: string; symbool: string; als?: string; qk?: string; lichteScheidingswanden?: string; dakhelling?: string; qlast?: string }[];
   /** 5.5 Blijvende belastingen. */
   opbouwen?: ModuleOpbouw[];
   /** Het veld met de hoogte van het gebouw, voor 5.2 Wind. */
@@ -154,7 +154,8 @@ export function lastenVan(modules: readonly ModuleInRapport[], taal: "nl" | "en"
     }
     for (const k of m.klassen ?? []) {
       const { symbool, ...rest } = k;
-      const sleutel = JSON.stringify(Object.entries(rest).sort());
+      const sleutel = JSON.stringify([...Object.entries(rest).sort(), k.als ? bladId : ""]);
+      const als = k.als?.split("=");
       const koppel = { qk: veld(k.qk), lichteScheidingswanden: veld(k.lichteScheidingswanden), dakhelling: veld(k.dakhelling) };
       const al = gezien.get(sleutel) as Rapport["belastingen"]["klassen"][number] | undefined;
       if (al) {
@@ -166,7 +167,7 @@ export function lastenVan(modules: readonly ModuleInRapport[], taal: "nl" | "en"
       const gekoppeld = Object.fromEntries(Object.entries(koppel).filter(([, v]) => v.length));
       const nieuw: Rapport["belastingen"]["klassen"][number] = {
         categorie: k.categorie, symbool: vrij, lichteScheidingswanden: notatie(ruw(k.lichteScheidingswanden)), dakhelling: notatie(ruw(k.dakhelling)), qlast: notatie(k.qlast ?? ""),
-        ...(ruw(k.qk) ? { qk: notatie(ruw(k.qk)) } : {}), ...(Object.keys(gekoppeld).length ? { uit: gekoppeld } : {}),
+        ...(ruw(k.qk) ? { qk: notatie(ruw(k.qk)) } : {}), ...(als?.length === 2 ? { als: { blad: bladId, veld: als[0].trim(), waarde: als[1].trim() } } : {}), ...(Object.keys(gekoppeld).length ? { uit: gekoppeld } : {}),
       };
       gezien.set(sleutel, nieuw);
       uit.klassen.push(nieuw);

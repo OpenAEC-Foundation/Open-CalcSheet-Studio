@@ -265,6 +265,8 @@ export interface Belastingklasse {
   symbool?: string;
   /** De invoervelden waar deze waarden aan hangen. */
   uit?: Partial<Record<"qk" | "lichteScheidingswanden" | "dakhelling", Bladveld[]>>;
+  /** Alleen bij deze keuze in het blad, zoals een kap in plaats van een plat dak. */
+  als?: Bladveld & { waarde: string };
 }
 
 /** Een laag in een vlakopbouw: p = d × ρ, of de ingevulde p als die er staat. */
@@ -290,6 +292,7 @@ export interface Belastingen {
   wanden: Opbouw[];
   /** Opbouwen die bij de huidige keuzes in de bladen niet meedoen; ze komen terug als de keuze terugkomt. */
   slapend?: { groep: "vloerenDaken" | "wanden"; opbouw: Opbouw }[];
+  slapendeKlassen?: Belastingklasse[];
 }
 
 /** Wat de locatie levert: per grootheid (normen/landen.ts) de getypte waarde, en waar die vandaan komt. */
@@ -772,13 +775,36 @@ function bladvelden(x: unknown): Bladveld[] | undefined {
 }
 const metUit = <K extends string>(sleutel: K, x: unknown) => { const u = bladvelden(x); return (u ? { [sleutel]: u } : {}) as Partial<Record<K, Bladveld[]>>; };
 
+/** De keuze waar een opbouw of klasse bij hoort, uit een bestand. */
+function metAls(x: unknown): { als?: Bladveld & { waarde: string } } {
+  const a = object(x);
+  return a && [a.blad, a.veld, a.waarde].every((w) => typeof w === "string") ? { als: { blad: a.blad, veld: a.veld, waarde: a.waarde } as Bladveld & { waarde: string } } : {};
+}
+
+function normaliseerKlasse(k: Los): Belastingklasse {
+  const u = object(k.uit);
+  const uit = u ? { ...metUit("qk", u.qk), ...metUit("lichteScheidingswanden", u.lichteScheidingswanden), ...metUit("dakhelling", u.dakhelling) } : {};
+  return {
+    categorie: tekst(k.categorie, ""),
+    lichteScheidingswanden: tekst(k.lichteScheidingswanden, ""),
+    dakhelling: tekst(k.dakhelling, ""),
+    qlast: tekst(k.qlast, ""),
+    // Alleen als er iets staat: een rapport zonder eigen waarden blijft zoals het was.
+    ...(tekst(k.qk, "").trim() ? { qk: tekst(k.qk, "") } : {}),
+    ...(tekst(k.Qk, "").trim() ? { Qk: tekst(k.Qk, "") } : {}),
+    ...(typeof k.symbool === "string" && k.symbool.trim() ? { symbool: k.symbool.trim() } : {}),
+    ...(Object.keys(uit).length ? { uit } : {}),
+    ...metAls(k.als),
+  };
+}
+
 function normaliseerOpbouw(o: Los): Opbouw | null {
   const naam = tekst(o.naam, "");
   if (o.soort === "vlak") {
     return {
       ...blokplek(o),
       ...metUit("uit", o.uit),
-      ...(() => { const a = object(o.als); return a && [a.blad, a.veld, a.waarde].every((x) => typeof x === "string") ? { als: { blad: a.blad, veld: a.veld, waarde: a.waarde } as Bladveld & { waarde: string } } : {}; })(),
+      ...metAls(o.als),
       soort: "vlak", naam,
       lagen: lijst(o.lagen, [], (l): Laag => ({
         naam: tekst(l.naam, ""), d: tekst(l.d, ""), rho: tekst(l.rho, ""), p: tekst(l.p, ""),
@@ -1031,21 +1057,7 @@ export function normaliseerRapport(
           omschrijving: tekst(c.omschrijving, ""), c: tekst(c.c, ""),
         })),
       },
-      klassen: lijst(b.klassen, sb.klassen, (k): Belastingklasse => ({
-        categorie: tekst(k.categorie, ""),
-        lichteScheidingswanden: tekst(k.lichteScheidingswanden, ""),
-        dakhelling: tekst(k.dakhelling, ""),
-        qlast: tekst(k.qlast, ""),
-        // Alleen als er iets staat: een rapport zonder eigen waarden blijft zoals het was.
-        ...(tekst(k.qk, "").trim() ? { qk: tekst(k.qk, "") } : {}),
-        ...(tekst(k.Qk, "").trim() ? { Qk: tekst(k.Qk, "") } : {}),
-        ...(typeof k.symbool === "string" && k.symbool.trim() ? { symbool: k.symbool.trim() } : {}),
-        ...(() => {
-          const u = object(k.uit);
-          const uit = u ? { ...metUit("qk", u.qk), ...metUit("lichteScheidingswanden", u.lichteScheidingswanden), ...metUit("dakhelling", u.dakhelling) } : {};
-          return Object.keys(uit).length ? { uit } : {};
-        })(),
-      })),
+      klassen: lijst(b.klassen, sb.klassen, normaliseerKlasse),
       vloerenDaken: lijst(b.vloerenDaken, sb.vloerenDaken, normaliseerOpbouw),
       wanden: lijst(b.wanden, sb.wanden, normaliseerOpbouw),
       ...(() => {
@@ -1053,7 +1065,8 @@ export function normaliseerRapport(
           const opbouw = normaliseerOpbouw(object(x.opbouw) ?? {});
           return opbouw && (x.groep === "vloerenDaken" || x.groep === "wanden") ? { groep: x.groep as "vloerenDaken" | "wanden", opbouw } : null;
         });
-        return s.length ? { slapend: s } : {};
+        const k = lijst(b.slapendeKlassen, [], normaliseerKlasse);
+        return { ...(s.length ? { slapend: s } : {}), ...(k.length ? { slapendeKlassen: k } : {}) };
       })(),
     }),
     beelden: beeldenRecord(o.beelden),

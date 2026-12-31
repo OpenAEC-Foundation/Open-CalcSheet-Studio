@@ -48,18 +48,21 @@ function keuzeIn(blad: KoppelBlad, veld: string): string | undefined {
 
 /** Zet elke opbouw met een voorwaarde bij de actieve of bij de slapende; hetzelfde object als alles al goed staat. */
 function verdeel(b: Belastingen, bladen: ReadonlyMap<string, KoppelBlad>): Belastingen {
-  const mee = (o: Opbouw) => {
+  const mee = (o: Pick<Opbouw, "als">) => {
     const blad = o.als && bladen.get(o.als.blad);
     return !blad || keuzeIn(blad, o.als!.veld) === o.als!.waarde;
   };
   const wakker = (b.slapend ?? []).filter((s) => mee(s.opbouw));
   const groepen = ["vloerenDaken", "wanden"] as const;
   const slaapt = groepen.flatMap((groep) => b[groep].filter((o) => !mee(o)).map((opbouw) => ({ groep, opbouw })));
-  if (!wakker.length && !slaapt.length) return b;
+  const kWakker = (b.slapendeKlassen ?? []).filter(mee);
+  const kSlaapt = b.klassen.filter((k) => !mee(k));
+  if (!wakker.length && !slaapt.length && !kWakker.length && !kSlaapt.length) return b;
+  const slapendeKlassen = [...(b.slapendeKlassen ?? []).filter((k) => !kWakker.includes(k)), ...kSlaapt];
   const slapend = [...(b.slapend ?? []).filter((s) => !wakker.includes(s)), ...slaapt];
   const van = (groep: (typeof groepen)[number]) => [...b[groep].filter(mee), ...wakker.filter((s) => s.groep === groep).map((s) => s.opbouw)];
-  const { slapend: _weg, ...rest } = b;
-  return { ...rest, vloerenDaken: van("vloerenDaken"), wanden: van("wanden"), ...(slapend.length ? { slapend } : {}) };
+  const { slapend: _weg, slapendeKlassen: _ook, ...rest } = b;
+  return { ...rest, klassen: [...b.klassen.filter(mee), ...kWakker], ...(slapendeKlassen.length ? { slapendeKlassen } : {}), vloerenDaken: van("vloerenDaken"), wanden: van("wanden"), ...(slapend.length ? { slapend } : {}) };
 }
 
 export interface Gevolg {
