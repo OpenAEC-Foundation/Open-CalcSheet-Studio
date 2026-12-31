@@ -886,6 +886,8 @@
     "vervalt": "vervalt",
     "onderdelen": "Onderdelen",
     "pad": "Plek in het project",
-    "rekent": "rekent…"
+    "rekent": "rekent…",
+    "model": "3D-model",
+    "modelUitleg": "Het model bekijken en de maten erin aanpassen"
   }
 }

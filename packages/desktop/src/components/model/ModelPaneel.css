@@ -94,7 +94,7 @@
 
 /* ── Het paneel ───────────────────────────────────────────────────────────── */
 .model-lijst {
-  flex: 0 0 260px;
+  flex: 0 0 320px;
   overflow-y: auto;
   border-left: 1px solid var(--oa-border);
   background: var(--oa-raised);
@@ -376,4 +376,83 @@
   margin: var(--oa-space-xs) 0 0;
   font-size: var(--oa-size-label);
   color: var(--oa-text-secondary);
+}
+
+/* De invoer van een parametrisch model: naam, uitleg en het veld. */
+.model-velden {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--oa-space-xs);
+}
+
+.model-veld {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 92px;
+  column-gap: var(--oa-space-xs);
+  align-items: center;
+  min-height: var(--oa-row);
+}
+
+.model-veld:has(select) {
+  grid-template-columns: 0 minmax(0, 1fr) 122px;
+}
+
+.model-veld-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--oa-text-secondary);
+}
+
+.model-veld-getal {
+  display: grid;
+  grid-template-columns: 1fr 24px;
+  align-items: center;
+  column-gap: var(--oa-space-xs);
+}
+
+.model-veld input,
+.model-veld select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: calc(var(--oa-row) - 2px);
+  padding: 0 var(--oa-space-xs);
+  font: inherit;
+  color: var(--oa-text);
+  background: var(--oa-workspace);
+  border: 1px solid var(--oa-border-strong);
+  border-radius: var(--oa-radius-small);
+}
+
+.model-veld input {
+  text-align: right;
+  font-family: var(--oa-font-numbers);
+}
+
+.model-veld input:focus-visible,
+.model-veld select:focus-visible {
+  outline: 2px solid var(--oa-focus);
+  outline-offset: -1px;
+}
+
+.model-veld input[aria-invalid="true"] {
+  border-color: var(--oa-error);
+}
+
+.model-veld-fout {
+  grid-column: 1 / -1;
+  font-size: var(--oa-size-label);
+  color: var(--oa-error);
+}
+
+.model-uc {
+  font-family: var(--oa-font-numbers);
+  font-size: var(--oa-size-label);
+  color: var(--oa-text-secondary);
+}
+
+.model-uc.fout {
+  font-weight: 600;
+  color: var(--oa-error);
 }

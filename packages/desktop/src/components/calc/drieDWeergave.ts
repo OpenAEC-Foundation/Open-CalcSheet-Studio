@@ -348,6 +348,10 @@ function richting(standpunt: Standpunt): THREE.Vector3 {
   return v3(drieDBeeldvlak(standpunt).naarCamera);
 }
 
+/** De punten van de lichamen en de maatlijnen: wat er echt in beeld moet. */
+const puntenVan = (scene: DrieDScene) => scene.elementen.flatMap((el) =>
+  el.soort === "maat" ? [v3(el.van), v3(el.naar)] : drieDVlakken(el).flatMap((v) => v.punten.map(v3)));
+
 /**
  * Zet de camera zo dat de grenzen het beeld vullen, gezien uit `standpunt`.
  * Per hoekpunt van de grenzen de afstand waarop hij nog binnen het beeld
@@ -504,8 +508,7 @@ export class Kijker {
       ruimModelOp(this.model);
     }
     this.model = bouwModel(scene, 1, !this.opMaten);
-    this.punten = this.opMaten && scene.elementen.flatMap((el) =>
-      el.soort === "maat" ? [v3(el.van), v3(el.naar)] : drieDVlakken(el).flatMap((v) => v.punten.map(v3)));
+    this.punten = this.opMaten && puntenVan(scene);
     this.maten = scene.elementen.flatMap((el) =>
       el.soort === "maat" && el.invoer
         ? [{ invoer: el.invoer, tekst: el.tekst, plek: v3(el.van).add(v3(el.naar)).multiplyScalar(0.5) }]
@@ -657,7 +660,7 @@ export function naarAfbeelding(scene: DrieDScene, breedte: number, hoogte: numbe
         model = bouwModel(scene, 1.3);
         wereld.add(model.groep);
         const camera = new THREE.PerspectiveCamera(FOV, breedte / hoogte, 1, 1000);
-        pasIn(camera, new THREE.Vector3(), model.grenzen, scene.camera);
+        pasIn(camera, new THREE.Vector3(), model.grenzen, scene.camera, scene.model ? puntenVan(scene) : undefined);
         renderer.render(wereld, camera);
         klaar(renderer.domElement.toDataURL("image/png"));
       } catch (err) {

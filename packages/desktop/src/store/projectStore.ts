@@ -589,6 +589,11 @@ function metGeschiedenis(s: ProjectState, sleutel: string | null) {
   };
 }
 
+/** Een blad met een 3D-model (model/rekenModel.ts) dat zijn plaats uit het invoerveld x_0 neemt. */
+const MODEL_MET_PLAATS = /^[ \t]*plaats[ \t]+\{\{x_0\}\}/m;
+/** Zoveel meter uit elkaar komen de modellen van meer componenten in één project. */
+const MODEL_TUSSEN = 10;
+
 let teller = 0;
 function nieuweId(): string {
   teller += 1;
@@ -785,6 +790,8 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
     set((s) => {
       const eerste = volgendKenmerk(s.exemplaren);
       const refs = new Map(component.delen.map((d, i) => [d.sleutel, String(eerste + i)]));
+      // Een volgend 3D-model komt naast de modellen die er al staan, niet erdoorheen.
+      const modellen = s.exemplaren.filter((e) => MODEL_MET_PLAATS.test(e.source)).length;
       const nieuw = component.delen.map((d, i): Exemplaar => ({
         id: ids[i],
         ref: refs.get(d.sleutel),
@@ -793,7 +800,10 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
         templateId: i === 0 ? templateId : `${templateId}/${d.sleutel}`,
         source: d.blad,
         bronVersie: rekenversie(d.blad),
-        waarden: waardenMetKenmerken(d.waarden, refs),
+        waarden: {
+          ...(modellen && MODEL_MET_PLAATS.test(d.blad) ? { x_0: String(modellen * MODEL_TUSSEN) } : {}),
+          ...waardenMetKenmerken(d.waarden, refs),
+        },
       }));
       return { ...metGeschiedenis(s, null), exemplaren: [...s.exemplaren, ...nieuw], activeId: ids[0], dirty: true };
     });

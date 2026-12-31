@@ -52,7 +52,7 @@ export interface Aanzicht {
   camera?: CameraStand;
   /** De doorsnededoos; ontbreekt als het hele model te zien is. */
   doos?: Doos;
-  /** De modellen die meedoen (ids uit store/modellen.ts); ontbreekt = alle modellen. */
+  /** De modellen die meedoen (ids uit store/modellen.ts, of het id van een blad met een model); ontbreekt = alle modellen. */
   modellen?: string[];
   /** De bouwlagen die uit staan, op naam; de lege naam is "zonder bouwlaag". */
   lagenUit?: string[];
@@ -139,7 +139,7 @@ export function leesAanzichten(x: unknown): Aanzicht[] {
     }
     const doos = leesDoos(a.doos);
     if (doos) aanzicht.doos = doos;
-    const modellen = leesNamen(a.modellen)?.filter((id) => /^m[0-9]+$/.test(id));
+    const modellen = leesNamen(a.modellen)?.filter((id) => /^(m[0-9]+|ex-[a-z0-9-]+)$/.test(id));
     if (modellen?.length) aanzicht.modellen = modellen;
     const lagenUit = leesNamen(a.lagenUit);
     if (lagenUit) aanzicht.lagenUit = lagenUit;

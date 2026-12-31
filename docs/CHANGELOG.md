@@ -7,6 +7,7 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Parametrisch 3D-model uit een rekenblad: het scherm Model toont de balken, muren en stroken van een berekening op hun echte maat. De maten staan ernaast; een wijziging gaat naar het blad en het model beweegt mee. Klik op een maat in het beeld om hem te wijzigen, en op een balk voor zijn blad, zijn unity check en zijn doorsnede. Het model staat ook in de uitdraai en in de IFC. In de rekentekst: `model`, `plaats`, `deel` en `veelhoek` in een `@3d`-blok (docs/parametrisch-model.md)
 - Rapport samenstellen: bij *Rapport toevoegen* kies je meer modules voor één rapport, zoals een aanbouw met twee dakkapellen. De wizard loopt daarna alle onderdelen langs: het project, de maten en lasten per onderdeel, de maten kiezen en een overzicht. De teksten en de belastingklassen van alle onderdelen staan in één rapport, zonder dubbele regels.
 - Een lange titel op het voorblad van een huisstijl wordt kleiner in plaats van afgekapt.
 - De wizard vraagt ook de keuzelijsten van een rekenblad, en slaat velden over die bij een keuze niet meedoen.

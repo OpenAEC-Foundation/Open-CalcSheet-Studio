@@ -28,6 +28,7 @@ import { aanzichtUitDefinitie, type AanzichtMelding, type ModelKennis } from "..
 import { categorie } from "../../model/categorie";
 import type { PlekModel } from "../../model/plekbeeld";
 import { useGelezenModellen } from "./useGelezenModellen";
+import { isModelBlad } from "../../model/useRekenModellen";
 import "./Plekbeeld.css";
 
 /** De breedte van de tekst op een staand vel in mm, en de verhouding van het beeld. */
@@ -157,7 +158,7 @@ export function useAanzichtBlokken(ref: RefObject<HTMLElement | null>, html: str
   const heeft = html.includes("calc-aanzicht");
   const aanzichten = useProjectStore((s) => (heeft ? s.aanzichten : LEEG));
   const elementen = useProjectStore((s) => (heeft && bladId ? s.exemplaren.find((e) => e.id === bladId)?.elementen : undefined));
-  const heeftModel = useProjectStore((s) => s.modellen.length > 0);
+  const heeftModel = useProjectStore((s) => s.modellen.length > 0 || s.exemplaren.some(isModelBlad));
   const ids = useMemo(() => (elementen ?? []).map((e) => e.id), [elementen]);
   const { laadt, klaar } = useGelezenModellen(heeft);
   const { t, i18n } = useTranslation("beelden");

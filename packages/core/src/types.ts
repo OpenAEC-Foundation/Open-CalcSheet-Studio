@@ -192,12 +192,18 @@ export type DrieDRegel =
     soort: 'element'; regel: number; naam: string; maten: string[]; kleur?: string; optie?: string; tekst?: string;
     /** Bij `fem`: het model, de uitkomst en de grootheid (`fem vloer UGT w`). */
     woorden?: string[];
+    /** Bij `deel`: wat er van het onderdeel vastligt; ontbreekt bij een kaal `deel`. */
+    deel?: DrieDDeel;
   }
   | { soort: 'for'; regel: number; teller: string; van: string; tot: string; body: DrieDRegel[] }
   | { soort: 'if'; regel: number; takken: { voorwaarde: string; body: DrieDRegel[] }[]; anders: DrieDRegel[] };
 
 /** De instellingen van een `@3d`-blok, zoals ze er staan (zie drieD.ts). */
 export interface DrieDInstellingen {
+  /** De naam van het bouwmodel; zonder is het blok een gewoon beeld (drieDModel.ts). */
+  model?: string;
+  /** Waar het model in het project staat: x, y, z en de draaiing in graden, als delen. */
+  plaats?: string[];
   eenheid?: 'mm' | 'cm' | 'm';
   camera?: 'iso' | 'voor' | 'boven' | 'zij';
   raster?: boolean;
@@ -762,7 +768,24 @@ export type Punt3D = [number, number, number];
  * als `#rrggbb`. `kolom` en `plaat` uit het blok zijn hier een `balk` en een
  * `doos`, een `lijnlast` is een rij `pijl`en met een `staaf` erover.
  */
-export type DrieDElement =
+export type DrieDElement = DrieDVorm & {
+  /** Het onderdeel van het bouwmodel waar deze vorm bij hoort: een nummer in `delen` van de scène. */
+  deel?: number;
+};
+
+/** Een onderdeel van een bouwmodel: de regel `deel` in een `@3d`-blok (drieDModel.ts). */
+export interface DrieDDeel {
+  naam: string;
+  /** De IFC-klasse: `IfcBeam`. */
+  klasse: string;
+  /** De naam in het blad waar de maat van het onderdeel vandaan komt. */
+  van?: string;
+  materiaal?: string;
+  /** 1 is dekkend. */
+  opaciteit?: number;
+}
+
+export type DrieDVorm =
   /** `draai`: de doorsnede gedraaid om de as, in graden (een gording loodrecht op het dakvlak). */
   | { soort: 'balk'; van: Punt3D; naar: Punt3D; b: number; h: number; draai?: number; kleur: string }
   | { soort: 'ibalk'; van: Punt3D; naar: Punt3D; b: number; h: number; tw: number; tf: number; draai?: number; kleur: string }
@@ -776,8 +799,8 @@ export type DrieDElement =
   | { soort: 'maat'; van: Punt3D; naar: Punt3D; tekst: string; invoer?: string; kleur: string }
   | { soort: 'oplegging'; plek: Punt3D; type: 'scharnier' | 'rol' | 'inklemming'; grootte: number; kleur: string }
   /**
-   * Een lichaam met vrije vlakken, gelezen uit een IFCX-document (ifcxLezen.ts);
-   * kan niet in een `@3d`-blok staan. `pad` is het pad van het element in het
+   * Een lichaam met vrije vlakken: een `veelhoek` uit een `@3d`-blok, of gelezen uit een
+   * IFCX-document (ifcxLezen.ts). `pad` is het pad van het element in het
    * document, `opaciteit` 1 is dekkend.
    */
   | { soort: 'vlakken'; vlakken: { punten: Punt3D[]; rand: boolean }[]; kleur: string; opaciteit?: number; pad?: string }
@@ -800,6 +823,11 @@ export interface DrieDScene {
   /** Hoogte van het beeld in px. */
   hoogte: number;
   elementen: DrieDElement[];
+  /** De naam van het bouwmodel; alleen met een regel `model` in het blok. */
+  model?: string;
+  /** De plaats van het model in het project: x, y, z in de eenheid van de scène, en graden. */
+  plaats?: [number, number, number, number];
+  delen?: DrieDDeel[];
 }
 
 export interface EvaluatedDrieD {

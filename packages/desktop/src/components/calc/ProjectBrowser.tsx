@@ -5,6 +5,7 @@ import { browserVoorkeur } from "../../werkplek/werkplek";
 import { Trans, useTranslation } from "react-i18next";
 import { modulesPerTemplate } from "./projectTree";
 import { useProjectStore, MODEL_ID, type Exemplaar } from "../../store/projectStore";
+import { isModelBlad } from "../../model/useRekenModellen";
 import { BOUWMODEL_ID } from "../../store/bouwmodel";
 import { useModuleKiezer } from "../../store/moduleKiezer";
 import { useBladBijwerken } from "../../store/bladBijwerken";
@@ -412,6 +413,7 @@ export default function ProjectBrowser() {
   const meerdere = rapporten.length > 1;
   // De gekoppelde 3D-modellen van het project (store/modellen.ts); ze gelden voor alle rapporten.
   const aantalModellen = useProjectStore((s) => s.modellen.length);
+  const uitBladen = useProjectStore((s) => s.exemplaren.filter(isModelBlad).length);
   const kiesModel = useProjectStore((s) => s.selecteer);
   // De bladen van het open rapport ingeklapt, en het rapport waarvan de titel wordt getypt.
   const [ingeklapt, setIngeklapt] = useState(false);
@@ -499,7 +501,7 @@ export default function ProjectBrowser() {
             onClick={() => kiesModel(MODEL_ID)}>
             <Icoon id="panel.model-tree" />
             <span className="pb-naam">{tw("model.browser")}</span>
-            {aantalModellen > 0 && <span className="pb-teller">{aantalModellen}</span>}
+            {aantalModellen + uitBladen > 0 && <span className="pb-teller">{aantalModellen + uitBladen}</span>}
           </button>
           {/* Eén rapport: de bladen staan direct onder het project, zoals altijd. */}
           {!meerdere && bladen}

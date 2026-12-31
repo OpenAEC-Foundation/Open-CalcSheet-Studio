@@ -900,6 +900,8 @@
     "vervalt": "netaikoma",
     "onderdelen": "Dalys",
     "pad": "Vieta projekte",
-    "rekent": "skaičiuojama…"
+    "rekent": "skaičiuojama…",
+    "model": "3D modelis",
+    "modelUitleg": "Peržiūrėti modelį ir keisti jo matmenis"
   }
 }

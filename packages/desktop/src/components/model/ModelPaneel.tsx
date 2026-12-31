@@ -16,9 +16,16 @@ import { create } from "zustand";
 import { useProjectStore } from "../../store/projectStore";
 import type { ModelAs, ModelPeil } from "../../store/modellen";
 import { isTauri, kiesBronOpnieuw, koppelModel, laadModellen, useModelStand } from "../../model/modelLader";
-import type { Gekozen, ModelKijker } from "../../model/modelKijker";
+import type { Gekozen, MaatInBeeld, ModelKijker } from "../../model/modelKijker";
 import type { ViewCubeLabels } from "../../model/ViewCube";
 import { bladSoortVan } from "../calc/bladSoorten";
+import { samen } from "../calc/GroepOverzicht";
+import { ucTekst } from "../calc/bladLezen";
+import { useBladResultaten } from "../../rekenen/doorrekening";
+import { onder } from "../../store/bladBoom";
+import { bladVanDeel, modelVelden, veldVanMaat } from "../../model/rekenModel";
+import { useRekenModellen } from "../../model/useRekenModellen";
+import ModelVelden, { veldSleutel } from "./ModelVelden";
 import { isRapportBlad } from "../../rapport/inhoudVanBladen";
 import { elementMaten, inEenheid, type ElementMaten } from "../../model/elementMaten";
 import { categorie } from "../../model/categorie";
@@ -39,6 +46,10 @@ const GEEN_LAAG = "";
 export const useModelBeeld = create<{
   lagenUit: Record<string, true>;
   soortenUit: Record<string, true>;
+  /** De bladen waarvan het parametrische model uit staat. */
+  bladmodelUit: Record<string, true>;
+  /** De maatlijnen van de parametrische modellen. */
+  maten: boolean;
   stramien: boolean;
   peilen: boolean;
   /** Elementen waar een rekenblad over gaat, krijgen een eigen kleur. */
@@ -51,9 +62,9 @@ export const useModelBeeld = create<{
   snijden: boolean;
   /** Telt op als de doos van buiten de getalvelden is gezet; de velden nemen hem dan over. */
   doosVersie: number;
-}>(() => ({ lagenUit: {}, soortenUit: {}, stramien: true, peilen: true, bladen: true, doos: null, doosAan: false, snijden: true, doosVersie: 0 }));
+}>(() => ({ lagenUit: {}, soortenUit: {}, bladmodelUit: {}, maten: true, stramien: true, peilen: true, bladen: true, doos: null, doosAan: false, snijden: true, doosVersie: 0 }));
 
-function wissel(veld: "lagenUit" | "soortenUit", naam: string, aan: boolean) {
+function wissel(veld: "lagenUit" | "soortenUit" | "bladmodelUit", naam: string, aan: boolean) {
   useModelBeeld.setState((s) => {
     const nu = { ...s[veld] };
     if (aan) delete nu[naam];
@@ -146,6 +157,7 @@ export default function ModelPaneel() {
   const verwijderAanzicht = useProjectStore((s) => s.verwijderAanzicht);
   const zetBladAanzichten = useProjectStore((s) => s.zetBladAanzichten);
   const geladen = useModelStand((s) => s.geladen);
+  const rekenModellen = useRekenModellen();
   const beeld = useModelBeeld();
   const vak = useRef<HTMLDivElement>(null);
   const kijker = useRef<ModelKijker | null>(null);
@@ -186,7 +198,7 @@ export default function ModelPaneel() {
     void import("../../model/modelKijker").then(({ ModelKijker }) => {
       if (weg || !vak.current) return;
       try {
-        kijker.current = new ModelKijker(vak.current, kubusNu.current, zetGekozen);
+        kijker.current = new ModelKijker(vak.current, kubusNu.current, zetGekozen, (m) => klikMaat.current(m));
         zetKlaar(true);
       } catch (err) {
         console.error("3D-weergave:", err);
@@ -211,12 +223,14 @@ export default function ModelPaneel() {
   }, [kubus]);
 
   // Wat er in beeld kan: de gelezen modellen die aan staan.
+  const bladmodelUit = beeld.bladmodelUit;
+  const uitBladen = useMemo(() => rekenModellen.filter((m) => !bladmodelUit[m.id]), [rekenModellen, bladmodelUit]);
   const inBeeld = useMemo(
-    () => modellen.flatMap((m) => {
+    () => [...uitBladen.map((m) => ({ id: m.id, model: m.model })), ...modellen.flatMap((m) => {
       const stand = geladen[m.id];
       return m.zichtbaar && stand?.stand === "klaar" ? [{ id: m.id, model: stand.model }] : [];
-    }),
-    [modellen, geladen],
+    })],
+    [uitBladen, modellen, geladen],
   );
   const zichtbaar = useMemo(() => modellen.filter((m) => m.zichtbaar), [modellen]);
   const peilen = useMemo<ModelPeil[]>(() => {
@@ -256,12 +270,46 @@ export default function ModelPaneel() {
     kijker.current?.zetZichtbaar(beeld.stramien, beeld.peilen);
   }, [klaar, inBeeld, beeld]);
 
+  // De maatlijnen van de modellen uit de bladen, en de invoer erachter.
+  const metMaten = beeld.maten;
+  useEffect(() => {
+    if (!klaar) return;
+    kijker.current?.zetMaten(metMaten ? uitBladen.flatMap((m) => m.maten.map((x): MaatInBeeld => ({ modelId: m.id, ...x, tekst: i18n.language.startsWith("en") ? x.tekst : x.tekst.replace(".", ",") }))) : []);
+  }, [klaar, uitBladen, metMaten, i18n.language]);
+  const klikMaat = useRef<(m: MaatInBeeld) => void>(() => undefined);
+  klikMaat.current = (m) => {
+    const blad = exemplaren.find((e) => e.id === m.modelId);
+    const v = blad && veldVanMaat(exemplaren, blad, m.invoer);
+    if (v) document.querySelector<HTMLElement>(`.model-lijst [data-veld="${CSS.escape(veldSleutel(v))}"]`)?.focus();
+  };
+  const parameters = useMemo(() => uitBladen.flatMap((m) => {
+    const blad = exemplaren.find((e) => e.id === m.id);
+    const velden = blad ? modelVelden(exemplaren, blad) : [];
+    return velden.length ? [{ id: m.id, naam: m.naam, velden }] : [];
+  }), [uitBladen, exemplaren]);
+  // Het gekozen onderdeel van zo'n model: zijn blad, zijn invoer en zijn toets.
+  const uitBlad = gekozen ? rekenModellen.find((m) => m.id === gekozen.modelId) : undefined;
+  const onderdeel = gekozen ? uitBlad?.onderdelen.get(gekozen.element.id) : undefined;
+  const deelBlad = useMemo(() => {
+    const blad = uitBlad && exemplaren.find((e) => e.id === uitBlad.id);
+    return blad && onderdeel ? bladVanDeel(exemplaren, blad, onderdeel.van) : null;
+  }, [uitBlad, onderdeel, exemplaren]);
+  const toetsBladen = useMemo(() => {
+    const blad = deelBlad && exemplaren.find((e) => e.id === deelBlad.blad.id);
+    // Van het bovenste blad telt niet alles wat eronder hangt: dat zijn de andere onderdelen.
+    return blad ? [blad.id, ...(blad.ouder ? onder(exemplaren, blad).map((b) => b.id) : [])] : [];
+  }, [deelBlad, exemplaren]);
+  const toetsen = useBladResultaten(toetsBladen);
+  const toets = toetsen[0]?.uc == null ? samen(toetsen) : toetsen[0];
+
   const eigenschappen: [string, string][] = gekozen
     ? [
         [t("model.naam"), gekozen.element.naam || "–"],
         [t("model.soort"), soortNaam(gekozen.element.klasse)],
         [t("model.bouwlaag"), gekozen.element.bouwlaag || "–"],
-        [t("model.inModel"), modellen.find((m) => m.id === gekozen.modelId)?.naam ?? "–"],
+        [t("model.inModel"), uitBlad?.naam ?? modellen.find((m) => m.id === gekozen.modelId)?.naam ?? "–"],
+        ...(onderdeel?.materiaal ? [[t("model.reken.materiaal"), onderdeel.materiaal] as [string, string]] : []),
+        ...(onderdeel?.b && onderdeel.h ? [[t("model.reken.doorsnede"), `${Math.round(onderdeel.b * 1000)} × ${Math.round(onderdeel.h * 1000)} mm`] as [string, string]] : []),
         [t("model.kenmerk"), gekozen.element.id],
       ]
     : [];
@@ -303,10 +351,14 @@ export default function ModelPaneel() {
   const neemWaarde = maten && neemVeld ? inEenheid(maten[neemMaat], neemVeld.eenheid) : null;
   const getal = (n: number, decimalen = 3) => n.toLocaleString(i18n.language, { minimumFractionDigits: decimalen, maximumFractionDigits: decimalen });
   if (maten) {
-    eigenschappen.push(
+    // Van een onderdeel uit een blad is de maat bekend; bij een ander element volgt hij uit de vorm.
+    if (onderdeel?.lengte) eigenschappen.push([t("model.maat.lengte"), `${getal(onderdeel.lengte)} m`]);
+    else if (!onderdeel) eigenschappen.push(
       [t("model.maat.lengte"), `${getal(maten.lengte)} m`],
       [t("model.maat.breedte"), `${getal(maten.breedte)} m`],
       [t("model.maat.hoogte"), `${getal(maten.hoogte)} m`],
+    );
+    eigenschappen.push(
       [t("model.maat.onderkant"), `${getal(maten.onderkant)} m`],
       [t("model.maat.bovenkant"), `${getal(maten.bovenkant)} m`],
       [t("model.maat.volume"), `${getal(maten.volume)} m³`],
@@ -356,7 +408,7 @@ export default function ModelPaneel() {
       ...(nieuw.soort === "aanzicht" ? { richting: nieuw.richting } : {}),
       ...(nieuw.soort === "3d" ? { camera: stand } : {}),
       ...(beeld.doosAan && geldigeDoos(beeld.doos) ? { doos: beeld.doos } : {}),
-      ...(inBeeld.length < modellen.length ? { modellen: inBeeld.map((m) => m.id) } : {}),
+      ...(inBeeld.length < modellen.length + rekenModellen.length ? { modellen: inBeeld.map((m) => m.id) } : {}),
       ...(lagenUit.length ? { lagenUit } : {}),
       ...(soortenUit.length ? { soortenUit } : {}),
     };
@@ -379,13 +431,21 @@ export default function ModelPaneel() {
         {!geenWebgl && inBeeld.length === 0 && (
           <div className="model-melding">
             <h2>{t("model.leeg")}</h2>
-            <p>{t(modellen.length ? "model.nietsInBeeld" : "model.leegUitleg")}</p>
+            <p>{t(modellen.length + rekenModellen.length ? "model.nietsInBeeld" : "model.leegUitleg")}</p>
           </div>
         )}
       </div>
 
       <aside className="model-lijst">
-        <Sectie titel={t("model.modellen")} teller={modellen.length}>
+        <Sectie titel={t("model.modellen")} teller={modellen.length + rekenModellen.length}>
+          {rekenModellen.map((m) => (
+            <div key={m.id} className="model-rij" data-bladmodel={m.id}>
+              <Keuze naam={m.naam} aantal={m.model.elementen.length} aan={!bladmodelUit[m.id]} zet={(aan) => wissel("bladmodelUit", m.id, aan)} />
+              <button type="button" className="model-knop" title={t("model.openBlad")} aria-label={t("model.openBlad")} onClick={() => selecteer(m.id)}>
+                <Icoon id="data.table" />
+              </button>
+            </div>
+          ))}
           {modellen.map((m) => {
             const stand = geladen[m.id];
             const mis = stand?.stand === "geenBron" || stand?.stand === "fout";
@@ -419,10 +479,39 @@ export default function ModelPaneel() {
           </button>
         </Sectie>
 
-        {(stramien.length > 0 || peilen.length > 0) && (
+        {/* Een gekozen onderdeel staat boven de maten van het geheel. */}
+        {gekozen && onderdeel && (
+          <Sectie titel={gekozen.element.naam}>
+            {deelBlad ? (
+              <>
+                <div className="model-rij" data-deelblad={deelBlad.blad.id}>
+                  <button type="button" className="model-blad" title={t("model.openBlad")} onClick={() => selecteer(deelBlad.blad.id)}>
+                    <Icoon id="data.table" />
+                    <span className="model-keuze-naam">{deelBlad.blad.naam}</span>
+                  </button>
+                  {toets?.uc != null && (
+                    <span className={`model-uc${toets.voldoet === false || toets.uc > 1 ? " fout" : ""}`}>UC {ucTekst(toets.uc, i18n.language)}</span>
+                  )}
+                </div>
+                <ModelVelden velden={deelBlad.velden} />
+              </>
+            ) : (
+              <p className="panel-placeholder">{t("model.reken.geenBlad")}</p>
+            )}
+          </Sectie>
+        )}
+
+        {parameters.map((p) => (
+          <Sectie key={p.id} titel={parameters.length > 1 ? t("model.reken.matenVan", { naam: p.naam }) : t("model.reken.maten")}>
+            <ModelVelden velden={p.velden} />
+          </Sectie>
+        ))}
+
+        {(stramien.length > 0 || peilen.length > 0 || uitBladen.length > 0) && (
           <Sectie titel={t("model.weergave")}>
             {stramien.length > 0 && <Keuze naam={t("model.stramien")} aan={beeld.stramien} zet={(aan) => useModelBeeld.setState({ stramien: aan })} />}
             {peilen.length > 0 && <Keuze naam={t("model.peilen")} aan={beeld.peilen} zet={(aan) => useModelBeeld.setState({ peilen: aan })} />}
+            {uitBladen.length > 0 && <Keuze data-weergave="maten" naam={t("model.reken.maatlijnen")} aan={beeld.maten} zet={(aan) => useModelBeeld.setState({ maten: aan })} />}
             {metBlad.size > 0 && <Keuze naam={t("model.kleurBladen")} aan={beeld.bladen} zet={(aan) => useModelBeeld.setState({ bladen: aan })} />}
           </Sectie>
         )}
@@ -462,7 +551,7 @@ export default function ModelPaneel() {
           </Sectie>
         )}
 
-        {gekozen && (
+        {gekozen && !onderdeel && (
           <Sectie titel={t("model.bladen")} teller={gekoppeld.length}>
             {gekoppeld.length === 0 && <p className="panel-placeholder">{t("model.geenBladen")}</p>}
             {gekoppeld.map((b) => (

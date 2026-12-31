@@ -1428,6 +1428,16 @@
       "modelUitleg": "Susieti modeliai 3D: ašys ir lygiai, elementai ir jų matmenys, skaičiavimo lapų susiejimas ir vaizdų išsaugojimas",
       "bouwplaats": "Statybvietė",
       "bouwplaatsUitleg": "Modelis su statybvietės išdėstymu, reikalavimų programa 3D ir statybvietės patikra"
+    },
+    "reken": {
+      "maten": "Matmenys",
+      "matenVan": "Matmenys: {{naam}}",
+      "maatlijnen": "Matmenų linijos",
+      "materiaal": "Medžiaga",
+      "doorsnede": "Skerspjūvis",
+      "geenBlad": "Ši dalis šiame skaičiavime netikrinama.",
+      "geenGetal": "Tai nėra šio lauko skaičius.",
+      "dubbelzinnig": "Rašykite skaičių be tūkstančių skirtuko."
     }
   },
   "rapporten": {

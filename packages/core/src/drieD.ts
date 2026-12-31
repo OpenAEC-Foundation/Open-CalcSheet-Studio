@@ -1,5 +1,5 @@
 import type {
-  DrieDElement, DrieDInstellingen, DrieDNode, DrieDRegel, DrieDScene, EvaluatedDrieD, Punt3D,
+  DrieDDeel, DrieDElement, DrieDInstellingen, DrieDNode, DrieDRegel, DrieDScene, EvaluatedDrieD, Punt3D,
 } from './types.js';
 import { eenheidInBeeld } from './eenheidstelsel.js';
 import { jsonVoorAttribuut } from './jsAttribuut.js';
@@ -30,6 +30,10 @@ import { FemStaafModel, femStaaf3D } from './femStaafResultaat.js';
  *   buis x1 y1 z1 x2 y2 z2 d             ronde buis of staaf, diameter d
  *   plaat x y z lx ly t                  liggende plaat vanaf de hoek (x, y, z), dikte t omhoog
  *   doos x y z dx dy dz                  blok vanaf de hoek (x, y, z)
+ *   veelhoek t x1 y1 z1 x2 y2 z2 x3 …    plaat met een vrije vorm: drie of meer hoeken in één vlak,
+ *                                        met dikte t naar de kant waar ze tegen de klok in lopen
+ *                                        (een negatieve t naar de andere kant); hol mag ook, zoals
+ *                                        een muur met een opening
  *   staaf x1 y1 z1 x2 y2 z2              lijn, bijvoorbeeld een systeemlijn
  *   knoop x y z [r]                      bolletje met straal r
  *   tekst x y z "…"                      label; {{…}} in de tekst geeft de waarde
@@ -63,6 +67,17 @@ import { FemStaafModel, femStaaf3D } from './femStaafResultaat.js';
  *   raster aan|uit               een raster op het grondvlak (standaard aan)
  *   assen aan|uit                de assen x, y, z bij de oorsprong (standaard aan)
  *   hoogte 320                   hoogte van het beeld in px (standaard 320)
+ *
+ * Bouwmodel
+ * ---------
+ *   model "Dakkapel"                     het blok is een bouwmodel: de vormen na een `deel` staan
+ *                                        als onderdelen in het scherm Model en in de IFC
+ *   plaats x y z [draai]                 waar het model in het project staat, en gedraaid om z
+ *   deel ligger "Raveelspoor" van b_r materiaal "C24"
+ *                                        de vormen hierna zijn elk een onderdeel met deze naam en
+ *                                        soort; een kaal `deel` sluit af
+ *
+ * Meer daarover staat in drieDModel.ts en docs/parametrisch-model.md.
  *
  * Maten
  * -----
@@ -152,6 +167,7 @@ const SOORTEN: Readonly<Record<string, Soort>> = {
  */
 export const DRIE_D_ENGELS: Readonly<Record<string, string>> = {
   beam: 'balk', ibeam: 'ibalk', column: 'kolom', pipe: 'buis', plate: 'plaat', box: 'doos', line: 'staaf', node: 'knoop',
+  polygon: 'veelhoek', part: 'deel', place: 'plaats',
   text: 'tekst', arrow: 'pijl', lineload: 'lijnlast', support: 'oplegging', dimension: 'maat', field: 'veld',
   unit: 'eenheid', grid: 'raster', axes: 'assen', height: 'hoogte',
 };
@@ -166,6 +182,18 @@ const inNederlands = (lijst: Readonly<Record<string, string>>, woord: string): s
   const w = woord.toLowerCase();
   return Object.prototype.hasOwnProperty.call(lijst, w) ? lijst[w] : w;
 };
+
+/** De soorten onderdeel van een bouwmodel, met hun IFC-klasse; de Engelse woorden werken ook. */
+export const DRIE_D_DELEN: Readonly<Record<string, string>> = {
+  ligger: 'IfcBeam', kolom: 'IfcColumn', staaf: 'IfcMember', wand: 'IfcWall', vloer: 'IfcSlab', dak: 'IfcRoof',
+  plaat: 'IfcPlate', fundering: 'IfcFooting', paal: 'IfcPile', afwerking: 'IfcCovering', overig: 'IfcBuildingElementProxy',
+  beam: 'IfcBeam', column: 'IfcColumn', member: 'IfcMember', wall: 'IfcWall', slab: 'IfcSlab', roof: 'IfcRoof',
+  plate: 'IfcPlate', footing: 'IfcFooting', pile: 'IfcPile', covering: 'IfcCovering', other: 'IfcBuildingElementProxy',
+};
+const DEEL_OPTIES: Readonly<Record<string, 'van' | 'materiaal' | 'dekking'>> = {
+  van: 'van', materiaal: 'materiaal', dekking: 'dekking', from: 'van', material: 'materiaal', opacity: 'dekking',
+};
+const TEKST_RE = /^"([^"]*)"$/;
 
 const INSTELLINGEN = ['eenheid', 'camera', 'raster', 'assen', 'hoogte'];
 const CAMERAS = ['iso', 'voor', 'boven', 'zij'] as const;
@@ -337,6 +365,36 @@ export function leesDrieD(
         continue;
       }
 
+      if (naam === 'model') {
+        const m = rest.length === 1 ? rest[0].match(TEKST_RE) : null;
+        if (m && m[1].trim()) instellingen.model = m[1].trim();
+        else meld(nr, 'model verwacht een naam tussen aanhalingstekens: model "Dakkapel"');
+        continue;
+      }
+
+      if (naam === 'plaats') {
+        if ((rest.length === 3 || rest.length === 4) && rest.every(isMaat)) instellingen.plaats = rest.map(norm);
+        else meld(nr, 'plaats verwacht x, y en z, en eventueel de draaiing in graden: plaats 4 0 0 90');
+        continue;
+      }
+
+      if (naam === 'deel') {
+        const deel = leesDeel(nr, rest);
+        if (deel) uit.push(deel);
+        continue;
+      }
+
+      if (naam === 'veelhoek') {
+        const kleur = rest.length && !isMaat(rest[rest.length - 1]) ? leesKleur(rest[rest.length - 1]) : undefined;
+        const maten = kleur ? rest.slice(0, -1) : rest;
+        if (kleur === null || maten.length < 10 || maten.length % 3 !== 1 || !maten.every(isMaat)) {
+          meld(nr, 'veelhoek verwacht de dikte en drie of meer punten (x y z), en eventueel een kleur: veelhoek 0.1 0 0 0 4 0 0 4 0 3');
+          continue;
+        }
+        uit.push({ soort: 'element', regel: nr, naam, maten: maten.map(norm), ...(kleur ? { kleur } : {}) });
+        continue;
+      }
+
       // `fem vloer UGT w [hoogte]`: het vlak van een @fem-model (femResultaat.ts).
       if (naam === 'fem') {
         const [model, set, grootheid, ...meer] = rest;
@@ -365,13 +423,38 @@ export function leesDrieD(
 
       const soort = SOORTEN[naam];
       if (!soort) {
-        meld(nr, `onbekend element "${delen[0]}" (bekend: ${[...Object.keys(SOORTEN), 'maat', 'veld'].join(', ')})`);
+        meld(nr, `onbekend element "${delen[0]}" (bekend: ${[...Object.keys(SOORTEN), 'veelhoek', 'maat', 'veld', 'deel'].join(', ')})`);
         continue;
       }
       const el = element(nr, naam, soort, rest);
       if (el) uit.push(el);
     }
     return { regels: uit, eind: null };
+  }
+
+  /** `deel ligger "Raveelspoor" van b_r materiaal "C24" dekking 0.4`; een kaal `deel` sluit af. */
+  function leesDeel(nr: number, delen: string[]): DrieDRegel | null {
+    if (delen.length === 0) return { soort: 'element', regel: nr, naam: 'deel', maten: [] };
+    const klasse = Object.prototype.hasOwnProperty.call(DRIE_D_DELEN, delen[0].toLowerCase()) ? DRIE_D_DELEN[delen[0].toLowerCase()] : null;
+    const naam = delen[1]?.match(TEKST_RE)?.[1].trim();
+    if (!klasse || !naam) {
+      meld(nr, `deel verwacht een soort en een naam: deel ligger "Raveelspoor" (soorten: ${Object.keys(DRIE_D_DELEN).slice(0, 11).join(', ')})`);
+      return null;
+    }
+    const deel: DrieDDeel = { naam, klasse };
+    for (let k = 2; k < delen.length; k += 2) {
+      const optie = DEEL_OPTIES[delen[k].toLowerCase()];
+      const waarde = delen[k + 1];
+      const tekst = waarde?.match(TEKST_RE)?.[1].trim();
+      if (optie === 'van' && waarde && /^[\p{L}_][\p{L}\p{N}_,]*$/u.test(waarde)) deel.van = waarde.replace(/,/g, '_');
+      else if (optie === 'materiaal' && tekst) deel.materiaal = tekst;
+      else if (optie === 'dekking' && Number(waarde) > 0 && Number(waarde) <= 1) deel.opaciteit = Number(waarde);
+      else {
+        meld(nr, `deel kent van <naam>, materiaal "…" en dekking 0–1, niet "${[delen[k], waarde].filter(Boolean).join(' ')}"`);
+        return null;
+      }
+    }
+    return { soort: 'element', regel: nr, naam: 'deel', maten: [], deel };
   }
 
   function instelling(nr: number, naam: string, delen: string[]) {
@@ -503,6 +586,7 @@ function alsGetal(v: unknown, eenheid: string | null): number {
 }
 
 const rond = (n: number) => Math.round(n * 1e4) / 1e4;
+const fijn = (n: number) => Math.round(n * 1e7) / 1e7;
 
 /** Rekent een `@3d`-blok door met de waarden van het blad. Gooit niet: wat misgaat, wordt een melding. */
 export function bouwDrieDScene(node: DrieDNode, r: DrieDRekenaar): EvaluatedDrieD {
@@ -583,8 +667,42 @@ export function bouwDrieDScene(node: DrieDNode, r: DrieDRekenaar): EvaluatedDrie
     }
   }
 
+  if (ins.model) {
+    scene.model = ins.model;
+    scene.delen = [];
+    if (ins.plaats) {
+      try {
+        const [x, y, z] = ins.plaats.slice(0, 3).map((d) => rond(maat(d)));
+        scene.plaats = [x, y, z, ins.plaats[3] ? rond(graden(ins.plaats[3])) : 0];
+      } catch (err) {
+        meldingen.push(`3D-blok, plaats: ${(err as Error).message}`);
+      }
+    }
+  }
+
+  /** Een draaiing: een kaal getal in graden, of een hoek met eenheid uit het blad. */
+  function graden(deel: string): number {
+    const f = deel.match(FORMULE_RE);
+    if (!f) return maat(deel, null);
+    const v = r.reken(f[2]);
+    const n = heeftEenheid(v) && v.dimensions?.some((d) => d !== 0) ? v.toNumber('deg') : alsGetal(v, null);
+    return f[1] === '-' ? -n : n;
+  }
+
+  /** Het onderdeel waar de volgende vormen bij horen: een nummer in `scene.delen`. */
+  let deelNu: number | undefined;
+  const zetDeel = (deel: DrieDDeel | undefined) => {
+    if (!scene.delen || !deel) {
+      deelNu = undefined;
+      return;
+    }
+    const al = scene.delen.findIndex((d) => JSON.stringify(d) === JSON.stringify(deel));
+    deelNu = al >= 0 ? al : scene.delen.push(deel) - 1;
+  };
+
   let vol = false;
-  const voegToe = (el: DrieDElement) => {
+  const voegToe = (vorm: DrieDElement) => {
+    const el: DrieDElement = deelNu !== undefined && HEEFT_LICHAAM.has(vorm.soort) ? { ...vorm, deel: deelNu } : vorm;
     if (scene.elementen.length >= MAX_ELEMENTEN) {
       if (!vol) meldingen.push(`3D-blok: meer dan ${MAX_ELEMENTEN} elementen, de rest is weggelaten`);
       vol = true;
@@ -661,6 +779,25 @@ export function bouwDrieDScene(node: DrieDNode, r: DrieDRekenaar): EvaluatedDrie
     }
     if (regel.naam === 'maat' || regel.naam === 'veld') {
       maatElement(regel);
+      return;
+    }
+    if (regel.naam === 'deel') {
+      zetDeel(regel.deel);
+      return;
+    }
+    if (regel.naam === 'veelhoek') {
+      try {
+        const w = regel.maten.map((d) => maat(d));
+        const punten: Punt3D[] = [];
+        for (let k = 1; k < w.length; k += 3) punten.push([rond(w[k]), rond(w[k + 1]), rond(w[k + 2])]);
+        const opaciteit = deelNu === undefined ? undefined : scene.delen?.[deelNu].opaciteit;
+        voegToe({
+          soort: 'vlakken', vlakken: veelhoekVlakken(punten, w[0], 1 / FACTOR[eenheid]), kleur: regel.kleur ?? DRIE_D_KLEUREN.beton,
+          ...(opaciteit !== undefined ? { opaciteit } : {}),
+        });
+      } catch (err) {
+        meld(regel.regel, (err as Error).message);
+      }
       return;
     }
     const soort = SOORTEN[regel.naam];
@@ -920,6 +1057,67 @@ function normaal(punten: Punt3D[]): Punt3D {
     n[2] += (a[0] - b[0]) * (a[1] + b[1]);
   }
   return n;
+}
+
+/** De vormen die een onderdeel van een bouwmodel kunnen zijn. */
+const HEEFT_LICHAAM = new Set<DrieDElement['soort']>(['balk', 'ibalk', 'buis', 'doos', 'vlakken']);
+
+/**
+ * Een veelhoek als driehoeken (oren afknippen), als nummers van de punten; ook voor een holle
+ * vorm. `n` is de normaal waar de punten tegen de klok in omheen lopen.
+ */
+function driehoekenVan(punten: Punt3D[], n: Punt3D): [number, number, number][] {
+  const over = punten.map((_, k) => k);
+  const uit: [number, number, number][] = [];
+  const draai = (a: number, b: number, c: number) => punt(kruis(min(punten[b], punten[a]), min(punten[c], punten[b])), n);
+  while (over.length > 3) {
+    const k = over.findIndex((b, i) => {
+      const a = over[(i + over.length - 1) % over.length];
+      const c = over[(i + 1) % over.length];
+      if (draai(a, b, c) <= 1e-12) return false;
+      return !over.some((p) => p !== a && p !== b && p !== c && draai(a, b, p) >= 0 && draai(b, c, p) >= 0 && draai(c, a, p) >= 0);
+    });
+    // Alleen punten op één lijn, of een vorm die zichzelf kruist.
+    if (k < 0) break;
+    uit.push([over[(k + over.length - 1) % over.length], over[k], over[(k + 1) % over.length]]);
+    over.splice(k, 1);
+  }
+  if (over.length === 3) uit.push([over[0], over[1], over[2]]);
+  return uit;
+}
+
+/**
+ * De vlakken van een plaat met een vrije vorm: de veelhoek, dezelfde veelhoek op afstand `t`
+ * langs zijn normaal, en de zijkanten. Een hol grondvlak staat er in driehoeken; de zijkanten
+ * tekenen dan de omtrek. `mm` is een millimeter in de eenheid van de punten.
+ */
+function veelhoekVlakken(punten: Punt3D[], t: number, mm: number): DrieDVlak[] {
+  // Een maat van nul kan twee hoeken laten samenvallen: dan telt er één.
+  const p = punten.filter((q, k) => afstand(q, punten[(k + punten.length - 1) % punten.length]) > 1e-3 * mm);
+  if (!t) throw new Error('de dikte van de veelhoek mag niet 0 zijn');
+  const ruw = normaal(p);
+  if (p.length < 3 || lengteVan(ruw) < 1e-6 * mm * mm) throw new Error('de punten van de veelhoek liggen op één lijn');
+  const n = eenheidsvector(ruw);
+  if (p.some((q) => Math.abs(punt(min(q, p[0]), n)) > mm)) throw new Error('de punten van de veelhoek liggen niet in één vlak');
+  const op = p.map((q): Punt3D => {
+    const v = plus(q, maal(n, t));
+    // Fijner dan een maat van het blad: een dunne plaat in meters houdt anders niet zijn dikte.
+    return [fijn(v[0]), fijn(v[1]), fijn(v[2])];
+  });
+  // De kant waar de dikte heen gaat ligt boven.
+  const [onder, boven] = t > 0 ? [p, op] : [op, p];
+  const hol = p.some((q, k) => punt(kruis(min(q, p[(k + p.length - 1) % p.length]), min(p[(k + 1) % p.length], q)), n) < -1e-9 * mm * mm);
+  const vlakken: DrieDVlak[] = hol
+    ? driehoekenVan(p, n).flatMap((d) => [
+        { punten: d.map((k) => boven[k]), rand: false },
+        { punten: d.map((k) => onder[k]).reverse(), rand: false },
+      ])
+    : [{ punten: boven, rand: true }, { punten: [...onder].reverse(), rand: true }];
+  for (let k = 0; k < p.length; k++) {
+    const l = (k + 1) % p.length;
+    vlakken.push({ punten: [onder[k], onder[l], boven[l], boven[k]], rand: true });
+  }
+  return vlakken;
 }
 
 const midden = (punten: Punt3D[]): Punt3D => maal(punten.reduce(plus, [0, 0, 0] as Punt3D), 1 / punten.length);

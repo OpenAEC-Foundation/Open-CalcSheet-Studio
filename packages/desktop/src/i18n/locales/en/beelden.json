@@ -886,6 +886,8 @@
     "vervalt": "not applicable",
     "onderdelen": "Parts",
     "pad": "Place in the project",
-    "rekent": "calculating…"
+    "rekent": "calculating…",
+    "model": "3D model",
+    "modelUitleg": "View the model and change its dimensions"
   }
 }

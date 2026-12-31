@@ -1,6 +1,7 @@
 import { uuidVan } from './ifcx/identiteit.js';
 import { ifcKlasse } from './ifcx/namespace.js';
 import type { IfcxBestand, IfcxImport, IfcxKnoop, IfcxSchema } from './ifcx/typen.js';
+import { drieDModelKnopen } from './drieDModel.js';
 import type { EvaluatedNode } from './types.js';
 
 /**
@@ -143,6 +144,8 @@ export function ifcGeometrieUitNodes(nodes: readonly EvaluatedNode[], bladId: st
         uit.push(...ifcxStukUitDocument(n.document, nr === 0 ? bladId : `${bladId}/${nr}`));
         nr++;
       }
+      // Een bouwmodel (`@3d` met een regel `model`) is altijd een stuk van de IFC.
+      if (n.type === '3d' && n.scene.model) uit.push(...drieDModelKnopen(n.scene, bladId));
       const kinderen = (n as { children?: EvaluatedNode[] }).children;
       if (kinderen) loop(kinderen);
     }

@@ -16,6 +16,7 @@ import { useProjectStore, MODEL_ID } from "../../store/projectStore";
 import { BOUWMODEL_ID } from "../../store/bouwmodel";
 import { koppelIngeslotenModel, stelModelEnBouwplaatsIn } from "../../model/modelEnBouwplaats";
 import { kijkBimKern, useBimKern } from "../../model/bimKern";
+import { isModelBlad } from "../../model/useRekenModellen";
 import BimKern from "./BimKern";
 import ModelPaneel from "./ModelPaneel";
 import ModelPanel from "../../requirements/model/ModelPanel";
@@ -29,7 +30,10 @@ export default function ModelScherm({ deel }: { deel: ModelDeel }) {
   // De 3D-kern van Open BIM Suite, als die bij de app zit; anders alleen de eigen weergave.
   const kern = useBimKern((s) => s.aanwezig);
   const kernFout = useBimKern((s) => s.stand === "fout");
-  const [eigen, setEigen] = useState(false);
+  // De 3D-kern leest alleen een bestand. Heeft het project alleen modellen uit rekenbladen, dan
+  // begint het scherm bij de elementen: daar staat het parametrische model.
+  const alleenUitBladen = useProjectStore((s) => s.modellen.length === 0 && s.exemplaren.some(isModelBlad));
+  const [eigen, setEigen] = useState(alleenUitBladen);
   const metKern = deel === "model" && kern === true && !eigen;
   useEffect(() => void kijkBimKern(), []);
   useEffect(() => { if (kernFout) setEigen(true); }, [kernFout]);
