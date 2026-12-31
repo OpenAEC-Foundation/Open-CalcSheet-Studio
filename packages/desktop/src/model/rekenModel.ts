@@ -153,6 +153,18 @@ export function veldVanMaat(bladen: readonly ModelBlad[], modelBlad: ModelBlad, 
   return bron ? alsVeld(bladen, bron.blad, bron.naam) : null;
 }
 
+/** De velden waar dit blad nu zijn maat uit kiest: de eerste regel `//@maten` waarvan elk veld bij de keuzes meedoet. */
+export function maatVelden(bladen: readonly ModelBlad[], blad: ModelBlad): { namen: string[]; velden: ModelVeld[] } | null {
+  for (const r of leesMaten(blad.source)) {
+    const velden = r.velden.map((v) => {
+      const b = bronVeld(bladen, blad, v);
+      return b ? alsVeld(bladen, b.blad, b.naam) : null;
+    });
+    if (velden.every((v): v is ModelVeld => v !== null)) return { namen: r.velden, velden };
+  }
+  return null;
+}
+
 /** Het blad dat een onderdeel toetst, en de invoer die zijn doorsnede bepaalt. */
 export function bladVanDeel(bladen: readonly ModelBlad[], modelBlad: ModelBlad, van: string | undefined): { blad: ModelBlad; velden: ModelVeld[] } | null {
   if (!van) return null;
@@ -160,10 +172,7 @@ export function bladVanDeel(bladen: readonly ModelBlad[], modelBlad: ModelBlad, 
   const blad = verwijzing ? bladen.find((b) => b.ref === verwijzing.ref) : modelBlad;
   if (!blad) return null;
   const bron = bronVeld(bladen, modelBlad, van);
-  const keuzes = leesMaten(blad.source).map((r) => r.velden.map((v) => {
-    const b = bronVeld(bladen, blad, v);
-    return b ? alsVeld(bladen, b.blad, b.naam) : null;
-  })).find((r) => r.every(Boolean)) ?? [];
+  const keuzes = maatVelden(bladen, blad)?.velden ?? [];
   // Bij zelf ingevulde maten ook de keuze waar ze onder staan, anders is er geen weg terug. Komt
   // die keuze uit een ander blad, dan staat hij bij de maten van het geheel.
   const keuzeVan = (v: ModelVeld): ModelVeld | null => {
@@ -171,6 +180,6 @@ export function bladVanDeel(bladen: readonly ModelBlad[], modelBlad: ModelBlad, 
     const k = v.veld.voorwaarde && eigen ? bronVeld(bladen, eigen, v.veld.voorwaarde.veld) : null;
     return k && k.blad.id === v.bladId ? alsVeld(bladen, k.blad, k.naam) : null;
   };
-  const metKeuze = keuzes.flatMap((v) => (v ? [keuzeVan(v), v] : []));
+  const metKeuze = keuzes.flatMap((v) => [keuzeVan(v), v]);
   return { blad, velden: uniek([...metKeuze, bron ? alsVeld(bladen, bron.blad, bron.naam) : null]) };
 }

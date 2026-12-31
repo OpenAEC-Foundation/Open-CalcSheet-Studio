@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import i18next from "../i18n/config";
 import { HOOFDSTUK_MODULES, useHoofdstukMaken } from "./hoofdstukMaken";
-import { templates } from "../templates";
+import { moduleRapporten, templates } from "../templates";
 import { MODEL_ID, useProjectStore } from "./projectStore";
 import { onder } from "./bladBoom";
 import { heeftRekenModel } from "../model/rekenModel";
@@ -62,8 +62,12 @@ export const useModuleKiezer = create<ModuleKiezerState>((set) => ({
     // is toch maar een voorstel.
     const naam = moduleNaam(templateId) ?? templateId;
     const kort = naam.replace(/\s*\([^)]*\)\s*$/, "").trim() || naam;
+    const leeg = useProjectStore.getState().exemplaren.length === 0;
     const id = useProjectStore.getState().voegToe(templateId, kort, bron);
     set({ nieuwId: id, open: false });
+    // Het eerste blad van een leeg project zegt wat voor bouwwerk het is: een eengezinswoning is CC1.
+    const klasse = moduleRapporten[templateId]?.gevolgklasse;
+    if (leeg && klasse) useProjectStore.getState().zetGegevens({ CC: klasse, RC: klasse });
     // Een berekening met een 3D-model opent in het ontwerp: daar staan de maten, het beeld en het oordeel bij elkaar.
     const { exemplaren, selecteer } = useProjectStore.getState();
     const blad = exemplaren.find((e) => e.id === id);

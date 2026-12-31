@@ -1,6 +1,7 @@
 /**
- * De hoofdkeuzes van een ontwerp als plaatjes: de vorm, de plek aan het huis en de fundering.
- * Een keuzelijst `vorm`, `plek` of `fundering` in het bovenste blad komt hier in plaats van in
+ * De hoofdkeuzes van een ontwerp als plaatjes: de vorm, de plek aan het huis, de fundering, de
+ * constructie van een doorbraak, de kap en de zijkanten van een dakkapel. Een keuzelijst met een
+ * naam uit PLAATJES in het bovenste blad komt hier in plaats van in
  * de lijst met velden. Een waarde zonder plaatje toont alleen haar tekst.
  */
 import type { ModelVeld } from "../../model/rekenModel";
@@ -23,6 +24,24 @@ const PLAATJES: Record<string, Record<string, React.ReactNode>> = {
   fundering: {
     1: <>{nieuw("M20 4h8v18h8v7H12v-7h8z")}<path className="mv-lijn" d="M4 30h40" /></>,
     2: <>{nieuw("M8 6h32v8H8zM13 14h5v18h-5zM30 14h5v18h-5z")}<path className="mv-lijn" d="M4 14h4M18 14h12M35 14h9" /></>,
+  },
+  // Een doorbraak van voren gezien.
+  opzet: {
+    1: <>{huis("M4 6h40v8H4zM4 14h9v18H4zM35 14h9v18h-9z")}{nieuw("M10 12h28v4H10z")}</>,
+    2: <>{huis("M4 6h40v8H4zM35 14h9v18h-9z")}{nieuw("M8 12h30v4H8zM8 16h4v16H8z")}</>,
+    3: <>{huis("M4 6h40v8H4zM4 14h9v18H4z")}{nieuw("M10 12h30v4H10zM36 16h4v16h-4z")}</>,
+    4: <>{huis("M4 6h40v6H4z")}{nieuw("M8 12h32v4H8zM8 17h4v15H8zM36 17h4v15h-4z")}</>,
+    5: <>{huis("M4 6h40v6H4z")}{nieuw("M8 12h32v20h-4V16H12v16H8z")}</>,
+  },
+  // De kap van opzij, en de dakkapel van voren op het dakvlak.
+  kap: {
+    1: <>{huis("M4 32 24 6l20 26h-5L24 13 9 32z")}{nieuw("M11 20h5v5h-5zM32 20h5v5h-5zM21 10h6v5h-6z")}</>,
+    2: <>{huis("M4 32 24 6l20 26h-5L24 13 9 32z")}</>,
+  },
+  rand: {
+    1: <>{huis("M4 6h40v24H4z")}{nieuw("M15 12h18v12H15z")}</>,
+    2: <>{huis("M4 6h40v24H4z")}{nieuw("M4 12h20v12H4z")}</>,
+    3: <>{huis("M4 6h40v24H4z")}{nieuw("M4 12h40v12H4z")}</>,
   },
 };
 

@@ -7,13 +7,10 @@ import { useEffect, useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { create } from "zustand";
 import { useBladResultaten } from "../../rekenen/doorrekening";
-import { leesMaten } from "../../rekenen/matenKiezen";
 import { neemMatenOver, startMaten, stopMaten, useMaten, wisMaten } from "../../rekenen/matenApp";
-import { bronVeld } from "../../store/bronVeld";
 import { RAPPORT_ID, useProjectStore, type Exemplaar } from "../../store/projectStore";
-import { variantVelden } from "../calc/varianten/velden";
-import { leesBron } from "../../mcp/rekenen";
 import { geheelVan, ontwerpRijen, ontwerpSleutel, oordeelVan, type Staat } from "../../model/ontwerp";
+import { maatVelden } from "../../model/rekenModel";
 import { matenTekst } from "../calc/MatenVenster";
 import { ucTekst } from "../calc/bladLezen";
 import Icoon from "../Icoon";
@@ -51,30 +48,12 @@ async function kiesLichtste(topId: string): Promise<void> {
   }
 }
 
-const keuzelijst = new Map<string, string[]>();
 /** De maat die nu in een blad staat, in woorden: "HEB 140" of "71 × 171 mm". */
 function maatNu(bladen: readonly Exemplaar[], blad: Exemplaar): string {
-  for (const r of leesMaten(blad.source)) {
-    const waarden = r.velden.map((v) => {
-      const bron = bronVeld(bladen, blad, v);
-      if (!bron) return "";
-      if (bron.blad.waarden[bron.naam] !== undefined) return bron.blad.waarden[bron.naam];
-      const sleutel = `${bron.blad.source.length}:${bron.blad.id}`;
-      let namen = keuzelijst.get(sleutel);
-      if (!namen) {
-        try {
-          namen = variantVelden(leesBron(bron.blad.source)).flatMap((x) => [x.naam, x.beginwaarde]);
-        } catch {
-          namen = [];
-        }
-        keuzelijst.set(sleutel, namen);
-      }
-      const i = namen.indexOf(bron.naam);
-      return i < 0 ? "" : namen[i + 1];
-    });
-    if (waarden.every(Boolean)) return matenTekst(blad, { id: blad.id, naam: blad.naam, status: "gelijk", velden: r.velden, was: waarden, nu: waarden, uc: null }, waarden);
-  }
-  return "";
+  const r = maatVelden(bladen, blad);
+  if (!r) return "";
+  const waarden = r.velden.map((v) => v.waarde);
+  return matenTekst(blad, { id: blad.id, naam: blad.naam, status: "gelijk", velden: r.namen, was: waarden, nu: waarden, uc: null }, waarden);
 }
 
 const TEKEN: Record<Staat, string | null> = { goed: "status.success", fout: "status.error", open: "status.warning", rekent: null, vervalt: null };
