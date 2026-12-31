@@ -128,6 +128,8 @@ const wandsoort = (hsb: boolean): Beeld => hsb
 /** Een paal in de grond onder een balk, met zijn doorsnede ernaast. */
 const paal = (schacht: Beeld, doorsnede: Beeld): Beeld => [l("lijn", [0, 9], [62, 9]), r("wand", 8, 3, 26, 9), ...schacht, ...doorsnede];
 const fundering = (x: Beeld): Beeld => [l("lijn", [-4, 10], [64, 10]), r("wand", 10, -8, 5, 18), r("wand", 45, -8, 5, 18), ...x];
+const OP_STAAL = fundering([r("nieuw", 5, 10, 15, 6), r("nieuw", 40, 10, 15, 6)]);
+const OP_PALEN = fundering([r("nieuw", 8, 10, 9, 6), r("nieuw", 43, 10, 9, 6), p("nieuw2", [10.5, 16], [14.5, 16], [14.5, 34], [12.5, 38], [10.5, 34]), p("nieuw2", [45.5, 16], [49.5, 16], [49.5, 34], [47.5, 38], [45.5, 34])]);
 
 
 export const BEELDEN: Readonly<Record<string, Readonly<Record<string, Readonly<Record<string, Beeld>>>>>> = {
@@ -190,8 +192,8 @@ export const BEELDEN: Readonly<Record<string, Readonly<Record<string, Readonly<R
     overstek: { 1: aanbouw(blok(0, 10, 0, 6, 4, 4.5, "hout")), 2: aanbouw(blok(-0.2, 10.2, -2.6, 6, 4, 4.5, "hout")) },
     daklicht: { 1: aanbouw(), 2: aanbouw(DAKLICHT(OP_DAK)) },
     fundering: {
-      1: fundering([r("nieuw", 5, 10, 15, 6), r("nieuw", 40, 10, 15, 6)]),
-      2: fundering([r("nieuw", 8, 10, 9, 6), r("nieuw", 43, 10, 9, 6), p("nieuw2", [10.5, 16], [14.5, 16], [14.5, 34], [12.5, 38], [10.5, 34]), p("nieuw2", [45.5, 16], [49.5, 16], [49.5, 34], [47.5, 38], [45.5, 34])]),
+      1: OP_STAAL,
+      2: OP_PALEN,
       3: fundering([p("nieuw", [6, 6], [54, 6], [54, 22], [44, 22], [41, 12], [19, 12], [16, 22], [6, 22])]),
     },
     paaltype: {
@@ -202,6 +204,8 @@ export const BEELDEN: Readonly<Record<string, Readonly<Record<string, Readonly<R
     },
   },
   dakopbouw: {
+    // De bestaande fundering onder de woning.
+    fundering: { 1: OP_STAAL, 2: OP_PALEN },
     dak: { 1: opbouw(), 2: [...blok(0, 8, 0, 6, 0, 3, "wand"), ...zadel(5.6, 8.4, 3)] },
     wand: { 1: wandsoort(false), 2: wandsoort(true) },
     vloer_b: {
