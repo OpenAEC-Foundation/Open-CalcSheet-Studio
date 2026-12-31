@@ -18,7 +18,7 @@ import "./ProjectModelVenster.css";
 
 const SLEUTEL = "_projectmodel3d";
 
-function ModelBeeld({ scene }: { scene: DrieDScene }) {
+export function ModelBeeld({ scene }: { scene: DrieDScene }) {
   const ref = useRef<HTMLDivElement>(null);
   const beelden = useRef<DrieDBeelden | null>(null);
   const { t } = useTranslation("rekentaal");

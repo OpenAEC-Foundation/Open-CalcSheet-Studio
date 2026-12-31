@@ -433,6 +433,7 @@ export default function ProjectBrowser() {
         <button className="left-panel-collapsed-tab" onClick={() => setCollapsed(false)} title={tw("browser.uitklappen")}>
           <span>{tw("algemeen.project")}</span>
         </button>
+        <RapportAlsBladen />
       </aside>
     );
   }

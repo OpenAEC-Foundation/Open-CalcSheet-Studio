@@ -79,6 +79,15 @@ export const ingebouwdeRapporten: Readonly<Record<string, ModuleRapport>> = {
         en: "-Send the pile driving records and pile deviations to the structural engineer.\n-Inspect the reinforcement of the slab and of the pile heads before every pour.",
       },
     },
-    klassen: [{ categorie: "E", symbool: "q_k1" }],
+    klassen: [{ categorie: "E", symbool: "q_k1", qk: "@q_k" }],
+    gevolgklasse: "2",
+    soortBouwwerk: { nl: "Bedrijfshal", en: "Industrial hall" },
+    opbouwen: [{
+      groep: "vloerenDaken", naam: { nl: "Betonvloer", en: "Concrete slab" },
+      lagen: [
+        { naam: { nl: "gewapend beton", en: "reinforced concrete" }, d: "@h", rho: "25,0" },
+        { naam: { nl: "afwerking en installaties", en: "finishes and services" }, p: "@g_afw" },
+      ],
+    }],
   },
 };
