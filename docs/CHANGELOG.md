@@ -7,6 +7,10 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Rapport samenstellen: bij *Rapport toevoegen* kies je meer modules voor één rapport, zoals een aanbouw met twee dakkapellen. De wizard loopt daarna alle onderdelen langs: het project, de maten en lasten per onderdeel, de maten kiezen en een overzicht. De teksten en de belastingklassen van alle onderdelen staan in één rapport, zonder dubbele regels.
+- Een lange titel op het voorblad van een huisstijl wordt kleiner in plaats van afgekapt.
+- De wizard vraagt ook de keuzelijsten van een rekenblad, en slaat velden over die bij een keuze niet meedoen.
+- Maten kiezen: de app zoekt voor elk onderdeel van een groep bladen de lichtste maat die alle toetsen haalt, met Open FEM Studio. Het venster toont wat er verandert voordat het in de bladen komt. Een blad doet mee met een regel `//@maten`. Ook via de API en MCP: `sheet_choose_sizes`.
 - Opslaan zonder verlies werkt ook na een herstart van de app: hij onthoudt hoe het open bestand was, zodat wat een ander intussen opsloeg blijft staan.
 - PDF rechtstreeks opslaan op macOS (experimenteel): de knop Opslaan als PDF in het afdrukvoorbeeld, de knop Rapport en Bestand › Exporteren vragen om een bestandsnaam (de naam van het project, bij één los blad "project - blad", in de map van het projectbestand) en schrijven de PDF zonder afdrukdialoog, uit dezelfde afdrukbewerking als de dialoog. Het papier is dat van het project; de links in de inhoudsopgave werken, bladwijzers in de zijbalk van de PDF zijn er op macOS nog niet. Op Windows en Linux staat de nieuwe knop ook in het voorbeeld; daar schrijft de web view het bestand zoals voorheen
 - Papierformaat: in de projectgegevens kies je A4 (de standaard) of US Letter. Het geldt voor de rekenbladen en het rapport, in het afdrukvoorbeeld en op papier; een tekenblad houdt zijn eigen formaat, en met een huisstijl blijft het A4. Op Letter hebben de rekenbladen een bladspiegel van 183,9 × 235,4 mm, en het rapport 38 regels met een ondermarge van 22 mm. Een bestaand project blijft op A4. De export naar Word en ODT is nog A4

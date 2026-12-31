@@ -1,8 +1,11 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useProjectStore, type Exemplaar } from "../../store/projectStore";
 import { laagVan, onder, padVan } from "../../store/bladBoom";
 import { useBladResultaten } from "../../rekenen/doorrekening";
+import { kiesbaar } from "../../rekenen/matenKiezen";
 import { ucTekst } from "./bladLezen";
+import MatenVenster from "./MatenVenster";
 import "./GroepOverzicht.css";
 
 type Uitkomst = ReturnType<typeof useBladResultaten>[number];
@@ -34,7 +37,9 @@ export default function GroepOverzicht({ ex, papier }: { ex: Exemplaar; papier?:
   const delen = zelf ? onder(exemplaren, zelf) : [];
   const pad = zelf && !papier ? padVan(exemplaren, zelf) : [];
   const uit = useBladResultaten(delen.map((d) => d.id));
+  const [maten, setMaten] = useState(false);
   if (!zelf || (!delen.length && !pad.length)) return null;
+  const kanKiezen = !papier && kiesbaar(exemplaren, zelf).length > 0;
   const basis = laagVan(exemplaren, zelf) + 1;
   const hoogste = Math.max(...uit.map((r) => r?.uc ?? -Infinity));
   return (
@@ -68,8 +73,14 @@ export default function GroepOverzicht({ ex, papier }: { ex: Exemplaar; papier?:
               })}
             </tbody>
           </table>
+          {kanKiezen && (
+            <button type="button" className="oa-tile ip-open" data-sub="maten" onClick={() => setMaten(true)}>
+              <span><b>{t("maten.titel")}</b><small>{t("maten.knopUitleg")}</small></span>
+            </button>
+          )}
         </>
       )}
+      {maten && <MatenVenster ex={zelf} onSluit={() => setMaten(false)} />}
     </section>
   );
 }

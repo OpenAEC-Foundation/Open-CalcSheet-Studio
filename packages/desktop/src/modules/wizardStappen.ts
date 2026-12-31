@@ -4,7 +4,8 @@
  *
  * Er zijn drie soorten vragen:
  *   plek   een invulplek in de tekst (invulplekTekst.ts): het antwoord komt op die plek;
- *   veld   een rekenveld `x = ?{3}*(m)`: het antwoord komt bij de invoer van het blad;
+ *   veld   een rekenveld `x = ?{3}*(m)` of een keuzelijst `@select x`: het antwoord komt bij de
+ *          invoer van het blad;
  *   node   een open gegeven `@node … veld = ?`: het antwoord komt in het gegeven.
  *
  * De antwoorden gaan altijd over de tekst waarmee de wizard begon. Teruggaan en een antwoord
@@ -30,6 +31,8 @@ export interface Vraag {
   standaard: string;
   /** Een antwoord dat meer dan een paar woorden vraagt, krijgt een groter vak. */
   lang: boolean;
+  /** Alleen bij een keuzelijst: de keuzes. */
+  keuzes?: { waarde: string; tekst: string }[];
   /** Alleen bij `node`: naam en veld van het gegeven. */
   node?: { naam: string; veld: string; eerste: boolean };
 }
@@ -60,6 +63,7 @@ export interface Antwoorden {
 const KOP1_RE = /^(?:'\s*<h1\b[^>]*>([\s\S]*?)<\/h1>|#\s+(.+?))\s*$/i;
 const KOP2_RE = /^(?:#{2,4}\s+(.+?)|@article\s+(.+?))\s*$/;
 const VELD_RE = /^\s*([\p{L}_][\p{L}\p{N}_,]*)\s*=\s*\?\s*(?:\{([^}]*)\})?\s*([^']*)(?:'([\s\S]*))?$/u;
+const KEUZE_RE = /^\s*@select\s+([\p{L}_][\p{L}\p{N}_,]*)\s*(?:"([^"]*)")?\s*$/u;
 const TOEWIJZING_RE = /^\s*([\p{L}_][\p{L}\p{N}_,]*)(?:\([^)]*\))?\s*=/u;
 
 const naamVan = (n: string) => n.replace(/,/g, "_");
@@ -157,6 +161,20 @@ export function leesStappen(bron: string, taal = "nl"): Stap[] {
     if (h2) {
       groep = leesbaar(kop(h2[1] ?? h2[2]));
       tabel = null;
+      continue;
+    }
+    const keuze = KEUZE_RE.exec(r);
+    if (keuze) {
+      const naam = naamVan(keuze[1]);
+      const keuzes: { waarde: string; tekst: string }[] = [];
+      for (; i + 1 < regels.length && !/^\s*@end\b/.test(regels[i + 1]); i++) {
+        const m = /^\s*(\S.*?)\s*=\s*(\S+)\s*$/.exec(regels[i + 1]);
+        if (m) keuzes.push({ waarde: m[2], tekst: schoon(m[1]) });
+      }
+      if (keuzes.length && !gezien.has(naam)) {
+        gezien.add(naam);
+        stap.vragen.push({ id: `veld:${naam}`, soort: "veld", vraag: schoon(keuze[2] ?? "") || keuze[1], bij: "", groep, eenheid: "", standaard: keuzes[0].waarde, lang: false, keuzes });
+      }
       continue;
     }
     const veld = !/^\s*['"]/.test(r) && VELD_RE.exec(r);

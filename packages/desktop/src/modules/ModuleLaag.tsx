@@ -19,6 +19,7 @@ import { MODULES, moduleVan } from "./modules";
 import { nodesNu, useGegevensVenster } from "./nodes";
 import GegevensVenster from "./GegevensVenster";
 import InvulplekVenster, { volgendeInvulplek } from "./Invulplek";
+import RapportSamenstellen from "./RapportSamenstellen";
 import RapportWizard from "./RapportWizard";
 import { useWizard } from "./wizardStand";
 import { blokInBeeld, useInhoudPaneel, voegInOpCanvas, type InhoudTab } from "./InhoudPaneel";
@@ -36,6 +37,7 @@ export default function ModuleLaag() {
       <NodeAanvuller />
       <GegevensVenster />
       <InvulplekVenster />
+      <RapportSamenstellen />
       <RapportWizard />
       <ObjectVenster />
     </>

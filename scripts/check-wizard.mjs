@@ -6,9 +6,10 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { JSDOM } from "jsdom";
 import { createServer } from "vite";
 
-const server = await createServer({ root: "packages/desktop", configFile: false, server: { middlewareMode: true } });
+const server = await createServer({ root: "packages/desktop", configFile: false, server: { middlewareMode: true }, define: { __LIBRARY_DEV__: '""' } });
 let n = 0;
 const ok = (t) => { n++; console.log(`  OK  ${t}`); };
 try {
@@ -75,6 +76,50 @@ try {
   const zonder2 = pasAntwoordenToe(bestek, { waarden: {}, weg: new Set([laatste.regel]) }).bron;
   assert(/@node Werk\b/.test(zonder2), "de gegevens staan achter het laatste hoofdstuk en blijven");
   ok("een hoofdstuk uit het bestek neemt zijn eigen gegevens mee, de andere blijven");
+  // Een rekenmodule: ook de keuzelijsten zijn vragen, met de keuzes erbij.
+  const module = '"Dakkapel\n# Kap\n@select kap "Soort kap"\n  gordingenkap: met gording = 1\n  sporenkap = 2\n@end\n#if kap ≡ 1\nx_g = ?{2.8}*(m)\', gording uit de muurplaat\'\n#else\nx_n = ?{3}*(m)\', nok\'\n#end if\n';
+  const kap = leesStappen(module)[0].vragen;
+  assert.deepEqual(kap.map((v) => v.id), ["veld:kap", "veld:x_g", "veld:x_n"]);
+  assert.deepEqual([kap[0].vraag, kap[0].standaard, kap[0].keuzes], ["Soort kap", "1", [{ waarde: "1", tekst: "gordingenkap: met gording" }, { waarde: "2", tekst: "sporenkap" }]]);
+  assert.deepEqual(pasAntwoordenToe(module, { waarden: { "veld:kap": "2" }, weg: new Set() }).waarden, { kap: "2" });
+  ok("een keuzelijst is een vraag met keuzes, en het antwoord komt in de invoer van het blad");
+
+  // Een rapport met meer modules: teksten onder elkaar, dubbele regels en klassen één keer.
+  const { moduleRapportenSamen } = await server.ssrLoadModule("/src/store/moduleRapport.ts");
+  const rap = (nl, en, wijziging, klassen, bestaand) => ({ titel: { nl, en }, bestaand, klassen, teksten: { wijziging: { nl: wijziging, en: wijziging }, uitvoering: { nl: "-Controleren.\n-" + nl, en: "-Check.\n-" + en } } });
+  const vloer = { categorie: "A-vloer", symbool: "q_k1", lichteScheidingswanden: "0,80" }, dak = { categorie: "H-dak", symbool: "q_k2", dakhelling: "0" }, hal = { categorie: "E", symbool: "q_k1" };
+  const samen = moduleRapportenSamen([rap("Aanbouw", "Extension", "A", [vloer, dak], true), rap("Dakkapel", "Dormer", "B", [dak], false), rap("Dakkapel", "Dormer", "B", [hal])]);
+  assert.deepEqual(samen.titel, { nl: "Aanbouw en dakkapel", en: "Extension and dormer" });
+  assert.equal(samen.teksten.wijziging.nl, "A\nB");
+  assert.equal(samen.teksten.uitvoering.nl, "-Controleren.\n-Aanbouw\n-Dakkapel");
+  assert.deepEqual(samen.klassen, [vloer, dak, { ...hal, symbool: "q_k3" }]);
+  assert.equal(samen.bestaand, true);
+  assert.equal(moduleRapportenSamen([]), null);
+  ok("meer modules worden één rapport: elke regel en elke belastingklasse één keer, elk symbool uniek");
+
+  const dom = new JSDOM("<!doctype html><div id='root'></div>", { url: "http://localhost" });
+  globalThis.window = dom.window;
+  globalThis.document = dom.window.document;
+  globalThis.localStorage = dom.window.localStorage;
+  globalThis.DOMParser = dom.window.DOMParser;
+  const { useProjectStore } = await server.ssrLoadModule("/src/store/projectStore.ts");
+  const { componenten, moduleRapporten } = await server.ssrLoadModule("/src/store/componenten.ts");
+  const { stelRapportSamen } = await server.ssrLoadModule("/src/requirements/templates/inApp.ts");
+  const st = () => useProjectStore.getState();
+  componenten["proef-dak"] = { delen: [{ sleutel: "top", naam: { nl: "Dak", en: "Roof" }, blad: '"Dak\nL = ?{4}*(m)\n' }, { sleutel: "balk", ouder: "top", naam: { nl: "Balk", en: "Beam" }, blad: '"Balk\nL = ?{1}*(m)\n', waarden: { L: "@top.L" } }] };
+  moduleRapporten["proef-dak"] = rap("Dak", "Roof", "Nieuw dak.", [dak]);
+  const stappen0 = st().verleden.length;
+  const ids = stelRapportSamen([{ templateId: "proef-dak", naam: "Dak voor" }, { templateId: "balklaag", naam: "Vloer" }, { templateId: "bestaat-niet", naam: "x" }, { templateId: "proef-dak", naam: "Dak achter" }], false);
+  assert.equal(ids.length, 3);
+  assert.deepEqual(st().exemplaren.map((e) => (e.ouder ? "-" : e.naam)), ["Dak voor", "-", "Vloer", "Dak achter", "-"]);
+  assert.equal(st().exemplaren[4].waarden.L, `#${st().exemplaren[3].ref}.L`);
+  assert.match(st().rapport.teksten.wijziging, /^(?:Nieuw dak\.)$/);
+  assert.equal(st().activeId, ids[0]);
+  assert.equal(st().verleden.length, stappen0 + 1);
+  ok("samenstellen zet alle onderdelen op volgorde in het rapport, twee keer hetzelfde mag, als één stap");
+  st().ongedaan();
+  assert.equal(st().exemplaren.length, 0);
+  ok("ongedaan maken haalt het hele rapport weer weg");
   console.log(`Wizard: ${n} controles geslaagd.`);
 } finally {
   await server.close();

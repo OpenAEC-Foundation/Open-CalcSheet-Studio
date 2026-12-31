@@ -5,8 +5,10 @@
  */
 import i18next from "../../i18n/config";
 import { componenten, moduleRapporten } from "../../store/componenten";
-import { vulRapport } from "../../store/moduleRapport";
+import { moduleRapportenSamen, vulRapport } from "../../store/moduleRapport";
+import { inEenStap } from "../../store/eenStap";
 import { useProjectStore } from "../../store/projectStore";
+import { templates } from "../../templates";
 import { isRequirementsBlad } from "../../store/spreadsheetBlad";
 import { kernApi, laadKern } from "../kern";
 import type { Context } from "../typen";
@@ -25,22 +27,7 @@ function hoogteEisUitPakket(): { waarde: number; bron: string } | null {
   return pakket && w ? { waarde: w.waarde, bron: [pakket.titel, w.bron].filter(Boolean).join(", ") } : null;
 }
 
-/**
- * Voert `doe` uit als één stap in de geschiedenis: elke store-actie zet een eigen stap, maar een
- * samengesteld template hoort in één keer ongedaan te maken. Alleen de eerste nieuwe stap (de
- * stand van vóór het template) blijft.
- */
-export function inEenStap<T>(doe: () => T): T {
-  const voor = new Set(useProjectStore.getState().verleden);
-  try {
-    return doe();
-  } finally {
-    useProjectStore.setState((s) => {
-      const eerste = s.verleden.findIndex((p) => !voor.has(p));
-      return eerste < 0 ? {} : { verleden: s.verleden.filter((p, i) => voor.has(p) || i === eerste) };
-    });
-  }
-}
+export { inEenStap };
 
 /** De projectstore als doel van een template. */
 function storeDoel(): TemplateDoel {
@@ -133,15 +120,34 @@ export async function voegTemplateToe(t: RapportTemplate, alsRapport?: string): 
  */
 export function voegCompleetRapportToe(moduleId: string, alsRapport: boolean): string | null {
   const component = componenten[moduleId];
-  const rapport = moduleRapporten[moduleId];
-  if (!component || !rapport) return null;
+  if (!component || !moduleRapporten[moduleId]) return null;
+  return stelRapportSamen([{ templateId: moduleId, naam: inTaal(component.delen[0].naam, i18next.language) }], alsRapport)[0] ?? null;
+}
+
+/**
+ * Zet een rapport met meer modules in het project (modules/RapportSamenstellen.tsx): de bladen in
+ * de gekozen volgorde, en daaromheen één rapport met de teksten en belastingklassen van alle
+ * modules die ze hebben. Een module zonder eigen rapport levert alleen haar blad. Dezelfde regels
+ * voor een nieuw of leeg rapport als hierboven, en ook één stap. Geeft de bovenste bladen.
+ */
+export function stelRapportSamen(delen: readonly { templateId: string; naam: string }[], alsRapport: boolean): string[] {
+  const bekend = delen.filter((d) => componenten[d.templateId] || templates[d.templateId]);
+  if (!bekend.length) return [];
+  const rapport = moduleRapportenSamen(bekend.flatMap((d) => moduleRapporten[d.templateId] ?? []));
   return inEenStap(() => {
     const s = () => useProjectStore.getState();
     const leeg = s().exemplaren.length === 0;
-    if (alsRapport) s().voegRapportToe(inTaal(rapport.titel, i18next.language));
-    const id = s().voegComponentToe(moduleId, inTaal(component.delen[0].naam, i18next.language), component);
-    if (alsRapport || leeg) useProjectStore.setState((p) => ({ rapport: vulRapport(p.rapport, rapport) }));
-    return id;
+    if (alsRapport) s().voegRapportToe(rapport ? inTaal(rapport.titel, i18next.language) : bekend[0].naam);
+    const ids = bekend.map((d) => {
+      const component = componenten[d.templateId];
+      const id = component ? s().voegComponentToe(d.templateId, d.naam, component) : s().voegToe(d.templateId, d.naam, templates[d.templateId]);
+      // De naam zoals de gebruiker hem gaf; alleen een naam die er al is, houdt zijn volgnummer.
+      if (!s().exemplaren.some((e) => e.naam === d.naam)) s().hernoem(id, d.naam);
+      return id;
+    });
+    if (rapport && (alsRapport || leeg)) useProjectStore.setState((p) => ({ rapport: vulRapport(p.rapport, rapport) }));
+    s().selecteer(ids[0]);
+    return ids;
   });
 }
 

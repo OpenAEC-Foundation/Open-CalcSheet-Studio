@@ -45,6 +45,7 @@ export const NIET_GEDEELD: Readonly<Record<string, string>> = {
   export_pdf: "schrijft een bestand en vraagt de rapportengine; report_pdf geeft de PDF",
   report_export_pdf: "schrijft een bestand; report_pdf geeft de PDF",
   print: "de printdialoog",
+  sheet_choose_sizes: "rekent honderden keren met Open FEM Studio in de workers van de app",
   view_get: "de weergave van het venster",
   view_set: "de weergave van het venster",
   settings_get: "de instellingen van de desktop-app",

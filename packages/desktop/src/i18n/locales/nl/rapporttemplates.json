@@ -95,5 +95,29 @@
   "compleet": {
     "kop": "Complete rapporten",
     "uitleg": "Het hele rapport in één keer: voorblad, projectomschrijving, uitvoering, uitgangspunten en belastingen al ingevuld, met alle berekeningen en toetsen."
+  },
+  "samen": {
+    "titel": "Rapport samenstellen",
+    "knopUitleg": "Kies meer modules en vul ze stap voor stap in als één rapport",
+    "kop": "Wat komt er in het rapport?",
+    "uitleg": "Klik op elk onderdeel dat in het rapport hoort. Hetzelfde onderdeel mag er vaker in, zoals een dakkapel voor en een dakkapel achter. Daarna vul je ze een voor een in.",
+    "zoek": "Zoek een onderdeel of module",
+    "niets": "Geen module gevonden.",
+    "geinstalleerd": "Geïnstalleerde modules",
+    "inRapport": "In het rapport",
+    "leeg": "Nog niets gekozen.",
+    "naam": "Naam van onderdeel {{nr}}",
+    "omhoog": "Omhoog",
+    "omlaag": "Omlaag",
+    "weg": "Weghalen",
+    "alsRapport": "Als nieuw rapport in dit project",
+    "annuleren": "Annuleren",
+    "verder": "Verder",
+    "aantal_one": "{{count}} onderdeel",
+    "aantal_other": "{{count}} onderdelen",
+    "templates": "Templates",
+    "vanSchijf": "Templates van schijf…",
+    "vanSchijfUitleg": "Lees een of meer modulebestanden (.ocsmodule) in; ze staan daarna in deze lijst",
+    "vanSchijfFout": "Niet ingelezen: {{fout}}"
   }
 }

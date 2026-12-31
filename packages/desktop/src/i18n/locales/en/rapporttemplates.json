@@ -95,5 +95,29 @@
   "compleet": {
     "kop": "Complete reports",
     "uitleg": "The whole report at once: cover, project description, execution, design basis and loads already filled in, with all calculations and checks."
+  },
+  "samen": {
+    "titel": "Compose a report",
+    "knopUitleg": "Choose several modules and fill them in step by step as one report",
+    "kop": "What goes in the report?",
+    "uitleg": "Click each part that belongs in the report. The same part can be used more than once, such as a dormer at the front and one at the back. Then you fill them in one by one.",
+    "zoek": "Search a part or module",
+    "niets": "No module found.",
+    "geinstalleerd": "Installed modules",
+    "inRapport": "In the report",
+    "leeg": "Nothing chosen yet.",
+    "naam": "Name of part {{nr}}",
+    "omhoog": "Move up",
+    "omlaag": "Move down",
+    "weg": "Remove",
+    "alsRapport": "As a new report in this project",
+    "annuleren": "Cancel",
+    "verder": "Continue",
+    "aantal_one": "{{count}} part",
+    "aantal_other": "{{count}} parts",
+    "templates": "Templates",
+    "vanSchijf": "Templates from disk…",
+    "vanSchijfUitleg": "Read one or more module files (.ocsmodule); they then appear in this list",
+    "vanSchijfFout": "Not read: {{fout}}"
   }
 }

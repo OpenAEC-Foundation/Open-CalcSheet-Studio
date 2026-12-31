@@ -865,6 +865,36 @@
       "kolomMidden": "Kolona nėra polių centre; lapas ją ten pastato."
     }
   },
+  "maten": {
+    "titel": "Parinkti matmenis",
+    "knopUitleg": "Kiekvienai daliai rasti lengviausią tinkamą matmenį",
+    "uitleg": "Kiekvienai pažymėtai daliai programa randa lengviausią matmenį, tenkinantį visus tikrinimus, taip pat ir „Open FEM Studio“. Niekas nesikeičia, kol matmenų nepritaikote.",
+    "onderdeel": "Dalis",
+    "was": "Dabar",
+    "wordt": "Parinkta",
+    "grens": "Didžiausias UC",
+    "zoeken": "Ieškoti",
+    "opnieuw": "Ieškoti iš naujo",
+    "overnemen": "Pritaikyti matmenis",
+    "stoppen": "Stabdyti",
+    "sluiten": "Uždaryti",
+    "doetMee": "{{naam}} dalyvauja",
+    "begint": "Skaičiuojama…",
+    "bezig": "{{naam}}: matmuo {{nr}} iš {{totaal}}…",
+    "fout": "Paieška sustojo: {{fout}}",
+    "afgebroken": "Sustabdyta. Galite pritaikyti tai, kas jau rasta.",
+    "allesVoldoet": "Su šiais matmenimis visos dalys tenkina reikalavimus.",
+    "open": "Dar netenkina:",
+    "status": {
+      "gelijk": "nesikeičia",
+      "geen": "netinka joks matmuo",
+      "vervalt": "netaikoma",
+      "vast": "palikta",
+      "gekozen": "parinkta"
+    },
+    "wizardUitleg": "Programa kiekvienai daliai randa lengviausią visus tikrinimus tenkinantį matmenį ir įrašo jį į lapus. Jei matmenis norite rinktis patys, eikite į apžvalgą.",
+    "wizardGestopt": "Sustabdyta; šioje dalyje niekas nepakeista."
+  },
   "groep": {
     "vervalt": "netaikoma",
     "onderdelen": "Dalys",

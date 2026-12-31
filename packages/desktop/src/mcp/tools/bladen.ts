@@ -26,6 +26,9 @@ import {
   veldenVan, veldMetNaam, vergeetBlad, waardenVoorTekst, zoekBlad,
 } from "./hulp.ts";
 
+/** Het blad waarvan sheet_choose_sizes de uitslag nog moet geven. */
+let matenLoopt: string | null = null;
+
 /** `sheetId` mag ook, voor de beeldtools: dan is dat de id. */
 const metId = (args: Record<string, unknown>) =>
   typeof args.id !== "string" && typeof args.sheetId === "string" ? { ...args, id: args.sheetId } : args;
@@ -654,6 +657,59 @@ export const BLADTOOLS: McpToolDef[] = [
         data.numbers = Object.fromEntries(Object.entries(getallen).map(([n, w]) => [n, jsonGetal(w)]));
       }
       return ok(data);
+    },
+  },
+
+  {
+    name: "sheet_choose_sizes",
+    kind: "mutate",
+    description:
+      "Choose the sizes of a group of sheets (e.g. a dormer or an extension with its joists, beams and foundation): for each part the lightest size that passes all checks, calculated with Open FEM Studio. Pass the top sheet of the group; a part takes part when its text has a //@maten line. " +
+      "The sizes are put in the sheets as one undo step (apply=false only reports them). keep: ids of parts that keep their size. limit: the highest UC allowed (default 1). " +
+      "A large group takes longer than one call: then running is true, and calling again with the same id waits for the rest. failing lists the checks that still do not pass; those need other dimensions or a choice by the engineer.",
+    inputSchema: objectSchema({
+      id: idOptioneel,
+      limit: { type: "number", description: "Highest UC allowed. Default 1." },
+      keep: { type: "array", items: { type: "string" }, description: "Ids of parts that keep their size." },
+      apply: { type: "boolean", description: "Put the sizes in the sheets. Default true." },
+    }),
+    annotations: WIJZIGEN,
+    rest: [{ method: "POST", path: "/sheets/{id}/sizes" }],
+    handler: async (args, ctx) => {
+      const maten = ctx.omgeving.maten;
+      if (!maten) return fout("NOT_AVAILABLE", "Choosing sizes needs the app window.");
+      const gevonden = bladUit(args, ctx, true);
+      if ("fout" in gevonden) return gevonden.fout;
+      const { blad } = gevonden;
+      const grens = typeof args.limit === "number" ? args.limit : 1;
+      if (!(grens > 0)) return fout("VALIDATION", "limit must be greater than 0.");
+      const delen = maten.kiesbaar(blad.id);
+      if (!delen.length) return fout("VALIDATION", `Sheet "${blad.naam}" and the sheets below it have no //@maten line, so there is nothing to choose.`);
+      const vast = new Set(Array.isArray(args.keep) ? args.keep.filter((x): x is string => typeof x === "string") : []);
+      const onbekend = [...vast].find((x) => !delen.some((d) => d.id === x));
+      if (onbekend) return fout("NOT_FOUND", `keep: "${onbekend}" is not a part with sizes to choose.`);
+      if (maten.stand().bezig && maten.stand().topId !== blad.id) return fout("CONFLICT", "The app is choosing sizes for another sheet.");
+      // Een vorige aanroep zei dat het nog liep: dan hoort de uitslag die er intussen is bij deze.
+      const verder = matenLoopt === blad.id && maten.stand().topId === blad.id && !maten.stand().overgenomen && (maten.stand().bezig || maten.stand().uitslag);
+      if (!verder) maten.start(blad.id, { grens, vast });
+      // De brug geeft na 120 s een fout; ruim daarvoor zeggen dat het nog loopt.
+      for (const eind = Date.now() + 80_000; maten.stand().bezig && Date.now() < eind; ) await new Promise((r) => setTimeout(r, 200));
+      const stand = maten.stand();
+      matenLoopt = stand.bezig ? blad.id : null;
+      if (stand.bezig) return ok({ id: blad.id, running: true, ...(stand.stap ? { part: stand.stap.naam, size: stand.stap.nr, of: stand.stap.totaal } : {}) });
+      if (!stand.uitslag) return fout("CALC_ERROR", stand.fout ?? "Choosing sizes gave no result.");
+      if (args.apply !== false && !stand.uitslag.afgebroken) maten.neemOver();
+      const status = { gekozen: "changed", gelijk: "unchanged", geen: "no size passes", vervalt: "not applicable", vast: "kept" } as const;
+      return ok({
+        id: blad.id,
+        running: false,
+        applied: maten.stand().overgenomen,
+        stopped: stand.uitslag.afgebroken,
+        passes: stand.uitslag.open.length === 0,
+        uc: stand.uitslag.uc,
+        parts: stand.uitslag.regels.map((r) => ({ id: r.id, name: r.naam, status: status[r.status], fields: r.velden, before: r.was, after: r.nu, uc: r.uc })),
+        failing: stand.uitslag.open.map((o) => ({ id: o.id, name: o.naam, uc: o.uc })),
+      });
     },
   },
 

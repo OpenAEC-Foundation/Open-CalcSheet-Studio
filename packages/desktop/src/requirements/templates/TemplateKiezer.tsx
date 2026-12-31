@@ -5,6 +5,7 @@ import { useModuleKiezer } from "../../store/moduleKiezer";
 import i18next from "../../i18n/config";
 import Icoon from "../../components/Icoon";
 import { useProjectStore } from "../../store/projectStore";
+import { useWizard } from "../../modules/wizardStand";
 import { useEigenTemplates } from "./eigenTemplates";
 import { bewaarRapportAlsTemplate, heeftRequirementsBladen, voegCompleetRapportToe, voegTemplateToe } from "./inApp";
 import { componenten, moduleRapporten } from "../../store/componenten";
@@ -198,6 +199,7 @@ export default function TemplateKiezer({ zoek, land = null, gekozen, onKies, onV
       <p className="mk-norm-uitleg">{t("kiezer.uitleg")}</p>
       {/* Een rapport zonder template: leeg, of de hoofdstukken van het open rapport als bladen. */}
       <p className="rt-zonder">
+        <button className="oa-button oa-button--primary" type="button" data-samenstellen title={t("samen.knopUitleg")} onClick={() => { sluit(); useWizard.getState().stelSamen(); }}>{t("samen.titel")}</button>
         <button className="oa-button" type="button" title={tw("rapporten.toevoegenUitleg")} onClick={() => { const s = useProjectStore.getState(); s.voegRapportToe(tw("rapporten.naamloos", { nr: s.rapporten.length + 1 })); sluit(); }}>{tw("rapporten.toevoegen")}</button>
         <button className="oa-button" type="button" title={tr("alsBladen.uitleg")} onClick={() => { useHoofdstukMaken.getState().maak([]); sluit(); }}>{tr("alsBladen.knop")}</button>
       </p>

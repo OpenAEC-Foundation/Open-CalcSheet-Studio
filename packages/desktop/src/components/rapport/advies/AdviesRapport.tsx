@@ -79,8 +79,13 @@ const familie = (p: Huisstijlpakket, l: string): string => (l ? `"${letterFamili
 
 function Plek({ p, plek, children, breed }: { p: Huisstijlpakket; plek?: Tekstplek; children: ReactNode; breed?: number }) {
   if (!plek || !children) return null;
+  const ruimte = breed ?? A4_PT.b - plek.x - 30;
+  // Een lange titel (een rapport met drie onderdelen) wordt kleiner in plaats van afgekapt, tot 60 %.
+  // Een vette letter is gemiddeld ruim een halve letterhoogte breed; past het zo, dan verandert er niets.
+  const nodig = typeof children === "string" ? children.length * plek.pt * (plek.vet || /bold/i.test(plek.letter) ? 0.6 : 0.52) : 0;
+  const pt = nodig > ruimte ? Math.round(plek.pt * Math.max(0.6, ruimte / nodig) * 10) / 10 : plek.pt;
   return (
-    <div className="adv-plek" style={{ left: `${plek.x}pt`, top: `${plek.y}pt`, fontSize: `${plek.pt}pt`, color: plek.kleur, fontFamily: familie(p, plek.letter), ...(plek.vet ? { fontWeight: 700 } : {}), ...(plek.cursief ? { fontStyle: "italic" } : {}), maxWidth: `${breed ?? A4_PT.b - plek.x - 30}pt` }}>
+    <div className="adv-plek" style={{ left: `${plek.x}pt`, top: `${plek.y}pt`, fontSize: `${pt}pt`, color: plek.kleur, fontFamily: familie(p, plek.letter), ...(plek.vet ? { fontWeight: 700 } : {}), ...(plek.cursief ? { fontStyle: "italic" } : {}), maxWidth: `${ruimte}pt` }}>
       {children}
     </div>
   );

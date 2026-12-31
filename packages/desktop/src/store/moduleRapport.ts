@@ -36,6 +36,47 @@ export function moduleRapportFout(x: unknown): string | null {
   return null;
 }
 
+/** De titels als één titel: "Aanbouw en dakkapel", "Aanbouw, dakkapel en doorbraak". */
+function samenTitel(titels: string[], en: string): string {
+  const uniek = [...new Set(titels)].map((t, i) => (i && /^\p{Lu}\p{Ll}/u.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t));
+  return uniek.length < 2 ? uniek[0] ?? "" : `${uniek.slice(0, -1).join(", ")} ${en} ${uniek[uniek.length - 1]}`;
+}
+
+/** Teksten van meer modules onder elkaar; een regel die er al staat, komt niet nog eens. */
+function samenTekst(teksten: string[]): string {
+  const uit: string[] = [];
+  for (const regel of teksten.flatMap((t) => t.split(/\r?\n/))) if (!regel.trim() || !uit.includes(regel)) uit.push(regel);
+  return uit.join("\n").trim();
+}
+
+/**
+ * Eén rapport voor meer modules (de aanbouw én de dakkapel van dezelfde woning): de teksten per
+ * onderdeel van het rapport onder elkaar, zonder dubbele regels, en elke belastingklasse één keer.
+ * Twee verschillende klassen met hetzelfde symbool krijgen elk een eigen nummer.
+ */
+export function moduleRapportenSamen(lijst: readonly ModuleRapport[]): ModuleRapport | null {
+  if (lijst.length < 2) return lijst[0] ?? null;
+  const ids = [...new Set(lijst.flatMap((m) => Object.keys(m.teksten ?? {})))];
+  const klassen: NonNullable<ModuleRapport["klassen"]> = [];
+  for (const k of lijst.flatMap((m) => m.klassen ?? [])) {
+    const zonder = ({ symbool: _s, ...rest }: typeof k) => JSON.stringify(Object.entries(rest).sort());
+    if (klassen.some((x) => zonder(x) === zonder(k))) continue;
+    let symbool = k.symbool;
+    for (let n = 1; klassen.some((x) => x.symbool === symbool); n++) symbool = `q_k${n}`;
+    klassen.push({ ...k, symbool });
+  }
+  const bestaand = lijst.map((m) => m.bestaand).filter((b) => b !== undefined);
+  return {
+    titel: { nl: samenTitel(lijst.map((m) => m.titel.nl), "en"), en: samenTitel(lijst.map((m) => m.titel.en), "and") },
+    teksten: Object.fromEntries(ids.map((id) => {
+      const t = lijst.flatMap((m) => m.teksten?.[id] ?? []);
+      return [id, { nl: samenTekst(t.map((x) => x.nl)), en: samenTekst(t.map((x) => x.en)) }];
+    })),
+    ...(bestaand.length ? { bestaand: bestaand.some(Boolean) } : {}),
+    ...(klassen.length ? { klassen } : {}),
+  };
+}
+
 /** Het rapport met de titel, de teksten en de belastingklassen van de module, in de taal van het rapport. */
 export function vulRapport(r: Rapport, m: ModuleRapport): Rapport {
   const taal = r.taal === "nl" ? "nl" : "en";

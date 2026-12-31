@@ -48,6 +48,9 @@ export interface VariantUitkomst {
   verzoeken: ToetsVerzoek[];
   /** De hashes van alle `@toets`-blokken, met of zonder antwoord. */
   toetsen: string[];
+  /** Bij een groep: het oordeel van het blad zelf, en per kenmerk dat van elk blad eronder. */
+  eigen?: Resultaat;
+  delen?: Record<string, Resultaat>;
   /** De eerste regel met een fout; het blad rekent daarna wel verder, maar de uitkomst is niet te vertrouwen. */
   fout?: string;
 }
@@ -159,7 +162,7 @@ export function groepNaam(naam: string, bladen: readonly { ref?: string; naam: s
  * dat bij deze keuzes vervalt, telt niet mee en heeft UC 0.
  */
 function voegOnderToe(top: VariantUitkomst, delen: { ref: string; naam: string; u: VariantUitkomst }[]): VariantUitkomst {
-  const uit: VariantUitkomst = { ...top, getallen: { ...top.getallen }, teksten: { ...top.teksten }, eenheden: { ...top.eenheden }, verzoeken: [...top.verzoeken], toetsen: [...top.toetsen] };
+  const uit: VariantUitkomst = { ...top, getallen: { ...top.getallen }, teksten: { ...top.teksten }, eenheden: { ...top.eenheden }, verzoeken: [...top.verzoeken], toetsen: [...top.toetsen], eigen: top.resultaat, delen: Object.fromEntries(delen.map((d) => [d.ref, d.u.resultaat])) };
   const oordelen = [top.resultaat];
   for (const { ref, naam, u } of delen) {
     for (const [k, w] of Object.entries(u.getallen)) uit.getallen[`${ref}.${k}`] = w;

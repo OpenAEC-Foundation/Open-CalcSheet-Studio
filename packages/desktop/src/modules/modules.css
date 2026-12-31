@@ -142,3 +142,28 @@ label.wizard-vraag { display: grid; gap: 5px; max-width: 480px; margin-bottom: 1
 .inhoud-controle small { color: var(--oa-text-secondary); }
 .inhoud-goed { padding: 14px; line-height: 1.5; color: var(--oa-text-secondary); }
 .canvas-eenheid.aangewezen { outline: 2px solid var(--oa-accent); outline-offset: 4px; }
+
+/* Een rapport samenstellen (RapportSamenstellen.tsx): links de keuze, rechts wat erin komt. */
+.wizard-antwoord select { flex: 1 1 120px; min-width: 0; }
+.samen-venster { display: grid; grid-template-columns: minmax(0, 1fr) 340px; height: 100%; min-height: 0; }
+.samen-groep { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; margin-top: 14px; }
+.samen-groep button { display: flex; gap: 8px; align-items: baseline; padding: 8px 10px; border: 1px solid var(--oa-border); border-radius: var(--oa-radius-small); background: none; color: var(--oa-text); font: inherit; text-align: left; cursor: pointer; }
+.samen-groep button:hover { background: var(--oa-hover); }
+.samen-groep button.gekozen { border-color: var(--oa-selected-bar); background: var(--oa-selected); }
+.samen-groep span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.samen-groep small { color: var(--oa-text-secondary); white-space: nowrap; }
+.samen-lijst { overflow: auto; padding: 22px 18px; border-left: 1px solid var(--oa-border); background: var(--oa-frame); }
+.samen-lijst h3 { margin: 0 0 10px; font-size: var(--oa-size-panel-heading); }
+.samen-lijst p { color: var(--oa-text-secondary); }
+.samen-lijst ol { margin: 0; padding-left: 1.6em; }
+.samen-lijst li { margin-bottom: 8px; }
+.samen-lijst li::marker { color: var(--oa-text-secondary); }
+.samen-lijst li input { width: calc(100% - 96px); box-sizing: border-box; }
+.samen-lijst li button { width: 28px; height: 28px; margin-left: 3px; border: 1px solid var(--oa-border); border-radius: var(--oa-radius-small); background: none; color: var(--oa-text); cursor: pointer; }
+.samen-lijst li button:disabled { opacity: 0.4; cursor: default; }
+.samen-nieuw { display: flex; gap: 8px; margin-top: 16px; }
+.samen-groep button.samen-tegel { flex-wrap: wrap; align-content: start; }
+.samen-tegel > :first-child { flex: 1 0 100%; width: 100%; height: 120px; object-fit: contain; background: #fff; border-radius: var(--oa-radius-small); }
+.wizard-inhoud .samen-schijf { margin: 18px 0 0; }
+.samen-schijf em { display: block; margin-top: 6px; color: var(--oa-error); font-style: normal; }
+.samen-tegel img { width: 100%; height: 100%; object-fit: contain !important; }

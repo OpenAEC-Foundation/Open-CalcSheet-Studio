@@ -99,5 +99,31 @@
   "compleet": {
     "kop": "Visos ataskaitos",
     "uitleg": "Visa ataskaita iš karto: titulinis lapas, projekto aprašymas, vykdymas, projektavimo pagrindai ir apkrovos jau užpildyti, su visais skaičiavimais ir patikromis."
+  },
+  "samen": {
+    "titel": "Sudaryti ataskaitą",
+    "knopUitleg": "Pasirinkite kelis modulius ir užpildykite juos žingsnis po žingsnio kaip vieną ataskaitą",
+    "kop": "Kas bus ataskaitoje?",
+    "uitleg": "Spustelėkite kiekvieną dalį, kuri priklauso ataskaitai. Ta pati dalis gali būti kelis kartus, pavyzdžiui, stoglangis priekyje ir gale. Tada užpildysite jas po vieną.",
+    "zoek": "Ieškoti dalies arba modulio",
+    "niets": "Modulis nerastas.",
+    "geinstalleerd": "Įdiegti moduliai",
+    "inRapport": "Ataskaitoje",
+    "leeg": "Dar nieko nepasirinkta.",
+    "naam": "{{nr}} dalies pavadinimas",
+    "omhoog": "Aukštyn",
+    "omlaag": "Žemyn",
+    "weg": "Pašalinti",
+    "alsRapport": "Kaip nauja ataskaita šiame projekte",
+    "annuleren": "Atšaukti",
+    "verder": "Toliau",
+    "aantal_one": "{{count}} dalis",
+    "aantal_few": "{{count}} dalys",
+    "aantal_many": "{{count}} dalies",
+    "aantal_other": "{{count}} dalių",
+    "templates": "Šablonai",
+    "vanSchijf": "Šablonai iš disko…",
+    "vanSchijfUitleg": "Nuskaitykite vieną ar kelis modulių failus (.ocsmodule); po to jie bus šiame sąraše",
+    "vanSchijfFout": "Nenuskaityta: {{fout}}"
   }
 }

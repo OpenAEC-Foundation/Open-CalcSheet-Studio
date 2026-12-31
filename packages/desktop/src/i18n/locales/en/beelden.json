@@ -851,6 +851,36 @@
     "aanzichtOnbekend": "View {{naam}} does not exist. Save it in the Model screen, or change the name.",
     "aanzichtMislukt": "View {{naam}} could not be drawn."
   },
+  "maten": {
+    "titel": "Choose sizes",
+    "knopUitleg": "Find the lightest size that passes for each part",
+    "uitleg": "For each ticked part the app finds the lightest size that passes all checks, including those of Open FEM Studio. Nothing changes until you apply the sizes.",
+    "onderdeel": "Part",
+    "was": "Now",
+    "wordt": "Chosen",
+    "grens": "Highest UC",
+    "zoeken": "Search",
+    "opnieuw": "Search again",
+    "overnemen": "Apply sizes",
+    "stoppen": "Stop",
+    "sluiten": "Close",
+    "doetMee": "{{naam}} takes part",
+    "begint": "Calculating…",
+    "bezig": "{{naam}}: size {{nr}} of {{totaal}}…",
+    "fout": "The search stopped: {{fout}}",
+    "afgebroken": "Stopped. You can apply what was found so far.",
+    "allesVoldoet": "All parts pass with these sizes.",
+    "open": "This does not pass yet:",
+    "status": {
+      "gelijk": "stays the same",
+      "geen": "no size passes",
+      "vervalt": "not applicable",
+      "vast": "kept",
+      "gekozen": "chosen"
+    },
+    "wizardUitleg": "For each part the app finds the lightest size that passes all checks and puts it in the sheets. To choose the sizes yourself, continue to the overview.",
+    "wizardGestopt": "Stopped; nothing was changed in this part."
+  },
   "groep": {
     "vervalt": "not applicable",
     "onderdelen": "Parts",
