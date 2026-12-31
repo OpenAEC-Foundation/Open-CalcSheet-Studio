@@ -16,3 +16,15 @@ export function inEenStap<T>(doe: () => T): T {
     });
   }
 }
+
+/**
+ * Als `inEenStap`, voor een handeling die langer duurt (slepen): roep het resultaat aan als zij
+ * klaar is. Alle stappen van ertussen worden er dan één.
+ */
+export function beginEenStap(): () => void {
+  const voor = new Set(useProjectStore.getState().verleden);
+  return () => useProjectStore.setState((s) => {
+    const eerste = s.verleden.findIndex((p) => !voor.has(p));
+    return eerste < 0 ? {} : { verleden: s.verleden.filter((p, i) => voor.has(p) || i === eerste) };
+  });
+}

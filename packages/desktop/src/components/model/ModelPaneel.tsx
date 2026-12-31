@@ -10,22 +10,27 @@
  * Wat een model in het project is: store/modellen.ts. Lezen en koppelen:
  * model/modelLader.ts. De weergave wordt pas geladen als dit scherm opent.
  */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { create } from "zustand";
 import { useProjectStore } from "../../store/projectStore";
 import type { ModelAs, ModelPeil } from "../../store/modellen";
 import { isTauri, kiesBronOpnieuw, koppelModel, laadModellen, useModelStand } from "../../model/modelLader";
-import type { Gekozen, MaatInBeeld, ModelKijker } from "../../model/modelKijker";
+import type { Gekozen, MaatInBeeld, ModelKijker, Sleep } from "../../model/modelKijker";
 import type { ViewCubeLabels } from "../../model/ViewCube";
 import { bladSoortVan } from "../calc/bladSoorten";
 import { samen } from "../calc/GroepOverzicht";
 import { ucTekst } from "../calc/bladLezen";
 import { useBladResultaten } from "../../rekenen/doorrekening";
-import { onder } from "../../store/bladBoom";
-import { bladVanDeel, modelVelden, veldVanMaat } from "../../model/rekenModel";
-import { useRekenModellen } from "../../model/useRekenModellen";
+import { onder, padVan } from "../../store/bladBoom";
+import { rekenBladNu } from "../calc/bladUitkomstenNu";
+import { bladVanDeel, modelVelden, overigeVelden, rekenModelVan, veldVanMaat, type ModelVeld } from "../../model/rekenModel";
+import { isModelBlad, useRekenModellen } from "../../model/useRekenModellen";
+import { maakPassend, opStap, SLEEP_FIJN, SLEEP_STAP, topVan } from "../../model/ontwerp";
+import { beginEenStap } from "../../store/eenStap";
+import ModelOntwerp, { useOntwerp } from "./ModelOntwerp";
 import ModelVelden, { veldSleutel } from "./ModelVelden";
+import VormKeuze, { isVormKeuze } from "./VormKeuze";
 import { isRapportBlad } from "../../rapport/inhoudVanBladen";
 import { elementMaten, inEenheid, type ElementMaten } from "../../model/elementMaten";
 import { categorie } from "../../model/categorie";
@@ -76,8 +81,8 @@ function wissel(veld: "lagenUit" | "soortenUit" | "bladmodelUit", naam: string, 
 export { categorie };
 
 /** Een inklapbare sectie van het paneel, zoals in de projectbrowser. */
-function Sectie({ titel, teller, children }: { titel: string; teller?: number; children: ReactNode }) {
-  const [open, setOpen] = useState(true);
+function Sectie({ titel, teller, dicht, children }: { titel: string; teller?: number; dicht?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(!dicht);
   return (
     <div className="panel-section">
       <button className="panel-section-header" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
@@ -198,7 +203,7 @@ export default function ModelPaneel() {
     void import("../../model/modelKijker").then(({ ModelKijker }) => {
       if (weg || !vak.current) return;
       try {
-        kijker.current = new ModelKijker(vak.current, kubusNu.current, zetGekozen, (m) => klikMaat.current(m));
+        kijker.current = new ModelKijker(vak.current, kubusNu.current, zetGekozen, (m) => klikMaat.current(m), (s) => sleepMaat.current(s));
         zetKlaar(true);
       } catch (err) {
         console.error("3D-weergave:", err);
@@ -274,19 +279,103 @@ export default function ModelPaneel() {
   const metMaten = beeld.maten;
   useEffect(() => {
     if (!klaar) return;
-    kijker.current?.zetMaten(metMaten ? uitBladen.flatMap((m) => m.maten.map((x): MaatInBeeld => ({ modelId: m.id, ...x, tekst: i18n.language.startsWith("en") ? x.tekst : x.tekst.replace(".", ",") }))) : []);
+    kijker.current?.zetMaten(metMaten ? uitBladen.flatMap((m) => m.maten.map((x): MaatInBeeld => ({ modelId: m.id, ...x, tekst: i18n.language.startsWith("en") ? x.tekst : x.tekst.replace(".", ","), sleep: teSlepen(m.id, x) }))) : []);
+    // `exemplaren` niet: verandert een maat, dan komt er een nieuw model.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [klaar, uitBladen, metMaten, i18n.language]);
+  /** Een maat is te slepen als hij in een blad is ingevuld en de lijn zo lang is als het getal. */
+  function teSlepen(modelId: string, x: Pick<MaatInBeeld, "invoer" | "van" | "naar">): boolean {
+    const nu = useProjectStore.getState().exemplaren;
+    const blad = nu.find((e) => e.id === modelId);
+    const v = blad && veldVanMaat(nu, blad, x.invoer);
+    const lengte = v && v.veld.soort === "invoer" ? inEenheid(Math.hypot(...x.van.map((p, i) => p - x.naar[i])), v.veld.eenheid) : null;
+    return lengte !== null && Math.abs(lengte - Number(v!.waarde.replace(",", "."))) <= inEenheid(0.001, v!.veld.eenheid)!;
+  }
+  // Slepen aan een greep: elke stap gaat meteen naar het blad, en alles samen is één stap terug.
+  const sleepKlaar = useRef<(() => void) | null>(null);
+  const sleepMaat = useRef<(s: Sleep) => void>(() => undefined);
+  sleepMaat.current = ({ maat, lengte, fijn, klaar: los }) => {
+    if (!sleepKlaar.current) {
+      sleepKlaar.current = beginEenStap();
+      useOntwerp.setState({ sleept: true });
+    }
+    const nu = useProjectStore.getState().exemplaren;
+    const blad = nu.find((e) => e.id === maat.modelId);
+    const v = blad && veldVanMaat(nu, blad, maat.invoer);
+    const waarde = v ? inEenheid(opStap(lengte, fijn ? SLEEP_FIJN : SLEEP_STAP), v.veld.eenheid) : null;
+    if (v && waarde !== null && String(waarde) !== v.waarde) zetWaarde(v.bladId, v.veld.naam, String(waarde));
+    if (los) {
+      sleepKlaar.current();
+      sleepKlaar.current = null;
+      useOntwerp.setState({ sleept: false });
+    }
+  };
   const klikMaat = useRef<(m: MaatInBeeld) => void>(() => undefined);
   klikMaat.current = (m) => {
     const blad = exemplaren.find((e) => e.id === m.modelId);
     const v = blad && veldVanMaat(exemplaren, blad, m.invoer);
     if (v) document.querySelector<HTMLElement>(`.model-lijst [data-veld="${CSS.escape(veldSleutel(v))}"]`)?.focus();
   };
-  const parameters = useMemo(() => uitBladen.flatMap((m) => {
-    const blad = exemplaren.find((e) => e.id === m.id);
-    const velden = blad ? modelVelden(exemplaren, blad) : [];
-    return velden.length ? [{ id: m.id, naam: m.naam, velden }] : [];
-  }), [uitBladen, exemplaren]);
+  // Uit de bladen en niet uit de modellen: passen de maten niet bij elkaar, dan is er even geen
+  // model, en juist dan moeten de velden er staan.
+  const parameters = useMemo(() => exemplaren.filter((e) => isModelBlad(e) && !bladmodelUit[e.id]).map((blad) => {
+    const velden = modelVelden(exemplaren, blad);
+    const top = topVan(exemplaren, blad);
+    const overig = overigeVelden(exemplaren, top, velden);
+    const gewoon = (v: ModelVeld) => !isVormKeuze(v, top.id);
+    return {
+      id: blad.id, naam: rekenModellen.find((m) => m.id === blad.id)?.naam ?? top.naam, top,
+      keuzes: [...velden, ...overig].filter((v) => !gewoon(v)), velden: velden.filter(gewoon), overig: overig.filter(gewoon),
+    };
+  }), [exemplaren, bladmodelUit, rekenModellen]);
+  /** Wat de app aanpaste om een vorm te laten passen, zolang de maten zo staan. */
+  const [aangepast, zetAangepast] = useState<{ modelId: string; tekst: string; waarden: [string, string, string][] } | null>(null);
+  const meldingVan = (modelId: string) => (aangepast?.modelId === modelId
+    && aangepast.waarden.every(([id, n, w]) => exemplaren.find((e) => e.id === id)?.waarden[n] === w) ? aangepast.tekst : undefined);
+  /** Past het model nu niet, dan de kleinste aanpassing waarmee het wel past. */
+  const passend = (modelId: string) => {
+    const s = useProjectStore.getState();
+    const past = (bladen: typeof s.exemplaren) => {
+      const blad = bladen.find((e) => e.id === modelId)!;
+      try {
+        return rekenModelVan(blad, rekenBladNu(blad, bladen, s.gegevens, s.rapport.belastingen, s.rapport.taal)) !== null;
+      } catch {
+        return false;
+      }
+    };
+    zetAangepast(null);
+    if (past(s.exemplaren)) return;
+    const w = maakPassend(s.exemplaren, modelVelden(s.exemplaren, s.exemplaren.find((e) => e.id === modelId)!), past);
+    if (!w) return;
+    for (const x of w) zetWaarde(x.veld.bladId, x.veld.veld.naam, x.waarde);
+    const maat = (m: string) => Number(m.replace(",", ".")).toLocaleString(i18n.language, { minimumFractionDigits: 2 });
+    zetAangepast({
+      modelId,
+      tekst: w.map((x) => t("model.ontwerp.aangepast", { naam: x.veld.veld.label || x.veld.veld.toonNaam, was: maat(x.veld.waarde), nu: maat(x.waarde) })).join(" "),
+      waarden: w.map((x) => [x.veld.bladId, x.veld.veld.naam, x.waarde]),
+    });
+  };
+  /** Een andere vorm, plek of fundering, met wat er nodig is om te passen: samen één stap terug. */
+  const kiesVorm = (modelId: string, v: ModelVeld, waarde: string) => {
+    const klaar = beginEenStap();
+    zetWaarde(v.bladId, v.veld.naam, waarde);
+    passend(modelId);
+    klaar();
+  };
+  /** Het eerste onderdeel in beeld dat in dit blad wordt getoetst; anders dat van een blad erboven. */
+  const kiesOnderdeel = (modelId: string, bladId: string) => {
+    const m = rekenModellen.find((x) => x.id === modelId);
+    const blad = exemplaren.find((e) => e.id === modelId);
+    if (!m || !blad) return;
+    const van = new Map<string, string>();
+    for (const [id, d] of m.onderdelen) {
+      const b = bladVanDeel(exemplaren, blad, d.van)?.blad.id;
+      if (b && !van.has(b)) van.set(b, id);
+    }
+    const zelf = exemplaren.find((e) => e.id === bladId);
+    const element = [bladId, ...(zelf ? padVan(exemplaren, zelf).reverse().map((p) => p.id) : [])].map((id) => van.get(id)).find(Boolean);
+    if (element) kijker.current?.kiesElement(modelId, element);
+  };
   // Het gekozen onderdeel van zo'n model: zijn blad, zijn invoer en zijn toets.
   const uitBlad = gekozen ? rekenModellen.find((m) => m.id === gekozen.modelId) : undefined;
   const onderdeel = gekozen ? uitBlad?.onderdelen.get(gekozen.element.id) : undefined;
@@ -428,7 +517,13 @@ export default function ModelPaneel() {
     <div className="model-paneel">
       <div className="model-beeld" ref={vak}>
         {geenWebgl && <p className="model-melding">{t("model.geenWebgl")}</p>}
-        {!geenWebgl && inBeeld.length === 0 && (
+        {!geenWebgl && inBeeld.length === 0 && parameters.length > 0 && (
+          <div className="model-melding">
+            <h2>{t("model.ontwerp.pastNiet")}</h2>
+            <p>{t("model.ontwerp.pastNietUitleg")}</p>
+          </div>
+        )}
+        {!geenWebgl && inBeeld.length === 0 && parameters.length === 0 && (
           <div className="model-melding">
             <h2>{t("model.leeg")}</h2>
             <p>{t(modellen.length + rekenModellen.length ? "model.nietsInBeeld" : "model.leegUitleg")}</p>
@@ -437,6 +532,50 @@ export default function ModelPaneel() {
       </div>
 
       <aside className="model-lijst">
+        {parameters.map((p) => (
+          <ModelOntwerp key={p.id} top={p.top} titel={parameters.length > 1 ? p.naam : undefined} past={rekenModellen.some((m) => m.id === p.id)} gekozenBlad={gekozen?.modelId === p.id ? deelBlad?.blad.id : undefined} opKies={(bladId) => kiesOnderdeel(p.id, bladId)}
+            melding={meldingVan(p.id)} opPassend={() => { const klaar = beginEenStap(); passend(p.id); klaar(); }}>
+            {p.keuzes.length > 0 && <VormKeuze keuzes={p.keuzes} zet={(v, waarde) => kiesVorm(p.id, v, waarde)} />}
+          </ModelOntwerp>
+        ))}
+
+        {/* Een gekozen onderdeel staat boven de maten van het geheel. */}
+        {gekozen && onderdeel && (
+          <Sectie titel={gekozen.element.naam}>
+            {deelBlad ? (
+              <>
+                <div className="model-rij" data-deelblad={deelBlad.blad.id}>
+                  <button type="button" className="model-blad" title={t("model.openBlad")} onClick={() => selecteer(deelBlad.blad.id)}>
+                    <Icoon id="data.table" />
+                    <span className="model-keuze-naam">{deelBlad.blad.naam}</span>
+                  </button>
+                  {toets?.uc != null && (
+                    <span className={`model-uc${toets.voldoet === false || toets.uc > 1 ? " fout" : ""}`}>UC {ucTekst(toets.uc, i18n.language)}</span>
+                  )}
+                </div>
+                <ModelVelden velden={deelBlad.velden} />
+              </>
+            ) : (
+              <p className="panel-placeholder">{t("model.reken.geenBlad")}</p>
+            )}
+          </Sectie>
+        )}
+
+        {parameters.map((p) => (
+          <Fragment key={p.id}>
+            {p.velden.length > 0 && (
+              <Sectie titel={parameters.length > 1 ? t("model.reken.matenVan", { naam: p.naam }) : t("model.reken.maten")}>
+                <ModelVelden velden={p.velden} />
+              </Sectie>
+            )}
+            {p.overig.length > 0 && (
+              <Sectie dicht titel={parameters.length > 1 ? t("model.ontwerp.lastenVan", { naam: p.naam }) : t("model.ontwerp.lasten")}>
+                <ModelVelden velden={p.overig} />
+              </Sectie>
+            )}
+          </Fragment>
+        ))}
+
         <Sectie titel={t("model.modellen")} teller={modellen.length + rekenModellen.length}>
           {rekenModellen.map((m) => (
             <div key={m.id} className="model-rij" data-bladmodel={m.id}>
@@ -478,34 +617,6 @@ export default function ModelPaneel() {
             {t("model.koppelen")}
           </button>
         </Sectie>
-
-        {/* Een gekozen onderdeel staat boven de maten van het geheel. */}
-        {gekozen && onderdeel && (
-          <Sectie titel={gekozen.element.naam}>
-            {deelBlad ? (
-              <>
-                <div className="model-rij" data-deelblad={deelBlad.blad.id}>
-                  <button type="button" className="model-blad" title={t("model.openBlad")} onClick={() => selecteer(deelBlad.blad.id)}>
-                    <Icoon id="data.table" />
-                    <span className="model-keuze-naam">{deelBlad.blad.naam}</span>
-                  </button>
-                  {toets?.uc != null && (
-                    <span className={`model-uc${toets.voldoet === false || toets.uc > 1 ? " fout" : ""}`}>UC {ucTekst(toets.uc, i18n.language)}</span>
-                  )}
-                </div>
-                <ModelVelden velden={deelBlad.velden} />
-              </>
-            ) : (
-              <p className="panel-placeholder">{t("model.reken.geenBlad")}</p>
-            )}
-          </Sectie>
-        )}
-
-        {parameters.map((p) => (
-          <Sectie key={p.id} titel={parameters.length > 1 ? t("model.reken.matenVan", { naam: p.naam }) : t("model.reken.maten")}>
-            <ModelVelden velden={p.velden} />
-          </Sectie>
-        ))}
 
         {(stramien.length > 0 || peilen.length > 0 || uitBladen.length > 0) && (
           <Sectie titel={t("model.weergave")}>

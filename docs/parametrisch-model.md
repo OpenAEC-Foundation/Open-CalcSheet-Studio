@@ -6,6 +6,20 @@ papier en in de IFC van het project. Wijzigt een maat, dan wijzigt het model mee
 
 ## In het scherm Model
 
+Een module met een 3D-model opent na het toevoegen in dit scherm.
+
+- **Oordeel.** Bovenaan staat of de constructie voldoet, de hoogste unity check en het onderdeel
+  dat die geeft. Het geheel voldoet pas als elk onderdeel is getoetst.
+- **Onderdelen.** Elk onderdeel met zijn maat en zijn unity check; een toetsblad telt mee in de rij
+  erboven. Een klik kiest het onderdeel in het beeld, de knop ernaast opent zijn blad.
+- **Lichtste maten.** Kiest per onderdeel de lichtste maat die voldoet, uit de regels `//@maten`
+  van de bladen. Met *Na elke wijziging* gebeurt dat opnieuw zodra een maat, een last of de
+  gevolgklasse verandert. Een maat die u zelf kiest, blijft staan tot de volgende wijziging.
+- **Slepen.** Een maatlijn die bij een invoerveld hoort, heeft aan beide einden een greep. Slepen
+  gaat per 5 cm, met Shift per centimeter; het andere einde blijft op zijn plek in beeld. Alles
+  samen is één stap ongedaan maken.
+- **Gevolgklasse.** Geldt voor het hele project; de betrouwbaarheidsklasse gaat mee.
+- **Lasten en overige invoer.** De rest van de invoer van het bovenste blad.
 - **Maten.** Rechts staan de maten van het hele model: de invoer van het blad waar het model
   onder hangt. Een wijziging gaat naar dat blad, dus de berekening rekent er meteen mee. Enter
   en de pijltjes omhoog en omlaag werken ook.

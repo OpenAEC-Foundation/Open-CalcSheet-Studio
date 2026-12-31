@@ -2,7 +2,9 @@ import { create } from "zustand";
 import i18next from "../i18n/config";
 import { HOOFDSTUK_MODULES, useHoofdstukMaken } from "./hoofdstukMaken";
 import { templates } from "../templates";
-import { useProjectStore } from "./projectStore";
+import { MODEL_ID, useProjectStore } from "./projectStore";
+import { onder } from "./bladBoom";
+import { heeftRekenModel } from "../model/rekenModel";
 import { moduleNaam } from "../components/calc/moduleNaam";
 import { nieuwVel } from "../components/tekenen/vel";
 
@@ -62,6 +64,10 @@ export const useModuleKiezer = create<ModuleKiezerState>((set) => ({
     const kort = naam.replace(/\s*\([^)]*\)\s*$/, "").trim() || naam;
     const id = useProjectStore.getState().voegToe(templateId, kort, bron);
     set({ nieuwId: id, open: false });
+    // Een berekening met een 3D-model opent in het ontwerp: daar staan de maten, het beeld en het oordeel bij elkaar.
+    const { exemplaren, selecteer } = useProjectStore.getState();
+    const blad = exemplaren.find((e) => e.id === id);
+    if (blad && [blad, ...onder(exemplaren, blad)].some((e) => heeftRekenModel(e.source))) selecteer(MODEL_ID);
   },
   voegTekenbladToe: (naam, viewTitel) => {
     const id = useProjectStore.getState().voegTekenbladToe(naam, nieuwVel(viewTitel));

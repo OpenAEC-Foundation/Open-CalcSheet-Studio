@@ -7,6 +7,8 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Ontwerpen in 3D: een berekening met een 3D-model, zoals een aanbouw, opent in het scherm Model met alles bij elkaar. Bovenaan staat of de constructie voldoet en welk onderdeel maatgevend is, daaronder elk onderdeel met zijn maat en UC. *Lichtste maten* kiest de maten die net voldoen, eenmalig of na elke wijziging. Sleep aan een greep van een maatlijn om de maat te wijzigen (met Shift per centimeter); het model beweegt mee en alles samen is één stap ongedaan maken. De gevolgklasse en de lasten staan ernaast.
+- Passen de maten van een 3D-model niet bij elkaar, dan blijven de invoervelden staan en zegt het scherm dat. Eerder verdwenen ze met het model.
 - Parametrisch 3D-model uit een rekenblad: het scherm Model toont de balken, muren en stroken van een berekening op hun echte maat. De maten staan ernaast; een wijziging gaat naar het blad en het model beweegt mee. Klik op een maat in het beeld om hem te wijzigen, en op een balk voor zijn blad, zijn unity check en zijn doorsnede. Het model staat ook in de uitdraai en in de IFC. In de rekentekst: `model`, `plaats`, `deel` en `veelhoek` in een `@3d`-blok (docs/parametrisch-model.md)
 - Rapport samenstellen: bij *Rapport toevoegen* kies je meer modules voor één rapport, zoals een aanbouw met twee dakkapellen. De wizard loopt daarna alle onderdelen langs: het project, de maten en lasten per onderdeel, de maten kiezen en een overzicht. De teksten en de belastingklassen van alle onderdelen staan in één rapport, zonder dubbele regels.
 - Een lange titel op het voorblad van een huisstijl wordt kleiner in plaats van afgekapt.

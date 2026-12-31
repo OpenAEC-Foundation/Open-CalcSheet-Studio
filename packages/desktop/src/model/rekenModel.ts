@@ -138,6 +138,15 @@ export function modelVelden(bladen: readonly ModelBlad[], modelBlad: ModelBlad):
   }));
 }
 
+/** De rest van de invoer van het bovenste blad (lasten, materiaal), zonder wat al bij de maten staat. */
+export function overigeVelden(bladen: readonly ModelBlad[], top: ModelBlad, al: readonly ModelVeld[]): ModelVeld[] {
+  const gehad = new Set(al.filter((v) => v.bladId === top.id).map((v) => v.veld.naam));
+  return uniek(veldenVan(top.source).filter((v) => !gehad.has(v.naam)).map((v) => {
+    const bron = bronVeld(bladen, top, v.naam);
+    return bron?.blad.id === top.id ? alsVeld(bladen, bron.blad, bron.naam) : null;
+  }));
+}
+
 /** Het veld achter een maatlijn van het model; null als die maat wordt uitgerekend. */
 export function veldVanMaat(bladen: readonly ModelBlad[], modelBlad: ModelBlad, naam: string): ModelVeld | null {
   const bron = bronVeld(bladen, modelBlad, naam);

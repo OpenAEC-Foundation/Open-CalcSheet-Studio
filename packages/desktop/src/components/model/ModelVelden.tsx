@@ -55,12 +55,13 @@ function Rij({ v }: { v: ModelVeld }) {
           <input data-veld={veldSleutel(v)} type="text" inputMode="decimal" autoComplete="off" value={tekst} aria-invalid={!!fout}
             onChange={(e) => zetTekst(e.target.value)}
             onFocus={(e) => e.target.select()}
-            onBlur={() => {
+            onBlur={(e) => {
+              // Uit het veld zelf: is de app druk, dan loopt de stand van React achter op wat er staat.
               if (ongedaan.current) ongedaan.current = false;
-              else bewaar(tekst);
+              else bewaar(e.currentTarget.value);
             }}
             onKeyDown={(e) => {
-              if (e.key === "Enter") bewaar(tekst);
+              if (e.key === "Enter") bewaar(e.currentTarget.value);
               if (e.key === "Escape") {
                 e.stopPropagation();
                 ongedaan.current = true;

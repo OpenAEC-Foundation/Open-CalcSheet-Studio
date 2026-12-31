@@ -1412,6 +1412,34 @@
       "geenBlad": "Dit onderdeel is in deze berekening niet getoetst.",
       "geenGetal": "Dit is geen getal voor dit veld.",
       "dubbelzinnig": "Schrijf het getal zonder punt voor duizend."
+    },
+    "ontwerp": {
+      "staat": {
+        "goed": "Voldoet",
+        "fout": "Voldoet niet",
+        "open": "Nog niet alles getoetst",
+        "rekent": "Rekent…"
+      },
+      "maatgevend": "Maatgevend: {{naam}}",
+      "zoekt": "Zoekt de lichtste maten…",
+      "stop": "Stoppen",
+      "lichtste": "Lichtste maten",
+      "vanzelf": "Na elke wijziging",
+      "vanzelfUitleg": "Kiest na elke wijziging opnieuw de lichtste maten die voldoen",
+      "pastNiet": "De maten passen niet bij elkaar",
+      "passend": "Passend maken",
+      "aangepast": "{{naam}}: van {{was}} naar {{nu}} m, anders past de vorm niet.",
+      "pastNietUitleg": "Pas de laatste maat aan of maak hem ongedaan (Ctrl+Z).",
+      "gevolgklasse": "Gevolgklasse",
+      "gevolgklasseUitleg": "Geldt voor het hele project. De betrouwbaarheidsklasse gaat mee.",
+      "cc": {
+        "1": "eengezinswoning",
+        "2": "woongebouw, kantoor",
+        "3": "grote gevolgen"
+      },
+      "rapport": "Naar het rapport",
+      "lasten": "Lasten en overige invoer",
+      "lastenVan": "Lasten {{naam}}"
     }
   },
   "rapporten": {
