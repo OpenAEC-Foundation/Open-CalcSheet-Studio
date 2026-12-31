@@ -1,7 +1,8 @@
 import { create } from "zustand";
 import i18next from "../i18n/config";
 import { HOOFDSTUK_MODULES, useHoofdstukMaken } from "./hoofdstukMaken";
-import { moduleRapporten, templates } from "../templates";
+import { templates } from "../templates";
+import { moduleRapporten } from "./componenten";
 import { MODEL_ID, useProjectStore } from "./projectStore";
 import { onder } from "./bladBoom";
 import { heeftRekenModel } from "../model/rekenModel";

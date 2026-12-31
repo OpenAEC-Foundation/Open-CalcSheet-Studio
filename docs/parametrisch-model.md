@@ -18,6 +18,9 @@ Een module met een 3D-model opent na het toevoegen in dit scherm.
 - **Slepen.** Een maatlijn die bij een invoerveld hoort, heeft aan beide einden een greep. Slepen
   gaat per 5 cm, met Shift per centimeter; het andere einde blijft op zijn plek in beeld. Alles
   samen is één stap ongedaan maken.
+- **Hoofdkeuzes als plaatjes.** Een keuzelijst `vorm`, `plek`, `fundering`, `opzet`, `kap` of `rand` in het
+  bovenste blad staat als plaatjes boven de onderdelen. Past een keuze niet bij de maten, dan zoekt
+  de app de kleinste aanpassing en meldt die.
 - **Gevolgklasse.** Geldt voor het hele project; de betrouwbaarheidsklasse gaat mee.
 - **Lasten en overige invoer.** De rest van de invoer van het bovenste blad.
 - **Maten.** Rechts staan de maten van het hele model: de invoer van het blad waar het model
