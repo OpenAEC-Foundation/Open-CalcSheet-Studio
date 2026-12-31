@@ -19,6 +19,7 @@ import { CANVAS_BLAD, klemOpVel, leesEenheden, opRaster, schrijfEenheden } from 
 import { codeVan } from "../../components/ribbon/formules.ts";
 import { alleFormules } from "../../store/library.ts";
 import { jsonGetal, regels, prijzenVan, rekenDoor, ucWaarden, type Doorrekening } from "../rekenen.ts";
+import { toetsHashes, toetsingenNu } from "../../rekenen/toetsCache.ts";
 import {
   LEEG_BLAD, LEEG_BLAD_NAAM, LEEG_BLAD_TEKST, LEZEN, NIEUW, WEG, WIJZIGEN,
   alsTekst, bekendeUitkomst, bladSoort, bladUit, fout, geenBlad, geenPdfBlad, idOptioneel, idVerplicht, invoerJson,
@@ -632,7 +633,7 @@ export const BLADTOOLS: McpToolDef[] = [
     kind: "read",
     description:
       "Compute a sheet with its own inputs and the project data, and return the outcome: title, norm, governing UC (UC_max), verdict (passes), every UC value and the numbers the sheet shows (name → value in the sheet's unit). " +
-      "Pass names to return only those numbers, or numbers=false to leave them out.",
+      "Pass names to return only those numbers, or numbers=false to leave them out. femPending: true means checks by Open FEM Studio have no answer yet, so uc can be null; open the sheet with sheet_select and evaluate again after a few seconds.",
     inputSchema: objectSchema({
       id: idOptioneel,
       numbers: { type: "boolean", description: "Include the numbers of the sheet. Default true." },
@@ -648,8 +649,10 @@ export const BLADTOOLS: McpToolDef[] = [
       if (pdf) return pdf;
       const uitkomst = rekenBlad(blad, stand.gegevens, stand.exemplaren);
       if (!uitkomst.ok) return fout("CALC_ERROR", `Sheet "${blad.naam}" could not be computed: ${uitkomst.fout}`, { id: blad.id });
-      const { resultaat, getallen } = uitkomst.d;
-      const data: Record<string, unknown> = { id: blad.id, name: blad.naam, ...resultaatJson(resultaat), ucValues: ucWaarden(getallen) };
+      const { nodes, resultaat, getallen } = uitkomst.d;
+      const antwoorden = toetsingenNu();
+      const wacht = toetsHashes(nodes).some((hash) => !(hash in antwoorden));
+      const data: Record<string, unknown> = { id: blad.id, name: blad.naam, ...resultaatJson(resultaat), ...(wacht ? { femPending: true } : {}), ucValues: ucWaarden(getallen) };
       if (Array.isArray(args.names)) {
         const gevraagd = args.names.filter((n): n is string => typeof n === "string");
         data.numbers = Object.fromEntries(gevraagd.map((n) => [n, n in getallen ? jsonGetal(getallen[n]) : null]));
@@ -708,7 +711,7 @@ export const BLADTOOLS: McpToolDef[] = [
         passes: stand.uitslag.open.length === 0,
         uc: stand.uitslag.uc,
         parts: stand.uitslag.regels.map((r) => ({ id: r.id, name: r.naam, status: status[r.status], fields: r.velden, before: r.was, after: r.nu, uc: r.uc })),
-        failing: stand.uitslag.open.map((o) => ({ id: o.id, name: o.naam, uc: o.uc })),
+        failing: stand.uitslag.open.map((o) => ({ id: o.id, name: o.naam, uc: o.uc, ...(o.uc === null ? { reason: "not verified: the sheet gives no result; check its inputs" } : {}) })),
       });
     },
   },

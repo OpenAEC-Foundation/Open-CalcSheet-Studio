@@ -893,7 +893,8 @@
       "gekozen": "parinkta"
     },
     "wizardUitleg": "Programa kiekvienai daliai randa lengviausią visus tikrinimus tenkinantį matmenį ir įrašo jį į lapus. Jei matmenis norite rinktis patys, eikite į apžvalgą.",
-    "wizardGestopt": "Sustabdyta; šioje dalyje niekas nepakeista."
+    "wizardGestopt": "Sustabdyta; šioje dalyje niekas nepakeista.",
+    "nietGetoetst": "nepatikrinta, patikrinkite šio lapo įvestį"
   },
   "groep": {
     "vervalt": "netaikoma",

@@ -90,7 +90,7 @@ export default function MatenVenster({ ex, onSluit }: { ex: Exemplaar; onSluit: 
           {uitslag && uitslag.open.length > 0 && (
             <div className="mk-fout">
               <p>{t("maten.open")}</p>
-              <ul>{uitslag.open.map((o) => <li key={o.id}>{o.naam}{o.uc !== null ? `: UC ${ucTekst(o.uc, i18n.language)}` : ""}</li>)}</ul>
+              <ul>{uitslag.open.map((o) => <li key={o.id}>{o.naam}: {o.uc !== null ? `UC ${ucTekst(o.uc, i18n.language)}` : t("maten.nietGetoetst")}</li>)}</ul>
             </div>
           )}
         </div>

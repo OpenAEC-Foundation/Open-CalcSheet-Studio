@@ -658,7 +658,7 @@
   },
   {
     "name": "calcsheet_sheet_evaluate",
-    "description": "Compute a sheet with its own inputs and the project data, and return the outcome: title, norm, governing UC (UC_max), verdict (passes), every UC value and the numbers the sheet shows (name → value in the sheet's unit). Pass names to return only those numbers, or numbers=false to leave them out.",
+    "description": "Compute a sheet with its own inputs and the project data, and return the outcome: title, norm, governing UC (UC_max), verdict (passes), every UC value and the numbers the sheet shows (name → value in the sheet's unit). Pass names to return only those numbers, or numbers=false to leave them out. femPending: true means checks by Open FEM Studio have no answer yet, so uc can be null; open the sheet with sheet_select and evaluate again after a few seconds.",
     "inputSchema": {
       "type": "object",
       "properties": {

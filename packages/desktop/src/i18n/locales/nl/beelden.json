@@ -879,7 +879,8 @@
       "gekozen": "gekozen"
     },
     "wizardUitleg": "De app zoekt voor elk onderdeel de lichtste maat die alle toetsen haalt en zet die in de bladen. Wil je de maten zelf kiezen, ga dan door naar het overzicht.",
-    "wizardGestopt": "Gestopt; van dit onderdeel is niets veranderd."
+    "wizardGestopt": "Gestopt; van dit onderdeel is niets veranderd.",
+    "nietGetoetst": "niet getoetst, controleer de invoer van dit blad"
   },
   "groep": {
     "vervalt": "vervalt",

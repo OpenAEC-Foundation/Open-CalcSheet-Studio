@@ -879,7 +879,8 @@
       "gekozen": "chosen"
     },
     "wizardUitleg": "For each part the app finds the lightest size that passes all checks and puts it in the sheets. To choose the sizes yourself, continue to the overview.",
-    "wizardGestopt": "Stopped; nothing was changed in this part."
+    "wizardGestopt": "Stopped; nothing was changed in this part.",
+    "nietGetoetst": "not verified, check the inputs of this sheet"
   },
   "groep": {
     "vervalt": "not applicable",

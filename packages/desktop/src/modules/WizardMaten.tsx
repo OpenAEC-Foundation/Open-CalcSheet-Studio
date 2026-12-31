@@ -60,7 +60,7 @@ export default function WizardMaten({ bladen }: { bladen: { id: string; naam: st
                   ))}</tbody>
                 </table>
                 {u.afgebroken ? <p className="mk-fout">{t("maten.wizardGestopt")}</p>
-                  : u.open.length ? <div className="mk-fout"><p>{t("maten.open")}</p><ul>{u.open.map((o) => <li key={o.id}>{o.naam}{o.uc !== null ? `: UC ${ucTekst(o.uc, i18n.language)}` : ""}</li>)}</ul></div>
+                  : u.open.length ? <div className="mk-fout"><p>{t("maten.open")}</p><ul>{u.open.map((o) => <li key={o.id}>{o.naam}: {o.uc !== null ? `UC ${ucTekst(o.uc, i18n.language)}` : t("maten.nietGetoetst")}</li>)}</ul></div>
                     : <p className="mk-goed">{t("maten.allesVoldoet")}</p>}
               </>
             )}
