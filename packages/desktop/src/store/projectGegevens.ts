@@ -218,6 +218,13 @@ export function legeGegevens(): ProjectGegevens {
   return g;
 }
 
+/**
+ * De klassen van een nieuw project. Verreweg het meeste werk is een woning of een klein gebouw, dus
+ * CC1; een zwaardere klasse kiest de constructeur zelf. Een bestand zonder dit veld is een oud
+ * project en houdt de klasse van toen (`standaard`, CC2), zodat zijn uitkomsten niet verschuiven.
+ */
+export const NIEUWE_KLASSEN: ProjectGegevens = { CC: "1", RC: "1" };
+
 /** De vervallen keuze die `ruw` is, of niets. */
 export function vervallenKeuze(veld: VeldDef, ruw: string): { waarde: string; label: string; naar: string } | undefined {
   return veld.vervallen?.find((v) => v.waarde === ruw);
