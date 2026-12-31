@@ -96,6 +96,22 @@ console.log("Meer onderdelen in één rapport");
   gelijk("de zwaarste gevolgklasse telt", moduleRapportenSamen([MODULE, { ...MODULE, gevolgklasse: "2" }]).gevolgklasse, "2");
 }
 
+console.log("Een opbouw bij een keuze");
+{
+  const M = { ...MODULE, opbouwen: [MODULE.opbouwen[0],
+    { groep: "wanden", naam: T("Spouwmuur"), veld: "g_w", als: "wand=1", lagen: [{ naam: T("steen"), p: "3,50" }] },
+    { groep: "wanden", naam: T("Houtskelet"), veld: "g_hsb", als: "wand=2", lagen: [{ naam: T("hout"), p: "0,60" }] }] };
+  const B2 = `${BRON}@select wand "Gevel"\n  spouwmuur = 1\n  houtskelet = 2\n@end\ng_w = ?{3.5}*(kN/m^2)', a\ng_hsb = ?{0.6}*(kN/m^2)', b\n`;
+  const eerst = [blad("a", {}, B2)];
+  const s = maak([{ rapport: M, bladId: "a" }], eerst).belastingen;
+  gelijk("de eerste keuze telt zonder invoer", [s.wanden.map((o) => o.naam), s.slapend.length], [["Spouwmuur"], 1]);
+  const g = trekGelijk(s, [blad("a", { wand: "2", g_hsb: "0.8" }, B2)], "nl", { belastingen: s, bladen: eerst }).belastingen;
+  gelijk("een andere keuze wisselt de opbouw, met de last uit het blad", [g.wanden.map((o) => [o.naam, som(o)]), g.slapend[0].opbouw.naam], [[["Houtskelet", 0.8]], "Spouwmuur"]);
+  const terug = trekGelijk(g, eerst, "nl", { belastingen: g, bladen: [blad("a", { wand: "2" }, B2)] }).belastingen;
+  gelijk("en terug", terug.wanden.map((o) => [o.naam, som(o)]), [["Spouwmuur", 3.5]]);
+  meld(isDeepStrictEqual(normaliseerRapport(JSON.parse(JSON.stringify({ ...r, belastingen: metSymbolen(s) })), standaardRapport("01-01-2027", {}, "nl")).belastingen, metSymbolen(s)), "ook de slapende staat in het bestand");
+}
+
 console.log("Bewaren");
 meld(isDeepStrictEqual(normaliseerRapport(JSON.parse(JSON.stringify(r)), standaardRapport("01-01-2027", {}, "nl")).belastingen, metSymbolen(b)), "de koppelingen staan in het bestand");
 gelijk("een opbouw zonder koppeling verandert niet", metSom({ soort: "gevel", naam: "x", lagen: [] }, 3, "nl"), { soort: "gevel", naam: "x", lagen: [] });

@@ -47,6 +47,7 @@ maat 0 -1 0 {{B}} -1 0 B
 | `… van b_r` | de naam in het blad waar de maat vandaan komt; daaruit volgt het blad dat het onderdeel toetst |
 | `… materiaal "Hout"` | het materiaal, ook in de IFC |
 | `… dekking 0.35` | doorzichtig: van 0 tot 1 |
+| `… kleur hout` | de kleur van elke vorm hierna zonder eigen kleur |
 | `veelhoek t x1 y1 z1 x2 y2 z2 …` | een plaat met een vrije vorm: drie of meer hoeken in één vlak, met dikte t naar de kant waar de hoeken tegen de klok in lopen; een negatieve t gaat de andere kant op |
 
 De soorten: `ligger`, `kolom`, `staaf`, `wand`, `vloer`, `dak`, `plaat`, `fundering`, `paal`,

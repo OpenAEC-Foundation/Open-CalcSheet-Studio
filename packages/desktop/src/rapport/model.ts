@@ -277,7 +277,7 @@ export interface Gevellaag { naam: string; p: string; h: string; vulling: string
  * bestaat (rapport/belastingBronnen.ts), en zijn plek op het canvas van 5.5 in px. Zonder
  * plek zet het canvas hem zelf neer.
  */
-export interface Blokplek { symbool?: string; x?: number; y?: number; /** De last in een blad die de som van deze opbouw is. */ uit?: Bladveld[]; }
+export interface Blokplek { symbool?: string; x?: number; y?: number; /** De last in een blad die de som van deze opbouw is. */ uit?: Bladveld[]; /** Alleen bij deze keuze in het blad, zoals houtskelet in plaats van spouwmuur. */ als?: Bladveld & { waarde: string }; }
 
 export type Opbouw =
   | ({ soort: "vlak"; naam: string; lagen: Laag[] } & Blokplek)
@@ -288,6 +288,8 @@ export interface Belastingen {
   klassen: Belastingklasse[];
   vloerenDaken: Opbouw[];
   wanden: Opbouw[];
+  /** Opbouwen die bij de huidige keuzes in de bladen niet meedoen; ze komen terug als de keuze terugkomt. */
+  slapend?: { groep: "vloerenDaken" | "wanden"; opbouw: Opbouw }[];
 }
 
 /** Wat de locatie levert: per grootheid (normen/landen.ts) de getypte waarde, en waar die vandaan komt. */
@@ -776,6 +778,7 @@ function normaliseerOpbouw(o: Los): Opbouw | null {
     return {
       ...blokplek(o),
       ...metUit("uit", o.uit),
+      ...(() => { const a = object(o.als); return a && [a.blad, a.veld, a.waarde].every((x) => typeof x === "string") ? { als: { blad: a.blad, veld: a.veld, waarde: a.waarde } as Bladveld & { waarde: string } } : {}; })(),
       soort: "vlak", naam,
       lagen: lijst(o.lagen, [], (l): Laag => ({
         naam: tekst(l.naam, ""), d: tekst(l.d, ""), rho: tekst(l.rho, ""), p: tekst(l.p, ""),
@@ -1045,6 +1048,13 @@ export function normaliseerRapport(
       })),
       vloerenDaken: lijst(b.vloerenDaken, sb.vloerenDaken, normaliseerOpbouw),
       wanden: lijst(b.wanden, sb.wanden, normaliseerOpbouw),
+      ...(() => {
+        const s = lijst(b.slapend, [], (x) => {
+          const opbouw = normaliseerOpbouw(object(x.opbouw) ?? {});
+          return opbouw && (x.groep === "vloerenDaken" || x.groep === "wanden") ? { groep: x.groep as "vloerenDaken" | "wanden", opbouw } : null;
+        });
+        return s.length ? { slapend: s } : {};
+      })(),
     }),
     beelden: beeldenRecord(o.beelden),
     toelichting: tekstRecord(o.toelichting),

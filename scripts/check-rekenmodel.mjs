@@ -94,7 +94,7 @@ console.log("Meldingen en Engelse woorden");
 {
   const mis = (regel) => scene(`"x\n@3d\nmodel "M"\n${regel}\n@end\n`).meldingen.join(" ");
   meld(/soort en een naam/.test(mis(`deel boom "Eik"`)), "een onbekende soort");
-  meld(/deel kent/.test(mis(`deel ligger "Balk" kleur rood`)), "een onbekende optie");
+  meld(/deel kent/.test(mis(`deel ligger "Balk" breedte 3`)), "een onbekende optie");
   meld(/drie of meer punten/.test(mis("veelhoek 0.1 0 0 0 1 0 0")), "een veelhoek met twee punten");
   meld(/één vlak/.test(mis("veelhoek 10 0 0 0 1000 0 0 1000 1000 0 0 1000 500")), "een veelhoek die niet vlak is");
   meld(/één lijn/.test(mis("veelhoek 10 0 0 0 1000 0 0 2000 0 0")), "een veelhoek op één lijn");
@@ -104,6 +104,8 @@ console.log("Meldingen en Engelse woorden");
   gelijk("Engelse woorden", [en.meldingen, d?.klasse, d?.van, d?.opaciteit], [[], "IfcBeam", "b", 0.5]);
   gelijk("een negatieve dikte gaat naar de andere kant", [Math.min(...d.punten.map((p) => p[2])), Math.max(...d.punten.map((p) => p[2]))], [-0.1, 0]);
   bijna("en blijft gesloten met de vlakken naar buiten", net(d).volume, 0.05);
+  const k = drieDModel(scene(`"x\n@3d\neenheid m\nmodel "M"\ndeel wand "W" kleur hout\ndoos 0 0 0 1 1 1\ndoos 0 0 0 1 1 1 staal\n@end\n`).scene, "b").delen.map((x) => x.kleur);
+  gelijk("de kleur van een deel geldt voor vormen zonder eigen kleur", k, ["#E3C08A", "#c9ced6"]);
 }
 
 console.log("Het model in een boom van bladen");

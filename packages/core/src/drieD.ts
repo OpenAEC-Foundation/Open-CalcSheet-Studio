@@ -190,8 +190,8 @@ export const DRIE_D_DELEN: Readonly<Record<string, string>> = {
   beam: 'IfcBeam', column: 'IfcColumn', member: 'IfcMember', wall: 'IfcWall', slab: 'IfcSlab', roof: 'IfcRoof',
   plate: 'IfcPlate', footing: 'IfcFooting', pile: 'IfcPile', covering: 'IfcCovering', other: 'IfcBuildingElementProxy',
 };
-const DEEL_OPTIES: Readonly<Record<string, 'van' | 'materiaal' | 'dekking'>> = {
-  van: 'van', materiaal: 'materiaal', dekking: 'dekking', from: 'van', material: 'materiaal', opacity: 'dekking',
+const DEEL_OPTIES: Readonly<Record<string, 'van' | 'materiaal' | 'dekking' | 'kleur'>> = {
+  van: 'van', materiaal: 'materiaal', dekking: 'dekking', kleur: 'kleur', from: 'van', material: 'materiaal', opacity: 'dekking', color: 'kleur', colour: 'kleur',
 };
 const TEKST_RE = /^"([^"]*)"$/;
 
@@ -449,8 +449,9 @@ export function leesDrieD(
       if (optie === 'van' && waarde && /^[\p{L}_][\p{L}\p{N}_,]*$/u.test(waarde)) deel.van = waarde.replace(/,/g, '_');
       else if (optie === 'materiaal' && tekst) deel.materiaal = tekst;
       else if (optie === 'dekking' && Number(waarde) > 0 && Number(waarde) <= 1) deel.opaciteit = Number(waarde);
+      else if (optie === 'kleur' && waarde && leesKleur(waarde)) deel.kleur = leesKleur(waarde)!;
       else {
-        meld(nr, `deel kent van <naam>, materiaal "…" en dekking 0–1, niet "${[delen[k], waarde].filter(Boolean).join(' ')}"`);
+        meld(nr, `deel kent van <naam>, materiaal "…", dekking 0–1 en kleur <kleur>, niet "${[delen[k], waarde].filter(Boolean).join(' ')}"`);
         return null;
       }
     }
@@ -700,6 +701,8 @@ export function bouwDrieDScene(node: DrieDNode, r: DrieDRekenaar): EvaluatedDrie
     deelNu = al >= 0 ? al : scene.delen.push(deel) - 1;
   };
 
+  const deelKleur = () => (deelNu === undefined ? undefined : scene.delen?.[deelNu].kleur);
+
   let vol = false;
   const voegToe = (vorm: DrieDElement) => {
     const el: DrieDElement = deelNu !== undefined && HEEFT_LICHAAM.has(vorm.soort) ? { ...vorm, deel: deelNu } : vorm;
@@ -792,7 +795,7 @@ export function bouwDrieDScene(node: DrieDNode, r: DrieDRekenaar): EvaluatedDrie
         for (let k = 1; k < w.length; k += 3) punten.push([rond(w[k]), rond(w[k + 1]), rond(w[k + 2])]);
         const opaciteit = deelNu === undefined ? undefined : scene.delen?.[deelNu].opaciteit;
         voegToe({
-          soort: 'vlakken', vlakken: veelhoekVlakken(punten, w[0], 1 / FACTOR[eenheid]), kleur: regel.kleur ?? DRIE_D_KLEUREN.beton,
+          soort: 'vlakken', vlakken: veelhoekVlakken(punten, w[0], 1 / FACTOR[eenheid]), kleur: regel.kleur ?? deelKleur() ?? DRIE_D_KLEUREN.beton,
           ...(opaciteit !== undefined ? { opaciteit } : {}),
         });
       } catch (err) {
@@ -809,7 +812,7 @@ export function bouwDrieDScene(node: DrieDNode, r: DrieDRekenaar): EvaluatedDrie
       meld(regel.regel, (err as Error).message);
       return;
     }
-    const kleur = regel.kleur ?? soort.kleur;
+    const kleur = regel.kleur ?? deelKleur() ?? soort.kleur;
     const p = (k: number): Punt3D => [rond(w[k]), rond(w[k + 1]), rond(w[k + 2])];
     const positief = (...namen: [string, number][]): boolean => {
       const fout = namen.filter(([, v]) => !(v > 0)).map(([n]) => n);
