@@ -80,7 +80,7 @@ export const ingebouwdeRapporten: Readonly<Record<string, ModuleRapport>> = {
       },
     },
     klassen: [{ categorie: "E", symbool: "q_k1", qk: "@q_k" }],
-    gevolgklasse: "2",
+    gevolgklasse: "1",
     soortBouwwerk: { nl: "Bedrijfshal", en: "Industrial hall" },
     opbouwen: [{
       groep: "vloerenDaken", naam: { nl: "Betonvloer", en: "Concrete slab" },

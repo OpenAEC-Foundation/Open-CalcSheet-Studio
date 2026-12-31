@@ -18,7 +18,7 @@ import { globaleSleutel } from "../rekenen/globalen";
 import { zetRapportBladen } from "../rekenen/verwijzingen";
 import { getSetting } from "../store";
 import { bewaarProjectStand, leesProjectStand } from "./projectHerstel";
-import { legeGegevens, type ProjectGegevens } from "./projectGegevens";
+import { legeGegevens, NIEUWE_KLASSEN, type ProjectGegevens } from "./projectGegevens";
 import i18next, { LANGUAGES } from "../i18n/config";
 import { leesTaal, normaliseerRapport, type Rapport } from "../rapport/model";
 import { metSymbolen } from "../rapport/belastingBronnen";
@@ -656,8 +656,8 @@ const standaardTemplate = () => standaardTemplateVan(useTemplateStore.getState()
  */
 let systeemLocale: string | undefined = typeof navigator === "undefined" ? undefined : navigator.language;
 
-/** De gegevens van een nieuw project: elk veld op zijn standaard en het land van het systeem, of dat uit het standaardtemplate. */
-const nieuweGegevens = (): ProjectGegevens => metLandUit({ ...legeGegevens(), land: landVoorLocale(systeemLocale) }, standaardTemplate());
+/** De gegevens van een nieuw project: elk veld op zijn standaard, CC1 en het land van het systeem, of dat uit het standaardtemplate. */
+const nieuweGegevens = (): ProjectGegevens => metLandUit({ ...legeGegevens(), ...NIEUWE_KLASSEN, land: landVoorLocale(systeemLocale) }, standaardTemplate());
 
 /**
  * Een nieuw rapport in de taal van de app, volgens het standaardtemplate: revisie A van vandaag,

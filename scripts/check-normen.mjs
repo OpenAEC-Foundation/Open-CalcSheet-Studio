@@ -496,6 +496,7 @@ kop("7. De afdruk als html");
   toets("laadProject: de invoer van het land staat klaar", s().rapport.lokaal?.US !== undefined);
   // Een nieuw project volgt de regio; in deze omgeving is die en-US.
   s().nieuwProject();
+  gelijk("nieuwProject: CC1 en RC1", [s().gegevens.CC, s().gegevens.RC], ["1", "1"]);
   gelijk("nieuwProject: de regio van het systeem", [navigator.language, s().gegevens.land, s().rapport.normen.includes("ASCE")], ["en-US", "US", true]);
 
   // Een template met een land, in de store: toepassen, ongedaan maken en een nieuw project.
