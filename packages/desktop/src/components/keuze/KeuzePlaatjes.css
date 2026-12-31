@@ -1,0 +1,51 @@
+/* Keuzes als plaatjes. Het gekozen onderdeel staat in de accentkleur, de rest is grijs. */
+.kp {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: var(--oa-space-xs);
+  width: 100%;
+}
+
+.kp button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--oa-space-xs);
+  min-width: 0;
+  padding: var(--oa-space-sm) var(--oa-space-xs);
+  font: inherit;
+  color: var(--oa-text);
+  white-space: normal;
+  background: var(--oa-workspace);
+  border: 1px solid var(--oa-border-strong);
+  border-radius: var(--oa-radius-small);
+  cursor: pointer;
+}
+
+.kp button:hover:not(:disabled) { background: var(--oa-hover); }
+.kp button[aria-checked="true"] { background: var(--oa-selected); border-color: var(--oa-accent); box-shadow: inset 0 0 0 1px var(--oa-accent); }
+.kp button:focus-visible { outline: 2px solid var(--oa-focus); outline-offset: -1px; }
+.kp button:disabled { cursor: default; opacity: 0.6; }
+.kp button small { max-width: 100%; overflow: visible; font-size: var(--oa-size-label); color: inherit; text-align: center; white-space: normal; hyphens: auto; overflow-wrap: break-word; }
+
+.kp-beeld { width: 100%; height: 56px; }
+.kp-beeld * { stroke: var(--oa-text-secondary); stroke-width: 1px; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.kp-wand { fill: color-mix(in srgb, var(--oa-text-secondary) 14%, var(--oa-workspace)); }
+.kp-wand2 { fill: color-mix(in srgb, var(--oa-text-secondary) 28%, var(--oa-workspace)); }
+.kp-dak { fill: color-mix(in srgb, var(--oa-text-secondary) 42%, var(--oa-workspace)); }
+.kp-steen { fill: color-mix(in srgb, var(--oa-text-secondary) 20%, var(--oa-workspace)); }
+.kp-grond, .kp-beton { fill: color-mix(in srgb, var(--oa-text-secondary) 34%, var(--oa-workspace)); }
+.kp-glas { fill: color-mix(in srgb, var(--oa-info) 28%, var(--oa-workspace)); }
+.kp-nieuw { fill: var(--oa-accent); }
+.kp-nieuw2 { fill: color-mix(in srgb, var(--oa-accent) 78%, var(--oa-text)); }
+.kp-nieuw3 { fill: color-mix(in srgb, var(--oa-accent) 55%, var(--oa-workspace)); }
+.kp-hout { fill: color-mix(in srgb, var(--oa-accent) 45%, var(--oa-workspace)); }
+.kp-staal { fill: var(--oa-accent); }
+.kp-staal2 { fill: color-mix(in srgb, var(--oa-accent) 70%, var(--oa-text)); }
+.kp-stippel { fill: none; }
+.kp-beeld .kp-stippel { stroke-dasharray: 3 2; }
+.kp-beeld .kp-dun { stroke-width: 0.6px; }
+.kp-beeld .kp-accent { stroke: var(--oa-accent); stroke-width: 2.5px; }
+.kp-beeld .kp-rood { stroke: var(--oa-error); stroke-width: 2px; }
+.kp-lijn, .kp-dun { fill: var(--oa-text-secondary); }
+.kp-open { fill: none; }

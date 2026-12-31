@@ -93,6 +93,10 @@
 .wizard-inhoud p { margin: -6px 0 18px; max-width: 64ch; font-size: var(--oa-size-panel-heading); line-height: 1.5; color: var(--oa-text-secondary); }
 .wizard-vragen { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px 24px; align-items: start; }
 .wizard-vraag { min-width: 0; }
+.wizard-plaatjes { display: grid; gap: 1px; margin-bottom: 5px; }
+.wizard-plaatjes small { font-size: var(--oa-size-body); color: var(--oa-text-secondary); }
+.wizard-vraag .kp { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
+.wizard-vraag .kp-beeld { height: 84px; }
 .wizard-vraag.lang { grid-column: 1 / -1; }
 label.wizard-vraag { display: grid; gap: 5px; max-width: 480px; margin-bottom: 14px; }
 .wizard-vraag > label { display: grid; gap: 1px; margin-bottom: 5px; }

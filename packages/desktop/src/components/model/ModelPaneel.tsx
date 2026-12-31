@@ -24,13 +24,14 @@ import { ucTekst } from "../calc/bladLezen";
 import { useBladResultaten } from "../../rekenen/doorrekening";
 import { onder, padVan } from "../../store/bladBoom";
 import { rekenBladNu } from "../calc/bladUitkomstenNu";
-import { bladVanDeel, modelVelden, overigeVelden, rekenModelVan, veldVanMaat, type ModelVeld } from "../../model/rekenModel";
+import { bladVanDeel, modelVelden, overigeVelden, rekenModelVan, veldenInGebruik, veldVanMaat, type ModelVeld } from "../../model/rekenModel";
+import { projectScope } from "../../store/projectGegevens";
 import { isModelBlad, useRekenModellen } from "../../model/useRekenModellen";
 import { maakPassend, opStap, SLEEP_FIJN, SLEEP_STAP, topVan } from "../../model/ontwerp";
 import { beginEenStap } from "../../store/eenStap";
 import ModelOntwerp, { useOntwerp } from "./ModelOntwerp";
 import ModelVelden, { veldSleutel } from "./ModelVelden";
-import VormKeuze, { isVormKeuze } from "./VormKeuze";
+import VormKeuze, { isOptie, isVormKeuze } from "./VormKeuze";
 import { isRapportBlad } from "../../rapport/inhoudVanBladen";
 import { elementMaten, inEenheid, type ElementMaten } from "../../model/elementMaten";
 import { categorie } from "../../model/categorie";
@@ -154,6 +155,7 @@ export default function ModelPaneel() {
   const wijzigModel = useProjectStore((s) => s.wijzigModel);
   const verwijderModel = useProjectStore((s) => s.verwijderModel);
   const exemplaren = useProjectStore((s) => s.exemplaren);
+  const gegevens = useProjectStore((s) => s.gegevens);
   const zetElementen = useProjectStore((s) => s.zetElementen);
   const zetWaarde = useProjectStore((s) => s.zetWaarde);
   const selecteer = useProjectStore((s) => s.selecteer);
@@ -321,15 +323,20 @@ export default function ModelPaneel() {
   // Uit de bladen en niet uit de modellen: passen de maten niet bij elkaar, dan is er even geen
   // model, en juist dan moeten de velden er staan.
   const parameters = useMemo(() => exemplaren.filter((e) => isModelBlad(e) && !bladmodelUit[e.id]).map((blad) => {
-    const velden = modelVelden(exemplaren, blad);
+    const alleVelden = modelVelden(exemplaren, blad);
     const top = topVan(exemplaren, blad);
-    const overig = overigeVelden(exemplaren, top, velden);
-    const gewoon = (v: ModelVeld) => !isVormKeuze(v, top.id);
+    const alleOverig = overigeVelden(exemplaren, top, alleVelden);
+    // Een keuze in een tak van #if die niet gekozen is, doet niet mee.
+    const inGebruik = typeof top.source === "string" ? veldenInGebruik(top.source, top.waarden ?? {}, projectScope(gegevens)) : null;
+    const doetMee = (v: ModelVeld) => v.bladId !== top.id || !inGebruik || inGebruik.has(v.veld.naam);
+    const velden = alleVelden.filter(doetMee);
+    const overig = alleOverig.filter(doetMee);
+    const gewoon = (v: ModelVeld) => !isVormKeuze(v, top) && !isOptie(v, top);
     return {
       id: blad.id, naam: rekenModellen.find((m) => m.id === blad.id)?.naam ?? top.naam, top,
-      keuzes: [...velden, ...overig].filter((v) => !gewoon(v)), velden: velden.filter(gewoon), overig: overig.filter(gewoon),
+      keuzes: [...velden, ...overig].filter((v) => isVormKeuze(v, top)), opties: [...velden, ...overig].filter((v) => isOptie(v, top)), velden: velden.filter(gewoon), overig: overig.filter(gewoon),
     };
-  }), [exemplaren, bladmodelUit, rekenModellen]);
+  }), [exemplaren, gegevens, bladmodelUit, rekenModellen]);
   /** Wat de app aanpaste om een vorm te laten passen, zolang de maten zo staan. */
   const [aangepast, zetAangepast] = useState<{ modelId: string; tekst: string; waarden: [string, string, string][] } | null>(null);
   const meldingVan = (modelId: string) => (aangepast?.modelId === modelId
@@ -545,7 +552,7 @@ export default function ModelPaneel() {
         {parameters.map((p) => (
           <ModelOntwerp key={p.id} top={p.top} titel={parameters.length > 1 ? p.naam : undefined} past={rekenModellen.some((m) => m.id === p.id)} gekozenBlad={gekozen?.modelId === p.id ? deelBlad?.blad.id : undefined} opKies={(bladId) => kiesOnderdeel(p.id, bladId)}
             melding={meldingVan(p.id)} opPassend={() => { const klaar = beginEenStap(); passend(p.id); klaar(); }}>
-            {p.keuzes.length > 0 && <VormKeuze keuzes={p.keuzes} zet={(v, waarde) => kiesVorm(p.id, v, waarde)} />}
+            {p.keuzes.length > 0 && <VormKeuze keuzes={p.keuzes} templateId={p.top.templateId} zet={(v, waarde) => kiesVorm(p.id, v, waarde)} />}
           </ModelOntwerp>
         ))}
 
@@ -573,6 +580,11 @@ export default function ModelPaneel() {
 
         {parameters.map((p) => (
           <Fragment key={p.id}>
+            {p.opties.length > 0 && (
+              <Sectie titel={parameters.length > 1 ? t("model.ontwerp.optiesVan", { naam: p.naam }) : t("model.ontwerp.opties")}>
+                <ModelVelden velden={p.opties} />
+              </Sectie>
+            )}
             {p.velden.length > 0 && (
               <Sectie titel={parameters.length > 1 ? t("model.reken.matenVan", { naam: p.naam }) : t("model.reken.maten")}>
                 <ModelVelden velden={p.velden} />

@@ -5,13 +5,15 @@
  * Bij elke stap staan de antwoorden meteen in het blad. Je kunt dus op elk moment stoppen, en later
  * met de knop Wizard in het lint verder: wat al ingevuld is, komt dan niet terug.
  */
+import KeuzePlaatjes from "../components/keuze/KeuzePlaatjes";
+import { beeldenVan } from "../components/keuze/beelden";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { evaluate, parse, type EvaluatedNode } from "@ifc-calc/core";
 import Modal from "../components/Modal";
 import { leesGetypt } from "../components/calc/invoer/velden";
 import { kiesbaar } from "../rekenen/matenKiezen";
 import { useMaten } from "../rekenen/matenApp";
+import { veldenInGebruik } from "../model/rekenModel";
 import { gewichtVelden } from "../rapport/bladKoppeling";
 import BelastingCanvas from "../components/rapport/paneel/BelastingCanvas";
 import "../components/rapport/RapportPanel.css";
@@ -27,32 +29,12 @@ import WizardMaten from "./WizardMaten";
 import WizardModel, { heeftBeeld } from "./WizardModel";
 import "./modules.css";
 
-interface Blad { id: string; naam: string; bron: string; waarden: Readonly<Record<string, string>>; hoofdstukken: Hoofdstuk[]; stappen: Stap[]; weg: Set<number> }
+interface Blad { id: string; templateId?: string; naam: string; bron: string; waarden: Readonly<Record<string, string>>; hoofdstukken: Hoofdstuk[]; stappen: Stap[]; weg: Set<number> }
 type Fase = "project" | "hoofdstukken" | "algemeen" | "hoofdstuk" | "gewichten" | "maten" | "klaar";
 type Scherm =
   | { soort: "project" | "gewichten" | "maten" | "klaar"; fase: Fase; sleutel: string; titel: string }
   | { soort: "hoofdstukken"; fase: Fase; sleutel: string; titel: string; blad: Blad }
   | { soort: "vragen"; fase: Fase; sleutel: string; titel: string; blad: Blad; stap: Stap };
-
-/**
- * De velden die bij deze keuzes meedoen: een veld in een tak van `#if` die niet gekozen is, wordt
- * niet gevraagd. null als het blad niet doorrekent; dan komt elk veld aan bod.
- */
-function veldenInGebruik(bron: string, waarden: Record<string, string>): Set<string> | null {
-  const uit = new Set<string>();
-  const loop = (l: readonly EvaluatedNode[]) => {
-    for (const n of l) {
-      if (n.type === "input-prompt" || n.type === "select") uit.add(n.name);
-      if (n.type === "conditional-branch") loop(n.children);
-    }
-  };
-  try {
-    loop(evaluate(parse(bron), waarden, projectScope(useProjectStore.getState().gegevens)));
-  } catch {
-    return null;
-  }
-  return uit.size ? uit : null;
-}
 
 /** Hoe de hoofdstukken van een bestek bij elkaar staan, naar het begin van hun nummer. */
 const DELEN: [nummer: RegExp, nl: string, en: string][] = [
@@ -88,7 +70,7 @@ export default function RapportWizard() {
         const gewicht = samen ? gewichtVelden(lasten, ex.id) : new Set<string>();
         const stappen = leesStappen(b.bron, document.documentElement.lang || "nl")
           .map((s) => ({ ...s, vragen: s.vragen.filter((v) => v.soort !== "veld" || !gewicht.has(v.id.slice(5))) })).filter((s) => s.vragen.length);
-        uit.push({ id: ex.id, naam: ex.naam, bron: b.bron, waarden: ex.waarden ?? {}, hoofdstukken: leesHoofdstukken(b.bron), stappen, weg: b.erbij });
+        uit.push({ id: ex.id, templateId: ex.templateId, naam: ex.naam, bron: b.bron, waarden: ex.waarden ?? {}, hoofdstukken: leesHoofdstukken(b.bron), stappen, weg: b.erbij });
       }
       if (!weg) setKlaar(uit);
     })();
@@ -120,7 +102,7 @@ function Inhoud({ bladen, begin }: { bladen: Blad[]; begin: WizardBegin }) {
       const w = waarden[b.id]?.[v.id];
       return w ? [[v.id.slice(5), w.replace(",", ".")]] : [];
     }));
-    return [b.id, veldenInGebruik(b.bron, { ...b.waarden, ...nu })] as const;
+    return [b.id, veldenInGebruik(b.bron, { ...b.waarden, ...nu }, projectScope(useProjectStore.getState().gegevens))] as const;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   })), [bladen, keuzes]);
   const metMaten = useMemo(() => {
@@ -154,7 +136,7 @@ function Inhoud({ bladen, begin }: { bladen: Blad[]; begin: WizardBegin }) {
   const lijst = useRef<HTMLOListElement>(null);
   useEffect(() => {
     vak.current?.scrollTo(0, 0);
-    vak.current?.querySelector<HTMLElement>("input:not([type=checkbox]), textarea")?.focus();
+    vak.current?.querySelector<HTMLElement>(".kp [aria-checked=true], input:not([type=checkbox]), textarea")?.focus();
     lijst.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
   }, [nu]);
 
@@ -284,7 +266,7 @@ function Inhoud({ bladen, begin }: { bladen: Blad[]; begin: WizardBegin }) {
           {scherm.soort === "vragen" && <div className="wizard-vragen">{scherm.stap.vragen.map((v, i, alle) => (
             <Fragment key={v.id}>
               {v.groep && v.groep !== alle[i - 1]?.groep && <h3>{v.groep}</h3>}
-              <VraagVeld v={v} waarde={antwoord(scherm.blad, v)} voorstel={waarden[scherm.blad.id]?.[v.id] === undefined && !!voorstelVoor(v, project)} fout={foutVan(scherm.blad, v)} nl={nl} zet={(w) => zet(scherm.blad, v, w)} />
+              <VraagVeld v={v} beelden={v.keuzes ? beeldenVan(scherm.blad.templateId, v.id.slice(5)) : null} waarde={antwoord(scherm.blad, v)} voorstel={waarden[scherm.blad.id]?.[v.id] === undefined && !!voorstelVoor(v, project)} fout={foutVan(scherm.blad, v)} nl={nl} zet={(w) => zet(scherm.blad, v, w)} />
             </Fragment>
           ))}</div>}
           {scherm.soort === "gewichten" && (
@@ -350,11 +332,19 @@ function Hoofdstukken({ blad, weg, nl, zet }: { blad: Blad; weg: Set<number>; nl
   );
 }
 
-function VraagVeld({ v, waarde, voorstel, fout, nl, zet }: { v: Vraag; waarde: string; voorstel: boolean; fout: string; nl: boolean; zet: (w: string) => void }) {
+function VraagVeld({ v, beelden, waarde, voorstel, fout, nl, zet }: { v: Vraag; beelden: ReturnType<typeof beeldenVan>; waarde: string; voorstel: boolean; fout: string; nl: boolean; zet: (w: string) => void }) {
   const keuzes = keuzesVan(v.vraag);
   const datum = /^(datum|date)\b/i.test(v.vraag);
   const kop = v.bij || v.vraag.charAt(0).toUpperCase() + v.vraag.slice(1);
   const id = `wizard-${v.id}`;
+  if (beelden && v.keuzes) {
+    return (
+      <div className="wizard-vraag lang">
+        <div className="wizard-plaatjes"><span>{kop}</span>{v.bij && <small>{v.vraag}</small>}</div>
+        <KeuzePlaatjes naam={v.id.slice(5)} label={kop} keuzes={v.keuzes} beelden={beelden} waarde={waarde || (v.standaard ?? "")} kies={zet} />
+      </div>
+    );
+  }
   return (
     <div className={`wizard-vraag${v.lang ? " lang" : ""}`}>
       <label htmlFor={id}><span>{kop}</span>{v.bij && <small>{v.vraag}</small>}</label>

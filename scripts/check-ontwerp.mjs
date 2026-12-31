@@ -7,7 +7,7 @@
  * Vereist een gebouwde core:  npm --prefix packages/core run build
  */
 import { geheelVan, maakPassend, ontwerpRijen, ontwerpSleutel, oordeelVan, opStap, SLEEP_FIJN, SLEEP_STAP, topVan } from "../packages/desktop/src/model/ontwerp.ts";
-import { overigeVelden, modelVelden } from "../packages/desktop/src/model/rekenModel.ts";
+import { overigeVelden, modelVelden, veldenInGebruik } from "../packages/desktop/src/model/rekenModel.ts";
 
 let fouten = 0;
 const gelijk = (wat, kreeg, verwacht) => {
@@ -37,6 +37,8 @@ gelijk("elk onderdeel één rij, met zijn toetsblad erbij; het modelblad en ande
   ontwerpRijen(BLADEN, top).map((r) => [r.naam, r.toetsen, r.kiesbaar]),
   [["Dakbalk", ["b2", "b3"], true], ["Strook", ["b4"], true], ["Oplegging", ["b5", "b6"], false]]);
 const maten = modelVelden(BLADEN, BLADEN[6]);
+const KAP = '@select kap "Kap"\n  gordingen = 1\n  sporen = 2\n@end\n#if kap ≠ 2\n@select mat "Gording"\n  hout = 1\n  staal = 2\n@end\n#end if\nL = ?{4}*(m)';
+gelijk("een keuze in een tak die niet meedoet, valt weg", [{}, { kap: "2" }].map((w) => [...veldenInGebruik(KAP, w, {})]), [["kap", "mat", "L"], ["kap", "L"]]);
 gelijk("de maten van het model en de rest van de invoer overlappen niet", [maten.map((v) => v.veld.naam), overigeVelden(BLADEN, top, maten).map((v) => v.veld.naam)], [["L", "x_0"], ["b_f", "g_d"]]);
 
 console.log("Het oordeel");

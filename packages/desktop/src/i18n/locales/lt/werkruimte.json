@@ -1465,7 +1465,9 @@
       },
       "rapport": "Į ataskaitą",
       "lasten": "Apkrovos ir kita įvestis",
-      "lastenVan": "Apkrovos {{naam}}"
+      "lastenVan": "Apkrovos {{naam}}",
+      "opties": "Parinktys",
+      "optiesVan": "Parinktys {{naam}}"
     }
   },
   "rapporten": {

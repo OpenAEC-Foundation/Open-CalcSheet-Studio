@@ -1439,7 +1439,9 @@
       },
       "rapport": "Go to the report",
       "lasten": "Loads and other input",
-      "lastenVan": "Loads {{naam}}"
+      "lastenVan": "Loads {{naam}}",
+      "opties": "Options",
+      "optiesVan": "Options {{naam}}"
     }
   },
   "rapporten": {

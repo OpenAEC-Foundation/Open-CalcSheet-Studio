@@ -1439,7 +1439,9 @@
       },
       "rapport": "Naar het rapport",
       "lasten": "Lasten en overige invoer",
-      "lastenVan": "Lasten {{naam}}"
+      "lastenVan": "Lasten {{naam}}",
+      "opties": "Opties",
+      "optiesVan": "Opties {{naam}}"
     }
   },
   "rapporten": {

@@ -267,6 +267,9 @@
 .ip-keuze .ip-label {
   color: var(--oa-text);
 }
+/* Een keuzelijst met plaatjes: het label erboven, de plaatjes over de volle breedte. */
+.ip-rij.ip-plaatjes { display: flex; flex-direction: column; align-items: stretch; gap: var(--oa-space-xs); margin-bottom: var(--oa-space-sm); }
+.ip-plaatjes .ip-label { color: var(--oa-text); }
 .ip-keuze .themed-select {
   min-width: 0;
 }

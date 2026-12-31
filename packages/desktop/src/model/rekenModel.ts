@@ -12,7 +12,7 @@
  * bewaart zelf niets: het volgt altijd uit de doorrekening. Zuiver, zonder React of stores:
  * scripts/check-rekenmodel.mjs laadt dit in Node.
  */
-import { drieDModel, leesVerwijzing, parse, type DrieDModel, type EvaluatedNode } from "@ifc-calc/core";
+import { drieDModel, evaluate, leesVerwijzing, parse, type DrieDModel, type EvaluatedNode } from "@ifc-calc/core";
 import { variantVelden, type VariantVeld } from "../components/calc/varianten/velden.ts";
 import { leesMaten } from "../rekenen/matenKiezen.ts";
 import { padVan } from "../store/bladBoom.ts";
@@ -100,6 +100,26 @@ function veldenVan(source: string): VariantVeld[] {
     if (gelezenVelden.size > 60) gelezenVelden.delete(gelezenVelden.keys().next().value!);
   }
   return v;
+}
+
+/**
+ * De velden die bij deze keuzes meedoen: een veld in een tak van `#if` die niet gekozen is, wordt
+ * niet gevraagd. null als het blad niet doorrekent; dan komt elk veld aan bod.
+ */
+export function veldenInGebruik(bron: string, waarden: Readonly<Record<string, string>>, scope: Parameters<typeof evaluate>[2]): Set<string> | null {
+  const uit = new Set<string>();
+  const loop = (l: readonly EvaluatedNode[]) => {
+    for (const n of l) {
+      if (n.type === "input-prompt" || n.type === "select") uit.add(n.name);
+      if (n.type === "conditional-branch") loop(n.children);
+    }
+  };
+  try {
+    loop(evaluate(parse(bron), waarden, scope));
+  } catch {
+    return null;
+  }
+  return uit.size ? uit : null;
 }
 
 /** Wat er in een veld is ingevuld, of anders zijn beginwaarde. */
