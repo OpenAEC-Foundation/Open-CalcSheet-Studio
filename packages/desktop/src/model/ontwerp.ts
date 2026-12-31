@@ -125,8 +125,10 @@ export function maakPassend<T extends ModelBlad>(bladen: readonly T[], velden: r
     const hier = w.filter((x) => x.veld.bladId === b.id);
     return hier.length ? { ...b, waarden: { ...b.waarden, ...Object.fromEntries(hier.map((x) => [x.veld.veld.naam, x.waarde])) } } : b;
   });
+  // Elke poging rekent een blad door: eerst kijken welke maten op zichzelf helpen, dan alleen die verfijnen.
+  const helpt = maten.filter((m) => [50, 30].some((deel) => past(met([kleiner(m, deel / 100)]))));
   for (let deel = 95; deel >= 30; deel -= 5) {
-    for (const m of maten) {
+    for (const m of helpt.length ? helpt : maten) {
       const w = [kleiner(m, deel / 100)];
       if (past(met(w))) return w;
     }

@@ -109,6 +109,8 @@ function Keuze({ naam, aantal, aan, zet, ...rest }: { naam: string; aantal?: num
   );
 }
 
+const hoofdletter = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 const AS = ["x", "y", "z"] as const;
 const doosTekst = (d: Doos | null) => (d ? [...d.min, ...d.max].map(String) : ["", "", "", "", "", ""]);
 
@@ -351,16 +353,24 @@ export default function ModelPaneel() {
     const maat = (m: string) => Number(m.replace(",", ".")).toLocaleString(i18n.language, { minimumFractionDigits: 2 });
     zetAangepast({
       modelId,
-      tekst: w.map((x) => t("model.ontwerp.aangepast", { naam: x.veld.veld.label || x.veld.veld.toonNaam, was: maat(x.veld.waarde), nu: maat(x.waarde) })).join(" "),
+      tekst: w.map((x) => t("model.ontwerp.aangepast", { naam: hoofdletter(x.veld.veld.label || x.veld.veld.toonNaam), was: maat(x.veld.waarde), nu: maat(x.waarde) })).join(" "),
       waarden: w.map((x) => [x.veld.bladId, x.veld.veld.naam, x.waarde]),
     });
   };
+  const opnieuwPassen = useRef(false);
+  useEffect(() => {
+    if (!klaar || !opnieuwPassen.current || !uitBladen.length) return;
+    opnieuwPassen.current = false;
+    kijker.current?.pas();
+  }, [klaar, uitBladen]);
   /** Een andere vorm, plek of fundering, met wat er nodig is om te passen: samen één stap terug. */
   const kiesVorm = (modelId: string, v: ModelVeld, waarde: string) => {
     const klaar = beginEenStap();
     zetWaarde(v.bladId, v.veld.naam, waarde);
     passend(modelId);
     klaar();
+    // Een andere vorm staat ergens anders: het beeld past zich eenmaal aan.
+    opnieuwPassen.current = true;
   };
   /** Het eerste onderdeel in beeld dat in dit blad wordt getoetst; anders dat van een blad erboven. */
   const kiesOnderdeel = (modelId: string, bladId: string) => {
