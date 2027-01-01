@@ -8,6 +8,7 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 ## Nog niet uitgebracht
 
 - Een onderdeel dat bij je keuzes niet voorkomt, zoals een gording bij een plat dak, staat niet meer in het afgedrukte rapport en niet in de inhoudsopgave. Op het scherm blijft het zichtbaar als *vervalt*.
+- Meer keuzes met een plaatje in plaats van tekst, onder andere voor de kap, de spanten, de wanden, de pui en de fundering van een schuur, aanbouw, dakopbouw, nokverhoging, staalbouw en overkapping.
 - Een opbouw of belastingklasse in hoofdstuk 5 kan van meer keuzes tegelijk afhangen, zoals pannen op een kap.
 - Ontwerpen in 3D: een berekening met een 3D-model, zoals een aanbouw, opent in het scherm Model met alles bij elkaar. Bovenaan staat of de constructie voldoet en welk onderdeel maatgevend is, daaronder elk onderdeel met zijn maat en UC. *Lichtste maten* kiest de maten die net voldoen, eenmalig of na elke wijziging. Sleep aan een greep van een maatlijn om de maat te wijzigen (met Shift per centimeter); het model beweegt mee en alles samen is één stap ongedaan maken. De gevolgklasse en de lasten staan ernaast.
 - Passen de maten van een 3D-model niet bij elkaar, dan blijven de invoervelden staan en zegt het scherm dat. Met *Passend maken*, en vanzelf na een andere vorm of plek, zoekt de app de kleinste aanpassing waarmee het wel past. Eerder verdwenen ze met het model.
