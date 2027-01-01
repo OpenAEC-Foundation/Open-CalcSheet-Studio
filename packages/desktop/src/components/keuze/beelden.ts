@@ -158,6 +158,18 @@ const GORD = [gording(30, 0), gording(15, 9), gording(45, 9)];
 /** De opening in een langsgevel van de schuur. */
 const langs = (x: Beeld): Beeld => [p("dak", [4, 0], [64, 0], [68, 10], [0, 10]), ...x, l("lijn", [-2, 38], [70, 38])];
 
+/** Een schilddak: de hoekkepers zijn nieuw; aan beide einden of alleen vooraan. */
+function schild(beide: boolean): Beeld {
+  const x0 = beide ? DAK : 0;
+  return [
+    vlak("dak", [0, 0, 0], [14, 0, 0], [14 - DAK, DAK, NOK], [x0, DAK, NOK]),
+    vlak("nieuw2", [14, 0, 0], [14, 2 * DAK, 0], [14 - DAK, DAK, NOK]),
+    lijn("accent", [14, 0, 0], [14 - DAK, DAK, NOK]),
+    lijn("accent", [14, 2 * DAK, 0], [14 - DAK, DAK, NOK]),
+    ...(beide ? [lijn("accent", [0, 0, 0], [DAK, DAK, NOK])] : []),
+  ];
+}
+
 /** De doorsnede over een prefab kap: twee elementen die in de nok tegen elkaar steunen. */
 const PREFAB: Beeld = [p("nieuw3", [2, 38], [32, 8], [32, 2], [-2, 36]), p("hout", [62, 38], [32, 8], [32, 2], [66, 36]), r("wand", -2, 40, 68, 4), l("lijn", [32, 2], [32, 8])];
 /** Sporen met een momentvaste borstwering: de schetsplaat in de knik is nieuw. */
@@ -269,6 +281,15 @@ export const BEELDEN: Readonly<Record<string, Readonly<Record<string, Readonly<R
       2: [...PREFAB, r("nieuw", 14, 27, 3, 13), r("nieuw", 47, 27, 3, 13)],
       3: [...PREFAB, r("nieuw", 15, 25, 4, 7), r("nieuw", 45, 25, 4, 7), r("nieuw", 30, 9, 4, 8)],
       4: BORSTWERING,
+    },
+    eind: {
+      1: kap(),
+      2: schild(true),
+      3: schild(false),
+    },
+    top: {
+      1: [...PREFAB, l("accent", [20, 20], [30, 13]), l("accent", [44, 20], [34, 13])],
+      2: [...PREFAB, r("nieuw", 30, 8, 4, 32)],
     },
     vlier: { 1: BORSTWERING, 2: [...BORSTWERING, r("nieuw", 16, 17, 32, 4)] },
     n_pl: {
