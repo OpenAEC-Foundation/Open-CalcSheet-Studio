@@ -131,6 +131,32 @@ const fundering = (x: Beeld): Beeld => [l("lijn", [-4, 10], [64, 10]), r("wand",
 const OP_STAAL = fundering([r("nieuw", 5, 10, 15, 6), r("nieuw", 40, 10, 15, 6)]);
 const OP_PALEN = fundering([r("nieuw", 8, 10, 9, 6), r("nieuw", 43, 10, 9, 6), p("nieuw2", [10.5, 16], [14.5, 16], [14.5, 34], [12.5, 38], [10.5, 34]), p("nieuw2", [45.5, 16], [49.5, 16], [49.5, 34], [47.5, 38], [45.5, 34])]);
 
+const VLOER_BG: Readonly<Record<string, Beeld>> = {
+  1: [r("nieuw", 0, 0, 60, 7), ...reeks(3, (k) => reeks(12, (i) => rond("dun", 3 + i * 5 + (k % 2) * 2.5, 11 + k * 4.5, 0.7))).flat()],
+  2: [p("nieuw", [0, 0], [60, 0], [60, 14], [54, 14], [51, 7], [36, 7], [33, 14], [27, 14], [24, 7], [9, 7], [6, 14], [0, 14]), p("glas", [9, 7], [24, 7], [27, 14], [6, 14]), p("glas", [36, 7], [51, 7], [54, 14], [33, 14])],
+  3: [p("nieuw", [0, 0], [60, 0], [60, 5], [56, 5], [55, 18], [51, 18], [50, 5], [10, 5], [9, 18], [5, 18], [4, 5], [0, 5]), p("glas", [10, 5], [50, 5], [50.6, 12], [9.4, 12])],
+  4: [r("nieuw", 0, 0, 60, 13), ...reeks(6, (i) => rond("wand", 6 + i * 9.6, 6.5, 3.4))],
+  5: [r("nieuw3", 0, 0, 60, 13), l("lijn", [2, 10.5], [58, 10.5]), ...reeks(10, (i) => rond("lijn", 5 + i * 5.6, 9, 0.7))],
+};
+const PAALTYPE: Readonly<Record<string, Beeld>> = {
+  1: paal([r("beton", 17, 12, 8, 34), p("beton", [17, 46], [25, 46], [21, 52])], [r("beton", 47, 24, 10, 10)]),
+  2: paal([r("staal", 18, 12, 6, 38), r("staal2", 16.5, 50, 9, 2)], [rond("staal", 52, 29, 6), rond("beton", 52, 29, 4.4)]),
+  3: paal([r("beton", 18, 12, 6, 38), ...reeks(6, (i) => p("staal", [14, 19 + i * 5.4], [28, 16.6 + i * 5.4], [28, 18 + i * 5.4], [14, 20.4 + i * 5.4])), p("staal", [18, 50], [24, 50], [21, 55])], [rond("beton", 52, 29, 5)]),
+  4: paal([p("beton", [16, 12], [26, 12], [26.8, 20], [25.6, 28], [26.6, 38], [25.8, 51], [16.2, 51], [15.3, 40], [16.4, 30], [15.2, 20])], [rond("beton", 52, 29, 5.5), rond("staal", 50, 27, 0.9), rond("staal", 54, 27, 0.9), rond("staal", 50, 31, 0.9), rond("staal", 54, 31, 0.9)]),
+};
+const PLAAT = [p("nieuw", [6, 6], [54, 6], [54, 22], [44, 22], [41, 12], [19, 12], [16, 22], [6, 22])];
+const PLAAT_OP_PALEN = fundering([r("nieuw", 6, 6, 48, 6), ...[10.5, 28, 45.5].map((x) => p("nieuw2", [x, 12], [x + 4, 12], [x + 4, 32], [x + 2, 36], [x, 32]))]);
+/** Een sporenkap op een blok: de dakvlakken met de sporen erin. */
+const sporen = (zg: number, zn: number, z0: number): Beeld => [...zadel(zg, zn, z0), ...reeks(7, (i) => lijn("accent", [8, -0.4 + i * 1.05, zg - 0.2], [4, -0.4 + i * 1.05, zn])), lijn("accent", [1.8, 0, zg + (zn - zg) * 0.45], [6.2, 0, zg + (zn - zg) * 0.45])];
+/** Gordingen op een blok: lijnen langs de nok. */
+const gordingen = (zg: number, zn: number, z0: number): Beeld => [...zadel(zg, zn, z0), ...[0.33, 0.66, 1].map((f) => lijn("accent", [8 - 4 * f, -0.4, zg + (zn - zg) * f], [8 - 4 * f, 6, zg + (zn - zg) * f]))];
+/** Een spant van voren: een portaal van staal, een houten spant, of niets dan de kopgevel. */
+const KOP = p("nieuw3", [4, 40], [4, 20], [32, 3], [60, 20], [60, 40]);
+const OPEN_KOP = p("dun", [4, 40], [4, 20], [32, 3], [60, 20], [60, 40]);
+const gording = (x: number, y: number): Vorm => r("hout", x, y, 4, 5);
+const GORD = [gording(30, 0), gording(15, 9), gording(45, 9)];
+/** De opening in een langsgevel van de schuur. */
+const langs = (x: Beeld): Beeld => [p("dak", [4, 0], [64, 0], [68, 10], [0, 10]), ...x, l("lijn", [-2, 38], [70, 38])];
 
 export const BEELDEN: Readonly<Record<string, Readonly<Record<string, Readonly<Record<string, Beeld>>>>>> = {
   dakkapel: {
@@ -178,39 +204,43 @@ export const BEELDEN: Readonly<Record<string, Readonly<Record<string, Readonly<R
       2: [...blok(0, 8, 0, 6, 0, 3), ...blok(0, 8, 0, 6, 3, 3.5, "hout"), ...blok(0, 8, 0, 6, 3.5, 6.5)],
       3: [...blok(0, 8, 0, 6, 0, 3), ...blok(0, 8, 0, 6, 3, 4, "beton"), ...blok(0, 8, 0, 6, 4, 7)],
     },
-    dak: { 1: blok(0, 8, 0, 6, 0, 3.4), 2: zadel(3.4, 6.4, 0) },
-    opening: { 1: doorbraak([LIGGER]), 2: doorbraak([p("staal", [8, 11], [52, 11], [52, 39], [47, 39], [47, 16], [13, 16], [13, 39], [8, 39])]) },
-    wand: { 1: wandsoort(false), 2: wandsoort(true) },
-    vloer_bg: {
-      1: [r("nieuw", 0, 0, 60, 7), ...reeks(3, (k) => reeks(12, (i) => rond("dun", 3 + i * 5 + (k % 2) * 2.5, 11 + k * 4.5, 0.7))).flat()],
-      2: [p("nieuw", [0, 0], [60, 0], [60, 14], [54, 14], [51, 7], [36, 7], [33, 14], [27, 14], [24, 7], [9, 7], [6, 14], [0, 14]), p("glas", [9, 7], [24, 7], [27, 14], [6, 14]), p("glas", [36, 7], [51, 7], [54, 14], [33, 14])],
-      3: [p("nieuw", [0, 0], [60, 0], [60, 5], [56, 5], [55, 18], [51, 18], [50, 5], [10, 5], [9, 18], [5, 18], [4, 5], [0, 5]), p("glas", [10, 5], [50, 5], [50.6, 12], [9.4, 12])],
-      4: [r("nieuw", 0, 0, 60, 13), ...reeks(6, (i) => rond("wand", 6 + i * 9.6, 6.5, 3.4))],
-      5: [r("nieuw3", 0, 0, 60, 13), l("lijn", [2, 10.5], [58, 10.5]), ...reeks(10, (i) => rond("lijn", 5 + i * 5.6, 9, 0.7))],
+    dak: { 1: blok(0, 8, 0, 6, 0, 3.4), 2: gordingen(3.4, 6.4, 0), 3: sporen(3.4, 6.4, 0) },
+    opening: { 1: doorbraak([LIGGER]), 2: doorbraak([p("staal", [8, 11], [52, 11], [52, 39], [47, 39], [47, 16], [13, 16], [13, 39], [8, 39])]), 3: metsel(0, 0, 60, 39) },
+    voet: {
+      1: [r("staal", 8, 0, 5, 16), r("staal", 47, 0, 5, 16), r("nieuw", 4, 16, 52, 5), r("beton", -3, 21, 66, 9)],
+      2: [r("staal", 8, 0, 5, 16), r("staal", 47, 0, 5, 16), l("lijn", [-3, 16], [63, 16]), r("nieuw", 1, 16, 19, 12), r("nieuw", 40, 16, 19, 12)],
     },
+    pui: {
+      1: [r("steen", 0, 0, 60, 9), r("staal", 4, 9, 52, 5), r("glas", 8, 14, 44, 26), l("lijn", [-3, 40], [63, 40]), ...[8, 30, 52].map((x) => l("lijn", [x, 14], [x, 40]))],
+      2: [r("steen", 0, 0, 60, 9), r("hout", 4, 9, 52, 5), r("glas", 8, 14, 44, 26), l("lijn", [-3, 40], [63, 40]), ...[6, 20, 34, 50].map((x) => r("nieuw", x, 14, 4, 26))],
+    },
+    wand: { 1: wandsoort(false), 2: wandsoort(true) },
+    vloer_bg: VLOER_BG,
     zon: { 1: aanbouw(), 2: aanbouw(ZON(OP_DAK)) },
     overstek: { 1: aanbouw(blok(0, 10, 0, 6, 4, 4.5, "hout")), 2: aanbouw(blok(-0.2, 10.2, -2.6, 6, 4, 4.5, "hout")) },
     daklicht: { 1: aanbouw(), 2: aanbouw(DAKLICHT(OP_DAK)) },
     fundering: {
       1: OP_STAAL,
       2: OP_PALEN,
-      3: fundering([p("nieuw", [6, 6], [54, 6], [54, 22], [44, 22], [41, 12], [19, 12], [16, 22], [6, 22])]),
+      3: fundering(PLAAT),
+      4: PLAAT_OP_PALEN,
     },
-    paaltype: {
-      1: paal([r("beton", 17, 12, 8, 34), p("beton", [17, 46], [25, 46], [21, 52])], [r("beton", 47, 24, 10, 10)]),
-      2: paal([r("staal", 18, 12, 6, 38), r("staal2", 16.5, 50, 9, 2)], [rond("staal", 52, 29, 6), rond("beton", 52, 29, 4.4)]),
-      3: paal([r("beton", 18, 12, 6, 38), ...reeks(6, (i) => p("staal", [14, 19 + i * 5.4], [28, 16.6 + i * 5.4], [28, 18 + i * 5.4], [14, 20.4 + i * 5.4])), p("staal", [18, 50], [24, 50], [21, 55])], [rond("beton", 52, 29, 5)]),
-      4: paal([p("beton", [16, 12], [26, 12], [26.8, 20], [25.6, 28], [26.6, 38], [25.8, 51], [16.2, 51], [15.3, 40], [16.4, 30], [15.2, 20])], [rond("beton", 52, 29, 5.5), rond("staal", 50, 27, 0.9), rond("staal", 54, 27, 0.9), rond("staal", 50, 31, 0.9), rond("staal", 54, 31, 0.9)]),
-    },
+    paaltype: PAALTYPE,
   },
   dakopbouw: {
     // De bestaande fundering onder de woning.
     fundering: { 1: OP_STAAL, 2: OP_PALEN },
-    dak: { 1: opbouw(), 2: [...blok(0, 8, 0, 6, 0, 3, "wand"), ...zadel(5.6, 8.4, 3)] },
+    dak: {
+      1: opbouw(),
+      2: [...blok(0, 8, 0, 6, 0, 3, "wand"), ...gordingen(5.6, 8.4, 3)],
+      3: [...blok(0, 8, 0, 6, 0, 3, "wand"), ...sporen(5.6, 8.4, 3)],
+      4: opbouw(reeks(9, (i) => lijn("accent", [0.6 + i * 1.1, 0, 6.5], [0.6 + i * 1.1, 6, 6.5]))),
+    },
     wand: { 1: wandsoort(false), 2: wandsoort(true) },
     vloer_b: {
       1: [r("nieuw3", 0, 0, 60, 3), ...[2, 16, 30, 44, 54].map((x) => r("nieuw", x, 3, 4, 13)), r("beton", 0, 20, 60, 8)],
       2: [r("beton", 0, 14, 60, 12), ...reeks(6, (i) => rond("wand", 6 + i * 9.6, 20, 3)), r("nieuw", 3, 0, 5, 14), r("nieuw", 52, 0, 5, 14)],
+      3: [r("nieuw3", 0, 0, 60, 3), ...[4, 24, 44].flatMap((x) => [r("hout", x, 3, 5, 12), r("nieuw", x + 5.5, 3, 5, 17)])],
     },
     terras: {
       1: opbouw(),
@@ -221,6 +251,63 @@ export const BEELDEN: Readonly<Record<string, Readonly<Record<string, Readonly<R
     trapgat: {
       1: blok(0, 10, 0, 7, 0, 0.8),
       2: [...blok(0, 10, 0, 7, 0, 0.8), vlak("wand2", [2.5, 2.5, 0.8], [7.5, 2.5, 0.8], [7.5, 4.8, 0.8], [2.5, 4.8, 0.8]), ...reeks(4, (i) => vlak("hout", [2.7 + i * 1.1, 2.6, 0.7 - i * 0.05], [3.6 + i * 1.1, 2.6, 0.7 - i * 0.05], [3.6 + i * 1.1, 4.7, 0.7 - i * 0.05], [2.7 + i * 1.1, 4.7, 0.7 - i * 0.05]))],
+    },
+  },
+  nokverhoging: {
+    wand: { 1: wandsoort(false), 2: wandsoort(true) },
+    verst: {
+      1: [r("nieuw3", 0, 0, 60, 3), ...[4, 24, 44].map((x) => r("hout", x, 3, 5, 12))],
+      2: [r("nieuw3", 0, 0, 60, 3), ...[4, 24, 44].flatMap((x) => [r("hout", x, 3, 5, 12), r("nieuw", x + 5.5, 3, 5, 17)])],
+    },
+    fundering: { 1: OP_STAAL, 2: OP_PALEN },
+  },
+  schuur: {
+    dak: { 1: blok(0, 8, 0, 6, 0, 3.4), 2: gordingen(3.4, 6.4, 0), 3: sporen(3.4, 6.4, 0) },
+    draag: {
+      1: [KOP, ...GORD],
+      2: [OPEN_KOP, p("staal", [6, 40], [6, 23], [32, 7], [58, 23], [58, 40], [54, 40], [54, 25], [32, 12], [10, 25], [10, 40]), ...GORD],
+      3: [OPEN_KOP, p("hout", [3, 22], [61, 22], [61, 26], [3, 26]), p("hout", [4, 22], [32, 5], [60, 22], [55, 22], [32, 9], [9, 22]), r("hout", 22, 12, 20, 3), r("nieuw", 22, 15, 3, 7), r("nieuw", 39, 15, 3, 7), ...GORD],
+    },
+    bedek: {
+      1: [p("hout", [0, 30], [60, 8], [60, 12], [0, 34]), ...reeks(6, (i) => p("nieuw", [i * 10, 27 - i * 3.67], [11 + i * 10, 21.5 - i * 3.67], [11 + i * 10, 24 - i * 3.67], [i * 10, 29.5 - i * 3.67]))],
+      2: [p("nieuw3", [0, 26], [60, 4], [60, 12], [0, 34]), l("staal", [0, 26], [60, 4]), l("staal", [0, 34], [60, 12]), ...reeks(5, (i) => r("staal", 4 + i * 12, 22 - i * 4.4, 3, 2))],
+      3: [p("nieuw", [0, 22], [60, 0], [60, 12], [0, 34]), ...reeks(9, (i) => l("dun", [i * 6, 31 - i * 2.2], [8 + i * 6, 19 - i * 2.2])), p("hout", [0, 34], [60, 12], [60, 15], [0, 37])],
+    },
+    wand: { 1: wandsoort(false), 2: wandsoort(true), 3: [r("nieuw3", 0, 0, 44, 36), ...reeks(3, (i) => l("lijn", [11 + i * 11, 0], [11 + i * 11, 36])), r("staal", -2, 7, 48, 3), r("staal", -2, 26, 48, 3)] },
+    verd: { 1: [KOP], 2: [KOP, r("nieuw", 4, 20, 56, 4)] },
+    onder: {
+      1: [r("nieuw3", 0, 0, 60, 3), r("hout", 0, 3, 60, 6), r("wand", 0, 9, 4, 26), r("wand", 56, 9, 4, 26)],
+      2: [r("nieuw3", 0, 0, 60, 3), r("hout", 0, 3, 60, 6), r("wand", 0, 9, 4, 26), r("wand", 56, 9, 4, 26), r("staal", 26, 9, 8, 7), r("staal", 28.5, 16, 3, 19)],
+    },
+    zijde: {
+      1: langs([r("nieuw3", 4, 10, 60, 28)]),
+      2: langs([r("nieuw3", 4, 10, 14, 28), r("nieuw3", 50, 10, 14, 28), r("nieuw3", 18, 10, 32, 3), r("staal", 15, 13, 38, 4)]),
+      3: langs([r("nieuw", 2, 10, 64, 5), ...[4, 23, 42, 61].map((x) => r("nieuw", x, 15, 3.5, 23))]),
+    },
+    vloer_bg: VLOER_BG,
+    fundering: { 1: OP_STAAL, 2: OP_PALEN, 3: fundering(PLAAT), 4: PLAAT_OP_PALEN },
+    paaltype: PAALTYPE,
+    zon: { 1: blok(0, 10, 0, 6, 0, 4), 2: [...blok(0, 10, 0, 6, 0, 4), ...ZON(4)] },
+  },
+  staalbouw: {
+    verd: { 1: blok(0, 10, 0, 6, 0, 3), 2: [...blok(0, 10, 0, 6, 0, 3), ...blok(0, 10, 0, 6, 3, 3.9, "beton"), ...blok(0, 10, 0, 6, 3.9, 6.6)] },
+    gevel: { 1: [r("nieuw3", 0, 0, 44, 36), ...reeks(3, (i) => l("lijn", [11 + i * 11, 0], [11 + i * 11, 36])), r("staal", -2, 7, 48, 3), r("staal", -2, 26, 48, 3)], 2: wandsoort(true) },
+    vloer_bg: VLOER_BG,
+    fundering: { 1: OP_STAAL, 2: OP_PALEN },
+    paaltype: PAALTYPE,
+  },
+  overkapping: {
+    plaats: {
+      1: [...blok(-1, 11, 5, 6, 0, 6, "wand"), ...[0.3, 5, 9.7].map((x) => lijn("accent", [x, 0, 0], [x, 0, 3.6])), ...blok(0, 10, 0, 5, 3.6, 4.1)],
+      2: [...[0.3, 9.7].map((x) => lijn("accent", [x, 5, 0], [x, 5, 3.6])), ...[0.3, 5, 9.7].map((x) => lijn("accent", [x, 0, 0], [x, 0, 3.6])), ...blok(0, 10, 0, 5, 3.6, 4.1)],
+    },
+    midden: {
+      1: [r("hout", 0, 0, 60, 6), r("nieuw", 3, 6, 5, 28), r("nieuw", 52, 6, 5, 28)],
+      2: [r("hout", 0, 0, 28, 6), r("hout", 32, 0, 28, 6), r("staal", 27, -2, 6, 10), r("nieuw", 3, 6, 5, 28), r("nieuw", 52, 6, 5, 28), r("nieuw", 27.5, 8, 5, 26)],
+    },
+    onder_dak: {
+      1: [r("hout", 0, 0, 60, 6), r("nieuw", 3, 6, 4, 28), r("nieuw", 53, 6, 4, 28), l("accent", [-4, 20], [64, 20]), l("accent", [58, 16], [64, 20], [58, 24])],
+      2: [r("hout", 0, 0, 60, 6), r("nieuw", 3, 6, 4, 28), r("wand", 53, 6, 5, 28), l("accent", [-4, 20], [46, 20]), l("accent", [40, 16], [46, 20], [40, 24])],
     },
   },
   doorbraak: {
@@ -247,7 +334,7 @@ export const BEELDEN: Readonly<Record<string, Readonly<Record<string, Readonly<R
 const moduleVan = (templateId: string | undefined) => templateId?.split("/")[0] ?? "";
 
 /** De keuzes die de vorm of de constructie bepalen; de ontwerptool zet ze bovenaan, in deze volgorde. */
-export const HOOFDKEUZES: readonly string[] = ["plek", "vorm", "kapvorm", "rand", "n_dk", "dak", "verd", "opzet", "opening", "fundering", "paaltype", "voet"];
+export const HOOFDKEUZES: readonly string[] = ["plek", "vorm", "kapvorm", "rand", "n_dk", "dak", "draag", "verd", "opzet", "opening", "zijde", "fundering", "paaltype", "voet"];
 
 /** De plaatjes bij een keuzelijst, of null als er geen zijn. */
 export const beeldenVan = (templateId: string | undefined, naam: string): Readonly<Record<string, Beeld>> | null => BEELDEN[moduleVan(templateId)]?.[naam] ?? null;

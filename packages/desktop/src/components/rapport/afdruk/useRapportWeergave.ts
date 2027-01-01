@@ -204,7 +204,7 @@ export function useRapportWeergave(): RapportWeergave {
 
   // Alle bladen: het rapport kent geen selectie. Een blad dat in het
   // hoofdstuk zelf staat, telt net zo goed mee als een blad in bijlage A.
-  const bladen = useMemo(() => {
+  const alle = useMemo(() => {
     const scope = projectScope(gegevens);
     // In het eenhedenstelsel van het project, net als op het scherm.
     // Lezen: een @toets-blok zonder antwoord staat in het rapport als niet getoetst.
@@ -214,9 +214,15 @@ export function useRapportWeergave(): RapportWeergave {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exemplaren, gegevens, taal, toetsV]);
 
+  // Een onderdeel dat bij de keuzes niet voorkomt, staat niet in het rapport (calc/vervallen.ts).
+  const [bladen, over] = useMemo(() => {
+    const weg = new Set(alle.filter((b) => b.resultaat.vervalt).map((b) => b.ex.id));
+    return weg.size ? [alle.filter((b) => !weg.has(b.ex.id)), exemplaren.filter((ex) => !weg.has(ex.id))] : [alle, exemplaren];
+  }, [alle, exemplaren]);
+
   const basis = useMemo(
-    () => weergaveZonderBladen({ rapport, gegevens, projectNaam, exemplaren, bureau, eenheden }),
-    [rapport, gegevens, projectNaam, exemplaren, bureau, eenheden],
+    () => weergaveZonderBladen({ rapport, gegevens, projectNaam, exemplaren: over, bureau, eenheden }),
+    [rapport, gegevens, projectNaam, over, bureau, eenheden],
   );
   return useMemo(() => ({ ...basis, bladen }), [basis, bladen]);
 }

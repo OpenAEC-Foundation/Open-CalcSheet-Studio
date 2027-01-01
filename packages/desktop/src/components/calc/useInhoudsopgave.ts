@@ -38,7 +38,7 @@ export function useInhoudsopgave(bron: string): string {
     const vervallen = new Set(weg.split(","));
     const over = exemplaren.filter((e) => !vervallen.has(e.id));
     const t = i18next.getFixedT(taal, "rapport");
-    const bladen = invoer ? bladenMetHoofdstukken(over, invoer) : over;
+    const bladen = invoer ? bladenMetHoofdstukken(over, { ...invoer, exemplaren: over }) : over;
     // De ankers van de bladen zoals de afdruk van het project ze zet (PrintDocument.tsx).
     const regels = inhoudVanBladen(bladen, inTaal(BIJLAGE_A, taal), (id) => `blad-${id}`, koppenUitBron, (b) => !!bladSoortVan(b), inBerekeningen(rapport, over));
     return html.replace(INHOUD_PLEK, inhoudHtml(regels, t("afdruk.inhoud.titel"), t("afdruk.inhoud.bijlage")));
