@@ -60,6 +60,8 @@ export default function GroepOverzicht({ ex, papier }: { ex: Exemplaar; papier?:
                 // Een tussenblad heeft zelf geen toets: dan telt wat eronder hangt.
                 const r = uit[i]?.uc == null ? samen([uit[i], ...onder(exemplaren, d).map((k) => uit[delen.indexOf(k)])]) : uit[i];
                 const staat = r?.vervalt ? "vervalt" : !r || r.nietGetoetst ? "open" : r.voldoet === false || (r.uc ?? 0) > 1 ? "fout" : r.uc === null ? "" : "goed";
+                // Op papier alleen wat er is: een onderdeel dat vervalt, heeft daar ook geen blad.
+                if (papier && staat === "vervalt") return null;
                 return (
                   <tr key={d.id} className={r?.vervalt ? "go-vervalt" : r?.uc != null && r.uc === hoogste ? "go-maatgevend" : undefined}>
                     <td style={{ paddingLeft: `${(laagVan(exemplaren, d) - basis) * 16 + 2}px` }}>

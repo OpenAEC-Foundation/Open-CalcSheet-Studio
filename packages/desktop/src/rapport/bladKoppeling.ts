@@ -50,7 +50,10 @@ function keuzeIn(blad: KoppelBlad, veld: string): string | undefined {
 function verdeel(b: Belastingen, bladen: ReadonlyMap<string, KoppelBlad>): Belastingen {
   const mee = (o: Pick<Opbouw, "als">) => {
     const blad = o.als && bladen.get(o.als.blad);
-    return !blad || keuzeIn(blad, o.als!.veld) === o.als!.waarde;
+    if (!blad) return true;
+    // "dak & bedek" bij "2|3 & 1": elk veld heeft een van zijn waarden.
+    const waarden = o.als!.waarde.split("&");
+    return o.als!.veld.split("&").every((veld, i) => waarden[i]?.split("|").some((w) => w.trim() === keuzeIn(blad, veld.trim())));
   };
   const wakker = (b.slapend ?? []).filter((s) => mee(s.opbouw));
   const groepen = ["vloerenDaken", "wanden"] as const;
