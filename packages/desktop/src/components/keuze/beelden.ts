@@ -158,6 +158,23 @@ const GORD = [gording(30, 0), gording(15, 9), gording(45, 9)];
 /** De opening in een langsgevel van de schuur. */
 const langs = (x: Beeld): Beeld => [p("dak", [4, 0], [64, 0], [68, 10], [0, 10]), ...x, l("lijn", [-2, 38], [70, 38])];
 
+/** Een schilddak: de hoekkepers zijn nieuw; aan beide einden of alleen vooraan. */
+function schild(beide: boolean): Beeld {
+  const x0 = beide ? DAK : 0;
+  return [
+    vlak("dak", [0, 0, 0], [14, 0, 0], [14 - DAK, DAK, NOK], [x0, DAK, NOK]),
+    vlak("nieuw2", [14, 0, 0], [14, 2 * DAK, 0], [14 - DAK, DAK, NOK]),
+    lijn("accent", [14, 0, 0], [14 - DAK, DAK, NOK]),
+    lijn("accent", [14, 2 * DAK, 0], [14 - DAK, DAK, NOK]),
+    ...(beide ? [lijn("accent", [0, 0, 0], [DAK, DAK, NOK])] : []),
+  ];
+}
+
+/** De doorsnede over een prefab kap: twee elementen die in de nok tegen elkaar steunen. */
+const PREFAB: Beeld = [p("nieuw3", [2, 38], [32, 8], [32, 2], [-2, 36]), p("hout", [62, 38], [32, 8], [32, 2], [66, 36]), r("wand", -2, 40, 68, 4), l("lijn", [32, 2], [32, 8])];
+/** Sporen met een momentvaste borstwering: de schetsplaat in de knik is nieuw. */
+const BORSTWERING: Beeld = [p("hout", [2, 40], [2, 26], [32, 4], [62, 26], [62, 40], [58, 40], [58, 28], [32, 9], [6, 28], [6, 40]), p("nieuw", [2, 36], [6, 36], [13, 23], [10, 20], [2, 26]), p("nieuw", [62, 36], [58, 36], [51, 23], [54, 20], [62, 26]), l("lijn", [-2, 40], [66, 40])];
+
 export const BEELDEN: Readonly<Record<string, Readonly<Record<string, Readonly<Record<string, Beeld>>>>>> = {
   dakkapel: {
     kapvorm: {
@@ -258,6 +275,32 @@ export const BEELDEN: Readonly<Record<string, Readonly<Record<string, Readonly<R
       2: [...blok(0, 10, 0, 7, 0, 0.8), vlak("wand2", [2.5, 2.5, 0.8], [7.5, 2.5, 0.8], [7.5, 4.8, 0.8], [2.5, 4.8, 0.8]), ...reeks(4, (i) => vlak("hout", [2.7 + i * 1.1, 2.6, 0.7 - i * 0.05], [3.6 + i * 1.1, 2.6, 0.7 - i * 0.05], [3.6 + i * 1.1, 4.7, 0.7 - i * 0.05], [2.7 + i * 1.1, 4.7, 0.7 - i * 0.05]))],
     },
   },
+  "hsb-kap": {
+    kaptype: {
+      1: [...PREFAB, l("accent", [2, 38], [32, 8], [62, 38])],
+      2: [...PREFAB, r("nieuw", 14, 27, 3, 13), r("nieuw", 47, 27, 3, 13)],
+      3: [...PREFAB, r("nieuw", 15, 25, 4, 7), r("nieuw", 45, 25, 4, 7), r("nieuw", 30, 9, 4, 8)],
+      4: BORSTWERING,
+    },
+    eind: {
+      1: kap(),
+      2: schild(true),
+      3: schild(false),
+    },
+    top: {
+      1: [...PREFAB, l("accent", [20, 20], [30, 13]), l("accent", [44, 20], [34, 13])],
+      2: [...PREFAB, r("nieuw", 30, 8, 4, 32)],
+    },
+    vlier: { 1: BORSTWERING, 2: [...BORSTWERING, r("nieuw", 16, 17, 32, 4)] },
+    n_pl: {
+      1: [r("hout", 12, 0, 12, 40), r("nieuw", 24, 4, 5, 32)],
+      2: [r("hout", 12, 0, 12, 40), r("nieuw", 24, 4, 5, 32), r("nieuw", 7, 4, 5, 32)],
+    },
+    dakraam: {
+      1: [...kap(), lijn("lijn", [5, 0, 0], [5, DAK, NOK])],
+      2: [...kap(), lijn("lijn", [5, 0, 0], [5, DAK, NOK]), vlak("glas", [1.7, 1.2, zd(1.2)], [3.3, 1.2, zd(1.2)], [3.3, 2.5, zd(2.5)], [1.7, 2.5, zd(2.5)]), lijn("accent", [1.7, 1.2, zd(1.2)], [3.3, 1.2, zd(1.2)], [3.3, 2.5, zd(2.5)], [1.7, 2.5, zd(2.5)], [1.7, 1.2, zd(1.2)])],
+    },
+  },
   nokverhoging: {
     wand: { 1: wandsoort(false), 2: wandsoort(true) },
     verst: {
@@ -339,7 +382,7 @@ export const BEELDEN: Readonly<Record<string, Readonly<Record<string, Readonly<R
 const moduleVan = (templateId: string | undefined) => templateId?.split("/")[0] ?? "";
 
 /** De keuzes die de vorm of de constructie bepalen; de ontwerptool zet ze bovenaan, in deze volgorde. */
-export const HOOFDKEUZES: readonly string[] = ["plek", "vorm", "kapvorm", "rand", "n_dk", "dak", "draag", "verd", "opzet", "opening", "zijde", "fundering", "paaltype", "voet"];
+export const HOOFDKEUZES: readonly string[] = ["plek", "vorm", "kaptype", "kapvorm", "rand", "n_dk", "dak", "draag", "verd", "opzet", "opening", "zijde", "fundering", "paaltype", "voet"];
 
 /** De plaatjes bij een keuzelijst, of null als er geen zijn. */
 export const beeldenVan = (templateId: string | undefined, naam: string): Readonly<Record<string, Beeld>> | null => BEELDEN[moduleVan(templateId)]?.[naam] ?? null;

@@ -7,6 +7,8 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Keuzeplaatjes voor een prefab hsb-kap: de scharnierkap, de kap met dragende knieschotten, elementen op gordingen, sporen met een momentvaste borstwering, een vlieringbalk, schetsplaten, een schilddak met hoekkepers en een dakraam.
+
 ## v2026.53.0 — 2027-01-01
 
 - Hoofdstuk 6 van een rapport met onderdelen in lagen begint met een overzicht: per onderdeel de unity check, het oordeel en de bijlage, met een beeld van de constructie eronder. Daarna per onderdeel een toelichting en de uitkomst; een ligger zonder eigen toets noemt de toets die maatgevend is.
