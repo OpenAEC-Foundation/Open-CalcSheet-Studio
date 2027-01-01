@@ -7,6 +7,8 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Ontwerpen in 3D: een berekening met een 3D-model, zoals een aanbouw, opent in het scherm Model met alles bij elkaar. Bovenaan staat of de constructie voldoet en welk onderdeel maatgevend is, daaronder elk onderdeel met zijn maat en UC. *Lichtste maten* kiest de maten die net voldoen, eenmalig of na elke wijziging. Sleep aan een greep van een maatlijn om de maat te wijzigen (met Shift per centimeter); het model beweegt mee en alles samen is één stap ongedaan maken. De gevolgklasse en de lasten staan ernaast.
+- Passen de maten van een 3D-model niet bij elkaar, dan blijven de invoervelden staan en zegt het scherm dat. Met *Passend maken*, en vanzelf na een andere vorm of plek, zoekt de app de kleinste aanpassing waarmee het wel past. Eerder verdwenen ze met het model.
 - Een rapport uit de wizard is compleet: het krijgt het voorblad en de hoofdstukken H1 tot en met H6 als bladen, met in 5.4 de belastingklassen en in 5.5 de opbouw van elk eigen gewicht. Hoofdstuk 5 en de rekenbladen blijven gelijk: een andere laag in 5.5 wijzigt de last in de berekening, en andersom.
 - Hoofdstuk 5 volgt ook een keuze in het rekenblad: kies je houtskelet in plaats van metselwerk, of een kap in plaats van een plat dak, dan staan in 5.4 en 5.5 de klasse en de opbouw die daarbij horen.
 - Een nieuw project begint op gevolgklasse CC1, ook buiten de wizard. Een zwaardere klasse kies je zelf bij de projectgegevens. Bestaande projecten houden hun eigen klasse.

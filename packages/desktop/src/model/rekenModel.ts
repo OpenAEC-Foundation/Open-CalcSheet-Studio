@@ -12,7 +12,7 @@
  * bewaart zelf niets: het volgt altijd uit de doorrekening. Zuiver, zonder React of stores:
  * scripts/check-rekenmodel.mjs laadt dit in Node.
  */
-import { drieDModel, leesVerwijzing, parse, type DrieDModel, type EvaluatedNode } from "@ifc-calc/core";
+import { drieDModel, evaluate, leesVerwijzing, parse, type DrieDModel, type EvaluatedNode } from "@ifc-calc/core";
 import { variantVelden, type VariantVeld } from "../components/calc/varianten/velden.ts";
 import { leesMaten } from "../rekenen/matenKiezen.ts";
 import { padVan } from "../store/bladBoom.ts";
@@ -102,6 +102,26 @@ function veldenVan(source: string): VariantVeld[] {
   return v;
 }
 
+/**
+ * De velden die bij deze keuzes meedoen: een veld in een tak van `#if` die niet gekozen is, wordt
+ * niet gevraagd. null als het blad niet doorrekent; dan komt elk veld aan bod.
+ */
+export function veldenInGebruik(bron: string, waarden: Readonly<Record<string, string>>, scope: Parameters<typeof evaluate>[2]): Set<string> | null {
+  const uit = new Set<string>();
+  const loop = (l: readonly EvaluatedNode[]) => {
+    for (const n of l) {
+      if (n.type === "input-prompt" || n.type === "select") uit.add(n.name);
+      if (n.type === "conditional-branch") loop(n.children);
+    }
+  };
+  try {
+    loop(evaluate(parse(bron), waarden, scope));
+  } catch {
+    return null;
+  }
+  return uit.size ? uit : null;
+}
+
 /** Wat er in een veld is ingevuld, of anders zijn beginwaarde. */
 const ingevuld = (blad: ModelBlad, naam: string) => blad.waarden[naam] ?? veldenVan(blad.source).find((v) => v.naam === naam)?.beginwaarde ?? "";
 
@@ -138,10 +158,31 @@ export function modelVelden(bladen: readonly ModelBlad[], modelBlad: ModelBlad):
   }));
 }
 
+/** De rest van de invoer van het bovenste blad (lasten, materiaal), zonder wat al bij de maten staat. */
+export function overigeVelden(bladen: readonly ModelBlad[], top: ModelBlad, al: readonly ModelVeld[]): ModelVeld[] {
+  const gehad = new Set(al.filter((v) => v.bladId === top.id).map((v) => v.veld.naam));
+  return uniek(veldenVan(top.source).filter((v) => !gehad.has(v.naam)).map((v) => {
+    const bron = bronVeld(bladen, top, v.naam);
+    return bron?.blad.id === top.id ? alsVeld(bladen, bron.blad, bron.naam) : null;
+  }));
+}
+
 /** Het veld achter een maatlijn van het model; null als die maat wordt uitgerekend. */
 export function veldVanMaat(bladen: readonly ModelBlad[], modelBlad: ModelBlad, naam: string): ModelVeld | null {
   const bron = bronVeld(bladen, modelBlad, naam);
   return bron ? alsVeld(bladen, bron.blad, bron.naam) : null;
+}
+
+/** De velden waar dit blad nu zijn maat uit kiest: de eerste regel `//@maten` waarvan elk veld bij de keuzes meedoet. */
+export function maatVelden(bladen: readonly ModelBlad[], blad: ModelBlad): { namen: string[]; velden: ModelVeld[] } | null {
+  for (const r of leesMaten(blad.source)) {
+    const velden = r.velden.map((v) => {
+      const b = bronVeld(bladen, blad, v);
+      return b ? alsVeld(bladen, b.blad, b.naam) : null;
+    });
+    if (velden.every((v): v is ModelVeld => v !== null)) return { namen: r.velden, velden };
+  }
+  return null;
 }
 
 /** Het blad dat een onderdeel toetst, en de invoer die zijn doorsnede bepaalt. */
@@ -151,10 +192,7 @@ export function bladVanDeel(bladen: readonly ModelBlad[], modelBlad: ModelBlad, 
   const blad = verwijzing ? bladen.find((b) => b.ref === verwijzing.ref) : modelBlad;
   if (!blad) return null;
   const bron = bronVeld(bladen, modelBlad, van);
-  const keuzes = leesMaten(blad.source).map((r) => r.velden.map((v) => {
-    const b = bronVeld(bladen, blad, v);
-    return b ? alsVeld(bladen, b.blad, b.naam) : null;
-  })).find((r) => r.every(Boolean)) ?? [];
+  const keuzes = maatVelden(bladen, blad)?.velden ?? [];
   // Bij zelf ingevulde maten ook de keuze waar ze onder staan, anders is er geen weg terug. Komt
   // die keuze uit een ander blad, dan staat hij bij de maten van het geheel.
   const keuzeVan = (v: ModelVeld): ModelVeld | null => {
@@ -162,6 +200,6 @@ export function bladVanDeel(bladen: readonly ModelBlad[], modelBlad: ModelBlad, 
     const k = v.veld.voorwaarde && eigen ? bronVeld(bladen, eigen, v.veld.voorwaarde.veld) : null;
     return k && k.blad.id === v.bladId ? alsVeld(bladen, k.blad, k.naam) : null;
   };
-  const metKeuze = keuzes.flatMap((v) => (v ? [keuzeVan(v), v] : []));
+  const metKeuze = keuzes.flatMap((v) => [keuzeVan(v), v]);
   return { blad, velden: uniek([...metKeuze, bron ? alsVeld(bladen, bron.blad, bron.naam) : null]) };
 }

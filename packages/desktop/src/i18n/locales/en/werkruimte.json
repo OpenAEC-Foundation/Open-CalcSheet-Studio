@@ -1412,6 +1412,36 @@
       "geenBlad": "This part is not checked in this calculation.",
       "geenGetal": "This is not a number for this field.",
       "dubbelzinnig": "Write the number without a thousands separator."
+    },
+    "ontwerp": {
+      "staat": {
+        "goed": "Passes",
+        "fout": "Does not pass",
+        "open": "Not everything checked yet",
+        "rekent": "Calculating…"
+      },
+      "maatgevend": "Governing: {{naam}}",
+      "zoekt": "Finding the lightest sizes…",
+      "stop": "Stop",
+      "lichtste": "Lightest sizes",
+      "vanzelf": "After every change",
+      "vanzelfUitleg": "Picks the lightest sizes that pass again after every change",
+      "pastNiet": "These dimensions do not fit together",
+      "passend": "Make it fit",
+      "aangepast": "{{naam}}: from {{was}} to {{nu}} m, otherwise the shape does not fit.",
+      "pastNietUitleg": "Change the last dimension or undo it (Ctrl+Z).",
+      "gevolgklasse": "Consequence class",
+      "gevolgklasseUitleg": "Applies to the whole project. The reliability class follows.",
+      "cc": {
+        "1": "single-family house",
+        "2": "apartments, offices",
+        "3": "high consequences"
+      },
+      "rapport": "Go to the report",
+      "lasten": "Loads and other input",
+      "lastenVan": "Loads {{naam}}",
+      "opties": "Options",
+      "optiesVan": "Options {{naam}}"
     }
   },
   "rapporten": {

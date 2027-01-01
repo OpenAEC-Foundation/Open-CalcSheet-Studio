@@ -95,7 +95,7 @@
 /* ── Het paneel ───────────────────────────────────────────────────────────── */
 .model-lijst {
   flex: 0 0 320px;
-  overflow-y: auto;
+  overflow: hidden auto;
   border-left: 1px solid var(--oa-border);
   background: var(--oa-raised);
   font-size: var(--oa-size-body);
@@ -456,3 +456,136 @@
   font-weight: 600;
   color: var(--oa-error);
 }
+
+/* Het ontwerp: het oordeel, de onderdelen met hun maat en UC, en het kiezen van de maten. */
+.mo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--oa-space-sm);
+  padding: 0 var(--oa-space-md) var(--oa-space-sm);
+}
+
+/* Het oordeel blijft in beeld als u door de maten schuift. */
+.mo-oordeel {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--oa-space-sm);
+  margin: var(--oa-space-sm) var(--oa-space-md);
+  padding: var(--oa-space-sm);
+  background: var(--oa-raised);
+  border: 1px solid var(--oa-border-strong);
+  border-left: 4px solid var(--oa-border-strong);
+  border-radius: var(--oa-radius-small);
+}
+
+.mo-oordeel.goed { border-left-color: var(--oa-success); }
+.mo-oordeel.fout { border-left-color: var(--oa-error); }
+.mo-oordeel.open { border-left-color: var(--oa-warning); }
+
+.mo-oordeel-tekst {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mo small {
+  overflow: hidden;
+  font-size: var(--oa-size-label);
+  color: var(--oa-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mo-oordeel-uc {
+  font-family: var(--oa-font-numbers);
+  font-size: 1.5em;
+  font-weight: 600;
+}
+
+.mo-rijen {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.mo-rijen tr { cursor: pointer; }
+.mo-rijen tr:hover { background: var(--oa-hover); }
+.mo-rijen tr.gekozen { background: var(--oa-selected); }
+
+.mo-rijen td {
+  padding: var(--oa-space-xs);
+  border-bottom: 1px solid var(--oa-border);
+}
+
+.mo-maat { width: 29%; }
+.mo-maat small { display: block; }
+
+.mo-naam {
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.mo-uc {
+  width: 56px;
+  font-family: var(--oa-font-numbers);
+  text-align: right;
+}
+
+.mo-uc > i {
+  display: block;
+  height: 4px;
+  margin-top: 1px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  border-radius: var(--oa-radius-full);
+}
+
+.mo-uc > i > i {
+  display: block;
+  height: 100%;
+  background: var(--oa-success);
+  border-radius: var(--oa-radius-full);
+}
+
+tr.fout .mo-uc { font-weight: 600; color: var(--oa-error); }
+tr.fout .mo-uc > i > i { background: var(--oa-error); }
+.mo-open { width: 26px; }
+
+.mo-maten {
+  display: flex;
+  align-items: center;
+  gap: var(--oa-space-sm);
+}
+
+.mo-maten .oa-button,
+.mo-oordeel .oa-button { white-space: nowrap; }
+
+.mo-melding {
+  margin: 0;
+  padding: var(--oa-space-xs) var(--oa-space-sm);
+  color: var(--oa-text-secondary);
+  background: var(--oa-selected);
+  border-radius: var(--oa-radius-small);
+}
+
+/* De hoofdkeuzes als plaatjes (keuze/KeuzePlaatjes.css) boven de onderdelen. */
+.mv-rij {
+  display: flex;
+  flex-direction: column;
+  gap: var(--oa-space-xs);
+  padding-bottom: var(--oa-space-sm);
+  color: var(--oa-text-secondary);
+}
+
+.model-plaatjes { display: flex; flex-direction: column; gap: var(--oa-space-xs); padding: var(--oa-space-xs) 0; }

@@ -41,6 +41,17 @@ export interface MaatInBeeld {
   tekst: string;
   van: Punt3;
   naar: Punt3;
+  /** De maat is te slepen: aan beide einden van de lijn staat een greep. */
+  sleep?: boolean;
+}
+
+/** Een maat die gesleept wordt: de nieuwe lengte in meters, en `klaar` bij het loslaten. */
+export interface Sleep {
+  maat: MaatInBeeld;
+  lengte: number;
+  /** Fijn slepen, met Shift. */
+  fijn: boolean;
+  klaar: boolean;
 }
 
 /** Welke elementen zichtbaar zijn; `modelId` is het id van het model in het project. */
@@ -144,11 +155,15 @@ export class ModelKijker {
   private gekozen: THREE.Mesh | null = null;
   private aangeraakt = false;
   private druk: { x: number; y: number } | null = null;
+  private readonly greepMateriaal = new THREE.MeshBasicMaterial({ depthTest: false });
+  private readonly greepVorm = new THREE.SphereGeometry(1, 20, 14);
+  /** De maat die nu gesleept wordt: de lijn waarlangs, en waar het vaste einde in beeld stond. */
+  private sleep: { maat: MaatInBeeld; kant: 0 | 1; lijn: THREE.Ray; begin: number; lengte: number; vast: THREE.Vector3; camera: THREE.PerspectiveCamera; bewogen: boolean; x: number; y: number } | null = null;
   private frame = 0;
   private weg = false;
 
   /** Gooit als er geen WebGL is. */
-  constructor(private readonly vak: HTMLElement, labels: ViewCubeLabels, private readonly opKies: (g: Gekozen | null) => void, private readonly opMaat?: (m: MaatInBeeld) => void) {
+  constructor(private readonly vak: HTMLElement, labels: ViewCubeLabels, private readonly opKies: (g: Gekozen | null) => void, private readonly opMaat?: (m: MaatInBeeld) => void, private readonly opSleep?: (s: Sleep) => void) {
     this.camera = new THREE.PerspectiveCamera(50, Math.max(1, vak.clientWidth) / Math.max(1, vak.clientHeight), 0.1, 1000);
     this.camera.position.copy(START).multiplyScalar(21);
     this.camera.lookAt(0, 1, 0);
@@ -184,6 +199,9 @@ export class ModelKijker {
     canvas.addEventListener("contextmenu", (e) => e.preventDefault());
     canvas.addEventListener("pointerdown", (e) => (this.druk = e.button === 0 ? { x: e.clientX, y: e.clientY } : null));
     canvas.addEventListener("pointerup", this.laatLos);
+    canvas.addEventListener("pointermove", this.wijs);
+    // Vóór de besturing van de camera: een greep slepen draait het beeld niet.
+    vak.addEventListener("pointerdown", this.pakVast, true);
 
     this.pasThemaToe();
     this.thema = new MutationObserver(() => {
@@ -219,6 +237,7 @@ export class ModelKijker {
     this.gekoppeldMateriaal.color.set(token("--oa-accent")).lerp(new THREE.Color(token("--oa-workspace")), 0.3);
     this.doosMateriaal.color.set(token("--oa-accent"));
     this.maatMateriaal.color.set(token("--oa-text-secondary"));
+    this.greepMateriaal.color.set(token("--oa-accent"));
     this.tekenRaster();
   }
 
@@ -392,7 +411,8 @@ export class ModelKijker {
   zetMaten(maten: readonly MaatInBeeld[]) {
     if (this.weg) return;
     this.inhoud.remove(this.maten);
-    ruimOp(this.maten, false);
+    // De grepen delen hun vorm; de rest is van deze maten alleen.
+    for (const o of this.maten.children) if (!o.userData.greep) ruimOp(o, false);
     this.maten.traverse((o) => {
       const s = o as THREE.Sprite;
       if (!s.isSprite) return;
@@ -413,7 +433,18 @@ export class ModelKijker {
       naam.scale.set(hoog * naam.userData.verhouding, hoog, 1);
       naam.userData.maat = m;
       this.maten.add(naam);
+      if (m.sleep) {
+        for (const kant of [0, 1] as const) {
+          const greep = new THREE.Mesh(this.greepVorm, this.greepMateriaal);
+          greep.position.set(...(kant ? m.naar : m.van));
+          greep.scale.setScalar(hoog * 0.24);
+          greep.renderOrder = 11;
+          greep.userData.greep = { maat: m, kant };
+          this.maten.add(greep);
+        }
+      }
     }
+    this.houdVast(maten);
     const vorm = new THREE.BufferGeometry();
     vorm.setAttribute("position", new THREE.Float32BufferAttribute(punten, 3));
     const lijnen = new THREE.LineSegments(vorm, this.maatMateriaal);
@@ -446,6 +477,97 @@ export class ModelKijker {
     this.kubus.setHome();
   }
 
+  // ── Een maat slepen ─────────────────────────────────────────────────────────
+
+  private straalVan(e: PointerEvent, camera: THREE.Camera = this.camera) {
+    const r = this.renderer.domElement.getBoundingClientRect();
+    this.straal.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+  }
+
+  private greepOnder(e: PointerEvent): { maat: MaatInBeeld; kant: 0 | 1 } | null {
+    this.straalVan(e);
+    return this.straal.intersectObjects(this.maten.children.filter((o) => o.userData.greep), false)[0]?.object.userData.greep ?? null;
+  }
+
+  /** Waar de muis langs de lijn van de maat zit: het punt van de lijn dat het dichtst bij de straal ligt. */
+  private opLijn(e: PointerEvent, lijn: THREE.Ray, camera: THREE.Camera): number | null {
+    this.straalVan(e, camera);
+    const { origin: o, direction: d } = this.straal.ray;
+    const w = lijn.origin.clone().sub(o);
+    const b = lijn.direction.dot(d);
+    const noemer = 1 - b * b;
+    // Recht in de kijkrichting is er langs de lijn niets te slepen.
+    return noemer < 1e-3 ? null : (b * d.dot(w) - lijn.direction.dot(w)) / noemer;
+  }
+
+  private readonly pakVast = (e: PointerEvent) => {
+    if (e.button !== 0 || !this.opSleep || e.target !== this.renderer.domElement) return;
+    const greep = this.greepOnder(e);
+    if (!greep) return;
+    const { maat, kant } = greep;
+    const einde = naarBeeld(kant ? maat.naar : maat.van);
+    const vast = naarBeeld(kant ? maat.van : maat.naar);
+    const lijn = new THREE.Ray(vast, einde.clone().sub(vast).normalize());
+    // De camera van het begin: het beeld kan onder het slepen meeschuiven (houdVast).
+    const camera = this.camera.clone();
+    const begin = this.opLijn(e, lijn, camera);
+    if (begin === null) return;
+    e.stopPropagation();
+    e.preventDefault();
+    this.druk = null;
+    this.aangeraakt = true;
+    this.sleep = { maat, kant, lijn, begin, lengte: einde.distanceTo(vast), vast: vast.clone(), camera, bewogen: false, x: e.clientX, y: e.clientY };
+    this.renderer.domElement.style.cursor = "grabbing";
+    window.addEventListener("pointermove", this.sleepVerder);
+    window.addEventListener("pointerup", this.sleepLos);
+    window.addEventListener("pointercancel", this.sleepLos);
+  };
+
+  private meldSleep(e: PointerEvent, klaar: boolean) {
+    const s = this.sleep!;
+    const nu = this.opLijn(e, s.lijn, s.camera);
+    this.opSleep!({ maat: s.maat, lengte: s.lengte + (nu === null ? 0 : nu - s.begin), fijn: e.shiftKey, klaar });
+  }
+
+  private readonly sleepVerder = (e: PointerEvent) => {
+    const s = this.sleep;
+    if (!s || (!s.bewogen && Math.hypot(e.clientX - s.x, e.clientY - s.y) <= 4)) return;
+    s.bewogen = true;
+    this.meldSleep(e, false);
+  };
+
+  private readonly sleepLos = (e: PointerEvent) => {
+    const s = this.sleep;
+    window.removeEventListener("pointermove", this.sleepVerder);
+    window.removeEventListener("pointerup", this.sleepLos);
+    window.removeEventListener("pointercancel", this.sleepLos);
+    this.renderer.domElement.style.cursor = "";
+    if (!s) return;
+    if (s.bewogen) this.meldSleep(e, true);
+    else this.opMaat?.(s.maat);
+    this.sleep = null;
+  };
+
+  /**
+   * Onder het slepen blijft het andere einde van de maat op zijn plek in beeld: het model zelf
+   * groeit vanuit zijn oorsprong, dus anders loopt de greep weg van de muis.
+   */
+  private houdVast(maten: readonly MaatInBeeld[]) {
+    const s = this.sleep;
+    const m = s && maten.find((x) => x.modelId === s.maat.modelId && x.invoer === s.maat.invoer);
+    if (!s || !m) return;
+    const nu = naarBeeld(s.kant ? m.van : m.naar);
+    const weg = nu.clone().sub(s.vast);
+    s.vast.copy(nu);
+    this.camera.position.add(weg);
+    this.controls.target.add(weg);
+  }
+
+  private readonly wijs = (e: PointerEvent) => {
+    if (this.sleep || e.buttons) return;
+    this.renderer.domElement.style.cursor = this.greepOnder(e) ? "grab" : "";
+  };
+
   // ── Selecteren ──────────────────────────────────────────────────────────────
 
   /** Een klik zonder slepen kiest het element onder de muis; een klik ernaast kiest niets. */
@@ -477,6 +599,12 @@ export class ModelKijker {
     if (vorige) this.kleur(vorige);
     if (mesh) this.kleur(mesh);
     this.opKies(mesh ? { modelId: mesh.userData.modelId, element: mesh.userData.element } : null);
+  }
+
+  /** Een element kiezen vanuit de lijst ernaast. */
+  kiesElement(modelId: string, elementId: string) {
+    const mesh = this.modellen.get(modelId)?.groep.children.find((m) => m.userData.element.id === elementId);
+    if (mesh?.visible) this.kies(mesh as THREE.Mesh);
   }
 
   /** De kleur van een element: gekozen, gekoppeld aan een rekenblad, of die uit het model. */
@@ -576,11 +704,17 @@ export class ModelKijker {
   private zetMatenWeg() {
     ruimOp(this.maten);
     this.maatMateriaal.dispose();
+    this.greepMateriaal.dispose();
+    this.greepVorm.dispose();
   }
 
   dispose() {
     this.weg = true;
     cancelAnimationFrame(this.frame);
+    window.removeEventListener("pointermove", this.sleepVerder);
+    window.removeEventListener("pointerup", this.sleepLos);
+    window.removeEventListener("pointercancel", this.sleepLos);
+    this.vak.removeEventListener("pointerdown", this.pakVast, true);
     this.ro.disconnect();
     this.thema.disconnect();
     this.controls.dispose();

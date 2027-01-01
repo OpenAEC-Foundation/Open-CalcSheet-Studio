@@ -19,6 +19,8 @@ import { useInvoerWachtrij } from "./useInvoerWachtrij";
 import type { InvoerWachtrij } from "./wachtrij";
 import { IN_TEKENING, tabVan, VLOER_TABS, type VloerTab } from "./vloerOpPalen";
 import BladBeeld from "./BladBeeld";
+import { beeldenVan } from "../../keuze/beelden";
+import KeuzePlaatjes from "../../keuze/KeuzePlaatjes";
 import GroepOverzicht from "../GroepOverzicht";
 import { useVariantenWeergave } from "../../../store/variantenWeergave";
 import { heeftBladBeeld } from "./bladTekeningen";
@@ -493,12 +495,21 @@ const GetalVeld = memo(function GetalVeld({ veld, opgeslagen, rij, bronnen, blad
 });
 
 /** Een keuzelijst: het label van het blad en de keuzes. Een keuze gaat meteen naar het blad. */
-const KeuzeVeld = memo(function KeuzeVeld({ veld, opgeslagen, rij }: { veld: PaneelVeld; opgeslagen: string | undefined; rij: InvoerWachtrij }) {
+const KeuzeVeld = memo(function KeuzeVeld({ veld, templateId, opgeslagen, rij }: { veld: PaneelVeld; templateId?: string; opgeslagen: string | undefined; rij: InvoerWachtrij }) {
   const keuzes = veld.keuzes.map((k) => ({ value: k.waarde, label: k.tekst }));
   // Overgenomen uit een ander blad: de keuze die daar geldt, met waar hij vandaan komt.
   if (opgeslagen !== undefined && leesVerwijzing(opgeslagen)) {
     const daar = veld.keuzes.find((k) => k.waarde === veld.waarde);
     keuzes.unshift({ value: opgeslagen, label: daar ? `${daar.tekst} (${opgeslagen})` : opgeslagen });
+  }
+  const beelden = beeldenVan(templateId, veld.naam);
+  if (beelden && keuzes.length === veld.keuzes.length) {
+    return (
+      <div className="ip-rij ip-plaatjes">
+        <span className="ip-label"><Tekst delen={veld.label} /></span>
+        <KeuzePlaatjes naam={veld.naam} label={veld.toonNaam} keuzes={veld.keuzes} beelden={beelden} waarde={opgeslagen ?? veld.standaard ?? ""} kies={(waarde) => rij.zetNu(veld.naam, waarde)} />
+      </div>
+    );
   }
   return (
     <div className="ip-rij ip-keuze">
@@ -690,7 +701,7 @@ function Paneel({ exemplaar, Beeld }: { exemplaar: Exemplaar; Beeld?: ComponentT
   const euro = (x: number | undefined) => (x === undefined || !Number.isFinite(x) ? null : x.toLocaleString(i18n.language, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
   const toonVeld = (veld: PaneelVeld) =>
     veld.soort === "keuze" ? (
-      <KeuzeVeld key={veld.naam} veld={veld} opgeslagen={exemplaar.waarden[veld.naam]} rij={rij} />
+      <KeuzeVeld key={veld.naam} veld={veld} templateId={exemplaar.templateId} opgeslagen={exemplaar.waarden[veld.naam]} rij={rij} />
     ) : (
       <GetalVeld key={veld.naam} veld={veld} opgeslagen={exemplaar.waarden[veld.naam]} rij={rij} bronnen={bronnen} bladen={bladen} />
     );

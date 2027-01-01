@@ -10,12 +10,27 @@ import { DUBBELZINNIG, leesCel } from "../calc/varianten/velden";
 import { naamDelen } from "../calc/invoer/velden";
 import { useProjectStore } from "../../store/projectStore";
 import type { ModelVeld } from "../../model/rekenModel";
+import { beeldenVan } from "../keuze/beelden";
+import KeuzePlaatjes from "../keuze/KeuzePlaatjes";
 
 /** Hoeveel een pijltje het getal verandert, per eenheid. */
 const STAP: Record<string, number> = { m: 0.1, cm: 1, mm: 10, deg: 1 };
 
 /** De sleutel van een veld in de DOM: een klik op een maat in het beeld zet daar de focus. */
 export const veldSleutel = (v: Pick<ModelVeld, "bladId" | "veld">) => `${v.bladId}.${v.veld.naam}`;
+
+/** Een keuzelijst met plaatjes. */
+function PlaatjesRij({ v, beelden }: { v: ModelVeld; beelden: NonNullable<ReturnType<typeof beeldenVan>> }) {
+  const zetWaarde = useProjectStore((s) => s.zetWaarde);
+  const label = v.veld.label || v.veld.toonNaam;
+  return (
+    <div className="model-plaatjes" data-veld={veldSleutel(v)}>
+      <span className="model-veld-label">{label}</span>
+      <KeuzePlaatjes naam={v.veld.naam} label={label} beelden={beelden} waarde={v.waarde}
+        keuzes={v.veld.keuzes.map((k) => ({ waarde: k.value, tekst: k.text }))} kies={(w) => zetWaarde(v.bladId, v.veld.naam, w)} />
+    </div>
+  );
+}
 
 function Rij({ v }: { v: ModelVeld }) {
   const { t, i18n } = useTranslation("werkruimte");
@@ -55,12 +70,13 @@ function Rij({ v }: { v: ModelVeld }) {
           <input data-veld={veldSleutel(v)} type="text" inputMode="decimal" autoComplete="off" value={tekst} aria-invalid={!!fout}
             onChange={(e) => zetTekst(e.target.value)}
             onFocus={(e) => e.target.select()}
-            onBlur={() => {
+            onBlur={(e) => {
+              // Uit het veld zelf: is de app druk, dan loopt de stand van React achter op wat er staat.
               if (ongedaan.current) ongedaan.current = false;
-              else bewaar(tekst);
+              else bewaar(e.currentTarget.value);
             }}
             onKeyDown={(e) => {
-              if (e.key === "Enter") bewaar(tekst);
+              if (e.key === "Enter") bewaar(e.currentTarget.value);
               if (e.key === "Escape") {
                 e.stopPropagation();
                 ongedaan.current = true;
@@ -86,5 +102,13 @@ function Rij({ v }: { v: ModelVeld }) {
 }
 
 export default function ModelVelden({ velden }: { velden: readonly ModelVeld[] }) {
-  return <div className="model-velden">{velden.map((v) => <Rij key={veldSleutel(v)} v={v} />)}</div>;
+  const exemplaren = useProjectStore((s) => s.exemplaren);
+  return (
+    <div className="model-velden">
+      {velden.map((v) => {
+        const beelden = v.veld.soort === "keuze" ? beeldenVan(exemplaren.find((e) => e.id === v.bladId)?.templateId, v.veld.naam) : null;
+        return beelden ? <PlaatjesRij key={veldSleutel(v)} v={v} beelden={beelden} /> : <Rij key={veldSleutel(v)} v={v} />;
+      })}
+    </div>
+  );
 }

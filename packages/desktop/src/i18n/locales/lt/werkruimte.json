@@ -1438,6 +1438,36 @@
       "geenBlad": "Ši dalis šiame skaičiavime netikrinama.",
       "geenGetal": "Tai nėra šio lauko skaičius.",
       "dubbelzinnig": "Rašykite skaičių be tūkstančių skirtuko."
+    },
+    "ontwerp": {
+      "staat": {
+        "goed": "Tenkina",
+        "fout": "Netenkina",
+        "open": "Dar ne viskas patikrinta",
+        "rekent": "Skaičiuojama…"
+      },
+      "maatgevend": "Lemiamas: {{naam}}",
+      "zoekt": "Ieškoma lengviausių matmenų…",
+      "stop": "Stabdyti",
+      "lichtste": "Lengviausi matmenys",
+      "vanzelf": "Po kiekvieno pakeitimo",
+      "vanzelfUitleg": "Po kiekvieno pakeitimo iš naujo parenka lengviausius tinkamus matmenis",
+      "pastNiet": "Matmenys nedera tarpusavyje",
+      "passend": "Pritaikyti",
+      "aangepast": "{{naam}}: iš {{was}} į {{nu}} m, kitaip forma netinka.",
+      "pastNietUitleg": "Pakeiskite paskutinį matmenį arba atšaukite jį (Ctrl+Z).",
+      "gevolgklasse": "Pasekmių klasė",
+      "gevolgklasseUitleg": "Galioja visam projektui. Patikimumo klasė keičiasi kartu.",
+      "cc": {
+        "1": "vienbutis namas",
+        "2": "daugiabutis, biurai",
+        "3": "didelės pasekmės"
+      },
+      "rapport": "Į ataskaitą",
+      "lasten": "Apkrovos ir kita įvestis",
+      "lastenVan": "Apkrovos {{naam}}",
+      "opties": "Parinktys",
+      "optiesVan": "Parinktys {{naam}}"
     }
   },
   "rapporten": {
