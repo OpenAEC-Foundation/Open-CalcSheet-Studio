@@ -257,12 +257,14 @@ function VlakTabel({ opbouw, sleutel, w }: { opbouw: Extract<Opbouw, { soort: "v
   const { regels, som } = vlakOpbouw(opbouw.lagen);
   const { fe, ne } = w;
   const laatste = opbouw.lagen.length - 1;
+  // Zonder dikte en volumegewicht in een laag krijgt de naam ook die twee kolommen.
+  const metDikte = opbouw.lagen.some((l) => l.d.trim() || l.rho.trim());
   return (
     <>
       <Rij klasse="rpa-vet" houd>
-        <Cel k={1} n={2} b o l klasse="rpa-kop-licht">{opbouw.naam}<Symbool s={opbouw.symbool} w={w} /></Cel>
-        <Cel k={3} b o klasse="rpa-kop-licht">d<Eenheid e="m" /></Cel>
-        <Cel k={4} b o klasse="rpa-kop-licht">ρ<Eenheid e="kN/m3" /></Cel>
+        <Cel k={1} n={metDikte ? 2 : 4} b o l klasse="rpa-kop-licht">{opbouw.naam}<Symbool s={opbouw.symbool} w={w} /></Cel>
+        {metDikte && <Cel k={3} b o klasse="rpa-kop-licht">d<Eenheid e="m" /></Cel>}
+        {metDikte && <Cel k={4} b o klasse="rpa-kop-licht">ρ<Eenheid e="kN/m3" /></Cel>}
         <Cel k={5} n={2} b o r klasse="rpa-kop-licht">p<sub>rep</sub></Cel>
       </Rij>
       {opbouw.lagen.map((laag, i) => {

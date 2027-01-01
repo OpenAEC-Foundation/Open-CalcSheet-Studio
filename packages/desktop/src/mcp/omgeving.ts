@@ -24,7 +24,9 @@ import { useIfcGeheugen, zorgVoorIfc } from "../requirements/model/ifcGeheugen";
 import { bewaarEigenPakket, ingebouwdeNormen, laadEigenNormen, normpakketNu, useEigenNormen } from "../requirements/normen/normenBibliotheek";
 import { leegBouwmodel } from "../store/bouwmodel";
 import { useEigenTemplates } from "../requirements/templates/eigenTemplates";
-import { inEenStap } from "../requirements/templates/inApp";
+import { inEenStap } from "../store/eenStap";
+import { kiesbaar } from "../rekenen/matenKiezen";
+import { neemMatenOver, startMaten, useMaten } from "../rekenen/matenApp";
 import { appKoppeling, type SplitModus } from "./appKoppeling";
 import { kanRapportPdfSchrijven } from "../tauri/rapportPdf";
 import { bewaarIfcx, onthoudGeopend, OpslaanGeweigerd, vergeetGeopend } from "../tauri/geopendBestand";
@@ -156,6 +158,21 @@ export const liveOmgeving: McpOmgeving = {
       ),
     ongedaan: () => useProjectStore.getState().ongedaan(),
     opnieuw: () => useProjectStore.getState().opnieuw(),
+  },
+
+  maten: {
+    kiesbaar: (id) => {
+      const { exemplaren } = useProjectStore.getState();
+      const top = exemplaren.find((e) => e.id === id);
+      return top ? kiesbaar(exemplaren, top).map(({ id, naam }) => ({ id, naam })) : [];
+    },
+    start: (id, opties) => {
+      if (useMaten.getState().bezig) return false;
+      void startMaten(id, opties);
+      return true;
+    },
+    stand: () => useMaten.getState(),
+    neemOver: neemMatenOver,
   },
 
   bestanden: {

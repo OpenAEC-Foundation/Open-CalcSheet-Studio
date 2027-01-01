@@ -320,16 +320,21 @@ const MAX_RONDES = 10;
  * Zolang er nog antwoorden ontbreken, zegt `stop` bij de ondergrenzen van het blad of het
  * wachten nog zin heeft; zo niet, dan komt het blad terug met `afgevallen`. De paalkern
  * rekent in de app zelf en gaat voor: zijn antwoord maakt de ondergrens scherper.
+ *
+ * `bladen` in plaats van die van het project: zo rekent maten kiezen (matenKiezen.ts) met
+ * maten van andere onderdelen die nog niet in het project staan.
  */
 export async function rekenEenmalig(
   exId: string,
   waarden: Record<string, string>,
   stop?: (ondergrenzen: Record<string, number>) => boolean,
+  bladen?: readonly Exemplaar[],
 ): Promise<(VariantUitkomst & { afgevallen?: boolean }) | null> {
   let eerste: Record<string, number> = {};
   const begin = rondeVan(OPTIMALISEREN);
   for (let ronde = 0; ronde < MAX_RONDES; ronde++) {
-    const { exemplaren, gegevens } = useProjectStore.getState();
+    const { exemplaren: open, gegevens } = useProjectStore.getState();
+    const exemplaren = bladen ?? open;
     const ex = exemplaren.find((e) => e.id === exId);
     if (!ex) return null;
     const { belastingen, taal: rapportTaal } = useProjectStore.getState().rapport;

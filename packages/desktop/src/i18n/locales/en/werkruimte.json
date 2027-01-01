@@ -1283,7 +1283,7 @@
     "filter": "IFC model",
     "geenModel": "{{naam}} is not an IFC model. Choose a file ending in .ifc or .ifcx.",
     "leeg": "No model in view yet",
-    "leegUitleg": "Link an IFC model of the project. It applies to all reports.",
+    "leegUitleg": "Link an IFC model of the project, or add a report with its own 3D model. It applies to all reports.",
     "nietsInBeeld": "Switch a model on, or choose its file again.",
     "laden": "Reading file…",
     "geenBron": "The file is no longer in its place.",
@@ -1402,6 +1402,16 @@
       "modelUitleg": "The linked models in 3D: grid and levels, elements and their dimensions, linking calculation sheets and saving views",
       "bouwplaats": "Site",
       "bouwplaatsUitleg": "The model with the site layout, the programme of requirements in 3D and the check of the site"
+    },
+    "reken": {
+      "maten": "Dimensions",
+      "matenVan": "Dimensions {{naam}}",
+      "maatlijnen": "Dimension lines",
+      "materiaal": "Material",
+      "doorsnede": "Cross-section",
+      "geenBlad": "This part is not checked in this calculation.",
+      "geenGetal": "This is not a number for this field.",
+      "dubbelzinnig": "Write the number without a thousands separator."
     }
   },
   "rapporten": {

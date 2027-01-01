@@ -34,6 +34,15 @@ export interface Gekozen {
   element: ModelElement;
 }
 
+/** Een maatlijn van een parametrisch model (model/rekenModel.ts), in de coördinaten van het model. */
+export interface MaatInBeeld {
+  modelId: string;
+  invoer: string;
+  tekst: string;
+  van: Punt3;
+  naar: Punt3;
+}
+
 /** Welke elementen zichtbaar zijn; `modelId` is het id van het model in het project. */
 export type ElementFilter = (modelId: string, element: ModelElement) => boolean;
 
@@ -51,13 +60,18 @@ const naarModel = (v: THREE.Vector3): Punt3 => [v.x, -v.z, v.y].map((n) => Math.
 const token = (naam: string) => getComputedStyle(document.documentElement).getPropertyValue(naam).trim() || "#808080";
 
 /** Een etiket dat naar de camera kijkt: de naam van een stramienlijn of een peil. */
-function etiket(tekst: string, rond: boolean): THREE.Sprite {
+function etiket(tekst: string, rond: boolean, maat = false): THREE.Sprite {
   const hoogte = 64;
   const doek = document.createElement("canvas");
   const ctx = doek.getContext("2d")!;
   const font = "600 32px Inter, system-ui, sans-serif";
   ctx.font = font;
-  const breedte = Math.max(hoogte, Math.ceil(ctx.measureText(tekst).width) + 28);
+  // De naam van een maat met zijn index: a_d wordt a met een kleine d.
+  const [, basis, index, rest] = (maat && /^([^_\s]+)_(\S+)(.*)$/.exec(tekst)) || [];
+  const klein = "600 22px Inter, system-ui, sans-serif";
+  const delen: [string, string, number][] = basis ? [[basis, font, 2], [index, klein, 10], [rest, font, 2]] : [[tekst, font, 2]];
+  const lang = delen.map(([t, f]) => ((ctx.font = f), ctx.measureText(t).width));
+  const breedte = Math.max(hoogte, Math.ceil(lang.reduce((a, b) => a + b, 0)) + 28);
   doek.width = breedte;
   doek.height = hoogte;
   ctx.font = font;
@@ -70,9 +84,14 @@ function etiket(tekst: string, rond: boolean): THREE.Sprite {
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = token("--oa-text");
-  ctx.textAlign = "center";
+  ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  ctx.fillText(tekst, breedte / 2, hoogte / 2 + 2);
+  let x = (breedte - lang.reduce((a, b) => a + b, 0)) / 2;
+  delen.forEach(([t, f, lager], k) => {
+    ctx.font = f;
+    ctx.fillText(t, x, hoogte / 2 + lager);
+    x += lang[k];
+  });
   const kaart = new THREE.CanvasTexture(doek);
   kaart.colorSpace = THREE.SRGBColorSpace;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: kaart, depthTest: false, transparent: true }));
@@ -120,6 +139,8 @@ export class ModelKijker {
   private doosLijnen: THREE.LineSegments | null = null;
   private readonly doosMateriaal = new THREE.LineBasicMaterial();
   private snij: THREE.Plane[] = [];
+  private maten = new THREE.Group();
+  private readonly maatMateriaal = new THREE.LineBasicMaterial({ depthTest: false });
   private gekozen: THREE.Mesh | null = null;
   private aangeraakt = false;
   private druk: { x: number; y: number } | null = null;
@@ -127,7 +148,7 @@ export class ModelKijker {
   private weg = false;
 
   /** Gooit als er geen WebGL is. */
-  constructor(private readonly vak: HTMLElement, labels: ViewCubeLabels, private readonly opKies: (g: Gekozen | null) => void) {
+  constructor(private readonly vak: HTMLElement, labels: ViewCubeLabels, private readonly opKies: (g: Gekozen | null) => void, private readonly opMaat?: (m: MaatInBeeld) => void) {
     this.camera = new THREE.PerspectiveCamera(50, Math.max(1, vak.clientWidth) / Math.max(1, vak.clientHeight), 0.1, 1000);
     this.camera.position.copy(START).multiplyScalar(21);
     this.camera.lookAt(0, 1, 0);
@@ -156,7 +177,7 @@ export class ModelKijker {
 
     // Het model heeft z omhoog, de weergave y.
     this.inhoud.rotation.x = -Math.PI / 2;
-    this.inhoud.add(this.stramien, this.peilen);
+    this.inhoud.add(this.stramien, this.peilen, this.maten);
     this.wereld.add(this.inhoud);
 
     const canvas = this.renderer.domElement;
@@ -197,6 +218,7 @@ export class ModelKijker {
     this.gekozenMateriaal.color.set(token("--oa-accent"));
     this.gekoppeldMateriaal.color.set(token("--oa-accent")).lerp(new THREE.Color(token("--oa-workspace")), 0.3);
     this.doosMateriaal.color.set(token("--oa-accent"));
+    this.maatMateriaal.color.set(token("--oa-text-secondary"));
     this.tekenRaster();
   }
 
@@ -226,9 +248,11 @@ export class ModelKijker {
   zetModellen(lijst: readonly ModelInBeeld[]) {
     if (this.weg) return;
     let anders = false;
+    // Een parametrisch model komt bij elke maat opnieuw: het gekozen element blijft gekozen.
+    const vorige = this.gekozen?.userData as { modelId: string; element: ModelElement } | undefined;
     for (const [id, m] of this.modellen) {
       if (lijst.some((l) => l.id === id && l.model === m.bron)) continue;
-      if (this.gekozen?.userData.modelId === id) this.kies(null);
+      if (this.gekozen?.userData.modelId === id) this.gekozen = null;
       this.inhoud.remove(m.groep);
       ruimOp(m.groep, false);
       this.modellen.delete(id);
@@ -254,6 +278,11 @@ export class ModelKijker {
       anders = true;
     }
     if (!anders) return;
+    if (vorige && !this.gekozen) {
+      const weer = this.modellen.get(vorige.modelId)?.groep.children.find((m) => m.userData.element.id === vorige.element.id) as THREE.Mesh | undefined;
+      this.gekozen = weer ?? null;
+      this.opKies(weer ? { modelId: vorige.modelId, element: weer.userData.element } : null);
+    }
     this.kleurAlles();
     this.tekenRaster();
     if (!this.aangeraakt) this.pas();
@@ -359,6 +388,39 @@ export class ModelKijker {
     if (!this.aangeraakt) this.pas();
   }
 
+  /** De maatlijnen van de parametrische modellen; een klik op een maat meldt hem. */
+  zetMaten(maten: readonly MaatInBeeld[]) {
+    if (this.weg) return;
+    this.inhoud.remove(this.maten);
+    ruimOp(this.maten, false);
+    this.maten.traverse((o) => {
+      const s = o as THREE.Sprite;
+      if (!s.isSprite) return;
+      s.material.map?.dispose();
+      s.material.dispose();
+    });
+    this.maten = new THREE.Group();
+    this.inhoud.add(this.maten);
+    if (!maten.length) return;
+    const doos = new THREE.Box3();
+    for (const m of maten) for (const p of [m.van, m.naar]) doos.expandByPoint(new THREE.Vector3(...p));
+    const hoog = Math.max(doos.getSize(new THREE.Vector3()).length() * 0.035, 0.05);
+    const punten: number[] = [];
+    for (const m of maten) {
+      punten.push(...m.van, ...m.naar);
+      const naam = etiket(m.tekst.replace("=", " = ").replace(/\s+/g, " "), false, true);
+      naam.position.set((m.van[0] + m.naar[0]) / 2, (m.van[1] + m.naar[1]) / 2, (m.van[2] + m.naar[2]) / 2);
+      naam.scale.set(hoog * naam.userData.verhouding, hoog, 1);
+      naam.userData.maat = m;
+      this.maten.add(naam);
+    }
+    const vorm = new THREE.BufferGeometry();
+    vorm.setAttribute("position", new THREE.Float32BufferAttribute(punten, 3));
+    const lijnen = new THREE.LineSegments(vorm, this.maatMateriaal);
+    lijnen.renderOrder = 9;
+    this.maten.add(lijnen);
+  }
+
   zetZichtbaar(stramien: boolean, peilen: boolean) {
     this.stramien.visible = stramien;
     this.peilen.visible = peilen;
@@ -393,10 +455,18 @@ export class ModelKijker {
     if (!druk || Math.hypot(e.clientX - druk.x, e.clientY - druk.y) > 4) return;
     const r = this.renderer.domElement.getBoundingClientRect();
     this.straal.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), this.camera);
+    // Een maat staat voor het model: die gaat voor.
+    const maat = this.straal.intersectObjects(this.maten.children.filter((o) => o.userData.maat), false)[0];
+    if (maat && this.opMaat) {
+      this.opMaat(maat.object.userData.maat as MaatInBeeld);
+      return;
+    }
     const meshes: THREE.Object3D[] = [];
     for (const m of this.modellen.values()) for (const mesh of m.groep.children) if (mesh.visible) meshes.push(mesh);
     // Wat de doos heeft afgesneden, is niet aan te klikken.
-    const raak = this.straal.intersectObjects(meshes, false).find((r) => this.snij.every((v) => v.distanceToPoint(r.point) >= 0));
+    const geraakt = this.straal.intersectObjects(meshes, false).filter((r) => this.snij.every((v) => v.distanceToPoint(r.point) >= 0));
+    // Door een doorzichtig element heen (dakbeschot, glas) kies je wat erachter zit.
+    const raak = geraakt.find((r) => (r.object.userData.element as ModelElement).opaciteit >= 1) ?? geraakt[0];
     this.kies((raak?.object as THREE.Mesh | undefined) ?? null);
   };
 
@@ -503,6 +573,11 @@ export class ModelKijker {
     if (!this.aangeraakt) this.pas();
   }
 
+  private zetMatenWeg() {
+    ruimOp(this.maten);
+    this.maatMateriaal.dispose();
+  }
+
   dispose() {
     this.weg = true;
     cancelAnimationFrame(this.frame);
@@ -517,6 +592,7 @@ export class ModelKijker {
     this.randMateriaal.dispose();
     this.gekozenMateriaal.dispose();
     this.gekoppeldMateriaal.dispose();
+    this.zetMatenWeg();
     this.doosLijnen?.geometry.dispose();
     this.doosMateriaal.dispose();
     this.raster?.dispose();

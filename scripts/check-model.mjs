@@ -370,7 +370,7 @@ const KUBUS = ["top", "bottom", "front", "back", "left", "right", "home", "hint"
 const klassen = Object.keys(JSON.parse(lees("packages/desktop/src/i18n/locales/nl/werkruimte.json")).model?.klasse ?? {});
 for (const taal of ["nl", "en", "lt"]) {
   const blok = JSON.parse(lees(`packages/desktop/src/i18n/locales/${taal}/werkruimte.json`)).model ?? {};
-  meld(SLEUTELS.every((k) => typeof blok[k] === "string" && blok[k]) && Object.keys(blok).length === SLEUTELS.length + 5, `de teksten in ${taal}`, SLEUTELS.filter((k) => !blok[k]).join());
+  meld(SLEUTELS.every((k) => typeof blok[k] === "string" && blok[k]) && Object.keys(blok).length === SLEUTELS.length + 6, `de teksten in ${taal}`, SLEUTELS.filter((k) => !blok[k]).join());
   const az = blok.aanzicht ?? {};
   meld(AANZICHT_TEKSTEN.every((k) => typeof az[k] === "string" && az[k]) && Object.keys(az).length === AANZICHT_TEKSTEN.length + 2, `de teksten van de aanzichten in ${taal}`, AANZICHT_TEKSTEN.filter((k) => !az[k]).join());
   gelijk(`de soorten en de kijkrichtingen in ${taal}`, [Object.keys(az.soorten ?? {}), Object.keys(az.richtingen ?? {})], [["3d", "plattegrond", "aanzicht"], [...KIJKRICHTINGEN]]);

@@ -851,10 +851,43 @@
     "aanzichtOnbekend": "Aanzicht {{naam}} bestaat niet. Bewaar het in het scherm Model, of pas de naam aan.",
     "aanzichtMislukt": "Aanzicht {{naam}} kon niet getekend worden."
   },
+  "maten": {
+    "titel": "Maten kiezen",
+    "knopUitleg": "Zoek per onderdeel de lichtste maat die voldoet",
+    "uitleg": "Voor elk aangevinkt onderdeel zoekt de app de lichtste maat die alle toetsen haalt, ook die van Open FEM Studio. Er verandert niets tot je de maten overneemt.",
+    "onderdeel": "Onderdeel",
+    "was": "Nu",
+    "wordt": "Gekozen",
+    "grens": "Hoogste UC",
+    "zoeken": "Zoeken",
+    "opnieuw": "Opnieuw zoeken",
+    "overnemen": "Maten overnemen",
+    "stoppen": "Stoppen",
+    "sluiten": "Sluiten",
+    "doetMee": "{{naam}} doet mee",
+    "begint": "Bezig met doorrekenen…",
+    "bezig": "{{naam}}: maat {{nr}} van {{totaal}}…",
+    "fout": "Het zoeken is gestopt: {{fout}}",
+    "afgebroken": "Gestopt. Wat al gevonden is, kun je overnemen.",
+    "allesVoldoet": "Alle onderdelen voldoen met deze maten.",
+    "open": "Dit voldoet nog niet:",
+    "status": {
+      "gelijk": "blijft gelijk",
+      "geen": "geen maat voldoet",
+      "vervalt": "doet niet mee",
+      "vast": "vastgehouden",
+      "gekozen": "gekozen"
+    },
+    "wizardUitleg": "De app zoekt voor elk onderdeel de lichtste maat die alle toetsen haalt en zet die in de bladen. Wil je de maten zelf kiezen, ga dan door naar het overzicht.",
+    "wizardGestopt": "Gestopt; van dit onderdeel is niets veranderd.",
+    "nietGetoetst": "niet getoetst, controleer de invoer van dit blad"
+  },
   "groep": {
     "vervalt": "vervalt",
     "onderdelen": "Onderdelen",
     "pad": "Plek in het project",
-    "rekent": "rekent…"
+    "rekent": "rekent…",
+    "model": "3D-model",
+    "modelUitleg": "Het model bekijken en de maten erin aanpassen"
   }
 }

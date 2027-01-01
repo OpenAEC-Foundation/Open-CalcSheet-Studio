@@ -270,6 +270,9 @@ het stramien uit `IfcGrid` met zijn plaatsing. De weergave staat in `model/model
 (de kubus, ongewijzigd overgenomen). De weergave heeft y omhoog; de inhoud van het model
 staat in een gedraaide groep.
 
+Naast de gekoppelde modellen toont het scherm de parametrische modellen uit de rekenbladen, met
+hun maten om te wijzigen: [parametrisch-model.md](parametrisch-model.md).
+
 ### Eén model, twee tabs
 
 Het scherm **Model** heeft twee tabs (`components/model/ModelScherm.tsx`):

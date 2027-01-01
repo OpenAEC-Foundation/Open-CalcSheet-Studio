@@ -1283,7 +1283,7 @@
     "filter": "IFC-model",
     "geenModel": "{{naam}} is geen IFC-model. Kies een bestand dat eindigt op .ifc of .ifcx.",
     "leeg": "Nog geen model in beeld",
-    "leegUitleg": "Koppel een IFC-model van het project. Het geldt voor alle rapporten.",
+    "leegUitleg": "Koppel een IFC-model van het project, of voeg een rapport toe met een eigen 3D-model. Het geldt voor alle rapporten.",
     "nietsInBeeld": "Zet een model aan, of kies het bestand opnieuw.",
     "laden": "Bestand lezen…",
     "geenBron": "Het bestand staat niet meer op zijn plek.",
@@ -1402,6 +1402,16 @@
       "modelUitleg": "De gekoppelde modellen in 3D: stramien en peilen, elementen en hun maten, rekenbladen koppelen en aanzichten bewaren",
       "bouwplaats": "Bouwplaats",
       "bouwplaatsUitleg": "Het model met de inrichting van de bouwplaats, het programma van eisen in 3D en de toetsing van de bouwplaats"
+    },
+    "reken": {
+      "maten": "Maten",
+      "matenVan": "Maten {{naam}}",
+      "maatlijnen": "Maatlijnen",
+      "materiaal": "Materiaal",
+      "doorsnede": "Doorsnede",
+      "geenBlad": "Dit onderdeel is in deze berekening niet getoetst.",
+      "geenGetal": "Dit is geen getal voor dit veld.",
+      "dubbelzinnig": "Schrijf het getal zonder punt voor duizend."
     }
   },
   "rapporten": {

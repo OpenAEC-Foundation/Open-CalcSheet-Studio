@@ -658,7 +658,7 @@
   },
   {
     "name": "calcsheet_sheet_evaluate",
-    "description": "Compute a sheet with its own inputs and the project data, and return the outcome: title, norm, governing UC (UC_max), verdict (passes), every UC value and the numbers the sheet shows (name → value in the sheet's unit). Pass names to return only those numbers, or numbers=false to leave them out.",
+    "description": "Compute a sheet with its own inputs and the project data, and return the outcome: title, norm, governing UC (UC_max), verdict (passes), every UC value and the numbers the sheet shows (name → value in the sheet's unit). Pass names to return only those numbers, or numbers=false to leave them out. femPending: true means checks by Open FEM Studio have no answer yet, so uc can be null; open the sheet with sheet_select and evaluate again after a few seconds.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -680,6 +680,36 @@
       },
       "additionalProperties": false
     }
+  },
+  {
+    "name": "calcsheet_sheet_choose_sizes",
+    "description": "Choose the sizes of a group of sheets (e.g. a dormer or an extension with its joists, beams and foundation): for each part the lightest size that passes all checks, calculated with Open FEM Studio. Pass the top sheet of the group; a part takes part when its text has a //@maten line. The sizes are put in the sheets as one undo step (apply=false only reports them). keep: ids of parts that keep their size. limit: the highest UC allowed (default 1). A large group takes longer than one call: then running is true, and calling again with the same id waits for the rest. failing lists the checks that still do not pass; those need other dimensions or a choice by the engineer.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Sheet id. Default: the sheet that is open in the app."
+        },
+        "limit": {
+          "type": "number",
+          "description": "Highest UC allowed. Default 1."
+        },
+        "keep": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Ids of parts that keep their size."
+        },
+        "apply": {
+          "type": "boolean",
+          "description": "Put the sizes in the sheets. Default true."
+        }
+      },
+      "additionalProperties": false
+    },
+    "bevestigen": true
   },
   {
     "name": "calcsheet_sheet_insert_formula",

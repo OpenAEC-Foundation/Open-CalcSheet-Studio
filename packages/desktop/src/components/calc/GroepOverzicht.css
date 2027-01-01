@@ -16,3 +16,17 @@
 .go-pad button::after { content: "/"; display: inline-block; padding-left: 4px; text-decoration: none; color: var(--oa-text-secondary); }
 .go-papier { margin: 0 0 4mm; break-inside: avoid; font-size: 9pt; }
 .go-papier td { padding: 0.6mm 1mm; border-bottom: 0.2mm solid var(--oa-border); }
+
+/* Maten kiezen (MatenVenster.tsx). */
+.mk-venster { display: grid; gap: var(--oa-space-md); }
+.mk-venster p { margin: 0; }
+.mk-tabel { width: 100%; border-collapse: collapse; }
+.mk-tabel th { text-align: left; font-weight: 600; }
+.mk-tabel th, .mk-tabel td { padding: 5px 6px 5px 0; border-bottom: 1px solid var(--oa-border); vertical-align: top; }
+.mk-tabel .mk-uc { text-align: right; padding-right: 0; font-variant-numeric: tabular-nums; }
+.mk-tabel tr[data-status="geen"] td { color: var(--oa-error); }
+.mk-grens { display: flex; align-items: center; gap: var(--oa-space-sm); }
+.mk-grens input { width: 5em; }
+.mk-goed { color: var(--oa-success); }
+.mk-fout { color: var(--oa-error); }
+.mk-fout ul { margin: 4px 0 0; padding-left: 1.2em; }

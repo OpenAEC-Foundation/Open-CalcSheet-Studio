@@ -27,6 +27,7 @@ import type { BouwModel } from "../store/bouwmodel.ts";
 import type { BblDocument, IfcElement, NormPakket, OppervlakteDocument, OpleverDossier, PlanDocument, Punt, PveDocument, QuickscanDocument, QuickscanThema } from "../requirements/typen.ts";
 import type { kernApi } from "../requirements/kern.ts";
 import type { RapportTemplate } from "../requirements/templates/rapporttemplates.ts";
+import type { KiesUitslag } from "../rekenen/matenKiezen.ts";
 
 /** Het PDF-bestand van een PDF-blad (zie store/pdfBijlage.ts). */
 export interface McpPdf {
@@ -238,6 +239,15 @@ export interface McpOmgeving {
   };
   /** De extensie Requirements; ontbreekt buiten de desktop-app en de browserversie. */
   requirements?: McpRequirements;
+  /** Maten kiezen (rekenen/matenApp.ts); alleen in de app, waar de workers en Open FEM Studio zijn. */
+  maten?: {
+    /** De bladen onder en in dit blad die een maat kunnen kiezen. */
+    kiesbaar(id: string): { id: string; naam: string }[];
+    /** Start een zoektocht; false als er al een loopt. Wacht niet op de uitslag. */
+    start(id: string, opties: { grens: number; vast: ReadonlySet<string> }): boolean;
+    stand(): { topId: string | null; bezig: boolean; stap: { naam: string; nr: number; totaal: number } | null; uitslag: KiesUitslag | null; fout: string | null; overgenomen: boolean };
+    neemOver(): void;
+  };
   bibliotheek: {
     catalogus(vernieuw: boolean): Promise<{ modules: McpBibliotheekModule[]; fout: string | null }>;
     geinstalleerd(): Record<string, McpBibliotheekModule>;

@@ -45,8 +45,9 @@ export {
 } from './profielCatalogus.js';
 export { exprToLatex, nameToLatex } from './latex.js';
 export {
-  drieDVlakken, drieDBeeldvlak, drieDGrenzen, drieDGrootte, drieDSvg, DRIE_D_KLEUREN, type DrieDVlak,
+  drieDVlakken, drieDBeeldvlak, drieDGrenzen, drieDGrootte, drieDSvg, DRIE_D_KLEUREN, DRIE_D_DELEN, type DrieDVlak,
 } from './drieD.js';
+export { drieDModel, drieDModelKnopen, type DrieDModel, type DrieDModelDeel } from './drieDModel.js';
 export { iframeAdres, IFRAME_MIN_MM, IFRAME_MAX_MM, IFRAME_STANDAARD_MM } from './iframeBlok.js';
 export { BRON_RE, leesBron, bronHtml, bronPlek, type BronVerwijzing } from './bronBlok.js';
 export {

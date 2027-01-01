@@ -33,6 +33,7 @@ import { maakRapportDocument } from "./tauri/rapportDocument";
 import { naSysteemDialoog, schrijfRapportPdf, systeemAfdrukken } from "./tauri/rapportPdf";
 import { useFemBeeldenWacht } from "./rekenen/femBeelden";
 import AfdrukVoorbeeld from "./components/calc/AfdrukVoorbeeld";
+import { volgRapport } from "./store/rapportVolgt";
 import ModuleKiezer from "./components/calc/ModuleKiezer";
 import BladBijwerken from "./components/calc/BladBijwerken";
 import TekenEditor from "./components/tekenen/TekenEditor";
@@ -133,6 +134,8 @@ function UcInfo({ blad }: { blad: string }) {
 
 /** Het startbestand is geopend; een later effect opent het niet nog eens. */
 let startbestandGeopend = false;
+
+volgRapport();
 
 export default function App() {
   const { t } = useTranslation("werkruimte");

@@ -136,16 +136,20 @@ export class DrieDBeelden {
  */
 const AFDRUK_BREEDTE = 680;
 const AFDRUK_MAX_HOOGTE = 260;
+/** Een bouwmodel (docs/parametrisch-model.md) is het hele blad: dat krijgt meer ruimte. */
+const AFDRUK_HOOGTE_MODEL = 460;
 
 /** Getekende afbeeldingen per scène; een herhaalde opbouw van de afdruk tekent ze niet opnieuw. */
 const afbeeldingen = new Map<string, string>();
 const BEWAARD = 24;
 
-function zetAfbeelding(vak: HTMLElement, url: string) {
+function zetAfbeelding(vak: HTMLElement, url: string, scene: DrieDScene) {
   const img = document.createElement("img");
   img.className = "calc-3d-afbeelding";
   img.alt = "3D";
   img.src = url;
+  // De grens van 70 mm (PrintDocument.css) geldt niet voor een bouwmodel.
+  if (scene.model) img.style.maxHeight = "none";
   vak.replaceChildren(img);
   vak.style.height = "auto";
 }
@@ -165,11 +169,11 @@ export function useDrieDAfdruk(ref: RefObject<HTMLElement | null>, html: string)
       const scene = leesScene(blok);
       const vak = blok.querySelector<HTMLElement>(".calc-3d-beeld");
       if (!scene || !vak) continue;
-      const hoogte = Math.min(scene.hoogte, AFDRUK_MAX_HOOGTE);
+      const hoogte = Math.min(scene.hoogte, scene.model ? AFDRUK_HOOGTE_MODEL : AFDRUK_MAX_HOOGTE);
       const sleutel = `${hoogte}|${blok.dataset.scene}`;
       const klaar = afbeeldingen.get(sleutel);
       if (klaar) {
-        zetAfbeelding(vak, klaar);
+        zetAfbeelding(vak, klaar, scene);
         continue;
       }
       if (geenWebGL) continue;
@@ -201,7 +205,7 @@ export function useDrieDAfdruk(ref: RefObject<HTMLElement | null>, html: string)
         // Opgeruimd: dit blok is weg (nieuwe html), of een nieuwe ronde neemt
         // het over (React tekent in de ontwikkelstand alles twee keer).
         if (weg) continue;
-        if (url) zetAfbeelding(vak, url);
+        if (url) zetAfbeelding(vak, url, scene);
         blok.removeAttribute("data-afdruk-laadt");
       }
     })();
