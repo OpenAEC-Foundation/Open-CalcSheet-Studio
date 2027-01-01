@@ -7,6 +7,8 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+## v2026.53.0 — 2027-01-01
+
 - Hoofdstuk 6 van een rapport met onderdelen in lagen begint met een overzicht: per onderdeel de unity check, het oordeel en de bijlage, met een beeld van de constructie eronder. Daarna per onderdeel een toelichting en de uitkomst; een ligger zonder eigen toets noemt de toets die maatgevend is.
 - De teksten van een rapport uit de wizard volgen je keuzes: kies je palen, dan beschrijft hoofdstuk 3 een fundering op palen en staan de aandachtspunten voor palen erbij. Een tekst die je zelf wijzigt, blijft staan.
 - Op papier staat een waarde uit een ander blad als waarde (L = 2,95 m) in plaats van als verwijzing. Een formule die niet in zijn kolom past, krijgt de hele regel en wordt niet meer afgesneden.
