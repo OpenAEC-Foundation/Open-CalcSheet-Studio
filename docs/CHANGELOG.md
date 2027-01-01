@@ -7,7 +7,7 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
-- Keuzeplaatjes voor een prefab hsb-kap: de scharnierkap, de kap met dragende knieschotten, elementen op gordingen, en een dakraam.
+- Keuzeplaatjes voor een prefab hsb-kap: de scharnierkap, de kap met dragende knieschotten, elementen op gordingen, sporen met een momentvaste borstwering, een vlieringbalk, schetsplaten en een dakraam.
 
 ## v2026.53.0 — 2027-01-01
 

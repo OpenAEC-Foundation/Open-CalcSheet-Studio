@@ -160,6 +160,8 @@ const langs = (x: Beeld): Beeld => [p("dak", [4, 0], [64, 0], [68, 10], [0, 10])
 
 /** De doorsnede over een prefab kap: twee elementen die in de nok tegen elkaar steunen. */
 const PREFAB: Beeld = [p("nieuw3", [2, 38], [32, 8], [32, 2], [-2, 36]), p("hout", [62, 38], [32, 8], [32, 2], [66, 36]), r("wand", -2, 40, 68, 4), l("lijn", [32, 2], [32, 8])];
+/** Sporen met een momentvaste borstwering: de schetsplaat in de knik is nieuw. */
+const BORSTWERING: Beeld = [p("hout", [2, 40], [2, 26], [32, 4], [62, 26], [62, 40], [58, 40], [58, 28], [32, 9], [6, 28], [6, 40]), p("nieuw", [2, 36], [6, 36], [13, 23], [10, 20], [2, 26]), p("nieuw", [62, 36], [58, 36], [51, 23], [54, 20], [62, 26]), l("lijn", [-2, 40], [66, 40])];
 
 export const BEELDEN: Readonly<Record<string, Readonly<Record<string, Readonly<Record<string, Beeld>>>>>> = {
   dakkapel: {
@@ -266,6 +268,12 @@ export const BEELDEN: Readonly<Record<string, Readonly<Record<string, Readonly<R
       1: [...PREFAB, l("accent", [2, 38], [32, 8], [62, 38])],
       2: [...PREFAB, r("nieuw", 14, 27, 3, 13), r("nieuw", 47, 27, 3, 13)],
       3: [...PREFAB, r("nieuw", 15, 25, 4, 7), r("nieuw", 45, 25, 4, 7), r("nieuw", 30, 9, 4, 8)],
+      4: BORSTWERING,
+    },
+    vlier: { 1: BORSTWERING, 2: [...BORSTWERING, r("nieuw", 16, 17, 32, 4)] },
+    n_pl: {
+      1: [r("hout", 12, 0, 12, 40), r("nieuw", 24, 4, 5, 32)],
+      2: [r("hout", 12, 0, 12, 40), r("nieuw", 24, 4, 5, 32), r("nieuw", 7, 4, 5, 32)],
     },
     dakraam: {
       1: [...kap(), lijn("lijn", [5, 0, 0], [5, DAK, NOK])],
