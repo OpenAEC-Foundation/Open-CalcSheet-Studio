@@ -25,6 +25,8 @@ export interface ComponentDeel {
   ouder?: string;
   blad: string;
   waarden?: Record<string, string>;
+  /** Wat dit onderdeel doet en hoe het is getoetst: de toelichting in hoofdstuk Berekeningen. */
+  toelichting?: { nl: string; en: string };
 }
 
 export interface Component {
@@ -44,6 +46,7 @@ export function componentFout(x: unknown): string | null {
     if (typeof d.naam?.nl !== "string" || typeof d.naam?.en !== "string") return `${d.sleutel}: naam`;
     // Het bovenste blad eerst, en elk deel na het deel erboven.
     if (i === 0 ? d.ouder !== undefined : !d.ouder || !gezien.has(d.ouder)) return `${d.sleutel}: ouder`;
+    if (d.toelichting && (typeof d.toelichting.nl !== "string" || typeof d.toelichting.en !== "string")) return `${d.sleutel}: toelichting`;
     if (d.waarden && (typeof d.waarden !== "object" || Object.values(d.waarden).some((w) => typeof w !== "string"))) return `${d.sleutel}: waarden`;
     gezien.add(d.sleutel);
   }

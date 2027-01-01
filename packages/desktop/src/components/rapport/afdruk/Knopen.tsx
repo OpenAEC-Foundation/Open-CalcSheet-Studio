@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
+import { drieDSvg, type DrieDScene } from "@ifc-calc/core";
 import type { Rapportknoop } from "../../../rapport/opzet";
 import { titelUitBron, uitwerkingInRapport } from "../../../rapport/uitBladen";
 import { vulIn, type Invulwaarden } from "../../../rapport/invullen";
 import type { Rapportbeeld } from "../../../rapport/model";
 import { bladNormUit, normAfwijking } from "../../../rapport/normen/keuze";
 import { bladNormTekst } from "../../calc/BladNorm";
-import { samenvatting } from "../../calc/bladResultaat";
+import { samenvatting, ucTekst, type Resultaat } from "../../calc/bladResultaat";
+import { laagVan, onder } from "../../../store/bladBoom";
 import { MATEN } from "../../calc/paginering";
 import { bladSoortVan } from "../../calc/bladSoorten";
 import { UitwerkingHtml } from "../../calc/UitwerkingHtml";
@@ -98,6 +100,50 @@ function RolInhoud({ w }: { w: RapportWeergave }) {
 }
 
 /**
+ * Heeft het project onderdelen in lagen (store/bladBoom.ts), zoals een aanbouw uit de wizard? Dan
+ * begint hoofdstuk Berekeningen met een overzicht van de uitkomsten. Een project zonder lagen houdt
+ * de afdruk die het had.
+ */
+const inLagen = (w: RapportWeergave) => w.bladen.some((b) => b.ex.ouder);
+
+/**
+ * De uitkomst van een blad. Een blad dat zelf niets toetst maar onderdelen onder zich heeft (een
+ * ligger met zijn staaltoets), heeft die van het onderdeel met de hoogste UC, met de naam daarvan.
+ */
+function uitkomstVan(w: RapportWeergave, id: string): Resultaat | undefined {
+  const b = w.bladen.find((x) => x.ex.id === id);
+  if (!b || b.resultaat.uc !== null || b.resultaat.voldoet !== null || b.resultaat.nietGetoetst) return b?.resultaat;
+  const ids = new Set(onder(w.bladen.map((x) => x.ex), b.ex).map((e) => e.id));
+  const delen = w.bladen.filter((x) => ids.has(x.ex.id) && (x.resultaat.uc !== null || x.resultaat.nietGetoetst));
+  if (!delen.length) return b.resultaat;
+  const hoogste = delen.reduce((m, x) => ((x.resultaat.uc ?? -1) > (m.resultaat.uc ?? -1) ? x : m));
+  const open = delen.some((x) => x.resultaat.nietGetoetst);
+  return {
+    // Zolang er een toets openstaat, is de hoogste UC tot nu toe niet de maatgevende.
+    ...b.resultaat, titel: open ? b.resultaat.titel : hoogste.ex.naam, uc: open ? null : hoogste.resultaat.uc,
+    voldoet: delen.some((x) => x.resultaat.voldoet === false) ? false : open ? null : hoogste.resultaat.voldoet,
+    nietGetoetst: open,
+  };
+}
+
+/** Het 3D-model van de constructie uit de bladen, zonder maten: die staan bij het blad zelf. */
+function Constructiebeeld({ w }: { w: RapportWeergave }) {
+  return w.bladen.map(({ ex, html }) => {
+    const json = /<div class="calc-3d[^"]*"[^>]*\sdata-scene="([^"]*)"/.exec(html)?.[1];
+    if (!json) return null;
+    let svg = "";
+    try {
+      const scene = JSON.parse(json.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")) as DrieDScene;
+      if (!scene.model) return null;
+      svg = drieDSvg({ ...scene, hoogte: 400, elementen: scene.elementen.filter((e) => e.soort !== "maat") });
+    } catch {
+      return null;
+    }
+    return <figure key={ex.id} className="rpa-beeld rpa-constructie" dangerouslySetInnerHTML={{ __html: svg }} />;
+  });
+}
+
+/**
  * Het begin van hoofdstuk Berekeningen: een eigen inhoudsopgave van de
  * paragrafen, met een lijn onder elke regel, het paginanummer van de paragraaf
  * rechts en twee lege regels erna. Zonder rekenbladen is er geen hoofdstuk
@@ -109,6 +155,39 @@ function BerekeningenInhoud({ knoop, w }: { knoop: Rapportknoop; w: RapportWeerg
   // constructie: onder de inhoudsopgave van het hoofdstuk, vóór de eerste paragraaf.
   const beelden = <Beelden beelden={w.rapport.beelden[knoop.id]} invul={w.invul} />;
   if (paragrafen.length === 0) return beelden;
+  // Met de bladen doorgerekend: per onderdeel ook de uitkomst en waar de uitwerking staat.
+  const uitkomsten = new Map(paragrafen.map((k) => [k.id, k.blad && uitkomstVan(w, k.blad.id)]));
+  if (inLagen(w)) {
+    const bladen = w.bladen.map((b) => b.ex);
+    return (
+      <>
+        <Rij houd klasse="rpa-tt">
+          <Cel k={1} n={5} klasse="rpa-kop-donker">{w.t("beelden:afdruk.onderdeel")}</Cel>
+          <Cel k={6} klasse="rpa-kop-donker rpa-rechts">UC</Cel>
+          <Cel k={7} n={2} klasse="rpa-kop-donker rpa-oordeel">{w.t("beelden:afdruk.oordeel")}</Cel>
+          <Cel k={9} klasse="rpa-kop-donker">{w.t("afdruk.inhoud.bijlage")}</Cel>
+          <Cel k={10} klasse="rpa-kop-donker rpa-rechts">{w.t("beelden:afdruk.paginaKolom")}</Cel>
+        </Rij>
+        {paragrafen.map((k) => {
+          const r = uitkomsten.get(k.id);
+          const ex = bladen.find((e) => e.id === k.blad?.id);
+          const oordeel = !r ? "" : r.nietGetoetst ? "beelden:kit.nietGetoetst" : r.voldoet === null ? "" : r.voldoet ? "beelden:afdruk.voldoet" : "beelden:afdruk.voldoetNiet";
+          return (
+            <Rij key={k.id} klasse="rpa-tt">
+              <Cel k={1} n={5} o klasse="rpa-onderdeel"><span style={{ paddingLeft: `${ex ? laagVan(bladen, ex) * 3 : 0}mm` }}>{k.nummer} {k.titel}</span></Cel>
+              <Cel k={6} o klasse="rpa-rechts">{r && r.uc !== null ? ucTekst(r.uc, w.taal) : ""}</Cel>
+              <Cel k={7} n={2} o klasse={`rpa-oordeel${r?.voldoet === false ? " rpa-fout" : ""}`}>{oordeel && w.t(oordeel)}</Cel>
+              <Cel k={9} o>{k.blad?.bijlage}</Cel>
+              <Cel k={10} o klasse="rpa-io-pagina"><span data-inhoud-doel={k.id} /></Cel>
+            </Rij>
+          );
+        })}
+        <Leeg />
+        <Constructiebeeld w={w} />
+        {beelden}
+      </>
+    );
+  }
   return (
     <>
       <h3 className="rpa-io-kop">{w.t("afdruk.inhoud.inhoudsopgave")}</h3>
@@ -138,18 +217,24 @@ function Berekening({ blad, w }: { blad: Blad; w: RapportWeergave }) {
   const soort = b && bladSoortVan(b.ex);
   const afwijking = b ? normAfwijking(w.normkeuze, bladNormUit(b.ex.source)) : null;
   // Een oordeel volgens een ander stelsel is hier geen oordeel: de veilige kant is "niet getoetst".
-  const resultaat = b && afwijking?.soort === "eigen" ? { ...b.resultaat, voldoet: null, nietGetoetst: true } : b?.resultaat;
+  const lagen = inLagen(w);
+  const uitkomst = lagen ? uitkomstVan(w, blad.id) : b?.resultaat;
+  const resultaat = uitkomst && afwijking?.soort === "eigen" ? { ...uitkomst, voldoet: null, nietGetoetst: true } : uitkomst;
   // Een blad dat een hoofdstuk of paragraaf is: zonder zijn titelregel, met zijn koppen genummerd.
   const html = b && blad.genummerd ? uitwerkingInRapport(b.html, titelUitBron(b.ex.source), blad.genummerd) : b?.html ?? "";
   return (
     <>
       {/* Boven de uitkomst: wat eronder staat, geldt volgens die norm. */}
       {afwijking && <p className="rpa-tekst rpa-normmelding">{bladNormTekst(w.t, afwijking, w.normkeuze, w.taal)}</p>}
+      {lagen && toelichting.trim() && <Tekst tekst={toelichting} invul={w.invul} subkoppen={w.rapport.opmaak.subkoppen} />}
       {/* Zonder UC of oordeel zegt de samenvatting niets meer dan de kop. */}
-      {b && resultaat && (b.resultaat.uc !== null || b.resultaat.voldoet !== null) && (
-        <p className="rpa-tekst">{samenvatting(resultaat, w.taal)}</p>
+      {resultaat && (resultaat.uc !== null || resultaat.voldoet !== null || (lagen && resultaat.nietGetoetst)) && (
+        <p className="rpa-tekst">
+          {samenvatting(lagen && resultaat.titel === b?.resultaat.titel ? { ...resultaat, titel: b.ex.naam } : resultaat, w.taal)}
+          {lagen && !inHoofdstuk && blad.bijlage && ` ${w.t("afdruk.zieBijlage", { nummer: blad.bijlage })}`}
+        </p>
       )}
-      {toelichting.trim() && <Tekst tekst={toelichting} invul={w.invul} subkoppen={w.rapport.opmaak.subkoppen} />}
+      {!lagen && toelichting.trim() && <Tekst tekst={toelichting} invul={w.invul} subkoppen={w.rapport.opmaak.subkoppen} />}
       {inHoofdstuk && b && soort ? (
         <soort.Afdruk ex={b.ex} maten={MATEN.rapport} />
       ) : inHoofdstuk && !b ? (
@@ -164,7 +249,8 @@ function Berekening({ blad, w }: { blad: Blad; w: RapportWeergave }) {
             : <UitwerkingHtml html={html} bladId={b.ex.id} />}
         </Vlak>
       ) : (
-        blad.bijlage && <p className="rpa-tekst">{w.t("afdruk.zieBijlage", { nummer: blad.bijlage })}</p>
+        blad.bijlage && !(lagen && resultaat && (resultaat.uc !== null || resultaat.voldoet !== null || resultaat.nietGetoetst))
+          && <p className="rpa-tekst">{w.t("afdruk.zieBijlage", { nummer: blad.bijlage })}</p>
       )}
     </>
   );

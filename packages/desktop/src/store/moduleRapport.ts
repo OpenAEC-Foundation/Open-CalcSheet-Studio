@@ -8,7 +8,7 @@
  * Wat niet genoemd is, houdt de standaard van een nieuw rapport. Los van de store, zodat de
  * controles het in Node laden.
  */
-import type { Bladveld, Opbouw, Rapport } from "../rapport/model";
+import type { Bladveld, Opbouw, Rapport, Tekstbron } from "../rapport/model";
 
 interface Tweetalig { nl: string; en: string }
 
@@ -29,7 +29,10 @@ export interface ModuleOpbouw {
 export interface ModuleRapport {
   /** De naam van het rapport, en zijn titel op het voorblad. */
   titel: Tweetalig;
-  /** Per tekst-id van het rapport (rapport/opzet.ts) de tekst. */
+  /**
+   * Per tekst-id van het rapport (rapport/opzet.ts) de tekst. Een regel die met een voorwaarde
+   * begint (`[fundering=2|4] …`), staat er alleen bij die keuze in het bovenste blad, en volgt haar.
+   */
   teksten?: Record<string, Tweetalig>;
   /** Een verbouwing: de paragraaf over de bestaande situatie staat erin. */
   bestaand?: boolean;
@@ -118,6 +121,23 @@ export function moduleRapportenSamen(lijst: readonly ModuleRapport[]): ModuleRap
   };
 }
 
+const MET_KEUZE = /^\[([^\]=]+=[^\]]+)\]\s*(.*)$/;
+
+/** De teksten van de modules als regels met hun voorwaarde; alleen de teksten die er een hebben. */
+function tekstBronnen(modules: readonly ModuleInRapport[], taal: "nl" | "en"): Record<string, Tekstbron["regels"]> {
+  const uit: Record<string, Tekstbron["regels"]> = {};
+  for (const { rapport, bladId } of modules) {
+    for (const [id, t] of Object.entries(rapport.teksten ?? {})) {
+      for (const regel of t[taal].split(/\r?\n/)) {
+        const m = MET_KEUZE.exec(regel);
+        const als = m ? alsUit(m[1]) : undefined;
+        (uit[id] ??= []).push(m && als ? { tekst: m[2], als: { blad: bladId, ...als } } : { tekst: regel });
+      }
+    }
+  }
+  return Object.fromEntries(Object.entries(uit).filter(([, r]) => r.some((x) => x.als)));
+}
+
 const ruw = (x: string | undefined) => (x?.startsWith("@") ? "" : x ?? "");
 
 /**
@@ -188,12 +208,19 @@ export function vulRapport(r: Rapport, m: ModuleRapport, modules: readonly Modul
   const taal = r.taal === "nl" ? "nl" : "en";
   const teksten = Object.entries(m.teksten ?? {});
   const lasten = lastenVan(modules, taal);
+  const zonderKeuze = (t: string) => t.split("\n").map((x) => MET_KEUZE.exec(x)?.[2] ?? x).join("\n");
+  const bronnen = Object.entries(tekstBronnen(modules, taal)).map(([id, regels]) => [id, { laatst: zonderKeuze(m.teksten?.[id]?.[taal] ?? ""), regels }] as const);
   return {
     ...r,
     titel: m.titel[taal],
-    teksten: { ...r.teksten, ...Object.fromEntries(teksten.map(([id, t]) => [id, t[taal]])) },
+    teksten: { ...r.teksten, ...Object.fromEntries(teksten.map(([id, t]) => [id, zonderKeuze(t[taal])])) },
+    ...(bronnen.length ? { tekstBron: { ...r.tekstBron, ...Object.fromEntries(bronnen) } } : {}),
     tekstTaal: { ...r.tekstTaal, ...Object.fromEntries(teksten.map(([id]) => [id, taal])) },
-    uitgangspunten: { ...r.uitgangspunten, ...(m.soortBouwwerk ? { soortBouwwerk: m.soortBouwwerk[taal] } : {}), bestaand: { ...r.uitgangspunten.bestaand, opnemen: m.bestaand ?? r.uitgangspunten.bestaand.opnemen } },
+    uitgangspunten: { ...r.uitgangspunten, ...(m.soortBouwwerk ? { soortBouwwerk: m.soortBouwwerk[taal] } : {}), bestaand: {
+      ...r.uitgangspunten.bestaand, opnemen: m.bestaand ?? r.uitgangspunten.bestaand.opnemen,
+      // Een verbouwing begint zonder archiefgegevens; wie ze heeft, zet het om.
+      ...(m.bestaand ? { berekeningBeschikbaar: "Nee", materiaalgegevensBeschikbaar: "Nee" } : {}),
+    } },
     belastingen: {
       ...r.belastingen,
       ...(lasten.hoogte.length ? { wind: { ...r.belastingen.wind, uit: lasten.hoogte } } : {}),

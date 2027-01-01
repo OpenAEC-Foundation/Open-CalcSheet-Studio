@@ -473,6 +473,24 @@
   flex-shrink: 0;
 }
 
+/* Een waarde uit een ander blad staat er als waarde ("L = 2,95 m"), zonder de verwijzing
+   ("#2.L_th") in het veld. Vindt de verwijzing niets, dan staat de fout er, mét de verwijzing. */
+.print-opmaak .print-blad .calc-input-prompt:has(.calc-koppeling) :is(.calc-input-value, .calc-input-unit),
+.print-opmaak .print-blad .calc-input-prompt:has(.calc-koppeling) .calc-input-naam .mrel {
+  display: none !important;
+}
+
+.print-opmaak .print-blad .calc-koppeling :is(.katex-display, .katex-display > .katex) {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Een formule die niet in zijn kolom past, krijgt de hele regel (AfdrukVoorbeeld.tsx, geefBredeRuimte). */
+.print-opmaak .print-blad .calc-line.calc-breed.calc-breed.calc-breed {
+  display: flex !important;
+  width: 100% !important;
+}
+
 /* De toelichting begint met een komma, die tegen de formule of de eenheid aan hoort. Hij hangt
    links buiten zijn vak, in de tussenruimte van de regel. Past de toelichting niet meer op de
    regel, dan begint ze op de volgende, zonder tussenruimte: de komma valt dan buiten de regel

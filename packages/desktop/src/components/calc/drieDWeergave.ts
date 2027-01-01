@@ -218,6 +218,7 @@ export function bouwModel(scene: DrieDScene, tekstSchaal = 1, maatTekst = true):
           const s = label(el.tekst, el.kleur, S * 0.045 * tekstSchaal);
           s.center.set(0.5, 0.5);
           s.position.copy(a).add(b).multiplyScalar(0.5);
+          s.userData.maat = [a, b];
           groep.add(s);
         }
         break;
@@ -645,6 +646,33 @@ let rij: Promise<unknown> = Promise.resolve();
  * elke tekening kost een eigen WebGL-context, en die worden na afloop
  * meteen weer vrijgegeven.
  */
+/**
+ * Op papier is niet te draaien: een maat die over een andere valt, schuift langs zijn eigen lijn
+ * naar een vrije plek. Is die er niet, dan blijft alleen zijn lijn staan.
+ */
+function legMatenVrij(groep: THREE.Group, camera: THREE.PerspectiveCamera) {
+  camera.updateMatrixWorld();
+  const rechts = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+  const boven = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+  const bezet: [number, number, number, number][] = [];
+  for (const s of groep.children) {
+    const lijn = s.userData.maat as [THREE.Vector3, THREE.Vector3] | undefined;
+    if (!lijn) continue;
+    const vrij = [0.5, 0.35, 0.65, 0.2, 0.8, 0.05, 0.95].some((t) => {
+      const p = lijn[0].clone().lerp(lijn[1], t);
+      const m = p.clone().project(camera);
+      const r = p.clone().addScaledVector(rechts, s.scale.x / 2).addScaledVector(boven, s.scale.y / 2).project(camera);
+      const [dx, dy] = [Math.abs(r.x - m.x), Math.abs(r.y - m.y)];
+      const vak: [number, number, number, number] = [m.x - dx, m.y - dy, m.x + dx, m.y + dy];
+      if (bezet.some((b) => b[0] < vak[2] && b[2] > vak[0] && b[1] < vak[3] && b[3] > vak[1])) return false;
+      bezet.push(vak);
+      s.position.copy(p);
+      return true;
+    });
+    s.visible = vrij;
+  }
+}
+
 export function naarAfbeelding(scene: DrieDScene, breedte: number, hoogte: number, schaal = 2.5): Promise<string> {
   const taak = () =>
     new Promise<string>((klaar, mis) => {
@@ -661,6 +689,7 @@ export function naarAfbeelding(scene: DrieDScene, breedte: number, hoogte: numbe
         wereld.add(model.groep);
         const camera = new THREE.PerspectiveCamera(FOV, breedte / hoogte, 1, 1000);
         pasIn(camera, new THREE.Vector3(), model.grenzen, scene.camera, scene.model ? puntenVan(scene) : undefined);
+        legMatenVrij(model.groep, camera);
         renderer.render(wereld, camera);
         klaar(renderer.domElement.toDataURL("image/png"));
       } catch (err) {

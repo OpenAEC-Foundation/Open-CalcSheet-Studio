@@ -21,7 +21,8 @@
  * WebGL blijft de projectie van de kern staan, op het scherm en op papier.
  */
 import { useLayoutEffect, type RefObject } from "react";
-import type { DrieDScene } from "@ifc-calc/core";
+import { taalMetKomma, type DrieDScene } from "@ifc-calc/core";
+import { useAfdrukTaal } from "./afdrukTaal";
 import type { DrieDTeksten, Kijker, MaatPlek } from "./drieDWeergave";
 
 type Weergave = typeof import("./drieDWeergave");
@@ -154,6 +155,15 @@ function zetAfbeelding(vak: HTMLElement, url: string, scene: DrieDScene) {
   vak.style.height = "auto";
 }
 
+/** De maten van een bouwmodel op papier: "5,4 m" en niet "B = 5.4 m"; de namen staan in de bladen. */
+function opPapier(scene: DrieDScene, komma: boolean): DrieDScene {
+  const tekst = (t: string, kort: boolean) => {
+    const waarde = kort ? t.replace(/^.*?=\s*/, "") : t;
+    return komma ? waarde.replace(/(\d)\.(\d)/g, "$1,$2") : waarde;
+  };
+  return { ...scene, elementen: scene.elementen.map((e) => (e.soort === "maat" ? { ...e, tekst: tekst(e.tekst, !!scene.model) } : e)) };
+}
+
 /**
  * In een afdruk (PrintBlad, het rapport): elk 3D-blok onder `ref` wordt een
  * stilstaande afbeelding uit het standpunt van het blok. Lukt dat niet (geen
@@ -161,16 +171,18 @@ function zetAfbeelding(vak: HTMLElement, url: string, scene: DrieDScene) {
  * die in `ref` staat: bij nieuwe html begint het opnieuw.
  */
 export function useDrieDAfdruk(ref: RefObject<HTMLElement | null>, html: string) {
+  const komma = taalMetKomma(useAfdrukTaal());
   useLayoutEffect(() => {
     const wortel = ref.current;
     if (!wortel || !html.includes("calc-3d")) return;
     const open: { blok: HTMLElement; vak: HTMLElement; scene: DrieDScene; sleutel: string; hoogte: number }[] = [];
     for (const blok of wortel.querySelectorAll<HTMLElement>(".calc-3d")) {
-      const scene = leesScene(blok);
+      const gelezen = leesScene(blok);
       const vak = blok.querySelector<HTMLElement>(".calc-3d-beeld");
-      if (!scene || !vak) continue;
+      if (!gelezen || !vak) continue;
+      const scene = opPapier(gelezen, komma);
       const hoogte = Math.min(scene.hoogte, scene.model ? AFDRUK_HOOGTE_MODEL : AFDRUK_MAX_HOOGTE);
-      const sleutel = `${hoogte}|${blok.dataset.scene}`;
+      const sleutel = `${hoogte}|${komma}|${blok.dataset.scene}`;
       const klaar = afbeeldingen.get(sleutel);
       if (klaar) {
         zetAfbeelding(vak, klaar, scene);
@@ -212,5 +224,5 @@ export function useDrieDAfdruk(ref: RefObject<HTMLElement | null>, html: string)
     return () => {
       weg = true;
     };
-  }, [ref, html]);
+  }, [ref, html, komma]);
 }

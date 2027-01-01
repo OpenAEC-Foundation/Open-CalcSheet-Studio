@@ -359,7 +359,7 @@
 
 .rpa-wortel .rpa-kop-licht {
   background: var(--rpa-accent);
-  color: var(--rpa-hoofd);
+  color: var(--rpa-op-accent, var(--rpa-hoofd));
 }
 
 /* Een verwijzing die boven zijn regel staat, in de lege regel onder de kop. */
@@ -397,6 +397,27 @@
 /* Het paginanummer: rechts in de laatste kolom, op de regel zelf. */
 .rpa-wortel .rpa-io-pagina {
   text-align: right;
+}
+
+/* Het overzicht in hoofdstuk Berekeningen: het getal rechts, met ruimte voor het oordeel. */
+.rpa-wortel .rpa-oordeel {
+  padding-left: 4mm;
+}
+
+.rpa-wortel .rpa-onderdeel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rpa-wortel .rpa-fout {
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+.rpa-wortel .rpa-constructie svg {
+  display: block;
+  width: 100%;
+  height: 90mm;
 }
 
 /* ─── Voorblad ────────────────────────────────────────────────── */

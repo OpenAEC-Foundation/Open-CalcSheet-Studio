@@ -3,7 +3,7 @@
  * volgt op een wijziging en is daarom geen eigen stap in de geschiedenis: ongedaan maken van de
  * wijziging trekt de andere kant vanzelf weer recht.
  */
-import { trekGelijk } from "../rapport/bladKoppeling";
+import { trekGelijk, trekTekstenGelijk } from "../rapport/bladKoppeling";
 import { useProjectStore } from "./projectStore";
 
 let gestart = false;
@@ -16,6 +16,9 @@ export function volgRapport(): void {
     // Een ander rapport of een ander bestand: dan is er geen stand ervoor.
     const zelfde = s.rapportId === vorig.rapportId && s.bestandspad === vorig.bestandspad;
     const g = trekGelijk(s.rapport.belastingen, s.exemplaren, s.rapport.taal, zelfde ? { belastingen: vorig.rapport.belastingen, bladen: vorig.exemplaren } : undefined);
+    // De teksten die een keuze volgen: alleen na een wijziging in de bladen.
+    const metTekst = s.exemplaren === vorig.exemplaren ? s.rapport : trekTekstenGelijk(s.rapport, s.exemplaren);
+    if (metTekst !== s.rapport) useProjectStore.setState((n) => ({ rapport: { ...n.rapport, teksten: metTekst.teksten, tekstBron: metTekst.tekstBron } }));
     if (!g) return;
     useProjectStore.setState((n) => ({
       ...(g.belastingen === n.rapport.belastingen ? {} : { rapport: { ...n.rapport, belastingen: g.belastingen } }),

@@ -805,7 +805,12 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
           ...waardenMetKenmerken(d.waarden, refs),
         },
       }));
-      return { ...metGeschiedenis(s, null), exemplaren: [...s.exemplaren, ...nieuw], activeId: ids[0], dirty: true };
+      // In de taal van het rapport; in het rapport te wijzigen als elke andere toelichting.
+      const uitleg = component.delen.flatMap((d, i) => (d.toelichting ? [[ids[i], d.toelichting[s.rapport.taal === "nl" ? "nl" : "en"]]] : []));
+      return {
+        ...metGeschiedenis(s, null), exemplaren: [...s.exemplaren, ...nieuw], activeId: ids[0], dirty: true,
+        ...(uitleg.length ? { rapport: { ...s.rapport, toelichting: { ...s.rapport.toelichting, ...Object.fromEntries(uitleg) } } } : {}),
+      };
     });
     return ids[0];
   },

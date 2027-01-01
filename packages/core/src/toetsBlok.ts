@@ -581,7 +581,7 @@ export function renderToets(node: EvaluatedToets, metVersie = true): string {
   if (node.verborgen) return '';
   const w = WOORDEN[node.taal === 'en' ? 'en' : 'nl'];
   const datum = node.datum ? datumTekst(node.datum, node.taal) : '';
-  const kop = `<p class="calc-toets-kop"><strong>${esc(w.toetsing)} ${esc(node.naam)}</strong> — <code>${esc(node.tool)}</code>, ${esc(w.door)}${node.versie && metVersie ? ` ${esc(w.versie)} ${esc(node.versie)}` : ''}${datum ? `<span class="alleen-scherm">, ${esc(datum)}</span>` : ''}</p>`;
+  const kop = `<p class="calc-toets-kop"><strong>${esc(w.toetsing)} ${esc(node.naam)}</strong> — <span class="alleen-scherm"><code>${esc(node.tool)}</code>, </span>${esc(w.door)}${node.versie && metVersie ? ` ${esc(w.versie)} ${esc(node.versie)}` : ''}${datum ? `<span class="alleen-scherm">, ${esc(datum)}</span>` : ''}</p>`;
   const scherm = node.scherm ? ' alleen-scherm' : '';
   const knop = node.opnieuw && node.hash ? ` <button type="button" class="calc-toets-opnieuw" data-toets-opnieuw="${esc(node.hash)}">${esc(w.opnieuw)}</button>` : '';
   if (node.status === 'wacht') {

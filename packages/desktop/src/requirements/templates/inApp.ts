@@ -7,7 +7,7 @@ import i18next from "../../i18n/config";
 import { componenten, moduleRapporten } from "../../store/componenten";
 import { moduleRapportenSamen, vulRapport } from "../../store/moduleRapport";
 import { useHoofdstukMaken } from "../../store/hoofdstukMaken";
-import { trekGelijk } from "../../rapport/bladKoppeling";
+import { trekGelijk, trekTekstenGelijk } from "../../rapport/bladKoppeling";
 import { metSymbolen } from "../../rapport/belastingBronnen";
 import { inEenStap } from "../../store/eenStap";
 import { useProjectStore } from "../../store/projectStore";
@@ -153,7 +153,7 @@ export function stelRapportSamen(delen: readonly { templateId: string; naam: str
     });
     if (rapport && (alsRapport || leeg)) {
       const modules = bekend.flatMap((d, i) => (moduleRapporten[d.templateId] ? [{ rapport: moduleRapporten[d.templateId], bladId: ids[i], naam: d.naam }] : []));
-      const nieuw = vulRapport(s().rapport, rapport, modules);
+      const nieuw = trekTekstenGelijk(vulRapport(s().rapport, rapport, modules), s().exemplaren);
       const gelijk = trekGelijk(nieuw.belastingen, s().exemplaren, nieuw.taal);
       useProjectStore.setState({ rapport: { ...nieuw, belastingen: metSymbolen(gelijk?.belastingen ?? nieuw.belastingen) } });
       if (rapport.gevolgklasse && eersteRapport) {

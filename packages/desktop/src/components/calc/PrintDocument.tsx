@@ -1,4 +1,5 @@
-import { VervallenBladen } from "./vervallen";
+import { PapierUitkomsten, VervallenBladen } from "./vervallen";
+import type { Resultaat } from "./bladLezen";
 import { ADV_REKEN, adviesMaten } from "../rapport/advies/AdviesRapport";
 import { useRapportPakket } from "../rapport/afdruk/useRapportWeergave";
 import { useMemo } from "react";
@@ -34,6 +35,8 @@ export interface Uitdraai {
   alleBladen: Exemplaar[];
   /** De bladen die bij de gemaakte keuzes niet voorkomen; ze staan niet in `bladen` en `alleBladen`. */
   vervallen: ReadonlySet<string>;
+  /** De uitkomst van elk doorgerekend blad, ook van wat vervalt. */
+  uitkomsten: ReadonlyMap<string, Resultaat>;
   /** Eén losse berekening: geen voorblad, wel een projectregel onder de bladkop. */
   enkel: boolean;
   /** De ingevulde projectgegevens, als label/waarde-paren. */
@@ -102,6 +105,8 @@ export function useUitdraai(): Uitdraai {
       : { bladen: doorgerekendeBladen, alleBladen: exemplaren, vervallen: weg };
   }, [doorgerekendeBladen, exemplaren, selectie]);
 
+  const uitkomsten = useMemo(() => new Map(doorgerekendeBladen.map((b) => [b.ex.id, b.resultaat])), [doorgerekendeBladen]);
+
   const kop: Array<[string, string | undefined]> = [
     [op("projectnummer"), gegevens.project_nummer],
     [op("projectnaam"), gegevens.project_naam],
@@ -127,6 +132,7 @@ export function useUitdraai(): Uitdraai {
     bladen,
     alleBladen,
     vervallen,
+    uitkomsten,
     enkel: bladen.length === 1,
     kopregels: kop.filter((r): r is [string, string] => !!r[1]),
     datum: new Date().toLocaleDateString(landcode(i18next.language), { day: "numeric", month: "long", year: "numeric" }),
@@ -288,13 +294,13 @@ export function UitdraaiInhoud({ uitdraai }: { uitdraai: Uitdraai }) {
   const { bladen, enkel } = uitdraai;
   if (heeftEigenVoorblad(uitdraai.alleBladen)) return <EigenRapport uitdraai={uitdraai} />;
   return (
-    <>
+    <PapierUitkomsten.Provider value={uitdraai.uitkomsten}>
       {!enkel && <PrintVoorblad uitdraai={uitdraai} />}
       {bladen.map(({ ex, html, resultaat, eenheden }, i) => (
         <PrintBlad key={ex.id} ex={ex} html={html} nummer={i + 1} resultaat={resultaat} titelInKop eenheden={eenheden}
           anker={bladAnker(ex.id)} />
       ))}
-    </>
+    </PapierUitkomsten.Provider>
   );
 }
 
@@ -318,6 +324,7 @@ function EigenRapport({ uitdraai }: { uitdraai: Uitdraai }) {
   const los = bladen.length < alleBladen.length ? bladen.filter((b) => !isRapportBlad(b.ex.source) && !nummers.has(b.ex.id)) : [];
   const t = i18next.getFixedT(taal, "rapport");
   return (
+    <PapierUitkomsten.Provider value={uitdraai.uitkomsten}>
     <VervallenBladen.Provider value={uitdraai.vervallen}>
     <AfdrukTaal taal={taal}>
       {hoofdstukken.map(({ ex, html, resultaat, eenheden }) => (
@@ -341,6 +348,7 @@ function EigenRapport({ uitdraai }: { uitdraai: Uitdraai }) {
       ))}
     </AfdrukTaal>
     </VervallenBladen.Provider>
+    </PapierUitkomsten.Provider>
   );
 }
 

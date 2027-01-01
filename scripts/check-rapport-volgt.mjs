@@ -10,8 +10,8 @@
 import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { isDeepStrictEqual } from "node:util";
-import { gewichtVelden, metSom, trekGelijk } from "../packages/desktop/src/rapport/bladKoppeling.ts";
-import { normaliseerRapport, standaardRapport } from "../packages/desktop/src/rapport/model.ts";
+import { gewichtVelden, metSom, trekGelijk, trekTekstenGelijk } from "../packages/desktop/src/rapport/bladKoppeling.ts";
+import { huisstijlVariabelen, leesbaarOp, normaliseerRapport, STANDAARD_HUISSTIJL, standaardRapport } from "../packages/desktop/src/rapport/model.ts";
 import { vlakOpbouw } from "../packages/desktop/src/rapport/opbouw.ts";
 import { klasseQk, metSymbolen } from "../packages/desktop/src/rapport/belastingBronnen.ts";
 import { moduleRapportenSamen, moduleRapportFout, vulRapport } from "../packages/desktop/src/store/moduleRapport.ts";
@@ -131,6 +131,27 @@ for (const [id, m] of Object.entries(ingebouwdeRapporten)) {
   const x = maak([{ rapport: m, bladId: "t" }], bl).belastingen;
   meld(moduleRapportFout(m) === null && x.vloerenDaken.every((o) => som(o) > 0) && x.klassen.every((k) => Number.isFinite(klasseQk(k))), `${id}: elke opbouw heeft een som en elke klasse een q_k`, JSON.stringify(x.klassen));
 }
+
+console.log("\nTeksten die de keuzes volgen");
+{
+  const KEUZE = `"Aanbouw\n@select fundering "Fundering"\n  op palen = 2\n  op staal = 1\n@end\n`;
+  const mod = { titel: T("Aanbouw"), bestaand: true, teksten: { wijziging: T("Algemeen.\n[fundering=1] Op staal.\n[fundering=2] Op palen."), inleiding: T("Vast.") } };
+  const begin = vulRapport(standaardRapport("01-01-2027", {}, "nl"), mod, [{ rapport: mod, bladId: "a" }]);
+  const palen = trekTekstenGelijk(begin, [blad("a", {}, KEUZE)]);
+  gelijk("zonder invoer de eerste keuze", palen.teksten.wijziging, "Algemeen.\nOp palen.");
+  const staal = trekTekstenGelijk(palen, [blad("a", { fundering: "1" }, KEUZE)]);
+  gelijk("een andere keuze geeft de andere regel", staal.teksten.wijziging, "Algemeen.\nOp staal.");
+  gelijk("een tekst zonder keuze blijft gewoon tekst", [staal.teksten.inleiding, staal.tekstBron.inleiding], ["Vast.", undefined]);
+  const eigen = { ...staal, teksten: { ...staal.teksten, wijziging: "Zelf geschreven." } };
+  gelijk("een eigen tekst blijft staan", trekTekstenGelijk(eigen, [blad("a", {}, KEUZE)]).teksten.wijziging, "Zelf geschreven.");
+  const terug = normaliseerRapport(JSON.parse(JSON.stringify(staal)), "01-01-2027", {});
+  gelijk("na opslaan en openen volgt hij nog", trekTekstenGelijk(terug, [blad("a", {}, KEUZE)]).teksten.wijziging, "Algemeen.\nOp palen.");
+  gelijk("een verbouwing begint zonder archiefgegevens", begin.uitgangspunten.bestaand.berekeningBeschikbaar, "Nee");
+}
+
+console.log("\nDe tekst op een gekleurde tabelkop");
+gelijk("de standaardhuisstijl: wit op groen", huisstijlVariabelen(STANDAARD_HUISSTIJL)["--rpa-op-accent"], "#ffffff");
+gelijk("op een lichte kleur blijft de hoofdkleur", leesbaarOp("#dbeafe", "#1f3a5f"), "#1f3a5f");
 
 console.log(fouten ? `\n${fouten} fout(en).` : "\nHoofdstuk 5 en de bladen lopen gelijk.");
 process.exit(fouten ? 1 : 0);
