@@ -143,6 +143,23 @@ export function heeftEigenHuisstijl(h: Huisstijl): boolean {
   return (Object.keys(STANDAARD_HUISSTIJL) as (keyof Huisstijl)[]).some((k) => h[k] !== STANDAARD_HUISSTIJL[k]);
 }
 
+/** De lichtheid van een kleur (#rrggbb) volgens WCAG; null bij een andere notatie. */
+function lichtheid(kleur: string): number | null {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(kleur.trim());
+  if (!m) return null;
+  const [r, g, b] = m.slice(1).map((h) => { const c = parseInt(h, 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** De tekstkleur op een gekleurde tabelkop: de voorkeur als die leesbaar is, anders wit of zwart. */
+export function leesbaarOp(achtergrond: string, voorkeur: string): string {
+  const a = lichtheid(achtergrond);
+  const v = lichtheid(voorkeur);
+  if (a === null || v === null) return voorkeur;
+  const contrast = (x: number) => (Math.max(a, x) + 0.05) / (Math.min(a, x) + 0.05);
+  return contrast(v) >= 4.5 ? voorkeur : contrast(1) >= contrast(0) ? "#ffffff" : "#000000";
+}
+
 /**
  * De huisstijl als CSS-variabelen, voor op de wortel van een uitdraai. Een leeg veld valt
  * terug op de standaard. `--rpa-*` is het rapport (RapportAfdruk.css); `--pr-*` is de opmaak
@@ -157,6 +174,7 @@ export function huisstijlVariabelen(h: Huisstijl): Record<string, string> {
   const rapport = {
     "--rpa-hoofd": hoofd,
     "--rpa-accent": accent,
+    "--rpa-op-accent": leesbaarOp(accent, hoofd),
     "--rpa-tabel": tabel,
     "--rpa-invoer": h.invoerkleur || s.invoerkleur,
     "--rpa-font": letter,
@@ -367,6 +385,12 @@ export function isBeeldData(s: unknown): s is string {
   return typeof s === "string" && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(s);
 }
 
+/** Een tekst die de keuzes in de bladen volgt: elke regel met zijn voorwaarde. */
+export interface Tekstbron {
+  laatst: string;
+  regels: { tekst: string; als?: { blad: string; veld: string; waarde: string } }[];
+}
+
 export interface Rapport {
   /**
    * Versie van de rapportopbouw waarmee dit rapport is gemaakt (RAPPORT_VERSIE).
@@ -392,6 +416,12 @@ export interface Rapport {
   revisies: Revisie[];
   /** Per tekst-id (zie opzet.ts) de tekst. */
   teksten: Record<string, string>;
+  /**
+   * Teksten die de keuzes in de bladen volgen (rapport/bladKoppeling.ts, trekTekstenGelijk).
+   * `laatst` is de tekst zoals hij er het laatst uit kwam: is hij met de hand gewijzigd, dan
+   * blijft hij staan.
+   */
+  tekstBron?: Record<string, Tekstbron>;
   rol: Rol;
   uitgangspunten: Uitgangspunten;
   belastingen: Belastingen;
@@ -949,6 +979,25 @@ function templateVelden(o: Los): Partial<Rapport> {
   return uit;
 }
 
+/** De teksten die een keuze volgen; een regel die niet klopt, valt weg. */
+function leesTekstbron(x: unknown): { tekstBron?: Record<string, Tekstbron> } {
+  const uit: Record<string, Tekstbron> = {};
+  for (const [id, b] of Object.entries(object(x) ?? {})) {
+    const bron = object(b);
+    if (!bron || typeof bron.laatst !== "string" || !Array.isArray(bron.regels)) continue;
+    uit[id] = {
+      laatst: bron.laatst,
+      regels: bron.regels.flatMap((r) => {
+        const regel = object(r);
+        if (typeof regel?.tekst !== "string") return [];
+        const als = object(regel.als);
+        return [{ tekst: regel.tekst, ...(als ? { als: { blad: tekst(als.blad, ""), veld: tekst(als.veld, ""), waarde: tekst(als.waarde, "") } } : {}) }];
+      }),
+    };
+  }
+  return Object.keys(uit).length ? { tekstBron: uit } : {};
+}
+
 /**
  * Een rapport uit een bestand of de opslag, aangevuld met standaardwaarden. Onbekende
  * velden vallen weg; verkeerde typen worden standaard. Geneste objecten en lijsten
@@ -1013,6 +1062,7 @@ export function normaliseerRapport(
     // (ouder bestand, of een onderdeel dat later is bijgekomen) krijgt zo zijn
     // standaardtekst, terwijl een bewust leeggemaakte tekst ("") leeg blijft.
     teksten: tekstRecord(o.teksten, s.teksten),
+    ...leesTekstbron(o.tekstBron),
     rol: {
       rol: tekst(rol.rol, s.rol.rol),
       architect: tekst(rol.architect, s.rol.architect),

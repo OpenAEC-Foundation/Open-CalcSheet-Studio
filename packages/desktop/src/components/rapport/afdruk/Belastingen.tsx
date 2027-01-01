@@ -252,6 +252,7 @@ export function Veranderlijk({ w }: { w: RapportWeergave }) {
  * Een vlakopbouw: per laag d × ρ, of de ingevulde p; de som in kN/m². d, ρ en
  * een ingevulde p staan er zoals ze zijn ingevuld, een berekende p met twee
  * decimalen. Op de onderste laag het plusteken en de optellijn.
+ * Elke regel blijft bij de volgende: de tabel staat met zijn som op één vel.
  */
 function VlakTabel({ opbouw, sleutel, w }: { opbouw: Extract<Opbouw, { soort: "vlak" }>; sleutel: string; w: RapportWeergave }) {
   const { regels, som } = vlakOpbouw(opbouw.lagen);
@@ -273,7 +274,7 @@ function VlakTabel({ opbouw, sleutel, w }: { opbouw: Extract<Opbouw, { soort: "v
           ? <R naam={`p${sleutel}_${i + 1}`}>{ne(laag.p, "kN/m2")}</R>
           : <R naam={`p${sleutel}_${i + 1}`} format="F2">{fe(regels[i]?.p ?? 0, "kN/m2", 2)}</R>;
         return (
-          <Rij key={i}>
+          <Rij key={i} houd>
             <Cel k={1} n={2}>{laag.naam}</Cel>
             <Cel k={3}><R naam={`d${sleutel}_${i + 1}`}>{ne(laag.d, "m")}</R></Cel>
             <Cel k={4}><R naam={`ρ${sleutel}_${i + 1}`}>{ne(laag.rho, "kN/m3")}</R></Cel>
@@ -312,7 +313,7 @@ function GevelTabel({ opbouw, sleutel, w }: { opbouw: Extract<Opbouw, { soort: "
         const onderste = i === laatste;
         const regel = regels[i];
         return (
-          <Rij key={i}>
+          <Rij key={i} houd>
             <Cel k={1}>{laag.naam}</Cel>
             <Cel k={2} klasse="rpa-midden"><R naam={`pr${sleutel}_${i + 1}`}>{ne(laag.p, "kN/m2")}</R></Cel>
             <Cel k={3}><R naam={`h${sleutel}_${i + 1}`}>{ne(laag.h, "m")}</R></Cel>

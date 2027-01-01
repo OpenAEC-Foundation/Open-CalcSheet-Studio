@@ -12,7 +12,7 @@
  * Zuiver: scripts/check-rapport-volgt.mjs laadt dit in Node. De store luistert in
  * store/rapportVolgt.ts.
  */
-import type { Belastingen, Belastingklasse, Bladveld, Laag, Opbouw } from "./model.ts";
+import type { Belastingen, Belastingklasse, Bladveld, Laag, Opbouw, Rapport } from "./model.ts";
 import { inNotatie } from "./model.ts";
 import { klasseWaarden } from "./normwaarden.ts";
 import { vlakOpbouw } from "./opbouw.ts";
@@ -46,12 +46,40 @@ function keuzeIn(blad: KoppelBlad, veld: string): string | undefined {
   return new RegExp(`^[ \\t]*@select[ \\t]+${veilig(veld)}\\b[^\\n]*\\r?\\n[^\\n]*=[ \\t]*(\\S+)[ \\t]*\\r?$`, "mu").exec(blad.source)?.[1];
 }
 
+/** Geldt deze voorwaarde? "dak & bedek" bij "2|3 & 1": elk veld heeft een van zijn waarden. Zonder blad altijd. */
+function geldtBij(als: Opbouw["als"], bladen: ReadonlyMap<string, KoppelBlad>): boolean {
+  const blad = als && bladen.get(als.blad);
+  if (!blad) return true;
+  const waarden = als!.waarde.split("&");
+  return als!.veld.split("&").every((veld, i) => waarden[i]?.split("|").some((w) => w.trim() === keuzeIn(blad, veld.trim())));
+}
+
+/**
+ * De teksten van het rapport die een keuze volgen ("Fundering op palen: …"), opnieuw samengesteld.
+ * Een tekst die met de hand is gewijzigd, blijft staan. Hetzelfde object als er niets verandert.
+ */
+export function trekTekstenGelijk<R extends Pick<Rapport, "teksten" | "tekstBron">>(r: R, bladen: readonly KoppelBlad[]): R {
+  if (!r.tekstBron) return r;
+  const perId = new Map(bladen.map((b) => [b.id, b]));
+  const teksten = { ...r.teksten };
+  const tekstBron = { ...r.tekstBron };
+  let anders = false;
+  for (const [id, bron] of Object.entries(r.tekstBron)) {
+    if (r.teksten[id] !== bron.laatst) continue;
+    const uit: string[] = [];
+    for (const regel of bron.regels) if (geldtBij(regel.als, perId) && (!regel.tekst.trim() || !uit.includes(regel.tekst))) uit.push(regel.tekst);
+    const nieuw = uit.join("\n").trim();
+    if (nieuw === bron.laatst) continue;
+    teksten[id] = nieuw;
+    tekstBron[id] = { ...bron, laatst: nieuw };
+    anders = true;
+  }
+  return anders ? { ...r, teksten, tekstBron } : r;
+}
+
 /** Zet elke opbouw met een voorwaarde bij de actieve of bij de slapende; hetzelfde object als alles al goed staat. */
 function verdeel(b: Belastingen, bladen: ReadonlyMap<string, KoppelBlad>): Belastingen {
-  const mee = (o: Pick<Opbouw, "als">) => {
-    const blad = o.als && bladen.get(o.als.blad);
-    return !blad || keuzeIn(blad, o.als!.veld) === o.als!.waarde;
-  };
+  const mee = (o: Pick<Opbouw, "als">) => geldtBij(o.als, bladen);
   const wakker = (b.slapend ?? []).filter((s) => mee(s.opbouw));
   const groepen = ["vloerenDaken", "wanden"] as const;
   const slaapt = groepen.flatMap((groep) => b[groep].filter((o) => !mee(o)).map((opbouw) => ({ groep, opbouw })));

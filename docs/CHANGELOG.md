@@ -7,6 +7,15 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Hoofdstuk 6 van een rapport met onderdelen in lagen begint met een overzicht: per onderdeel de unity check, het oordeel en de bijlage, met een beeld van de constructie eronder. Daarna per onderdeel een toelichting en de uitkomst; een ligger zonder eigen toets noemt de toets die maatgevend is.
+- De teksten van een rapport uit de wizard volgen je keuzes: kies je palen, dan beschrijft hoofdstuk 3 een fundering op palen en staan de aandachtspunten voor palen erbij. Een tekst die je zelf wijzigt, blijft staan.
+- Op papier staat een waarde uit een ander blad als waarde (L = 2,95 m) in plaats van als verwijzing. Een formule die niet in zijn kolom past, krijgt de hele regel en wordt niet meer afgesneden.
+- De tabel met onderdelen in een afgedrukt blad gebruikt dezelfde uitkomsten als de rest van het rapport. Eerder kon daar niet getoetst staan bij een onderdeel dat wel was getoetst.
+- Een opbouw in 5.5 Blijvende belastingen blijft bij elkaar: de tabel breekt niet meer af tussen de lagen en de som.
+- Tabelkoppen in de accentkleur van de huisstijl zijn altijd leesbaar. De inhoudsopgave laat de koppen binnen de bladen weg als hij anders pagina's lang wordt. De begroting van een blad staat niet in bijlage A, en maten in een 3D-beeld op papier vallen niet over elkaar.
+- Een onderdeel dat bij je keuzes niet voorkomt, zoals een gording bij een plat dak, staat niet meer in het afgedrukte rapport en niet in de inhoudsopgave. Op het scherm blijft het zichtbaar als *vervalt*.
+- Meer keuzes met een plaatje in plaats van tekst, onder andere voor de kap, de spanten, de wanden, de pui en de fundering van een schuur, aanbouw, dakopbouw, nokverhoging, staalbouw en overkapping.
+- Een opbouw of belastingklasse in hoofdstuk 5 kan van meer keuzes tegelijk afhangen, zoals pannen op een kap.
 - Ontwerpen in 3D: een berekening met een 3D-model, zoals een aanbouw, opent in het scherm Model met alles bij elkaar. Bovenaan staat of de constructie voldoet en welk onderdeel maatgevend is, daaronder elk onderdeel met zijn maat en UC. *Lichtste maten* kiest de maten die net voldoen, eenmalig of na elke wijziging. Sleep aan een greep van een maatlijn om de maat te wijzigen (met Shift per centimeter); het model beweegt mee en alles samen is één stap ongedaan maken. De gevolgklasse en de lasten staan ernaast.
 - Passen de maten van een 3D-model niet bij elkaar, dan blijven de invoervelden staan en zegt het scherm dat. Met *Passend maken*, en vanzelf na een andere vorm of plek, zoekt de app de kleinste aanpassing waarmee het wel past. Eerder verdwenen ze met het model.
 - Een rapport uit de wizard is compleet: het krijgt het voorblad en de hoofdstukken H1 tot en met H6 als bladen, met in 5.4 de belastingklassen en in 5.5 de opbouw van elk eigen gewicht. Hoofdstuk 5 en de rekenbladen blijven gelijk: een andere laag in 5.5 wijzigt de last in de berekening, en andersom.

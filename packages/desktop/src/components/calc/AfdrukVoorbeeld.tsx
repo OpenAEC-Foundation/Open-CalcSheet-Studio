@@ -131,6 +131,25 @@ function zetKommasApart(bron: HTMLElement) {
   }
 }
 
+/**
+ * Een formule die breder is dan zijn kolom (`kolom-3`), of die tegen het oordeel erachter loopt,
+ * krijgt de hele regel; is hij dan nog te breed, dan wordt hij kleiner. Anders valt het einde eraf.
+ */
+function geefBredeRuimte(bron: HTMLElement) {
+  const buiten = (regel: HTMLElement) => {
+    const vak = regel.getBoundingClientRect();
+    if (!vak.width) return 0;
+    const rechts = Math.max(...[...regel.querySelectorAll(".katex-display .base")].map((b) => b.getBoundingClientRect().right));
+    return (rechts - vak.left) / vak.width;
+  };
+  const regels = [...bron.querySelectorAll<HTMLElement>(".print-blad .calc-line:not(.calc-breed)")].filter((r) => buiten(r) > 1.005);
+  for (const r of regels) r.classList.add("calc-breed");
+  for (const r of regels) {
+    const te = buiten(r);
+    if (te > 1.005) r.querySelector<HTMLElement>(".katex-display")!.style.fontSize = `${Math.max(0.6, 0.98 / te).toFixed(3)}em`;
+  }
+}
+
 /** De keuzes in de lijst Huisstijl naast het bureau en OpenAEC. */
 const PAKKET = "pakket:";
 const TOEVOEGEN = "toevoegen";
@@ -325,6 +344,7 @@ export default function AfdrukVoorbeeld({ ingebed }: {
     if (bron.offsetHeight === 0) return;
 
     zetKommasApart(bron);
+    geefBredeRuimte(bron);
     const mm = pxPerMm();
     // Elke sectie begint op een vers vel en wordt apart verdeeld, met een
     // eigen bladhoogte: een rekenblad (ook in bijlage A) rekent met de

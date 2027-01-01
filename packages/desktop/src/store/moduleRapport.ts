@@ -8,7 +8,7 @@
  * Wat niet genoemd is, houdt de standaard van een nieuw rapport. Los van de store, zodat de
  * controles het in Node laden.
  */
-import type { Bladveld, Opbouw, Rapport } from "../rapport/model";
+import type { Bladveld, Opbouw, Rapport, Tekstbron } from "../rapport/model";
 
 interface Tweetalig { nl: string; en: string }
 
@@ -29,7 +29,10 @@ export interface ModuleOpbouw {
 export interface ModuleRapport {
   /** De naam van het rapport, en zijn titel op het voorblad. */
   titel: Tweetalig;
-  /** Per tekst-id van het rapport (rapport/opzet.ts) de tekst. */
+  /**
+   * Per tekst-id van het rapport (rapport/opzet.ts) de tekst. Een regel die met een voorwaarde
+   * begint (`[fundering=2|4] …`), staat er alleen bij die keuze in het bovenste blad, en volgt haar.
+   */
   teksten?: Record<string, Tweetalig>;
   /** Een verbouwing: de paragraaf over de bestaande situatie staat erin. */
   bestaand?: boolean;
@@ -52,6 +55,12 @@ export interface ModuleInRapport { rapport: ModuleRapport; bladId: string; naam?
 
 const tweetalig = (x: unknown): x is Tweetalig => typeof (x as Tweetalig)?.nl === "string" && typeof (x as Tweetalig)?.en === "string";
 
+/** De voorwaarde `dak=2|3 & bedek=1` als velden en waarden: `dak&bedek` en `2|3&1`. */
+function alsUit(als: string | undefined): { veld: string; waarde: string } | undefined {
+  const delen = als?.split("&").map((d) => d.split("=").map((x) => x.trim()));
+  return delen?.every((d) => d.length === 2) ? { veld: delen.map((d) => d[0]).join("&"), waarde: delen.map((d) => d[1]).join("&") } : undefined;
+}
+
 /** Wat er mis is met het rapport van een module uit een bestand; null als het klopt. */
 export function moduleRapportFout(x: unknown): string | null {
   const r = x as ModuleRapport | null;
@@ -60,7 +69,7 @@ export function moduleRapportFout(x: unknown): string | null {
   for (const [id, t] of Object.entries(r.teksten ?? {})) if (!tweetalig(t)) return `rapport: ${id}`;
   if (r.klassen !== undefined && !(Array.isArray(r.klassen) && r.klassen.every((k) =>
     k && typeof k.categorie === "string" && typeof k.symbool === "string" && Object.values(k).every((w) => typeof w === "string")))) return "rapport: klassen";
-  if (r.opbouwen !== undefined && !(Array.isArray(r.opbouwen) && r.opbouwen.every((o) => o && (o.groep === "vloerenDaken" || o.groep === "wanden") && tweetalig(o.naam) && (o.als === undefined || /^[^=]+=[^=]+$/.test(o.als))
+  if (r.opbouwen !== undefined && !(Array.isArray(r.opbouwen) && r.opbouwen.every((o) => o && (o.groep === "vloerenDaken" || o.groep === "wanden") && tweetalig(o.naam) && (o.als === undefined || /^[^=&]+=[^=&]+(&[^=&]+=[^=&]+)*$/.test(o.als))
     && Array.isArray(o.lagen) && o.lagen.length > 0 && o.lagen.every((l) => l && tweetalig(l.naam) && (typeof l.p === "string" || (typeof l.d === "string" && typeof l.rho === "string")))))) return "rapport: opbouwen";
   if (r.gevolgklasse !== undefined && !["1", "2", "3"].includes(r.gevolgklasse)) return "rapport: gevolgklasse";
   if (r.soortBouwwerk !== undefined && !tweetalig(r.soortBouwwerk)) return "rapport: soortBouwwerk";
@@ -112,6 +121,23 @@ export function moduleRapportenSamen(lijst: readonly ModuleRapport[]): ModuleRap
   };
 }
 
+const MET_KEUZE = /^\[([^\]=]+=[^\]]+)\]\s*(.*)$/;
+
+/** De teksten van de modules als regels met hun voorwaarde; alleen de teksten die er een hebben. */
+function tekstBronnen(modules: readonly ModuleInRapport[], taal: "nl" | "en"): Record<string, Tekstbron["regels"]> {
+  const uit: Record<string, Tekstbron["regels"]> = {};
+  for (const { rapport, bladId } of modules) {
+    for (const [id, t] of Object.entries(rapport.teksten ?? {})) {
+      for (const regel of t[taal].split(/\r?\n/)) {
+        const m = MET_KEUZE.exec(regel);
+        const als = m ? alsUit(m[1]) : undefined;
+        (uit[id] ??= []).push(m && als ? { tekst: m[2], als: { blad: bladId, ...als } } : { tekst: regel });
+      }
+    }
+  }
+  return Object.fromEntries(Object.entries(uit).filter(([, r]) => r.some((x) => x.als)));
+}
+
 const ruw = (x: string | undefined) => (x?.startsWith("@") ? "" : x ?? "");
 
 /**
@@ -129,7 +155,7 @@ export function lastenVan(modules: readonly ModuleInRapport[], taal: "nl" | "en"
     for (const o of m.opbouwen ?? []) {
       const eigen = o.lagen.some((l) => l.d?.startsWith("@"));
       const sleutel = JSON.stringify([o.groep, o.naam.nl, o.lagen, eigen || o.als ? bladId : ""]);
-      const als = o.als?.split("=");
+      const als = alsUit(o.als);
       const dubbel = eigen && naam && uit[o.groep].some((x) => x.naam === o.naam[taal]);
       const al = gezien.get(sleutel) as Extract<Opbouw, { soort: "vlak" }> | undefined;
       if (al) {
@@ -143,7 +169,7 @@ export function lastenVan(modules: readonly ModuleInRapport[], taal: "nl" | "en"
       }
       const nieuw: Opbouw = {
         soort: "vlak", naam: dubbel ? `${o.naam[taal]}, ${naam}` : o.naam[taal], ...(o.veld ? { uit: [{ blad: bladId, veld: o.veld }] } : {}),
-        ...(als?.length === 2 ? { als: { blad: bladId, veld: als[0].trim(), waarde: als[1].trim() } } : {}),
+        ...(als ? { als: { blad: bladId, ...als } } : {}),
         lagen: o.lagen.map((l) => ({
           naam: l.naam[taal], p: notatie(ruw(l.p)), d: notatie(ruw(l.d)), rho: notatie(ruw(l.rho)),
           ...(veld(l.d).length ? { dUit: veld(l.d) } : {}), ...(veld(l.rho).length ? { rhoUit: veld(l.rho) } : {}), ...(veld(l.p).length ? { pUit: veld(l.p) } : {}),
@@ -155,7 +181,7 @@ export function lastenVan(modules: readonly ModuleInRapport[], taal: "nl" | "en"
     for (const k of m.klassen ?? []) {
       const { symbool, ...rest } = k;
       const sleutel = JSON.stringify([...Object.entries(rest).sort(), k.als ? bladId : ""]);
-      const als = k.als?.split("=");
+      const als = alsUit(k.als);
       const koppel = { qk: veld(k.qk), lichteScheidingswanden: veld(k.lichteScheidingswanden), dakhelling: veld(k.dakhelling) };
       const al = gezien.get(sleutel) as Rapport["belastingen"]["klassen"][number] | undefined;
       if (al) {
@@ -167,7 +193,7 @@ export function lastenVan(modules: readonly ModuleInRapport[], taal: "nl" | "en"
       const gekoppeld = Object.fromEntries(Object.entries(koppel).filter(([, v]) => v.length));
       const nieuw: Rapport["belastingen"]["klassen"][number] = {
         categorie: k.categorie, symbool: vrij, lichteScheidingswanden: notatie(ruw(k.lichteScheidingswanden)), dakhelling: notatie(ruw(k.dakhelling)), qlast: notatie(k.qlast ?? ""),
-        ...(ruw(k.qk) ? { qk: notatie(ruw(k.qk)) } : {}), ...(als?.length === 2 ? { als: { blad: bladId, veld: als[0].trim(), waarde: als[1].trim() } } : {}), ...(Object.keys(gekoppeld).length ? { uit: gekoppeld } : {}),
+        ...(ruw(k.qk) ? { qk: notatie(ruw(k.qk)) } : {}), ...(als ? { als: { blad: bladId, ...als } } : {}), ...(Object.keys(gekoppeld).length ? { uit: gekoppeld } : {}),
       };
       gezien.set(sleutel, nieuw);
       uit.klassen.push(nieuw);
@@ -182,12 +208,19 @@ export function vulRapport(r: Rapport, m: ModuleRapport, modules: readonly Modul
   const taal = r.taal === "nl" ? "nl" : "en";
   const teksten = Object.entries(m.teksten ?? {});
   const lasten = lastenVan(modules, taal);
+  const zonderKeuze = (t: string) => t.split("\n").map((x) => MET_KEUZE.exec(x)?.[2] ?? x).join("\n");
+  const bronnen = Object.entries(tekstBronnen(modules, taal)).map(([id, regels]) => [id, { laatst: zonderKeuze(m.teksten?.[id]?.[taal] ?? ""), regels }] as const);
   return {
     ...r,
     titel: m.titel[taal],
-    teksten: { ...r.teksten, ...Object.fromEntries(teksten.map(([id, t]) => [id, t[taal]])) },
+    teksten: { ...r.teksten, ...Object.fromEntries(teksten.map(([id, t]) => [id, zonderKeuze(t[taal])])) },
+    ...(bronnen.length ? { tekstBron: { ...r.tekstBron, ...Object.fromEntries(bronnen) } } : {}),
     tekstTaal: { ...r.tekstTaal, ...Object.fromEntries(teksten.map(([id]) => [id, taal])) },
-    uitgangspunten: { ...r.uitgangspunten, ...(m.soortBouwwerk ? { soortBouwwerk: m.soortBouwwerk[taal] } : {}), bestaand: { ...r.uitgangspunten.bestaand, opnemen: m.bestaand ?? r.uitgangspunten.bestaand.opnemen } },
+    uitgangspunten: { ...r.uitgangspunten, ...(m.soortBouwwerk ? { soortBouwwerk: m.soortBouwwerk[taal] } : {}), bestaand: {
+      ...r.uitgangspunten.bestaand, opnemen: m.bestaand ?? r.uitgangspunten.bestaand.opnemen,
+      // Een verbouwing begint zonder archiefgegevens; wie ze heeft, zet het om.
+      ...(m.bestaand ? { berekeningBeschikbaar: "Nee", materiaalgegevensBeschikbaar: "Nee" } : {}),
+    } },
     belastingen: {
       ...r.belastingen,
       ...(lasten.hoogte.length ? { wind: { ...r.belastingen.wind, uit: lasten.hoogte } } : {}),

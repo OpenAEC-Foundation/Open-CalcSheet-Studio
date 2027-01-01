@@ -98,7 +98,9 @@ export function berekeningenHtml(invoer: WeergaveInvoer): PlekStuk[] {
     doorgerekend.set(ex, { alle: exemplaren, gegevens, taal, toetsV, blad });
     return { ex, ...blad };
   });
-  const w = { ...weergaveZonderBladen(invoer), bladen };
+  // Een onderdeel dat bij de keuzes niet voorkomt, staat niet in het rapport (vervallen.ts).
+  const weg = new Set(bladen.filter((b) => b.resultaat.vervalt).map((b) => b.ex.id));
+  const w = { ...weergaveZonderBladen({ ...invoer, exemplaren: exemplaren.filter((ex) => !weg.has(ex.id)) }), bladen: bladen.filter((b) => !weg.has(b.ex.id)) };
   const stukken = alsHtml(w, stukkenPerHoofdstuk(w).get(BEREKENINGEN) ?? []);
   laatstH6 = { invoer, toetsV, stukken };
   return stukken;

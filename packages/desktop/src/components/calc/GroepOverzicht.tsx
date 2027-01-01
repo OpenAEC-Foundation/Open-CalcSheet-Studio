@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MODEL_ID, useProjectStore, type Exemplaar } from "../../store/projectStore";
 import { isModelBlad } from "../../model/useRekenModellen";
@@ -6,6 +6,7 @@ import { laagVan, onder, padVan } from "../../store/bladBoom";
 import { useBladResultaten } from "../../rekenen/doorrekening";
 import { kiesbaar } from "../../rekenen/matenKiezen";
 import { ucTekst } from "./bladLezen";
+import { PapierUitkomsten } from "./vervallen";
 import MatenVenster from "./MatenVenster";
 import "./GroepOverzicht.css";
 
@@ -37,14 +38,18 @@ export default function GroepOverzicht({ ex, papier }: { ex: Exemplaar; papier?:
   const zelf = exemplaren.find((e) => e.id === ex.id);
   const delen = zelf ? onder(exemplaren, zelf) : [];
   const pad = zelf && !papier ? padVan(exemplaren, zelf) : [];
-  const uit = useBladResultaten(delen.map((d) => d.id));
+  const bekend = useContext(PapierUitkomsten);
+  // Wat de uitdraai zelf niet doorrekende (één blad los afgedrukt), komt van de achtergrond.
+  const open = delen.filter((d) => !bekend?.has(d.id)).map((d) => d.id);
+  const gerekend = useBladResultaten(open);
+  const uit = delen.map((d) => bekend?.get(d.id) ?? gerekend[open.indexOf(d.id)] ?? null);
   const [maten, setMaten] = useState(false);
   if (!zelf || (!delen.length && !pad.length)) return null;
   const kanKiezen = !papier && kiesbaar(exemplaren, zelf).length > 0;
   const basis = laagVan(exemplaren, zelf) + 1;
   const hoogste = Math.max(...uit.map((r) => r?.uc ?? -Infinity));
   return (
-    <section className={papier ? "go-papier" : "go-paneel"}>
+    <section className={papier ? "go-papier" : "go-paneel"} data-afdruk-laadt={papier && uit.some((r) => r === null) ? "" : undefined}>
       {pad.length > 0 && (
         <nav className="go-pad" aria-label={t("groep.pad")}>
           {pad.map((p) => <button key={p.id} type="button" onClick={() => selecteer(p.id)}>{p.naam}</button>)}
@@ -60,6 +65,8 @@ export default function GroepOverzicht({ ex, papier }: { ex: Exemplaar; papier?:
                 // Een tussenblad heeft zelf geen toets: dan telt wat eronder hangt.
                 const r = uit[i]?.uc == null ? samen([uit[i], ...onder(exemplaren, d).map((k) => uit[delen.indexOf(k)])]) : uit[i];
                 const staat = r?.vervalt ? "vervalt" : !r || r.nietGetoetst ? "open" : r.voldoet === false || (r.uc ?? 0) > 1 ? "fout" : r.uc === null ? "" : "goed";
+                // Op papier alleen wat er is: een onderdeel dat vervalt, heeft daar ook geen blad.
+                if (papier && staat === "vervalt") return null;
                 return (
                   <tr key={d.id} className={r?.vervalt ? "go-vervalt" : r?.uc != null && r.uc === hoogste ? "go-maatgevend" : undefined}>
                     <td style={{ paddingLeft: `${(laagVan(exemplaren, d) - basis) * 16 + 2}px` }}>

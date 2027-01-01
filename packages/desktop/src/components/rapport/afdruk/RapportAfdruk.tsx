@@ -1,4 +1,5 @@
-import { Fragment, type CSSProperties } from "react";
+import { Fragment, useMemo, type CSSProperties } from "react";
+import { PapierUitkomsten } from "../../calc/vervallen";
 import { huisstijlVariabelen, type BureauProfiel } from "../../../rapport/model";
 import { inTaal } from "../../../rapport/meertalig";
 import { AfdrukTaal } from "../../calc/afdrukTaal";
@@ -55,6 +56,7 @@ export default function RapportAfdruk() {
   const w = useRapportWeergave();
   const pakket = useRapportPakket();
   const secties = groepeer(hoofdstukStukken(w));
+  const uitkomsten = useMemo(() => new Map(w.bladen.map((b) => [b.ex.id, b.resultaat])), [w.bladen]);
 
   // Bijlage A: de bladen waarvan de uitwerking niet in hoofdstuk Berekeningen staat,
   // met de nummers die dat hoofdstuk ook noemt. Is er geen hoofdstuk, dan alle bladen.
@@ -65,6 +67,7 @@ export default function RapportAfdruk() {
   const titelA = w.bijlagen.find((b) => b.letter === "A")?.titel ?? inTaal(BIJLAGE_A, w.taal);
 
   return (
+    <PapierUitkomsten.Provider value={uitkomsten}>
     <AfdrukTaal taal={w.taal}>
     <div className="rpa-wortel" style={huisstijlVariabelen(w.bureau.huisstijl) as CSSProperties}>
       <Voet bureau={w.bureau} />
@@ -91,5 +94,6 @@ export default function RapportAfdruk() {
       ))}
     </div>
     </AfdrukTaal>
+    </PapierUitkomsten.Provider>
   );
 }

@@ -121,12 +121,15 @@ export function inhoudVanBladen<B extends { id: string; naam: string; source?: s
 /** Het anker van de kop van bijlage A (opzet.ts, bijlageAnker). */
 export const BIJLAGE_ANKER = "bijlage-A";
 
+/** Zoveel regels mag de inhoudsopgave tellen met de koppen uit de bladen erbij; daarboven vervallen die. */
+export const MAX_MET_KOPPEN = 60;
+
 /** De inhoudsopgave als HTML in de opmaak van het rapport (Inhoud.tsx, raster.tsx). */
 export function inhoudHtml(regels: readonly InhoudRegel[], titel: string, bijlageWoord = "Bijlage"): string {
   const cel = (k: number, n: number, inhoud: string, klasse = "") =>
     `<span class="rpa-cel${klasse ? ` ${klasse}` : ""}" style="grid-column: ${k} / span ${n}">${inhoud}</span>`;
   const pagina = (anker: string) => cel(10, 1, `<span data-inhoud-doel="${ontsnap(anker)}"></span>`, "rpa-io-pagina");
-  const rijen = regels.map((r, i) => {
+  const rijen = (regels.length > MAX_MET_KOPPEN ? regels.filter((r) => r.niveau < 3) : regels).map((r, i) => {
     // De kop van een bijlage: "Bijlage A" vet in de kolom van de nummers, zoals in het rapport
     // (Inhoud.tsx). Een langer woord ("Appendix A") staat rechts tegen de titel, over de kolom ervoor.
     if (r.bijlage) {

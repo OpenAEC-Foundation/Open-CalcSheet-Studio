@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useContext, useMemo } from "react";
 import i18next from "i18next";
 import { INHOUD_PLEK, inhoudHtml, inhoudVanBladen } from "../../rapport/inhoudVanBladen";
 import { BIJLAGE_A } from "../../rapport/opzet";
@@ -6,6 +6,8 @@ import { inTaal } from "../../rapport/meertalig";
 import { useProjectStore } from "../../store/projectStore";
 import { koppenUitBron } from "../../rapport/uitBladen";
 import { bladSoortVan } from "./bladSoorten";
+import { useBladResultaten } from "../../rekenen/doorrekening";
+import { VervallenBladen } from "./vervallen";
 import { useVoorbladPlek } from "./VoorbladBlad";
 import { bladenMetHoofdstukken, inBerekeningen, useHoofdstukPlekken, useWeergaveInvoer } from "./HoofdstukBlad";
 
@@ -26,12 +28,19 @@ export function useInhoudsopgave(bron: string): string {
   const rapport = useProjectStore((s) => s.rapport);
   // De koppen van een blad met de plek van een hoofdstuk staan niet in zijn rekentekst.
   const invoer = useWeergaveInvoer(metInhoud);
+  // Een onderdeel dat bij de keuzes niet voorkomt, staat niet in de inhoud (vervallen.ts).
+  const papier = useContext(VervallenBladen);
+  const ids = useMemo(() => (papier || !exemplaren ? [] : exemplaren.map((e) => e.id)), [papier, exemplaren]);
+  const uitkomsten = useBladResultaten(ids);
+  const weg = papier ? [...papier].join() : ids.filter((_, i) => uitkomsten[i]?.vervalt).join();
   return useMemo(() => {
     if (!exemplaren) return html;
+    const vervallen = new Set(weg.split(","));
+    const over = exemplaren.filter((e) => !vervallen.has(e.id));
     const t = i18next.getFixedT(taal, "rapport");
-    const bladen = invoer ? bladenMetHoofdstukken(exemplaren, invoer) : exemplaren;
+    const bladen = invoer ? bladenMetHoofdstukken(over, { ...invoer, exemplaren: over }) : over;
     // De ankers van de bladen zoals de afdruk van het project ze zet (PrintDocument.tsx).
-    const regels = inhoudVanBladen(bladen, inTaal(BIJLAGE_A, taal), (id) => `blad-${id}`, koppenUitBron, (b) => !!bladSoortVan(b), inBerekeningen(rapport, exemplaren));
+    const regels = inhoudVanBladen(bladen, inTaal(BIJLAGE_A, taal), (id) => `blad-${id}`, koppenUitBron, (b) => !!bladSoortVan(b), inBerekeningen(rapport, over));
     return html.replace(INHOUD_PLEK, inhoudHtml(regels, t("afdruk.inhoud.titel"), t("afdruk.inhoud.bijlage")));
-  }, [html, exemplaren, taal, invoer, rapport]);
+  }, [html, exemplaren, taal, invoer, rapport, weg]);
 }

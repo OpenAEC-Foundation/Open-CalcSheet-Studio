@@ -18,6 +18,7 @@ import "./JupyterBlad.css";
 import { MATEN, type Maten } from "./paginering";
 import { usePapier } from "../../store/papierKoppeling";
 import { UitwerkingHtml } from "./UitwerkingHtml";
+import { zonderKosten } from "./zonderKosten";
 import { metDecimaalKomma, taalMetKomma } from "@ifc-calc/core";
 import { useMemo } from "react";
 import { useAfdrukTaal } from "./afdrukTaal";
@@ -157,6 +158,9 @@ export function PrintBlad({ ex, html, nummer, resultaat, projectregel, titelInKo
   klasse?: string;
 }) {
   const { t, i18n } = useTranslation("beelden");
+  // In bijlage A ("A.2") van een rapport staat bij een toets geen begroting.
+  const inRapport = typeof nummer === "string" && resultaat.uc !== null;
+  const uitwerking = useMemo(() => (inRapport ? zonderKosten(html) : html), [html, inRapport]);
   const soort = bladSoortVan(ex);
   if (soort?.HeelBlad) return <soort.HeelBlad ex={ex} nummer={nummer} anker={anker} />;
   if (soort) return <LosBladAfdruk soort={soort} ex={ex} nummer={nummer} maten={maten} anker={anker} />;
@@ -231,7 +235,7 @@ export function PrintBlad({ ex, html, nummer, resultaat, projectregel, titelInKo
         </div>
       )}
       {/* Ook een gewoon rekenblad dat op het canvas is geschikt (merktekens), komt zo op papier. */}
-      {(isCanvasBlad(ex) || heeftEenheden(ex.source)) && eenheden ? <CanvasVellen eenheden={eenheden} bladId={ex.id} /> : <UitwerkingHtml html={html} bladId={ex.id} />}
+      {(isCanvasBlad(ex) || heeftEenheden(ex.source)) && eenheden ? <CanvasVellen eenheden={eenheden} bladId={ex.id} /> : <UitwerkingHtml html={uitwerking} bladId={ex.id} />}
       {/* De gekozen waarden uit de nationale bijlage (nbKeuzes.ts), als het blad ze merkt of gebruikt. */}
       <NbKeuzesTabel source={ex.source} nb={resultaat.nb} papier />
       {/* De varianten van het blad, als het vinkje aan staat (docs/varianten.md). */}
